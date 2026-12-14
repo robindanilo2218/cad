@@ -1,0 +1,7 @@
+<script>
+/* app instalable: el service worker guarda lo necesario para abrir sin internet.
+   Solo corre en el sitio (http o https); no dentro de Claude ni abriendo el archivo suelto. */
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+}
+</script>

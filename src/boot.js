@@ -1,5 +1,5 @@
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
-var DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
+var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){return dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo")}
 function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText()}
 function saveLocal(at){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"-at",String(at||Date.now()))}catch(_){}}
@@ -36,8 +36,38 @@ function webDownloads(){
     });
   }};
 }
+/* ---------- instalar como app (solo en el sitio propio) ---------- */
+function isStandalone(){
+  try{return!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true)}catch(_){return false}
+}
+function isIOS(){
+  var ua=navigator.userAgent||"";
+  return/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+}
+window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();deferredInstall=ev});
+window.addEventListener("appinstalled",function(){deferredInstall=null;toast("Listo: el plano quedó instalado")});
+function openInstall(){
+  if(deferredInstall){
+    var ev=deferredInstall;deferredInstall=null;
+    try{ev.prompt()}catch(_){}
+    return;
+  }
+  /* sin botón propio del navegador (iPhone, iPad, Firefox...): se explica el camino */
+  var d=$("dlg");d.textContent="";
+  var ios=isIOS();
+  var steps=ios
+    ?["Toca el botón Compartir de Safari (el cuadro con una flecha hacia arriba).","Baja y elige «Añadir a pantalla de inicio».","Toca «Añadir». Se abre a pantalla completa y también sin internet."]
+    :["Abre el menú del navegador (los tres puntos).","Elige «Instalar app» o «Añadir a pantalla de inicio».","Se abre a pantalla completa y también sin internet."];
+  var kids=[h("h3",{text:"Instalar en este aparato"}),
+    h("ol",{class:"help"},steps.map(function(t){return h("li",{text:t})}))];
+  /* en iPhone la app instalada guarda aparte de Safari: quien ya empezó un plano en Safari lo vería vacío */
+  if(ios)kids.push(h("p",{text:"Ojo: la app instalada guarda sus planos aparte de Safari. Si ya tienes un plano en Safari, saca antes su copia (menú → «Copia del plano (.json)») y ábrela dentro de la app."}));
+  kids.push(h("div",{class:"acts"},[mkBtn("Entendido","on",function(){d.hidden=true})]));
+  d.appendChild(h("div",{class:"box"},kids));
+  d.hidden=false;
+}
 function initCaps(){
-  if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){DL=webDownloads();dlAsked=true;return}
+  if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){DL=webDownloads();dlAsked=true;SITE=true;return}
   dbState="wait";
   var to=setTimeout(function(){if(dbState==="wait"){dbState="local";setSaveSt()}},10000);
   Promise.resolve().then(function(){return claude.use("db")}).then(function(db){

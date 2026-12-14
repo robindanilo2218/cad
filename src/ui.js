@@ -788,6 +788,7 @@ function openMenu(){
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
   item("Machotes y cuartos…",function(){openMachotes()});
   item("Cómo se usa",function(){openHelp()});
+  if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
   item("Ver toda la hoja",function(){showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10)});
   item("Centrar en el plano",function(){showTab("plan");fitBox(planBox())});
   item("Versiones guardadas…",function(){openVersions()});

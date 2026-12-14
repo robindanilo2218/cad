@@ -17,13 +17,53 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
-## Un solo archivo
+## Qué se publica
 
-Todo el editor vive en `index.html`, con las letras ya metidas.
+El editor completo vive en `index.html`, con las letras ya metidas. Junto a él van:
 
-- No necesita internet ni instalar nada
-- Doble clic en la computadora, o súbelo a cualquier sitio estático
-- Sirve igual en Safari de iPhone, Chrome de Android y escritorio
+- `sw.js`: guarda la app en el aparato para abrirla sin internet
+- `manifest.webmanifest` e `icons/`: nombre, colores e íconos de la app instalada
+- `CNAME` y `.nojekyll`: para GitHub Pages
+
+Abrir `index.html` con doble clic en la computadora también funciona, solo que sin modo instalable.
+
+---
+
+## Instalarla como app
+
+Se instala desde el sitio, con HTTPS:
+
+- **Android (Chrome)**: menú del navegador → «Instalar app»
+- **iPhone y iPad (Safari)**: Compartir → «Añadir a pantalla de inicio»
+- **Computadora (Chrome o Edge)**: el ícono de instalar en la barra de direcciones
+
+Dentro del editor también está: menú → «Instalar en este aparato».
+
+---
+
+## Sin internet y al día
+
+Después de la primera visita, la app abre sin internet.
+
+- Con internet, siempre pide la versión nueva y guarda una copia
+- Con señal muy mala (más de 4 segundos), abre la copia guardada
+- Al publicar una versión nueva no hay que hacer nada en los teléfonos
+
+---
+
+## En el iPhone: instálala antes de empezar
+
+La app de la pantalla de inicio guarda sus planos aparte de Safari.
+
+- Un plano hecho en Safari no aparece en la app instalada
+- Para pasarlo: menú → «Copia del plano (.json)» y ábrelo dentro de la app
+- Safari borra lo guardado de un sitio si pasan 7 días de uso de Safari sin entrar a él; las apps de la pantalla de inicio no tienen ese límite
+
+---
+
+## Si algo falla al abrir
+
+Sale un aviso rojo con el motivo. Tómale captura.
 
 ---
 
@@ -41,11 +81,12 @@ Los archivos `CNAME` y `.nojekyll` ya están en el repo.
 
 ## Servirlo en otro lado
 
-Cualquier hosting de archivos estáticos sirve: Cloudflare Pages, Netlify, Vercel o tu propio servidor.
+Cualquier hosting de archivos estáticos con HTTPS sirve: Cloudflare Pages, Netlify, Vercel o tu propio servidor.
 
 - Carpeta de publicación: la raíz del repo
-- Comando de build: ninguno (`index.html` ya viene armado)
+- Comando de build: ninguno (`index.html` y `sw.js` ya vienen armados)
 - Dominio: `plano.crgm.systems`
+- Si el hosting guarda `sw.js` mucho tiempo, las versiones nuevas tardan en llegar
 
 ---
 
@@ -67,25 +108,39 @@ En iPhone aparecen en la app Archivos, carpeta Descargas.
 
 ---
 
-## En el iPhone
-
-Abre el sitio en Safari, toca Compartir y elige «Añadir a pantalla de inicio».
-
-Se abre a pantalla completa, como una app.
-
-Si algo falla al abrir, sale un aviso rojo con el motivo. Tómale captura.
-
----
-
 ## Cambiar el código
 
-El código está en `src/`. Después de editar, arma de nuevo el archivo:
+El código está en `src/`. Después de editar, arma de nuevo el sitio:
 
 ```
 python3 build.py
 ```
 
-Eso reescribe `index.html`. El orden de los módulos está en `build.py`.
+Eso reescribe `index.html` y `sw.js`. Sube los dos al repo: `sw.js` lleva la versión que avisa a los teléfonos que hay algo nuevo.
+
+---
+
+## Versión para pegar en Claude
+
+```
+python3 build.py --artifact
+```
+
+Deja `out/artifact.html`: la misma página sin manifest ni service worker.
+
+El orden de los módulos está en `build.py`.
+
+---
+
+## Íconos
+
+Se dibujan con un script, así que cambiar el diseño es cambiar un archivo.
+
+```
+python3 tools/make_icons.py
+```
+
+Necesita Playwright y Pillow. Rehace todo `icons/`: 192, 512, maskable, iPhone y favicon.
 
 ---
 
@@ -100,6 +155,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas
+- `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)
 

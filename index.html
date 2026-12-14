@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Plano eléctrico">
+<meta name="apple-mobile-web-app-title" content="Plano">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f5f7fb">
 <title>Editor de plano eléctrico</title>
 <meta name="claude:search" content="Editor de plano eléctrico en hoja de cuaderno rayada: se colocan y arrastran tomacorrientes, luces de techo, interruptores y tablero sobre el plano, se mueven paredes y ventanas, se cambian las medidas y la lista de materiales se recalcula sola. Guarda los cambios y permite sacar el plano y la lista en PDF.">
 <style>
@@ -1888,6 +1893,7 @@ function openMenu(){
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
   item("Machotes y cuartos…",function(){openMachotes()});
   item("Cómo se usa",function(){openHelp()});
+  if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
   item("Ver toda la hoja",function(){showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10)});
   item("Centrar en el plano",function(){showTab("plan");fitBox(planBox())});
   item("Versiones guardadas…",function(){openVersions()});
@@ -3964,7 +3970,7 @@ function openMachotes(o){
 }
 
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
-var DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
+var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){return dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo")}
 function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText()}
 function saveLocal(at){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"-at",String(at||Date.now()))}catch(_){}}
@@ -4001,8 +4007,38 @@ function webDownloads(){
     });
   }};
 }
+/* ---------- instalar como app (solo en el sitio propio) ---------- */
+function isStandalone(){
+  try{return!!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true)}catch(_){return false}
+}
+function isIOS(){
+  var ua=navigator.userAgent||"";
+  return/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+}
+window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();deferredInstall=ev});
+window.addEventListener("appinstalled",function(){deferredInstall=null;toast("Listo: el plano quedó instalado")});
+function openInstall(){
+  if(deferredInstall){
+    var ev=deferredInstall;deferredInstall=null;
+    try{ev.prompt()}catch(_){}
+    return;
+  }
+  /* sin botón propio del navegador (iPhone, iPad, Firefox...): se explica el camino */
+  var d=$("dlg");d.textContent="";
+  var ios=isIOS();
+  var steps=ios
+    ?["Toca el botón Compartir de Safari (el cuadro con una flecha hacia arriba).","Baja y elige «Añadir a pantalla de inicio».","Toca «Añadir». Se abre a pantalla completa y también sin internet."]
+    :["Abre el menú del navegador (los tres puntos).","Elige «Instalar app» o «Añadir a pantalla de inicio».","Se abre a pantalla completa y también sin internet."];
+  var kids=[h("h3",{text:"Instalar en este aparato"}),
+    h("ol",{class:"help"},steps.map(function(t){return h("li",{text:t})}))];
+  /* en iPhone la app instalada guarda aparte de Safari: quien ya empezó un plano en Safari lo vería vacío */
+  if(ios)kids.push(h("p",{text:"Ojo: la app instalada guarda sus planos aparte de Safari. Si ya tienes un plano en Safari, saca antes su copia (menú → «Copia del plano (.json)») y ábrela dentro de la app."}));
+  kids.push(h("div",{class:"acts"},[mkBtn("Entendido","on",function(){d.hidden=true})]));
+  d.appendChild(h("div",{class:"box"},kids));
+  d.hidden=false;
+}
 function initCaps(){
-  if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){DL=webDownloads();dlAsked=true;return}
+  if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){DL=webDownloads();dlAsked=true;SITE=true;return}
   dbState="wait";
   var to=setTimeout(function(){if(dbState==="wait"){dbState="local";setSaveSt()}},10000);
   Promise.resolve().then(function(){return claude.use("db")}).then(function(db){
@@ -4124,6 +4160,13 @@ function boot(){
 boot();
 
 })();
+</script>
+<script>
+/* app instalable: el service worker guarda lo necesario para abrir sin internet.
+   Solo corre en el sitio (http o https); no dentro de Claude ni abriendo el archivo suelto. */
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+}
 </script>
 </body>
 </html>

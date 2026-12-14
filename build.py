@@ -1,22 +1,44 @@
 #!/usr/bin/env python3
-"""Arma index.html (un solo archivo, con las letras incluidas) a partir de src/ y fonts/.
+"""Arma el sitio a partir de src/ y fonts/.
 
-Uso:   python3 build.py
+  python3 build.py             ->  index.html (con lo de app instalable) y sw.js
+  python3 build.py --artifact  ->  out/artifact.html: la misma página sin manifest ni service worker,
+                                   para pegarla como artefacto dentro de Claude
 """
-import base64, pathlib
+import base64, hashlib, pathlib, sys
 
 root = pathlib.Path(__file__).resolve().parent
 src = root / 'src'
+ARTIFACT = '--artifact' in sys.argv
 pat = (root / 'fonts' / 'patrick-hand-latin-400-normal.woff2').read_bytes()
 cav = (root / 'fonts' / 'caveat-latin-700-normal.woff2').read_bytes()
 
 # el orden importa: cada archivo usa lo que definen los anteriores
-ORDEN = ['core.js', 'model.js', 'draw.js', 'list.js', 'ui.js', 'symx.js', 'export.js', 'versions.js', 'layers.js', 'groups.js', 'pared.js', 'measures.js', 'machotes.js', 'boot.js']
+ORDEN = ['core.js', 'model.js', 'draw.js', 'list.js', 'ui.js', 'symx.js', 'export.js', 'versions.js', 'layers.js',
+         'groups.js', 'pared.js', 'measures.js', 'machotes.js', 'boot.js']
+
+pwa_head = '' if ARTIFACT else '\n' + (src / 'pwa-head.html').read_text(encoding='utf-8').strip('\n')
+pwa_body = '' if ARTIFACT else (src / 'pwa-body.html').read_text(encoding='utf-8').strip('\n') + '\n'
 
 head = (src / 'head.html').read_text(encoding='utf-8')
 head = head.replace('@@PATRICK@@', base64.b64encode(pat).decode()).replace('@@CAVEAT@@', base64.b64encode(cav).decode())
+head = head.replace('@@PWA_HEAD@@', pwa_head)
 js = ''.join((src / n).read_text(encoding='utf-8') + '\n' for n in ORDEN)
-tail = (src / 'tail.html').read_text(encoding='utf-8')
+tail = (src / 'tail.html').read_text(encoding='utf-8').replace('@@PWA_BODY@@', pwa_body)
 out = head + js + tail
-(root / 'index.html').write_text(out, encoding='utf-8')
-print('index.html:', len(out.encode()) // 1024, 'KB')
+assert '@@' not in out, 'quedó un marcador sin reemplazar'
+
+if ARTIFACT:
+    (root / 'out').mkdir(exist_ok=True)
+    (root / 'out' / 'artifact.html').write_text(out, encoding='utf-8')
+    print('out/artifact.html:', len(out.encode()) // 1024, 'KB')
+else:
+    (root / 'index.html').write_text(out, encoding='utf-8')
+    # la versión del service worker cambia cuando cambia la página, el manifest o un ícono
+    h = hashlib.sha256(out.encode('utf-8'))
+    h.update((root / 'manifest.webmanifest').read_bytes())
+    for f in sorted((root / 'icons').glob('*')):
+        h.update(f.read_bytes())
+    sw = (src / 'sw.js').read_text(encoding='utf-8').replace('@@VERSION@@', h.hexdigest()[:10])
+    (root / 'sw.js').write_text(sw, encoding='utf-8')
+    print('index.html:', len(out.encode()) // 1024, 'KB | sw.js versión', h.hexdigest()[:10])
