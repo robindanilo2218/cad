@@ -1,0 +1,920 @@
+/* ================= INTERFAZ: vista, herramientas, toques y arrastres ================= */
+var TOOL="select",sel=null,view={cx:430,cy:460,k:1},ptrs={},drag=null,gest=null,down=null;
+var stage,svgEl,gDyn,gOv,rafId=0,listOn=false,calib=false,toastT=0,hintT=0;
+
+var ICO={
+  select:'<path d="M9 4v19l5-4.5 3.2 7.5 3.4-1.5-3.2-7.3 6.6-.4z" fill="#1d2742" stroke="#1d2742" stroke-width="1.2" stroke-linejoin="round"/>',
+  multi:'<rect x="4" y="5" width="22" height="20" rx="2.5" fill="none" stroke="#1d2742" stroke-width="2" stroke-dasharray="4.5 3"/><rect x="9" y="10" width="6" height="6" rx="1" fill="#1d2742"/><rect x="16" y="16" width="6" height="6" rx="1" fill="#1d2742"/>',
+  t120:'<circle cx="15" cy="15" r="8" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M8 24L20 5M12 26L24 7" stroke="#d3202f" stroke-width="2" stroke-linecap="round"/>',
+  t240:'<circle cx="15" cy="13" r="7" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M9 21L19 4M13 23L23 6" stroke="#d3202f" stroke-width="2" stroke-linecap="round"/><text x="15" y="29.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#d3202f" font-family="system-ui,sans-serif">240</text>',
+  luz:'<circle cx="15" cy="15" r="9" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M15 6v18M6 15h18" stroke="#d3202f" stroke-width="2.2"/>',
+  sw:'<text x="15" y="24" text-anchor="middle" font-size="26" font-weight="700" fill="#d3202f" font-family="Georgia,serif">$</text>',
+  tab:'<rect x="5" y="8" width="20" height="14" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M9 22l5-14M14 22l5-14M19 22l5-14" stroke="#d3202f" stroke-width="1.5"/>',
+  win:'<rect x="3" y="11.5" width="24" height="7" fill="#2fa84a" fill-opacity=".5" stroke="#1f2fc2" stroke-width="2"/><path d="M3 8v14M27 8v14" stroke="#1f2fc2" stroke-width="2"/>',
+  wall:'<path d="M3 10h24M3 20h24M3 10v10M27 10v10" stroke="#1f2fc2" stroke-width="2.2" fill="none"/>',
+  dim:'<path d="M3 15h24M3 9v12M27 9v12M3 15l5-3M3 15l5 3M27 15l-5-3M27 15l-5 3" stroke="#1f2fc2" stroke-width="2" fill="none"/>',
+  txt:'<text x="15" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2fc2" font-family="Georgia,serif">Aa</text>'
+};
+var TOOLS=[["select","Mover"],["multi","Varias"],["t120","Toma"],["t240","240 V"],["luz","Luz"],["sw","Interr."],["tab","Tablero"],["ac","AC"],["mas","Más"],null,["win","Ventana"],["wall","Pared"],["dim","Medida"],["txt","Texto"]];
+var HINTS={t120:"Toca el plano para poner una toma",t240:"Toca el plano para poner una toma 240 V",luz:"Toca el plano para poner una luz",sw:"Toca el plano para poner un interruptor",tab:"Toca el plano para poner el tablero",win:"Toca una pared para poner una ventana",wall:"Arrastra para dibujar la pared",dim:"Arrastra de un punto a otro para medir",txt:"Toca el plano para escribir una nota"};
+
+function buildTools(){
+  var nav=$("tools");nav.textContent="";
+  TOOLS.forEach(function(t){
+    if(!t){nav.appendChild(h("div",{class:"sep"}));return}
+    var b=h("button",{type:"button",class:"tl"+(t[0]===TOOL?" on":""),"data-tool":t[0],"aria-label":t[1]});
+    b.innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true">'+ICO[t[0]]+'</svg><span>'+t[1]+'</span>';
+    b.addEventListener("click",function(){if(t[0]==="mas")openPalette();else setTool(t[0])});
+    nav.appendChild(b);
+  });
+}
+var TOOLLAYER={t120:"sym",t240:"sym",luz:"sym",sw:"sym",tab:"sym",win:"win",wall:"wall",dim:"dim",txt:"txt"};
+function setTool(k){
+  TOOL=k;cancelAlign();
+  var tl=TOOLLAYER[k];
+  if(tl&&(LAY.lock[tl]||LAY.hide[tl])){LAY.lock[tl]=0;LAY.hide[tl]=0;layersChanged();toast("Capa «"+layerName(tl)+"» activada para poder poner")}
+  var bs=$("tools").querySelectorAll(".tl");
+  for(var i=0;i<bs.length;i++)bs[i].classList.toggle("on",bs[i].getAttribute("data-tool")===k);
+  refreshMasBtn();
+  if(k==="multi"){
+    /* lo que estaba elegido pasa a ser la primera pieza del conjunto */
+    if(sel&&!ms)ms={items:[{kind:sel.kind,id:sel.id}],g:null};
+    sel=null;msSyncG();
+  }else if(k!=="select"){sel=null;ms=null}
+  renderInsp();
+  setHint(HINTS[k]||"");
+  renderOverlay();
+}
+function setHint(t,ms){
+  var e=$("hint");clearTimeout(hintT);
+  if(!t){e.hidden=true;return}
+  e.textContent=t;e.hidden=false;
+  if(ms)hintT=setTimeout(function(){if(e.textContent===t)e.hidden=true},ms);
+}
+function toast(msg,act,fn){
+  var t=$("toast");t.textContent="";t.appendChild(document.createTextNode(msg));
+  if(act){var b=h("button",{type:"button",text:act});b.addEventListener("click",function(){t.hidden=true;fn()});t.appendChild(b)}
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},act?4200:2600);
+}
+
+/* ---------- vista (zoom y desplazamiento) ---------- */
+function stageRect(){return stage.getBoundingClientRect()}
+function toWorld(cx,cy){var r=stageRect();return{x:view.cx+(cx-r.left-r.width/2)/view.k,y:view.cy+(cy-r.top-r.height/2)/view.k}}
+function kLimits(){var r=stageRect();return[Math.min(r.width/(PW+40),r.height/(PH+40))*.85,8]}
+function clampView(){
+  var r=stageRect(),kl=kLimits();view.k=clamp(view.k,kl[0],kl[1]);
+  var hw=r.width/view.k/2,hh=r.height/view.k/2,m=80/view.k;
+  view.cx=clamp(view.cx,m-hw,PW-m+hw);view.cy=clamp(view.cy,m-hh,PH-m+hh);
+}
+function applyView(){
+  var r=stageRect();if(!r.width||!r.height)return;
+  var vw=r.width/view.k,vh=r.height/view.k;
+  svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
+}
+function zoomAt(f,sx,sy){
+  var r=stageRect(),w0=sx==null?{x:view.cx,y:view.cy}:toWorld(sx,sy),kl=kLimits(),k2=clamp(view.k*f,kl[0],kl[1]);
+  var px=sx==null?0:(sx-r.left-r.width/2),py=sy==null?0:(sy-r.top-r.height/2);
+  view.k=k2;view.cx=w0.x-px/k2;view.cy=w0.y-py/k2;
+  clampView();applyView();renderOverlay();
+}
+function planBox(){
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  function add(x,y,m){m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
+  Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});
+  S.syms.forEach(function(s){add(s.x,s.y,16)});
+  S.dims.forEach(function(d){add(d.x1,d.y1);add(d.x2,d.y2)});
+  S.txts.forEach(function(t){if(!t.ch)add(t.x,t.y,t.sz)});
+  if(x0>x1)return{x0:80,y0:120,x1:800,y1:780};
+  return{x0:x0,y0:y0,x1:x1,y1:y1};
+}
+function fitBox(b,pad){
+  var r=stageRect();if(!r.width)return;
+  pad=pad==null?22:pad;
+  view.k=Math.min(r.width/(b.x1-b.x0+pad*2),r.height/(b.y1-b.y0+pad*2));
+  view.cx=(b.x0+b.x1)/2;view.cy=(b.y0+b.y1)/2;
+  clampView();applyView();renderOverlay();
+}
+
+/* ---------- dibujo en pantalla ---------- */
+function render(){
+  if(!gDyn)return;
+  gDyn.textContent="";TXSINK=null;
+  drawPlan(gDyn,true);
+  renderOverlay();
+  syncInsp();
+}
+function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render()})}
+function selObj(){
+  if(!sel)return null;
+  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims}[sel.kind];
+  return a?byId(a,sel.id):null;
+}
+function selMid(){
+  if(ms){var mb=bboxOf(anchorPts());return mb&&{x:(mb.x0+mb.x1)/2,y:(mb.y0+mb.y1)/2}}
+  var o=selObj();if(!o)return null;
+  if(sel.kind==="sym"||sel.kind==="txt")return{x:o.x,y:o.y};
+  if(sel.kind==="wall"){var g=wallGeom(o);return g&&{x:(g.A.x+g.B.x)/2,y:(g.A.y+g.B.y)/2}}
+  if(sel.kind==="win"){var s=winSpan(o);return s&&{x:(s.x1+s.x2)/2,y:(s.y1+s.y2)/2}}
+  if(sel.kind==="dim")return{x:(o.x1+o.x2)/2,y:(o.y1+o.y2)/2};
+  return null;
+}
+function handlePts(){
+  var o=selObj();if(!o)return[];
+  if(sel.kind==="wall"){var g=wallGeom(o);return g?[{h:"a",x:g.A.x,y:g.A.y},{h:"b",x:g.B.x,y:g.B.y}]:[]}
+  if(sel.kind==="win"){var s=winSpan(o);return s?[{h:"s",x:s.x1,y:s.y1},{h:"e",x:s.x2,y:s.y2}]:[]}
+  if(sel.kind==="dim")return[{h:"1",x:o.x1,y:o.y1},{h:"2",x:o.x2,y:o.y2}];
+  return[];
+}
+function pill(g,x,y,s){
+  var k=view.k,fs=12.5/k,w=(s.length*7.2+12)/k,hh=21/k;
+  el(g,"rect",{x:x-w/2,y:y-hh/2,width:w,height:hh,rx:hh/2,fill:"#1d2742","fill-opacity":.9});
+  var t=el(g,"text",{x:x,y:y+fs*.36,"font-size":fs,"text-anchor":"middle"},s);
+  t.style.fontFamily="system-ui,sans-serif";t.style.fill="#fff";
+}
+/* la marca de una pieza elegida; con multi=true no se dibujan las medidas de pared y ventana */
+function selMark(sk,o,multi){
+  var k=view.k;
+  if(sk==="sym"){
+    el(gOv,"circle",{cx:o.x,cy:o.y,r:Math.max(19,15/k),fill:SELC,"fill-opacity":.14,stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(5/k)+" "+(4/k)});
+  }else if(sk==="txt"){
+    var w=textW(o.s,o.sz,!!o.hand),x0=o.an==="middle"?-w/2:(o.an==="end"?-w:0),pd=4;
+    var r=el(gOv,"rect",{x:x0-pd,y:-o.sz*.85-pd,width:w+pd*2,height:o.sz*1.15+pd*2,rx:3,fill:SELC,"fill-opacity":.12,stroke:SELC,"stroke-width":1.8/k,"stroke-dasharray":(5/k)+" "+(4/k)});
+    r.setAttribute("transform","translate("+o.x+" "+o.y+") rotate("+(o.rot||0)+")");
+  }else if(sk==="wall"){
+    var g=wallGeom(o);
+    if(g){
+      el(gOv,"line",{x1:g.A.x,y1:g.A.y,x2:g.B.x,y2:g.B.y,stroke:SELC,"stroke-width":WT+9,"stroke-opacity":.28,"stroke-linecap":"round"});
+      if(!multi)pill(gOv,(g.A.x+g.B.x)/2+g.nx*(WH+16/k),(g.A.y+g.B.y)/2+g.ny*(WH+16/k),fmtM(g.L)+" m");
+    }
+  }else if(sk==="win"){
+    var s=winSpan(o);
+    if(s){
+      el(gOv,"line",{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2,stroke:SELC,"stroke-width":WT+9,"stroke-opacity":.3,"stroke-linecap":"butt"});
+      if(!multi)pill(gOv,(s.x1+s.x2)/2+s.nx*(WH+16/k),(s.y1+s.y2)/2+s.ny*(WH+16/k),fmtM(s.len)+" m");
+    }
+  }else if(sk==="dim"){
+    el(gOv,"line",{x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2,stroke:SELC,"stroke-width":6,"stroke-opacity":.3,"stroke-linecap":"round"});
+  }
+}
+function renderOverlay(){
+  if(!gOv)return;
+  gOv.textContent="";
+  var k=view.k;
+  el(gOv,"rect",{x:0,y:0,width:PW,height:PH,fill:"none",stroke:"rgba(20,30,50,.38)","stroke-width":1/k});
+  if(drag&&drag.kind==="newwall"&&drag.b){
+    el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
+    el(gOv,"circle",{cx:drag.a.x,cy:drag.a.y,r:5/k,fill:SELC});el(gOv,"circle",{cx:drag.b.x,cy:drag.b.y,r:5/k,fill:SELC});
+    var Lm=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
+    if(Lm>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,fmtM(Lm)+" m");
+  }
+  if(drag&&drag.kind==="newdim"&&drag.b){
+    el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":2/k});
+    var Ld=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
+    if(Ld>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,fmtM(Ld)+" m");
+  }
+  if(drag&&drag.kind==="marquee"&&drag.b){
+    (drag.hot||[]).forEach(function(it){var ho=objOf(it.kind,it.id);if(ho)selMark(it.kind,ho,true)});
+    el(gOv,"rect",{x:Math.min(drag.a.x,drag.b.x),y:Math.min(drag.a.y,drag.b.y),width:Math.abs(drag.b.x-drag.a.x),height:Math.abs(drag.b.y-drag.a.y),fill:SELC,"fill-opacity":.1,stroke:SELC,"stroke-width":1.6/k,"stroke-dasharray":(6/k)+" "+(4/k)});
+  }
+  if(cotaMode){drawCotaGuides();return}
+  if(ms){drawMultiOverlay();return}
+  var o=selObj();if(!o)return;
+  selMark(sel.kind,o,false);
+  handlePts().forEach(function(p){
+    el(gOv,"circle",{cx:p.x,cy:p.y,r:10/k,fill:"#fff",stroke:SELC,"stroke-width":2.6/k});
+    el(gOv,"circle",{cx:p.x,cy:p.y,r:3/k,fill:SELC});
+  });
+}
+
+/* ---------- selección ---------- */
+function fixSel(){if(sel&&!selObj())sel=null;fixMs()}
+function selectObj(o,noScroll){
+  cancelAlign();
+  sel=o?{kind:o.kind,id:o.id}:null;ms=null;calib=false;
+  renderOverlay();renderInsp();
+  if(o&&!noScroll)ensureVisible();
+}
+function ensureVisible(){
+  var m=selMid();if(!m)return;
+  var r=stageRect(),bx=$("insp"),ih=bx.hidden?0:bx.offsetHeight+16,sy=(m.y-view.cy)*view.k+r.height/2,lim=r.height-ih-30;
+  if(sy>lim){view.cy+=(sy-lim)/view.k;clampView();applyView();renderOverlay()}
+}
+
+/* ---------- qué hay bajo el dedo ---------- */
+function txtLocal(t,p){
+  var dx=p.x-t.x,dy=p.y-t.y;
+  if(t.rot){var a=t.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);var rx=dx*c+dy*s,ry=-dx*s+dy*c;dx=rx;dy=ry}
+  return{x:dx,y:dy};
+}
+function hitTxt(t,p,pad){
+  var q=txtLocal(t,p),w=textW(t.s,t.sz,!!t.hand),x0=t.an==="middle"?-w/2:(t.an==="end"?-w:0);
+  return q.x>=x0-pad&&q.x<=x0+w+pad&&q.y>=-t.sz*.85-pad&&q.y<=t.sz*.3+pad;
+}
+function dimLabelHit(d,p,pad){
+  if(!d.s)return false;
+  var q=dimLabelPos(d),sz=d.sz||16,w=textW(d.s,sz,false),x0=q.an==="middle"?q.x-w/2:(q.an==="end"?q.x-w:q.x),y0=q.y;
+  return p.x>=x0-pad&&p.x<=x0+w+pad&&p.y>=y0-sz*.85-pad&&p.y<=y0+sz*.3+pad;
+}
+function pickHandle(p){
+  var r=Math.max(13,20/view.k),best=null,bd=r;
+  handlePts().forEach(function(q){var d=dist(p.x,p.y,q.x,q.y);if(d<=bd){bd=d;best=q}});
+  return best;
+}
+function layerOn(k,any){return!LAY.hide[k]&&(any||!LAY.lock[k])}
+function pickObj(p,any){
+  var k=view.k,i,o,d,bd,best=null;
+  if(layerOn("sym",any)){
+    bd=Math.max(15,19/k);
+    for(i=0;i<S.syms.length;i++){o=S.syms[i];d=dist(p.x,p.y,o.x,o.y);if(d<=bd){bd=d;best={kind:"sym",id:o.id}}}
+    if(best)return best;
+  }
+  var pad=Math.max(3,6/k);
+  if(layerOn("txt",any)){
+    for(i=S.txts.length-1;i>=0;i--)if(hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};
+  }
+  var tl=Math.max(8,13/k);
+  if(layerOn("dim",any)){
+    bd=tl;
+    for(i=0;i<S.dims.length;i++){o=S.dims[i];d=distSeg(p.x,p.y,o.x1,o.y1,o.x2,o.y2).d;if(dimLabelHit(o,p,pad))d=Math.min(d,1);if(d<=bd){bd=d;best={kind:"dim",id:o.id}}}
+    if(best)return best;
+  }
+  if(layerOn("win",any)){
+    bd=Math.max(WH+3,tl*.8);
+    for(i=0;i<S.wins.length;i++){var s=winSpan(S.wins[i]);if(!s)continue;d=distSeg(p.x,p.y,s.x1,s.y1,s.x2,s.y2).d;if(d<=bd){bd=d;best={kind:"win",id:S.wins[i].id}}}
+    if(best)return best;
+  }
+  if(layerOn("wall",any)){
+    bd=Math.max(WH+3,tl*.8);
+    for(i=0;i<S.walls.length;i++){var g=wallGeom(S.walls[i]);if(!g)continue;d=distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d;if(d<=bd){bd=d;best={kind:"wall",id:S.walls[i].id}}}
+  }
+  return best;
+}
+function snapPt(p,ex){
+  var tol=clamp(12/view.k,4,16),x=snapTo(p.x,5),y=snapTo(p.y,5),best=null,bd=tol,k,n;
+  for(k in S.nodes){if(k===ex)continue;n=S.nodes[k];var d=dist(p.x,p.y,n.x,n.y);if(d<bd){bd=d;best=n}}
+  if(best)return{x:best.x,y:best.y,magnet:true};
+  var ax=null,ay=null,tt=tol*.7;
+  for(k in S.nodes){if(k===ex)continue;n=S.nodes[k];if(Math.abs(p.x-n.x)<tt)ax=n.x;if(Math.abs(p.y-n.y)<tt)ay=n.y}
+  if(ax!=null)x=ax;if(ay!=null)y=ay;
+  return{x:x,y:y};
+}
+function snapEnd(a,p){
+  var q=snapPt(p);
+  if(q.magnet)return q;
+  var dx=q.x-a.x,dy=q.y-a.y;
+  if(Math.abs(dy)<Math.abs(dx)*.14)q.y=a.y;else if(Math.abs(dx)<Math.abs(dy)*.14)q.x=a.x;
+  return q;
+}
+
+/* ---------- toques y arrastres ---------- */
+function startMove(kind,obj,p){
+  if(kind==="sym"||kind==="txt")return{kind:"move",o:obj,ox:obj.x-p.x,oy:obj.y-p.y,step:kind==="sym"?5:2};
+  if(kind==="win"){var s=winSpan(obj);return{kind:"winmove",o:obj,grab:(p.x-s.g.A.x)*s.ux+(p.y-s.g.A.y)*s.uy-s.off}}
+  if(kind==="wall"){var g=wallGeom(obj);return{kind:"wallmove",o:obj,g:g,A0:{x:g.A.x,y:g.A.y},B0:{x:g.B.x,y:g.B.y},p0:p,s0:cloneGeo()}}
+  if(kind==="dim")return{kind:"dimmove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
+  return{kind:"pan"};
+}
+function cloneGeo(){return JSON.parse(JSON.stringify({nodes:S.nodes,wins:S.wins}))}
+function restoreGeo(s0){var c=JSON.parse(JSON.stringify(s0));S.nodes=c.nodes;S.wins=c.wins}
+function panDrag(tapDeselect){return{kind:"pan",c0:{cx:view.cx,cy:view.cy},tapDeselect:!!tapDeselect}}
+function onDown(e){
+  var p=toWorld(e.clientX,e.clientY);
+  down={x:e.clientX,y:e.clientY,p:p,moved:false};drag=null;
+  if(e.pointerType==="mouse"&&(e.button===1||e.button===2)){drag=panDrag(false);return}
+  if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
+  if(TOOL==="select"){
+    var hd=pickHandle(p);
+    if(hd){
+      var o0=selObj();
+      if(sel.kind==="wall")drag={kind:"node",id:hd.h==="a"?o0.a:o0.b,s0:cloneGeo()};
+      else if(sel.kind==="win")drag={kind:"winend",o:o0,h:hd.h};
+      else if(sel.kind==="dim")drag={kind:"dimend",o:o0,h:hd.h};
+      return;
+    }
+    var o=pickObj(p);
+    /* con varias elegidas, arrastrar una de ellas las mueve todas; tocarla (sin arrastrar) la deja sola */
+    if(o&&ms&&msHas(o)){drag=startMultiMove(p,o);return}
+    if(o){
+      var was=sel&&sel.kind===o.kind&&sel.id===o.id;
+      /* con el dedo, una pieza que no estaba elegida no se toma al instante: un dedo solo desplaza el plano
+         y para tomarla hay que mantenerla presionada (así no se eligen piezas sin querer al desplazarse) */
+      if(e.pointerType==="touch"&&!was){drag=holdDrag(o,e);return}
+      /* una pieza de un grupo elige todo el grupo (salvo que ya estuviera elegida sola) */
+      var gs=was?null:groupSet(o);
+      if(gs){selectMulti(gs,true);drag=startMultiMove(p,o);drag.fresh=true;return}
+      selectObj(o,true);
+      if(o.kind==="sym"||o.kind==="txt"||o.kind==="win"||was)drag=startMove(o.kind,selObj(),p);
+      else drag=panDrag(false);
+    }else drag=panDrag(true);
+  }else if(TOOL==="multi"){
+    var mo=pickObj(p);
+    if(mo&&msHas(mo))drag=startMultiMove(p,mo);
+    else drag={kind:"marquee",a:p,b:null,hit:mo,hot:[]};
+  }else if(TOOL==="wall"||TOOL==="dim"){
+    var a=snapPt(p);drag={kind:TOOL==="wall"?"newwall":"newdim",a:a,b:null};
+  }else{
+    /* con una herramienta de poner activa, tocar algo ya puesto del mismo tipo lo selecciona y lo mueve, en vez de poner otro encima */
+    var tp=toolPick(p);
+    if(tp){
+      if(e.pointerType==="touch"&&!(sel&&sel.kind===tp.kind&&sel.id===tp.id)){drag=holdDrag(tp,e);return}
+      selectObj(tp,true);drag=startMove(tp.kind,selObj(),p);
+    }else drag=panDrag(false);
+  }
+}
+function toolPick(p){
+  var o=pickObj(p);if(!o)return null;
+  if(TOOL==="win")return o.kind==="win"?o:null;
+  if(TOOL==="txt")return o.kind==="txt"?o:null;
+  return o.kind==="sym"?o:null;
+}
+function onMove(e){
+  if(!drag||!down)return;
+  var dxs=e.clientX-down.x,dys=e.clientY-down.y;
+  if(drag.kind==="hold"){
+    /* se movió antes de tiempo: era un desplazamiento, no una pieza que se quería tomar */
+    if(Math.hypot(dxs,dys)<=HOLD_SLOP)return;
+    endHold();drag.kind="pan";down.moved=true;
+  }
+  if(!down.moved&&Math.hypot(dxs,dys)>5)down.moved=true;
+  if(!down.moved)return;
+  var p=toWorld(e.clientX,e.clientY),o=drag.o,t,q;
+  switch(drag.kind){
+    case "pan":case "alignpick":
+      view.cx=drag.c0.cx-dxs/view.k;view.cy=drag.c0.cy-dys/view.k;clampView();applyView();renderOverlay();break;
+    case "move":
+      var nx=snapTo(p.x+drag.ox,drag.step),ny=snapTo(p.y+drag.oy,drag.step);
+      if(nx!==o.x||ny!==o.y){o.x=nx;o.y=ny;schedule()}break;
+    case "winmove":
+      var s=winSpan(o);t=(p.x-s.g.A.x)*s.ux+(p.y-s.g.A.y)*s.uy;
+      var no=clamp(snapTo(t-drag.grab,5),0,Math.max(0,s.L-s.len));
+      if(no!==o.off){o.off=no;schedule()}break;
+    case "winend":
+      var w=winSpan(o);t=(p.x-w.g.A.x)*w.ux+(p.y-w.g.A.y)*w.uy;t=snapTo(t,5);
+      if(drag.h==="s"){var st=clamp(t,0,w.off+w.len-6);o.len=w.off+w.len-st;o.off=st}
+      else{o.len=clamp(t-w.off,6,w.L-w.off)}
+      schedule();break;
+    case "wallmove":
+      var dd=snapTo((p.x-drag.p0.x)*drag.g.nx+(p.y-drag.p0.y)*drag.g.ny,5);
+      restoreGeo(drag.s0);
+      moveNodes([[o.a,drag.A0.x+drag.g.nx*dd,drag.A0.y+drag.g.ny*dd],[o.b,drag.B0.x+drag.g.nx*dd,drag.B0.y+drag.g.ny*dd]]);
+      schedule();break;
+    case "node":
+      q=snapPt(p,drag.id);restoreGeo(drag.s0);moveNode(drag.id,q.x,q.y);schedule();break;
+    case "dimend":
+      q=snapPt(p);if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}schedule();break;
+    case "dimmove":
+      var ddx=snapTo(p.x-drag.p0.x,5),ddy=snapTo(p.y-drag.p0.y,5);
+      o.x1=drag.s.x1+ddx;o.y1=drag.s.y1+ddy;o.x2=drag.s.x2+ddx;o.y2=drag.s.y2+ddy;schedule();break;
+    case "newwall":case "newdim":
+      drag.b=snapEnd(drag.a,p);renderOverlay();break;
+    case "multimove":
+      var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5);
+      if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy);schedule()}break;
+    case "marquee":
+      drag.b=p;drag.hot=marqueeItems(drag.a,p);renderOverlay();break;
+  }
+}
+function onUp(){
+  var d=drag;drag=null;
+  if(!d||!down)return;
+  if(d.kind==="hold"){
+    /* toque corto sobre una pieza: la elige (si es de un grupo, elige el grupo) */
+    endHold();
+    var gh=TOOL==="select"?groupSet(d.hit):null;
+    if(gh)selectMulti(gh,true);else selectObj(d.hit,true);
+    return;
+  }
+  var moved=down.moved;
+  if(d.kind==="marquee"){
+    renderOverlay();
+    if(moved&&d.b)msAddItems(marqueeItems(d.a,d.b));
+    else if(!moved&&d.hit)msToggle(d.hit);
+    return;
+  }
+  if(d.kind==="newwall"||d.kind==="newdim"){
+    var b=d.b;renderOverlay();
+    if(moved&&b&&dist(d.a.x,d.a.y,b.x,b.y)>=12){
+      if(d.kind==="newwall"){addWall(d.a.x,d.a.y,b.x,b.y);commit();toast("Pared agregada ("+fmtM(dist(d.a.x,d.a.y,b.x,b.y))+" m)","Deshacer",undo)}
+      else{
+        var dm={id:newId("d"),x1:d.a.x,y1:d.a.y,x2:b.x,y2:b.y,s:fmtM(dist(d.a.x,d.a.y,b.x,b.y))+" m",sz:16};
+        S.dims.push(dm);TOOL="select";setTool("select");commit();selectObj({kind:"dim",id:dm.id});
+      }
+    }
+    return;
+  }
+  if(moved){
+    if(d.kind==="pan"||d.kind==="alignpick")return;
+    if(d.kind==="node"){mergeNodeAt(d.id)}
+    commit();return;
+  }
+  /* toque sin arrastrar */
+  if(d.kind==="multimove"){if(TOOL==="multi")msToggle(d.hit);else if(!d.fresh)selectObj(d.hit);return}
+  if(d.kind==="alignpick"){applyAlign(down.p);return}
+  if(d.kind==="pan"&&d.tapDeselect&&TOOL==="select"){
+    var lh=pickObj(down.p,true);
+    if(lh&&LAY.lock[lh.kind])toast("«"+layerName(lh.kind)+"» está bloqueada. Suéltala en Capas para editarla.");
+    selectObj(null);return;
+  }
+  if(TOOL!=="select"&&d.kind==="pan"&&down)tapTool(down.p);
+}
+function tapTool(p){
+  var o;
+  if(SYMX[TOOL]){
+    sel=null;o=addSym(TOOL,snapTo(p.x,5),snapTo(p.y,5));commit();
+    toast(computeRefs()[o.id]+" agregado","Deshacer",undo);return;
+  }
+  switch(TOOL){
+    case "t120":case "t240":case "luz":case "sw":case "tab":
+      sel=null;o=addSym(TOOL,snapTo(p.x,5),snapTo(p.y,5));commit();
+      toast(computeRefs()[o.id]+" agregado","Deshacer",undo);break;
+    case "win":
+      var near=1e9;S.walls.forEach(function(w){var g=wallGeom(w);if(g)near=Math.min(near,distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d)});
+      if(near>Math.max(22,34/view.k)){toast("Toca sobre una pared");break}
+      var v=addWindowNear(p.x,p.y);if(v){commit();selectObj({kind:"win",id:v.id})}break;
+    case "txt":
+      var t={id:newId("t"),x:snapTo(p.x,2),y:snapTo(p.y,2),s:"Texto",sz:17,an:"start",col:"ink",hand:0,rot:0,ch:0,ul:0,jit:.7};
+      S.txts.push(t);TOOL="select";setTool("select");commit();selectObj({kind:"txt",id:t.id});
+      setTimeout(function(){var i=inspRefs.text;if(i){i.focus();i.select()}},60);break;
+  }
+}
+/* ---------- tomar una pieza con el dedo: mantener presionado ---------- */
+var HOLD_MS=380,HOLD_SLOP=9,holdT=0,holdEl=null,COARSE=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+function holdRing(cls,x,y){
+  if(!holdEl){holdEl=h("div",{id:"holdring"});stage.appendChild(holdEl)}
+  holdEl.className="";
+  if(!cls)return;
+  var r=stageRect();holdEl.style.left=(x-r.left)+"px";holdEl.style.top=(y-r.top)+"px";
+  void holdEl.offsetWidth;holdEl.className=cls;
+}
+function endHold(){
+  if(holdT){clearTimeout(holdT);holdT=0}
+  if(holdEl&&holdEl.className==="go")holdEl.className="";
+}
+function holdDrag(o,e){
+  endHold();holdRing("go",e.clientX,e.clientY);
+  holdT=setTimeout(fireHold,HOLD_MS);
+  return{kind:"hold",hit:o,c0:{cx:view.cx,cy:view.cy},tapDeselect:false};
+}
+function fireHold(){
+  holdT=0;
+  var d=drag,ids=Object.keys(ptrs);
+  if(!d||d.kind!=="hold"||!down||ids.length!==1)return;
+  var q=ptrs[ids[0]],p=toWorld(q.x,q.y),o=d.hit;
+  /* desde aquí el arrastre cuenta desde donde está el dedo ahora */
+  down.x=q.x;down.y=q.y;down.p=p;down.moved=false;
+  try{if(navigator.vibrate)navigator.vibrate(14)}catch(_){}
+  holdRing("ok",q.x,q.y);
+  var gs=TOOL==="select"?groupSet(o):null;
+  if(gs){selectMulti(gs,true);drag=startMultiMove(p,o);drag.fresh=true;return}
+  selectObj(o,true);
+  drag=startMove(o.kind,selObj(),p);
+}
+/* ---------- punteros: un dedo arrastra, dos dedos acercan ---------- */
+function startGesture(){
+  var ids=Object.keys(ptrs),a=ptrs[ids[0]],b=ptrs[ids[1]];
+  gest={d0:Math.max(10,dist(a.x,a.y,b.x,b.y)),k0:view.k,w0:toWorld((a.x+b.x)/2,(a.y+b.y)/2)};
+}
+function moveGesture(){
+  var ids=Object.keys(ptrs);if(ids.length<2)return;
+  var a=ptrs[ids[0]],b=ptrs[ids[1]],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=stageRect(),kl=kLimits();
+  var k2=clamp(gest.k0*dist(a.x,a.y,b.x,b.y)/gest.d0,kl[0],kl[1]);
+  view.k=k2;view.cx=gest.w0.x-(mx-r.left-r.width/2)/k2;view.cy=gest.w0.y-(my-r.top-r.height/2)/k2;
+  clampView();applyView();renderOverlay();
+}
+function bindStage(){
+  stage.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&e.button>2)return;
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+    ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+    var n=Object.keys(ptrs).length;
+    if(n===2){endHold();drag=null;down=null;startGesture();return}
+    if(n>2)return;
+    onDown(e);
+  });
+  stage.addEventListener("pointermove",function(e){
+    if(!ptrs[e.pointerId])return;
+    ptrs[e.pointerId].x=e.clientX;ptrs[e.pointerId].y=e.clientY;
+    if(gest){moveGesture();return}
+    onMove(e);
+  });
+  function up(e){
+    if(!ptrs[e.pointerId])return;
+    delete ptrs[e.pointerId];
+    if(gest){if(Object.keys(ptrs).length<2)gest=null;return}
+    if(e.type==="pointercancel"){endHold();drag=null;return}
+    onUp();
+  }
+  stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+  stage.addEventListener("wheel",function(e){e.preventDefault();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX,e.clientY)},{passive:false});
+  stage.addEventListener("contextmenu",function(e){e.preventDefault()});
+}
+
+/* ---------- acciones sobre lo seleccionado ---------- */
+function deleteSel(){
+  var o=selObj();if(!o)return;
+  switch(sel.kind){
+    case "sym":S.syms=S.syms.filter(function(x){return x!==o});break;
+    case "txt":S.txts=S.txts.filter(function(x){return x!==o});break;
+    case "dim":S.dims=S.dims.filter(function(x){return x!==o});break;
+    case "win":S.wins=S.wins.filter(function(x){return x!==o});break;
+    case "wall":deleteWall(o.id);break;
+  }
+  sel=null;commit();
+}
+function dupSel(){
+  var o=selObj();if(!o)return;
+  if(sel.kind==="sym"){
+    var c=JSON.parse(JSON.stringify(o));c.id=newId("s");delete c.g;c.x=r1(o.x+25);c.y=r1(o.y+25);S.syms.push(c);commit();selectObj({kind:"sym",id:c.id});
+  }else if(sel.kind==="txt"){
+    var c2=JSON.parse(JSON.stringify(o));c2.id=newId("t");delete c2.g;c2.x=o.x+10;c2.y=o.y+20;c2.ch=0;S.txts.push(c2);commit();selectObj({kind:"txt",id:c2.id});
+  }
+}
+function setWallLen(w,meters){
+  var g=wallGeom(w);if(!g||!(meters>0))return;
+  var first=aIsFirst(g),far=first?w.b:w.a,near=first?w.a:w.b,N=S.nodes[near],F=S.nodes[far];
+  var dx=F.x-N.x,dy=F.y-N.y,L=Math.hypot(dx,dy)||1,L2=Math.max(10,meters*S.ppm);
+  moveNode(far,N.x+dx/L*L2,N.y+dy/L*L2);
+}
+function winVals(v){
+  var s=winSpan(v),first=aIsFirst(s.g);
+  return{len:s.len,from:first?s.off:(s.L-s.off-s.len),L:s.L,horiz:s.g.horiz};
+}
+function setWinVals(v,from,len){
+  var s=winSpan(v),first=aIsFirst(s.g),L=s.L;
+  len=clamp(len,6,L);from=clamp(from,0,Math.max(0,L-len));
+  v.len=r1(len);v.off=r1(first?from:(L-from-len));normWins();
+}
+
+/* ---------- barra de ajustes (aparece al elegir algo) ---------- */
+var inspRefs={};
+function mkNum(val,cb,label){
+  var i=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":label});i.value=val;
+  i.addEventListener("change",function(){var n=parseNum(i.value);if(n!=null&&n>=0)cb(n);else syncInsp()});
+  i.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();i.blur()}});
+  return i;
+}
+function mkBtn(txt,cls,fn,label){
+  var b=h("button",{type:"button",class:"bt"+(cls?" "+cls:""),text:txt});if(label)b.setAttribute("aria-label",label);
+  b.addEventListener("click",fn);return b;
+}
+/* ---------- ajustes finos: mover escribiendo la medida, alinear y girar ---------- */
+var adjOpen=false,adjAmt="10",alignMode=null;
+function parseCm(t){
+  var m=String(t).trim().toLowerCase().replace(",",".").match(/^(\d+(?:\.\d+)?|\.\d+)\s*(mm|cm|m)?$/);
+  if(!m)return null;
+  var n=parseFloat(m[1]),u=m[2]||"cm";
+  return u==="m"?n*100:(u==="mm"?n/10:n);
+}
+function normRot(a){a=((a%360)+360)%360;if(a>180)a-=360;return r1(a)}
+function dirVec(d){return d==="l"?[-1,0]:(d==="r"?[1,0]:(d==="u"?[0,-1]:[0,1]))}
+function moveOk(kind,o,d){
+  if(kind==="win"){var q=winVals(o);return q.horiz?(d==="l"||d==="r"):(d==="u"||d==="d")}
+  if(kind==="wall"){var g=wallGeom(o),v=dirVec(d);return!!g&&Math.abs(v[0]*g.nx+v[1]*g.ny)>=.5}
+  return true;
+}
+/* mueve lo elegido hacia l/r/u/d una distancia en unidades de hoja. false si no se movió nada */
+function moveSelBy(d,u){
+  var o=selObj();if(!o||!moveOk(sel.kind,o,d))return false;
+  var v=dirVec(d),dx=v[0]*u,dy=v[1]*u,k=sel.kind;
+  if(k==="sym"||k==="txt"){o.x=r1(o.x+dx);o.y=r1(o.y+dy)}
+  else if(k==="dim"){o.x1=r1(o.x1+dx);o.y1=r1(o.y1+dy);o.x2=r1(o.x2+dx);o.y2=r1(o.y2+dy)}
+  else if(k==="win"){var q=winVals(o);setWinVals(o,q.from+(q.horiz?dx:dy),q.len)}
+  else if(k==="wall"){
+    var g=wallGeom(o),a=dx*g.nx+dy*g.ny;
+    moveNodes([[o.a,g.A.x+g.nx*a,g.A.y+g.ny*a],[o.b,g.B.x+g.nx*a,g.B.y+g.ny*a]]);
+  }
+  if(!commit())return false;
+  ensureVisible();return true;
+}
+function nudge(d){
+  var cm=parseCm(adjAmt);
+  if(cm==null||!(cm>0)){toast("Escribe cuánto mover: 10 (cm) o 0,5 m");return}
+  if(moveSelBy(d,cm*S.ppm/100)===false)toast("No se puede mover más en esa dirección");
+}
+function setSelRot(deg){
+  var o=selObj();if(!o||(sel.kind!=="sym"&&sel.kind!=="txt"))return;
+  var v=normRot(deg);
+  if(sel.kind==="sym"){if(v)o.rot=v;else delete o.rot}else o.rot=v;
+  commit();
+}
+function cancelAlign(){var a=alignMode||cotaMode;alignMode=null;cotaMode=null;if(a)renderInsp()}
+function startAlign(axis){
+  if(alignMode&&alignMode.axis===axis){cancelAlign();renderInsp();return}
+  alignMode={axis:axis};
+  renderInsp();
+}
+/* punto de referencia de otra pieza para alinear; null si esa pieza no sirve */
+function alignRef(hit,axis,cur){
+  var o=objOf(hit.kind,hit.id);if(!o)return null;
+  if(hit.kind==="sym"||hit.kind==="txt")return axis==="y"?o.y:o.x;
+  if(hit.kind==="win"){var s=winSpan(o);return s?(axis==="y"?(s.y1+s.y2)/2:(s.x1+s.x2)/2):null}
+  if(hit.kind==="wall"){
+    var g=wallGeom(o);if(!g)return null;
+    if(axis==="y"){if(Math.abs(g.ux)<.02)return null;return g.A.y+g.uy*((cur.x-g.A.x)/g.ux)}
+    if(Math.abs(g.uy)<.02)return null;return g.A.x+g.ux*((cur.y-g.A.y)/g.uy);
+  }
+  return null;
+}
+function applyAlign(p){
+  var cur=selObj(),axis=alignMode&&alignMode.axis;if(!cur||!axis){cancelAlign();return}
+  var hit=pickObj(p,true);
+  if(!hit){cancelAlign();renderInsp();return}
+  if(hit.kind===sel.kind&&hit.id===sel.id){toast("Toca otra pieza, no la misma");return}
+  var ref=alignRef(hit,axis,cur);
+  if(ref==null){toast("Con esa no se puede alinear. Toca otra");return}
+  cancelAlign();
+  if(axis==="y")cur.y=r1(ref);else cur.x=r1(ref);
+  if(commit()){toast("Alineada");ensureVisible()}else{toast("Ya estaba alineada");renderInsp()}
+}
+function adjBlock(kind,o){
+  var w=h("div",{class:"adjw"});
+  function row(label,items){
+    var r=h("div",{class:"adj"});r.appendChild(h("span",{class:"lb",text:label}));
+    items.forEach(function(x){r.appendChild(x)});w.appendChild(r);
+  }
+  var ai=h("input",{type:"text",inputmode:"decimal",class:"num sm","aria-label":"Cuánto mover, en centímetros"});
+  ai.value=adjAmt;
+  ai.addEventListener("input",function(){adjAmt=ai.value});
+  ai.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ai.blur()}});
+  var mv=[ai,h("span",{class:"un",text:"cm"})];
+  [["l","←","izquierda"],["r","→","derecha"],["u","↑","arriba"],["d","↓","abajo"]].forEach(function(d){
+    var b=mkBtn(d[1],"sq ar",function(){nudge(d[0])},"Mover hacia "+d[2]);
+    b.disabled=!moveOk(kind,o,d[0]);b.setAttribute("data-d",d[0]);mv.push(b);
+  });
+  row("Mover",mv);
+  row("A pared",wallBtnRow(toWall,"Llevar hasta la pared de la ",function(d){return moveOk(kind,o,d)}));
+  if(kind==="sym"||kind==="txt"){
+    row("Alinear",[
+      mkBtn("↔ Misma fila","mini al"+(alignMode&&alignMode.axis==="y"?" on":""),function(){startAlign("y")},"Poner en la misma fila que otra pieza"),
+      mkBtn("↕ Misma columna","mini al"+(alignMode&&alignMode.axis==="x"?" on":""),function(){startAlign("x")},"Poner en la misma columna que otra pieza")
+    ]);
+    var ri=h("input",{type:"text",inputmode:"decimal",class:"num sm","aria-label":"Giro en grados"});
+    ri.value=String(o.rot||0);inspRefs.rot=ri;
+    ri.addEventListener("change",function(){var n=parseNum(ri.value);if(n!=null)setSelRot(n);else renderInsp()});
+    ri.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ri.blur()}});
+    row("Girar",[
+      mkBtn("↺ 90°","",function(){var c=selObj();if(c)setSelRot((c.rot||0)-90)},"Girar 90 grados a la izquierda"),
+      mkBtn("↻ 90°","",function(){var c=selObj();if(c)setSelRot((c.rot||0)+90)},"Girar 90 grados a la derecha"),
+      ri,h("span",{class:"un",text:"°"})
+    ]);
+  }
+  return w;
+}
+function pieceStep(dir){
+  if(!sel)return;
+  var r=objStep(sel.kind,sel.id,dir);
+  if(r==="mal")toast("Esa posición ya no encaja con las paredes de ahora");
+}
+function rotBtn(){
+  return mkBtn("↻ Girar","",function(){var c=selObj();if(c)setSelRot((c.rot||0)+90)},"Girar 90 grados a la derecha");
+}
+function adjToggle(){
+  return mkBtn(adjOpen?"Ajustar ▴":"Ajustar ▾",adjOpen?"on":"",function(){
+    adjOpen=!adjOpen;cancelAlign();renderInsp();ensureVisible();
+  },"Mover con medidas, alinear y girar");
+}
+function renderInsp(){
+  var box=$("insp");box.textContent="";inspRefs={};
+  if(cotaMode){if(renderCotaInsp(box))return;cotaMode=null}
+  if(ms||TOOL==="multi"){renderMultiInsp(box);return}
+  var o=selObj();
+  if(!o){sel=null;box.hidden=true;return}
+  box.hidden=false;
+  if(alignMode){
+    var al=h("div",{class:"alt",text:alignMode.axis==="y"?"Toca la otra pieza para ponerla en su misma fila":"Toca la otra pieza para ponerla en su misma columna"});
+    box.appendChild(al);
+    box.appendChild(mkBtn("Cancelar","",function(){cancelAlign()}));
+    return;
+  }
+  var kind=sel.kind,refs=computeRefs(),ti=h("div",{class:"ti"}),title="",sub="";
+  if(kind==="sym"){title=refs[o.id];sub=o.on===0?"tachado, no cuenta":""}
+  else if(kind==="win"){title="Ventana"}
+  else if(kind==="wall"){title="Pared"}
+  else if(kind==="txt"){title="Texto"}
+  else if(kind==="dim"){title="Medida"}
+  if(o.g&&groupSet({kind:kind,id:o.id}))sub=(sub?sub+" · ":"")+"en un grupo";
+  ti.appendChild(h("span",{text:title}));if(sub)ti.appendChild(h("i",{text:sub}));
+  var oc=objCan(kind,o.id),hb=h("span",{class:"hb"});
+  inspRefs.pb=mkBtn("↶ Atrás","mini",function(){pieceStep(-1)},"Atrás solo para esta pieza");
+  inspRefs.pf=mkBtn("Adelante ↷","mini",function(){pieceStep(1)},"Adelante solo para esta pieza");
+  inspRefs.pb.disabled=!oc.back;inspRefs.pf.disabled=!oc.fwd;
+  if(kind==="wall"||kind==="win")hb.appendChild(mkBtn("Cota","mini",function(){if(sel)cotaOpen([{kind:sel.kind,id:sel.id}])},"Poner una cota a esta pieza"));
+  hb.appendChild(inspRefs.pb);hb.appendChild(inspRefs.pf);ti.appendChild(hb);
+  box.appendChild(ti);
+  if(kind==="sym"){
+    var sl=h("select",{"aria-label":"Tipo",class:"tipo"});
+    function tipoOpt(k){var op=h("option",{value:k,text:SYMNAME[k]});if(k===o.t)op.selected=true;return op}
+    var og0=h("optgroup",{label:"Básicos"});["t120","t240","luz","sw","tab"].forEach(function(k){og0.appendChild(tipoOpt(k))});sl.appendChild(og0);
+    XSYM_GROUPS.forEach(function(gr){var og=h("optgroup",{label:gr[0]});gr[1].forEach(function(k){og.appendChild(tipoOpt(k))});sl.appendChild(og)});
+    sl.addEventListener("change",function(){var c=selObj();if(c){c.t=sl.value;if(c.t==="luz"&&!c.r)c.r=13;commit()}});
+    box.appendChild(sl);
+    box.appendChild(mkBtn(o.on===0?"Contar":"Tachar",o.on===0?"on":"",function(){var c=selObj();if(c){c.on=c.on===0?1:0;commit()}}));
+    box.appendChild(rotBtn());
+    box.appendChild(mkBtn("Duplicar","",dupSel));
+    box.appendChild(adjToggle());
+    box.appendChild(mkBtn("Borrar","red",deleteSel));
+  }else if(kind==="win"){
+    var vv=winVals(o);
+    inspRefs.wlen=mkNum(fmtM(vv.len),function(n){var c=selObj();if(!c)return;var q=winVals(c);setWinVals(c,q.from,n*S.ppm);commit()},"Largo en metros");
+    inspRefs.wfrom=mkNum(fmtM(vv.from),function(n){var c=selObj();if(!c)return;var q=winVals(c);setWinVals(c,n*S.ppm,q.len);commit()},"Distancia desde la esquina");
+    box.appendChild(h("label",{class:"f"},["Largo (m)",inspRefs.wlen]));
+    box.appendChild(h("label",{class:"f"},[vv.horiz?"Desde la izquierda (m)":"Desde arriba (m)",inspRefs.wfrom]));
+    box.appendChild(adjToggle());
+    box.appendChild(mkBtn("Borrar","red",deleteSel));
+  }else if(kind==="wall"){
+    var gm=wallGeom(o);
+    inspRefs.wall=mkNum(fmtM(gm.L),function(n){
+      var c=selObj();if(!c)return;
+      if(calib){var g2=wallGeom(c);if(n>0){S.ppm=clamp(g2.L/n,10,400)}calib=false}
+      else setWallLen(c,n);
+      commit();
+    },"Largo de la pared en metros");
+    var lab=h("label",{class:"f"},[calib?"Mide en realidad (m)":"Largo (m)",inspRefs.wall]);
+    box.appendChild(lab);
+    var cb=mkBtn("Calibrar",calib?"on":"",function(){calib=!calib;renderInsp()});
+    box.appendChild(cb);
+    box.appendChild(adjToggle());
+    box.appendChild(mkBtn("Borrar","red",deleteSel));
+    box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%"},[calib?"Escribe cuánto mide esta pared de verdad y todo el plano se ajusta a esa escala.":"Arrastra la pared (o sus puntas). Si cambias el largo, se mueve el extremo derecho o de abajo."]));
+  }else if(kind==="txt"){
+    var ti2=h("input",{type:"text",class:"wide","aria-label":"Texto"});ti2.value=o.s;inspRefs.text=ti2;
+    ti2.addEventListener("input",function(){var c=selObj();if(c){c.s=ti2.value;schedule()}});
+    ti2.addEventListener("change",function(){commit()});
+    ti2.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ti2.blur()}});
+    box.appendChild(ti2);
+    box.appendChild(mkBtn("A−","sq",function(){var c=selObj();if(c){c.sz=Math.max(9,c.sz-2);commit()}},"Más chica"));
+    box.appendChild(mkBtn("A+","sq",function(){var c=selObj();if(c){c.sz=Math.min(64,c.sz+2);commit()}},"Más grande"));
+    box.appendChild(mkBtn(o.col==="red"?"Rojo":"Azul",o.col==="red"?"red":"on",function(){var c=selObj();if(c){c.col=c.col==="red"?"ink":"red";commit()}}));
+    box.appendChild(rotBtn());
+    box.appendChild(adjToggle());
+    box.appendChild(mkBtn("Borrar","red",deleteSel));
+  }else if(kind==="dim"){
+    var di=h("input",{type:"text",class:"wide","aria-label":"Texto de la medida"});di.value=o.s;inspRefs.text=di;
+    di.addEventListener("input",function(){var c=selObj();if(c){c.s=di.value;schedule()}});
+    di.addEventListener("change",function(){commit()});
+    di.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();di.blur()}});
+    box.appendChild(di);
+    box.appendChild(mkBtn("Medir","",function(){var c=selObj();if(c){c.s=fmtM(dist(c.x1,c.y1,c.x2,c.y2))+" m";commit()}}));
+    box.appendChild(adjToggle());
+    box.appendChild(mkBtn("Borrar","red",deleteSel));
+  }
+  if(adjOpen&&!calib)box.appendChild(adjBlock(kind,o));
+}
+/* actualiza los números de la barra mientras se arrastra (sin reconstruirla) */
+function syncInsp(){
+  var o=selObj();if(!o||$("insp").hidden)return;
+  function put(i,v){if(i&&document.activeElement!==i)i.value=v}
+  if(sel.kind==="win"){var q=winVals(o);put(inspRefs.wlen,fmtM(q.len));put(inspRefs.wfrom,fmtM(q.from))}
+  else if(sel.kind==="wall"&&!calib){var g=wallGeom(o);if(g)put(inspRefs.wall,fmtM(g.L))}
+}
+
+/* ---------- pestañas, menú y diálogos ---------- */
+function showTab(which){
+  listOn=which==="list";
+  $("viewPlan").hidden=listOn;$("viewList").hidden=!listOn;$("tools").hidden=listOn;
+  $("tabPlan").classList.toggle("on",!listOn);$("tabList").classList.toggle("on",listOn);
+  closeMenu();
+  if(listOn)refreshList();else{applyView();render()}
+}
+function closeMenu(){$("menu").hidden=true}
+var resetArmed=false,blankArmed=false;
+function openMenu(){
+  var m=$("menu");
+  if(!m.hidden){m.hidden=true;return}
+  m.textContent="";resetArmed=false;blankArmed=false;
+  function item(txt,fn,keep){var b=h("button",{type:"button",text:txt});b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
+  if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
+  else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
+  item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
+  item("Machotes y cuartos…",function(){openMachotes()});
+  item("Cómo se usa",function(){openHelp()});
+  item("Ver toda la hoja",function(){showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10)});
+  item("Centrar en el plano",function(){showTab("plan");fitBox(planBox())});
+  item("Versiones guardadas…",function(){openVersions()});
+  item("Copia del plano (.json)",function(){openBackup()});
+  item("Plano en blanco",function(b){
+    if(!blankArmed){blankArmed=true;b.textContent="Toca otra vez para confirmar";b.style.color="#b3141f";return}
+    closeMenu();newBlankPlan();
+  },true);
+  item("Volver al croquis original",function(b){
+    if(!resetArmed){resetArmed=true;b.textContent="Toca otra vez para confirmar";b.style.color="#b3141f";return}
+    closeMenu();replacePlan(initialState(),"Plano original restaurado");
+  },true);
+  m.appendChild(h("div",{class:"st",id:"saveSt",text:saveStatusText()}));
+  m.hidden=false;
+}
+function openHelp(){
+  var d=$("dlg");d.textContent="";
+  var li=function(a,b){return h("li",{},[h("b",{text:a}),b])};
+  d.appendChild(h("div",{class:"box"},[h("h3",{text:"Cómo se usa"}),h("ul",{class:"help"},[
+    li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),
+    li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso y medidor."),
+    li("Pared y medida: ","elige Pared o Medida y arrastra de un punto a otro."),
+    li("Dos dedos: ","acercan y alejan el plano. Un dedo lo desplaza."),
+    li("Lista: ","la pestaña de arriba se arma sola con lo que hay en el plano. Ahí agregas otros materiales y marcas lo que ya compraste."),
+    li("Varias: ","toca «Varias» abajo (junto a Mover). Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con varias elegidas, arrastra una y se mueven todas; también puedes girarlas, duplicarlas, alinearlas, repartirlas parejo o borrarlas juntas. «Todas» elige todo lo que no esté bloqueado en Capas. Paredes y ventanas también entran: así mueves un cuarto entero."),
+    li("Cota: ","elige varias piezas o paredes con «Varias» (o toca una pared sola) y toca «Cota». Te pregunta el lado (arriba, abajo, izquierda o derecha) y pone la medida de la primera a la última, ya escrita. Arriba y abajo miden el ancho; izquierda y derecha, el alto."),
+    li("Agrupar: ","con varias elegidas, toca «Agrupar». Desde ahí, al tocar una pieza se elige todo el grupo y se mueve junto. Toca otra vez una pieza del grupo para editarla sola. «Desagrupar» las suelta."),
+    li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
+    li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
+    li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
+    li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes o símbolos mientras editas, para no tocarlos sin querer. El PDF siempre sale completo."),
+    li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
+    li("Machotes: ","en el menú, «Machotes y cuartos». «Armar un cuarto» te da cuatro paredes con sus medidas (ancho × largo, en metros). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras. «Plano en blanco» (en el menú) empieza de cero."),
+    li("Medidas para dibujar: ","en la pestaña Lista, toca «Medidas». Trae el plano con números (P = pared, V = ventana), tablas con las coordenadas en metros, cm o mm desde la esquina de abajo a la izquierda, y «Guardar DXF» para abrirlo en AutoCAD o SketchUp Pro.")
+  ]),h("div",{class:"acts"},[mkBtn("Entendido","on",function(){d.hidden=true})])]));
+  d.hidden=false;
+}
+/* ---------- copia del plano en archivo (.json) o en texto ---------- */
+function planEnvelope(){
+  var B=computeBOM();
+  return JSON.stringify({tipo:"plano-electrico",version:1,guardado:new Date().toISOString(),
+    resumen:{salidas:B.salidas,tomas:B.c.t120+B.c.t240,interruptores:B.c.sw,luces:B.c.luz},plano:S});
+}
+function parsePlanText(text){
+  var s=String(text||"").replace(/^﻿/,"").trim(),o;
+  if(!s)return null;
+  try{o=JSON.parse(s)}catch(_){return null}
+  if(o&&o.tipo==="plano-electrico"&&o.plano)o=o.plano;
+  return ensureShape(o);
+}
+function stamp(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function openBackup(){
+  var d=$("dlg");d.textContent="";
+  var msg=h("p",{class:"msg"}),out=h("textarea",{readonly:"readonly",class:"sm","aria-label":"Texto de la copia"}),inp=h("textarea",{class:"sm",placeholder:"…o pega aquí el texto de la copia","aria-label":"Pegar texto de la copia"});
+  out.hidden=true;
+  function say(txt,bad){msg.textContent=txt;msg.className="msg"+(bad?" bad":"")}
+  function showOut(){out.value=planEnvelope();out.hidden=false}
+  function pickText(){out.focus();out.select();try{out.setSelectionRange(0,out.value.length)}catch(_){}}
+  function fallbackCopy(){
+    showOut();pickText();
+    var ok=false;try{ok=document.execCommand("copy")}catch(_){}
+    say(ok?"Texto copiado. Pégalo en una nota o mándatelo por mensaje.":"Mantén presionado el texto de abajo y elige Copiar.",!ok);
+  }
+  var bSave=mkBtn("Guardar archivo","on",function(){
+    if(!DL){say("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
+    DL.save({filename:"Plano electrico "+stamp()+".json",data:planEnvelope()}).then(function(){say("Copia guardada.")},function(err){
+      var c=err&&err.code;if(c==="declined")return;
+      say(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
+    });
+  });
+  var bCopy=mkBtn("Copiar texto","",function(){
+    var txt=planEnvelope();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){say("Texto copiado. Pégalo en una nota o mándatelo por mensaje.")},fallbackCopy);
+    }else fallbackCopy();
+  });
+  function tryLoad(text){
+    var st=parsePlanText(text);
+    if(!st){say("Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
+    d.hidden=true;replacePlan(st,"Plano abierto");
+  }
+  var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
+  fi.addEventListener("change",function(){
+    var f=fi.files&&fi.files[0];if(!f)return;
+    if(f.size>8e6){say("Ese archivo es muy grande para ser un plano.",true);return}
+    var rd=new FileReader();
+    rd.onload=function(){tryLoad(String(rd.result))};
+    rd.onerror=function(){say("No se pudo leer el archivo. Prueba pegando el texto.",true)};
+    rd.readAsText(f);
+  });
+  var bFile=h("label",{class:"bt filebtn"},["Elegir archivo",fi]);
+  var bLoad=mkBtn("Abrir copia","",function(){tryLoad(inp.value)});
+  var showSave=DL||!dlAsked;
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:"Copia del plano"}),
+    h("p",{text:"Tu plano ya se guarda solo, en este aparato y en la nube. Esto sirve para sacar una copia en archivo, guardar una versión o pasarlo a otro teléfono."}),
+    h("div",{class:"sec",text:"Guardar"}),
+    h("div",{class:"acts l"},showSave?[bSave,bCopy]:[bCopy]),
+    out,
+    h("div",{class:"sec",text:"Abrir una copia"}),
+    h("div",{class:"acts l"},[bFile]),
+    inp,
+    h("div",{class:"acts l"},[bLoad]),
+    h("p",{class:"fine",text:"Al abrir una copia se reemplaza el plano de ahora. Si te equivocas, toca Deshacer."}),
+    msg,
+    h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])
+  ]));
+  d.hidden=false;
+}
+function updateUndo(){$("bUndo").disabled=hi<=0;$("bRedo").disabled=hi>=hist.length-1}
+function updateBadge(){var n=0;S.syms.forEach(function(s){if(s.on!==0&&isSalida(s.t))n++});$("badge").textContent=String(n)}
+
+/* ---------- teclado (para la compu) ---------- */
+function bindKeys(){
+  document.addEventListener("keydown",function(e){
+    var tg=e.target&&e.target.tagName;
+    if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
+    var mod=e.ctrlKey||e.metaKey;
+    if(mod&&e.key.toLowerCase()==="z"){e.preventDefault();if(e.shiftKey)redo();else undo();return}
+    if(mod&&e.key.toLowerCase()==="y"){e.preventDefault();redo();return}
+    if(e.key==="Delete"||e.key==="Backspace"){if(sel){e.preventDefault();deleteSel()}else if(ms){e.preventDefault();msDelete()}return}
+    if(e.key==="Escape"){selectObj(null);setTool("select");closeMenu();return}
+    var o=selObj(),st=e.shiftKey?25:5;
+    if(o&&(sel.kind==="sym"||sel.kind==="txt")&&e.key.indexOf("Arrow")===0){
+      e.preventDefault();
+      if(e.key==="ArrowLeft")o.x-=st;if(e.key==="ArrowRight")o.x+=st;if(e.key==="ArrowUp")o.y-=st;if(e.key==="ArrowDown")o.y+=st;
+      commit();
+    }
+  });
+}

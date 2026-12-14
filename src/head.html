@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plano eléctrico">
+<title>Editor de plano eléctrico</title>
+<meta name="claude:search" content="Editor de plano eléctrico en hoja de cuaderno rayada: se colocan y arrastran tomacorrientes, luces de techo, interruptores y tablero sobre el plano, se mueven paredes y ventanas, se cambian las medidas y la lista de materiales se recalcula sola. Guarda los cambios y permite sacar el plano y la lista en PDF.">
+<style>
+@font-face{font-family:"Patrick Hand";src:url(data:font/woff2;base64,@@PATRICK@@) format("woff2");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:"Caveat";src:url(data:font/woff2;base64,@@CAVEAT@@) format("woff2");font-weight:700;font-style:normal;font-display:block}
+</style>
+<style>
+:root{--ink:#1f2fc2;--red:#d3202f;--green:#2fa84a;--rule:#c3d5ea;--desk:#cfd4db;--paper:#fffefb;--bar:#f5f7fb;--line:#d6dce8;--text:#1d2742;--mut:#667089;--acc:#1f2fc2;--sel:#f59e0b;--ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--desk);color:var(--text);color-scheme:light;font-family:var(--ui);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;background:var(--desk)}
+#top{flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bar);border-bottom:1px solid var(--line)}
+.ib{flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.ib:disabled{opacity:.35;cursor:default}
+.ib svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.sm{width:38px;height:38px}
+.ib.tx{width:56px;flex-direction:column;gap:1px;font-size:11px;font-weight:700;color:var(--text);line-height:1}
+.ib.tx svg{width:20px;height:20px}
+.tabs{flex:1;display:flex;gap:4px;min-width:0}
+.tab{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600;font-size:15px;white-space:nowrap}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab b{display:inline-block;min-width:22px;margin-left:4px;padding:1px 6px;border-radius:9px;background:rgba(31,47,194,.12);font-size:12.5px}
+.tab.on b{background:rgba(255,255,255,.25)}
+#main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+#viewPlan{flex:1;min-height:0;position:relative}
+#stage{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--desk);cursor:default}
+#svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#svg *{pointer-events:none}
+#svg text{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;fill:var(--ink);text-rendering:geometricPrecision}
+#svg text.hand,.sheet svg text.hand{font-family:"Caveat","Segoe Script",cursive;font-weight:700}
+#holdring{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:3px solid #f59e0b;box-sizing:border-box;pointer-events:none;opacity:0;z-index:4;background:rgba(245,158,11,.12)}
+#holdring.go{animation:holdgo .27s ease-out .11s both}
+#holdring.ok{animation:holdok .3s ease-out both}
+@keyframes holdgo{from{opacity:0;transform:scale(1.75)}to{opacity:.95;transform:scale(1)}}
+@keyframes holdok{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pb{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:6px 4px 8px;min-height:84px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:12.5px;line-height:1.15;text-align:center;color:var(--text)}
+.pb svg{width:46px;height:46px;flex:none}
+.pb.on{background:#e6ebff;border-color:var(--acc)}
+.pb:active{background:#e6ebff}
+.xi text{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;fill:var(--ink)}
+.xi text.hand{font-family:"Caveat","Segoe Script",cursive;font-weight:700}
+#hint{position:absolute;left:50%;top:54px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 72px);padding:5px 12px;border-radius:14px;background:rgba(29,39,66,.82);color:#fff;font-size:13px;line-height:1.3;text-align:center;pointer-events:none;white-space:normal;overflow:hidden}
+#zoomBtns{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+#zoomBtns.up{bottom:auto;top:8px}
+#insp.top{bottom:auto;top:54px}
+#layBtn{position:absolute;right:8px;top:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(20,30,50,.15)}
+#layBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#layBtn b{min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+#layBtn b[hidden],#layBtn[hidden],#layers[hidden]{display:none}
+#layers{position:absolute;right:8px;top:54px;width:min(300px,calc(100% - 16px));padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,30,50,.25);display:flex;flex-direction:column;gap:6px}
+#layers .lh{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+#layers .lr{display:flex;align-items:center;gap:6px}
+#layers .ln{flex:1;font-size:14px;font-weight:600}
+#layers .lp{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+#layers .fine{font-size:12px;color:var(--mut);margin:2px 0 0;line-height:1.35}
+#insp{position:absolute;left:8px;right:56px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px rgba(20,30,50,.22)}
+#insp[hidden],#hint[hidden],#dlg textarea[hidden],#toast[hidden],#menu[hidden],#dlg[hidden],#viewList[hidden],#viewPlan[hidden],#tools[hidden]{display:none}
+#insp .ti{flex:1 1 100%;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;min-width:0}
+#insp .ti span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+#insp .ti i{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#insp .ti i{font-style:normal;color:var(--mut);font-weight:500;font-size:12.5px}
+#insp .ti .hb{margin-left:auto;display:flex;gap:6px;flex:none}
+#insp .ti .hb .bt{flex:none}
+.bt.mini{height:32px;padding:0 9px;font-size:13px}
+#insp .cotas{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#insp .bt.side{height:auto;min-height:46px;padding:5px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+#insp .bt.side b{font-size:14px}
+#insp .bt.side small{font-size:12px;color:var(--mut);font-weight:500}
+#insp .bt.side:disabled small{color:#9aa3b8}
+#insp .alt{flex:1 1 150px;font-size:14px;font-weight:600;line-height:1.25}
+#insp .adjw{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px dashed var(--line)}
+#insp .adj{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#insp .adj .lb{flex:none;min-width:42px;font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+.bt.mini.al{padding:0 6px;font-size:12.5px;gap:3px}
+#insp .adj .un{font-size:13px;color:var(--mut);margin-right:2px}
+#insp input.num.sm{width:52px;padding:0 4px}
+.bt.sq.ar{width:34px;padding:0;font-size:18px}
+.bt.sq.ar.pw{width:40px}
+.bt.pw svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bt:disabled{opacity:.38}
+#insp label.f{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+#insp select.tipo{max-width:132px;text-overflow:ellipsis}
+#insp input[type=text],#insp select{height:36px;min-width:0;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px;color:var(--text)}
+#insp input.num{width:74px;text-align:center}
+#insp input.wide{flex:1 1 140px;width:100%}
+.bt.filebtn{display:inline-flex;align-items:center;cursor:pointer}
+.bt.filebtn input{display:none}
+.bt{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.bt.red{color:#b3141f;border-color:#efc3c7;background:#fff6f6}
+.bt.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+.bt.sq{width:36px;padding:0}
+@media(max-width:380px){#insp{gap:6px}#insp>.bt:not(.mini):not(.sq){padding:0 9px;font-size:13px}}
+#toast{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:12px;background:#1d2742;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
+#toast button{border:0;background:transparent;color:#ffd27a;font-weight:700;font-size:14px;padding:0}
+#tools{flex:none;display:flex;gap:2px;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);scrollbar-width:none;touch-action:pan-x}
+#tools::-webkit-scrollbar{display:none}
+.tl{flex:none;width:58px;height:56px;border:1px solid transparent;border-radius:11px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;color:var(--text);padding:0}
+.tl svg{width:30px;height:30px}
+.tl.on{background:#e6ebff;border-color:var(--acc)}
+.sep{flex:none;width:1px;margin:6px 4px;background:var(--line)}
+#menu{position:absolute;right:8px;top:54px;z-index:5;min-width:230px;max-width:calc(100% - 16px);max-height:calc(100% - 66px);overflow:auto;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(20,30,50,.28)}
+#menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:9px;background:transparent;text-align:left;font-size:15px}
+#menu button:active{background:#eef1f8}
+#menu .st{padding:8px 12px 4px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);margin-top:4px}
+#dlg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;background:rgba(15,20,40,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#dlg .box{width:100%;max-width:520px;max-height:90%;overflow:auto;background:#fff;border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#dlg h3{margin:0 0 8px;font-size:17px}
+#dlg p{margin:0 0 10px;font-size:14px;color:var(--mut);line-height:1.4}
+#dlg .help{margin:8px 0 12px;padding-left:18px;font-size:15px;line-height:1.45}
+#dlg .help li{margin:0 0 6px}
+#dlg .sec{margin:12px 0 6px;font-weight:700;font-size:14px;color:var(--text)}
+#dlg .fine{font-size:12.5px;margin:8px 0 0}
+#dlg .msg{min-height:18px;margin:10px 0 0;font-size:14px;color:#1f7a34}
+#dlg .msg.bad{color:#b3141f}
+#dlg .acts.l{justify-content:flex-start;flex-wrap:wrap;margin-top:0}
+#dlg textarea.sm{height:84px;margin-top:8px}
+#dlg textarea{display:block;width:100%;height:200px;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace}
+#dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#dlg .vrow{display:flex;gap:8px;align-items:center}
+#dlg .vrow input{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff}
+#dlg .vrow .bt{height:40px;flex:none}
+#dlg .vi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+#dlg .vi b{display:block;font-size:15px;overflow-wrap:anywhere}
+#dlg .vi small{display:block;margin-top:2px;color:var(--mut);font-size:12.5px}
+#dlg .vi .acts{margin-top:8px}
+#dlg .mcroom{display:flex;align-items:flex-end;gap:8px}
+#dlg .mcroom label{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut)}
+#dlg .mcroom input{width:100%;min-width:0;height:42px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:17px;color:var(--text);background:#fff;text-align:center}
+#dlg .mcroom .x{padding-bottom:11px;color:var(--mut);font-weight:700;font-size:18px}
+#dlg .mcgo{margin-top:8px}
+#dlg .msg.mm{min-height:0;margin:8px 0 0}
+#dlg .msg.mm:empty{display:none}
+#dlg .mcgo .bt{width:100%;height:42px;font-size:15px}
+#dlg svg.mini{display:block;width:100%;height:auto;max-height:130px;border:1px solid var(--line);border-radius:8px;background:#fffefb;margin-bottom:8px}
+/* ---------- lista (hoja de cuaderno en HTML) ---------- */
+#viewList{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 8px 40px;background:var(--desk);-webkit-overflow-scrolling:touch}
+.page{position:relative;max-width:780px;margin:0 auto;padding:30px 12px 40px 58px;background-color:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--rule) 31px,var(--rule) 32px);background-position:0 30px;box-shadow:0 2px 14px rgba(20,30,50,.28);font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;color:var(--ink)}
+.page::before{content:"";position:absolute;left:42px;top:0;bottom:0;width:1.5px;background:#e8858c}
+.page h1{margin:0;font:700 46px/64px "Caveat","Segoe Script",cursive;color:var(--ink);height:64px}
+.page .sub0{height:32px;line-height:32px;font-size:15.5px;margin:0 0 32px}
+.page .hd{height:32px;line-height:32px;font:700 25px/32px "Caveat","Segoe Script",cursive;color:var(--red);margin-top:0}
+.page .row{display:flex;align-items:flex-start;gap:8px;min-height:32px;font-size:18px;line-height:32px}
+.page .row .ck{flex:none;width:22px;height:32px;display:flex;align-items:center}
+.page .row .ck input{width:17px;height:17px;margin:0;accent-color:var(--ink)}
+.page .row .q{flex:none;width:62px;text-align:right;font-size:20px;white-space:nowrap}
+.page .row .d{flex:1;min-width:0}
+.page .row .d .r{color:var(--red);font-size:13px;margin-left:8px;display:inline-block;max-width:100%;vertical-align:top}
+.page .row.done .d,.page .row.done .q{text-decoration:line-through;text-decoration-color:rgba(31,47,194,.45);opacity:.7}
+.page .sub1{min-height:32px;line-height:32px;font-size:14.5px;color:var(--red);padding-left:92px}
+.page .gap{height:32px}
+.page .note{min-height:32px;line-height:32px;font-size:15.5px;padding-left:2px}
+.page textarea{display:block;width:100%;border:0;background:transparent;resize:none;font:16px/32px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0;margin:0;outline:none;overflow:hidden}
+.page .tot{min-height:32px;font:700 25px/32px "Caveat","Segoe Script",cursive;color:var(--red)}
+.page .xrow{display:flex;align-items:center;gap:6px;height:32px;font-size:18px}
+.page .xrow input[type=text]{flex:1;min-width:0;height:28px;border:0;border-bottom:1.5px dashed rgba(31,47,194,.4);background:transparent;font:18px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0 2px;outline:none}
+.page .xrow input.xq{flex:none;width:44px;text-align:center}
+.page .xrow button{flex:none;height:28px;min-width:28px;padding:0 8px;border:1.5px solid var(--ink);border-radius:7px;background:transparent;color:var(--ink);font:700 16px/1 var(--ui)}
+.page .xrow button.add{color:#fff;background:var(--ink);padding:0 10px;font-size:14px}
+.page .xrow .xn{flex:none;width:30px;text-align:center;font-size:20px}
+.page .par{display:flex;align-items:center;gap:8px;min-height:32px;font-size:15.5px;flex-wrap:wrap}
+.page .par input{width:52px;height:28px;text-align:center;border:1.5px solid rgba(31,47,194,.5);border-radius:6px;background:#fff;font:17px "Patrick Hand",cursive;color:var(--ink)}
+.seg{max-width:780px;margin:0 auto 10px;display:flex;gap:6px}
+.seg button{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:15px}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#measPage{padding:20px 14px 28px;background-image:none;font-family:var(--ui);color:var(--text)}
+#measPage::before{display:none}
+#measPage[hidden],#listPage[hidden]{display:none}
+#measPage h1{margin:0;font:700 40px/48px "Caveat","Segoe Script",cursive;height:auto;color:var(--ink)}
+#measPage h2{margin:18px 0 6px;font-size:15px;font-weight:700;color:var(--red)}
+#measPage .ms0{margin:0 0 12px;font-size:14px;color:var(--mut);line-height:1.4}
+#measPage .mini-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fffefb}
+#measPage svg.mini{display:block;width:100%;height:auto;max-height:52vh}
+#measPage .ml{margin:6px 0 10px;font-size:12.5px;color:var(--mut);line-height:1.4}
+#measPage .useg{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--mut)}
+#measPage .macts{display:flex;gap:6px;flex-wrap:wrap}
+#measPage .macts .bt.wide{flex:1 1 100%;height:42px;font-size:15px}
+#measPage .mmsg{min-height:20px;margin:8px 0 0;font-size:13.5px;color:#1f7a34;line-height:1.35}
+#measPage .mmsg.bad{color:#b3141f}
+#measPage textarea.mcopy{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace}
+#measPage textarea.mcopy[hidden]{display:none}
+#measPage .msum{margin:10px 0 0;font-size:14px;line-height:1.5}
+.mt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.mt{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.mt th{padding:5px 6px;text-align:left;font-size:12px;color:var(--mut);border-bottom:1.5px solid var(--line);white-space:nowrap}
+table.mt td{padding:5px 6px;border-bottom:1px solid #e7ebf3;white-space:nowrap}
+table.mt .r{text-align:right}
+table.mt tbody tr:nth-child(even){background:#f7f9fd}
+#measPage .mnone{margin:0;font-size:13.5px;color:var(--mut)}
+#measPage .mnotes{margin-top:18px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mut);line-height:1.45}
+#measPage .mnotes div{margin:0 0 6px}
+/* ---------- impresión: dos hojas carta, dibujo vectorial ---------- */
+#printRoot{display:none}
+.sheet{position:relative;width:8.5in;height:11in;background:var(--paper);overflow:hidden}
+.sheet svg{display:block;width:100%;height:100%}
+.sheet svg text{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;fill:var(--ink);text-rendering:geometricPrecision}
+@page{size:8.5in 11in;margin:0}
+@media print{html,body{height:auto;background:#fff}#app{display:none}#printRoot{display:block}.sheet{break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button class="ib tx" id="bUndo" aria-label="Atrás: deshace lo último que hiciste en el plano"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -4)"/></svg><span>Atrás</span></button>
+    <button class="ib tx" id="bRedo" aria-label="Adelante: vuelve a poner lo que deshiciste"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -4)"/></svg><span>Adelante</span></button>
+    <div class="tabs"><button class="tab on" id="tabPlan">Plano</button><button class="tab" id="tabList">Lista<b id="badge">0</b></button></div>
+    <button class="ib" id="bMenu" aria-label="Más opciones"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+  </header>
+  <main id="main">
+    <section id="viewPlan">
+      <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" role="img" aria-label="Plano eléctrico editable"></svg></div>
+      <button id="layBtn" type="button" aria-label="Capas: bloquear u ocultar tipos de piezas">Capas<b hidden></b></button>
+      <div id="layers" hidden></div>
+      <div id="hint" hidden></div>
+      <div id="toast" hidden></div>
+      <div id="zoomBtns">
+        <button class="ib sm" id="zIn" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="ib sm" id="zFit" aria-label="Ver todo el plano"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="ib sm" id="zOut" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      </div>
+      <div id="insp" hidden></div>
+    </section>
+    <section id="viewList" hidden>
+      <div class="seg" id="listSeg"><button type="button" id="segMat" class="on">Materiales</button><button type="button" id="segMed">Medidas</button></div>
+      <div class="page" id="listPage">
+        <h1>Lista de materiales</h1>
+        <div class="sub0">instalación eléctrica · se arma sola con los símbolos del plano</div>
+        <div id="bom"></div>
+      </div>
+      <div class="page" id="measPage" hidden></div>
+    </section>
+    <div id="menu" hidden></div>
+  </main>
+  <nav id="tools" aria-label="Herramientas"></nav>
+  <div id="dlg" hidden></div>
+</div>
+<div id="printRoot"></div>
+<script>
+/* Si algo falla al abrir (por ejemplo en un navegador de iPhone), en vez de dejar la pantalla en blanco
+   se muestra un aviso con el motivo, para poder arreglarlo con una captura. */
+(function(){
+var shown=false;
+function show(msg){
+  if(shown)return;shown=true;
+  try{
+    var d=document.createElement("div");
+    d.setAttribute("role","alert");
+    d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#fff3f1;color:#7a1a12;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:13px/1.4 -apple-system,Helvetica,Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3);max-height:45vh;overflow:auto;word-break:break-word";
+    var t=document.createElement("div");
+    t.style.cssText="font-weight:700;margin-bottom:4px";
+    t.textContent="El plano no pudo abrir bien. Tómale captura a este aviso y mándasela a Claude.";
+    var m=document.createElement("div");
+    m.style.cssText="font:11.5px/1.35 Menlo,Courier,monospace;opacity:.9";
+    m.textContent=String(msg);
+    var b=document.createElement("button");
+    b.type="button";b.textContent="Cerrar";
+    b.style.cssText="margin-top:8px;min-height:36px;padding:0 14px;border:1px solid #c0392b;border-radius:8px;background:#fff;color:#7a1a12;font:600 14px -apple-system,Helvetica,Arial,sans-serif";
+    b.onclick=function(){if(d.parentNode)d.parentNode.removeChild(d)};
+    d.appendChild(t);d.appendChild(m);d.appendChild(b);
+    (document.body||document.documentElement).appendChild(d);
+  }catch(_){}
+}
+window.addEventListener("error",function(ev){
+  var m=(ev&&ev.message)||"";
+  if(/ResizeObserver/i.test(m)||m==="Script error.")return;
+  show(m+(ev&&ev.lineno?"  (línea "+ev.lineno+":"+(ev.colno||0)+")":""));
+});
+setTimeout(function(){if(!window.__booted)show("El plano no terminó de arrancar.")},6000);
+})();
+</script>
+<script>
+(function(){
+"use strict";

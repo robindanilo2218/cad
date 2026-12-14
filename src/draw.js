@@ -1,0 +1,139 @@
+/* ================= DIBUJO DE LA HOJA DEL PLANO ================= */
+function paperLines(g){
+  for(var y=90;y<=1080;y+=30)el(g,"line",{x1:0,y1:y,x2:PW,y2:y,stroke:RULE,"stroke-width":1.1});
+  el(g,"line",{x1:80,y1:0,x2:80,y2:PH,stroke:MARG,"stroke-width":1.4});
+}
+var maskN=0;
+function drawWalls(g){
+  var id="wm"+(maskN++);
+  var defs=el(g,"defs",{}),mask=el(defs,"mask",{id:id,maskUnits:"userSpaceOnUse",x:-60,y:-60,width:PW+120,height:PH+120});
+  el(mask,"rect",{x:-60,y:-60,width:PW+120,height:PH+120,fill:"#fff"});
+  var mg=el(mask,"g",{stroke:"#000","stroke-width":WT,fill:"none","stroke-linecap":"square"});
+  var ig=el(g,"g",{mask:"url(#"+id+")",stroke:INK,"stroke-width":WT+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
+  S.walls.forEach(function(w){
+    var gm=wallGeom(w);if(!gm)return;
+    var a={x1:gm.A.x,y1:gm.A.y,x2:gm.B.x,y2:gm.B.y};
+    el(mg,"line",a);el(ig,"line",a);
+  });
+  var cg=el(mask,"g",{stroke:"#000","stroke-width":WT+2*WLW+4,"stroke-linecap":"butt"});
+  S.wins.forEach(function(v){var s=winSpan(v);if(!s)return;el(cg,"line",{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2})});
+}
+function winGlyph(g,x1,y1,x2,y2,nx,ny){
+  var ax=nx*WH,ay=ny*WH;
+  el(g,"polygon",{points:[[x1-ax,y1-ay],[x2-ax,y2-ay],[x2+ax,y2+ay],[x1+ax,y1+ay]].map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:GRN,"fill-opacity":.45});
+  ln(g,x1-ax,y1-ay,x2-ax,y2-ay,INK,1.5,{amp:.3,single:true});
+  ln(g,x1+ax,y1+ay,x2+ax,y2+ay,INK,1.5,{amp:.3,single:true});
+  ln(g,x1,y1,x2,y2,DGRN,1.2,{amp:.25,single:true,op:.8});
+  var ex=nx*(WH+1.5),ey=ny*(WH+1.5);
+  ln(g,x1-ex,y1-ey,x1+ex,y1+ey,INK,1.7,{amp:.15,single:true,over:.2});
+  ln(g,x2-ex,y2-ey,x2+ex,y2+ey,INK,1.7,{amp:.15,single:true,over:.2});
+}
+function drawWin(g,v){var s=winSpan(v);if(s)winGlyph(g,s.x1,s.y1,s.x2,s.y2,s.nx,s.ny)}
+/* dónde va el número de una medida: por defecto arriba (si es horizontal) o a la izquierda (si es vertical);
+   d.lb = "d" lo pone debajo y "r" a la derecha (lo usa la cota de varias piezas, para que quede del lado de afuera) */
+function dimLabelPos(d){
+  var dx=d.x2-d.x1,dy=d.y2-d.y1,mx=(d.x1+d.x2)/2,my=(d.y1+d.y2)/2,sz=d.sz||16;
+  if(Math.abs(dx)>=Math.abs(dy))return d.lb==="d"?{x:mx,y:my+8+sz*.75,an:"middle"}:{x:mx,y:my-8,an:"middle"};
+  return d.lb==="r"?{x:mx+8,y:my+5,an:"start"}:{x:mx-8,y:my+5,an:"end"};
+}
+function drawDim(g,d){
+  ln(g,d.x1,d.y1,d.x2,d.y2,INK,1.2,{amp:.3,single:true,over:.6});
+  var dx=d.x2-d.x1,dy=d.y2-d.y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+  [[d.x1,d.y1],[d.x2,d.y2]].forEach(function(p){ln(g,p[0]-nx*5.5,p[1]-ny*5.5,p[0]+nx*5.5,p[1]+ny*5.5,INK,1.5,{amp:.15,single:true,over:.2})});
+  /* d.st: patitas que van de las puntas de la cota hacia las piezas medidas */
+  if(d.st&&d.st.length===2)[[d.x1,d.y1],[d.x2,d.y2]].forEach(function(p){ln(g,p[0],p[1],p[0]+d.st[0],p[1]+d.st[1],INK,1,{amp:.2,single:true,over:0,op:.7})});
+  if(d.s){var q=dimLabelPos(d);tx(g,q.x,q.y,d.s,{anchor:q.an,size:d.sz||16})}
+}
+function drawText(g,t){
+  srand(hashStr(t.id));
+  var o={size:t.sz,anchor:t.an,rot:t.rot||0,jit:t.jit};
+  if(t.hand)o.cls="hand";
+  if(t.col==="red")o.fill=RED;
+  tx(g,t.x,t.y,t.s,o);
+  if(t.ul){
+    var w=textW(t.s,t.sz,!!t.hand),x0=t.an==="middle"?t.x-w/2:(t.an==="end"?t.x-w:t.x),yy=t.y+t.sz*.25;
+    ln(g,x0-2,yy,x0+w+4,yy-2,INK,t.sz>40?2.2:1.8,{amp:t.sz>40?.9:.6});
+  }
+}
+function drawSym(g,s,refs){
+  srand(hashStr(s.id));
+  var on=s.on!==0,op=on?null:.5,cx=s.x,cy=s.y,rot=+s.rot||0;
+  /* el dibujo gira alrededor de su centro; la etiqueta de 240 V y el número se quedan derechos */
+  var gg=rot?el(g,"g",{transform:"rotate("+r1(rot)+" "+cx+" "+cy+")"}):g;
+  switch(s.t){
+    case "t240":outlet(gg,cx,cy,op);tx(g,cx,cy+24,"240 V",{size:10.5,fill:RED,op:on?.9:.5,anchor:"middle",jit:.3});break;
+    case "luz":light(gg,cx,cy,s.r||13,op);break;
+    case "sw":swc(gg,cx,cy,op);break;
+    case "tab":panelSym(gg,cx,cy,op);break;
+    default:
+      if(SYMX[s.t]){xShape(gg,s.t,cx,cy,op);xLabels(g,s.t,cx,cy,op,1)}
+      else outlet(gg,cx,cy,op);
+  }
+  if(!on)scrib(g,cx,cy);
+  var tg=s.tg||[14,-13,"start"];
+  tagTx(g,cx+tg[0],cy+tg[1],refs[s.id],tg[2]);
+}
+function symRange(t,refs){
+  var l=S.syms.filter(function(s){return s.on!==0&&s.t===t});if(!l.length)return"";
+  var a=refs[l[0].id],b=refs[l[l.length-1].id];return l.length>1?a+"–"+b:a;
+}
+function drawLegend(g,refs){
+  var c={t120:0,t240:0,luz:0,sw:0,tab:0},off=S.syms.filter(function(s){return s.on===0});
+  S.syms.forEach(function(s){if(s.on!==0)c[s.t]=(c[s.t]||0)+1});
+  tx(g,108,846,"Leyenda",{size:30,cls:"hand",jit:.4});
+  ln(g,108,856,222,855,INK,1.8,{amp:.6});
+  var rows=[];
+  if(c.luz)rows.push([function(g,x,y){light(g,x,y,12)},"Luminaria de techo",c.luz,symRange("luz",refs),"Luminaria de techo"]);
+  if(c.t120)rows.push([function(g,x,y){outlet(g,x,y)},"Tomacorriente doble 120 V",c.t120,symRange("t120",refs),"Tomacorriente 120 V"]);
+  if(c.t240)rows.push([function(g,x,y){outlet(g,x,y)},"Tomacorriente 240 V",c.t240,symRange("t240",refs),"Tomacorriente 240 V"]);
+  if(c.sw)rows.push([function(g,x,y){swc(g,x,y)},"Interruptor sencillo",c.sw,symRange("sw",refs),"Interruptor sencillo"]);
+  if(c.tab)rows.push([function(g,x,y){panelSym(g,x,y)},"Tablero (centro de carga)",c.tab,symRange("tab",refs),"Tablero"]);
+  XSYM_ORDER.forEach(function(t){
+    if(c[t])rows.push([function(gs,x,y,k,gt,ax,ay){xShape(gs,t,x,y);xLabels(gt,t,ax,ay,null,k)},SYMX[t].leg,c[t],symRange(t,refs),SYMX[t].n]);
+  });
+  if(S.wins.length)rows.push([function(g,x,y){winGlyph(g,x-15,y,x+15,y,0,1)},"Ventana",null,"","Ventana"]);
+  if(off.length)rows.push([function(g,x,y){outlet(g,x,y,.5);scrib(g,x,y)},"Símbolo tachado (no contado)",off.length,refs[off[0].id]+(off.length>1?"–"+refs[off[off.length-1].id]:""),"Símbolo tachado"]);
+  /* con pocas filas se ve como siempre; con muchas se juntan y los dibujos se achican; si aun así no caben, el resto va a la Lista */
+  var step=rows.length>5?29:34,sc=1,fs=16.5,cs=19,rs=12.5,cols=1,rpc=rows.length;
+  if(rows.length>12){
+    /* muchos tipos: dos columnas, sin los números de cada uno (están en el plano y en la Lista) */
+    cols=2;
+    if(rows.length>24){var more=rows.length-23;rows=rows.slice(0,23);rows.push([null,"… y "+more+" tipos más (ver la Lista)",null,"","… y "+more+" más (ver la Lista)"])}
+    rpc=Math.ceil(rows.length/2);
+    step=Math.min(26,Math.max(17,Math.floor(196/Math.max(1,rpc-1))));
+    sc=step/29;fs=step>=21?12.5:11.5;cs=step>=21?15:13;rs=0;
+  }else if(rows.length>7){
+    step=Math.min(29,Math.max(17,Math.floor(196/(rows.length-1))));
+    sc=step>=29?1:step/29;fs=step>=26?15.5:(step>=21?13.5:12);cs=step>=21?16:13;rs=step>=21?11.5:10.5;
+  }
+  rows.forEach(function(r,i){
+    var col=cols===2?Math.floor(i/rpc):0,k0=cols===2?i%rpc:i,x0=col?312:108;
+    var yy=890+k0*step,ax=cols===2?x0+22:132,ay=yy-5;
+    if(r[0]){
+      if(sc<1){var gs=el(g,"g",{transform:"translate("+ax+" "+ay+") scale("+sc.toFixed(3)+")"});r[0](gs,0,0,sc,g,ax,ay)}
+      else r[0](g,ax,ay,1,g,ax,ay);
+    }
+    tx(g,cols===2?x0+50:170,yy,cols===2?r[4]:r[1],{size:fs});
+    if(r[2]!=null)tx(g,cols===2?x0+192:430,yy,String(r[2]),{size:cs,anchor:"end"});
+    if(rs&&r[3])tx(g,438,yy,r[3],{size:rs,fill:RED});
+  });
+}
+/* hoja 1 completa (la usan la pantalla y el PDF) */
+function drawPlan(g,screen){
+  el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+  paperLines(g);
+  var refs=computeRefs();
+  /* en pantalla las capas ocultas no se dibujan y las bloqueadas se ven tenues; al exportar sale todo completo */
+  function layer(k){
+    if(!screen)return g;
+    if(LAY.hide[k])return null;
+    return LAY.lock[k]?el(g,"g",{opacity:.4}):g;
+  }
+  var gl=layer("wall");if(gl)drawWalls(gl);
+  gl=layer("win");if(gl)S.wins.forEach(function(v){srand(hashStr(v.id));drawWin(gl,v)});
+  gl=layer("dim");if(gl)S.dims.forEach(function(d){srand(hashStr(d.id));drawDim(gl,d)});
+  gl=layer("txt");if(gl)S.txts.forEach(function(t){drawText(gl,t)});
+  gl=layer("sym");if(gl)S.syms.forEach(function(s){drawSym(gl,s,refs)});
+  if(screen&&showNums)drawNums(g);
+  srand(4242);drawLegend(g,refs);
+}

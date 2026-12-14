@@ -1,0 +1,159 @@
+/* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
+var DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
+function saveStatusText(){return dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo")}
+function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText()}
+function saveLocal(at){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"-at",String(at||Date.now()))}catch(_){}}
+function localAt(){try{return Number(localStorage.getItem(KEY+"-at"))||0}catch(_){return 0}}
+function loadLocal(){
+  try{var j=localStorage.getItem(KEY);if(j){var st=ensureShape(JSON.parse(j));if(st)return st}}catch(_){}
+  return null;
+}
+function scheduleDbSave(force){
+  if(!DB||!dbReady||(!userEdited&&force!==true))return;
+  clearTimeout(dbTimer);dbTimer=setTimeout(dbSave,900);
+}
+function dbSave(){
+  if(!DB)return;
+  if(dbBusy){dbAgain=true;return}
+  dbBusy=true;
+  DB.doc("plan/main").set({v:1,at:Date.now(),json:JSON.stringify(S)}).then(function(){dbState="cloud";setSaveSt()},function(){dbState="local";setSaveSt()}).then(function(){dbBusy=false;if(dbAgain){dbAgain=false;dbSave()}});
+}
+/* Fuera de Claude (el sitio propio) no existe la capacidad «downloads»: se guarda con una descarga normal del navegador.
+   Acepta lo mismo que ella: un Blob, bytes o texto. */
+function webDownloads(){
+  return{save:function(o){
+    return new Promise(function(res,rej){
+      try{
+        var ext=String(o.filename).split(".").pop().toLowerCase();
+        var type={pdf:"application/pdf",json:"application/json",csv:"text/csv;charset=utf-8",zip:"application/zip",dxf:"application/dxf"}[ext]||"application/octet-stream";
+        var blob=o.data instanceof Blob?o.data:new Blob([o.data],{type:type});
+        var url=URL.createObjectURL(blob),a=document.createElement("a");
+        a.href=url;a.download=o.filename;a.style.display="none";
+        document.body.appendChild(a);a.click();
+        setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);URL.revokeObjectURL(url)},30000);
+        res({ok:true});
+      }catch(err){rej({code:"unavailable"})}
+    });
+  }};
+}
+function initCaps(){
+  if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){DL=webDownloads();dlAsked=true;return}
+  dbState="wait";
+  var to=setTimeout(function(){if(dbState==="wait"){dbState="local";setSaveSt()}},10000);
+  Promise.resolve().then(function(){return claude.use("db")}).then(function(db){
+    if(!db){clearTimeout(to);dbState="local";setSaveSt();return}
+    DB=db;
+    var done=false,unsub=null;
+    function first(snap){
+      /* se espera la respuesta confirmada de la nube: una copia vieja no dice qué hay guardado de verdad */
+      if(done||(snap.metadata&&snap.metadata.fromCache))return;
+      done=true;clearTimeout(to);
+      if(unsub){try{unsub()}catch(_){}}
+      var la=localAt(),da=0,st=null;
+      if(snap.exists){
+        try{var dd=snap.data();da=Number(dd.at)||0;st=ensureShape(JSON.parse(dd.json))}catch(_){st=null}
+      }
+      if(st&&!userEdited&&da>la){S=st;resetHistory();sel=null;ms=null;saveLocal(da);onChange(false)}
+      dbReady=true;dbState="cloud";setSaveSt();
+      vSync();mcSync();
+      /* si lo guardado en este aparato es más nuevo que la nube (o la nube está vacía), la nube se pone al día */
+      if(userEdited||la>da)scheduleDbSave(true);
+    }
+    function fail(){if(done)return;done=true;clearTimeout(to);dbState="local";setSaveSt()}
+    unsub=db.doc("plan/main").onSnapshot(first,fail);
+    if(done&&unsub){try{unsub()}catch(_){}}
+  }).catch(function(){clearTimeout(to);dbState="local";setSaveSt()});
+  Promise.resolve().then(function(){return claude.use("downloads")}).then(function(d){DL=d||null;dlAsked=true}).catch(function(){DL=null;dlAsked=true});
+}
+
+function boot(){
+  stage=$("stage");svgEl=$("svg");
+  var st=loadLocal();
+  S=st||initialState();resetHistory();
+  vLoadLocal();mcLoadLocal();
+  loadLayers();loadMeasPrefs();
+  gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
+  buildTools();bindStage();bindKeys();
+  $("tabPlan").addEventListener("click",function(){showTab("plan")});
+  $("tabList").addEventListener("click",function(){showTab("list")});
+  $("segMat").addEventListener("click",function(){setListMode("mat")});
+  $("segMed").addEventListener("click",function(){setListMode("meas")});
+  $("bUndo").addEventListener("click",function(){undo()});
+  $("bRedo").addEventListener("click",function(){redo()});
+  $("bMenu").addEventListener("click",function(e){e.stopPropagation();openMenu()});
+  $("layBtn").addEventListener("click",function(e){e.stopPropagation();toggleLayers()});
+  $("zIn").addEventListener("click",function(){zoomAt(1.35)});
+  $("zOut").addEventListener("click",function(){zoomAt(1/1.35)});
+  $("zFit").addEventListener("click",function(){fitBox(planBox())});
+  $("dlg").addEventListener("click",function(e){if(e.target===$("dlg"))$("dlg").hidden=true});
+  /* en el celular, al escribir un número la barra de ajustes sube para que el teclado no la tape */
+  var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches,ib=$("insp");
+  if(coarse){
+    ib.addEventListener("focusin",function(e){if(e.target.tagName==="INPUT")ib.classList.add("top")});
+    ib.addEventListener("focusout",function(){setTimeout(function(){if(!ib.contains(document.activeElement))ib.classList.remove("top")},150)});
+  }
+  document.addEventListener("pointerdown",function(e){
+    var lp=$("layers");
+    if(lp&&!lp.hidden&&!lp.contains(e.target)&&!$("layBtn").contains(e.target))lp.hidden=true;
+    var m=$("menu");if(m.hidden)return;
+    if(!m.contains(e.target)&&!$("bMenu").contains(e.target))m.hidden=true;
+  },true);
+  onChange=function(user){
+    fixSel();
+    if(rafId){cancelAnimationFrame(rafId);rafId=0}
+    render();renderInsp();updateUndo();updateBadge();
+    if(listOn)refreshList();
+    if(user){userEdited=true;saveLocal();scheduleDbSave()}
+  };
+  var first=true;
+  function onSize(){
+    if(!stage.clientWidth||!stage.clientHeight)return;
+    if(first){first=false;fitBox(planBox())}
+    else{clampView();applyView();renderOverlay()}
+  }
+  /* ResizeObserver no existe en navegadores viejos: ahí se usa el aviso de cambio de tamaño de la ventana */
+  if(typeof ResizeObserver==="function")new ResizeObserver(onSize).observe(stage);
+  else{window.addEventListener("resize",onSize);setTimeout(onSize,0);setTimeout(onSize,300)}
+  try{render();updateUndo();updateBadge();layersUI()}
+  catch(err){
+    /* si lo guardado viniera dañado, se aparta una copia y se arranca con el croquis original */
+    try{localStorage.setItem(KEY+"-danado",localStorage.getItem(KEY)||"")}catch(_){}
+    S=initialState();resetHistory();sel=null;ms=null;
+    render();updateUndo();updateBadge();
+  }
+  initCaps();
+  if(document.fonts&&document.fonts.load){
+    Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
+  }
+  if(!st)setHint(COARSE?"Un dedo desplaza el plano. Para mover una pieza, mantenla presionada un momento":"Toca un símbolo para moverlo",6500);
+  window.__plano={
+    state:function(){return JSON.stringify(S)},
+    load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
+    buildPrint:buildPrint,
+    setDL:function(d){DL=d},
+    exportPDF:exportPDF,
+    flush:function(){if(rafId){cancelAnimationFrame(rafId);rafId=0}render()},
+    get:function(){return{S:S,sel:sel,ms:ms,view:view,tool:TOOL,hist:hist.length,hi:hi}},
+    bom:computeBOM,
+    pick:function(x,y,any){return pickObj({x:x,y:y},!!any)},
+    vers:function(){return VER},
+    lay:function(){return LAY},
+    meas:measData,
+    dxf:function(u){return buildDXF(measData(),u||"m")},
+    csv:function(){return measCSV(measData())},
+    zip:function(){return makeZip([{name:"a.txt",data:utf8("hola")},{name:"b.txt",data:utf8("mundo")}])},
+    mac:function(){return MC},
+    macCapture:mcCapture,
+    macSave:mcSaveNamed,
+    macPut:function(id){var it=mcFind(id);return it?mcInsert(it):false},
+    macNew:function(id){var it=mcFind(id);return it?mcNewPlan(it):false},
+    macDel:mcRemove,
+    room:mcRoom,
+    blank:newBlankPlan,
+    selmulti:function(items){selectMulti(items)},
+    selone:function(kind,id){selectObj({kind:kind,id:id})},
+    holdms:function(){return HOLD_MS}
+  };
+  window.__booted=true;
+}
+boot();

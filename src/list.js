@@ -1,0 +1,226 @@
+/* ================= LISTA DE MATERIALES: cálculo, vista en pantalla y hoja para PDF ================= */
+function joinY(a){return a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" y "+a[a.length-1]}
+function up10(x){return Math.ceil(x/10-1e-9)*10}
+
+function computeBOM(){
+  var refs=computeRefs();
+  var on=S.syms.filter(function(s){return s.on!==0}),off=S.syms.filter(function(s){return s.on===0});
+  var c={t120:0,t240:0,luz:0,sw:0,tab:0};on.forEach(function(s){c[s.t]=(c[s.t]||0)+1});
+  /* símbolos extra (aire acondicionado y otros): según su ficha en SYMX suman cajas, cables y pastillas */
+  var X={R:0,C:0,O:0,plate:0,sal:0,low:0,n:0,cab:{},brk:{}},xs=[];
+  XSYM_ORDER.forEach(function(t){
+    var n=c[t]||0,sp=SYMX[t];if(!n)return;
+    xs.push(t);X.n+=n;
+    if(sp.box==="R"||sp.box==="C"||sp.box==="O")X[sp.box]+=n;
+    if(sp.plate)X.plate+=n;
+    if(sp.sal)X.sal+=n;else if(sp.cab)X.low+=n;
+    if(sp.cab)X.cab[sp.cab]=(X.cab[sp.cab]||0)+n;
+    if(sp.brk)X.brk[sp.brk]=(X.brk[sp.brk]||0)+n;
+  });
+  var salidas=c.t120+c.t240+c.luz+c.sw+X.sal,rutas=salidas+X.low;
+  var m=S.par.m,mar=1+S.par.mar/100;
+  function rng(t){var l=on.filter(function(s){return s.t===t});if(!l.length)return"";var a=refs[l[0].id],b=refs[l[l.length-1].id];return l.length>1?a+"–"+b:a}
+  var A=[],Bq=[],Cq=[],D=[];
+  if(c.t120)A.push({k:"t120",q:String(c.t120),d:"Tomacorriente doble con tierra, 15 A / 125 V",r:rng("t120")});
+  if(c.t240)A.push({k:"t240",q:String(c.t240),d:"Tomacorriente 240 V con tierra, 30 A",r:rng("t240")});
+  if(c.sw)A.push({k:"sw",q:String(c.sw),d:"Interruptor sencillo, 15 A",r:rng("sw")});
+  if(c.luz)A.push({k:"luz",q:String(c.luz),d:"Luminaria de techo (plafón LED o portalámpara + foco)",r:rng("luz")});
+  xs.forEach(function(t){A.push({k:t,q:String(c[t]),d:SYMX[t].bd,r:rng(t)})});
+  var nR=c.t120+c.sw+X.R;
+  if(nR){
+    var pr=[];if(c.t120)pr.push(c.t120+" tomas");if(c.sw)pr.push(c.sw+" interr.");if(X.R)pr.push(X.R+" especiales");
+    A.push({k:"cajaR",q:String(nR),d:"Caja rectangular 2x4\"",r:pr.join(" + ")});
+  }
+  var nC=c.t240+X.C;
+  if(nC)A.push({k:"cajaC",q:String(nC),d:"Caja cuadrada 4x4\"",r:c.t240?(X.C?"tomas 240 V y equipos":"tomas 240 V"):"equipos"});
+  var nO=c.luz+X.O;
+  if(nO)A.push({k:"cajaO",q:String(nO),d:"Caja octagonal 4\"",r:X.O?"luminarias y ventiladores":"luminarias"});
+  if(c.t120)A.push({k:"plT",q:String(c.t120),d:"Placa para tomacorriente doble",r:""});
+  if(c.t240)A.push({k:"plE",q:String(c.t240),d:"Placa para toma 240 V",r:""});
+  if(c.sw)A.push({k:"plS",q:String(c.sw),d:"Placa para interruptor sencillo",r:""});
+  if(X.plate)A.push({k:"plX",q:String(X.plate),d:"Placas para interruptores y tomas especiales",r:""});
+  if(rutas){
+    Bq.push({k:"tubo",q:"~"+Math.round(rutas*m*mar/3),d:"Tubo conduit PVC ½\" x 3 m",r:"~"+(rutas*m)+" m + "+S.par.mar+" %"});
+    var n12=c.t120+(X.cab["12"]||0),n14=c.luz+c.sw+(X.cab["14"]||0),n10=c.t240+(X.cab["10"]||0),n8=X.cab["8"]||0;
+    if(n12)Bq.push({k:"c12",q:"~"+up10(n12*m*3*mar)+" m",d:"Cable THHN #12 (tomas: fase, neutro y tierra)",r:""});
+    if(n14)Bq.push({k:"c14",q:"~"+up10(n14*m*3*mar)+" m",d:"Cable THHN #14 (luces e interruptores)",r:""});
+    if(n10)Bq.push({k:"c10",q:"~"+up10(n10*m*3*mar)+" m",d:(c.t240&&!X.cab["10"])?"Cable THHN #10 (toma 240 V: dos fases y tierra)":"Cable THHN #10 (240 V: dos fases y tierra)",r:""});
+    if(n8)Bq.push({k:"c8",q:"~"+up10(n8*m*3*mar)+" m",d:"Cable THHN #8 (estufa: dos fases y tierra)",r:""});
+    if(X.cab.rg6)Bq.push({k:"rg6",q:"~"+up10(X.cab.rg6*m*mar)+" m",d:"Cable coaxial RG6 (tomas de TV)",r:""});
+    if(X.cab.utp)Bq.push({k:"utp",q:"~"+up10(X.cab.utp*m*mar)+" m",d:"Cable de red UTP Cat6 (tomas de datos)",r:""});
+    if(X.cab.tim)Bq.push({k:"tim",q:"~"+up10(X.cab.tim*m*mar)+" m",d:"Cable de timbre #18, 2 hilos",r:""});
+    Bq.push({k:"acc",q:"1",d:"Accesorios PVC ½\": uniones, curvas, conectores a caja",r:""});
+    Bq.push({k:"peg",q:"1",d:"Pegamento PVC, cinta aislante y capuchones de empalme",r:""});
+  }
+  var sub="";
+  if(salidas||c.tab){
+    Cq.push({k:"cc",q:String(Math.max(1,c.tab)),d:"Centro de carga con pastillas termomagnéticas",r:""});
+    var parts=[];
+    function pa(n,what){parts.push(n+(parts.length?" de ":(n===1?" pastilla de ":" pastillas de "))+what)}
+    if(c.luz+c.sw+(X.brk["15"]||0)>0)pa(1,"15 A (luces)");
+    var n20=c.t120+(X.brk["20"]||0);if(n20>0)pa(Math.ceil(n20/4),"20 A (tomas)");
+    if(X.brk.d20)pa(X.brk.d20,"20 A (bomba)");
+    var n30=c.t240+(X.brk["2p30"]||0);if(n30>0)pa(n30,"2 polos 30 A (240 V"+(X.brk["2p30"]?" y equipos":"")+")");
+    if(X.brk["2p40"])pa(X.brk["2p40"],"2 polos 40 A (estufa)");
+    if(parts.length)sub="sugerido: "+joinY(parts);
+  }
+  S.extras.forEach(function(e){D.push({k:e.id,q:String(e.qty),d:e.name,r:"",ex:e})});
+  var secs=[];
+  if(A.length)secs.push({k:"A",title:"A · Salidas (conteo del plano)",rows:A});
+  if(Bq.length)secs.push({k:"B",title:"B · Tubo y cable (estimado)",rows:Bq});
+  if(Cq.length)secs.push({k:"C",title:"C · Tablero "+(c.tab?"("+c.tab+" en el plano)":"(por definir)"),rows:Cq,sub:sub});
+  var pre=[],post=[];
+  if(off.length===1)pre.push("El símbolo tachado ("+refs[off[0].id]+") no está contado. Si es una toma, suma toma, caja y placa.");
+  else if(off.length>1)pre.push("Los "+off.length+" símbolos tachados ("+off.map(function(s){return refs[s.id]}).join(", ")+") no están contados. Si son tomas, suma tomas, cajas y placas.");
+  if(rutas)post.push("Tubo y cable: "+m+" m de ruta por salida ("+salidas+" salidas"+(X.low?" + "+X.low+" de baja tensión":"")+") + "+S.par.mar+" %. Ajústalo cuando sepas dónde va el tablero.");
+  var tot="Total: "+salidas+" salidas · "+(c.t120+c.t240)+" tomas · "+c.sw+" interruptores · "+c.luz+" luces"+(X.n?" · "+X.n+(X.n===1?" especial":" especiales"):"")+(c.tab?" · "+c.tab+(c.tab>1?" tableros":" tablero"):"");
+  return{sections:secs,extras:D,pre:pre,post:post,total:tot,salidas:salidas,c:c,off:off.length};
+}
+
+/* ---------- vista en pantalla (hoja de cuaderno en HTML) ---------- */
+function saveSoft(){userEdited=true;saveLocal();scheduleDbSave()}
+function listRow(r){
+  var ck=h("input",{type:"checkbox"});ck.checked=!!S.ticks[r.k];
+  var d=h("div",{class:"d"},[r.d]);if(r.r)d.appendChild(h("span",{class:"r",text:r.r}));
+  var row=h("label",{class:"row"+(S.ticks[r.k]?" done":""),"data-k":r.k},[h("span",{class:"ck"},[ck]),h("span",{class:"q",text:r.q}),d]);
+  ck.addEventListener("change",function(){if(ck.checked)S.ticks[r.k]=1;else delete S.ticks[r.k];row.classList.toggle("done",ck.checked);saveSoft()});
+  return row;
+}
+function extraRow(e){
+  var nm=h("input",{type:"text","aria-label":"Material"});nm.value=e.name;
+  var q=h("span",{class:"xn",text:String(e.qty)});
+  function stepper(txt,delta){
+    var b=h("button",{type:"button","aria-label":delta>0?"Más":"Menos",text:txt});
+    b.addEventListener("click",function(){e.qty=Math.max(1,e.qty+delta);q.textContent=String(e.qty);commit()});
+    return b;
+  }
+  var del=h("button",{type:"button","aria-label":"Quitar",text:"✕"});
+  del.addEventListener("click",function(){S.extras=S.extras.filter(function(x){return x.id!==e.id});delete S.ticks[e.id];commit()});
+  nm.addEventListener("input",function(){e.name=nm.value;saveSoft()});
+  nm.addEventListener("change",function(){commit()});
+  var ck=h("input",{type:"checkbox"});ck.checked=!!S.ticks[e.id];
+  ck.addEventListener("change",function(){if(ck.checked)S.ticks[e.id]=1;else delete S.ticks[e.id];saveSoft()});
+  return h("div",{class:"xrow"},[h("span",{class:"ck",style:"width:22px;display:flex;align-items:center"},[ck]),stepper("−",-1),q,stepper("+",1),nm,del]);
+}
+function addExtraRow(){
+  var nm=h("input",{type:"text",placeholder:"Material que falta…","aria-label":"Nuevo material"});
+  var q=h("input",{type:"text",class:"xq",inputmode:"numeric","aria-label":"Cantidad"});q.value="1";
+  var b=h("button",{type:"button",class:"add",text:"Agregar"});
+  function go(){
+    var name=nm.value.trim();if(!name){nm.focus();return}
+    var n=Math.max(1,Math.round(parseNum(q.value)||1));
+    S.extras.push({id:newId("e"),name:name,qty:n});commit();
+  }
+  b.addEventListener("click",go);
+  nm.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();go()}});
+  return h("div",{class:"xrow"},[h("span",{class:"ck",style:"width:22px"}),nm,q,b]);
+}
+function parRow(){
+  var m=h("input",{type:"text",inputmode:"decimal","aria-label":"Metros por salida"});m.value=String(S.par.m);
+  var g=h("input",{type:"text",inputmode:"decimal","aria-label":"Margen"});g.value=String(S.par.mar);
+  function ok(){var a=parseNum(m.value),b=parseNum(g.value);if(a!=null&&a>0)S.par.m=Math.min(60,a);if(b!=null&&b>=0)S.par.mar=Math.min(100,b);commit()}
+  m.addEventListener("change",ok);g.addEventListener("change",ok);
+  return h("div",{},[h("div",{class:"par"},["Ruta por salida",m,"m"]),h("div",{class:"par"},["Margen extra",g,"%"])]);
+}
+function autoGrow(ta){
+  var lines=Math.max(1,ta.value.split("\n").length);
+  var cw=Math.max(8,Math.floor(ta.clientWidth/8.2)||60),extra=0;
+  ta.value.split("\n").forEach(function(l){extra+=Math.max(0,Math.ceil(l.length/cw)-1)});
+  ta.style.height=((lines+extra)*32)+"px";
+}
+function renderListView(){
+  var B=computeBOM(),host=$("bom");
+  host.textContent="";
+  B.sections.forEach(function(sec){
+    host.appendChild(h("div",{class:"hd",text:sec.title}));
+    sec.rows.forEach(function(r){host.appendChild(listRow(r))});
+    if(sec.k==="B")host.appendChild(parRow());
+    if(sec.sub)host.appendChild(h("div",{class:"sub1",text:sec.sub}));
+    host.appendChild(h("div",{class:"gap"}));
+  });
+  if(!B.sections.length){host.appendChild(h("div",{class:"note",text:"Todavía no hay símbolos en el plano. Pon tomas, luces o interruptores y aquí aparecen solos."}));host.appendChild(h("div",{class:"gap"}))}
+  host.appendChild(h("div",{class:"hd",text:"D · Otros materiales"}));
+  S.extras.forEach(function(e){host.appendChild(extraRow(e))});
+  host.appendChild(addExtraRow());
+  host.appendChild(h("div",{class:"gap"}));
+  host.appendChild(h("div",{class:"hd",text:"Para confirmar"}));
+  B.pre.forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
+  var ta=h("textarea",{rows:"1",placeholder:"Escribe aquí tus propias notas…","aria-label":"Mis notas"});ta.value=S.listNotes;
+  ta.addEventListener("input",function(){S.listNotes=ta.value;autoGrow(ta);saveSoft()});
+  ta.addEventListener("change",function(){commit()});
+  host.appendChild(ta);
+  B.post.forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
+  host.appendChild(h("div",{class:"gap"}));
+  host.appendChild(h("div",{class:"tot",text:B.total}));
+  setTimeout(function(){autoGrow(ta)},0);
+}
+
+/* ---------- hoja(s) de lista para PDF (dibujo con la misma letra del cuaderno) ---------- */
+function wrapW(s,size,maxW){
+  var words=String(s).split(/\s+/),lines=[],cur="";
+  words.forEach(function(w){
+    var t=cur?cur+" "+w:w;
+    if(cur&&textW(t,size,false)>maxW){lines.push(cur);cur=w}else cur=t;
+  });
+  if(cur)lines.push(cur);
+  return lines.length?lines:[""];
+}
+function listPages(){
+  var B=computeBOM(),items=[];
+  B.sections.forEach(function(sec){
+    items.push({t:"head",s:sec.title});
+    sec.rows.forEach(function(r){
+      var maxW=806-228-(r.r?textW(r.r,13.5,false)+16:0);
+      items.push({t:"row",r:r,lines:wrapW(r.d,17.5,maxW)});
+    });
+    if(sec.sub)items.push({t:"sub",s:sec.sub,lines:wrapW(sec.sub,14.5,578)});
+    items.push({t:"gap"});
+  });
+  items.push({t:"head",s:"D · Otros materiales"});
+  if(!S.extras.length)items.push({t:"sub",s:"(ninguno)"});
+  S.extras.forEach(function(e){items.push({t:"row",r:{k:e.id,q:String(e.qty),d:e.name,r:""},lines:wrapW(e.name,17.5,560)})});
+  items.push({t:"gap"});
+  items.push({t:"head",s:"Para confirmar"});
+  var notes=B.pre.concat(S.listNotes.split("\n").map(function(l){return l.trim()}).filter(Boolean),B.post);
+  notes.forEach(function(n){items.push({t:"note",lines:wrapW("- "+n,15.5,690)})});
+  items.push({t:"gap"});
+  items.push({t:"total",s:B.total});
+  var pages=[[]],y=150,LIM=1075;
+  function hgt(it){return it.lines?it.lines.length*30:30}
+  items.forEach(function(it,i){
+    var need=hgt(it)+(it.t==="head"?30:0);
+    if(y+need>LIM&&pages[pages.length-1].length){pages.push([]);y=150}
+    if(it.t==="gap"&&y===150)return;
+    pages[pages.length-1].push(it);y+=hgt(it);
+  });
+  return pages;
+}
+function drawListSheet(g,pi,pages){
+  el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+  paperLines(g);
+  srand(7000+pi);
+  tx(g,108,78,"Lista de materiales",{size:46,cls:"hand",jit:.4});
+  ln(g,108,90,380,88,INK,2.2,{amp:.9});
+  tx(g,108,114,pi?"instalación eléctrica · continuación (hoja "+(pi+1)+")":"instalación eléctrica · según los símbolos del plano",{size:15.5});
+  var y=150;
+  pages[pi].forEach(function(it){
+    if(it.t==="head"){tx(g,108,y-6,it.s,{size:27,cls:"hand",fill:RED,jit:.4});y+=30}
+    else if(it.t==="row"){
+      var done=!!S.ticks[it.r.k];
+      boxDraw(g,108,y-19,done);
+      tx(g,214,y-6,it.r.q,{anchor:"end",size:19});
+      it.lines.forEach(function(l,i){tx(g,228,y-6+i*30,l,{size:17.5})});
+      if(it.r.r)tx(g,806,y-6,it.r.r,{anchor:"end",size:13.5,fill:RED});
+      y+=it.lines.length*30;
+    }
+    else if(it.t==="sub"){(it.lines||[it.s]).forEach(function(l){tx(g,228,y-6,l,{size:14.5,fill:RED,op:.9});y+=30})}
+    else if(it.t==="note"){it.lines.forEach(function(l,i){tx(g,108+(i?14:0),y-6,l,{size:15.5});y+=30})}
+    else if(it.t==="total"){tx(g,108,y-6,it.s,{size:25,cls:"hand",fill:RED,jit:.4});y+=30}
+    else y+=30;
+  });
+}
+function boxDraw(g,x,y,done){
+  var o={amp:.2,single:true,over:1};
+  ln(g,x,y,x+15,y+.5,INK,1.4,o);ln(g,x+15,y,x+15.5,y+15,INK,1.4,o);ln(g,x+15.5,y+15,x,y+15.5,INK,1.4,o);ln(g,x,y+15,x-.5,y,INK,1.4,o);
+  if(done){ln(g,x+3,y+8,x+7,y+12.5,INK,1.8,{amp:.1,single:true,over:0});ln(g,x+7,y+12.5,x+15,y-3,INK,1.8,{amp:.1,single:true,over:0})}
+}
