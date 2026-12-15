@@ -202,6 +202,7 @@ function msRotate(deg){
 function msDuplicate(){
   var objs=msObjs();if(!objs.length)return;
   var DX=25,DY=25,ng=ms.g?newId("g"):null,out=[],nodeMap={},wallMap={};
+  if(ng&&gName(ms.g))gSetName(ng,gName(ms.g)+" (copia)");
   function dn(id){if(!nodeMap[id]){var q=S.nodes[id];nodeMap[id]=newNode(q.x+DX,q.y+DY)}return nodeMap[id]}
   function tag(o){if(ng)o.g=ng;else delete o.g}
   function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);return c}
@@ -239,14 +240,105 @@ function msDelete(){
 }
 function msGroup(){
   var objs=msObjs();if(objs.length<2){toast("Elige al menos 2 piezas para agrupar");return}
-  var g=newId("g");objs.forEach(function(x){x.o.g=g});
+  /* si entre lo elegido ya hay un grupo, las piezas nuevas se suman a ese (con su nombre); si hay varios, gana el que tiene nombre */
+  var g=null;
+  objs.forEach(function(x){if(x.o.g&&(!g||(!gName(g)&&gName(x.o.g))))g=x.o.g});
+  var suma=!!g;if(!g)g=newId("g");
+  objs.forEach(function(x){x.o.g=g});
   commit();
-  toast("Agrupadas: ahora se mueven juntas","Deshacer",undo);
+  toast(gName(g)?"Agrupadas en «"+gName(g)+"»":(suma?"Sumadas al grupo":"Agrupadas: ahora se mueven juntas"),"Deshacer",undo);
 }
 function msUngroup(){
   msObjs().forEach(function(x){delete x.o.g});
   commit();
   toast("Desagrupadas");
+}
+
+/* ---------- nombres, lista de grupos y sacar una pieza ---------- */
+function gName(g){return(S.gn&&S.gn[g])||""}
+function gSetName(g,t){
+  t=String(t||"").trim().slice(0,40);
+  if(t){if(!S.gn)S.gn={};S.gn[g]=t}
+  else if(S.gn){delete S.gn[g];if(!Object.keys(S.gn).length)delete S.gn}
+}
+function cntResumen(cnt){
+  return MKINDS.filter(function(k){return cnt[k]}).map(function(k){var n=cnt[k];return n+" "+MNAME[k][n===1?0:1]}).join(", ");
+}
+/* los grupos de esta hoja: [{g,name,items,resumen}] */
+function gAll(){
+  var by={},order=[];
+  MKINDS.forEach(function(k){
+    (S[OBJCOLL[k]]||[]).forEach(function(o){
+      if(!o.g)return;
+      if(!by[o.g]){by[o.g]={g:o.g,items:[],cnt:{}};order.push(o.g)}
+      by[o.g].items.push({kind:k,id:o.id});by[o.g].cnt[k]=(by[o.g].cnt[k]||0)+1;
+    });
+  });
+  return order.filter(function(g){return by[g].items.length>=2}).map(function(g){
+    var b=by[g];b.name=gName(g);b.resumen=cntResumen(b.cnt);return b;
+  });
+}
+/* deja lo elegido como lo que está en el grupo y lo lleva a la vista */
+function gElegir(x){
+  if(listOn)showTab("plan");
+  setTool("select");
+  selectMulti(x.items,true);
+  var pts=[];msObjs().forEach(function(q){pts=pts.concat(extentPts(q.kind,q.o))});
+  var b=bboxOf(pts);
+  if(b){view.cx=(b.x0+b.x1)/2;view.cy=(b.y0+b.y1)/2;clampView();applyView()}
+  renderOverlay();ensureVisible();
+}
+function gSoltar(g){
+  var n=0;
+  MKINDS.forEach(function(k){(S[OBJCOLL[k]]||[]).forEach(function(o){if(o.g===g){delete o.g;n++}})});
+  if(n)commit();
+  return n;
+}
+function sacarDelGrupo(){
+  var o=selObj();if(!o||!o.g)return;
+  var nm=gName(o.g);delete o.g;
+  commit();
+  toast("Sacada del grupo"+(nm?" «"+nm+"»":""),"Deshacer",undo);
+}
+function openGroupName(g,done){
+  var d=$("dlg");d.textContent="";
+  var inp=h("input",{type:"text",maxlength:"40","aria-label":"Nombre del grupo",placeholder:"Por ejemplo: Cocina"});inp.value=gName(g);
+  function cerrar(){d.hidden=true;if(done)done()}
+  function save(){gSetName(g,inp.value);commit();renderInsp();renderOverlay();cerrar()}
+  inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();save()}});
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:"Nombre del grupo"}),
+    h("p",{text:"Un nombre corto para reconocerlo en la lista de grupos."}),
+    h("div",{class:"vrow"},[inp,mkBtn("Guardar","on",save)]),
+    h("div",{class:"acts"},[mkBtn("Cancelar","",cerrar)])
+  ]));
+  d.hidden=false;setTimeout(function(){try{inp.focus();inp.select()}catch(_){}},60);
+}
+function openGrupos(){
+  var d=$("dlg");d.textContent="";
+  var L=gAll(),kids=[
+    h("h3",{text:"Grupos"}),
+    h("p",{text:"Un grupo junta varias piezas (símbolos, textos, medidas, paredes) para moverlas, girarlas y copiarlas juntas."})
+  ];
+  if(!L.length)kids.push(h("div",{class:"msg",text:"Todavía no hay grupos en esta hoja."}));
+  L.forEach(function(x){
+    var row=h("div",{class:"vi","data-g":x.g},[h("b",{text:x.name||"Sin nombre"}),h("small",{text:x.resumen})]);
+    row.appendChild(h("div",{class:"acts l"},[
+      mkBtn("Elegir","on",function(){d.hidden=true;gElegir(x)},"Elegir este grupo en el plano"),
+      mkBtn("Nombre","",function(){openGroupName(x.g,openGrupos)},"Ponerle o cambiarle el nombre"),
+      mkBtn("Soltar","",function(){gSoltar(x.g);openGrupos()},"Deshacer el grupo: las piezas quedan libres")
+    ]));
+    kids.push(row);
+  });
+  kids.push(h("div",{class:"sec",text:"Cómo se hace"}));
+  kids.push(h("ul",{class:"help"},[
+    h("li",{text:"Toca «Varias». Toca las piezas para sumarlas o quitarlas, o arrastra un recuadro para tomar todo lo de adentro (textos también)."}),
+    h("li",{text:"Con 2 o más elegidas, toca «Agrupar». Desde ahí se mueven juntas. «Nombre» le pone nombre."}),
+    h("li",{text:"Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez."}),
+    h("li",{text:"Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo»."})
+  ]));
+  kids.push(h("div",{class:"acts"},[mkBtn("Cerrar","on",function(){d.hidden=true})]));
+  d.appendChild(h("div",{class:"box"},kids));d.hidden=false;
 }
 
 /* ---------- alinear y repartir (solo símbolos y textos) ---------- */
@@ -280,7 +372,7 @@ function drawMultiOverlay(){
   var b=bboxOf(pts);if(!b)return;
   var pd=8/k;
   el(gOv,"rect",{x:b.x0-pd,y:b.y0-pd,width:b.x1-b.x0+pd*2,height:b.y1-b.y0+pd*2,rx:4/k,fill:"none",stroke:SELC,"stroke-width":1.6/k,"stroke-dasharray":(7/k)+" "+(5/k),"stroke-opacity":.9});
-  pill(gOv,(b.x0+b.x1)/2,b.y0-pd-14/k,(ms.g?"Grupo · ":"")+objs.length+(objs.length===1?" pieza":" piezas"));
+  pill(gOv,(b.x0+b.x1)/2,b.y0-pd-14/k,(ms.g?(gName(ms.g)?"«"+gName(ms.g)+"» · ":"Grupo · "):"")+objs.length+(objs.length===1?" pieza":" piezas"));
 }
 function multiAdjBlock(){
   var w=h("div",{class:"adjw"}),nPt=pointPieces().length;
@@ -315,17 +407,22 @@ function multiAdjBlock(){
 function renderMultiInsp(box){
   box.hidden=false;
   var objs=msObjs(),n=objs.length,ti=h("div",{class:"ti"});
-  ti.appendChild(h("span",{text:n?(n+(n===1?" pieza":" piezas")):"Varias piezas"}));
-  if(n)ti.appendChild(h("i",{text:(ms.g?"en grupo · ":"")+msSummary()}));
+  var gn=n&&ms.g?gName(ms.g):"";
+  ti.appendChild(h("span",{text:ms&&ms.g&&n?(gn?"«"+gn+"»":"Grupo"):(n?(n+(n===1?" pieza":" piezas")):"Varias piezas")}));
+  if(n)ti.appendChild(h("i",{text:ms.g?n+" piezas":msSummary()}));
   /* guardar lo elegido como machote: botón chico en la fila del título, para no gastar otra fila */
-  if(n)ti.appendChild(h("span",{class:"hb"},[
-    mkBtn("Cota","mini",function(){cotaOpen(ms.items)},"Poner una cota de punta a punta de lo elegido"),
-    mkBtn("Machote","mini",function(){openMachotes({save:true})},"Guardar lo elegido como machote para usarlo en otros planos")
-  ]));
+  if(n){
+    var hb2=h("span",{class:"hb"});
+    if(ms.g)hb2.appendChild(mkBtn("Nombre","mini",function(){openGroupName(ms.g)},"Ponerle o cambiarle el nombre al grupo"));
+    hb2.appendChild(mkBtn("Cota","mini",function(){cotaOpen(ms.items)},"Poner una cota de punta a punta de lo elegido"));
+    hb2.appendChild(mkBtn("Machote","mini",function(){openMachotes({save:true})},"Guardar lo elegido como machote para usarlo en otros planos"));
+    ti.appendChild(hb2);
+  }
   box.appendChild(ti);
   if(!n){
-    box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%;white-space:normal;line-height:1.35"},["Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Para mover la vista, usa dos dedos."]));
+    box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%;white-space:normal;line-height:1.35"},["Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con 2 o más, «Agrupar» las junta para moverlas juntas. Para mover la vista, usa dos dedos."]));
     box.appendChild(mkBtn("Todas","",msAll,"Elegir todo lo que no esté bloqueado"));
+    box.appendChild(mkBtn("Grupos","",openGrupos,"Ver la lista de grupos y elegir uno"));
     box.appendChild(mkBtn("Listo","on",msDone));
     return;
   }

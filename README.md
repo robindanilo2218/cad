@@ -19,6 +19,37 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Machote con IA
+
+- Menú ⋯ › «Machote con IA»: copias las instrucciones y se las pegas a la IA junto con la foto del plano
+- La IA te devuelve un JSON sencillo, todo en metros: cuartos, paredes, puertas, ventanas, símbolos, textos y notas
+- Lo pegas en la misma pantalla y se abre como plano nuevo: escoge el papel y la escala, une las paredes, abre las puertas y pega tomas e interruptores a la pared
+- Sirve con o sin el bloque de código; si algo falla, te dice qué y puedes copiar el aviso para que la IA lo corrija
+- Varios pisos: «niveles» arma una hoja por piso
+- «Probar con el ejemplo» te enseña el formato
+
+---
+
+## Precios de referencia
+
+- Lista › «Precios»: anotas dónde cotizas (una tienda) y el precio de cada material
+- Si cambias de tienda puedes comparar: el total dice cuánto saldría todo en cada una y cuánto sale lo más barato de cada cosa
+- La Lista de materiales enseña el precio junto a cada material y el total al pie
+- En el PDF solo salen si activas «Poner los precios en el PDF»
+- Se guardan en el aparato (sin servidor), sirven para todos tus planos y viajan en «Copia del plano»
+
+---
+
+## Grupos con nombre
+
+- «Varias» elige piezas (símbolos, textos, medidas, paredes) tocándolas o con un recuadro
+- «Agrupar» las junta para moverlas, girarlas y copiarlas juntas; «Nombre» le pone nombre
+- Para sumar piezas: elige el grupo, toca «Varias», toca las nuevas y «Agrupar» otra vez
+- Para sacar una: tócala dos veces y «Sacar del grupo»
+- Menú ⋯ › «Grupos»: la lista con todos los grupos para elegirlos, renombrarlos o soltarlos
+
+---
+
 ## Hojas, niveles y papel grande
 
 - La tira de arriba del plano tiene una hoja por nivel: toca una para verla y «+ Nivel» para agregar otra
@@ -54,6 +85,13 @@ Sitio previsto: **plano.crgm.systems**
 
 - Menú ⋯ › «Abrir plano de un archivo (.json)»
 - Reemplaza el plano de ahora, pero antes guarda una versión y deja «Deshacer»
+
+---
+
+## Qué sigue
+
+- La hoja de ruta está en HOJA_DE_RUTA.md: lo que ya se hizo, lo próximo en orden y lo anotado para después
+- Principio: todo estático, portable y sin conexión; nada necesita servidor
 
 ---
 

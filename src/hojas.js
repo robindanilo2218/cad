@@ -43,6 +43,7 @@ function cloneContent(){
   c.dims.forEach(function(o){o.id=newId("d")});
   var gm={};
   [c.syms,c.txts,c.dims,c.walls,c.wins].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
+  Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}});
   return c;
 }
 function dropSel(){sel=null;ms=null;calib=false;cancelAlign()}

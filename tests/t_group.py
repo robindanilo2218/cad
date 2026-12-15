@@ -127,7 +127,7 @@ with sync_playwright() as p:
     chk('only those five carry g', sum(1 for c in ('syms','txts','dims','walls','wins') for o in S[c] if o.get('g')==g)==5)
     chk('Agrupar is one history step', e.st()['hist']==h0+1)
     chk('ms.g set and button says Desagrupar', e.st()['ms']['g']==g and btn(pg,'Desagrupar').count()==1, e.st()['ms'])
-    chk('title says en grupo', 'en grupo' in pg.inner_text('#insp'), pg.inner_text('#insp'))
+    chk('title says Grupo', 'Grupo' in pg.inner_text('#insp .ti') and 'piezas' in pg.inner_text('#insp .ti'), pg.inner_text('#insp'))
     e.shot('grp_4_group')
     # soltar la selección y volver a tocar una pieza del grupo en Mover
     btn(pg,'Listo').click(); pg.wait_for_timeout(80)

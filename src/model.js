@@ -201,8 +201,22 @@ function cleanGroupsIn(st){
   var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins];
   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
+  cleanGroupNames(st);
 }
 function cleanGroups(){cleanGroupsIn(S)}
+/* nombres de los grupos (st.gn = {id del grupo: nombre}): solo se guardan los de grupos que existen en alguna hoja */
+function cleanGroupNames(st){
+  if(st.gn===undefined)return;
+  var src=(st.gn&&typeof st.gn==="object"&&!Array.isArray(st.gn))?st.gn:{},out={},cnt={};
+  [st].concat(Array.isArray(st.hojas)?st.hojas:[]).forEach(function(c){
+    if(!c||typeof c!=="object")return;
+    ["syms","txts","dims","walls","wins"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
+  });
+  Object.keys(src).forEach(function(g){
+    var v=src[g];if(typeof v==="string"&&v.trim()&&cnt[g]>=2)out[g]=v.trim().slice(0,40);
+  });
+  if(Object.keys(out).length)st.gn=out;else delete st.gn;
+}
 function normWinsOn(st){
   /* las ventanas no pueden quedar fuera de su pared */
   var prev=S;S=st;

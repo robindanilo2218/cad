@@ -54,7 +54,8 @@ with sync_playwright() as p:
     for bad in ['hola', '', '[]', '{"nodes":5}', '{"nodes":{},"walls":"x"}']:
         pg.fill('#dlg textarea.sm:not([readonly])', bad); pg.click('#dlg .bt:has-text("Abrir copia")'); pg.wait_for_timeout(80)
         msg = pg.inner_text('#dlg .msg')
-        ok('invalid %r rejected' % bad, pg.is_visible('#dlg') and 'no parece' in msg and len(e.S()['syms'])==18, msg[:40])
+        # el mensaje ahora dice qué falló en concreto (JSON mal escrito, vacío, no es un plano, sin paredes…)
+        ok('invalid %r rejected' % bad, pg.is_visible('#dlg') and pg.is_visible('#dlg .msg.bad') and len(msg) > 15 and len(e.S()['syms'])==18, msg[:40])
     # 8. copy text path
     pg.click('#dlg .bt:has-text("Copiar texto")'); pg.wait_for_timeout(300)
     print('copy msg:', pg.inner_text('#dlg .msg'), '| textarea visible:', pg.is_visible('#dlg textarea[readonly]'))

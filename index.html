@@ -156,6 +156,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg .msg{min-height:18px;margin:10px 0 0;font-size:14px;color:#1f7a34}
 #dlg .msg.bad{color:#b3141f}
 #dlg .acts.l{justify-content:flex-start;flex-wrap:wrap;margin-top:0}
+#dlg ul.fl{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.35;color:#b3141f}
+#dlg ul.fl li{margin:3px 0}
 #dlg textarea.sm{height:84px;margin-top:8px}
 #dlg textarea{display:block;width:100%;height:200px;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace}
 #dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
@@ -194,6 +196,20 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .page .note{min-height:32px;line-height:32px;font-size:15.5px;padding-left:2px}
 .page textarea{display:block;width:100%;border:0;background:transparent;resize:none;font:16px/32px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0;margin:0;outline:none;overflow:hidden}
 .page .tot{min-height:32px;font:700 25px/32px "Caveat","Segoe Script",cursive;color:var(--red)}
+.page .row .d .pr{display:block;font-size:14px;line-height:32px;color:var(--red);cursor:pointer}
+.page .row.prrow .d .pc{display:flex;align-items:center;gap:8px;height:32px;font-size:15px}
+.page .row.prrow .d .pc input{width:104px;height:28px;text-align:right;border:0;border-bottom:1.5px dashed rgba(31,47,194,.45);border-radius:0;background:transparent;font:19px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0 2px;outline:none}
+.page .row.prrow .d .pu{color:var(--red);font-size:14px}
+.page .row.prrow .d .po{display:block;font-size:13.5px;line-height:32px;color:var(--red)}
+.page .row.prrow .d .po:empty{display:none}
+.page .prtop{display:flex;gap:10px;align-items:flex-end;margin:0 0 12px}
+.page .prl{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.2;color:var(--mut)}
+.page .prl.w{flex:1;min-width:0}
+.page .prl input{height:36px;border:1.5px solid rgba(31,47,194,.45);border-radius:8px;background:#fff;font:17px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0 8px;outline:none;min-width:0;width:100%}
+.page .prl:not(.w){width:62px}
+.page .prl:not(.w) input{text-align:center}
+.page .prpdf{display:flex;align-items:center;gap:8px;min-height:32px;font-size:16px;margin:6px 0}
+.page .prpdf input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
 .page .xrow{display:flex;align-items:center;gap:6px;height:32px;font-size:18px}
 .page .xrow input[type=text]{flex:1;min-width:0;height:28px;border:0;border-bottom:1.5px dashed rgba(31,47,194,.4);background:transparent;font:18px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0 2px;outline:none}
 .page .xrow input.xq{flex:none;width:44px;text-align:center}
@@ -265,12 +281,13 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
       <div id="insp" hidden></div>
     </section>
     <section id="viewList" hidden>
-      <div class="seg" id="listSeg"><button type="button" id="segMat" class="on">Materiales</button><button type="button" id="segMed">Medidas</button></div>
+      <div class="seg" id="listSeg"><button type="button" id="segMat" class="on">Materiales</button><button type="button" id="segPre">Precios</button><button type="button" id="segMed">Medidas</button></div>
       <div class="page" id="listPage">
         <h1>Lista de materiales</h1>
         <div class="sub0">instalación eléctrica · se arma sola con los símbolos del plano</div>
         <div id="bom"></div>
       </div>
+      <div class="page" id="prPage" hidden></div>
       <div class="page" id="measPage" hidden></div>
     </section>
     <div id="menu" hidden></div>
@@ -637,8 +654,22 @@ function cleanGroupsIn(st){
   var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins];
   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
+  cleanGroupNames(st);
 }
 function cleanGroups(){cleanGroupsIn(S)}
+/* nombres de los grupos (st.gn = {id del grupo: nombre}): solo se guardan los de grupos que existen en alguna hoja */
+function cleanGroupNames(st){
+  if(st.gn===undefined)return;
+  var src=(st.gn&&typeof st.gn==="object"&&!Array.isArray(st.gn))?st.gn:{},out={},cnt={};
+  [st].concat(Array.isArray(st.hojas)?st.hojas:[]).forEach(function(c){
+    if(!c||typeof c!=="object")return;
+    ["syms","txts","dims","walls","wins"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
+  });
+  Object.keys(src).forEach(function(g){
+    var v=src[g];if(typeof v==="string"&&v.trim()&&cnt[g]>=2)out[g]=v.trim().slice(0,40);
+  });
+  if(Object.keys(out).length)st.gn=out;else delete st.gn;
+}
 function normWinsOn(st){
   /* las ventanas no pueden quedar fuera de su pared */
   var prev=S;S=st;
@@ -1127,6 +1158,13 @@ function saveSoft(){userEdited=true;saveLocal();scheduleDbSave()}
 function listRow(r){
   var ck=h("input",{type:"checkbox"});ck.checked=!!S.ticks[r.k];
   var d=h("div",{class:"d"},[r.d]);if(r.r)d.appendChild(h("span",{class:"r",text:r.r}));
+  var pf=prFilaDe(r,false);
+  if(pf&&prMejor(pf.key)){
+    /* con precio anotado: lo muestra; tocarlo lleva a la pestaña Precios, a esa fila */
+    var pl=h("span",{class:"pr",text:prLineaFila(pf)});
+    pl.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();prFoco=pf.key;setListMode("prec")});
+    d.appendChild(pl);
+  }
   var row=h("label",{class:"row"+(S.ticks[r.k]?" done":""),"data-k":r.k},[h("span",{class:"ck"},[ck]),h("span",{class:"q",text:r.q}),d]);
   ck.addEventListener("change",function(){if(ck.checked)S.ticks[r.k]=1;else delete S.ticks[r.k];row.classList.toggle("done",ck.checked);saveSoft()});
   return row;
@@ -1201,6 +1239,8 @@ function renderListView(){
   B.post.forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
   host.appendChild(h("div",{class:"gap"}));
   host.appendChild(h("div",{class:"tot",text:B.total}));
+  var PT=prTotales(B);
+  if(PT.n){host.appendChild(h("div",{class:"gap"}));prResumen(PT).forEach(function(l){host.appendChild(h("div",{class:l.t,text:l.s}))})}
   setTimeout(function(){autoGrow(ta)},0);
 }
 
@@ -1215,27 +1255,33 @@ function wrapW(s,size,maxW){
   return lines.length?lines:[""];
 }
 function listPages(){
-  var B=computeBOM(),items=[];
+  var B=computeBOM(),items=[],showPr=!!PR.pdf&&prCuenta()>0;
+  function prDe2(it,f){if(showPr&&f&&prMejor(f.key))it.pr=prLineaFila(f);return it}
   B.sections.forEach(function(sec){
     items.push({t:"head",s:sec.title});
     sec.rows.forEach(function(r){
       var maxW=806-228-(r.r?textW(r.r,13.5,false)+16:0);
-      items.push({t:"row",r:r,lines:wrapW(r.d,17.5,maxW)});
+      items.push(prDe2({t:"row",r:r,lines:wrapW(r.d,17.5,maxW)},prFilaDe(r,false)));
     });
     if(sec.sub)items.push({t:"sub",s:sec.sub,lines:wrapW(sec.sub,14.5,578)});
     items.push({t:"gap"});
   });
   items.push({t:"head",s:"D · Otros materiales"});
   if(!S.extras.length)items.push({t:"sub",s:"(ninguno)"});
-  S.extras.forEach(function(e){items.push({t:"row",r:{k:e.id,q:String(e.qty),d:e.name,r:""},lines:wrapW(e.name,17.5,560)})});
+  S.extras.forEach(function(e){var r={k:e.id,q:String(e.qty),d:e.name,r:""};items.push(prDe2({t:"row",r:r,lines:wrapW(e.name,17.5,560)},prFilaDe(r,true,"D")))});
   items.push({t:"gap"});
   items.push({t:"head",s:"Para confirmar"});
   var notes=B.pre.concat(S.listNotes.split("\n").map(function(l){return l.trim()}).filter(Boolean),B.post);
   notes.forEach(function(n){items.push({t:"note",lines:wrapW("- "+n,15.5,690)})});
   items.push({t:"gap"});
   items.push({t:"total",s:B.total});
+  var PT=showPr?prTotales(B):null;
+  if(PT&&PT.n){
+    items.push({t:"gap"});
+    prResumen(PT).forEach(function(l){items.push(l.t==="tot"?{t:"total",s:l.s}:{t:"note",lines:wrapW(l.s,15.5,690)})});
+  }
   var pages=[[]],y=150,LIM=1075;
-  function hgt(it){return it.lines?it.lines.length*30:30}
+  function hgt(it){return(it.lines?it.lines.length*30:30)+(it.pr?30:0)}
   items.forEach(function(it,i){
     var need=hgt(it)+(it.t==="head"?30:0);
     if(y+need>LIM&&pages[pages.length-1].length){pages.push([]);y=150}
@@ -1261,6 +1307,7 @@ function drawListSheet(g,pi,pages){
       it.lines.forEach(function(l,i){tx(g,228,y-6+i*30,l,{size:17.5})});
       if(it.r.r)tx(g,806,y-6,it.r.r,{anchor:"end",size:13.5,fill:RED});
       y+=it.lines.length*30;
+      if(it.pr){tx(g,228,y-6,it.pr,{size:14.5,fill:RED,op:.9});y+=30}
     }
     else if(it.t==="sub"){(it.lines||[it.s]).forEach(function(l){tx(g,228,y-6,l,{size:14.5,fill:RED,op:.9});y+=30})}
     else if(it.t==="note"){it.lines.forEach(function(l,i){tx(g,108+(i?14:0),y-6,l,{size:15.5});y+=30})}
@@ -1358,7 +1405,7 @@ function planBox(){
   function add(x,y,m){m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
   Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});
   S.syms.forEach(function(s){add(s.x,s.y,16)});
-  S.dims.forEach(function(d){add(d.x1,d.y1);add(d.x2,d.y2)});
+  S.dims.forEach(function(d){add(d.x1,d.y1,34);add(d.x2,d.y2,34)});   // 34: lo que ocupa el número de la medida
   S.txts.forEach(function(t){if(!t.ch)add(t.x,t.y,t.sz)});
   if(x0>x1)return{x0:80,y0:120,x1:800,y1:780};
   return{x0:x0,y0:y0,x1:x1,y1:y1};
@@ -1979,6 +2026,7 @@ function renderInsp(){
   if(kind==="wall"||kind==="win")hb.appendChild(mkBtn("Cota","mini",function(){if(sel)cotaOpen([{kind:sel.kind,id:sel.id}])},"Poner una cota a esta pieza"));
   hb.appendChild(inspRefs.pb);hb.appendChild(inspRefs.pf);ti.appendChild(hb);
   box.appendChild(ti);
+  if(o.g&&groupSet({kind:kind,id:o.id}))box.appendChild(mkBtn("Sacar del grupo","",sacarDelGrupo,"Soltar solo esta pieza del grupo"));
   if(kind==="sym"){
     var sl=h("select",{"aria-label":"Tipo",class:"tipo"});
     function tipoOpt(k){var op=h("option",{value:k,text:SYMNAME[k]});if(k===o.t)op.selected=true;return op}
@@ -2069,6 +2117,8 @@ function openMenu(){
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
   item("Recorrido de tubería…",function(){openRec()});
   item("Hojas y tamaño del papel…",function(){openHojas()});
+  item("Grupos…",function(){openGrupos()});
+  item("Machote con IA…",function(){openFacil()});
   item("Machotes y cuartos…",function(){openMachotes()});
   item("Cómo se usa",function(){openHelp()});
   if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
@@ -2099,7 +2149,8 @@ function openHelp(){
     li("Lista: ","la pestaña de arriba se arma sola con lo que hay en el plano. Ahí agregas otros materiales y marcas lo que ya compraste."),
     li("Varias: ","toca «Varias» abajo (junto a Mover). Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con varias elegidas, arrastra una y se mueven todas; también puedes girarlas, duplicarlas, alinearlas, repartirlas parejo o borrarlas juntas. «Todas» elige todo lo que no esté bloqueado en Capas. Paredes y ventanas también entran: así mueves un cuarto entero."),
     li("Cota: ","elige varias piezas o paredes con «Varias» (o toca una pared sola) y toca «Cota». Te pregunta el lado (arriba, abajo, izquierda o derecha) y pone la medida de la primera a la última, ya escrita. Arriba y abajo miden el ancho; izquierda y derecha, el alto."),
-    li("Agrupar: ","con varias elegidas, toca «Agrupar». Desde ahí, al tocar una pieza se elige todo el grupo y se mueve junto. Toca otra vez una pieza del grupo para editarla sola. «Desagrupar» las suelta."),
+    li("Elegir varias: ","toca «Varias», luego toca piezas (símbolos, textos, medidas, paredes) para sumarlas o quitarlas, o arrastra un recuadro para tomar todo lo de adentro. «Todas» elige todo. Con varias elegidas puedes moverlas, girarlas, alinearlas, copiarlas o borrarlas juntas."),
+    li("Agrupar: ","con 2 o más elegidas, toca «Agrupar»; desde ahí, al tocar una pieza se elige todo el grupo y se mueve junto. «Nombre» le pone nombre (por ejemplo «Cocina»). Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez. Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo». «Desagrupar» suelta todo. En el menú ⋯ › «Grupos» están todos con su nombre, para elegirlos."),
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
     li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
@@ -2107,8 +2158,10 @@ function openHelp(){
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
     li("Machotes: ","en el menú, «Machotes y cuartos». «Armar un cuarto» te da cuatro paredes con sus medidas (ancho × largo, en metros). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras. «Plano en blanco» (en el menú) empieza de cero."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla o elegir el tamaño del papel (carta, doble carta, grande…). La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
+    li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende»."),
+    li("Precios de referencia: ","en la pestaña Lista, toca «Precios». Escribe dónde cotizas (una tienda) y el precio de cada material; si cambias de tienda puedes comparar, y el total te dice cuánto sale todo en cada una. Los precios se guardan en tu aparato, sirven para todos tus planos y se pasan en «Copia del plano». En el PDF solo salen si activas «Poner los precios en el PDF»."),
     li("Medidas para dibujar: ","en la pestaña Lista, toca «Medidas». Trae el plano con números (P = pared, V = ventana), tablas con las coordenadas en metros, cm o mm desde la esquina de abajo a la izquierda, y «Guardar DXF» para abrirlo en AutoCAD o SketchUp Pro.")
   ]),h("div",{class:"acts"},[mkBtn("Entendido","on",function(){d.hidden=true})])]));
   d.hidden=false;
@@ -2117,14 +2170,14 @@ function openHelp(){
 function planEnvelope(){
   var B=computeBOM();
   return JSON.stringify({tipo:"plano-electrico",version:1,guardado:new Date().toISOString(),
-    resumen:{salidas:B.salidas,tomas:B.c.t120+B.c.t240,interruptores:B.c.sw,luces:B.c.luz},plano:S});
+    resumen:{salidas:B.salidas,tomas:B.c.t120+B.c.t240,interruptores:B.c.sw,luces:B.c.luz},precios:prExport(),plano:S});
 }
 function parsePlanText(text){
-  var s=String(text||"").replace(/^﻿/,"").trim(),o;
-  if(!s)return null;
-  try{o=JSON.parse(s)}catch(_){return null}
-  if(o&&o.tipo==="plano-electrico"&&o.plano)o=o.plano;
-  return ensureShape(o);
+  var r=planDesdeTexto(text);
+  FACIL.err=r.st?"":(r.err||"");
+  if(r.st&&r.avisos&&r.avisos.length)FACIL.last={avisos:r.avisos};
+  if(r.st&&r.precios)prMerge(r.precios);   // los precios de la copia se suman a los de aquí
+  return r.st||null;
 }
 function stamp(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 function openBackup(){
@@ -2154,7 +2207,7 @@ function openBackup(){
   });
   function tryLoad(text){
     var st=parsePlanText(text);
-    if(!st){say("Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
+    if(!st){say(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
     d.hidden=true;replacePlan(st,"Plano abierto");
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
@@ -2198,7 +2251,7 @@ function pickPlanFile(){
       var rd=new FileReader();
       rd.onload=function(){
         var st=parsePlanText(String(rd.result));
-        if(!st){toast("Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
+        if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
         replacePlan(st,"Plano abierto");
       };
       rd.onerror=function(){toast("No se pudo leer el archivo.")};
@@ -2938,6 +2991,7 @@ function msRotate(deg){
 function msDuplicate(){
   var objs=msObjs();if(!objs.length)return;
   var DX=25,DY=25,ng=ms.g?newId("g"):null,out=[],nodeMap={},wallMap={};
+  if(ng&&gName(ms.g))gSetName(ng,gName(ms.g)+" (copia)");
   function dn(id){if(!nodeMap[id]){var q=S.nodes[id];nodeMap[id]=newNode(q.x+DX,q.y+DY)}return nodeMap[id]}
   function tag(o){if(ng)o.g=ng;else delete o.g}
   function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);return c}
@@ -2975,14 +3029,105 @@ function msDelete(){
 }
 function msGroup(){
   var objs=msObjs();if(objs.length<2){toast("Elige al menos 2 piezas para agrupar");return}
-  var g=newId("g");objs.forEach(function(x){x.o.g=g});
+  /* si entre lo elegido ya hay un grupo, las piezas nuevas se suman a ese (con su nombre); si hay varios, gana el que tiene nombre */
+  var g=null;
+  objs.forEach(function(x){if(x.o.g&&(!g||(!gName(g)&&gName(x.o.g))))g=x.o.g});
+  var suma=!!g;if(!g)g=newId("g");
+  objs.forEach(function(x){x.o.g=g});
   commit();
-  toast("Agrupadas: ahora se mueven juntas","Deshacer",undo);
+  toast(gName(g)?"Agrupadas en «"+gName(g)+"»":(suma?"Sumadas al grupo":"Agrupadas: ahora se mueven juntas"),"Deshacer",undo);
 }
 function msUngroup(){
   msObjs().forEach(function(x){delete x.o.g});
   commit();
   toast("Desagrupadas");
+}
+
+/* ---------- nombres, lista de grupos y sacar una pieza ---------- */
+function gName(g){return(S.gn&&S.gn[g])||""}
+function gSetName(g,t){
+  t=String(t||"").trim().slice(0,40);
+  if(t){if(!S.gn)S.gn={};S.gn[g]=t}
+  else if(S.gn){delete S.gn[g];if(!Object.keys(S.gn).length)delete S.gn}
+}
+function cntResumen(cnt){
+  return MKINDS.filter(function(k){return cnt[k]}).map(function(k){var n=cnt[k];return n+" "+MNAME[k][n===1?0:1]}).join(", ");
+}
+/* los grupos de esta hoja: [{g,name,items,resumen}] */
+function gAll(){
+  var by={},order=[];
+  MKINDS.forEach(function(k){
+    (S[OBJCOLL[k]]||[]).forEach(function(o){
+      if(!o.g)return;
+      if(!by[o.g]){by[o.g]={g:o.g,items:[],cnt:{}};order.push(o.g)}
+      by[o.g].items.push({kind:k,id:o.id});by[o.g].cnt[k]=(by[o.g].cnt[k]||0)+1;
+    });
+  });
+  return order.filter(function(g){return by[g].items.length>=2}).map(function(g){
+    var b=by[g];b.name=gName(g);b.resumen=cntResumen(b.cnt);return b;
+  });
+}
+/* deja lo elegido como lo que está en el grupo y lo lleva a la vista */
+function gElegir(x){
+  if(listOn)showTab("plan");
+  setTool("select");
+  selectMulti(x.items,true);
+  var pts=[];msObjs().forEach(function(q){pts=pts.concat(extentPts(q.kind,q.o))});
+  var b=bboxOf(pts);
+  if(b){view.cx=(b.x0+b.x1)/2;view.cy=(b.y0+b.y1)/2;clampView();applyView()}
+  renderOverlay();ensureVisible();
+}
+function gSoltar(g){
+  var n=0;
+  MKINDS.forEach(function(k){(S[OBJCOLL[k]]||[]).forEach(function(o){if(o.g===g){delete o.g;n++}})});
+  if(n)commit();
+  return n;
+}
+function sacarDelGrupo(){
+  var o=selObj();if(!o||!o.g)return;
+  var nm=gName(o.g);delete o.g;
+  commit();
+  toast("Sacada del grupo"+(nm?" «"+nm+"»":""),"Deshacer",undo);
+}
+function openGroupName(g,done){
+  var d=$("dlg");d.textContent="";
+  var inp=h("input",{type:"text",maxlength:"40","aria-label":"Nombre del grupo",placeholder:"Por ejemplo: Cocina"});inp.value=gName(g);
+  function cerrar(){d.hidden=true;if(done)done()}
+  function save(){gSetName(g,inp.value);commit();renderInsp();renderOverlay();cerrar()}
+  inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();save()}});
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:"Nombre del grupo"}),
+    h("p",{text:"Un nombre corto para reconocerlo en la lista de grupos."}),
+    h("div",{class:"vrow"},[inp,mkBtn("Guardar","on",save)]),
+    h("div",{class:"acts"},[mkBtn("Cancelar","",cerrar)])
+  ]));
+  d.hidden=false;setTimeout(function(){try{inp.focus();inp.select()}catch(_){}},60);
+}
+function openGrupos(){
+  var d=$("dlg");d.textContent="";
+  var L=gAll(),kids=[
+    h("h3",{text:"Grupos"}),
+    h("p",{text:"Un grupo junta varias piezas (símbolos, textos, medidas, paredes) para moverlas, girarlas y copiarlas juntas."})
+  ];
+  if(!L.length)kids.push(h("div",{class:"msg",text:"Todavía no hay grupos en esta hoja."}));
+  L.forEach(function(x){
+    var row=h("div",{class:"vi","data-g":x.g},[h("b",{text:x.name||"Sin nombre"}),h("small",{text:x.resumen})]);
+    row.appendChild(h("div",{class:"acts l"},[
+      mkBtn("Elegir","on",function(){d.hidden=true;gElegir(x)},"Elegir este grupo en el plano"),
+      mkBtn("Nombre","",function(){openGroupName(x.g,openGrupos)},"Ponerle o cambiarle el nombre"),
+      mkBtn("Soltar","",function(){gSoltar(x.g);openGrupos()},"Deshacer el grupo: las piezas quedan libres")
+    ]));
+    kids.push(row);
+  });
+  kids.push(h("div",{class:"sec",text:"Cómo se hace"}));
+  kids.push(h("ul",{class:"help"},[
+    h("li",{text:"Toca «Varias». Toca las piezas para sumarlas o quitarlas, o arrastra un recuadro para tomar todo lo de adentro (textos también)."}),
+    h("li",{text:"Con 2 o más elegidas, toca «Agrupar». Desde ahí se mueven juntas. «Nombre» le pone nombre."}),
+    h("li",{text:"Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez."}),
+    h("li",{text:"Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo»."})
+  ]));
+  kids.push(h("div",{class:"acts"},[mkBtn("Cerrar","on",function(){d.hidden=true})]));
+  d.appendChild(h("div",{class:"box"},kids));d.hidden=false;
 }
 
 /* ---------- alinear y repartir (solo símbolos y textos) ---------- */
@@ -3016,7 +3161,7 @@ function drawMultiOverlay(){
   var b=bboxOf(pts);if(!b)return;
   var pd=8/k;
   el(gOv,"rect",{x:b.x0-pd,y:b.y0-pd,width:b.x1-b.x0+pd*2,height:b.y1-b.y0+pd*2,rx:4/k,fill:"none",stroke:SELC,"stroke-width":1.6/k,"stroke-dasharray":(7/k)+" "+(5/k),"stroke-opacity":.9});
-  pill(gOv,(b.x0+b.x1)/2,b.y0-pd-14/k,(ms.g?"Grupo · ":"")+objs.length+(objs.length===1?" pieza":" piezas"));
+  pill(gOv,(b.x0+b.x1)/2,b.y0-pd-14/k,(ms.g?(gName(ms.g)?"«"+gName(ms.g)+"» · ":"Grupo · "):"")+objs.length+(objs.length===1?" pieza":" piezas"));
 }
 function multiAdjBlock(){
   var w=h("div",{class:"adjw"}),nPt=pointPieces().length;
@@ -3051,17 +3196,22 @@ function multiAdjBlock(){
 function renderMultiInsp(box){
   box.hidden=false;
   var objs=msObjs(),n=objs.length,ti=h("div",{class:"ti"});
-  ti.appendChild(h("span",{text:n?(n+(n===1?" pieza":" piezas")):"Varias piezas"}));
-  if(n)ti.appendChild(h("i",{text:(ms.g?"en grupo · ":"")+msSummary()}));
+  var gn=n&&ms.g?gName(ms.g):"";
+  ti.appendChild(h("span",{text:ms&&ms.g&&n?(gn?"«"+gn+"»":"Grupo"):(n?(n+(n===1?" pieza":" piezas")):"Varias piezas")}));
+  if(n)ti.appendChild(h("i",{text:ms.g?n+" piezas":msSummary()}));
   /* guardar lo elegido como machote: botón chico en la fila del título, para no gastar otra fila */
-  if(n)ti.appendChild(h("span",{class:"hb"},[
-    mkBtn("Cota","mini",function(){cotaOpen(ms.items)},"Poner una cota de punta a punta de lo elegido"),
-    mkBtn("Machote","mini",function(){openMachotes({save:true})},"Guardar lo elegido como machote para usarlo en otros planos")
-  ]));
+  if(n){
+    var hb2=h("span",{class:"hb"});
+    if(ms.g)hb2.appendChild(mkBtn("Nombre","mini",function(){openGroupName(ms.g)},"Ponerle o cambiarle el nombre al grupo"));
+    hb2.appendChild(mkBtn("Cota","mini",function(){cotaOpen(ms.items)},"Poner una cota de punta a punta de lo elegido"));
+    hb2.appendChild(mkBtn("Machote","mini",function(){openMachotes({save:true})},"Guardar lo elegido como machote para usarlo en otros planos"));
+    ti.appendChild(hb2);
+  }
   box.appendChild(ti);
   if(!n){
-    box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%;white-space:normal;line-height:1.35"},["Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Para mover la vista, usa dos dedos."]));
+    box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%;white-space:normal;line-height:1.35"},["Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con 2 o más, «Agrupar» las junta para moverlas juntas. Para mover la vista, usa dos dedos."]));
     box.appendChild(mkBtn("Todas","",msAll,"Elegir todo lo que no esté bloqueado"));
+    box.appendChild(mkBtn("Grupos","",openGrupos,"Ver la lista de grupos y elegir uno"));
     box.appendChild(mkBtn("Listo","on",msDone));
     return;
   }
@@ -3840,10 +3990,10 @@ function renderMeasView(){
 }
 function setListMode(m){listMode=m;refreshList();var v=$("viewList");if(v)v.scrollTop=0}
 function refreshList(){
-  var meas=listMode==="meas";
-  $("listPage").hidden=meas;$("measPage").hidden=!meas;
-  $("segMat").classList.toggle("on",!meas);$("segMed").classList.toggle("on",meas);
-  if(meas)renderMeasView();else renderListView();
+  var m=listMode;
+  $("listPage").hidden=m!=="mat";$("measPage").hidden=m!=="meas";$("prPage").hidden=m!=="prec";
+  $("segMat").classList.toggle("on",m==="mat");$("segPre").classList.toggle("on",m==="prec");$("segMed").classList.toggle("on",m==="meas");
+  if(m==="meas")renderMeasView();else if(m==="prec")renderPrecios();else renderListView();
 }
 
 /* ================= MACHOTES, CUARTOS Y PLANO EN BLANCO =================
@@ -4269,6 +4419,7 @@ function cloneContent(){
   c.dims.forEach(function(o){o.id=newId("d")});
   var gm={};
   [c.syms,c.txts,c.dims,c.walls,c.wins].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
+  Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}});
   return c;
 }
 function dropSel(){sel=null;ms=null;calib=false;cancelAlign()}
@@ -4865,6 +5016,714 @@ function openRec(){
   box.scrollTop=sc;
 }
 
+/* ================= MACHOTE CON IA: el formato fácil (en metros) y el texto para la IA =================
+   La IA arma un JSON sencillo, todo en metros: cuartos, paredes, puertas, ventanas, símbolos y textos.
+   Aquí se convierte en un plano del editor: se escoge el papel y la escala, se unen las paredes, se abren las puertas
+   y las tomas, interruptores y el tablero se pegan a la pared. También se limpia el texto que sale de un chat
+   (bloques ```, comentarios, comillas curvas y comas de sobra) y los errores se dicen claro, para pasárselos a la IA. */
+var FACIL={last:null,err:""};
+var FC_TOL=.06;   // m: dos puntos más cerca que esto son el mismo punto
+var FC_WALL={t120:13,gfci:13,t240:13,sw:13,sw2:13,sw3:13,tv:13,dat:13,timb:13,tab:11};   // px de la cara de la pared al centro
+var FC_PAPERS=[[850,1100],[1100,850],[1100,1700],[1700,1100],[1700,2200],[2200,1700],[2400,3600],[3600,2400]];
+var FC_SYN={
+  paredes:["paredes","muros","walls"],puertas:["puertas","aberturas","doors"],ventanas:["ventanas","windows"],
+  simbolos:["simbolos","símbolos","salidas","symbols"],textos:["textos","texts","etiquetas"],
+  cuartos:["cuartos","habitaciones","rooms"],cotas:["cotas","dims"],niveles:["niveles","plantas","levels","hojas"],notas:["notas","notes"]
+};
+
+/* ---------- limpiar el texto que viene de un chat ---------- */
+function fcPase(s){
+  var out="",i=0,n=s.length,q=false,c,j;
+  while(i<n){
+    c=s.charAt(i);
+    if(q){out+=c;if(c==="\\"&&i+1<n){out+=s.charAt(i+1);i+=2;continue}if(c==='"')q=false;i++;continue}
+    if(c==='"'){q=true;out+=c;i++;continue}
+    if(c==="/"&&s.charAt(i+1)==="/"){while(i<n&&s.charAt(i)!=="\n")i++;continue}
+    if(c==="/"&&s.charAt(i+1)==="*"){i+=2;while(i<n&&!(s.charAt(i)==="*"&&s.charAt(i+1)==="/"))i++;i+=2;continue}
+    if(c===","){j=i+1;while(j<n&&/\s/.test(s.charAt(j)))j++;if(s.charAt(j)==="}"||s.charAt(j)==="]"){i++;continue}}
+    out+=c;i++;
+  }
+  return out;
+}
+function fcLimpiar(txt){
+  var s=String(txt||"").replace(/^﻿/,""),f=s.match(/```[A-Za-z]*[ \t]*\r?\n?([\s\S]*?)```/);
+  if(f&&f[1].indexOf("{")>=0)s=f[1];
+  var a=s.indexOf("{"),b=s.lastIndexOf("}");
+  if(a>=0&&b>a)s=s.slice(a,b+1);
+  return fcPase(fcPase(s));
+}
+function fcParse(txt){
+  var s=fcLimpiar(txt),o;
+  try{o=JSON.parse(s)}catch(e1){
+    try{o=JSON.parse(s.replace(/[“”]/g,'"'))}catch(e2){
+      return{err:"El texto no es un JSON válido ("+String(e1&&e1.message||e1).slice(0,110)+"). Pídele a la IA que lo corrija y que devuelva solo el JSON."};
+    }
+  }
+  return{v:o};
+}
+
+/* ---------- pequeñas ayudas ---------- */
+function fcSin(s){return String(s==null?"":s).toLowerCase().replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i").replace(/[óòö]/g,"o").replace(/[úùü]/g,"u").replace(/ñ/g,"n")}
+function fcNum(v){
+  if(typeof v==="number")return isFinite(v)?v:null;
+  if(typeof v==="string"){var n=parseFloat(v.replace(",","."));return isFinite(n)?n:null}
+  return null;
+}
+function fcR2(v){return Math.round(v*100)/100}
+function fcPt(v){
+  if(Array.isArray(v)&&v.length===2){var a=fcNum(v[0]),b=fcNum(v[1]);return a!=null&&b!=null?[a,b]:null}
+  if(v&&typeof v==="object"){var x=fcNum(v.x),y=fcNum(v.y);return x!=null&&y!=null?[x,y]:null}
+  return null;
+}
+function fcKey(o,k){var l=FC_SYN[k];for(var i=0;i<l.length;i++)if(o[l[i]]!==undefined)return o[l[i]];return undefined}
+function fcLista(v,tag,av){
+  if(v===undefined||v===null)return[];
+  if(!Array.isArray(v)){av.push(tag+" tiene que ser una lista [ … ]; la salté.");return[]}
+  return v;
+}
+var FC_TIPOS=null;
+function fcTipos(){
+  if(FC_TIPOS)return FC_TIPOS;
+  var m={};
+  function add(k,l){l.forEach(function(n){m[fcSin(n).replace(/[_\-]+/g," ").trim()]=k})}
+  ["t120","t240","luz","sw","tab"].forEach(function(k){m[k]=k});
+  XSYM_ORDER.forEach(function(k){m[k]=k;add(k,[SYMX[k].n,SYMX[k].s])});
+  add("t120",["toma","tomacorriente","tomacorriente doble","toma 120","toma 120 v","enchufe","contacto"]);
+  add("t240",["toma 240","toma 240 v","tomacorriente 240"]);
+  add("luz",["luminaria","luz de techo","luminaria de techo","foco","lampara","plafon"]);
+  add("sw",["interruptor","apagador","interruptor sencillo","switch"]);
+  add("tab",["tablero","panel","centro de carga"]);
+  FC_TIPOS=m;return m;
+}
+function fcTipo(s){
+  var k=fcSin(s).replace(/[_\-]+/g," ").trim(),m=fcTipos();
+  return m[k]||m[k.replace(/ /g,"")]||null;
+}
+/* punto p respecto a la recta a→b: t (0 a 1 a lo largo), d (distancia) y L (largo) */
+function fcProj(p,a,b){
+  var dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;if(L2<1e-9)return null;
+  var t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2,qx=a[0]+dx*t,qy=a[1]+dy*t;
+  return{t:t,d:Math.hypot(p[0]-qx,p[1]-qy),L:Math.sqrt(L2)};
+}
+/* la pared (pedazo) más cercana a (x,y), a menos de maxd metros */
+function fcCerca(pieces,pts,x,y,maxd){
+  var best=null,bd=maxd,i,p,A,B,q,t;
+  for(i=0;i<pieces.length;i++){
+    p=pieces[i];A=pts[p[0]];B=pts[p[1]];q=fcProj([x,y],A,B);if(!q)continue;
+    t=q.t<0?0:(q.t>1?1:q.t);
+    var d=Math.hypot(x-(A[0]+(B[0]-A[0])*t),y-(A[1]+(B[1]-A[1])*t));
+    if(d<bd){bd=d;best={i:i,t:t,L:q.L,d:d}}
+  }
+  return best;
+}
+
+/* ---------- leer un nivel (o el plano entero) del JSON ---------- */
+function fcSegs(list,tag,av,out){
+  list.forEach(function(w,i){
+    var t=tag+"["+i+"]",a=null,k,pl=null;
+    if(Array.isArray(w)){
+      if(w.length===4&&w.every(function(v){return fcNum(v)!=null}))a=[fcNum(w[0]),fcNum(w[1]),fcNum(w[2]),fcNum(w[3])];
+      else if(w.length>=2&&w.every(function(v){return fcPt(v)}))pl=w.map(fcPt);
+    }else if(w&&typeof w==="object"){
+      var p1=fcPt(w.de||w.desde||w.from),p2=fcPt(w.a||w.hasta||w.to);
+      if(p1&&p2)a=[p1[0],p1[1],p2[0],p2[1]];
+      else if([w.x1,w.y1,w.x2,w.y2].every(function(v){return fcNum(v)!=null}))a=[fcNum(w.x1),fcNum(w.y1),fcNum(w.x2),fcNum(w.y2)];
+      else{var arr=w.puntos||w.points;if(Array.isArray(arr)&&arr.length>=2&&arr.every(function(v){return fcPt(v)}))pl=arr.map(fcPt)}
+    }
+    if(pl){for(k=0;k<pl.length-1;k++)out.push([pl[k][0],pl[k][1],pl[k+1][0],pl[k+1][1]]);return}
+    if(!a){av.push(t+": tiene que ser [x1,y1,x2,y2] en metros; la salté.");return}
+    out.push(a);
+  });
+}
+function fcLeer(o,tag,av){
+  var R={segs:[],rooms:[],doors:[],wins:[],syms:[],txts:[],cotas:[],notas:[],nombre:""};
+  var cuartos=fcLista(fcKey(o,"cuartos"),tag+"cuartos",av),k;
+  cuartos.forEach(function(c,i){
+    var x=fcNum(c&&c.x),y=fcNum(c&&c.y),w=fcNum(c&&(c.ancho!=null?c.ancho:c.w)),l=fcNum(c&&(c.largo!=null?c.largo:(c.alto!=null?c.alto:c.h)));
+    if(x==null||y==null||w==null||l==null||w<.5||l<.5){av.push(tag+"cuartos["+i+"]: necesita nombre, x, y, ancho y largo en metros (mínimo 0.5); lo salté.");return}
+    R.rooms.push({n:String(c.nombre||c.name||"").slice(0,30),x:x,y:y,w:w,l:l});
+    R.segs.push([x,y,x+w,y],[x+w,y,x+w,y+l],[x+w,y+l,x,y+l],[x,y+l,x,y]);
+  });
+  fcSegs(fcLista(fcKey(o,"paredes"),tag+"paredes",av),tag+"paredes",av,R.segs);
+  [["puertas","doors",.9],["ventanas","wins",1.2]].forEach(function(q){
+    fcLista(fcKey(o,q[0]),tag+q[0],av).forEach(function(v,i){
+      var x=fcNum(v&&v.x),y=fcNum(v&&v.y),w=fcNum(v&&(v.ancho!=null?v.ancho:v.w));
+      if(x==null||y==null){av.push(tag+q[0]+"["+i+"]: necesita x e y (el centro, sobre la pared, en metros); la salté.");return}
+      if(w==null||w<=0)w=q[2];
+      R[q[1]].push({x:x,y:y,w:Math.min(w,12)});
+    });
+  });
+  fcLista(fcKey(o,"simbolos"),tag+"simbolos",av).forEach(function(s,i){
+    var x=fcNum(s&&s.x),y=fcNum(s&&s.y),t=s&&fcTipo(s.t!=null?s.t:(s.tipo!=null?s.tipo:s.type));
+    if(!t){av.push(tag+"simbolos["+i+"]: el tipo «"+(s&&(s.t!=null?s.t:(s.tipo!=null?s.tipo:s.type)))+"» no existe; lo salté. Tipos: "+fcListaTipos()+".");return}
+    if(x==null||y==null){av.push(tag+"simbolos["+i+"]: necesita x e y en metros; lo salté.");return}
+    R.syms.push({t:t,x:x,y:y,giro:fcNum(s.giro!=null?s.giro:s.rot)});
+  });
+  fcLista(fcKey(o,"textos"),tag+"textos",av).forEach(function(s,i){
+    var x=fcNum(s&&s.x),y=fcNum(s&&s.y),tt=s&&(s.s!=null?s.s:s.texto);
+    if(x==null||y==null||tt==null||String(tt).trim()===""){av.push(tag+"textos["+i+"]: necesita x, y y s (el texto); lo salté.");return}
+    R.txts.push({x:x,y:y,s:String(tt).slice(0,60),sz:fcNum(s.tam)||17});
+  });
+  var cot=fcKey(o,"cotas");
+  if(cot===false)R.cotasOff=true;
+  else if(Array.isArray(cot))cot.forEach(function(c,i){
+    var a=fcPt(c&&(c.de||c.desde)),b=fcPt(c&&(c.a||c.hasta)),x1=fcNum(c&&c.x1),y1=fcNum(c&&c.y1),x2=fcNum(c&&c.x2),y2=fcNum(c&&c.y2);
+    if(a&&b){x1=a[0];y1=a[1];x2=b[0];y2=b[1]}
+    if(x1==null||y1==null||x2==null||y2==null){av.push(tag+"cotas["+i+"]: necesita de:[x,y] y a:[x,y]; la salté.");return}
+    R.cotas.push({x1:x1,y1:y1,x2:x2,y2:y2,s:c.texto!=null?String(c.texto).slice(0,20):null});
+  });
+  var nt=fcKey(o,"notas");
+  if(typeof nt==="string"&&nt.trim())R.notas=[nt.trim()];
+  else if(Array.isArray(nt))R.notas=nt.filter(function(x){return typeof x==="string"&&x.trim()}).map(function(x){return x.trim()});
+  R.nombre=String(o.nombre||o.name||o.titulo||"").trim().slice(0,40);
+  for(k=0;k<R.segs.length;k++){var s=R.segs[k];if(Math.abs(s[0])>300||Math.abs(s[1])>300||Math.abs(s[2])>300||Math.abs(s[3])>300)return{err:"Hay paredes a más de 300 m: revisa que todo esté en metros (no en centímetros ni píxeles)."}}
+  return R;
+}
+function fcListaTipos(){return["luz","t120","t240","sw","tab"].concat(XSYM_ORDER).join(", ")}
+
+/* ---------- geometría en metros: unir paredes, partirlas en T, abrir puertas y poner ventanas ---------- */
+function fcGeom(R,tag,av){
+  var pts=[],segs=[],pieces=[],seen={};
+  function P(x,y){for(var k=0;k<pts.length;k++)if(Math.abs(pts[k][0]-x)<=FC_TOL&&Math.abs(pts[k][1]-y)<=FC_TOL)return k;pts.push([x,y]);return pts.length-1}
+  if(R.segs.length>1500)return{err:"Hay demasiadas paredes ("+R.segs.length+"): revisa el JSON."};
+  R.segs.forEach(function(s){var a=P(s[0],s[1]),b=P(s[2],s[3]);if(a!==b)segs.push([a,b])});
+  /* dos paredes que se cruzan sin compartir punto (un +): el cruce pasa a ser un punto de las dos */
+  var i0,j0,sa,sb,x1,y1,dx1,dy1,dx2,dy2,den,tt,uu,E=.02;
+  for(i0=0;i0<segs.length;i0++)for(j0=i0+1;j0<segs.length;j0++){
+    sa=segs[i0];sb=segs[j0];x1=pts[sa[0]][0];y1=pts[sa[0]][1];
+    dx1=pts[sa[1]][0]-x1;dy1=pts[sa[1]][1]-y1;dx2=pts[sb[1]][0]-pts[sb[0]][0];dy2=pts[sb[1]][1]-pts[sb[0]][1];
+    den=dx1*dy2-dy1*dx2;if(Math.abs(den)<1e-9)continue;
+    tt=((pts[sb[0]][0]-x1)*dy2-(pts[sb[0]][1]-y1)*dx2)/den;uu=((pts[sb[0]][0]-x1)*dy1-(pts[sb[0]][1]-y1)*dx1)/den;
+    if(tt>E&&tt<1-E&&uu>E&&uu<1-E)P(x1+dx1*tt,y1+dy1*tt);
+  }
+  segs.forEach(function(s){
+    var A=pts[s[0]],B=pts[s[1]],cuts=[],k,q,prev=s[0];
+    for(k=0;k<pts.length;k++){
+      if(k===s[0]||k===s[1])continue;
+      q=fcProj(pts[k],A,B);
+      if(q&&q.d<=FC_TOL&&q.t*q.L>FC_TOL&&(1-q.t)*q.L>FC_TOL)cuts.push({t:q.t,k:k});
+    }
+    cuts.sort(function(a,b){return a.t-b.t});
+    cuts.push({t:1,k:s[1]});
+    cuts.forEach(function(c){
+      var key=Math.min(prev,c.k)+"-"+Math.max(prev,c.k);
+      if(prev!==c.k&&!seen[key]){seen[key]=1;pieces.push([prev,c.k])}
+      prev=c.k;
+    });
+  });
+  var nPuertas=0;
+  R.doors.forEach(function(d,i){
+    var n=fcCerca(pieces,pts,d.x,d.y,.4);
+    if(!n){av.push(tag+"puertas["+i+"]: no hay ninguna pared a menos de 0.4 m de ("+d.x+", "+d.y+"); la salté.");return}
+    var p=pieces[n.i],A=pts[p[0]],B=pts[p[1]],L=n.L,s=n.t*L,w=Math.min(d.w,L),lo=s-w/2,hi=s+w/2,rep=[];
+    if(lo<0){lo=0;hi=w}else if(hi>L){hi=L;lo=L-w}
+    var ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L;
+    if(lo>.04){pts.push([A[0]+ux*lo,A[1]+uy*lo]);rep.push([p[0],pts.length-1])}
+    if(L-hi>.04){pts.push([A[0]+ux*hi,A[1]+uy*hi]);rep.push([pts.length-1,p[1]])}
+    pieces.splice.apply(pieces,[n.i,1].concat(rep));nPuertas++;
+  });
+  var wins=[];
+  R.wins.forEach(function(v,i){
+    var n=fcCerca(pieces,pts,v.x,v.y,.4);
+    if(!n){av.push(tag+"ventanas["+i+"]: no hay ninguna pared a menos de 0.4 m de ("+v.x+", "+v.y+"); la salté.");return}
+    var L=n.L,w=Math.min(Math.max(v.w,.3),L),off=Math.max(0,Math.min(L-w,n.t*L-w/2));
+    wins.push({p:pieces[n.i],off:off,len:w});
+  });
+  /* lo que cae lejos de las paredes se salta (una x o y mal puesta no debe encoger todo el plano) */
+  var bb=null;
+  pieces.forEach(function(p){[pts[p[0]],pts[p[1]]].forEach(function(q){
+    if(!bb)bb=[q[0],q[1],q[0],q[1]];else{bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1])}
+  })});
+  if(!bb)return{err:"No hay paredes"};
+  function dentro(x,y){return x>=bb[0]-2.5&&x<=bb[2]+2.5&&y>=bb[1]-2.5&&y<=bb[3]+2.5}
+  var syms=R.syms.filter(function(s,i){if(dentro(s.x,s.y))return true;av.push(tag+"simbolos: «"+s.t+"» en ("+s.x+", "+s.y+") queda fuera del plano; lo salté.");return false});
+  var txts=R.txts.filter(function(s){if(dentro(s.x,s.y))return true;av.push(tag+"textos: «"+s.s+"» queda fuera del plano; lo salté.");return false});
+  return{pts:pts,pieces:pieces,wins:wins,syms:syms,txts:txts,rooms:R.rooms,cotas:R.cotas,cotasOff:R.cotasOff,bb:bb,nPuertas:nPuertas,
+    notas:R.notas,nombre:R.nombre}
+}
+
+/* ---------- papel y escala: el papel más chico donde el plano se ve bien ---------- */
+function fcLayout(gs){
+  var gx=1e9,gy=1e9,mx=-1e9,my=-1e9;
+  gs.forEach(function(g){gx=Math.min(gx,g.bb[0]);gy=Math.min(gy,g.bb[1]);mx=Math.max(mx,g.bb[2]);my=Math.max(my,g.bb[3])});
+  var W=Math.max(1,mx-gx),H=Math.max(1,my-gy),ML=130,MR=90,MT=170,MB=300,best=null,i,pp,ppm;
+  if(W>150||H>150)return null;
+  for(i=0;i<FC_PAPERS.length;i++){
+    pp=FC_PAPERS[i];
+    ppm=Math.min((pp[0]-ML-MR)/W,(pp[1]-MT-MB)/H);
+    if(ppm>=70){best={pw:pp[0],ph:pp[1],ppm:Math.min(110,Math.floor(ppm))};break}
+    if(!best||ppm>best.raw)best={pw:pp[0],ph:pp[1],ppm:Math.max(15,Math.floor(ppm)),raw:ppm};
+  }
+  best.gx=gx;best.gy=gy;best.cx=(gx+mx)/2;best.cy=(gy+my)/2;
+  best.x0=ML+Math.max(0,((best.pw-ML-MR)-W*best.ppm)/2);
+  best.y0=MT+Math.min(40,Math.max(0,((best.ph-MT-MB)-H*best.ppm)/2));
+  return best;
+}
+
+/* ---------- de metros a un plano del editor ---------- */
+function fcContenido(g,lay,ctx,titulo,sub){
+  var c={nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[]},ppm=lay.ppm,nid={};
+  function X(m){return r1(lay.x0+(m-lay.gx)*ppm)}
+  function Y(m){return r1(lay.y0+(m-lay.gy)*ppm)}
+  function id(p){return p+(ctx.seq++)}
+  function Tx(x,y,s,sz,an,hand,ch,ul,jit){c.txts.push({id:id("t"),x:r1(x),y:r1(y),s:s,sz:sz,an:an,col:"ink",hand:hand?1:0,rot:0,ch:ch?1:0,ul:ul?1:0,jit:jit})}
+  g.pieces.forEach(function(p){
+    var ids=[p[0],p[1]].map(function(k){
+      if(!nid[k]){nid[k]=id("n");c.nodes[nid[k]]={x:X(g.pts[k][0]),y:Y(g.pts[k][1])}}
+      return nid[k];
+    });
+    var w={id:id("w"),a:ids[0],b:ids[1]};c.walls.push(w);p.wid=w.id;
+  });
+  g.wins.forEach(function(v){if(v.p.wid)c.wins.push({id:id("v"),w:v.p.wid,off:r1(v.off*ppm),len:r1(v.len*ppm)})});
+  g.syms.forEach(function(s){
+    var o={id:id("s"),t:s.t,x:X(s.x),y:Y(s.y),on:1,tg:[14,-13,"start"]},rot=s.giro,n,q,A,B,ux,uy,nx,ny,side,off,sx,sy;
+    if(FC_WALL[s.t]){
+      n=fcCerca(g.pieces,g.pts,s.x,s.y,.45);
+      if(n){
+        A=g.pts[g.pieces[n.i][0]];B=g.pts[g.pieces[n.i][1]];ux=(B[0]-A[0])/n.L;uy=(B[1]-A[1])/n.L;nx=-uy;ny=ux;
+        q=(s.x-A[0])*nx+(s.y-A[1])*ny;
+        side=Math.abs(q)<.02?(((lay.cx-A[0])*nx+(lay.cy-A[1])*ny)>=0?1:-1):(q>0?1:-1);
+        off=(WH+FC_WALL[s.t])/ppm;
+        sx=A[0]+ux*n.t*n.L+nx*side*off;sy=A[1]+uy*n.t*n.L+ny*side*off;
+        o.x=X(sx);o.y=Y(sy);
+        var qx=nx*side,qy=ny*side;
+        if(Math.abs(qx)>=Math.abs(qy))o.tg=qx>0?[14,-12,"start"]:[-14,-12,"end"];
+        else o.tg=qy>0?[14,13,"start"]:[14,-12,"start"];
+        if(s.t==="tab"&&rot==null&&Math.abs(ux)<Math.abs(uy))rot=90;
+      }
+    }
+    if(s.t==="luz")o.r=13;
+    if(rot!=null&&isFinite(rot)){var rr=Math.round(((rot%360)+360)%360);if(rr>180)rr-=360;if(rr)o.rot=rr}
+    c.syms.push(o);
+  });
+  g.rooms.forEach(function(r){
+    var cx=X(r.x+r.w/2),cy=Y(r.y+r.l/2);
+    /* el nombre y la medida van arriba del centro: ahí abajo suele ir la luz */
+    if(r.n)Tx(cx,cy-46,r.n,22,"middle",1,0,0,.6);
+    Tx(cx,cy-(r.n?26:30),fcR2(r.w)+" × "+fcR2(r.l)+" m",14.5,"middle",0,0,0,.6);
+  });
+  g.txts.forEach(function(t){Tx(X(t.x),Y(t.y),t.s,t.sz,"start",0,0,0,.7)});
+  function Dm(x1,y1,x2,y2,s){c.dims.push({id:id("d"),x1:r1(x1),y1:r1(y1),x2:r1(x2),y2:r1(y2),s:s,sz:16})}
+  if(g.cotas.length)g.cotas.forEach(function(d){Dm(X(d.x1),Y(d.y1),X(d.x2),Y(d.y2),d.s!=null?d.s:fcR2(Math.hypot(d.x2-d.x1,d.y2-d.y1))+" m")});
+  else if(!g.cotasOff){
+    Dm(X(g.bb[0]),Y(g.bb[1])-26,X(g.bb[2]),Y(g.bb[1])-26,fcR2(g.bb[2]-g.bb[0])+" m");
+    Dm(X(g.bb[0])-26,Y(g.bb[1]),X(g.bb[0])-26,Y(g.bb[3]),fcR2(g.bb[3]-g.bb[1])+" m");
+  }
+  Tx(108,78,titulo,46,"start",1,1,1,.4);
+  Tx(108,114,sub,15.5,"start",0,1,0,.7);
+  return c;
+}
+
+/* ---------- el JSON fácil entero → plano del editor ---------- */
+function facilArmar(o){
+  var av=[],niv=fcKey(o,"niveles"),raws=[],i,gs=[],g,R;
+  if(Array.isArray(niv)&&niv.length){
+    niv.forEach(function(n,j){
+      if(!n||typeof n!=="object"||Array.isArray(n)){av.push("niveles["+j+"] tiene que ser un objeto { … }; lo salté.");return}
+      var r=fcLeer(n,"niveles["+j+"]."+"",av);
+      if(r.err){raws.push({err:r.err});return}
+      r.nivel=String(n.nombre||n.name||"").trim().slice(0,40)||("Nivel "+(raws.length+1));
+      raws.push(r);
+    });
+  }else{
+    R=fcLeer(o,"",av);
+    if(R.err)return{err:R.err,errores:[R.err]};
+    R.nivel="Nivel 1";raws.push(R);
+  }
+  for(i=0;i<raws.length;i++)if(raws[i].err)return{err:raws[i].err,errores:[raws[i].err]};
+  if(!raws.length)return{err:"No hay niveles con paredes.",errores:["No hay niveles con paredes."]};
+  var nombre=(o.nombre||o.name||o.titulo||"").toString().trim().slice(0,40);
+  for(i=0;i<raws.length;i++){
+    g=fcGeom(raws[i],raws.length>1?"niveles["+i+"].":"",av);
+    if(g.err){
+      var m="No hay paredes"+(raws.length>1?" en «"+raws[i].nivel+"»":"")+": pon al menos un cuarto en «cuartos» o paredes en «paredes».";
+      return{err:m,errores:[m].concat(av)};
+    }
+    g.nivel=raws[i].nivel;gs.push(g);
+  }
+  var lay=fcLayout(gs);
+  if(!lay){var m2="El plano mide más de 150 m: revisa que todo esté en metros (no en centímetros ni píxeles).";return{err:m2,errores:[m2]}}
+  var ctx={seq:1},fecha=fechaCorta(),multi=gs.length>1,conts=[];
+  gs.forEach(function(gg){
+    conts.push(fcContenido(gg,lay,ctx,multi?gg.nivel:(nombre||"Plano eléctrico"),
+      (multi&&nombre?nombre+" · ":"")+"croquis con IA · "+fecha+" · medidas en metros"));
+  });
+  var c0=conts[0],notas=[];
+  gs.forEach(function(gg){gg.notas.forEach(function(x){notas.push(x)})});
+  var st={v:1,seq:ctx.seq,ppm:lay.ppm,nodes:c0.nodes,walls:c0.walls,wins:c0.wins,syms:c0.syms,txts:c0.txts,dims:c0.dims,extras:[],ticks:{},
+    par:{m:6,mar:10},listNotes:notas.join("\n")};
+  putSize(st,lay.pw,lay.ph);
+  if(multi){
+    st.hojas=conts.map(function(c,j){
+      var hj={id:"h"+(st.seq++),n:gs[j].nivel};
+      if(j>0){HKEYS.forEach(function(k){hj[k]=c[k]});hj.ppm=lay.ppm;putSize(hj,lay.pw,lay.ph)}
+      return hj;
+    });
+    st.cur=0;
+  }
+  var ok=ensureShape(st);
+  if(!ok){var m3="No se pudo armar el plano con ese JSON.";return{err:m3,errores:[m3].concat(av)}}
+  var nW=0,nV=0,nS=0,nP=0;
+  gs.forEach(function(gg){nW+=gg.pieces.length;nV+=gg.wins.length;nS+=gg.syms.length;nP+=gg.nPuertas});
+  var res=nW+" paredes"+(nV?", "+nV+(nV===1?" ventana":" ventanas"):"")+(nP?", "+nP+(nP===1?" puerta":" puertas"):"")+(nS?", "+nS+" símbolos":"")+(multi?", "+gs.length+" niveles":"");
+  return{st:ok,avisos:av,resumen:res};
+}
+
+/* ---------- cualquier texto → plano (copia del editor, plano interno o formato fácil) ---------- */
+function planDesdeTexto(text){
+  var s=String(text||"").trim();
+  if(!s)return{err:"No hay nada que abrir: el recuadro está vacío."};
+  if(s.length>600000)return{err:"Ese texto es demasiado grande para ser un plano."};
+  var r=fcParse(s);
+  if(r.err)return{err:r.err,errores:[r.err]};
+  var x=r.v,st;
+  var pre=null;
+  if(x&&x.tipo==="plano-electrico"&&x.plano){pre=x.precios||null;x=x.plano}
+  if(!x||typeof x!=="object"||Array.isArray(x))return{err:"El JSON no es un plano: tiene que ser un objeto { … }.",errores:["El JSON no es un plano."]};
+  if(x.nodes&&x.walls){
+    st=ensureShape(x);
+    return st?{st:st,avisos:[],precios:pre}:{err:"Eso parece un plano de este editor, pero está dañado (paredes o puntos que no existen).",errores:["Plano dañado."]};
+  }
+  return facilArmar(x);
+}
+
+/* ---------- el texto que se le pega a la IA ---------- */
+var FACIL_EJEMPLO=[
+  '{',
+  '  "formato": "plano-facil",',
+  '  "nombre": "Ejemplo",',
+  '  "cuartos": [',
+  '    {"nombre": "Sala", "x": 0, "y": 0, "ancho": 4, "largo": 3.5},',
+  '    {"nombre": "Cuarto", "x": 4, "y": 0, "ancho": 3, "largo": 3.5}',
+  '  ],',
+  '  "puertas": [{"x": 1.5, "y": 3.5, "ancho": 0.9}, {"x": 4, "y": 2.5, "ancho": 0.9}],',
+  '  "ventanas": [{"x": 2, "y": 0, "ancho": 1.5}, {"x": 5.5, "y": 0, "ancho": 1.2}],',
+  '  "simbolos": [',
+  '    {"t": "luz", "x": 2, "y": 1.75}, {"t": "luz", "x": 5.5, "y": 1.75},',
+  '    {"t": "sw", "x": 0.9, "y": 3.5}, {"t": "sw", "x": 4, "y": 1.9},',
+  '    {"t": "t120", "x": 0, "y": 1}, {"t": "t120", "x": 3.95, "y": 1}, {"t": "t120", "x": 7, "y": 2.5},',
+  '    {"t": "tab", "x": 0, "y": 2.8}',
+  '  ],',
+  '  "notas": ["Medidas de ejemplo"]',
+  '}'
+].join("\n");
+function facilTexto(){
+  return[
+    "Ayúdame a hacer un machote de plano eléctrico para mi editor. Te voy a mandar la foto o las medidas de un plano. Respóndeme SOLO con un JSON, en un único bloque de código, con comillas dobles, sin comentarios ni comas sobrantes y sin explicaciones.",
+    "",
+    "FORMATO (todo en METROS; el punto (0,0) es la esquina de arriba a la izquierda de la casa; x crece hacia la derecha e y hacia abajo):",
+    "- \"nombre\": título del plano.",
+    "- \"cuartos\": cuartos rectangulares {\"nombre\",\"x\",\"y\",\"ancho\",\"largo\"}; x,y es su esquina de arriba a la izquierda. Ya traen sus 4 paredes y su nombre.",
+    "- \"paredes\": las demás paredes, cada una [x1,y1,x2,y2] por su línea central. Las paredes que se tocan se unen solas y una pared repetida se junta; no hace falta partirlas.",
+    "- \"puertas\": {\"x\",\"y\",\"ancho\"} con x,y en el centro de la puerta, sobre la pared. Abren un hueco en la pared (no la dibujes partida).",
+    "- \"ventanas\": {\"x\",\"y\",\"ancho\"} con x,y en el centro de la ventana, sobre la pared.",
+    "- \"simbolos\": {\"t\",\"x\",\"y\"}. Tipos de \"t\": luz (luminaria de techo), t120 (toma 120 V), t240 (toma 240 V), sw (interruptor sencillo), tab (tablero), sw2 (interruptor doble), sw3 (interruptor de 3 vías), gfci (toma GFCI), tv, dat (datos), apl (luz de pared), ac (aire acondicionado), vent (ventilador de techo), ext (extractor), ducha, cal (calentador de agua), bomba, est (estufa eléctrica), ref (reflector exterior), emerg (luz de emergencia), lin (luminaria lineal), timb (timbre), caja (caja de paso), med (medidor). Las tomas, los interruptores y el tablero se pegan solos a la pared más cercana.",
+    "- \"textos\": {\"x\",\"y\",\"s\"} para notas sueltas (el nombre de cada cuarto ya sale de \"cuartos\").",
+    "- \"notas\": lista de textos con lo que supusiste o no se leía bien (salen en la Lista).",
+    "- Varios pisos: en vez de todo lo anterior, \"niveles\": [{\"nombre\":\"Planta baja\", \"cuartos\":[…], \"paredes\":[…], \"puertas\":[…], \"ventanas\":[…], \"simbolos\":[…]}, {\"nombre\":\"Planta alta\", …}] con las mismas coordenadas de la casa.",
+    "",
+    "MEDIDAS:",
+    "- Las paredes van por su línea central. Si el plano da medidas libres (de cara a cara), suma unos 0.10 m por pared.",
+    "- Si no se lee una medida, estímala y anótalo en \"notas\".",
+    "",
+    "INSTALACIÓN (solo si te lo pido; si solo quiero el boceto, deja \"simbolos\" vacío):",
+    "- luz: una al centro de cada cuarto (dos si pasa de 20 m² o es muy largo).",
+    "- sw: dentro del cuarto, junto a cada puerta, a unos 0.2 m de la jamba.",
+    "- t120: una cada 3 m de pared libre y mínimo 2 por cuarto; en cocina y baños usa gfci junto al fregadero o lavamanos.",
+    "- tab: uno solo, cerca de la entrada o del medidor, en una pared interior.",
+    "- Los equipos que traiga el plano (aire, ducha, calentador, estufa, bomba) con su tipo.",
+    "",
+    "EJEMPLO:",
+    FACIL_EJEMPLO
+  ].join("\n");
+}
+
+/* ---------- la pantalla «Machote con IA» ---------- */
+function facilFallo(lista){
+  return"El JSON que me diste tiene estos problemas:\n"+lista.map(function(x){return"- "+x}).join("\n")+"\n\nCorrígelo y devuélveme el JSON completo, solo en un bloque de código.";
+}
+function openFacil(){
+  var d=$("dlg");d.textContent="";
+  var msg=h("p",{class:"msg"}),av=h("div",{class:"fcav"}),vista=h("textarea",{readonly:"readonly",class:"sm","aria-label":"Instrucciones para la IA"});
+  vista.hidden=true;
+  var inp=h("textarea",{class:"sm",placeholder:"Pega aquí el JSON que te dio la IA","aria-label":"JSON que te dio la IA"});
+  function say(t,bad){msg.textContent=t;msg.className="msg"+(bad?" bad":"")}
+  function copiar(txt,ok,mostrar){
+    function fb(){
+      var done=false;
+      if(mostrar){vista.value=txt;vista.hidden=false;vista.focus();vista.select();try{vista.setSelectionRange(0,txt.length)}catch(_){}}
+      try{done=document.execCommand("copy")}catch(_){}
+      say(done?ok:"Mantén presionado el texto de abajo y elige Copiar.",!done);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){say(ok)},fb);else fb();
+  }
+  function pinta(lista,esError){
+    av.textContent="";
+    if(!lista||!lista.length)return;
+    av.appendChild(h("div",{class:"sec",text:esError?"Qué falló":"Avisos del último machote"}));
+    var ul=h("ul",{class:"fl"});lista.forEach(function(x){ul.appendChild(h("li",{text:x}))});
+    av.appendChild(ul);
+    av.appendChild(h("div",{class:"acts l"},[mkBtn("Copiar esto para la IA","",function(){copiar(facilFallo(lista),"Copiado. Pégaselo a la IA para que lo corrija.")})]));
+  }
+  function abrir(){
+    var r=planDesdeTexto(inp.value);
+    if(!r.st){say(r.err,true);pinta(r.errores&&r.errores.length?r.errores:[r.err],true);return}
+    FACIL.last={avisos:r.avisos||[]};
+    d.hidden=true;
+    replacePlan(r.st,"Machote abierto"+(r.resumen?": "+r.resumen:"")+(r.avisos&&r.avisos.length?" · "+r.avisos.length+(r.avisos.length===1?" aviso":" avisos")+" (menú ⋯ › Machote con IA)":""));
+  }
+  var bCopy=mkBtn("Copiar instrucciones","on",function(){copiar(facilTexto(),"Instrucciones copiadas. Pégalas en tu chat con la IA y manda la foto del plano.",true)});
+  var bPega=mkBtn("Pegar","",function(){
+    if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){inp.value=t;say("Pegado. Toca «Abrir plano».")},function(){say("Mantén presionado el recuadro y elige Pegar.",true)});
+    else say("Mantén presionado el recuadro y elige Pegar.",true);
+  });
+  var bEj=mkBtn("Probar con el ejemplo","",function(){inp.value=FACIL_EJEMPLO;say("Ejemplo puesto. Toca «Abrir plano».")});
+  var bAbre=mkBtn("Abrir plano","on",abrir);
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:"Machote con IA"}),
+    h("p",{text:"La IA arma el plano en un JSON y aquí lo abres. Todo se hace en tu aparato, sin servidor."}),
+    h("div",{class:"sec",text:"1 · Instrucciones para la IA"}),
+    h("p",{class:"fine",text:"Cópialas y pégalas en tu chat con la IA, junto con la foto del plano. Traen el formato en metros y un ejemplo."}),
+    h("div",{class:"acts l"},[bCopy]),
+    vista,
+    h("div",{class:"sec",text:"2 · Lo que te devolvió la IA"}),
+    inp,
+    h("div",{class:"acts l"},[bPega,bEj,bAbre]),
+    h("p",{class:"fine",text:"Sirve con o sin el bloque de código. Se abre como plano nuevo; antes se guarda el de ahora y puedes tocar Deshacer."}),
+    msg,av,
+    h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])
+  ]));
+  if(FACIL.last&&FACIL.last.avisos&&FACIL.last.avisos.length)pinta(FACIL.last.avisos,false);
+  d.hidden=false;
+}
+
+/* ================= PRECIOS DE REFERENCIA =================
+   Cada material de la Lista puede tener precios cotizados: precio + lugar + fecha (uno por lugar).
+   Se guardan en este aparato (localStorage), sirven para todos los planos y viajan dentro de la «Copia del plano».
+   No hay servidor: todo se calcula aquí. Son precios de referencia: se confirman en la tienda. */
+var PRKEY=KEY+"-precios",PRMAXL=12,PRMAXK=800,prFoco="";
+var PR={mon:"Q",lug:"",pdf:0,it:{}};   // it: { clave: [ {l:lugar, p:precio, f:"AAAA-MM-DD"} ] }
+
+function prHoy(){var d=new Date();function p(n){return(n<10?"0":"")+n}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function prFecha(f){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(f||"");return m?m[3]+"/"+m[2]+"/"+m[1]:""}
+function prLimpiar(o){
+  /* valida un catálogo (de localStorage o de una copia) y devuelve uno limpio */
+  var out={mon:"Q",lug:"",pdf:0,it:{}},n=0;
+  if(!o||typeof o!=="object")return out;
+  if(typeof o.mon==="string"&&o.mon.trim())out.mon=o.mon.trim().slice(0,4);
+  if(typeof o.lug==="string")out.lug=o.lug.trim().slice(0,40);
+  out.pdf=o.pdf?1:0;
+  if(o.it&&typeof o.it==="object")Object.keys(o.it).forEach(function(k){
+    if(!k||k.length>90||!Array.isArray(o.it[k])||n>=PRMAXK)return;
+    var seen={},L=[];
+    o.it[k].forEach(function(q){
+      if(!q||typeof q!=="object"||L.length>=PRMAXL)return;
+      var p=Number(q.p),l=typeof q.l==="string"?q.l.trim().slice(0,40):"";
+      if(q.p===null||q.p===""||!isFinite(p)||p<0||p>1e9||seen[l.toLowerCase()])return;
+      seen[l.toLowerCase()]=1;
+      L.push({l:l,p:Math.round(p*100)/100,f:/^\d{4}-\d\d-\d\d$/.test(q.f||"")?q.f:""});
+    });
+    if(L.length){out.it[k]=L;n++}
+  });
+  return out;
+}
+function prLoad(){try{PR=prLimpiar(JSON.parse(localStorage.getItem(PRKEY)||"null"))}catch(_){PR=prLimpiar(null)}}
+function prSave(){try{localStorage.setItem(PRKEY,JSON.stringify(PR))}catch(_){}}
+function prCuenta(){return Object.keys(PR.it).length}
+function prExport(){return prCuenta()?{mon:PR.mon,it:PR.it}:null}
+function prMerge(src){
+  /* junta los precios de una copia con los de aquí: por material y lugar gana la fecha más nueva */
+  var o=prLimpiar(src),nuevos=0,vacio=!prCuenta();
+  Object.keys(o.it).forEach(function(k){
+    var mine=PR.it[k]||(PR.it[k]=[]);
+    o.it[k].forEach(function(q){
+      var i=-1;mine.forEach(function(m,j){if(m.l.toLowerCase()===q.l.toLowerCase())i=j});
+      if(i<0){if(mine.length<PRMAXL){mine.push(q);nuevos++}}
+      else if(q.f>mine[i].f){mine[i]=q;nuevos++}
+    });
+    if(!mine.length)delete PR.it[k];
+  });
+  if(nuevos){if(vacio)PR.mon=o.mon;prSave()}
+  return nuevos;
+}
+function prMoneda(n){
+  var s=(Math.round(n*100)/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+  return PR.mon+" "+s;
+}
+
+/* ---------- qué filas de la lista llevan precio ---------- */
+function prUnidad(r){
+  if(r.k==="tubo")return"pieza";
+  if(/^(c8|c10|c12|c14|rg6|utp|tim)$/.test(r.k))return"m";
+  return"c/u";
+}
+function prCant(r){var n=parseFloat(String(r.q).replace("~",""));return isFinite(n)?n:0}
+function prFilaDe(r,ex,s){
+  /* null si esa fila de la lista no lleva precio (los circuitos del tablero) */
+  if(!ex&&/^cir\d/.test(r.k))return null;
+  var key=ex?"x:"+String(r.d).trim().toLowerCase().replace(/\s+/g," "):r.k;
+  if(key==="x:")return null;
+  return{r:r,key:key,s:s||(ex?"D":"A"),un:ex?"c/u":prUnidad(r),qty:prCant(r)};
+}
+function prFilas(B){
+  var out=[];
+  function add(f){if(f)out.push(f)}
+  B.sections.forEach(function(sec){sec.rows.forEach(function(r){add(prFilaDe(r,false,sec.k))})});
+  B.extras.forEach(function(r){add(prFilaDe(r,true,"D"))});
+  return out;
+}
+function prDe(key){return PR.it[key]||[]}
+function prMejor(key){var b=null;prDe(key).forEach(function(q){if(!b||q.p<b.p)b=q});return b}
+function prPonerPrecio(key,lugar,p){
+  /* p vacío o inválido: quita el precio de ese lugar */
+  var L=PR.it[key]||(PR.it[key]=[]),i=-1,lk=(lugar||"").toLowerCase();
+  L.forEach(function(q,j){if(q.l.toLowerCase()===lk)i=j});
+  if(p==null||!isFinite(p)||p<0){if(i>=0)L.splice(i,1)}
+  else{
+    p=Math.min(p,1e9);
+    var q={l:i>=0?L[i].l:(lugar||""),p:Math.round(p*100)/100,f:prHoy()};
+    if(i>=0)L[i]=q;
+    else{
+      if(L.length>=PRMAXL){L.sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:0});L.pop()}
+      L.push(q);
+    }
+  }
+  if(!L.length)delete PR.it[key];
+  prSave();
+}
+function prLugares(){
+  var seen={},out=[];
+  Object.keys(PR.it).forEach(function(k){PR.it[k].forEach(function(q){var lk=q.l.toLowerCase();if(q.l&&!seen[lk]){seen[lk]=1;out.push(q.l)}})});
+  return out.sort(function(a,b){return a.localeCompare(b)});
+}
+function prCanon(t){
+  /* si ya hay un lugar con ese nombre (sin importar mayúsculas), usa cómo se escribió la primera vez */
+  t=String(t||"").trim().slice(0,40);var lk=t.toLowerCase(),r=t;
+  prLugares().forEach(function(x){if(x.toLowerCase()===lk)r=x});
+  return r;
+}
+function prTotales(B){
+  /* mejor: sumando lo más barato de cada material · lugares: lo que costaría todo en cada lugar */
+  var F=prFilas(B),mejor=0,faltan=0,pl={},orden=[];
+  F.forEach(function(f){
+    var L=prDe(f.key);
+    if(!L.length){faltan++;return}
+    mejor+=prMejor(f.key).p*f.qty;
+    L.forEach(function(q){
+      var k=q.l.toLowerCase(),e=pl[k];
+      if(!e){e=pl[k]={l:q.l,sum:0,n:0};orden.push(k)}
+      e.sum+=q.p*f.qty;e.n++;
+    });
+  });
+  var n=F.length-faltan;
+  var lugares=orden.map(function(k){return{l:pl[k].l,sum:pl[k].sum,n:pl[k].n,faltan:F.length-pl[k].n}});
+  lugares.sort(function(a,b){return a.faltan-b.faltan||a.sum-b.sum});
+  return{filas:F.length,n:n,faltan:faltan,mejor:mejor,lugares:lugares};
+}
+function prLineaFila(f){
+  /* «Q 18.00 c/u = Q 54.00 · Ferretería X» (el más barato) */
+  var b=prMejor(f.key);if(!b)return"";
+  var s=prMoneda(b.p)+" "+f.un;
+  if(f.qty>0&&f.qty!==1)s+=" = "+prMoneda(b.p*f.qty);
+  if(b.l)s+=" · "+b.l;
+  var otros=prDe(f.key).length-1;if(otros>0)s+=" (+"+otros+(otros===1?" lugar":" lugares")+")";
+  return s;
+}
+function prResumen(T){
+  /* líneas para la Lista y el PDF: {t:"tot"|"note", s:texto} */
+  var out=[];
+  if(!T.n)return out;
+  out.push({t:"tot",s:"Total de referencia: "+prMoneda(T.mejor)});
+  out.push({t:"note",s:"Suma lo más barato de cada material"+(T.faltan?" · faltan "+T.faltan+" sin precio":"")+"."});
+  var lugs=T.lugares.filter(function(x){return x.l});
+  if(lugs.length>1)lugs.forEach(function(x){out.push({t:"note",s:"Todo en "+x.l+": "+prMoneda(x.sum)+(x.faltan?" · faltan "+x.faltan:"")})});
+  out.push({t:"note",s:"Son precios de referencia: confirma en la tienda."});
+  return out;
+}
+
+/* ---------- pestaña «Precios» ---------- */
+function renderPrecios(){
+  var host=$("prPage"),B=computeBOM(),F=prFilas(B);
+  host.textContent="";
+  host.appendChild(h("h1",{text:"Precios"}));
+  host.appendChild(h("div",{class:"sub0",text:"de referencia · anota lo que cotizas y dónde"}));
+  if(!F.length){
+    host.appendChild(h("div",{class:"note",text:"Todavía no hay materiales. Pon tomas, luces o interruptores en el plano y aquí aparecen para ponerles precio."}));
+    return;
+  }
+  var mon=h("input",{type:"text","aria-label":"Moneda",class:"pm",maxlength:"4"});mon.value=PR.mon;
+  var lug=h("input",{type:"text","aria-label":"Lugar donde cotizas",placeholder:"Ferretería, tienda…",list:"prLugares",maxlength:"40"});lug.value=PR.lug;
+  var dl=h("datalist",{id:"prLugares"});prLugares().forEach(function(x){dl.appendChild(h("option",{value:x}))});
+  host.appendChild(h("div",{class:"prtop"},[h("label",{class:"prl"},["Moneda",mon]),h("label",{class:"prl w"},["Estoy cotizando en",lug]),dl]));
+  var inputs=[];
+  function lugarAhora(){return PR.lug.trim()}
+  function pintaFila(f,st){
+    var mine=null,lk=lugarAhora().toLowerCase();
+    prDe(f.key).forEach(function(q){if(q.l.toLowerCase()===lk)mine=q});
+    if(document.activeElement!==st.inp)st.inp.value=mine?String(mine.p):"";
+    var b=prMejor(f.key);
+    st.inp.placeholder=b&&!mine?String(b.p):"0.00";
+    var t=[];
+    if(mine&&f.qty>0)t.push("= "+prMoneda(mine.p*f.qty));
+    prDe(f.key).forEach(function(q){if(q!==mine)t.push((q.l||"sin lugar")+" "+prMoneda(q.p)+(q.f?" ("+prFecha(q.f).slice(0,5)+")":""))});
+    st.po.textContent=t.join(" · ");
+  }
+  function pintaTodo(){
+    inputs.forEach(function(st){pintaFila(st.f,st)});
+    pintaTotales();
+  }
+  var tot=h("div",{class:"prtot"});
+  function pintaTotales(){
+    tot.textContent="";
+    var T=prTotales(computeBOM()),L=prResumen(T);
+    if(!L.length){tot.appendChild(h("div",{class:"note",text:"Escribe el precio de lo que ya cotizaste; los que no sepas, déjalos vacíos."}));return}
+    L.forEach(function(l){tot.appendChild(h("div",{class:l.t,text:l.s}))});
+    var sinLugar=lugarAhora()?"":"Escribe arriba dónde cotizas para poder comparar tiendas.";
+    if(sinLugar)tot.appendChild(h("div",{class:"note",text:sinLugar}));
+  }
+  function seccion(titulo,filas){
+    if(!filas.length)return;
+    host.appendChild(h("div",{class:"hd",text:titulo}));
+    filas.forEach(function(f){
+      var inp=h("input",{type:"text",inputmode:"decimal","aria-label":"Precio de "+f.r.d,"data-k":f.key});
+      var po=h("span",{class:"po"});
+      var st={f:f,inp:inp,po:po};inputs.push(st);
+      inp.addEventListener("change",function(){
+        var v=inp.value.trim()===""?null:parseNum(inp.value);
+        if(v!==null&&v<0)v=null;
+        prPonerPrecio(f.key,lugarAhora(),v);
+        pintaFila(f,st);pintaTotales();
+      });
+      inp.addEventListener("keydown",function(ev){
+        if(ev.key==="Enter"){ev.preventDefault();var i=inputs.indexOf(st);inp.blur();if(inputs[i+1])inputs[i+1].inp.focus()}
+      });
+      var d=h("div",{class:"d"},[f.r.d]);
+      if(f.r.r&&f.key!=="cc")d.appendChild(h("span",{class:"r",text:f.r.r}));
+      d.appendChild(h("div",{class:"pc"},["Precio",inp,h("span",{class:"pu",text:f.un})]));
+      d.appendChild(po);
+      host.appendChild(h("div",{class:"row prrow","data-k":f.key},[h("span",{class:"q",text:f.r.q}),d]));
+    });
+    host.appendChild(h("div",{class:"gap"}));
+  }
+  var G={A:[],B:[],C:[],D:[]};
+  F.forEach(function(f){G[f.s].push(f)});
+  seccion("A · Salidas",G.A);seccion("B · Tubo y cable (precio por pieza o por metro)",G.B);seccion("C · Tablero",G.C);seccion("D · Otros materiales",G.D);
+  host.appendChild(h("div",{class:"hd",text:"Total"}));
+  host.appendChild(tot);
+  var ck=h("input",{type:"checkbox"});ck.checked=!!PR.pdf;
+  ck.addEventListener("change",function(){PR.pdf=ck.checked?1:0;prSave()});
+  host.appendChild(h("label",{class:"prpdf"},[ck,h("span",{text:"Poner los precios en el PDF de la lista"})]));
+  host.appendChild(h("div",{class:"note",text:"Los precios se guardan en este aparato y sirven para todos tus planos. Van dentro de «Copia del plano» para pasarlos a otro aparato."}));
+  mon.addEventListener("change",function(){PR.mon=(mon.value.trim()||"Q").slice(0,4);mon.value=PR.mon;prSave();pintaTodo()});
+  lug.addEventListener("input",function(){PR.lug=lug.value.slice(0,40);prSave()});
+  lug.addEventListener("change",function(){PR.lug=prCanon(lug.value);lug.value=PR.lug;prSave();pintaTodo()});
+  pintaTodo();
+  if(prFoco){
+    var st=null;inputs.forEach(function(s){if(s.f.key===prFoco)st=s});prFoco="";
+    if(st)setTimeout(function(){try{st.inp.scrollIntoView({block:"center"});st.inp.focus()}catch(_){}},60);
+  }
+}
+
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){return dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo")}
@@ -4968,12 +5827,13 @@ function boot(){
   var st=loadLocal();
   S=st||initialState();resetHistory();
   vLoadLocal();mcLoadLocal();
-  loadLayers();loadMeasPrefs();
+  loadLayers();loadMeasPrefs();prLoad();
   gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
   buildTools();bindStage();bindKeys();
   $("tabPlan").addEventListener("click",function(){showTab("plan")});
   $("tabList").addEventListener("click",function(){showTab("list")});
   $("segMat").addEventListener("click",function(){setListMode("mat")});
+  $("segPre").addEventListener("click",function(){setListMode("prec")});
   $("segMed").addEventListener("click",function(){setListMode("meas")});
   $("bUndo").addEventListener("click",function(){undo()});
   $("bRedo").addEventListener("click",function(){redo()});
@@ -5064,6 +5924,17 @@ function boot(){
     holdms:function(){return HOLD_MS},
     rec:function(){return JSON.parse(JSON.stringify(recResult()))},
     openRec:openRec,
+    facil:function(t){var r=planDesdeTexto(t);return r.st?{ok:1,plano:JSON.stringify(r.st),avisos:r.avisos,resumen:r.resumen}:{ok:0,err:r.err,errores:r.errores}},
+    facilTexto:facilTexto,
+    selMulti:function(k,keep){if(!keep)setTool("multi");selectMulti(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},
+    msAdd:function(k){msAddItems(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},
+    selOne:function(s){var a=s.split(":");setTool("select");selectObj({kind:a[0],id:a[1]})},
+    msState:function(){return ms?{g:ms.g,n:ms.items.length}:null},precios:function(){return JSON.parse(JSON.stringify(PR))},prMerge:prMerge,prMoneda:prMoneda,prPdf:function(v){PR.pdf=v?1:0},
+    prFilas:function(){return prFilas(computeBOM()).map(function(f){return{k:f.key,q:f.qty,u:f.un,s:f.s}})},
+    planEnvelope:planEnvelope,
+    listPrecios:function(){return listPages().map(function(p){return p.filter(function(i){return i.pr}).length})},
+    listTotales:function(){var P=listPages();return P[P.length-1].filter(function(i){return i.t==="total"}).map(function(i){return i.s})},
+    listHoja:function(){var g=document.createElementNS("http://www.w3.org/2000/svg","g"),P=listPages();for(var i=0;i<P.length;i++)drawListSheet(g,i,P);return g.childNodes.length},prTotales:function(){return prTotales(computeBOM())},facilEjemplo:function(){return FACIL_EJEMPLO},openFacil:openFacil,
     links:function(){return S.links?JSON.stringify(S.links):""}
   };
   window.__booted=true;

@@ -151,6 +151,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg .msg{min-height:18px;margin:10px 0 0;font-size:14px;color:#1f7a34}
 #dlg .msg.bad{color:#b3141f}
 #dlg .acts.l{justify-content:flex-start;flex-wrap:wrap;margin-top:0}
+#dlg ul.fl{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.35;color:#b3141f}
+#dlg ul.fl li{margin:3px 0}
 #dlg textarea.sm{height:84px;margin-top:8px}
 #dlg textarea{display:block;width:100%;height:200px;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace}
 #dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
@@ -189,6 +191,20 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .page .note{min-height:32px;line-height:32px;font-size:15.5px;padding-left:2px}
 .page textarea{display:block;width:100%;border:0;background:transparent;resize:none;font:16px/32px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0;margin:0;outline:none;overflow:hidden}
 .page .tot{min-height:32px;font:700 25px/32px "Caveat","Segoe Script",cursive;color:var(--red)}
+.page .row .d .pr{display:block;font-size:14px;line-height:32px;color:var(--red);cursor:pointer}
+.page .row.prrow .d .pc{display:flex;align-items:center;gap:8px;height:32px;font-size:15px}
+.page .row.prrow .d .pc input{width:104px;height:28px;text-align:right;border:0;border-bottom:1.5px dashed rgba(31,47,194,.45);border-radius:0;background:transparent;font:19px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0 2px;outline:none}
+.page .row.prrow .d .pu{color:var(--red);font-size:14px}
+.page .row.prrow .d .po{display:block;font-size:13.5px;line-height:32px;color:var(--red)}
+.page .row.prrow .d .po:empty{display:none}
+.page .prtop{display:flex;gap:10px;align-items:flex-end;margin:0 0 12px}
+.page .prl{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.2;color:var(--mut)}
+.page .prl.w{flex:1;min-width:0}
+.page .prl input{height:36px;border:1.5px solid rgba(31,47,194,.45);border-radius:8px;background:#fff;font:17px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0 8px;outline:none;min-width:0;width:100%}
+.page .prl:not(.w){width:62px}
+.page .prl:not(.w) input{text-align:center}
+.page .prpdf{display:flex;align-items:center;gap:8px;min-height:32px;font-size:16px;margin:6px 0}
+.page .prpdf input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
 .page .xrow{display:flex;align-items:center;gap:6px;height:32px;font-size:18px}
 .page .xrow input[type=text]{flex:1;min-width:0;height:28px;border:0;border-bottom:1.5px dashed rgba(31,47,194,.4);background:transparent;font:18px "Patrick Hand","Segoe Print",cursive;color:var(--ink);padding:0 2px;outline:none}
 .page .xrow input.xq{flex:none;width:44px;text-align:center}
@@ -260,12 +276,13 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
       <div id="insp" hidden></div>
     </section>
     <section id="viewList" hidden>
-      <div class="seg" id="listSeg"><button type="button" id="segMat" class="on">Materiales</button><button type="button" id="segMed">Medidas</button></div>
+      <div class="seg" id="listSeg"><button type="button" id="segMat" class="on">Materiales</button><button type="button" id="segPre">Precios</button><button type="button" id="segMed">Medidas</button></div>
       <div class="page" id="listPage">
         <h1>Lista de materiales</h1>
         <div class="sub0">instalación eléctrica · se arma sola con los símbolos del plano</div>
         <div id="bom"></div>
       </div>
+      <div class="page" id="prPage" hidden></div>
       <div class="page" id="measPage" hidden></div>
     </section>
     <div id="menu" hidden></div>

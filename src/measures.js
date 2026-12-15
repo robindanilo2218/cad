@@ -461,8 +461,8 @@ function renderMeasView(){
 }
 function setListMode(m){listMode=m;refreshList();var v=$("viewList");if(v)v.scrollTop=0}
 function refreshList(){
-  var meas=listMode==="meas";
-  $("listPage").hidden=meas;$("measPage").hidden=!meas;
-  $("segMat").classList.toggle("on",!meas);$("segMed").classList.toggle("on",meas);
-  if(meas)renderMeasView();else renderListView();
+  var m=listMode;
+  $("listPage").hidden=m!=="mat";$("measPage").hidden=m!=="meas";$("prPage").hidden=m!=="prec";
+  $("segMat").classList.toggle("on",m==="mat");$("segPre").classList.toggle("on",m==="prec");$("segMed").classList.toggle("on",m==="meas");
+  if(m==="meas")renderMeasView();else if(m==="prec")renderPrecios();else renderListView();
 }

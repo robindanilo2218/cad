@@ -101,12 +101,13 @@ function boot(){
   var st=loadLocal();
   S=st||initialState();resetHistory();
   vLoadLocal();mcLoadLocal();
-  loadLayers();loadMeasPrefs();
+  loadLayers();loadMeasPrefs();prLoad();
   gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
   buildTools();bindStage();bindKeys();
   $("tabPlan").addEventListener("click",function(){showTab("plan")});
   $("tabList").addEventListener("click",function(){showTab("list")});
   $("segMat").addEventListener("click",function(){setListMode("mat")});
+  $("segPre").addEventListener("click",function(){setListMode("prec")});
   $("segMed").addEventListener("click",function(){setListMode("meas")});
   $("bUndo").addEventListener("click",function(){undo()});
   $("bRedo").addEventListener("click",function(){redo()});
@@ -197,6 +198,17 @@ function boot(){
     holdms:function(){return HOLD_MS},
     rec:function(){return JSON.parse(JSON.stringify(recResult()))},
     openRec:openRec,
+    facil:function(t){var r=planDesdeTexto(t);return r.st?{ok:1,plano:JSON.stringify(r.st),avisos:r.avisos,resumen:r.resumen}:{ok:0,err:r.err,errores:r.errores}},
+    facilTexto:facilTexto,
+    selMulti:function(k,keep){if(!keep)setTool("multi");selectMulti(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},
+    msAdd:function(k){msAddItems(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},
+    selOne:function(s){var a=s.split(":");setTool("select");selectObj({kind:a[0],id:a[1]})},
+    msState:function(){return ms?{g:ms.g,n:ms.items.length}:null},precios:function(){return JSON.parse(JSON.stringify(PR))},prMerge:prMerge,prMoneda:prMoneda,prPdf:function(v){PR.pdf=v?1:0},
+    prFilas:function(){return prFilas(computeBOM()).map(function(f){return{k:f.key,q:f.qty,u:f.un,s:f.s}})},
+    planEnvelope:planEnvelope,
+    listPrecios:function(){return listPages().map(function(p){return p.filter(function(i){return i.pr}).length})},
+    listTotales:function(){var P=listPages();return P[P.length-1].filter(function(i){return i.t==="total"}).map(function(i){return i.s})},
+    listHoja:function(){var g=document.createElementNS("http://www.w3.org/2000/svg","g"),P=listPages();for(var i=0;i<P.length;i++)drawListSheet(g,i,P);return g.childNodes.length},prTotales:function(){return prTotales(computeBOM())},facilEjemplo:function(){return FACIL_EJEMPLO},openFacil:openFacil,
     links:function(){return S.links?JSON.stringify(S.links):""}
   };
   window.__booted=true;
