@@ -4,7 +4,7 @@ function up10(x){return Math.ceil(x/10-1e-9)*10}
 
 function computeBOM(){
   var refs=computeRefs();
-  var on=S.syms.filter(function(s){return s.on!==0}),off=S.syms.filter(function(s){return s.on===0});
+  var all=allSyms(),on=all.filter(function(s){return s.on!==0}),off=all.filter(function(s){return s.on===0});
   var c={t120:0,t240:0,luz:0,sw:0,tab:0};on.forEach(function(s){c[s.t]=(c[s.t]||0)+1});
   /* símbolos extra (aire acondicionado y otros): según su ficha en SYMX suman cajas, cables y pastillas */
   var X={R:0,C:0,O:0,plate:0,sal:0,low:0,n:0,cab:{},brk:{}},xs=[];
@@ -19,6 +19,8 @@ function computeBOM(){
   });
   var salidas=c.t120+c.t240+c.luz+c.sw+X.sal,rutas=salidas+X.low;
   var m=S.par.m,mar=1+S.par.mar/100;
+  /* recorrido real (si hay tablero y se eligió usarlo): metros de tubo y cable salen del dibujo, no de «m por salida» */
+  var RR=recResult(),useR=!!(RR&&RR.ok&&RR.P.use);
   function rng(t){var l=on.filter(function(s){return s.t===t});if(!l.length)return"";var a=refs[l[0].id],b=refs[l[l.length-1].id];return l.length>1?a+"–"+b:a}
   var A=[],Bq=[],Cq=[],D=[];
   if(c.t120)A.push({k:"t120",q:String(c.t120),d:"Tomacorriente doble con tierra, 15 A / 125 V",r:rng("t120")});
@@ -40,12 +42,15 @@ function computeBOM(){
   if(c.sw)A.push({k:"plS",q:String(c.sw),d:"Placa para interruptor sencillo",r:""});
   if(X.plate)A.push({k:"plX",q:String(X.plate),d:"Placas para interruptores y tomas especiales",r:""});
   if(rutas){
-    Bq.push({k:"tubo",q:"~"+Math.round(rutas*m*mar/3),d:"Tubo conduit PVC ½\" x 3 m",r:"~"+(rutas*m)+" m + "+S.par.mar+" %"});
+    var tuboM=useR?RR.tubo+X.low*m:rutas*m;
+    Bq.push({k:"tubo",q:"~"+Math.ceil(tuboM*mar/3),d:"Tubo conduit PVC ½\" x 3 m",r:"~"+Math.round(tuboM)+" m"+(useR?" de recorrido":"")+" + "+S.par.mar+" %"});
     var n12=c.t120+(X.cab["12"]||0),n14=c.luz+c.sw+(X.cab["14"]||0),n10=c.t240+(X.cab["10"]||0),n8=X.cab["8"]||0;
-    if(n12)Bq.push({k:"c12",q:"~"+up10(n12*m*3*mar)+" m",d:"Cable THHN #12 (tomas: fase, neutro y tierra)",r:""});
-    if(n14)Bq.push({k:"c14",q:"~"+up10(n14*m*3*mar)+" m",d:"Cable THHN #14 (luces e interruptores)",r:""});
-    if(n10)Bq.push({k:"c10",q:"~"+up10(n10*m*3*mar)+" m",d:(c.t240&&!X.cab["10"])?"Cable THHN #10 (toma 240 V: dos fases y tierra)":"Cable THHN #10 (240 V: dos fases y tierra)",r:""});
-    if(n8)Bq.push({k:"c8",q:"~"+up10(n8*m*3*mar)+" m",d:"Cable THHN #8 (estufa: dos fases y tierra)",r:""});
+    /* metros de cable por calibre: del recorrido real, o (sin tablero) salida por salida */
+    function cm(g,n){return useR?(RR.cab[g]||0):n*m*3}
+    if(n12)Bq.push({k:"c12",q:"~"+up10(cm("12",n12)*mar)+" m",d:"Cable THHN #12 (tomas: fase, neutro y tierra)",r:""});
+    if(n14)Bq.push({k:"c14",q:"~"+up10(cm("14",n14)*mar)+" m",d:"Cable THHN #14 (luces e interruptores)",r:""});
+    if(n10)Bq.push({k:"c10",q:"~"+up10(cm("10",n10)*mar)+" m",d:(c.t240&&!X.cab["10"])?"Cable THHN #10 (toma 240 V: dos fases y tierra)":"Cable THHN #10 (240 V: dos fases y tierra)",r:""});
+    if(n8)Bq.push({k:"c8",q:"~"+up10(cm("8",n8)*mar)+" m",d:"Cable THHN #8 (estufa: dos fases y tierra)",r:""});
     if(X.cab.rg6)Bq.push({k:"rg6",q:"~"+up10(X.cab.rg6*m*mar)+" m",d:"Cable coaxial RG6 (tomas de TV)",r:""});
     if(X.cab.utp)Bq.push({k:"utp",q:"~"+up10(X.cab.utp*m*mar)+" m",d:"Cable de red UTP Cat6 (tomas de datos)",r:""});
     if(X.cab.tim)Bq.push({k:"tim",q:"~"+up10(X.cab.tim*m*mar)+" m",d:"Cable de timbre #18, 2 hilos",r:""});
@@ -57,22 +62,41 @@ function computeBOM(){
     Cq.push({k:"cc",q:String(Math.max(1,c.tab)),d:"Centro de carga con pastillas termomagnéticas",r:""});
     var parts=[];
     function pa(n,what){parts.push(n+(parts.length?" de ":(n===1?" pastilla de ":" pastillas de "))+what)}
-    if(c.luz+c.sw+(X.brk["15"]||0)>0)pa(1,"15 A (luces)");
-    var n20=c.t120+(X.brk["20"]||0);if(n20>0)pa(Math.ceil(n20/4),"20 A (tomas)");
-    if(X.brk.d20)pa(X.brk.d20,"20 A (bomba)");
-    var n30=c.t240+(X.brk["2p30"]||0);if(n30>0)pa(n30,"2 polos 30 A (240 V"+(X.brk["2p30"]?" y equipos":"")+")");
-    if(X.brk["2p40"])pa(X.brk["2p40"],"2 polos 40 A (estufa)");
+    var B15=c.luz+c.sw+(X.brk["15"]||0)>0?1:0,B20=Math.ceil((c.t120+(X.brk["20"]||0))/4),Bd20=X.brk.d20||0,B30=c.t240+(X.brk["2p30"]||0),B40=X.brk["2p40"]||0;
+    if(useR){
+      /* con el recorrido, las pastillas son los circuitos que salieron */
+      B15=B20=Bd20=B30=B40=0;
+      RR.circuits.forEach(function(q){
+        if(q.brk==="15")B15++;else if(q.brk==="20")B20++;else if(q.brk==="d20")Bd20++;else if(q.brk==="2p30")B30++;else if(q.brk==="2p40")B40++;
+      });
+      RR.circuits.forEach(function(q){
+        Cq.push({k:"cir"+q.n,q:q.name,d:q.label+" · pastilla "+REC_BRK[q.brk]+" · cable #"+q.cab,
+          r:q.refs+" · "+q.sal+(q.sal===1?" salida · ":" salidas · ")+recM(q.tubo)+" m de tubo"+(hojaCount()>1?" · "+hojaViews()[q.h].n:"")});
+      });
+    }
+    if(B15>0)pa(B15,"15 A (luces)");
+    if(B20>0)pa(B20,"20 A (tomas)");
+    if(Bd20)pa(Bd20,"20 A (bomba)");
+    if(B30>0)pa(B30,"2 polos 30 A (240 V"+(X.brk["2p30"]?" y equipos":"")+")");
+    if(B40)pa(B40,"2 polos 40 A (estufa)");
     if(parts.length)sub="sugerido: "+joinY(parts);
   }
   S.extras.forEach(function(e){D.push({k:e.id,q:String(e.qty),d:e.name,r:"",ex:e})});
   var secs=[];
   if(A.length)secs.push({k:"A",title:"A · Salidas (conteo del plano)",rows:A});
-  if(Bq.length)secs.push({k:"B",title:"B · Tubo y cable (estimado)",rows:Bq});
+  if(Bq.length)secs.push({k:"B",title:"B · Tubo y cable ("+(useR?"del recorrido":"estimado")+")",rows:Bq,pm:useR?(X.low?"low":"none"):"all"});
   if(Cq.length)secs.push({k:"C",title:"C · Tablero "+(c.tab?"("+c.tab+" en el plano)":"(por definir)"),rows:Cq,sub:sub});
   var pre=[],post=[];
   if(off.length===1)pre.push("El símbolo tachado ("+refs[off[0].id]+") no está contado. Si es una toma, suma toma, caja y placa.");
   else if(off.length>1)pre.push("Los "+off.length+" símbolos tachados ("+off.map(function(s){return refs[s.id]}).join(", ")+") no están contados. Si son tomas, suma tomas, cajas y placas.");
-  if(rutas)post.push("Tubo y cable: "+m+" m de ruta por salida ("+salidas+" salidas"+(X.low?" + "+X.low+" de baja tensión":"")+") + "+S.par.mar+" %. Ajústalo cuando sepas dónde va el tablero.");
+  if(rutas&&useR)post.push("Tubo y cable: recorrido calculado desde el tablero ("+RR.circuits.length+(RR.circuits.length===1?" circuito, ":" circuitos, ")+Math.round(RR.tubo)+" m de tubo con bajadas)"+(X.low?" + "+X.low+" salidas de baja tensión a "+m+" m c/u":"")+" + "+S.par.mar+" %. Se recalcula solo si mueves piezas. Toca «Recorrido» en el plano para verlo.");
+  else if(rutas)post.push("Tubo y cable: "+m+" m de ruta por salida ("+salidas+" salidas"+(X.low?" + "+X.low+" de baja tensión":"")+") + "+S.par.mar+" %."+(RR&&RR.noPanel?" Pon el tablero en el plano y los metros salen del dibujo.":" Ajústalo cuando sepas dónde va el tablero."));
+  if(S.hojas&&S.hojas.length>1){
+    /* con varias hojas la lista suma todas; aquí se ve cuánto aporta cada una */
+    post.push("Salidas por hoja: "+hojaViews().map(function(v){
+      var n=0;v.syms.forEach(function(q){if(q.on!==0&&isSalida(q.t))n++});return v.n+" "+n;
+    }).join(" · ")+".");
+  }
   var tot="Total: "+salidas+" salidas · "+(c.t120+c.t240)+" tomas · "+c.sw+" interruptores · "+c.luz+" luces"+(X.n?" · "+X.n+(X.n===1?" especial":" especiales"):"")+(c.tab?" · "+c.tab+(c.tab>1?" tableros":" tablero"):"");
   return{sections:secs,extras:D,pre:pre,post:post,total:tot,salidas:salidas,c:c,off:off.length};
 }
@@ -115,12 +139,16 @@ function addExtraRow(){
   nm.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();go()}});
   return h("div",{class:"xrow"},[h("span",{class:"ck",style:"width:22px"}),nm,q,b]);
 }
-function parRow(){
+function parRow(mode){
+  /* mode: "all" metros por salida y margen · "low" con recorrido real, solo la baja tensión · "none" solo el margen */
   var m=h("input",{type:"text",inputmode:"decimal","aria-label":"Metros por salida"});m.value=String(S.par.m);
   var g=h("input",{type:"text",inputmode:"decimal","aria-label":"Margen"});g.value=String(S.par.mar);
   function ok(){var a=parseNum(m.value),b=parseNum(g.value);if(a!=null&&a>0)S.par.m=Math.min(60,a);if(b!=null&&b>=0)S.par.mar=Math.min(100,b);commit()}
   m.addEventListener("change",ok);g.addEventListener("change",ok);
-  return h("div",{},[h("div",{class:"par"},["Ruta por salida",m,"m"]),h("div",{class:"par"},["Margen extra",g,"%"])]);
+  var kids=[];
+  if(mode!=="none")kids.push(h("div",{class:"par"},[mode==="low"?"Ruta por salida de baja tensión":"Ruta por salida",m,"m"]));
+  kids.push(h("div",{class:"par"},["Margen extra",g,"%"]));
+  return h("div",{},kids);
 }
 function autoGrow(ta){
   var lines=Math.max(1,ta.value.split("\n").length);
@@ -134,7 +162,7 @@ function renderListView(){
   B.sections.forEach(function(sec){
     host.appendChild(h("div",{class:"hd",text:sec.title}));
     sec.rows.forEach(function(r){host.appendChild(listRow(r))});
-    if(sec.k==="B")host.appendChild(parRow());
+    if(sec.k==="B")host.appendChild(parRow(sec.pm||"all"));
     if(sec.sub)host.appendChild(h("div",{class:"sub1",text:sec.sub}));
     host.appendChild(h("div",{class:"gap"}));
   });

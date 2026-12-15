@@ -1,7 +1,7 @@
 /* ================= CAPAS: bloquear u ocultar tipos de piezas mientras se edita =================
    Bloqueada: se ve tenue y no se puede tocar (así no se selecciona por error).
    Oculta: no se dibuja en pantalla. Ninguna de las dos cambia el plano, la lista ni el PDF. */
-var LAYERS=[["sym","Símbolos"],["txt","Textos"],["dim","Medidas"],["win","Ventanas"],["wall","Paredes"]];
+var LAYERS=[["sym","Símbolos"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["win","Ventanas"],["wall","Paredes"]];
 var LKEY=KEY+"-capas";
 function layerName(k){for(var i=0;i<LAYERS.length;i++)if(LAYERS[i][0]===k)return LAYERS[i][1];return k}
 function loadLayers(){
@@ -19,7 +19,7 @@ function layersChanged(){
   if(sel&&!layerOn(sel.kind,false))selectObj(null);
   if(ms)selectObj(null);
   if(TOOLLAYER[TOOL]&&!layerOn(TOOLLAYER[TOOL],false)&&TOOL!=="select")setTool("select");
-  render();renderOverlay();layersUI();
+  render();renderOverlay();layersUI();recUI();
 }
 function setLayer(k,field,val){LAY[field][k]=val?1:0;layersChanged()}
 function layerPreset(only){

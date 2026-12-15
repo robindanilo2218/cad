@@ -1,0 +1,206 @@
+/* ================= HOJAS (NIVELES) Y TAMAÑO DEL PAPEL ================= */
+/* Medidas del papel en píxeles del plano: 100 px = 1 pulgada (la carta es 850 × 1100). */
+var SHEETS=[
+  {n:"Carta",d:"8.5 × 11 in",w:850,h:1100},
+  {n:"Doble carta",d:"11 × 17 in",w:1100,h:1700},
+  {n:"Grande",d:"17 × 22 in",w:1700,h:2200},
+  {n:"Extra grande",d:"24 × 36 in",w:2400,h:3600}
+];
+function sheetName(w,h){
+  var a=Math.min(w,h),b=Math.max(w,h);
+  for(var i=0;i<SHEETS.length;i++)if(SHEETS[i].w===a&&SHEETS[i].h===b)return SHEETS[i].n+(w>h?" horizontal":" vertical");
+  return w+" × "+h;
+}
+function nextHojaName(){
+  var used={};hojaViews().forEach(function(v){used[v.n]=1});
+  for(var i=hojaCount()+1;i<300;i++)if(!used["Nivel "+i])return"Nivel "+i;
+  return"Hoja";
+}
+/* un plano de una sola hoja guarda su nombre en S.hojas solo cuando hace falta (al renombrarla o agregar otra) */
+function makeMulti(){
+  if(S.hojas)return;
+  S.hojas=[{id:newId("h"),n:"Nivel 1"}];S.cur=0;
+}
+function blankContent(){
+  var t=[];
+  function Tx(x,y,s,sz,hand,ul,jit){t.push({id:newId("t"),x:x,y:y,s:s,sz:sz,an:"start",col:"ink",hand:hand?1:0,rot:0,ch:1,ul:ul?1:0,jit:jit})}
+  Tx(108,78,"Plano eléctrico",46,1,1,.4);
+  Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en metros",15.5,0,0,.7);
+  return{nodes:{},walls:[],wins:[],syms:[],txts:t,dims:[]};
+}
+/* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
+function cloneContent(){
+  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims}));
+  var nm={},wm={},nodes={};
+  Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
+  c.nodes=nodes;
+  c.walls.forEach(function(w){var n=newId("w");wm[w.id]=n;w.id=n;w.a=nm[w.a];w.b=nm[w.b]});
+  c.wins.forEach(function(v){v.id=newId("v");v.w=wm[v.w]});
+  var sm={};
+  c.syms.forEach(function(o){var n=newId("s");sm[o.id]=n;o.id=n});
+  c.smap=sm;
+  c.txts.forEach(function(o){o.id=newId("t")});
+  c.dims.forEach(function(o){o.id=newId("d")});
+  var gm={};
+  [c.syms,c.txts,c.dims,c.walls,c.wins].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
+  return c;
+}
+function dropSel(){sel=null;ms=null;calib=false;cancelAlign()}
+
+/* ---------- operaciones ---------- */
+function goHoja(j){
+  if(!S.hojas||j<0||j>=S.hojas.length||j===S.cur)return false;
+  swapTo(S,j);syncSheet();dropSel();resetObjHist();
+  onChange(true);          // guarda en qué hoja quedaste, la dibuja y ajusta la vista
+  return true;
+}
+function addHoja(copy){
+  makeMulti();
+  var c=copy?cloneContent():blankContent();
+  var hj={id:newId("h"),n:copy?(S.hojas[S.cur].n+" copia").slice(0,40):nextHojaName()};
+  HKEYS.forEach(function(k){hj[k]=c[k]});
+  hj.ppm=S.ppm;putSize(hj,S.pw,S.ph);              // misma escala y mismo papel que la de ahora
+  S.hojas.splice(S.cur+1,0,hj);                    // va justo después de la que estás viendo
+  swapTo(S,S.cur+1);syncSheet();dropSel();
+  /* los enlaces interruptor → luces hechos a mano se copian con la hoja */
+  if(copy&&c.smap&&S.links){
+    var ex={};
+    Object.keys(S.links).forEach(function(k){
+      var nk=k==="-"?"-":c.smap[k];if(!nk)return;
+      var vs=S.links[k].map(function(x){return c.smap[x]}).filter(Boolean);
+      if(vs.length)ex[nk]=(ex[nk]||[]).concat(vs);
+    });
+    Object.keys(ex).forEach(function(k){S.links[k]=(S.links[k]||[]).concat(ex[k])});
+  }
+  commit();resetObjHist();
+  return hj.n;
+}
+function removeHoja(){
+  if(!S.hojas||S.hojas.length<2)return false;
+  var oldId=S.hojas[S.cur].id,t=S.cur>0?S.cur-1:1;
+  swapTo(S,t);
+  var tid=S.hojas[S.cur].id;
+  S.hojas=S.hojas.filter(function(x){return x.id!==oldId});
+  S.cur=0;S.hojas.forEach(function(x,i){if(x.id===tid)S.cur=i});
+  syncSheet();dropSel();
+  commit();resetObjHist();
+  return true;
+}
+function moveHoja(d){
+  var a=S.cur,b=a+d;
+  if(!S.hojas||b<0||b>=S.hojas.length)return false;
+  var t=S.hojas[a];S.hojas[a]=S.hojas[b];S.hojas[b]=t;S.cur=b;
+  commit();return true;
+}
+function renameHoja(name){
+  name=String(name||"").trim().slice(0,40);
+  if(!name)return false;
+  makeMulti();
+  if(S.hojas[S.cur].n!==name){S.hojas[S.cur].n=name;commit()}
+  return true;
+}
+/* lo que cuenta como dibujo (sin el título, las notas ni la firma de la hoja) */
+function contentBox(){
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  function add(x,y,m){x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
+  Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});
+  S.syms.forEach(function(s){add(s.x,s.y,16)});
+  S.dims.forEach(function(d){add(d.x1,d.y1,12);add(d.x2,d.y2,12)});
+  S.txts.forEach(function(t){if(!t.ch)add(t.x,t.y,Math.min(t.sz,24))});
+  return x0>x1?null:{x0:x0,y0:y0,x1:x1,y1:y1};
+}
+/* cambia el papel de esta hoja. Lo dibujado se queda donde está; las notas y la firma bajan con el borde.
+   Si el papel nuevo es más chico y el dibujo ya no cabe, no se cambia y se dice por qué. */
+var LEG_H=264;   // abajo de la hoja van la leyenda y las notas
+function setSheet(w,h){
+  var ow=PW,oh=PH;
+  if(w===ow&&h===oh)return{ok:true};
+  var b=contentBox();
+  if(b&&(w<ow||h<oh)){
+    var needW=Math.ceil(b.x1+14),needH=Math.ceil(b.y1+LEG_H);
+    if(w<needW||h<needH){
+      var best=null;
+      SHEETS.forEach(function(z){[[z.w,z.h],[z.h,z.w]].forEach(function(q){if(!best&&q[0]>=needW&&q[1]>=needH)best=q})});
+      return{ok:false,msg:"El dibujo no cabe en una hoja "+sheetName(w,h)+" (abajo van la leyenda y las notas). "+
+        (best?"Prueba con «"+sheetName(best[0],best[1])+"».":"Acerca las piezas o achica el dibujo.")};
+    }
+  }
+  var dx=w-ow,dy=h-oh;
+  S.txts.forEach(function(t){
+    if(!t.ch||t.y<oh-260)return;                    // el título y el subtítulo se quedan arriba
+    var firma=t.x>=ow*.7&&t.y>=oh-60;
+    t.y=r1(t.y+dy);if(firma)t.x=r1(t.x+dx);
+  });
+  putSize(S,w,h);
+  commit();
+  fitBox({x0:0,y0:0,x1:PW,y1:PH},10);
+  return{ok:true};
+}
+
+/* ---------- tira de hojas (arriba del plano) ---------- */
+function renderHojas(){
+  var bar=$("hojas");if(!bar)return;
+  bar.textContent="";
+  var hv=hojaViews(),onBtn=null;
+  hv.forEach(function(v){
+    var b=h("button",{type:"button",class:"ht"+(v.act?" on":"")},[h("span",{class:"hn",text:v.n})]);
+    if(v.act){b.appendChild(h("span",{class:"hc",text:"▾"}));b.setAttribute("aria-label","Hoja "+v.n+", abierta. Toca para cambiarle el nombre, copiarla o cambiar el papel");onBtn=b}
+    else b.setAttribute("aria-label","Ir a la hoja "+v.n);
+    b.addEventListener("click",function(){if(v.act)openHojas();else goHoja(v.i)});
+    bar.appendChild(b);
+  });
+  var add=h("button",{type:"button",class:"ht add",text:hv.length>1?"+":"+ Nivel"});
+  add.setAttribute("aria-label","Agregar una hoja en blanco, por ejemplo otro nivel");
+  add.addEventListener("click",function(){var n=addHoja(false);toast("Hoja «"+n+"» agregada","Deshacer",undo)});
+  bar.appendChild(add);
+  if(onBtn)bar.scrollLeft=Math.max(0,onBtn.offsetLeft-60);
+}
+
+/* ---------- pantalla «Hojas y tamaño del papel» ---------- */
+var hojaDelArmed=false;
+function openHojas(note,bad){
+  var d=$("dlg");d.textContent="";hojaDelArmed=false;
+  var n=hojaCount(),cur=S.hojas?S.cur:0,me=hojaViews()[cur];
+  function close(){d.hidden=true}
+  var nameIn=h("input",{type:"text",maxlength:"40","aria-label":"Nombre de esta hoja"});
+  nameIn.value=me.n;
+  function saveName(){renameHoja(nameIn.value);nameIn.value=hojaViews()[S.hojas?S.cur:0].n}
+  nameIn.addEventListener("change",saveName);
+  nameIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();nameIn.blur()}});
+  var bCopy=mkBtn("Copiar esta hoja","",function(){var nm=addHoja(true);close();toast("Hoja «"+nm+"» creada","Deshacer",undo)});
+  var bPrev=mkBtn("← Antes","",function(){moveHoja(-1);openHojas()});
+  var bNext=mkBtn("Después →","",function(){moveHoja(1);openHojas()});
+  var bDel=mkBtn("Borrar hoja","red",function(){
+    if(!hojaDelArmed){hojaDelArmed=true;bDel.textContent="Toca otra vez para borrar";return}
+    var nm=hojaViews()[S.cur].n;removeHoja();close();toast("Hoja «"+nm+"» borrada","Deshacer",undo);
+  });
+  if(cur===0)bPrev.disabled=true;
+  if(cur>=n-1)bNext.disabled=true;
+  if(n<2)bDel.disabled=true;
+  var rows=SHEETS.map(function(z){
+    function pick(w,hh){
+      return mkBtn(w>hh?"Horizontal":"Vertical",(PW===w&&PH===hh)?"on":"",function(){
+        var r=setSheet(w,hh);
+        if(r.ok){close();toast("Papel: "+sheetName(w,hh))}else openHojas(r.msg,true);
+      });
+    }
+    return h("div",{class:"szrow"},[
+      h("div",{class:"nm"},[z.n,h("small",{text:z.d})]),
+      pick(z.w,z.h),pick(z.h,z.w)
+    ]);
+  });
+  var msg=h("p",{class:"msg"+(bad?" bad":""),text:note||""});
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:"Hojas del plano"}),
+    h("p",{text:"Cada hoja es un nivel (planta baja, segundo piso, azotea…) o una vista aparte. La Lista y el PDF suman todas las hojas."}),
+    h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
+    h("div",{class:"vrow"},[nameIn]),
+    h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
+    h("div",{class:"sec",text:"Tamaño del papel"}),
+    h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+" m (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
+    h("div",{class:"szs"},rows),
+    msg,
+    h("div",{class:"acts"},[mkBtn("Agregar hoja en blanco","",function(){var nm=addHoja(false);close();toast("Hoja «"+nm+"» agregada","Deshacer",undo)}),mkBtn("Listo","on",close)])
+  ]));
+  d.hidden=false;
+}

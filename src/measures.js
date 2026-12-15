@@ -242,7 +242,7 @@ function dxfEsc(s){
   }
   return o;
 }
-var DXFLAY=[["0",7],["PAREDES_EJE",7],["VENTANAS",3],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["ORIGEN",1]];
+var DXFLAY=[["0",7],["PAREDES_EJE",7],["VENTANAS",3],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
 function buildDXF(D,unit){
   var f=MU[unit].f,dec=unit==="m"?4:(unit==="cm"?3:2),ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   function F(v){var n=v*f;if(Math.abs(n)<Math.pow(10,-dec-1))n=0;return n.toFixed(dec)}
@@ -298,6 +298,16 @@ function buildDXF(D,unit){
     text(ly,s.x+.2,s.y+.14,.09,s.lab,0);
     if(s.t==="t240"&&s.on)text(ly,s.x,s.y-.3,.07,"240 V",0,1);
   });
+  /* recorrido de tubería (si está a la vista): una línea por tramo, con el nombre del circuito junto al tablero */
+  var RC=(S.par&&S.par.rv)?recResult():null;
+  if(RC&&RC.ok){
+    var hcur=S.hojas?S.cur:0;
+    RC.circuits.forEach(function(c){
+      if(c.h!==hcur)return;
+      c.segs.forEach(function(sg){for(var k=0;k<sg.pts.length-1;k++)line("RECORRIDO",D.X(sg.pts[k][0]),D.Y(sg.pts[k][1]),D.X(sg.pts[k+1][0]),D.Y(sg.pts[k+1][1]))});
+      text("RECORRIDO",D.X(c.root.px)+.2,D.Y(c.root.py)-.3-.12*(c.n%4),.09,c.name+" "+c.label,0);
+    });
+  }
   /* textos del plano (sin el título, las notas y la firma de la hoja) */
   S.txts.forEach(function(t){
     if(t.ch)return;
@@ -347,16 +357,18 @@ function buildDXF(D,unit){
   var tail=[];g(tail,0,"ENDSEC");g(tail,0,"EOF");
   return H.concat(T,B,EN,E,tail).join("\r\n")+"\r\n";
 }
-function readmeText(D,unit){
-  var u=MU[unit].nm;
+function readmeText(Ds,unit){
+  var D=Ds[0].D,u=MU[unit].nm,multi=Ds.length>1;
   return["PLANO PARA DIBUJAR EN CAD","",
     "Plano.dxf   Dibujo en 2D. Se abre en AutoCAD, SketchUp Pro (Archivo > Importar), LibreCAD y casi cualquier programa de dibujo.",
     "Medidas.csv Las mismas medidas en tablas (se abre en Excel u hoja de cálculo).","",
     "Unidades: "+u+". Al importar elige \""+u.charAt(0).toUpperCase()+u.slice(1)+"\".",
     "Origen (0,0): esquina de abajo a la izquierda de las paredes. X hacia la derecha, Y hacia arriba.",
     "Las paredes vienen como líneas por su eje (el centro de la pared); el grueso lo pones tú al dibujar.",
-    "","Capas: PAREDES_EJE, VENTANAS, TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana) y ORIGEN.",
-    "Paredes: "+D.walls.length+" · Ventanas: "+D.wins.length+" · Símbolos: "+D.syms.length,""].join("\r\n");
+    "","Capas: PAREDES_EJE, VENTANAS, TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
+    ].concat(multi?["","Hay un archivo por hoja (nivel): "+Ds.map(function(q){return q.n}).join(", ")+". Todos empiezan en su propio 0,0; si vas a apilarlos, súbelos en Z o muévelos tú."]:[]).concat([
+    "","Capa RECORRIDO: el recorrido de tubería (una línea por tramo), solo si estaba a la vista en el plano.",
+    Ds.map(function(q){return(multi?q.n+": ":"")+"Paredes: "+q.D.walls.length+" · Ventanas: "+q.D.wins.length+" · Símbolos: "+q.D.syms.length}).join("\r\n"),""]).join("\r\n");
 }
 
 /* ---------- avisos, copiar y guardar ---------- */
@@ -378,14 +390,25 @@ function saveFile(name,data,say,okMsg,noDL){
     return false;
   });
 }
+function fileSafe(n){return String(n).replace(/[^A-Za-z0-9\u00c0-\u024f _.-]/g,"").trim().slice(0,30)||"hoja"}
 function exportDXF(say){
-  var D=measData();
-  if(!D.walls.length&&!D.syms.length){say("Todavía no hay nada que pasar al DXF.",true);return}
-  var unit=measUnit,dxf,zip;
+  /* un DXF y un CSV por hoja (nivel); con una sola hoja se llaman Plano.dxf y Medidas.csv */
+  var hv=hojaViews(),multi=hv.length>1,unit=measUnit,files=[],Ds=[],zip,prev=S;
   try{
-    dxf=buildDXF(D,unit);
-    zip=makeZip([{name:"Plano.dxf",data:utf8(dxf)},{name:"Medidas.csv",data:utf8("\ufeff"+measCSV(D))},{name:"Leeme.txt",data:utf8(readmeText(D,unit))}]);
-  }catch(err){say("No se pudo armar el DXF.",true);return}
+    hv.forEach(function(v){
+      S=viewHoja(v.i,prev);
+      try{
+        var D=measData();
+        if(!D.walls.length&&!D.syms.length)return;
+        var suf=multi?" - "+fileSafe(v.n):"";
+        Ds.push({D:D,n:v.n});
+        files.push({name:"Plano"+suf+".dxf",data:utf8(buildDXF(D,unit))},{name:"Medidas"+suf+".csv",data:utf8("\ufeff"+measCSV(D))});
+      }finally{S=prev}
+    });
+    if(!files.length){say("Todavía no hay nada que pasar al DXF.",true);return}
+    files.push({name:"Leeme.txt",data:utf8(readmeText(Ds,unit))});
+    zip=makeZip(files);
+  }catch(err){S=prev;say("No se pudo armar el DXF.",true);return}
   saveFile("Plano para CAD en "+MU[unit].nm+".zip",new Blob([zip],{type:"application/zip"}),say,
     "Guardado. Descomprime el .zip y abre Plano.dxf en AutoCAD o SketchUp Pro.",
     "Aquí no se pueden guardar archivos. Mándame la copia del plano (menú ⋯ › Copia del plano) y te armo el DXF.");
@@ -421,6 +444,7 @@ function renderMeasView(){
   var sum=[];
   if(D.hasWalls)sum.push("Ocupa "+mf(D.W)+" × "+mf(D.H)+" "+MU[measUnit].ab+" (ancho × largo).");
   sum.push(D.walls.length+" paredes"+(D.walls.length?" que suman "+mf(D.sumL)+" "+MU[measUnit].ab:"")+" · "+D.wins.length+" ventanas · "+D.syms.length+" símbolos.");
+  if(hojaCount()>1)sum.push("Estas medidas son de la hoja «"+hojaViews()[S.cur].n+"». «Guardar DXF» guarda todas las hojas, cada una en su archivo.");
   box.appendChild(h("div",{class:"msum"},sum.map(function(t){return h("div",{text:t})})));
   var unitTxt=MU[measUnit].ab;
   measSections(D,false).forEach(function(sc){

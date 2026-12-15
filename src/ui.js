@@ -616,6 +616,7 @@ function alignRef(hit,axis,cur){
   return null;
 }
 function applyAlign(p){
+  if(alignMode&&(alignMode.link||alignMode.linkLuz)){applyLink(p);return}
   var cur=selObj(),axis=alignMode&&alignMode.axis;if(!cur||!axis){cancelAlign();return}
   var hit=pickObj(p,true);
   if(!hit){cancelAlign();renderInsp();return}
@@ -680,6 +681,7 @@ function renderInsp(){
   var o=selObj();
   if(!o){sel=null;box.hidden=true;return}
   box.hidden=false;
+  if(alignMode&&(alignMode.link||alignMode.linkLuz)){recLinkInsp(box);return}
   if(alignMode){
     var al=h("div",{class:"alt",text:alignMode.axis==="y"?"Toca la otra pieza para ponerla en su misma fila":"Toca la otra pieza para ponerla en su misma columna"});
     box.appendChild(al);
@@ -687,7 +689,7 @@ function renderInsp(){
     return;
   }
   var kind=sel.kind,refs=computeRefs(),ti=h("div",{class:"ti"}),title="",sub="";
-  if(kind==="sym"){title=refs[o.id];sub=o.on===0?"tachado, no cuenta":""}
+  if(kind==="sym"){title=refs[o.id];sub=o.on===0?"tachado, no cuenta":recInfo(o)}
   else if(kind==="win"){title="Ventana"}
   else if(kind==="wall"){title="Pared"}
   else if(kind==="txt"){title="Texto"}
@@ -710,6 +712,9 @@ function renderInsp(){
     box.appendChild(sl);
     box.appendChild(mkBtn(o.on===0?"Contar":"Tachar",o.on===0?"on":"",function(){var c=selObj();if(c){c.on=c.on===0?1:0;commit()}}));
     box.appendChild(rotBtn());
+    var rk=recKind(o.t);
+    if(rk==="int")box.appendChild(mkBtn("Luces que prende","",function(){startLink({link:o.id})},"Elegir qué luces prende este interruptor"));
+    else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
     box.appendChild(mkBtn("Duplicar","",dupSel));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -771,7 +776,7 @@ function syncInsp(){
 /* ---------- pestañas, menú y diálogos ---------- */
 function showTab(which){
   listOn=which==="list";
-  $("viewPlan").hidden=listOn;$("viewList").hidden=!listOn;$("tools").hidden=listOn;
+  $("viewPlan").hidden=listOn;$("viewList").hidden=!listOn;$("tools").hidden=listOn;$("hojas").hidden=listOn;
   $("tabPlan").classList.toggle("on",!listOn);$("tabList").classList.toggle("on",listOn);
   closeMenu();
   if(listOn)refreshList();else{applyView();render()}
@@ -786,12 +791,15 @@ function openMenu(){
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
   else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
+  item("Recorrido de tubería…",function(){openRec()});
+  item("Hojas y tamaño del papel…",function(){openHojas()});
   item("Machotes y cuartos…",function(){openMachotes()});
   item("Cómo se usa",function(){openHelp()});
   if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
   item("Ver toda la hoja",function(){showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10)});
   item("Centrar en el plano",function(){showTab("plan");fitBox(planBox())});
   item("Versiones guardadas…",function(){openVersions()});
+  item("Abrir plano de un archivo (.json)",function(){pickPlanFile()});
   item("Copia del plano (.json)",function(){openBackup()});
   item("Plano en blanco",function(b){
     if(!blankArmed){blankArmed=true;b.textContent="Toca otra vez para confirmar";b.style.color="#b3141f";return}
@@ -819,9 +827,12 @@ function openHelp(){
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
     li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
-    li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes o símbolos mientras editas, para no tocarlos sin querer. El PDF siempre sale completo."),
+    li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. El PDF siempre sale completo."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
     li("Machotes: ","en el menú, «Machotes y cuartos». «Armar un cuarto» te da cuatro paredes con sus medidas (ancho × largo, en metros). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras. «Plano en blanco» (en el menú) empieza de cero."),
+    li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla o elegir el tamaño del papel (carta, doble carta, grande…). La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
+    li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
+    li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende»."),
     li("Medidas para dibujar: ","en la pestaña Lista, toca «Medidas». Trae el plano con números (P = pared, V = ventana), tablas con las coordenadas en metros, cm o mm desde la esquina de abajo a la izquierda, y «Guardar DXF» para abrirlo en AutoCAD o SketchUp Pro.")
   ]),h("div",{class:"acts"},[mkBtn("Entendido","on",function(){d.hidden=true})])]));
   d.hidden=false;
@@ -898,8 +909,31 @@ function openBackup(){
   ]));
   d.hidden=false;
 }
+/* «Abrir plano de un archivo»: el selector de archivos se abre al tocar, sin pasar por el diálogo de la copia */
+var planFileInput=null;
+function pickPlanFile(){
+  if(!planFileInput){
+    planFileInput=h("input",{type:"file",accept:".json,application/json,text/plain,.txt","aria-label":"Archivo del plano (.json)"});
+    planFileInput.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+    document.body.appendChild(planFileInput);
+    planFileInput.addEventListener("change",function(){
+      var f=planFileInput.files&&planFileInput.files[0];if(!f)return;
+      if(f.size>8e6){toast("Ese archivo es muy grande para ser un plano.");return}
+      var rd=new FileReader();
+      rd.onload=function(){
+        var st=parsePlanText(String(rd.result));
+        if(!st){toast("Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
+        replacePlan(st,"Plano abierto");
+      };
+      rd.onerror=function(){toast("No se pudo leer el archivo.")};
+      rd.readAsText(f);
+    });
+  }
+  planFileInput.value="";
+  planFileInput.click();
+}
 function updateUndo(){$("bUndo").disabled=hi<=0;$("bRedo").disabled=hi>=hist.length-1}
-function updateBadge(){var n=0;S.syms.forEach(function(s){if(s.on!==0&&isSalida(s.t))n++});$("badge").textContent=String(n)}
+function updateBadge(){var n=0;allSyms().forEach(function(s){if(s.on!==0&&isSalida(s.t))n++});$("badge").textContent=String(n)}
 
 /* ---------- teclado (para la compu) ---------- */
 function bindKeys(){

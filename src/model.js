@@ -4,6 +4,56 @@ var KEY="plano-editor-v1";
 var hist=[],hi=0;
 var onChange=function(){};
 
+/* ---------- hojas (niveles) y tamaño del papel ----------
+   S guarda siempre el contenido de la hoja que estás viendo (nodes, walls, wins, syms, txts, dims), con su escala
+   (ppm) y el tamaño de su papel (pw × ph; si no está, 850 × 1100 = carta vertical). Las demás hojas viven completas en
+   S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
+   Un plano sin S.hojas es de una sola hoja, igual que siempre. */
+var HKEYS=["nodes","walls","wins","syms","txts","dims"];
+function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
+function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
+function fixSize(o){
+  var w=Math.round(Number(o.pw)),h=Math.round(Number(o.ph));
+  if(w>=400&&w<=3700&&h>=400&&h<=3700)putSize(o,w,h);else{delete o.pw;delete o.ph}
+}
+function hojaCount(){return S.hojas?S.hojas.length:1}
+function curHojaId(st){st=st||S;return st.hojas&&st.hojas[st.cur]?st.hojas[st.cur].id:""}
+/* todas las hojas con su contenido (la activa, con los arreglos vivos de S) */
+function hojaViews(st){
+  st=st||S;
+  var sw=function(o){return o.pw>0?o.pw:850},sh=function(o){return o.ph>0?o.ph:1100};
+  if(!st.hojas)return[{i:0,id:"",n:"Nivel 1",act:true,pw:sw(st),ph:sh(st),ppm:st.ppm,nodes:st.nodes,walls:st.walls,wins:st.wins,syms:st.syms,txts:st.txts,dims:st.dims}];
+  return st.hojas.map(function(hj,i){
+    var a=i===st.cur,src=a?st:hj,o={i:i,id:hj.id,n:hj.n,act:a,pw:sw(src),ph:sh(src),ppm:src.ppm};
+    HKEYS.forEach(function(k){o[k]=src[k]});
+    return o;
+  });
+}
+/* los símbolos de todas las hojas, en el orden de las hojas (de ahí salen los números T1, L1…) */
+function allSyms(st){
+  st=st||S;if(!st.hojas)return st.syms;
+  var out=[];hojaViews(st).forEach(function(v){out=out.concat(v.syms)});return out;
+}
+/* pasa la hoja j a ser la activa de st: solo cambia arreglos de lugar, no copia nada */
+function swapTo(st,j){
+  if(!st.hojas||j===st.cur||j<0||j>=st.hojas.length)return false;
+  var a=st.hojas[st.cur],b=st.hojas[j];
+  HKEYS.forEach(function(k){a[k]=st[k];st[k]=b[k];delete b[k]});
+  a.ppm=st.ppm;st.ppm=b.ppm;delete b.ppm;
+  var aw=st.pw,ah=st.ph,bw=b.pw,bh=b.ph;
+  delete a.pw;delete a.ph;delete b.pw;delete b.ph;
+  putSize(a,aw,ah);putSize(st,bw,bh);
+  st.cur=j;
+  return true;
+}
+function shallow(o){var c={};for(var k in o)c[k]=o[k];return c}
+/* una copia de st (sin tocar st) con la hoja i como activa: sirve para dibujar o imprimir otra hoja */
+function viewHoja(i,st){
+  st=st||S;
+  if(!st.hojas||i===st.cur)return st;
+  var c=shallow(st);c.hojas=st.hojas.map(shallow);swapTo(c,i);return c;
+}
+
 function newId(p){return p+(S.seq++)}
 function byId(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
 function wallOf(id){return byId(S.walls,id)}
@@ -99,9 +149,48 @@ function ensureShape(st){
   if(!st.ticks||typeof st.ticks!=="object"||Array.isArray(st.ticks))st.ticks={};
   if(!st.par||typeof st.par!=="object")st.par={};
   if(!(st.par.m>0))st.par.m=6;if(st.par.mar==null||!(st.par.mar>=0))st.par.mar=10;
+  /* recorrido: alturas (m), luces y tomas por circuito, por dónde llegan las tomas, usar sus metros en la lista, verlo en el plano */
+  [["ht",2.6,2,6],["hs",1.2,.5,2.5],["hc",.4,0,2],["hp",1.5,.5,2.5],["nl",10,1,40],["nt",4,1,20]].forEach(function(q){
+    var v=Number(st.par[q[0]]);st.par[q[0]]=(v>=q[2]&&v<=q[3])?(q[0]==="nl"||q[0]==="nt"?Math.round(v):v):q[1];
+  });
+  if(st.par.pt!=="p")st.par.pt="t";
+  st.par.rc=st.par.rc===0?0:1;st.par.rv=st.par.rv?1:0;
   if(!(st.ppm>0))st.ppm=75;if(!(st.seq>0))st.seq=1000;
   if(typeof st.listNotes!=="string")st.listNotes="";
   [st.syms,st.txts,st.dims,st.walls,st.wins].forEach(function(a){a.forEach(function(o){if(typeof o.g!=="string"||!o.g||o.g.length>=40)delete o.g})});
+  /* tamaño del papel y hojas (niveles) */
+  fixSize(st);
+  if(st.hojas!==undefined){
+    var hs=(Array.isArray(st.hojas)?st.hojas:[]).filter(function(x){return x&&typeof x==="object"&&!Array.isArray(x)});
+    if(!hs.length){delete st.hojas;delete st.cur}
+    else{
+      var cu=Math.floor(Number(st.cur));if(!(cu>=0&&cu<hs.length))cu=0;
+      var seenId={};
+      hs.forEach(function(hj,i){
+        if(!okId(hj.id)||seenId[hj.id])hj.id="h"+(st.seq++);
+        seenId[hj.id]=1;
+        hj.n=(typeof hj.n==="string"?hj.n.trim():"").slice(0,40)||("Nivel "+(i+1));
+        if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
+        var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
+          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims};
+        ensureShape(t);
+        HKEYS.forEach(function(k){hj[k]=t[k]});
+        hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);
+      });
+      st.hojas=hs;st.cur=cu;
+    }
+  }
+  /* enlaces interruptor → luces (a mano); «-» guarda las luces que se dejaron sin interruptor */
+  if(st.links!==undefined){
+    var okS={"-":1};allSyms(st).forEach(function(q){okS[q.id]=1});
+    var ls={},any=false;
+    if(st.links&&typeof st.links==="object"&&!Array.isArray(st.links))Object.keys(st.links).forEach(function(k){
+      var v=st.links[k];if(!okS[k]||!Array.isArray(v))return;
+      var l=v.filter(function(x,i){return typeof x==="string"&&k!==x&&okS[x]&&v.indexOf(x)===i});
+      if(l.length){ls[k]=l;any=true}
+    });
+    if(any)st.links=ls;else delete st.links;
+  }
   st.v=1;
   normWinsOn(st);
   cleanGroupsIn(st);
@@ -239,7 +328,7 @@ function deleteWall(id){
 /* ---------- etiquetas (T1, L1, S1…) ---------- */
 function computeRefs(){
   var cnt={T:0,E:0,L:0,S:0,TC:0,X:0},refs={};
-  S.syms.forEach(function(s){
+  allSyms().forEach(function(s){
     var p=s.on===0?"X":({t120:"T",t240:"E",luz:"L",sw:"S",tab:"TC"})[s.t]||(SYMX[s.t]&&SYMX[s.t].p)||"X";
     cnt[p]=(cnt[p]||0)+1;refs[s.id]=p+cnt[p];
   });
@@ -249,9 +338,9 @@ var SYMNAME={t120:"Toma 120 V",t240:"Toma 240 V",luz:"Luz",sw:"Interruptor",tab:
 
 /* ---------- historial (deshacer / rehacer) ---------- */
 function snapshot(){return JSON.stringify(S)}
-function resetHistory(){hist=[snapshot()];hi=0;resetObjHist()}
+function resetHistory(){syncSheet();hist=[snapshot()];hi=0;resetObjHist()}
 function commit(){
-  cleanGroups();
+  cleanGroups();syncSheet();
   var j=snapshot();
   if(hist[hi]===j){onChange(false);return false}
   hist=hist.slice(0,hi+1);hist.push(j);
@@ -260,8 +349,22 @@ function commit(){
   observeAll(true);
   onChange(true);return true;
 }
-function undo(){if(hi<=0)return false;hi--;S=JSON.parse(hist[hi]);observeAll(false);onChange(true);return true}
-function redo(){if(hi>=hist.length-1)return false;hi++;S=JSON.parse(hist[hi]);observeAll(false);onChange(true);return true}
+/* al deshacer se vuelve a la hoja donde se hizo ese cambio, para que se vea lo que pasó */
+function snapHoja(j){try{return curHojaId(JSON.parse(j))}catch(_){return""}}
+function focusHoja(id){
+  if(!id||!S.hojas)return;
+  for(var i=0;i<S.hojas.length;i++)if(S.hojas[i].id===id){swapTo(S,i);return}
+}
+function undo(){
+  if(hi<=0)return false;
+  var from=snapHoja(hist[hi]);hi--;S=JSON.parse(hist[hi]);focusHoja(from);syncSheet();
+  observeAll(false);onChange(true);return true;
+}
+function redo(){
+  if(hi>=hist.length-1)return false;
+  hi++;S=JSON.parse(hist[hi]);syncSheet();
+  observeAll(false);onChange(true);return true;
+}
 
 /* ---------- historial de cada pieza (Atrás / Adelante solo de la pieza elegida) ----------
    Cada pieza guarda la lista de estados por los que ha pasado. Atrás y Adelante la llevan a otro

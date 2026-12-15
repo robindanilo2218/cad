@@ -55,10 +55,35 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #zoomBtns{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
 #zoomBtns.up{bottom:auto;top:8px}
 #insp.top{bottom:auto;top:54px}
+#hojas{flex:none;display:flex;gap:6px;align-items:center;padding:5px 8px;background:var(--bar);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+#hojas::-webkit-scrollbar{display:none}
+#hojas[hidden]{display:none}
+#hojas .ht{flex:none;display:flex;align-items:center;gap:5px;height:32px;max-width:200px;padding:0 13px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
+#hojas .ht.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#hojas .ht .hn{overflow:hidden;text-overflow:ellipsis}
+#hojas .ht .hc{font-size:11px;opacity:.7}
+#hojas .ht.add{border-style:dashed;color:var(--mut)}
+#dlg .szs{margin-top:4px}
+#dlg .szrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+#dlg .szrow .nm{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+#dlg .szrow .nm small{display:block;color:var(--mut);font-size:12px;font-weight:400}
 #layBtn{position:absolute;right:8px;top:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(20,30,50,.15)}
 #layBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#recBtn{position:absolute;right:92px;top:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(20,30,50,.15)}
+#recBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#dlg .rc{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+#dlg .rc .dot{flex:none;width:12px;height:12px;border-radius:50%}
+#dlg .rc .rt{flex:1;min-width:0;font-size:14.5px}
+#dlg .rc .rt b{display:block;font-weight:700}
+#dlg .rc small,#dlg .rf small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+#dlg .rc .rn{flex:none;text-align:right;font-size:13.5px;font-weight:600}
+#dlg .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dlg .rf{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut)}
+#dlg .rf input{width:100%;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff;text-align:center}
+#dlg .rpiso{margin-top:8px}
+#dlg .rpiso span{flex:1;font-size:14px;font-weight:600}
 #layBtn b{min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
-#layBtn b[hidden],#layBtn[hidden],#layers[hidden]{display:none}
+#layBtn b[hidden],#layBtn[hidden],#layers[hidden],#recBtn[hidden]{display:none}
 #layers{position:absolute;right:8px;top:54px;width:min(300px,calc(100% - 16px));padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,30,50,.25);display:flex;flex-direction:column;gap:6px}
 #layers .lh{display:flex;align-items:center;justify-content:space-between;font-size:15px}
 #layers .lr{display:flex;align-items:center;gap:6px}
@@ -103,7 +128,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .bt.sq{width:36px;padding:0}
 @media(max-width:380px){#insp{gap:6px}#insp>.bt:not(.mini):not(.sq){padding:0 9px;font-size:13px}}
 #toast{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:12px;background:#1d2742;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
-#toast button{border:0;background:transparent;color:#ffd27a;font-weight:700;font-size:14px;padding:0}
+#toast{pointer-events:none}
+#toast button{border:0;background:transparent;color:#ffd27a;font-weight:700;font-size:14px;padding:0;pointer-events:auto}
 #tools{flex:none;display:flex;gap:2px;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);scrollbar-width:none;touch-action:pan-x}
 #tools::-webkit-scrollbar{display:none}
 .tl{flex:none;width:58px;height:56px;border:1px solid transparent;border-radius:11px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;color:var(--text);padding:0}
@@ -218,8 +244,10 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
     <button class="ib" id="bMenu" aria-label="Más opciones"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
   </header>
   <main id="main">
+    <nav id="hojas" aria-label="Hojas del plano"></nav>
     <section id="viewPlan">
       <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" role="img" aria-label="Plano eléctrico editable"></svg></div>
+      <button id="recBtn" type="button" aria-label="Recorrido de tubería: circuitos desde el tablero y metros reales de tubo y cable">Recorrido</button>
       <button id="layBtn" type="button" aria-label="Capas: bloquear u ocultar tipos de piezas">Capas<b hidden></b></button>
       <div id="layers" hidden></div>
       <div id="hint" hidden></div>

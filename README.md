@@ -12,8 +12,48 @@ Sitio previsto: **plano.crgm.systems**
 
 - Pones tomas, luces, interruptores, tablero, AC y más símbolos sobre el plano
 - Mueves paredes y ventanas, y cambias medidas escribiéndolas
+- Calcula el recorrido de la tubería desde el tablero, con metros reales de tubo y cable
+- Varias hojas (niveles) y papel grande
 - Saca la lista de materiales y el PDF
 - Pasa el plano a AutoCAD o SketchUp con tablas y un DXF
+
+---
+
+## Hojas, niveles y papel grande
+
+- La tira de arriba del plano tiene una hoja por nivel: toca una para verla y «+ Nivel» para agregar otra
+- Toca la hoja abierta para cambiarle el nombre, copiarla, moverla o borrarla
+- Ahí mismo eliges el papel: carta, doble carta, grande o extra grande, vertical u horizontal
+- Los números (T1, L1…) siguen contando de una hoja a la siguiente
+- La Lista suma todas las hojas; el PDF lleva cada hoja en su tamaño; el DXF trae un archivo por hoja
+
+---
+
+## Recorrido de tubería
+
+- Con un tablero en el plano, toca «Recorrido» (arriba a la derecha)
+- Se arman solos los circuitos: luces de 15 A, tomas de 20 A y uno aparte por cada equipo (aire, ducha, calentador, estufa, bomba, toma 240 V)
+- El tubo va por el techo con vueltas en L y baja a cada caja; «Ver en el plano» dibuja cada circuito de un color
+- La Lista usa esos metros de tubo y cable y las pastillas de los circuitos; sin tablero usa metros por salida
+- Las alturas, las luces y tomas por circuito y si las tomas llegan por techo o por piso se cambian en esa misma pantalla
+- Para esconder las líneas mientras editas: Capas › Recorrido › Ocultar (solo en pantalla; el PDF sigue completo)
+
+---
+
+## Qué interruptor prende cada luz
+
+- Cada luz se enlaza sola con el interruptor más cercano
+- Para cambiarlo: toca el interruptor › «Luces que prende» y toca las luces (otra vez para soltarlas)
+- O toca una luz › «Su interruptor» y toca el interruptor
+- «Automático» deja que el plano vuelva a elegir
+- Los de 3 vías se emparejan solos y prenden las mismas luces
+
+---
+
+## Abrir un plano guardado
+
+- Menú ⋯ › «Abrir plano de un archivo (.json)»
+- Reemplaza el plano de ahora, pero antes guarda una versión y deja «Deshacer»
 
 ---
 

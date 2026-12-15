@@ -1,6 +1,6 @@
 /* ================= DIBUJO DE LA HOJA DEL PLANO ================= */
 function paperLines(g){
-  for(var y=90;y<=1080;y+=30)el(g,"line",{x1:0,y1:y,x2:PW,y2:y,stroke:RULE,"stroke-width":1.1});
+  for(var y=90;y<=PH-20;y+=30)el(g,"line",{x1:0,y1:y,x2:PW,y2:y,stroke:RULE,"stroke-width":1.1});
   el(g,"line",{x1:80,y1:0,x2:80,y2:PH,stroke:MARG,"stroke-width":1.4});
 }
 var maskN=0;
@@ -80,8 +80,9 @@ function symRange(t,refs){
 function drawLegend(g,refs){
   var c={t120:0,t240:0,luz:0,sw:0,tab:0},off=S.syms.filter(function(s){return s.on===0});
   S.syms.forEach(function(s){if(s.on!==0)c[s.t]=(c[s.t]||0)+1});
-  tx(g,108,846,"Leyenda",{size:30,cls:"hand",jit:.4});
-  ln(g,108,856,222,855,INK,1.8,{amp:.6});
+  var oy=PH-1100;   // la leyenda va abajo: en una hoja más alta o más baja que la carta se corre igual
+  tx(g,108,846+oy,"Leyenda",{size:30,cls:"hand",jit:.4});
+  ln(g,108,856+oy,222,855+oy,INK,1.8,{amp:.6});
   var rows=[];
   if(c.luz)rows.push([function(g,x,y){light(g,x,y,12)},"Luminaria de techo",c.luz,symRange("luz",refs),"Luminaria de techo"]);
   if(c.t120)rows.push([function(g,x,y){outlet(g,x,y)},"Tomacorriente doble 120 V",c.t120,symRange("t120",refs),"Tomacorriente 120 V"]);
@@ -108,7 +109,7 @@ function drawLegend(g,refs){
   }
   rows.forEach(function(r,i){
     var col=cols===2?Math.floor(i/rpc):0,k0=cols===2?i%rpc:i,x0=col?312:108;
-    var yy=890+k0*step,ax=cols===2?x0+22:132,ay=yy-5;
+    var yy=890+oy+k0*step,ax=cols===2?x0+22:132,ay=yy-5;
     if(r[0]){
       if(sc<1){var gs=el(g,"g",{transform:"translate("+ax+" "+ay+") scale("+sc.toFixed(3)+")"});r[0](gs,0,0,sc,g,ax,ay)}
       else r[0](g,ax,ay,1,g,ax,ay);
@@ -133,7 +134,18 @@ function drawPlan(g,screen){
   gl=layer("win");if(gl)S.wins.forEach(function(v){srand(hashStr(v.id));drawWin(gl,v)});
   gl=layer("dim");if(gl)S.dims.forEach(function(d){srand(hashStr(d.id));drawDim(gl,d)});
   gl=layer("txt");if(gl)S.txts.forEach(function(t){drawText(gl,t)});
+  gl=layer("rec");if(gl)drawRecorrido(gl);
   gl=layer("sym");if(gl)S.syms.forEach(function(s){drawSym(gl,s,refs)});
+  if(screen)drawLinkMode(g);
   if(screen&&showNums)drawNums(g);
   srand(4242);drawLegend(g,refs);
+  drawHojaTag(g);
+}
+/* con varias hojas, cada una lleva su nombre arriba a la derecha (se arma sola con el nombre de la hoja) */
+function drawHojaTag(g){
+  if(!S.hojas||S.hojas.length<2)return;
+  var nm=S.hojas[S.cur].n,sz=nm.length>16?24:30;
+  srand(hashStr("hoja"+S.hojas[S.cur].id));
+  tx(g,PW-36,74,nm,{size:sz,cls:"hand",anchor:"end",jit:.4,fill:INK});
+  tx(g,PW-36,100,"hoja "+(S.cur+1)+" de "+S.hojas.length,{size:15,anchor:"end",jit:.3});
 }

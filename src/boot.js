@@ -112,6 +112,7 @@ function boot(){
   $("bRedo").addEventListener("click",function(){redo()});
   $("bMenu").addEventListener("click",function(e){e.stopPropagation();openMenu()});
   $("layBtn").addEventListener("click",function(e){e.stopPropagation();toggleLayers()});
+  $("recBtn").addEventListener("click",function(e){e.stopPropagation();var lp0=$("layers");if(lp0)lp0.hidden=true;openRec()});
   $("zIn").addEventListener("click",function(){zoomAt(1.35)});
   $("zOut").addEventListener("click",function(){zoomAt(1/1.35)});
   $("zFit").addEventListener("click",function(){fitBox(planBox())});
@@ -128,10 +129,19 @@ function boot(){
     var m=$("menu");if(m.hidden)return;
     if(!m.contains(e.target)&&!$("bMenu").contains(e.target))m.hidden=true;
   },true);
+  var sheetKey="";
   onChange=function(user){
     fixSel();
     if(rafId){cancelAnimationFrame(rafId);rafId=0}
-    render();renderInsp();updateUndo();updateBadge();
+    /* otra hoja u otro papel: la vista se ajusta a lo nuevo */
+    var sk=curHojaId(S)+"|"+PW+"x"+PH;
+    if(sheetKey===""){sheetKey=sk}
+    else if(sk!==sheetKey){
+      var otra=sheetKey.split("|")[0]!==sk.split("|")[0];
+      sheetKey=sk;
+      if(stage&&stage.clientWidth){if(otra)fitBox(planBox());else{clampView();applyView()}}
+    }
+    render();renderInsp();updateUndo();updateBadge();renderHojas();recUI();
     if(listOn)refreshList();
     if(user){userEdited=true;saveLocal();scheduleDbSave()}
   };
@@ -144,7 +154,7 @@ function boot(){
   /* ResizeObserver no existe en navegadores viejos: ahí se usa el aviso de cambio de tamaño de la ventana */
   if(typeof ResizeObserver==="function")new ResizeObserver(onSize).observe(stage);
   else{window.addEventListener("resize",onSize);setTimeout(onSize,0);setTimeout(onSize,300)}
-  try{render();updateUndo();updateBadge();layersUI()}
+  try{render();updateUndo();updateBadge();layersUI();renderHojas();recUI()}
   catch(err){
     /* si lo guardado viniera dañado, se aparta una copia y se arranca con el croquis original */
     try{localStorage.setItem(KEY+"-danado",localStorage.getItem(KEY)||"")}catch(_){}
@@ -165,6 +175,8 @@ function boot(){
     flush:function(){if(rafId){cancelAnimationFrame(rafId);rafId=0}render()},
     get:function(){return{S:S,sel:sel,ms:ms,view:view,tool:TOOL,hist:hist.length,hi:hi}},
     bom:computeBOM,
+    hv:function(){return hojaViews().map(function(v){return{i:v.i,id:v.id,n:v.n,act:v.act,pw:v.pw,ph:v.ph,ppm:v.ppm,syms:v.syms.length,walls:v.walls.length,txts:v.txts.length}})},
+    goHoja:goHoja,addHoja:addHoja,removeHoja:removeHoja,moveHoja:moveHoja,renameHoja:renameHoja,setSheet:setSheet,refs:computeRefs,
     pick:function(x,y,any){return pickObj({x:x,y:y},!!any)},
     vers:function(){return VER},
     lay:function(){return LAY},
@@ -182,7 +194,10 @@ function boot(){
     blank:newBlankPlan,
     selmulti:function(items){selectMulti(items)},
     selone:function(kind,id){selectObj({kind:kind,id:id})},
-    holdms:function(){return HOLD_MS}
+    holdms:function(){return HOLD_MS},
+    rec:function(){return JSON.parse(JSON.stringify(recResult()))},
+    openRec:openRec,
+    links:function(){return S.links?JSON.stringify(S.links):""}
   };
   window.__booted=true;
 }

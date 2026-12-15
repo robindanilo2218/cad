@@ -265,8 +265,8 @@ function newBlankPlan(){
 function mcNewPlan(it){
   var f=mcParse(it);if(!f)return false;
   var st=blankState();if(f.ppm>0)st.ppm=f.ppm;
-  var prev=S,out;S=st;
-  try{out=mcPlace(f,{cx:PW/2,cy:PH/2-40})}finally{S=prev}
+  var prev=S,out;S=st;syncSheet();
+  try{out=mcPlace(f,{cx:PW/2,cy:PH/2-40})}finally{S=prev;syncSheet()}
   replacePlan(st,"Plano nuevo con «"+it.name+"»","todo");
   selectMulti(out,true);
   return true;
