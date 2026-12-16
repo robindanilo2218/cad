@@ -92,6 +92,7 @@ Sitio previsto: **plano.crgm.systems**
 
 - Menú ⋯ › «Ajustes»: metros, cm, mm, pies, pulgadas o pies y pulgadas
 - Decimales (0 a 3) y si se ponen ceros al final
+- Al cambiar la unidad o los decimales, las cotas y medidas ya escritas se pasan solas (con un solo «Deshacer»)
 - Papel de la hoja: renglones, cuadros o blanco
 - Cuadrícula de apoyo con letras y números en los bordes («el tablero va en C4»); puede salir o no en el PDF
 - Se puede escribir con su unidad: 3.5 m, 80 cm, 12 ft, 138 in. La lista de materiales sigue en metros

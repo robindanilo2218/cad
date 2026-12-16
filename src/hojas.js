@@ -26,7 +26,7 @@ function blankContent(){
   var t=[];
   function Tx(x,y,s,sz,hand,ul,jit){t.push({id:newId("t"),x:x,y:y,s:s,sz:sz,an:"start",col:"ink",hand:hand?1:0,rot:0,ch:1,ul:ul?1:0,jit:jit})}
   Tx(108,78,"Plano eléctrico",46,1,1,.4);
-  Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en metros",15.5,0,0,.7);
+  Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en "+unName(),15.5,0,0,.7);
   return{nodes:{},walls:[],wins:[],syms:[],txts:t,dims:[]};
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */

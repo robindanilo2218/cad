@@ -32,13 +32,7 @@ function dimSetColor(d,k){
 /* ---------- lo escrito en una medida, y si es lo dibujado ---------- */
 /* el texto de una medida → metros (o null si no es un largo): sin unidad vale la del plano; «libre» y «ext.» no estorban;
    en un plano en metros, un número solo de 30 o más se lee en centímetros */
-function dimTextM(s){
-  var t=String(s==null?"":s).replace(/\s+(libre|ext\.?)\s*$/i,"").replace(/^\s*~/,"").trim();
-  if(!t)return null;
-  var m=parseLen(t);if(m==null)return null;
-  if(/^\d+(?:[.,]\d+)?$/.test(t)&&unKey()==="m"&&m>=30)m=m/100;
-  return m;
-}
+function dimTextM(s){return unTextM(s,unKey())}
 function dimLenPx(d){return Math.hypot(d.x2-d.x1,d.y2-d.y1)}
 function dimAngOf(d){return angDir(d.x2-d.x1,d.y2-d.y1)}
 function dimStraight(d){return angNorm(Math.round(dimAngOf(d)/90)*90)}

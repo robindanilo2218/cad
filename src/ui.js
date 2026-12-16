@@ -910,7 +910,7 @@ function openMenu(){
   item("Hojas y tamaño del papel…",function(){openHojas()});
   item("Cajetín y hoja…",function(){openCajetin()});
   item("Solo el plano (esconder las barras)",function(){showTab("plan");soloSet(true)});
-  item("Ajustes…",function(){openAjustes()});
+  item("Ajustes…",function(){unAviso="";openAjustes()});
   item("Foto de fondo…",function(){openFondo()});
   item("Grupos…",function(){openGrupos()});
   item("Machote con IA…",function(){openFacil()});
@@ -959,7 +959,7 @@ function openHelp(){
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
     li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
-    li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies o pulgadas), decimales y ceros al final; color de las cotas; papel de la hoja (renglones, cuadros o blanco); cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF); imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in."),
+    li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies o pulgadas), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; papel de la hoja (renglones, cuadros o blanco); cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF); imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el plano ampliado arriba del dedo mientras arrastras, para acomodar con precisión. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),

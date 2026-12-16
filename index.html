@@ -218,6 +218,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #lupa .cx:before{left:50%;top:-9px;bottom:-9px;width:1.5px;margin-left:-.75px}
 #lupa .cx:after{top:50%;left:-9px;right:-9px;height:1.5px;margin-top:-.75px}
 #dlg .cdot::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--dc);margin-right:6px;vertical-align:-1px}
+#dlg .ajok{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#eaf7ee;color:#14532d;font-size:13.5px;line-height:1.35}
 #dlg .ajex{margin:10px 0 0;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;background:#f7f9ff;font-size:15px;color:var(--text);line-height:1.5}
 #dlg .msg{min-height:18px;margin:10px 0 0;font-size:14px;color:#1f7a34}
 #dlg .msg.bad{color:#b3141f}
@@ -1224,25 +1225,64 @@ function unNudgeEj(){var u=unSmall();return u==="cm"?"10 (cm) o 0,5 m":(u==="mm"
 function unEjemplo(){var k=unKey();return k==="fi"?"12' 6\"":(k==="m"?"3.5":(k==="ft"?"11.5":(k==="cm"?"350":(k==="mm"?"3500":"138"))))}
 
 /* ---------- lo que ya está escrito en las medidas del plano ---------- */
-/* las medidas con texto que se lee como largo («1.25», «40 cm», «11.5 ft») se vuelven a escribir en la unidad de ahora;
-   un número solo se lee en metros. Lo que no es un largo («ancho libre») no se toca */
-function unConvertDims(){
-  var n=0;
-  S.dims.forEach(function(d){
-    var q=String(d.s||"").match(/^(.*?)(\s+(?:libre|ext\.))?$/),m=parseLen(q?q[1]:d.s,"m");
-    if(m==null)return;
-    var t=lenTextM(m)+(q&&q[2]?q[2]:"");if(t!==d.s){d.s=t;n++}
+/* cuánto vale en metros el último dígito que se muestra con la unidad k y d decimales */
+function unStepM(k,d){return(k==="fi"?.0254:unRow(k)[3])/Math.pow(10,d)}
+/* lo escrito en una medida → metros (o null si no es un largo), leyendo un número solo en la unidad k; «libre» y «ext.» no estorban;
+   en metros, un número solo de 30 o más se lee en centímetros */
+function unTextM(s,k){
+  var t=String(s==null?"":s).replace(/\s+(libre|ext\.?)\s*$/i,"").replace(/^\s*~/,"").trim();
+  if(!t)return null;
+  var m=parseLen(t,k);if(m==null)return null;
+  if(/^\d+(?:[.,]\d+)?$/.test(t)&&k==="m"&&m>=30)m=m/100;
+  return m;
+}
+/* el «libre» o «ext.» del final de una medida, tal cual estaba */
+function unDimSuf(s){var q=String(s==null?"":s).match(/\s+(libre|ext)\.?\s*$/i);return q?(q[1].toLowerCase()==="libre"?" libre":" ext."):""}
+/* las cotas y medidas del plano son texto escrito. Al cambiar la unidad o los decimales se vuelven a escribir solas, en todas las hojas.
+   old = {k,d}: la unidad y los decimales de antes (sin old, un número solo se lee en metros). Si lo escrito dice lo mismo que el dibujo
+   (con el redondeo de antes) se escribe otra vez desde el dibujo, sin perder decimales; si lo cambiaste a mano, conserva su valor en la unidad nueva.
+   Lo que no es un largo («ancho libre») no se toca. */
+function unConvertDims(old){
+  /* «lo mismo que el dibujo»: dentro de medio paso de lo que se veía, o de medio centímetro si se escribió con menos decimales que ahora */
+  var n=0,defU=old?old.k:"m",tol=old?Math.max(unStepM(old.k,old.d)/2,.005)+1e-6:-1;
+  hojaViews().forEach(function(v){
+    var ppm=v.ppm>0?v.ppm:S.ppm;
+    (v.dims||[]).forEach(function(d){
+      var m=unTextM(d.s,defU);
+      if(m==null)return;
+      var g=Math.hypot(d.x2-d.x1,d.y2-d.y1)/ppm;
+      if(tol>=0&&Math.abs(m-g)<=tol)m=g;
+      var t=lenTextM(m)+unDimSuf(d.s);if(t!==d.s){d.s=t;n++}
+    });
+  });
+  return n;
+}
+/* una medida escrita (de un machote, por ejemplo) otra vez, en la unidad de ahora; lo que no es un largo se queda igual */
+function unDimTextNow(s){var m=unTextM(s,"m");return m==null?s:lenTextM(m)+unDimSuf(s)}
+/* el subtítulo que dice «medidas en pies y pulgadas» sigue a la unidad */
+function unConvertTexts(){
+  var n=0,nm=unName(),re=/medidas en (?:metros|cent[ií]metros|mil[ií]metros|pies y pulgadas|pies|pulgadas)/i;
+  hojaViews().forEach(function(v){
+    (v.txts||[]).forEach(function(t){
+      if(typeof t.s!=="string"||!re.test(t.s))return;
+      var s=t.s.replace(re,"medidas en "+nm);if(s!==t.s){t.s=s;n++}
+    });
   });
   return n;
 }
 
 /* ---------- el cuadro de Ajustes ---------- */
+var unAviso="";   // lo que pasó con las medidas escritas, para decirlo dentro del cuadro (el aviso de arriba queda tapado)
 function unSet(k,v){
   if(!S.par)S.par={};
+  var old={k:unKey(),d:unDec()};
   if(k==="un"){if(v==="m")delete S.par.un;else S.par.un=v;adjAmt=unSmall()==="in"?"4":"10";if(S.par.dc===unDecDef(unKey()))delete S.par.dc}
   else if(k==="dc"){if(v===unDecDef(unKey()))delete S.par.dc;else S.par.dc=v}
   else if(k==="zc"){if(v)S.par.zc=1;else delete S.par.zc}
+  var n=unConvertDims(old),nt=k==="un"?unConvertTexts():0;   // las cotas y el subtítulo siguen a la unidad
   commit();render();renderOverlay();renderInsp();
+  unAviso=n?(k==="un"?(n===1?"1 medida pasó a ":n+" medidas pasaron a ")+unName():(n===1?"1 medida se actualizó":n+" medidas se actualizaron")):"";
+  if(unAviso)toast(unAviso,"Deshacer",undo);
 }
 function openAjustes(){
   var d=$("dlg");d.textContent="";
@@ -1308,7 +1348,8 @@ function openAjustes(){
   ]));
   kids.push(h("p",{class:"fine",text:"Se puede escribir con su unidad: 3.5 m, 80 cm, 12 ft, 138 in o 12' 6\". Sin unidad vale la del plano; para mover con las flechas, "+unSmall()+"."}));
   kids.push(h("div",{class:"sec",text:"Medidas ya escritas"}));
-  kids.push(h("p",{text:"Los números que ya pusiste en las medidas del plano no cambian solos. Si quieres verlos en esta unidad, conviértelos (un número sin unidad se lee en metros)."}));
+  if(unAviso)kids.push(h("p",{class:"ajok",text:"✓ "+unAviso+". «Atrás» lo deja como estaba."}));
+  kids.push(h("p",{text:"Al cambiar la unidad o los decimales, las medidas del plano se escriben solas de nuevo. Si abriste un plano con medidas en otra unidad, conviértelas aquí (un número sin unidad se lee en metros)."}));
   kids.push(h("div",{class:"acts l"},[
     mkBtn("Convertir las medidas escritas","",function(){
       var n=unConvertDims();
@@ -2377,8 +2418,8 @@ function objInsp(box,o){
   nm.addEventListener("change",function(){commit()});
   nm.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();nm.blur()}});
   box.appendChild(nm);
-  inspRefs.ow=mkNum(fmtM(o.w/S.ppm),function(n){var c=selObj();if(!c)return;c.w=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Largo de la escalera en ":"Ancho en ")+unName(),"len");
-  inspRefs.oh=mkNum(fmtM(o.h/S.ppm),function(n){var c=selObj();if(!c)return;c.h=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Ancho de la escalera en ":"Largo en ")+unName(),"len");
+  inspRefs.ow=mkNum(fmtM(o.w),function(n){var c=selObj();if(!c)return;c.w=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Largo de la escalera en ":"Ancho en ")+unName(),"len");
+  inspRefs.oh=mkNum(fmtM(o.h),function(n){var c=selObj();if(!c)return;c.h=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Ancho de la escalera en ":"Largo en ")+unName(),"len");
   box.appendChild(h("label",{class:"f"},[(gra?"Largo ("+unAb()+")":"Ancho ("+unAb()+")"),inspRefs.ow]));
   box.appendChild(h("label",{class:"f"},[(gra?"Ancho ("+unAb()+")":"Largo ("+unAb()+")"),inspRefs.oh]));
   if(gra){
@@ -3634,7 +3675,7 @@ function openMenu(){
   item("Hojas y tamaño del papel…",function(){openHojas()});
   item("Cajetín y hoja…",function(){openCajetin()});
   item("Solo el plano (esconder las barras)",function(){showTab("plan");soloSet(true)});
-  item("Ajustes…",function(){openAjustes()});
+  item("Ajustes…",function(){unAviso="";openAjustes()});
   item("Foto de fondo…",function(){openFondo()});
   item("Grupos…",function(){openGrupos()});
   item("Machote con IA…",function(){openFacil()});
@@ -3683,7 +3724,7 @@ function openHelp(){
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
     li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
-    li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies o pulgadas), decimales y ceros al final; color de las cotas; papel de la hoja (renglones, cuadros o blanco); cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF); imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in."),
+    li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies o pulgadas), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; papel de la hoja (renglones, cuadros o blanco); cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF); imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el plano ampliado arriba del dedo mientras arrastras, para acomodar con precisión. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
@@ -6066,7 +6107,7 @@ function mcPlace(f,o){
   });
   f.syms.forEach(function(s){var c=cl(s);c.id=newId("s");c.x=X(s.x);c.y=Y(s.y);G(s,c);S.syms.push(c);out.push({kind:"sym",id:c.id})});
   f.txts.forEach(function(t){var c=cl(t);c.id=newId("t");c.x=X(t.x);c.y=Y(t.y);c.ch=0;G(t,c);S.txts.push(c);out.push({kind:"txt",id:c.id})});
-  f.dims.forEach(function(d){var c=cl(d);c.id=newId("d");c.x1=X(d.x1);c.y1=Y(d.y1);c.x2=X(d.x2);c.y2=Y(d.y2);G(d,c);S.dims.push(c);out.push({kind:"dim",id:c.id})});
+  f.dims.forEach(function(d){var c=cl(d);c.id=newId("d");c.x1=X(d.x1);c.y1=Y(d.y1);c.x2=X(d.x2);c.y2=Y(d.y2);if(c.s)c.s=unDimTextNow(c.s);G(d,c);S.dims.push(c);out.push({kind:"dim",id:c.id})});
   /* los cuartos (con su nombre, techo y rótulo) y sus muebles; no se eligen aparte: van con sus paredes */
   (f.rooms||[]).forEach(function(r){
     var c=cl(r);c.id=newId("r");c.x=X(r.x);c.y=Y(r.y);delete c.g;
@@ -6403,7 +6444,7 @@ function blankContent(){
   var t=[];
   function Tx(x,y,s,sz,hand,ul,jit){t.push({id:newId("t"),x:x,y:y,s:s,sz:sz,an:"start",col:"ink",hand:hand?1:0,rot:0,ch:1,ul:ul?1:0,jit:jit})}
   Tx(108,78,"Plano eléctrico",46,1,1,.4);
-  Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en metros",15.5,0,0,.7);
+  Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en "+unName(),15.5,0,0,.7);
   return{nodes:{},walls:[],wins:[],syms:[],txts:t,dims:[]};
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
@@ -9345,13 +9386,7 @@ function dimSetColor(d,k){
 /* ---------- lo escrito en una medida, y si es lo dibujado ---------- */
 /* el texto de una medida → metros (o null si no es un largo): sin unidad vale la del plano; «libre» y «ext.» no estorban;
    en un plano en metros, un número solo de 30 o más se lee en centímetros */
-function dimTextM(s){
-  var t=String(s==null?"":s).replace(/\s+(libre|ext\.?)\s*$/i,"").replace(/^\s*~/,"").trim();
-  if(!t)return null;
-  var m=parseLen(t);if(m==null)return null;
-  if(/^\d+(?:[.,]\d+)?$/.test(t)&&unKey()==="m"&&m>=30)m=m/100;
-  return m;
-}
+function dimTextM(s){return unTextM(s,unKey())}
 function dimLenPx(d){return Math.hypot(d.x2-d.x1,d.y2-d.y1)}
 function dimAngOf(d){return angDir(d.x2-d.x1,d.y2-d.y1)}
 function dimStraight(d){return angNorm(Math.round(dimAngOf(d)/90)*90)}

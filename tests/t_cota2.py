@@ -105,7 +105,7 @@ with sync_playwright() as p:
     pg.locator('#dlg .box button', has_text=re.compile('^Pies$')).first.click(); pg.wait_for_timeout(150)
     pg.locator('#dlg .box button', has_text='Convertir las medidas escritas').first.click(); pg.wait_for_timeout(200)
     txt = [d['s'] for d in e.S()['dims'] if d['s'].endswith('libre')]
-    ok('al cambiar a pies se convierte y conserva «libre»: 12.63 ft libre', any(t == '12.63 ft libre' for t in txt), txt)
+    ok('al cambiar a pies se convierte sola, desde el dibujo, y conserva «libre»: 12.64 ft libre', any(t == '12.64 ft libre' for t in txt), txt)
     abrir_cota(pg, ids); modo(pg, 'f')
     ok('en pies por fuera: 13.6 ft (4.147 m = 13.60 ft)', lados(pg)['u'] == '13.6 ft', lados(pg))
 

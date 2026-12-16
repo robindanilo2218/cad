@@ -46,6 +46,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - «Armar un cuarto» con sus puertas y ventanas, por pared, de una vez
 - Gradas y muebles a escala; todo en el DXF y en las tablas de medidas
 - Machote con IA con unidades en pies, aberturas por pared, niveles y posición del nombre
+- Las cotas y medidas escritas siguen a la unidad y a los decimales; la tarjeta del mueble dice lo mismo que su título
 
 ---
 

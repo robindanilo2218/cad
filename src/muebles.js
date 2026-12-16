@@ -265,8 +265,8 @@ function objInsp(box,o){
   nm.addEventListener("change",function(){commit()});
   nm.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();nm.blur()}});
   box.appendChild(nm);
-  inspRefs.ow=mkNum(fmtM(o.w/S.ppm),function(n){var c=selObj();if(!c)return;c.w=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Largo de la escalera en ":"Ancho en ")+unName(),"len");
-  inspRefs.oh=mkNum(fmtM(o.h/S.ppm),function(n){var c=selObj();if(!c)return;c.h=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Ancho de la escalera en ":"Largo en ")+unName(),"len");
+  inspRefs.ow=mkNum(fmtM(o.w),function(n){var c=selObj();if(!c)return;c.w=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Largo de la escalera en ":"Ancho en ")+unName(),"len");
+  inspRefs.oh=mkNum(fmtM(o.h),function(n){var c=selObj();if(!c)return;c.h=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Ancho de la escalera en ":"Largo en ")+unName(),"len");
   box.appendChild(h("label",{class:"f"},[(gra?"Largo ("+unAb()+")":"Ancho ("+unAb()+")"),inspRefs.ow]));
   box.appendChild(h("label",{class:"f"},[(gra?"Ancho ("+unAb()+")":"Largo ("+unAb()+")"),inspRefs.oh]));
   if(gra){
