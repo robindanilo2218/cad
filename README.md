@@ -20,6 +20,9 @@ Sitio previsto: **plano.crgm.systems**
 - Pasa el plano a AutoCAD o SketchUp con tablas y un DXF
 - Puertas con su arco, ventanas con alto y antepecho, cuartos con su área y su pintura
 - Gradas y muebles dibujados a escala
+- Diseñas tus propios símbolos y muebles, y de los muebles sale la lista de piezas para cortar
+- Tubería de agua y drenaje con pendiente, y símbolos de agua y desagüe
+- Acometida: cable, tubo y caída de tensión del transformador al medidor y al tablero
 - Medidas en m, cm, mm, pies o pulgadas; imán y lupa para medir con precisión
 
 ---
@@ -160,6 +163,38 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Diseñar símbolos y muebles
+
+- Menú ⋯ › «Diseñar símbolos y muebles…» abre tu biblioteca
+- «＋ Nuevo»: dibujas el símbolo con formas sobre una cuadrícula, con lupa para ubicar bien cada punto; lo guardas y sale en «Más»
+- Un mueble lleva sus medidas reales (ancho, fondo y alto) y se dibuja a escala
+- «Exportar» e «Importar» pasan un símbolo, o toda la colección, en un archivo `.json` (por archivo o pegando el texto); «Para IA» copia el formato para que una IA te arme símbolos
+- Lo que diseñas viaja dentro del plano y de las copias `.json`
+
+---
+
+## Despiece de muebles y lista de cortes
+
+- Un mueble propio puede llevar despiece: cada pieza con su medida, cantidad, material y canto, más los herrajes (bisagras, correderas…)
+- Las medidas pueden depender del ancho, fondo y alto del mueble, así que al cambiarlas el despiece se rehace solo
+- «Despiece de los muebles del plano»: la lista de piezas para cortar, «Por mueble» o «Todo junto», y «CSV (Excel)» para mandarla a cortar
+- «Guía de estándares»: medidas típicas, cantos, láminas y reglas de armado, para no empezar de cero
+- En «Más» › «Gradas y muebles» › «Muebles con despiece» hay gabinetes y closets ya armados; con botones de ancho y «Fila de módulos…» pones varios pegados de una vez, por ejemplo una cocina
+
+---
+
+## Tubería de agua y drenaje
+
+- En «Más», la herramienta de tubería (se llama «Tubo» mientras la usas): agua fría, agua caliente, drenaje (WC y aguas grises), drenaje pluvial o ventilación
+- Eliges el diámetro y arrastras de punta a punta; se pega a las puntas de otros tubos, a las esquinas y a los símbolos de agua
+- Si empiezas en medio de otro tubo del mismo tipo, sale una derivación (tee)
+- Los drenajes llevan pendiente (1 a 4 %) y una flecha hacia donde corre el agua
+- Símbolos de agua y desagüe: cisterna, caja de registro, bajante, medidor de agua, depósito y más
+- Cada tipo se oculta por separado en «Capas»; en la lista salen los metros, codos y tees, y también en el PDF y en el DXF
+- «Metros de tubería…» resume todo por diámetro
+
+---
+
 ## Recorrido de tubería
 
 - Con un tablero en el plano, toca «Recorrido» (arriba a la derecha)
@@ -187,6 +222,19 @@ Sitio previsto: **plano.crgm.systems**
 - También la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase y el diámetro del tubo
 - Abajo, la potencia que se supone por pieza; puedes cambiarla (por ejemplo, un aire de 2 toneladas)
 - Sale también en el PDF, sección E
+
+---
+
+## Acometida: del transformador al medidor y al tablero
+
+- Pon el símbolo «Medidor» (en «Más») donde va el medidor principal: de ahí sale el tramo hasta cada tablero, por los ejes del plano más la diferencia de altura (en otro nivel, el techo por cada piso)
+- En Lista › «Cargas» (o en la barra del medidor) escribes los metros del transformador, o del poste, al medidor; y eliges cable de cobre o de aluminio
+- Sale el cable más fino que aguanta la pastilla principal (tabla del NEC, 75 °C) sin pasar del 2 % de caída en la acometida, y el tubo del medidor al tablero (PVC, hasta el 40 % de relleno)
+- Cada circuito dice su caída total desde el transformador; lo recomendado es no pasar del 5 % hasta la toma más lejana
+- Si ni el cable más grueso alcanza, avisa que hay que acercar el medidor al transformador
+- Sin medidor en el plano solo falta ese tramo; sin distancia solo se calcula del medidor al tablero
+- Va a la Lista de materiales (cable por metro y tubo), a «Precios» y al PDF, sección E
+- Son cálculos de referencia: la distribuidora y quien firma el diseño confirman la acometida
 
 ---
 

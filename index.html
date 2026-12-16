@@ -325,6 +325,11 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .page .cvr .cvn{flex:1;min-width:120px}
 .page .cvr input{width:84px;height:28px;text-align:right;border:1.5px solid rgba(31,47,194,.5);border-radius:6px;background:#fff;font:17px "Patrick Hand",cursive;color:var(--ink);padding:0 6px}
 .page .cvr .cvu{color:var(--mut);font-size:14px}
+.page .avr{display:flex;align-items:center;gap:8px;min-height:32px;font-size:16px;flex-wrap:wrap}
+.page .avr .cvn{flex:1;min-width:120px}
+.page .avr input{width:84px;height:28px;text-align:right;border:1.5px solid rgba(31,47,194,.5);border-radius:6px;background:#fff;font:17px "Patrick Hand",cursive;color:var(--ink);padding:0 6px}
+.page .avr .cvu{color:var(--mut);font-size:14px}
+.page .avl{margin-right:8px;align-self:center}
 .page .par input{width:52px;height:28px;text-align:center;border:1.5px solid rgba(31,47,194,.5);border-radius:6px;background:#fff;font:17px "Patrick Hand",cursive;color:var(--ink)}
 .seg{max-width:780px;margin:0 auto 10px;display:flex;gap:6px}
 .seg button{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:15px}
@@ -926,6 +931,8 @@ function ensureShape(st){
   if(!(st.par.dc===0||st.par.dc===1||st.par.dc===2||st.par.dc===3)||st.par.dc===unDecDef(st.par.un||"m"))delete st.par.dc;
   if(!unFrOk(st.par.fr)||st.par.fr===unFrDef(st.par.un||"m"))delete st.par.fr;
   if(st.par.zc)st.par.zc=1;else delete st.par.zc;
+  if(typeof st.par.ad==="number"&&st.par.ad>=.01&&st.par.ad<=5000)st.par.ad=Math.round(st.par.ad*100)/100;else delete st.par.ad;
+  if(st.par.am!=="al")delete st.par.am;
   /* grueso real de la pared (cm) que usan las cotas por fuera y por dentro; sin él se usa el dibujado */
   if(!(st.par.gw>=4&&st.par.gw<=80))delete st.par.gw;else st.par.gw=Math.round(st.par.gw*10)/10;
   /* color de todas las cotas y medidas (el morado es el de entrada y no se guarda) */
@@ -5479,6 +5486,8 @@ function computeBOM(){
   if(A.length)secs.push({k:"A",title:"A · Salidas (conteo del plano)",rows:A});
   if(Bq.length)secs.push({k:"B",title:"B · Tubo y cable ("+(useR?"del recorrido":"estimado")+")",rows:Bq,pm:useR?(X.low?"low":"none"):"all"});
   if(Cq.length)secs.push({k:"C",title:"C · Tablero "+(c.tab?"("+c.tab+" en el plano)":"(por definir)"),rows:Cq,sub:sub});
+  var ACB=acoBom(mar);
+  if(ACB.length)secs.push({k:"M",title:"Acometida (del transformador al tablero)",rows:ACB,sub:"Cable de tres hilos (dos fases y neutro) más la tierra. Los metros del medidor al tablero salen del plano."});
   var PIP=pipeListRows();
   if(PIP.length)secs.push({k:"T",title:"Tubería de agua y drenaje (del plano)",rows:PIP,sub:"Tubo en piezas de 6 m con "+S.par.mar+" % de desperdicio. Los codos y tees salen de las uniones entre tramos del mismo tipo."});
   var pre=[],post=[];
@@ -6534,6 +6543,7 @@ function renderInspBase(){
     inspRefs.alt=mkNum(ahv!=null?lenNumM(ahv):"",function(n){var c=selObj();if(!c)return;if(n>6)toast("La altura va de 0 a "+lenTextM(6));symSetAltura(c,n);commit()},"Altura de la pieza en "+unName(),"len");
     box.appendChild(h("label",{class:"f"},["Altura ("+unAb()+")",inspRefs.alt]));
     if(o.ah!=null)box.appendChild(mkBtn("Altura normal","mini",function(){var c=selObj();if(c){delete c.ah;commit()}},"Volver a la altura de siempre ("+lenTextM(symAlturaDef(o.t)||0)+")"));
+    if(o.t==="med")acoInspField(box);
     var rk=recKind(o.t);
     if(rk==="int")box.appendChild(mkBtn("Luces que prende","",function(){startLink({link:o.id})},"Elegir qué luces prende este interruptor"));
     else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
@@ -6689,6 +6699,9 @@ function openHelp(){
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
     li("Machotes: ","en el menú, «Machotes y cuartos». Ahí está «Armar un cuarto» (mira el punto de abajo). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras; si elegiste todas las paredes de un cuarto, también se guardan su nombre y sus muebles. «Plano en blanco» (en el menú) empieza de cero."),
+    li("Símbolos y muebles propios: ","menú ⋯ › «Diseñar símbolos y muebles…». Con «＋ Nuevo» dibujas un símbolo (formas sobre una cuadrícula, con lupa) o un mueble con sus medidas reales, lo guardas en tu biblioteca y sale en «Más» para ponerlo en el plano; «Exportar» e «Importar» pasan un símbolo o toda la colección en un archivo .json. Un mueble puede llevar despiece: cada pieza con su medida, material y canto, y los herrajes (bisagras, correderas…). «Despiece de los muebles del plano» saca la lista de piezas para cortar, por mueble o todo junto, y el CSV para Excel; «Guía de estándares» trae las medidas, cantos y reglas de armado más usadas. En «Más» › «Gradas y muebles» › «Muebles con despiece» hay gabinetes y closets ya armados, con botones de ancho y «Fila de módulos…» para poner varios pegados de una vez."),
+    li("Tubería de agua y drenaje: ","en «Más» (se llama «Tubo» mientras la usas) elige agua fría, agua caliente, drenaje (WC y aguas grises), drenaje pluvial o ventilación, escoge el diámetro y arrastra de punta a punta. Se pega a las puntas de otros tubos, a las esquinas y a los símbolos de agua (cisterna, caja de registro, bajante…); si empiezas en medio de otro tubo del mismo tipo, sale una derivación. Los drenajes llevan pendiente (1 a 4 %) y una flecha hacia donde corre el agua. Toca un tubo para cambiar su tipo, diámetro o largo, invertirlo, duplicarlo o borrarlo. Cada tipo se oculta por separado en «Capas», y en la lista salen los metros, codos y tees; también en el PDF y en el DXF. «Metros de tubería…» resume todo por diámetro."),
+    li("Acometida y cargas: ","en la Lista, pestaña «Cargas», están la carga de cada circuito, su caída de tensión y la acometida. Pon el símbolo «Medidor» (en «Más») donde va el medidor principal; escribe en «Cargas» (o en la barra del medidor) cuántos metros hay del transformador de la calle al medidor y si el cable es de cobre o aluminio. Sale el cable que aguanta la pastilla principal sin pasar del 2 % de caída, el tubo del medidor al tablero y la caída total hasta la toma más lejana (lo recomendado es no pasar del 5 %). También va al PDF y a la lista de materiales."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla o elegir el tamaño del papel (carta, doble carta, grande…). La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Cada cuarto puede traer su nombre, medidas, techo, sus puertas y ventanas por pared (con ancho, alto, antepecho, hacia dónde abre y bisagra) y dónde va su nombre; también muebles, gradas, símbolos y varios niveles. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
@@ -11157,7 +11170,8 @@ function prMoneda(n){
 
 /* ---------- qué filas de la lista llevan precio ---------- */
 function prUnidad(r){
-  if(/^tubo/.test(r.k))return"pieza";
+  if(/^tubo/.test(r.k)||/^acotubo-/.test(r.k))return"pieza";
+  if(/^aco[ct]-/.test(r.k))return"m";
   if(/^(c6|c8|c10|c12|c14|rg6|utp|tim)$/.test(r.k))return"m";
   return"c/u";
 }
@@ -11309,9 +11323,9 @@ function renderPrecios(){
     });
     host.appendChild(h("div",{class:"gap"}));
   }
-  var G={A:[],B:[],C:[],T:[],D:[]};
+  var G={A:[],B:[],C:[],M:[],T:[],D:[]};
   F.forEach(function(f){(G[f.s]||G.D).push(f)});
-  seccion("A · Salidas",G.A);seccion("B · Tubo y cable (precio por pieza o por metro)",G.B);seccion("C · Tablero",G.C);seccion("Tubería de agua y drenaje (precio por pieza)",G.T);seccion("D · Otros materiales",G.D);
+  seccion("A · Salidas",G.A);seccion("B · Tubo y cable (precio por pieza o por metro)",G.B);seccion("C · Tablero",G.C);seccion("Acometida (cable por metro, tubo por pieza)",G.M);seccion("Tubería de agua y drenaje (precio por pieza)",G.T);seccion("D · Otros materiales",G.D);
   host.appendChild(h("div",{class:"hd",text:"Total"}));
   host.appendChild(tot);
   var ck=h("input",{type:"checkbox"});ck.checked=!!PR.pdf;
@@ -12033,12 +12047,14 @@ function calcCompute(){
   out.dem=out.va<=10000?out.va:10000+(out.va-10000)*.4;
   out.main=CAL_MAIN[CAL_MAIN.length-1];
   for(var j=0;j<CAL_MAIN.length;j++)if(CAL_MAIN[j]>=out.dem/240-1e-9){out.main=CAL_MAIN[j];break}
+  out.aco=acoCompute(out,views,refs,pans,orden);
+  acoTotales(out);
   out.ok=true;
   return out;
 }
 
 /* ---------- textos (los usan la pantalla y el PDF) ---------- */
-function calcResumen(C){
+function calcResumen(C,sinAco){
   var L=[];
   L.push("Carga conectada: "+calcFmt(C.va)+" VA ("+calcDec(C.va/240,1)+" A a 240 V).");
   C.panels.forEach(function(P){
@@ -12046,10 +12062,11 @@ function calcResumen(C){
     L.push((C.panels.length>1?"Tablero "+P.ref+hv+": "+calcFmt(P.va)+" VA · ":"Fases: ")+"A "+calcFmt(P.A)+" VA · B "+calcFmt(P.B)+" VA · diferencia "+Math.round(P.dif)+" %"+(P.dif>20&&P.va>1000?" (mueve alguna carga de fase)":"")+".");
   });
   L.push("Pastilla principal orientativa: "+C.main+" A (demanda "+calcFmt(C.dem)+" VA).");
+  if(!sinAco&&C.aco){acoLines(C.aco).forEach(function(t){L.push(t)});C.aco.msgs.forEach(function(t){L.push(t)});C.aco.bad.forEach(function(t){L.push(t)})}
   return L;
 }
 function calcLinea2(c){return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A de "+c.amps+" A ("+Math.round(c.pct)+" %) · "+c.v+" V · fase "+c.ph}
-function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable #"+c.cab+" · tubo "+c.dia}
+function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable #"+c.cab+" · tubo "+c.dia+(c.vdTot!=null?" · total "+calcDec(c.vdTot,1)+" % desde el transformador":"")}
 
 /* ---------- pestaña «Cargas» de la Lista ---------- */
 function calcCard(c){
@@ -12070,9 +12087,10 @@ function renderCargas(){
     host.appendChild(h("div",{class:"note",text:C.noPanel?"Pon un tablero en el plano y aquí salen la carga de cada circuito, la caída de tensión y el tubo.":"Todavía no hay luces ni tomas que cuelguen del tablero."}));
     return;
   }
-  calcResumen(C).forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
+  calcResumen(C,true).forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
   host.appendChild(h("div",{class:C.malos?"note cmal":"note",text:C.malos?(C.malos===1?"1 circuito para revisar.":C.malos+" circuitos para revisar.")+" Tócalo en «Editar» para cambiar pastilla, cable o repartir las piezas.":"Todos los circuitos están dentro de los límites."}));
   host.appendChild(h("div",{class:"gap"}));
+  acoCard(host,C);
   C.panels.forEach(function(P){
     var hv=hojaCount()>1&&hojaViews()[P.h]?" · "+hojaViews()[P.h].n:"";
     host.appendChild(h("div",{class:"hd",text:"Tablero "+P.ref+hv}));
@@ -12107,6 +12125,7 @@ function renderCargas(){
     "Pastilla: lo continuo (luces, aire, calentadores, bombas) hasta el 80 %; tomas y estufa hasta el 100 %.",
     "Caída: de la pastilla a la caja más lejana, con la corriente que pasa por cada tramo del tubo. Lo recomendado es no pasar del "+CAL_MAXVD+" %.",
     "Tubo: PVC cédula 40 hasta el 40 % de relleno con fase, neutro (o segunda fase) y tierra del mismo calibre.",
+    "Acometida: tú escribes los metros del transformador (o poste) al medidor; del medidor al tablero salen del plano, por los ejes y con la diferencia de altura. El cable aguanta la pastilla principal (NEC 310.16, 75 °C) y no pasa del "+ACO_MAXVD+" % de caída; sumada a la del circuito, la total no debe pasar del "+ACO_TOTVD+" %.",
     "Son cálculos de referencia para armar el machote: el diseño final lo confirma quien lo firma."
   ].forEach(function(t){host.appendChild(h("div",{class:"note",text:"- "+t}))});
 }
@@ -12136,6 +12155,175 @@ function calcItems(){
   });
   it.push({t:"note",lines:wrapW("Son cálculos de referencia: carga supuesta por pieza, pastilla al 80 % en lo continuo, caída hasta la caja más lejana y tubo PVC al 40 % de relleno.",14.5,690)});
   return it;
+}
+
+/* ================= ACOMETIDA: del transformador de la calle al medidor y del medidor al tablero =================
+   Lo único que se guarda: S.par.ad (metros del transformador, o del poste, al medidor) y S.par.am ("al" si el cable es de aluminio; sin eso, cobre).
+   El medidor es el símbolo «Medidor» del plano: de donde lo pongas sale el tramo hasta cada tablero (por los ejes, más la diferencia de altura y,
+   si están en otro nivel, la altura del techo por cada piso). Todo lo demás se calcula:
+   - Cable: el más fino que aguanta la pastilla principal (NEC 310.16, columna de 75 °C) y no pasa del 2 % de caída de tensión en todo el tramo.
+   - Tubo: PVC cédula 40 del medidor al tablero, hasta el 40 % de relleno con dos fases, neutro y tierra del mismo calibre.
+   - Caída total: la de la acometida más la del circuito, hasta la toma más lejana; lo recomendado es no pasar del 5 %.
+   Son cálculos de referencia: la distribuidora y quien firma el diseño confirman la acometida. */
+/* calibre, Ω/km cobre, Ω/km aluminio, A cobre, A aluminio, pulg² de un conductor THHN (NEC cap. 9 tablas 5 y 8) */
+var ACO_CAL=[
+  ["6",1.611,2.651,65,50,.0507],["4",1.010,1.667,85,65,.0824],["3",.804,1.322,100,75,.0973],["2",.636,1.047,115,90,.1158],["1",.505,.830,130,100,.1562],
+  ["1/0",.400,.659,150,120,.1855],["2/0",.317,.522,175,135,.2223],["3/0",.251,.413,200,155,.2679],["4/0",.199,.328,230,180,.3237],
+  ["250",.169,.278,255,205,.3970],["300",.141,.232,285,230,.4608],["350",.120,.198,310,250,.5242],["400",.105,.174,335,270,.5863],["500",.0846,.139,380,310,.7073]
+];
+var ACO_TUBOS=CAL_TUBOS.map(function(q){return[q[0],q[1]]}).concat([["2½\"",1.878],["3\"",2.907],["3½\"",3.895],["4\"",5.022]]);
+var ACO_MAXVD=2,ACO_TOTVD=5;   // % de caída que se recomienda no pasar: la de la acometida y la total hasta la toma más lejana
+
+function acoNom(n){return n.indexOf("/")<0&&n.length>=3?n+" kcmil":"#"+n}
+function acoAl(){return!!(S.par&&S.par.am==="al")}
+function acoRow(cab){for(var i=0;i<ACO_CAL.length;i++)if(ACO_CAL[i][0]===cab)return ACO_CAL[i];return ACO_CAL[0]}
+function acoTuboIdx(cab,nc){
+  var a=acoRow(cab)[5]*(nc||4),i;
+  for(i=0;i<ACO_TUBOS.length;i++)if(a<=ACO_TUBOS[i][1]+1e-9)return i;
+  return ACO_TUBOS.length-1;
+}
+function acoM(x){return calcDec(x,x<10?1:0)}
+
+/* metros del medidor al tablero: por los ejes, más la diferencia de altura; en otro nivel, el techo por cada piso */
+function acoTramo(m,q,P){
+  var v=m.v.i===q.v.i?Math.abs(m.h-q.h):(P.H+.25)*Math.abs(m.v.i-q.v.i);
+  return Math.abs(m.x-q.x)+Math.abs(m.y-q.y)+v;
+}
+/* out: lo que ya salió de calcCompute (demanda, pastilla principal); pans/orden: los tableros con sus circuitos */
+function acoCompute(out,views,refs,pans,orden){
+  var p=S.par||{},ad=p.ad>0?Number(p.ad):0,al=acoAl(),P=recPar(),mets=[];
+  var A={ok:false,ad:ad,al:al,mat:al?"aluminio":"cobre",hasMet:false,partial:!ad,per:[],msgs:[],bad:[],lv:0,worst:null,fail:false};
+  views.forEach(function(v){v.syms.forEach(function(s){
+    if(s.on!==0&&s.t==="med")mets.push({id:s.id,ref:refs[s.id]||"",v:v,x:s.x/v.ppm,y:s.y/v.ppm,h:symAltura(s)});
+  })});
+  A.hasMet=mets.length>0;
+  if(!A.hasMet&&!ad)return A;
+  var I=out.dem/240,tot=out.va>0?out.va:1,k=al?2:1;
+  orden.forEach(function(id){
+    var Q=pans[id],v=null,s=null,m=null,L=0,best=1e18;
+    views.forEach(function(w){if(w.i===Q.h)v=w});
+    if(v)v.syms.forEach(function(t){if(t.id===Q.id)s=t});
+    if(s&&A.hasMet){
+      var q={v:v,x:s.x/v.ppm,y:s.y/v.ppm,h:symAltura(s)};
+      mets.forEach(function(mm){var d=acoTramo(mm,q,P);if(d<best){best=d;m=mm}});
+      L=best;
+    }
+    A.per.push({pid:id,ref:Q.ref,h:Q.h,Lb:L,Ib:I*Q.va/tot,met:m,vdB:0,vd:0});
+  });
+  if(!A.per.length)return A;
+  /* caída (%) del tablero que más pierde con ese calibre */
+  function drop(cab){
+    var r=acoRow(cab)[k],w=0;
+    A.per.forEach(function(q){var d=2*r/1000*(ad*I+q.Lb*q.Ib)/240*100;if(d>w)w=d});
+    return w;
+  }
+  var need=out.main,first=-1,pick=-1,i,amp;
+  for(i=0;i<ACO_CAL.length;i++){
+    amp=ACO_CAL[i][al?4:3];
+    if(first<0&&amp>=need-1e-9)first=i;
+    if(amp>=need-1e-9&&drop(ACO_CAL[i][0])<=ACO_MAXVD+1e-9){pick=i;break}
+  }
+  A.fail=pick<0;
+  if(A.fail)pick=ACO_CAL.length-1;
+  if(first<0)first=ACO_CAL.length-1;
+  var cab=ACO_CAL[pick][0],r=ACO_CAL[pick][k];
+  A.cab=cab;A.amp=ACO_CAL[pick][al?4:3];A.I=I;A.main=need;
+  A.ti=acoTuboIdx(cab,4);A.dia=ACO_TUBOS[A.ti][0];
+  A.vdA=2*r/1000*ad*I/240*100;
+  A.vd=0;
+  A.per.forEach(function(q){q.vdB=2*r/1000*q.Lb*q.Ib/240*100;q.vd=A.vdA+q.vdB;if(q.vd>A.vd)A.vd=q.vd});
+  if(pick!==first&&!A.fail)A.msgs.push("Por la distancia el cable sube de "+acoNom(ACO_CAL[first][0])+" a "+acoNom(cab)+": con "+acoNom(ACO_CAL[first][0])+" la caída sería "+calcDec(drop(ACO_CAL[first][0]),1)+" %.");
+  if(A.fail){A.lv=2;A.bad.push("Ni con "+acoNom(cab)+" baja del "+ACO_MAXVD+" % (queda en "+calcDec(A.vd,1)+" %). Acerca el medidor al transformador o pide a la distribuidora un poste más cerca.")}
+  if(!ad)A.msgs.push("Escribe la distancia del transformador (o del poste) al medidor para sumar el tramo de la calle.");
+  A.ok=true;
+  return A;
+}
+/* a cada circuito se le suma la caída de la acometida de su tablero */
+function acoTotales(out){
+  var A=out.aco;
+  if(!A||!A.ok||A.partial)return;
+  var by={};A.per.forEach(function(q){by[q.pid]=q});
+  out.panels.forEach(function(P){
+    var q=by[P.id];if(!q)return;
+    P.list.forEach(function(c){
+      c.vdTot=q.vd+c.vdp;
+      if(!A.worst||c.vdTot>A.worst.v+1e-9)A.worst={v:c.vdTot,name:c.name,acom:q.vd,cir:c.vdp};
+      if(c.vdTot>ACO_TOTVD+1e-9){
+        c.msgs.push("Con la acometida la caída total llega al "+calcDec(c.vdTot,1)+" % y pasa del "+ACO_TOTVD+" %: sube el cable del circuito o el de la acometida.");
+        if(c.lv<1){c.lv=1;c.st="mucha caída total";out.malos++}
+      }
+    });
+  });
+}
+function acoFar(A){var f=A.per[0];A.per.forEach(function(q){if(q.Lb>f.Lb)f=q});return f}
+/* los textos de la acometida (los usan la pantalla de Cargas y el PDF) */
+function acoLines(A){
+  var L=[];
+  if(!A||!A.ok)return L;
+  var far=acoFar(A),cab=acoNom(A.cab)+" de "+A.mat+" ("+A.amp+" A)";
+  if(A.partial)L.push("Medidor → tablero"+(A.per.length>1?" (el más lejano)":"")+": "+acoM(far.Lb)+" m · cable "+cab+" · tubo "+A.dia+" · caída "+calcDec(far.vdB,1)+" %.");
+  else L.push("Acometida: "+acoM(A.ad+far.Lb)+" m ("+acoM(A.ad)+" m del transformador al medidor"+(A.hasMet?" + "+acoM(far.Lb)+" m del medidor al tablero":", sin medidor en el plano")+") · cable "+cab+" · caída "+calcDec(A.vd,1)+" % (lo recomendado es no pasar del "+ACO_MAXVD+" %)"+(A.hasMet?" · tubo "+A.dia+" del medidor al tablero":"")+".");
+  if(A.worst)L.push("Caída total hasta la toma más lejana ("+A.worst.name+"): acometida "+calcDec(A.worst.acom,1)+" % + circuito "+calcDec(A.worst.cir,1)+" % = "+calcDec(A.worst.v,1)+" % (lo recomendado es no pasar del "+ACO_TOTVD+" %).");
+  return L;
+}
+function acoPonMedidor(){$("tabPlan").click();setTool("med")}
+
+/* ---------- en la pestaña «Cargas» ---------- */
+function acoCard(host,C){
+  var A=C.aco||{ok:false,hasMet:false,msgs:[],bad:[]};
+  host.appendChild(h("div",{class:"hd",text:"Acometida y medidor"}));
+  var inp=h("input",{type:"text",inputmode:"decimal","aria-label":"Distancia del transformador al medidor en metros"});
+  inp.value=S.par.ad>0?String(S.par.ad):"";
+  inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();inp.blur()}});
+  inp.addEventListener("change",function(){
+    var v=parseNum(inp.value);
+    if(String(inp.value).trim()===""||v===0){delete S.par.ad;commit();return}
+    if(v==null||!(v>0)||v>5000){toast("Escribe los metros del transformador al medidor, de 1 a 5000.");inp.value=S.par.ad>0?String(S.par.ad):"";return}
+    S.par.ad=Math.round(v*100)/100;commit();
+  });
+  host.appendChild(h("div",{class:"avr"},[h("span",{class:"cvn",text:"Transformador → medidor"}),inp,h("span",{class:"cvu",text:"m"})]));
+  var mt=h("div",{class:"acts l",role:"group","aria-label":"Material del cable de la acometida"});
+  mt.appendChild(h("small",{class:"fine avl",text:"Cable:"}));
+  [["Cobre",false],["Aluminio",true]].forEach(function(o){
+    mt.appendChild(mkBtn(o[0],"mini"+(acoAl()===o[1]?" on":""),function(){if(o[1])S.par.am="al";else delete S.par.am;commit()},"Cable de "+o[0].toLowerCase()));
+  });
+  host.appendChild(mt);
+  if(!A.hasMet){
+    host.appendChild(h("div",{class:"note",text:"No hay medidor en el plano: se cuenta junto al tablero. Ponlo donde va el medidor principal y se suma el tramo hasta el tablero."}));
+    host.appendChild(mkBtn("Poner el medidor en el plano","mini",acoPonMedidor,"Ir al plano con el medidor listo para ponerlo"));
+  }
+  acoLines(A).forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
+  (A.msgs||[]).forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
+  (A.bad||[]).forEach(function(t){host.appendChild(h("div",{class:"note cmal",text:t}))});
+  host.appendChild(h("div",{class:"gap"}));
+}
+/* en la barra del medidor: el mismo dato, a mano */
+function acoInspField(box){
+  var inp=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":"Distancia del transformador al medidor en metros"});
+  inp.value=S.par.ad>0?String(S.par.ad):"";inp._last=inp.value;
+  inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();inp.blur()}});
+  inp.addEventListener("change",function(){
+    var v=parseNum(inp.value);
+    if(String(inp.value).trim()===""||v===0){delete S.par.ad;commit();return}
+    if(v==null||!(v>0)||v>5000){toast("Escribe los metros del transformador al medidor, de 1 a 5000.");inp.value=inp._last;return}
+    S.par.ad=Math.round(v*100)/100;commit();
+  });
+  box.appendChild(h("label",{class:"f"},["Transformador (m)",inp]));
+}
+
+/* ---------- en la Lista de materiales: sección «Acometida» ---------- */
+function acoKey(pre,A){return pre+"-"+A.cab.replace("/","_")+"-"+(A.al?"al":"cu")}
+function acoBom(mar){
+  var C=calcResult(),A=C&&C.ok?C.aco:null,out=[],Lb=0,mt=S.par.mar;
+  if(!A||!A.ok)return out;
+  A.per.forEach(function(q){Lb+=q.Lb});
+  var hilo=A.al?"de aluminio":"THHN de cobre",nm=acoNom(A.cab);
+  if(Lb>.05){
+    out.push({k:acoKey("acoc",A),q:"~"+up10(3*Lb*mar)+" m",d:"Cable "+hilo+" "+nm+" del medidor al tablero (dos fases y neutro)",r:"~"+recM(Lb)+" m × 3 hilos + "+mt+" %"});
+    out.push({k:"acotubo-"+A.ti,q:"~"+Math.ceil(Lb*mar/3),d:"Tubo conduit PVC "+A.dia+" x 3 m (del medidor al tablero)",r:"~"+recM(Lb)+" m + "+mt+" %"});
+  }
+  if(!A.partial)out.push({k:acoKey("acot",A),q:"~"+up10(3*A.ad*mar)+" m",d:"Cable "+(A.al?"de aluminio":"de cobre")+" "+nm+" del transformador al medidor (dos fases y neutro)",r:"~"+recM(A.ad)+" m × 3 hilos + "+mt+" %. La distribuidora suele poner este tramo: confírmalo con ella."});
+  return out;
 }
 
 /* ================= CAJAS: la capa «Cajas» =================
@@ -13670,7 +13858,7 @@ function boot(){
     fdPdfJpeg:function(a){var b=fdPdfJpeg(new Uint8Array(a));return b?b.size:0},
     sheetTexts:function(i){var pp=pdfPages(),sh=sheetFor(i,pp.pages,pp.nH);return{w:sh.w,h:sh.h,total:pp.total,texts:sh.texts.map(function(t){return{x:t.x,y:t.y,s:t.s,size:t.size,anchor:t.anchor,rot:t.rot,hand:t.hand,fill:t.fill}})}},
     cajasPDF:function(){var g=document.createElementNS(NS,"g");drawPlan(g,false);return g.querySelectorAll(".cajab").length},
-    calc:function(){return JSON.parse(JSON.stringify(calcResult()))},calcVA:calcVA,calcItems:function(){return JSON.parse(JSON.stringify(calcItems()))},
+    calc:function(){return JSON.parse(JSON.stringify(calcResult()))},aco:function(){return JSON.parse(JSON.stringify(calcResult().aco||null))},acoBom:function(){return JSON.parse(JSON.stringify(acoBom(1.1)))},acoLines:function(){return acoLines(calcResult().aco)},acoTramo:acoTramo,calcVA:calcVA,calcItems:function(){return JSON.parse(JSON.stringify(calcItems()))},
     openCirc:openCirc,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs}}):[]},
     cOf:function(){return recResult().cOf},cc:function(){return S.cc?JSON.parse(JSON.stringify(S.cc)):null},cq:function(){return S.cq?JSON.parse(JSON.stringify(S.cq)):null},
     circMove:function(ids,n){var R=recResult();circMove(ids,n==="new"?"new":R.circuits[n-1])},circSet:function(n,p){var R=recResult();circSet(R.circuits[n-1],p)},circAuto:circAuto,

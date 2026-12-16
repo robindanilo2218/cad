@@ -102,6 +102,8 @@ function computeBOM(){
   if(A.length)secs.push({k:"A",title:"A · Salidas (conteo del plano)",rows:A});
   if(Bq.length)secs.push({k:"B",title:"B · Tubo y cable ("+(useR?"del recorrido":"estimado")+")",rows:Bq,pm:useR?(X.low?"low":"none"):"all"});
   if(Cq.length)secs.push({k:"C",title:"C · Tablero "+(c.tab?"("+c.tab+" en el plano)":"(por definir)"),rows:Cq,sub:sub});
+  var ACB=acoBom(mar);
+  if(ACB.length)secs.push({k:"M",title:"Acometida (del transformador al tablero)",rows:ACB,sub:"Cable de tres hilos (dos fases y neutro) más la tierra. Los metros del medidor al tablero salen del plano."});
   var PIP=pipeListRows();
   if(PIP.length)secs.push({k:"T",title:"Tubería de agua y drenaje (del plano)",rows:PIP,sub:"Tubo en piezas de 6 m con "+S.par.mar+" % de desperdicio. Los codos y tees salen de las uniones entre tramos del mismo tipo."});
   var pre=[],post=[];

@@ -54,7 +54,8 @@ function prMoneda(n){
 
 /* ---------- qué filas de la lista llevan precio ---------- */
 function prUnidad(r){
-  if(/^tubo/.test(r.k))return"pieza";
+  if(/^tubo/.test(r.k)||/^acotubo-/.test(r.k))return"pieza";
+  if(/^aco[ct]-/.test(r.k))return"m";
   if(/^(c6|c8|c10|c12|c14|rg6|utp|tim)$/.test(r.k))return"m";
   return"c/u";
 }
@@ -206,9 +207,9 @@ function renderPrecios(){
     });
     host.appendChild(h("div",{class:"gap"}));
   }
-  var G={A:[],B:[],C:[],T:[],D:[]};
+  var G={A:[],B:[],C:[],M:[],T:[],D:[]};
   F.forEach(function(f){(G[f.s]||G.D).push(f)});
-  seccion("A · Salidas",G.A);seccion("B · Tubo y cable (precio por pieza o por metro)",G.B);seccion("C · Tablero",G.C);seccion("Tubería de agua y drenaje (precio por pieza)",G.T);seccion("D · Otros materiales",G.D);
+  seccion("A · Salidas",G.A);seccion("B · Tubo y cable (precio por pieza o por metro)",G.B);seccion("C · Tablero",G.C);seccion("Acometida (cable por metro, tubo por pieza)",G.M);seccion("Tubería de agua y drenaje (precio por pieza)",G.T);seccion("D · Otros materiales",G.D);
   host.appendChild(h("div",{class:"hd",text:"Total"}));
   host.appendChild(tot);
   var ck=h("input",{type:"checkbox"});ck.checked=!!PR.pdf;

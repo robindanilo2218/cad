@@ -30,6 +30,24 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: acometida
+
+- El medidor del plano da el tramo hasta el tablero; los metros del transformador al medidor se escriben en «Cargas» o en la barra del medidor
+- Cable de cobre o aluminio que aguanta la pastilla principal sin pasar del 2 % de caída, tubo del medidor al tablero y caída total hasta la toma más lejana (5 %)
+- Entra a la Lista, a «Precios» y al PDF; son cálculos de referencia que confirma la distribuidora
+
+---
+
+## Ya hecho: símbolos, muebles y despiece
+
+- Diseñador de símbolos y muebles con biblioteca, exportar e importar colecciones o símbolos sueltos
+- Despiece con fórmulas de ancho, fondo y alto, canto, bisagras, lista de cortes por mueble o de todo el plano, y CSV
+- «Guía de estándares» de muebles, muebles con despiece ya armados y «Fila de módulos…»
+- Símbolos de agua y desagüe y herramienta de tubería (agua fría y caliente, drenaje, pluvial y ventilación) con pendiente, lista, PDF y DXF
+- Papel, renglones y cuadrícula dentro de «Hojas del plano»
+
+---
+
 ## Ya hecho: dibujar más cómodo
 
 - Foto de fondo para calcar un boceto, con calibración a escala
@@ -74,6 +92,16 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - El grueso de pared es uno solo; si el plano real tiene paredes de distinto grueso, las áreas salen con unos pocos por ciento de diferencia
 - La foto de fondo y las marcas de «Capas» viven en el aparato: no viajan en la copia del plano
 - La foto de fondo no sale en el PDF salvo que se pida
+
+---
+
+## Anotado para después: ideas pequeñas
+
+- Que los gabinetes y el closet que ya trae el editor usen también el despiece
+- Machote con IA que traiga símbolos propios, tubería y la distancia al transformador
+- Lista de cortes dentro del PDF y optimizador de láminas (sobrantes)
+- Tubería en selección múltiple y en grupos
+- Una nota de la acometida dibujada junto al medidor en el plano
 
 ---
 

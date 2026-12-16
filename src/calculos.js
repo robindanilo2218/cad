@@ -100,12 +100,14 @@ function calcCompute(){
   out.dem=out.va<=10000?out.va:10000+(out.va-10000)*.4;
   out.main=CAL_MAIN[CAL_MAIN.length-1];
   for(var j=0;j<CAL_MAIN.length;j++)if(CAL_MAIN[j]>=out.dem/240-1e-9){out.main=CAL_MAIN[j];break}
+  out.aco=acoCompute(out,views,refs,pans,orden);
+  acoTotales(out);
   out.ok=true;
   return out;
 }
 
 /* ---------- textos (los usan la pantalla y el PDF) ---------- */
-function calcResumen(C){
+function calcResumen(C,sinAco){
   var L=[];
   L.push("Carga conectada: "+calcFmt(C.va)+" VA ("+calcDec(C.va/240,1)+" A a 240 V).");
   C.panels.forEach(function(P){
@@ -113,10 +115,11 @@ function calcResumen(C){
     L.push((C.panels.length>1?"Tablero "+P.ref+hv+": "+calcFmt(P.va)+" VA · ":"Fases: ")+"A "+calcFmt(P.A)+" VA · B "+calcFmt(P.B)+" VA · diferencia "+Math.round(P.dif)+" %"+(P.dif>20&&P.va>1000?" (mueve alguna carga de fase)":"")+".");
   });
   L.push("Pastilla principal orientativa: "+C.main+" A (demanda "+calcFmt(C.dem)+" VA).");
+  if(!sinAco&&C.aco){acoLines(C.aco).forEach(function(t){L.push(t)});C.aco.msgs.forEach(function(t){L.push(t)});C.aco.bad.forEach(function(t){L.push(t)})}
   return L;
 }
 function calcLinea2(c){return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A de "+c.amps+" A ("+Math.round(c.pct)+" %) · "+c.v+" V · fase "+c.ph}
-function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable #"+c.cab+" · tubo "+c.dia}
+function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable #"+c.cab+" · tubo "+c.dia+(c.vdTot!=null?" · total "+calcDec(c.vdTot,1)+" % desde el transformador":"")}
 
 /* ---------- pestaña «Cargas» de la Lista ---------- */
 function calcCard(c){
@@ -137,9 +140,10 @@ function renderCargas(){
     host.appendChild(h("div",{class:"note",text:C.noPanel?"Pon un tablero en el plano y aquí salen la carga de cada circuito, la caída de tensión y el tubo.":"Todavía no hay luces ni tomas que cuelguen del tablero."}));
     return;
   }
-  calcResumen(C).forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
+  calcResumen(C,true).forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
   host.appendChild(h("div",{class:C.malos?"note cmal":"note",text:C.malos?(C.malos===1?"1 circuito para revisar.":C.malos+" circuitos para revisar.")+" Tócalo en «Editar» para cambiar pastilla, cable o repartir las piezas.":"Todos los circuitos están dentro de los límites."}));
   host.appendChild(h("div",{class:"gap"}));
+  acoCard(host,C);
   C.panels.forEach(function(P){
     var hv=hojaCount()>1&&hojaViews()[P.h]?" · "+hojaViews()[P.h].n:"";
     host.appendChild(h("div",{class:"hd",text:"Tablero "+P.ref+hv}));
@@ -174,6 +178,7 @@ function renderCargas(){
     "Pastilla: lo continuo (luces, aire, calentadores, bombas) hasta el 80 %; tomas y estufa hasta el 100 %.",
     "Caída: de la pastilla a la caja más lejana, con la corriente que pasa por cada tramo del tubo. Lo recomendado es no pasar del "+CAL_MAXVD+" %.",
     "Tubo: PVC cédula 40 hasta el 40 % de relleno con fase, neutro (o segunda fase) y tierra del mismo calibre.",
+    "Acometida: tú escribes los metros del transformador (o poste) al medidor; del medidor al tablero salen del plano, por los ejes y con la diferencia de altura. El cable aguanta la pastilla principal (NEC 310.16, 75 °C) y no pasa del "+ACO_MAXVD+" % de caída; sumada a la del circuito, la total no debe pasar del "+ACO_TOTVD+" %.",
     "Son cálculos de referencia para armar el machote: el diseño final lo confirma quien lo firma."
   ].forEach(function(t){host.appendChild(h("div",{class:"note",text:"- "+t}))});
 }
