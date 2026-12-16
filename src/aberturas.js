@@ -25,6 +25,29 @@ function winExtra(v){
   return o;
 }
 function winCopyExtra(from,to){var x=winExtra(from);for(var k in x)to[k]=x[k];return to}
+/* copia de una puerta o ventana: en la misma pared, en el primer hueco libre junto a la original
+   (con 10 de aire si cabe; primero hacia donde crece la medida, si no hacia el otro lado) */
+function winDup(v){
+  var sp=winSpan(v);if(!sp)return;
+  var L=sp.L,len=sp.len,occ=[],off,c;
+  S.wins.forEach(function(q){if(q.w===v.w)occ.push([q.off,q.off+q.len])});
+  function libre(x){
+    if(x<-.01||x+len>L+.01)return false;
+    for(var i=0;i<occ.length;i++)if(x<occ[i][1]-.01&&x+len>occ[i][0]+.01)return false;
+    return true;
+  }
+  function mejor(g,bordes){
+    var best=null,bd=1e9,cs=[];
+    occ.forEach(function(r){cs.push(r[1]+g,r[0]-len-g)});
+    if(bordes)cs.push(0,L-len);
+    cs.forEach(function(x){x=r1(x);if(!libre(x))return;var d=Math.abs(x-sp.off);if(d<bd-.001){bd=d;best=x}});
+    return best;
+  }
+  off=mejor(10,false);if(off==null)off=mejor(0,true);
+  if(off==null){toast("No cabe otra igual en esta pared. Hazla más corta o cámbiala de pared.");return}
+  c={id:newId("v"),w:v.w,off:off,len:r1(len)};winCopyExtra(v,c);
+  S.wins.push(c);normWins();commit();selectObj({kind:"win",id:c.id});
+}
 /* deja una abertura con valores válidos (se usa al cargar un plano de afuera) */
 function winClean(v){
   var k=winKind(v);if(k==="v")delete v.k;else v.k=k;

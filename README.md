@@ -57,6 +57,7 @@ Sitio previsto: **plano.crgm.systems**
 - Cinco tipos: ventana, ventana fija, puerta (con su hoja y su arco), puerta corrediza y hueco sin puerta
 - Cada una lleva ancho y alto; las ventanas, además, el antepecho (del piso al borde de abajo del vidrio)
 - En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro
+- «Duplicar» en una puerta o ventana hace otra igual en el primer hueco libre de la misma pared (con aire entre las dos); si no cabe, avisa. «Duplicar» en una pared la copia con sus puertas y ventanas, corrida un poco y con las puntas sueltas; también hay «Duplicar» en texto y medida
 - La pared se corta en la abertura: así los cuartos quedan cerrados y de ahí salen sus caras, áreas y pintura
 
 ---
@@ -106,7 +107,7 @@ Sitio previsto: **plano.crgm.systems**
 ## Medir con precisión
 
 - Medida: el imán pega la punta a esquinas, bordes y centros de puertas y ventanas; un círculo verde dice a qué
-- Lupa: al arrastrar con el dedo sale el plano ampliado arriba del dedo
+- Lupa: al arrastrar con el dedo sale el dibujo limpio y ampliado junto al dedo (sin los puntos de selección encima). Al medir: mirilla chica con hueco, los puntos del imán que caen cerca y, debajo, a qué se pegó. Al mover una pieza, un grupo o una pared: mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y dice cuánto (naranja = falta, verde = pegada, rojo = traslape)
 - Calibrar: escribes cuánto mide una pared en la realidad y se estira el dibujo, o solo cambia la escala
 - Ángulo: «Enderezar», «⊥ a la vecina» y desde qué punta gira
 - Cotas y medidas: de eje a eje, por fuera o por dentro de las paredes (con «Grueso de pared»), y con su propio color

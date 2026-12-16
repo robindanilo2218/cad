@@ -13,11 +13,12 @@ function imanSet(on){imanV=on?"1":"0";try{localStorage.setItem(IMKEY,imanV)}catc
 function imanTol(pt){return clamp((pt==="touch"||pt==="pen"?20:12)/view.k,2.5,70)}
 
 /* el sitio notable más cercano a p (a menos de tol) o null; ex = una medida cuyas puntas no cuentan (la que se arrastra) */
-function magnetPick(p,tol,ex){
+function magnetPick(p,tol,ex,all){
   var best=null,bs=1e9,refs=null,k=view.k;
   function cand(x,y,lb,bias,sym){
     var dx=x-p.x,dy=y-p.y;if(dx>tol||dx<-tol||dy>tol||dy<-tol)return;
     var d=Math.sqrt(dx*dx+dy*dy);if(d>tol)return;
+    if(all)all.push({x:x,y:y,lb:lb});   // la lupa pide todos los puntos que caen en su ventana
     var sc=d+bias/k;
     if(sc<bs){bs=sc;best={x:x,y:y,lb:lb,sym:sym}}
   }
@@ -88,7 +89,7 @@ function magMark(q,withLb){
   var k=view.k;
   el(gOv,"circle",{cx:q.x,cy:q.y,r:11/k,fill:"#fff","fill-opacity":.35,stroke:MAGC,"stroke-width":3/k});
   el(gOv,"circle",{cx:q.x,cy:q.y,r:2.8/k,fill:MAGC});
-  if(withLb){
+  if(withLb&&!lupaDiceLb()){
     var r=stageRect(),sy=(q.y-view.cy)*k+r.height/2;
     pill(gOv,q.x,q.y+(sy<52?1:-1)*28/k,q.lb);
   }

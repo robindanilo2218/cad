@@ -353,7 +353,7 @@ function snapEnd(a,p){
 
 /* ---------- toques y arrastres ---------- */
 function startMove(kind,obj,p){
-  if(kind==="sym"||kind==="txt"||kind==="obj")return{kind:"move",o:obj,ox:obj.x-p.x,oy:obj.y-p.y,step:kind==="txt"?2:5};
+  if(kind==="sym"||kind==="txt"||kind==="obj")return{kind:"move",k:kind,o:obj,ox:obj.x-p.x,oy:obj.y-p.y,step:kind==="txt"?2:5};
   if(kind==="win"){var s=winSpan(obj);return{kind:"winmove",o:obj,grab:(p.x-s.g.A.x)*s.ux+(p.y-s.g.A.y)*s.uy-s.off}}
   if(kind==="wall"){var g=wallGeom(obj);return{kind:"wallmove",o:obj,g:g,A0:{x:g.A.x,y:g.A.y},B0:{x:g.B.x,y:g.B.y},p0:p,s0:cloneGeo()}}
   if(kind==="dim")return{kind:"dimmove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
@@ -662,6 +662,25 @@ function dupSel(){
     var c2=JSON.parse(JSON.stringify(o));c2.id=newId("t");delete c2.g;c2.x=o.x+10;c2.y=o.y+20;c2.ch=0;S.txts.push(c2);commit();selectObj({kind:"txt",id:c2.id});
   }else if(sel.kind==="obj"){objDup(o)}
   else if(sel.kind==="pipe"){pipeDup(o)}
+  else if(sel.kind==="dim"){
+    var c3=JSON.parse(JSON.stringify(o));c3.id=newId("d");delete c3.g;
+    c3.x1=r1(o.x1+25);c3.y1=r1(o.y1+25);c3.x2=r1(o.x2+25);c3.y2=r1(o.y2+25);
+    S.dims.push(c3);commit();selectObj({kind:"dim",id:c3.id});
+  }
+  else if(sel.kind==="wall")wallDup(o);
+  else if(sel.kind==="win")winDup(o);
+}
+/* copia de una pared: del mismo largo y ángulo, corrida 25 hacia abajo y a la derecha, con sus puertas y ventanas;
+   sus puntas quedan sueltas (no se pegan a las otras paredes) para acomodarla donde se quiera */
+function wallDup(o){
+  var A=S.nodes[o.a],B=S.nodes[o.b];if(!A||!B)return;
+  var c={id:newId("w"),a:newNode(A.x+25,A.y+25),b:newNode(B.x+25,B.y+25)};
+  S.walls.push(c);
+  S.wins.slice().forEach(function(v){
+    if(v.w!==o.id)return;
+    var q={id:newId("v"),w:c.id,off:v.off,len:v.len};winCopyExtra(v,q);S.wins.push(q);
+  });
+  commit();selectObj({kind:"wall",id:c.id});
 }
 function setWallLen(w,meters){
   var g=wallGeom(w);if(!g||!(meters>0))return;
@@ -872,6 +891,7 @@ function renderInspBase(){
     box.appendChild(h("label",{class:"f"},["Largo ("+unAb()+")",inspRefs.wlen]));
     box.appendChild(h("label",{class:"f"},[(vv.horiz?"Desde la izquierda (":"Desde arriba (")+unAb()+")",inspRefs.wfrom]));
     winInsp(box,o);
+    box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer otra igual en esta pared"));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
   }else if(kind==="wall"){
@@ -892,6 +912,7 @@ function renderInspBase(){
     }
     var cb=mkBtn("Calibrar",calib?"on":"",function(){calib=!calib;renderInsp()});
     box.appendChild(cb);
+    if(!calib)box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de esta pared con sus puertas y ventanas"));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
     box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%"},[calib?(calibModo()==="s"?"Escribe cuánto mide esta pared de verdad. No se mueve nada: solo cambia la escala, o sea los números de todo el plano.":"Escribe cuánto mide esta pared de verdad. El dibujo entero crece o se encoge, desde el punto 1, hasta que mida eso (si no cabe, el papel se agranda)."):"Arrastra la pared (o sus puntas). Si cambias el largo, se mueve el extremo derecho o de abajo. El ángulo (0° arriba, 90° derecha) gira la pared desde su primer punto, el del aro con el 1."]));
@@ -905,6 +926,7 @@ function renderInspBase(){
     box.appendChild(mkBtn("A+","sq",function(){var c=selObj();if(c){c.sz=Math.min(64,c.sz+2);commit()}},"Más grande"));
     box.appendChild(mkBtn(o.col==="red"?"Rojo":"Azul",o.col==="red"?"red":"on",function(){var c=selObj();if(c){c.col=c.col==="red"?"ink":"red";commit()}}));
     box.appendChild(rotBtn());
+    box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de este texto"));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
   }else if(kind==="dim"){
@@ -991,6 +1013,7 @@ function openHelp(){
     li("Dos dedos: ","acercan y alejan el plano. Un dedo lo desplaza."),
     li("Lista: ","la pestaña de arriba se arma sola con lo que hay en el plano. Ahí agregas otros materiales y marcas lo que ya compraste."),
     li("Varias: ","toca «Varias» abajo (junto a Mover). Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con varias elegidas, arrastra una y se mueven todas; también puedes girarlas, duplicarlas, alinearlas, repartirlas parejo o borrarlas juntas. «Todas» elige todo lo que no esté bloqueado en Capas. Paredes y ventanas también entran: así mueves un cuarto entero."),
+    li("Duplicar: ","cada pieza, pared, puerta, ventana, texto y medida tiene su botón «Duplicar» en la tarjeta. Una pared se copia con sus puertas y ventanas, corrida un poco y con las puntas sueltas para acomodarla; una puerta o ventana se copia en el primer hueco libre de la misma pared (con aire entre las dos) y, si no cabe, te avisa."),
     li("Cota: ","elige varias piezas o paredes con «Varias» (o toca una pared sola) y toca «Cota». Te pregunta el lado (arriba, abajo, izquierda o derecha) y pone la medida de la primera a la última, ya escrita. Arriba y abajo miden el ancho; izquierda y derecha, el alto."),
     li("Compartir: ","menú ⋯ › «Compartir». Elige qué mandar: el PDF (plano y lista), la lista de materiales como texto, o la copia del plano para abrirla en otro teléfono. Toca «Compartir» y el teléfono abre su menú (WhatsApp, correo, Mensajes…). El PDF se arma al abrir el cuadro; cuando dice «Listo para mandar» ya puedes tocar. Si tu navegador no abre ese menú, usa «Guardar archivo» o «Copiar texto»; «WhatsApp» abre WhatsApp con la lista ya escrita. El PDF lleva el texto de verdad bajo el dibujo: se puede buscar y copiar."),
     li("Cajetín y hoja: ","menú ⋯ › «Cajetín y hoja». Escribe la obra, la ubicación, quién dibujó y la fecha («Hoy» la pone sola). Puedes poner también la escala gráfica (una regla en metros que sigue la escala de la hoja), la flecha de norte y el aviso de «estimación» para que nadie lo tome por plano final. Salen abajo a la derecha de cada hoja y en el PDF; la obra y la fecha también salen arriba en la Lista."),
@@ -1003,7 +1026,7 @@ function openHelp(){
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
     li("La hoja (papel): ","toca el nombre de la hoja (arriba a la derecha). Ahí están el fondo del papel (renglones, cuadros o blanco), la cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF), el tamaño del papel y agregar, copiar, mover o borrar hojas."),
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
-    li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el plano ampliado arriba del dedo mientras arrastras, para acomodar con precisión. Se prenden y apagan en la barra de Medida o en Ajustes."),
+    li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),

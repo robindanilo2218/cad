@@ -230,6 +230,7 @@ function dimInspector(box,o){
     b.style.background=c[2];cr.appendChild(b);
   });
   box.appendChild(cr);
+  box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de esta medida"));
   box.appendChild(adjToggle());
   box.appendChild(mkBtn("Borrar","red",deleteSel));
   box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%"},

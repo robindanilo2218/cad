@@ -135,7 +135,7 @@ with sync_playwright() as p:
     ax, ay = e.c(x0 + WH + 1, y0 + WH + 1); bx, by = e.c(x1 - WH - 1, y0 + WH + 1)
     touch(pg, 'pointerdown', ax, ay); pg.wait_for_timeout(120)
     L = api("window.__plano.lupa()")
-    ok('al poner el dedo para una medida sale la lupa', L and not L['hidden'] and L['uses'] == 3, L)
+    ok('al poner el dedo para una medida sale la lupa', L and not L['hidden'] and L['uses'] == 2 and L['refs'] == ['#gBg', '#gDyn'], L)
     vb = [float(t) for t in L['vb'].split()]
     ok('la lupa mira la esquina a la que se pegó (centrada)', near(vb[0] + vb[2] / 2, x0 + WH, .3) and near(vb[1] + vb[3] / 2, y0 + WH, .3), L['vb'])
     ok('y amplía (ve menos de 60 unidades del plano)', vb[2] < 60 and vb[2] > 10, vb[2])
