@@ -3,13 +3,14 @@
    leg texto de la leyenda · sal si cuenta como salida (tubo y cable) · box caja (R 2x4, C 4x4, O octagonal) ·
    plate lleva placa · cab cable · brk pastilla · bd texto de la lista de materiales ·
    dx figura en AutoCAD (r rectángulo, q cuadrado, c círculo, t triángulo, o toma) con dw×dh · ly capa en AutoCAD. */
-var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","timb","caja","med"];
+var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","timb","caja","cro","crr","reg","med"];
 var XSYM_GROUPS=[
   ["Aire y equipos",["ac","vent","ext","ducha","cal","bomba","est"]],
   ["Interruptores",["sw2","sw3"]],
   ["Tomas",["gfci","tv","dat"]],
   ["Luces",["apl","ref","emerg","lin"]],
-  ["Otros",["timb","caja","med"]]
+  ["Cajas de registro",["cro","crr","caja","reg"]],
+  ["Otros",["timb","med"]]
 ];
 var SYMX={
   ac:{n:"Aire acondicionado",s:"AC",p:"AC",a:"un aire acondicionado",leg:"Aire acondicionado",sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para aire acondicionado, 240 V con desconectador (la unidad va aparte)",dx:"r",ly:"EQUIPOS",dw:.42,dh:.22},
@@ -29,10 +30,16 @@ var SYMX={
   emerg:{n:"Luz de emergencia",s:"Emerg.",p:"LE",a:"una luz de emergencia",leg:"Luz de emergencia",sal:1,box:"O",cab:"14",brk:"15",bd:"Luz de emergencia con batería",dx:"r",ly:"LUCES",dw:.3,dh:.16},
   lin:{n:"Luminaria lineal",s:"Lineal",p:"LL",a:"una luminaria lineal",leg:"Luminaria lineal (tubo LED)",sal:1,box:"O",cab:"14",brk:"15",bd:"Luminaria lineal (tubo LED)",dx:"r",ly:"LUCES",dw:.6,dh:.12},
   timb:{n:"Timbre",s:"Timbre",p:"TM",a:"un timbre",leg:"Timbre",sal:0,box:"R",cab:"tim",bd:"Timbre con transformador y pulsador",dx:"c",ly:"EQUIPOS"},
-  caja:{n:"Caja de paso",s:"Caja",p:"CP",a:"una caja de paso",leg:"Caja de paso (registro)",sal:0,bd:"Caja de paso o registro con tapa",dx:"q",ly:"TABLERO"},
+  caja:{n:"Caja de paso",s:"Caja",p:"CP",a:"una caja de paso",leg:"Caja de paso (registro)",sal:0,bd:"Caja de paso o registro con tapa",dx:"q",ly:"CAJAS"},
+  cro:{n:"Registro octagonal",s:"Reg. oct.",p:"RO",a:"una caja de registro octagonal",leg:"Caja de registro octagonal",sal:0,bd:"Caja de registro octagonal 4\" con tapa ciega",dx:"c",ly:"CAJAS"},
+  crr:{n:"Registro rectangular",s:"Reg. rect.",p:"RR",a:"una caja de registro rectangular",leg:"Caja de registro rectangular",sal:0,bd:"Caja de registro rectangular 2x4\" con tapa ciega",dx:"r",ly:"CAJAS",dw:.1,dh:.2},
+  reg:{n:"Registro de concreto",s:"Concreto",p:"RC",a:"un registro de concreto en el suelo",leg:"Registro de concreto (en el suelo)",sal:0,bd:"Caja de registro de concreto 30x30 cm con tapa (en el suelo)",dx:"r",ly:"CAJAS",dw:.3,dh:.3},
   med:{n:"Medidor",s:"Medidor",p:"ME",a:"un medidor",leg:"Medidor de energía",sal:0,bd:"Base de medidor (contador de energía)",dx:"r",ly:"TABLERO",dw:.3,dh:.22}
 };
-XSYM_ORDER.forEach(function(k){SYMNAME[k]=SYMX[k].n;HINTS[k]="Toca el plano para poner "+SYMX[k].a;TOOLLAYER[k]="sym"});
+/* las cajas de registro tienen su propia capa («Cajas»); todo lo demás va en «Símbolos» */
+var LAYBOX={caja:1,cro:1,crr:1,reg:1};
+function symLay(t){return LAYBOX[t]?"box":"sym"}
+XSYM_ORDER.forEach(function(k){SYMNAME[k]=SYMX[k].n;HINTS[k]="Toca el plano para poner "+SYMX[k].a;TOOLLAYER[k]=symLay(k)});
 /* ¿cuenta como salida (lleva tubo y cable de fuerza)? */
 function isSalida(t){return t==="t120"||t==="t240"||t==="luz"||t==="sw"||!!(SYMX[t]&&SYMX[t].sal)}
 
@@ -41,6 +48,12 @@ function xRect(g,cx,cy,hw,hh,op){
   var o={amp:.25,single:true,over:.8,op:op};
   ln(g,cx-hw,cy-hh,cx+hw,cy-hh,RED,1.9,o);ln(g,cx+hw,cy-hh,cx+hw,cy+hh,RED,1.9,o);
   ln(g,cx+hw,cy+hh,cx-hw,cy+hh,RED,1.9,o);ln(g,cx-hw,cy+hh,cx-hw,cy-hh,RED,1.9,o);
+}
+/* polígono regular (el octágono de la caja octagonal) */
+function xPoly(g,cx,cy,r,n,a0,op){
+  var o={amp:.25,single:true,over:.8,op:op},p=[],i;
+  for(i=0;i<n;i++){var a=(a0+i*360/n)*Math.PI/180;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}
+  for(i=0;i<n;i++)ln(g,p[i][0],p[i][1],p[(i+1)%n][0],p[(i+1)%n][1],RED,1.9,o);
 }
 function xLab(g,cx,cy,s,size,op){tx(g,cx,cy+size*.32,s,{size:size,fill:RED,op:op==null?.95:op,anchor:"middle",jit:.4,cls:"hand"})}
 /* solo trazos (se puede escalar con un grupo) */
@@ -91,6 +104,9 @@ function xShape(g,t,cx,cy,op){
       ln(g,cx-10,cy+5.5,cx+10,cy+5.5,RED,1.8,o);circ(g,cx,cy+9.5,1.8,RED,1.4,op);
       break;
     case "caja":circ(g,cx,cy,9.5,RED,1.8,op);break;
+    case "cro":xPoly(g,cx,cy,12,8,22.5,op);break;
+    case "crr":xRect(g,cx,cy,8,13,op);break;
+    case "reg":xRect(g,cx,cy,13,13,op);xRect(g,cx,cy,8.5,8.5,op);break;
     case "med":xRect(g,cx,cy,14,10.5,op);break;
     default:outlet(g,cx,cy,op);
   }
@@ -108,6 +124,9 @@ function xLabels(g,t,cx,cy,op,k){
     case "cal":xLab(g,cx,cy,"CA",11*k,op);break;
     case "bomba":xLab(g,cx,cy,"M",14*k,op);break;
     case "caja":xLab(g,cx,cy,"J",13*k,op);break;
+    case "cro":xLab(g,cx,cy,"R",12*k,op);break;
+    case "crr":xLab(g,cx,cy,"R",12*k,op);break;
+    case "reg":xLab(g,cx,cy,"RC",9.5*k,op);break;
     case "med":xLab(g,cx,cy,"kWh",9.5*k,op);break;
   }
 }

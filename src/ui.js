@@ -70,6 +70,22 @@ function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
   var vw=r.width/view.k,vh=r.height/view.k;
   svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
+  var zh=$("zHome");if(zh)zh.classList.toggle("lost",viewLost());
+}
+/* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
+function viewLost(){
+  var r=stageRect();if(!r.width||!r.height)return false;
+  var vw=r.width/view.k,vh=r.height/view.k,x0=view.cx-vw/2,y0=view.cy-vh/2;
+  var ox=Math.min(x0+vw,PW)-Math.max(x0,0),oy=Math.min(y0+vh,PH)-Math.max(y0,0);
+  return ox<.5*Math.min(PW,vw)||oy<.5*Math.min(PH,vh);
+}
+/* botón del punto 0,0: se ve la hoja entera con su esquina 0,0 (arriba a la izquierda) arriba a la izquierda de la pantalla */
+function goOrigin(){
+  var r=stageRect();if(!r.width||!r.height)return;
+  var pad=10;
+  view.k=Math.min(r.width/(PW+pad*2),r.height/(PH+pad*2));
+  view.cx=r.width/view.k/2-pad;view.cy=r.height/view.k/2-pad;
+  clampView();applyView();renderOverlay();
 }
 function zoomAt(f,sx,sy){
   var r=stageRect(),w0=sx==null?{x:view.cx,y:view.cy}:toWorld(sx,sy),kl=kLimits(),k2=clamp(view.k*f,kl[0],kl[1]);
@@ -99,6 +115,7 @@ function fitBox(b,pad){
 function render(){
   if(!gDyn)return;
   gDyn.textContent="";TXSINK=null;
+  fondoSync();layBadge();
   drawPlan(gDyn,true);
   renderOverlay();
   syncInsp();
@@ -161,6 +178,7 @@ function renderOverlay(){
   gOv.textContent="";
   var k=view.k;
   el(gOv,"rect",{x:0,y:0,width:PW,height:PH,fill:"none",stroke:"rgba(20,30,50,.38)","stroke-width":1/k});
+  if(fdEdit)fondoOverlay(gOv);
   if(drag&&drag.kind==="newwall"&&drag.b){
     el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
     el(gOv,"circle",{cx:drag.a.x,cy:drag.a.y,r:5/k,fill:SELC});el(gOv,"circle",{cx:drag.b.x,cy:drag.b.y,r:5/k,fill:SELC});
@@ -221,31 +239,37 @@ function pickHandle(p){
   return best;
 }
 function layerOn(k,any){return!LAY.hide[k]&&(any||!LAY.lock[k])}
+/* la capa de una pieza: casi siempre es su tipo; las cajas de registro (símbolos) tienen la suya */
+function objLayer(kind,id){
+  if(kind==="sym"){var o=symById(id);return o?symLay(o.t):"sym"}
+  return kind;
+}
 function pickObj(p,any){
   var k=view.k,i,o,d,bd,best=null;
-  if(layerOn("sym",any)){
-    bd=Math.max(15,19/k);
-    for(i=0;i<S.syms.length;i++){o=S.syms[i];d=dist(p.x,p.y,o.x,o.y);if(d<=bd){bd=d;best={kind:"sym",id:o.id}}}
-    if(best)return best;
+  bd=Math.max(15,19/k);
+  for(i=0;i<S.syms.length;i++){
+    o=S.syms[i];if(!objOn("sym",o,any))continue;
+    d=dist(p.x,p.y,o.x,o.y);if(d<=bd){bd=d;best={kind:"sym",id:o.id}}
   }
+  if(best)return best;
   var pad=Math.max(3,6/k);
   if(layerOn("txt",any)){
-    for(i=S.txts.length-1;i>=0;i--)if(hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};
+    for(i=S.txts.length-1;i>=0;i--)if(grpOn(S.txts[i],any)&&hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};
   }
   var tl=Math.max(8,13/k);
   if(layerOn("dim",any)){
     bd=tl;
-    for(i=0;i<S.dims.length;i++){o=S.dims[i];d=distSeg(p.x,p.y,o.x1,o.y1,o.x2,o.y2).d;if(dimLabelHit(o,p,pad))d=Math.min(d,1);if(d<=bd){bd=d;best={kind:"dim",id:o.id}}}
+    for(i=0;i<S.dims.length;i++){o=S.dims[i];if(!grpOn(o,any))continue;d=distSeg(p.x,p.y,o.x1,o.y1,o.x2,o.y2).d;if(dimLabelHit(o,p,pad))d=Math.min(d,1);if(d<=bd){bd=d;best={kind:"dim",id:o.id}}}
     if(best)return best;
   }
   if(layerOn("win",any)){
     bd=Math.max(WH+3,tl*.8);
-    for(i=0;i<S.wins.length;i++){var s=winSpan(S.wins[i]);if(!s)continue;d=distSeg(p.x,p.y,s.x1,s.y1,s.x2,s.y2).d;if(d<=bd){bd=d;best={kind:"win",id:S.wins[i].id}}}
+    for(i=0;i<S.wins.length;i++){if(!grpOn(S.wins[i],any))continue;var s=winSpan(S.wins[i]);if(!s)continue;d=distSeg(p.x,p.y,s.x1,s.y1,s.x2,s.y2).d;if(d<=bd){bd=d;best={kind:"win",id:S.wins[i].id}}}
     if(best)return best;
   }
   if(layerOn("wall",any)){
     bd=Math.max(WH+3,tl*.8);
-    for(i=0;i<S.walls.length;i++){var g=wallGeom(S.walls[i]);if(!g)continue;d=distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d;if(d<=bd){bd=d;best={kind:"wall",id:S.walls[i].id}}}
+    for(i=0;i<S.walls.length;i++){if(!grpOn(S.walls[i],any))continue;var g=wallGeom(S.walls[i]);if(!g)continue;d=distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d;if(d<=bd){bd=d;best={kind:"wall",id:S.walls[i].id}}}
   }
   return best;
 }
@@ -281,6 +305,7 @@ function onDown(e){
   var p=toWorld(e.clientX,e.clientY);
   down={x:e.clientX,y:e.clientY,p:p,moved:false};drag=null;
   if(e.pointerType==="mouse"&&(e.button===1||e.button===2)){drag=panDrag(false);return}
+  if(fdEdit){drag=fondoDown(p);return}
   if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
   if(TOOL==="select"){
     var hd=pickHandle(p);
@@ -341,6 +366,7 @@ function onMove(e){
   switch(drag.kind){
     case "pan":case "alignpick":
       view.cx=drag.c0.cx-dxs/view.k;view.cy=drag.c0.cy-dys/view.k;clampView();applyView();renderOverlay();break;
+    case "fdmove":fondoMove(p);break;
     case "move":
       var nx=snapTo(p.x+drag.ox,drag.step),ny=snapTo(p.y+drag.oy,drag.step);
       if(nx!==o.x||ny!==o.y){o.x=nx;o.y=ny;schedule()}break;
@@ -410,9 +436,12 @@ function onUp(){
   /* toque sin arrastrar */
   if(d.kind==="multimove"){if(TOOL==="multi")msToggle(d.hit);else if(!d.fresh)selectObj(d.hit);return}
   if(d.kind==="alignpick"){applyAlign(down.p);return}
+  if(d.fd==="cal"){fondoPunto(down.p);return}
   if(d.kind==="pan"&&d.tapDeselect&&TOOL==="select"){
     var lh=pickObj(down.p,true);
-    if(lh&&LAY.lock[lh.kind])toast("«"+layerName(lh.kind)+"» está bloqueada. Suéltala en Capas para editarla.");
+    var ll=lh&&objLayer(lh.kind,lh.id),lo=lh&&objOf(lh.kind,lh.id),gl=lo&&lo.g?grpFlag(lo.g):null;
+    if(ll&&LAY.lock[ll])toast("«"+layerName(ll)+"» está bloqueada. Suéltala en Capas para editarla.");
+    else if(gl&&gl.l)toast("El grupo «"+gl.n+"» está bloqueado. Suéltalo en Capas para editarlo.");
     selectObj(null);return;
   }
   if(TOOL!=="select"&&d.kind==="pan"&&down)tapTool(down.p);
@@ -472,10 +501,12 @@ function fireHold(){
 /* ---------- punteros: un dedo arrastra, dos dedos acercan ---------- */
 function startGesture(){
   var ids=Object.keys(ptrs),a=ptrs[ids[0]],b=ptrs[ids[1]];
+  if(fondoGestOn()){var fg=fdGestStart(a,b);if(fg){gest=fg;return}}   // ajustando la foto: dos dedos la agrandan a ella, no al plano
   gest={d0:Math.max(10,dist(a.x,a.y,b.x,b.y)),k0:view.k,w0:toWorld((a.x+b.x)/2,(a.y+b.y)/2)};
 }
 function moveGesture(){
   var ids=Object.keys(ptrs);if(ids.length<2)return;
+  if(gest.fd){fdGestMove(ptrs[ids[0]],ptrs[ids[1]]);return}
   var a=ptrs[ids[0]],b=ptrs[ids[1]],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=stageRect(),kl=kLimits();
   var k2=clamp(gest.k0*dist(a.x,a.y,b.x,b.y)/gest.d0,kl[0],kl[1]);
   view.k=k2;view.cx=gest.w0.x-(mx-r.left-r.width/2)/k2;view.cy=gest.w0.y-(my-r.top-r.height/2)/k2;
@@ -500,7 +531,7 @@ function bindStage(){
   function up(e){
     if(!ptrs[e.pointerId])return;
     delete ptrs[e.pointerId];
-    if(gest){if(Object.keys(ptrs).length<2)gest=null;return}
+    if(gest){if(Object.keys(ptrs).length<2){if(gest.fd)commit();gest=null}return}
     if(e.type==="pointercancel"){endHold();drag=null;return}
     onUp();
   }
@@ -716,6 +747,7 @@ function renderInsp(){
     var rk=recKind(o.t);
     if(rk==="int")box.appendChild(mkBtn("Luces que prende","",function(){startLink({link:o.id})},"Elegir qué luces prende este interruptor"));
     else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
+    if(o.on!==0&&circKind(o.t)&&recResult().ok)box.appendChild(mkBtn("Circuito","",function(){openCirc({ids:[o.id]})},"Ver el circuito de esta pieza y pasarla a otro"));
     box.appendChild(mkBtn("Duplicar","",dupSel));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -776,6 +808,7 @@ function syncInsp(){
 
 /* ---------- pestañas, menú y diálogos ---------- */
 function showTab(which){
+  if(fdEdit)fondoSalir(true);
   listOn=which==="list";
   $("viewPlan").hidden=listOn;$("viewList").hidden=!listOn;$("tools").hidden=listOn;$("hojas").hidden=listOn;
   $("tabPlan").classList.toggle("on",!listOn);$("tabList").classList.toggle("on",listOn);
@@ -789,11 +822,14 @@ function openMenu(){
   if(!m.hidden){m.hidden=true;return}
   m.textContent="";resetArmed=false;blankArmed=false;
   function item(txt,fn,keep){var b=h("button",{type:"button",text:txt});b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
+  item("Compartir…",function(){openCompartir()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
   else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
   item("Recorrido de tubería…",function(){openRec()});
   item("Hojas y tamaño del papel…",function(){openHojas()});
+  item("Cajetín y hoja…",function(){openCajetin()});
+  item("Foto de fondo…",function(){openFondo()});
   item("Grupos…",function(){openGrupos()});
   item("Machote con IA…",function(){openFacil()});
   item("Machotes y cuartos…",function(){openMachotes()});
@@ -826,18 +862,25 @@ function openHelp(){
     li("Lista: ","la pestaña de arriba se arma sola con lo que hay en el plano. Ahí agregas otros materiales y marcas lo que ya compraste."),
     li("Varias: ","toca «Varias» abajo (junto a Mover). Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con varias elegidas, arrastra una y se mueven todas; también puedes girarlas, duplicarlas, alinearlas, repartirlas parejo o borrarlas juntas. «Todas» elige todo lo que no esté bloqueado en Capas. Paredes y ventanas también entran: así mueves un cuarto entero."),
     li("Cota: ","elige varias piezas o paredes con «Varias» (o toca una pared sola) y toca «Cota». Te pregunta el lado (arriba, abajo, izquierda o derecha) y pone la medida de la primera a la última, ya escrita. Arriba y abajo miden el ancho; izquierda y derecha, el alto."),
+    li("Compartir: ","menú ⋯ › «Compartir». Elige qué mandar: el PDF (plano y lista), la lista de materiales como texto, o la copia del plano para abrirla en otro teléfono. Toca «Compartir» y el teléfono abre su menú (WhatsApp, correo, Mensajes…). El PDF se arma al abrir el cuadro; cuando dice «Listo para mandar» ya puedes tocar. Si tu navegador no abre ese menú, usa «Guardar archivo» o «Copiar texto»; «WhatsApp» abre WhatsApp con la lista ya escrita. El PDF lleva el texto de verdad bajo el dibujo: se puede buscar y copiar."),
+    li("Cajetín y hoja: ","menú ⋯ › «Cajetín y hoja». Escribe la obra, la ubicación, quién dibujó y la fecha («Hoy» la pone sola). Puedes poner también la escala gráfica (una regla en metros que sigue la escala de la hoja), la flecha de norte y el aviso de «estimación» para que nadie lo tome por plano final. Salen abajo a la derecha de cada hoja y en el PDF; la obra y la fecha también salen arriba en la Lista."),
+    li("Foto de fondo: ","menú ⋯ › «Foto de fondo». Elige la foto de tu boceto (o un PDF escaneado) y queda detrás del plano para calcarla encima. Con un dedo la mueves, con dos la agrandas; abajo le bajas la opacidad, la giras un poco y, con «Calibrar», tocas dos puntos de la foto y escribes cuánto miden en la realidad para dejarla a escala. Se guarda solo en este aparato y no sale en el PDF salvo que pongas «Sale en el PDF»."),
+    li("Volver al 0,0: ","el primer botón de abajo a la derecha (un punto con dos flechas) te lleva a la esquina 0,0 de la hoja y muestra la hoja entera. Si te sales de la hoja se pone azul y dice «Volver a la hoja». «Ver todo el plano» (el de las cuatro esquinas) te lleva a donde está lo dibujado."),
     li("Elegir varias: ","toca «Varias», luego toca piezas (símbolos, textos, medidas, paredes) para sumarlas o quitarlas, o arrastra un recuadro para tomar todo lo de adentro. «Todas» elige todo. Con varias elegidas puedes moverlas, girarlas, alinearlas, copiarlas o borrarlas juntas."),
     li("Agrupar: ","con 2 o más elegidas, toca «Agrupar»; desde ahí, al tocar una pieza se elige todo el grupo y se mueve junto. «Nombre» le pone nombre (por ejemplo «Cocina»). Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez. Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo». «Desagrupar» suelta todo. En el menú ⋯ › «Grupos» están todos con su nombre, para elegirlos."),
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
     li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
-    li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. El PDF siempre sale completo."),
+    li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
     li("Machotes: ","en el menú, «Machotes y cuartos». «Armar un cuarto» te da cuatro paredes con sus medidas (ancho × largo, en metros). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras. «Plano en blanco» (en el menú) empieza de cero."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla o elegir el tamaño del papel (carta, doble carta, grande…). La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende»."),
+    li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos."),
+    li("Cajas: ","la lista de materiales ya cuenta las cajas de cada pieza (octagonal por luz, rectangular 2x4 por toma e interruptor, cuadrada 4x4 por 240 V y equipos). Para verlas en el plano, abre «Capas» y toca «Mostrar» en «Caja de cada pieza»: se dibujan bajo cada símbolo y salen en el PDF y en la leyenda. En «Más» › «Cajas de registro» hay registro octagonal, rectangular, caja de paso y registro de concreto en el suelo; se ponen donde van, viven en la capa «Cajas» (se pueden ocultar o bloquear) y entran a la lista."),
+    li("Cargas: ","en la pestaña Lista, toca «Cargas». Con un tablero en el plano, cada circuito muestra su carga en VA y amperios contra su pastilla, la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase en que queda y el diámetro del tubo; abajo, la potencia que se supone por pieza, que puedes cambiar (por ejemplo, un aire de 2 toneladas). Con «Editar» cambias la pastilla, el cable o repartes las piezas. Sale también en el PDF, sección E."),
     li("Precios de referencia: ","en la pestaña Lista, toca «Precios». Escribe dónde cotizas (una tienda) y el precio de cada material; si cambias de tienda puedes comparar, y el total te dice cuánto sale todo en cada una. Los precios se guardan en tu aparato, sirven para todos tus planos y se pasan en «Copia del plano». En el PDF solo salen si activas «Poner los precios en el PDF»."),
     li("Medidas para dibujar: ","en la pestaña Lista, toca «Medidas». Trae el plano con números (P = pared, V = ventana), tablas con las coordenadas en metros, cm o mm desde la esquina de abajo a la izquierda, y «Guardar DXF» para abrirlo en AutoCAD o SketchUp Pro.")
   ]),h("div",{class:"acts"},[mkBtn("Entendido","on",function(){d.hidden=true})])]));

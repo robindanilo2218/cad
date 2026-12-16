@@ -54,8 +54,8 @@ function prMoneda(n){
 
 /* ---------- qué filas de la lista llevan precio ---------- */
 function prUnidad(r){
-  if(r.k==="tubo")return"pieza";
-  if(/^(c8|c10|c12|c14|rg6|utp|tim)$/.test(r.k))return"m";
+  if(/^tubo/.test(r.k))return"pieza";
+  if(/^(c6|c8|c10|c12|c14|rg6|utp|tim)$/.test(r.k))return"m";
   return"c/u";
 }
 function prCant(r){var n=parseFloat(String(r.q).replace("~",""));return isFinite(n)?n:0}

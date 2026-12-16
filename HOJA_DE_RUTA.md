@@ -13,67 +13,45 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
-## Ya hecho
+## Ya hecho: la hoja y el PDF
+
+- Cajetín con la obra, la ubicación, quién dibujó y la fecha
+- Escala gráfica, flecha de norte y aviso de «estimación»
+- PDF con texto real, que se puede buscar y copiar
+- Compartir el PDF, la lista o la copia del plano por el menú del teléfono (WhatsApp, correo…)
+
+---
+
+## Ya hecho: el trabajo eléctrico
+
+- Circuitos a mano: pasar una salida a otro circuito y cambiar pastilla, calibre y nombre
+- Cargas por circuito, caída de tensión y diámetro de tubo
+- Cajas de cada pieza y cajas de registro (octagonal, rectangular, de concreto) con su capa
+
+---
+
+## Ya hecho: dibujar más cómodo
+
+- Foto de fondo para calcar un boceto, con calibración a escala
+- Capas propias: ocultar o bloquear un grupo con nombre como si fuera una capa
+- Botón «Volver a la hoja» que recentra desde el 0,0
+- Grupos con nombre: agrupar, nombrar, sumar y sacar piezas
+
+---
+
+## Ya hecho antes
 
 - Machote con IA: instrucciones para la IA, pegar el JSON en metros y abrirlo como plano
 - Precios de referencia: precio y lugar de cotización por material, totales por tienda
-- Grupos con nombre: agrupar, nombrar, sumar y sacar piezas, lista de grupos
-- Antes: hojas y niveles, papel grande, recorrido de tubería, capas y copia en archivo .json
+- Hojas y niveles, papel grande, recorrido de tubería, capas y copia en archivo .json
 
 ---
 
-## Siguiente 1: hoja más completa
+## Para que no sorprenda
 
-- Cajetín con nombre de obra, fecha y quién dibujó
-- Escala gráfica y flecha de norte
-- Aviso de «estimación» en el PDF para que nadie lo tome por plano final
-- Es poco trabajo y se nota al entregarlo
-
----
-
-## Siguiente 2: compartir sin servidor
-
-- Botón para compartir el PDF o la copia del plano por WhatsApp
-- Usa el menú de compartir del teléfono; no sube nada a ningún lado
-- Sirve para mandar el plano a un cliente o a un compañero
-
----
-
-## Siguiente 3: circuitos a mano
-
-- Hoy los circuitos salen solos desde el tablero
-- Poder mover una salida de un circuito a otro
-- Poder cambiar el calibre o la pastilla de un circuito
-
----
-
-## Siguiente 4: plano de fondo
-
-- Poner una foto o un PDF del plano como fondo para dibujar encima
-- También sirve para comprobar lo que armó la IA contra el original
-
----
-
-## Siguiente 5: cálculos
-
-- Cuadro de cargas por circuito
-- Caída de tensión por tramo
-- Diámetro de tubo según los cables que lleva
-
----
-
-## Siguiente 6: PDF con texto real
-
-- Hoy el PDF es una imagen
-- Con texto real se puede buscar y copiar
-- Pesa menos y se ve nítido al ampliar
-
----
-
-## Idea anotada: capas propias
-
-- Ocultar o bloquear un grupo completo, como si fuera una capa
-- Hoy las capas son por tipo de pieza (símbolos, textos, medidas…)
+- El PDF sigue siendo una imagen por hoja con el texto encima; para que pese menos y se vea nítido al ampliar habría que dibujarlo en vectores
+- La foto de fondo y las marcas de «Capas» viven en el aparato: no viajan en la copia del plano
+- La foto de fondo no sale en el PDF salvo que se pida
 
 ---
 

@@ -191,11 +191,11 @@ function numTag(g,x,y,s,col){
 function drawNums(g){
   var wl=wallLabs(),vl=winLabs();
   S.walls.forEach(function(w){
-    var gm=wallGeom(w);if(!gm)return;
+    var gm=wallGeom(w);if(!gm||!grpOn(w,true))return;
     numTag(g,(gm.A.x+gm.B.x)/2+gm.nx*17,(gm.A.y+gm.B.y)/2+gm.ny*17,wl[w.id],INK);
   });
   S.wins.forEach(function(v){
-    var s=winSpan(v);if(!s)return;
+    var s=winSpan(v);if(!s||!grpOn(v,true))return;
     numTag(g,(s.x1+s.x2)/2-s.nx*17,(s.y1+s.y2)/2-s.ny*17,vl[v.id],DGRN);
   });
 }
@@ -242,7 +242,7 @@ function dxfEsc(s){
   }
   return o;
 }
-var DXFLAY=[["0",7],["PAREDES_EJE",7],["VENTANAS",3],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
+var DXFLAY=[["0",7],["PAREDES_EJE",7],["VENTANAS",3],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
 function buildDXF(D,unit){
   var f=MU[unit].f,dec=unit==="m"?4:(unit==="cm"?3:2),ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   function F(v){var n=v*f;if(Math.abs(n)<Math.pow(10,-dec-1))n=0;return n.toFixed(dec)}
@@ -365,7 +365,7 @@ function readmeText(Ds,unit){
     "Unidades: "+u+". Al importar elige \""+u.charAt(0).toUpperCase()+u.slice(1)+"\".",
     "Origen (0,0): esquina de abajo a la izquierda de las paredes. X hacia la derecha, Y hacia arriba.",
     "Las paredes vienen como líneas por su eje (el centro de la pared); el grueso lo pones tú al dibujar.",
-    "","Capas: PAREDES_EJE, VENTANAS, TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
+    "","Capas: PAREDES_EJE, VENTANAS, TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), CAJAS (registros de paso, octagonales, rectangulares y de concreto), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
     ].concat(multi?["","Hay un archivo por hoja (nivel): "+Ds.map(function(q){return q.n}).join(", ")+". Todos empiezan en su propio 0,0; si vas a apilarlos, súbelos en Z o muévelos tú."]:[]).concat([
     "","Capa RECORRIDO: el recorrido de tubería (una línea por tramo), solo si estaba a la vista en el plano.",
     Ds.map(function(q){return(multi?q.n+": ":"")+"Paredes: "+q.D.walls.length+" · Ventanas: "+q.D.wins.length+" · Símbolos: "+q.D.syms.length}).join("\r\n"),""]).join("\r\n");
@@ -462,7 +462,7 @@ function renderMeasView(){
 function setListMode(m){listMode=m;refreshList();var v=$("viewList");if(v)v.scrollTop=0}
 function refreshList(){
   var m=listMode;
-  $("listPage").hidden=m!=="mat";$("measPage").hidden=m!=="meas";$("prPage").hidden=m!=="prec";
-  $("segMat").classList.toggle("on",m==="mat");$("segPre").classList.toggle("on",m==="prec");$("segMed").classList.toggle("on",m==="meas");
-  if(m==="meas")renderMeasView();else if(m==="prec")renderPrecios();else renderListView();
+  $("listPage").hidden=m!=="mat";$("measPage").hidden=m!=="meas";$("prPage").hidden=m!=="prec";$("carPage").hidden=m!=="car";
+  $("segMat").classList.toggle("on",m==="mat");$("segPre").classList.toggle("on",m==="prec");$("segCar").classList.toggle("on",m==="car");$("segMed").classList.toggle("on",m==="meas");
+  if(m==="meas")renderMeasView();else if(m==="prec")renderPrecios();else if(m==="car")renderCargas();else renderListView();
 }

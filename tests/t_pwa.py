@@ -35,8 +35,10 @@ for tag in ('rel="manifest"', 'rel="apple-touch-icon"', 'name="theme-color"', 'r
 for tag in ('rel="manifest"', 'rel="apple-touch-icon"', 'serviceWorker', 'sw.js'):
     chk('Claude/artifact build does NOT have ' + tag, tag not in art)
 chk('sw.js has a version and no leftover markers', '@@' not in sw and 'var VERSION = "' in sw and len(sw.split('var VERSION = "')[1].split('"')[0]) == 10)
-chk('no http(s) addresses in the site page except the SVG namespace',
-    [u for u in __import__('re').findall(r'https?://[^"\' )<]+', site) if u != 'http://www.w3.org/2000/svg'] == [])
+# la página no carga nada de afuera: solo el espacio de nombres del SVG y el enlace de «WhatsApp» del cuadro Compartir
+# (un enlace común, que el navegador abre solo cuando la persona lo toca)
+chk('no http(s) addresses in the site page except the SVG namespace and the WhatsApp share link',
+    [u for u in __import__('re').findall(r'https?://[^"\' )<]+', site) if u not in ('http://www.w3.org/2000/svg', 'https://wa.me/?text=')] == [])
 
 # ---------- 2) un servidor de prueba (como GitHub Pages: copia del navegador por 10 minutos) ----------
 tmp = tempfile.mkdtemp(prefix='plano_site_')

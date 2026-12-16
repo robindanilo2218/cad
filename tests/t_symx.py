@@ -28,10 +28,10 @@ with sync_playwright() as p:
     ok('toast says AC1 agregado', 'AC1 agregado' in pg.inner_text('#toast'), pg.inner_text('#toast'))
     # palette
     pg.click('#tools [data-tool="mas"]'); pg.wait_for_timeout(120)
-    ok('palette opens with 19 symbols', pg.locator('#dlg .pb').count()==19, pg.locator('#dlg .pb').count())
+    ok('palette opens with 22 symbols (with the registry boxes)', pg.locator('#dlg .pb').count()==22, pg.locator('#dlg .pb').count())
     names = [pg.locator('#dlg .pb').nth(i).inner_text().strip() for i in range(pg.locator('#dlg .pb').count())]
     print(names)
-    ok('palette has group titles', pg.locator('#dlg .sec').count()==5)
+    ok('palette has group titles', pg.locator('#dlg .sec').count()==6)
     e.shot('symx_palette')
     pg.click('#dlg .pb[data-sym="vent"]'); pg.wait_for_timeout(100)
     ok('dialog closes and tool is vent', e.st()['tool']=='vent' and pg.evaluate("document.getElementById('dlg').hidden"), e.st()['tool'])
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     acid = [s for s in S['syms'] if s['t']=='ac'][0]['id']
     pg.evaluate("(id)=>window.__plano.selone('sym',id)", acid); pg.wait_for_timeout(100)
     opts = pg.evaluate("[...document.querySelectorAll('#insp select option')].map(o=>o.textContent)")
-    ok('type select lists base + new types', len(opts)==24 and 'Aire acondicionado' in opts, len(opts))
+    ok('type select lists base + new types', len(opts)==27 and 'Aire acondicionado' in opts, len(opts))
     ok('card title is AC1', pg.inner_text('#insp .ti span').strip()=='AC1', pg.inner_text('#insp .ti span'))
     pg.click('#insp button:has-text("Girar")'); pg.wait_for_timeout(80)
     ok('rotate 90', [s for s in e.S()['syms'] if s['id']==acid][0].get('rot')==90)

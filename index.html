@@ -59,6 +59,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #hint{position:absolute;left:50%;top:54px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 72px);padding:5px 12px;border-radius:14px;background:rgba(29,39,66,.82);color:#fff;font-size:13px;line-height:1.3;text-align:center;pointer-events:none;white-space:normal;overflow:hidden}
 #zoomBtns{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
 #zoomBtns.up{bottom:auto;top:8px}
+#zHome{position:relative}
+#zHome.lost{background:var(--acc);border-color:var(--acc)}
+#zHome.lost svg{stroke:#fff}
+#zHome.lost::before{content:"Volver a la hoja";position:absolute;right:46px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:7px 11px;border-radius:15px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(20,30,50,.3);pointer-events:none}
 #insp.top{bottom:auto;top:54px}
 #hojas{flex:none;display:flex;gap:6px;align-items:center;padding:5px 8px;background:var(--bar);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 #hojas::-webkit-scrollbar{display:none}
@@ -82,17 +86,46 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg .rc .rt b{display:block;font-weight:700}
 #dlg .rc small,#dlg .rf small{display:block;color:var(--mut);font-size:12px;font-weight:400}
 #dlg .rc .rn{flex:none;text-align:right;font-size:13.5px;font-weight:600}
+#dlg .rc .bt{flex:none}
 #dlg .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #dlg .rf{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut)}
 #dlg .rf input{width:100%;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff;text-align:center}
 #dlg .rpiso{margin-top:8px}
+#dlg .cpo{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff;font:inherit;color:var(--text);cursor:pointer}
+#dlg .cpo b{display:block;font-size:15px}
+#dlg .cpo small{display:block;margin-top:2px;color:var(--mut);font-size:12.5px;font-weight:400}
+#dlg .cpo[aria-checked=true]{border-color:var(--acc);background:#eef1ff;box-shadow:0 0 0 1px var(--acc) inset}
+#dlg .cpck{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+#dlg .cpck input{width:20px;height:20px;flex:none}
+#dlg textarea.cpv{height:150px;margin-top:10px}
+#dlg .cpst{margin:10px 0 0;font-size:13.5px}
+#dlg .cpa{margin-top:10px}
+#dlg a.bt{text-decoration:none;color:var(--text)}
+#dlg .cjl{margin-top:8px}
+#dlg .msg[hidden]{display:none}
+#dlg img.fdth{display:block;max-width:100%;max-height:150px;margin:8px auto 4px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#fdbar{position:absolute;left:8px;right:56px;bottom:8px;z-index:6;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px rgba(20,30,50,.22)}
+#fdbar[hidden]{display:none}
+#fdbar .ft{flex:1 1 100%;font-weight:700;font-size:13.5px;line-height:1.25}
+#fdbar .fo{flex:1 1 100%;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:var(--mut)}
+#fdbar .fo span{flex:none;min-width:98px}
+#fdbar .fo input{flex:1;min-width:80px;height:28px}
+#fdbar .fr{flex:1 1 100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#fdbar .fl{font-size:12px;font-weight:700;color:var(--mut)}
+#fdbar .bt.sq.ar{width:40px;height:36px;font-size:19px}
+#dlg .cjl input{text-align:left}
+#dlg .cjpw{position:sticky;top:-16px;z-index:3;background:#fff;padding:10px 0 6px}
+#dlg svg.cjp{display:block;width:100%;height:170px;border:1px solid var(--line);border-radius:8px;background:#fffefb;margin:0}
+#dlg svg.cjp text{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;fill:var(--ink);text-rendering:geometricPrecision}
+#dlg svg.cjp text.hand{font-family:"Caveat","Segoe Script",cursive;font-weight:700}
 #dlg .rpiso span{flex:1;font-size:14px;font-weight:600}
 #layBtn b{min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
 #layBtn b[hidden],#layBtn[hidden],#layers[hidden],#recBtn[hidden]{display:none}
-#layers{position:absolute;right:8px;top:54px;width:min(300px,calc(100% - 16px));padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,30,50,.25);display:flex;flex-direction:column;gap:6px}
+#layers{position:absolute;right:8px;top:54px;width:min(300px,calc(100% - 16px));padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,30,50,.25);display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 62px - var(--ih,0px));overflow:auto}
 #layers .lh{display:flex;align-items:center;justify-content:space-between;font-size:15px}
 #layers .lr{display:flex;align-items:center;gap:6px}
-#layers .ln{flex:1;font-size:14px;font-weight:600}
+#layers .ln{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#layers .lsec{font-size:12px;font-weight:700;color:var(--mut);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
 #layers .lp{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 #layers .fine{font-size:12px;color:var(--mut);margin:2px 0 0;line-height:1.35}
 #insp{position:absolute;left:8px;right:56px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px rgba(20,30,50,.22)}
@@ -217,6 +250,22 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .page .xrow button.add{color:#fff;background:var(--ink);padding:0 10px;font-size:14px}
 .page .xrow .xn{flex:none;width:30px;text-align:center;font-size:20px}
 .page .par{display:flex;align-items:center;gap:8px;min-height:32px;font-size:15.5px;flex-wrap:wrap}
+.page .cc{position:relative;margin:0 0 0;padding:0 0 0 0}
+.page .cc .c1{display:flex;align-items:baseline;gap:8px;min-height:32px;line-height:32px;font-size:18px}
+.page .cc .c1 b{flex:none;font:700 25px/32px "Caveat","Segoe Script",cursive;color:var(--ink)}
+.page .cc .c1 .cn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page .cc .c1 .st{flex:none;font-size:14.5px;color:var(--mut)}
+.page .cc.lv1 .c1 .st{color:#b45309;font-weight:700}
+.page .cc.lv2 .c1 .st{color:var(--red);font-weight:700;text-transform:uppercase}
+.page .cc .c2,.page .cc .c3{min-height:32px;line-height:32px;font-size:15px;color:var(--ink)}
+.page .cc .c3{color:var(--mut)}
+.page .cc .c4{min-height:32px;line-height:32px;font-size:14.5px;color:var(--red)}
+.page .cc .c1 .mini{flex:none;height:28px;align-self:center}
+.page .cmal{color:var(--red);font-weight:700}
+.page .cvr{display:flex;align-items:center;gap:8px;min-height:32px;font-size:16px;flex-wrap:wrap}
+.page .cvr .cvn{flex:1;min-width:120px}
+.page .cvr input{width:84px;height:28px;text-align:right;border:1.5px solid rgba(31,47,194,.5);border-radius:6px;background:#fff;font:17px "Patrick Hand",cursive;color:var(--ink);padding:0 6px}
+.page .cvr .cvu{color:var(--mut);font-size:14px}
 .page .par input{width:52px;height:28px;text-align:center;border:1.5px solid rgba(31,47,194,.5);border-radius:6px;background:#fff;font:17px "Patrick Hand",cursive;color:var(--ink)}
 .seg{max-width:780px;margin:0 auto 10px;display:flex;gap:6px}
 .seg button{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:15px}
@@ -274,6 +323,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
       <div id="hint" hidden></div>
       <div id="toast" hidden></div>
       <div id="zoomBtns">
+        <button class="ib sm" id="zHome" type="button" title="Volver al punto 0,0 de la hoja" aria-label="Volver al punto 0,0 de la hoja (esquina de arriba a la izquierda) y ver la hoja entera"><svg viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="2"/><path d="M9 6.5h11M17 4l3 2.5-3 2.5M6.5 9v11M4 17l2.5 3 2.5-3"/></svg></button>
         <button class="ib sm" id="zIn" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="ib sm" id="zFit" aria-label="Ver todo el plano"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button class="ib sm" id="zOut" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -281,13 +331,14 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
       <div id="insp" hidden></div>
     </section>
     <section id="viewList" hidden>
-      <div class="seg" id="listSeg"><button type="button" id="segMat" class="on">Materiales</button><button type="button" id="segPre">Precios</button><button type="button" id="segMed">Medidas</button></div>
+      <div class="seg" id="listSeg"><button type="button" id="segMat" class="on">Materiales</button><button type="button" id="segPre">Precios</button><button type="button" id="segCar">Cargas</button><button type="button" id="segMed">Medidas</button></div>
       <div class="page" id="listPage">
         <h1>Lista de materiales</h1>
         <div class="sub0">instalación eléctrica · se arma sola con los símbolos del plano</div>
         <div id="bom"></div>
       </div>
       <div class="page" id="prPage" hidden></div>
+      <div class="page" id="carPage" hidden></div>
       <div class="page" id="measPage" hidden></div>
     </section>
     <div id="menu" hidden></div>
@@ -398,7 +449,7 @@ function circ(g,cx,cy,r,col,w,op){
 
 /* ---------- texto: en pantalla es <text>; al exportar se junta aparte y se dibuja en el lienzo ---------- */
 var TXSINK=null;
-var LAY={lock:{},hide:{}};   // capas bloqueadas u ocultas (solo para trabajar en pantalla)
+var LAY={lock:{},hide:{},grp:{}};   // capas bloqueadas u ocultas (solo para trabajar en pantalla); grp: grupos con nombre ocultos o bloqueados
 function tx(g,x,y,s,o){
   o=o||{};
   var size=o.size||17,anchor=o.anchor||"start";
@@ -607,7 +658,7 @@ function ensureShape(st){
     var v=Number(st.par[q[0]]);st.par[q[0]]=(v>=q[2]&&v<=q[3])?(q[0]==="nl"||q[0]==="nt"?Math.round(v):v):q[1];
   });
   if(st.par.pt!=="p")st.par.pt="t";
-  st.par.rc=st.par.rc===0?0:1;st.par.rv=st.par.rv?1:0;
+  st.par.rc=st.par.rc===0?0:1;st.par.rv=st.par.rv?1:0;st.par.cg=st.par.cg===0?0:1;st.par.bx=st.par.bx?1:0;
   if(!(st.ppm>0))st.ppm=75;if(!(st.seq>0))st.seq=1000;
   if(typeof st.listNotes!=="string")st.listNotes="";
   [st.syms,st.txts,st.dims,st.walls,st.wins].forEach(function(a){a.forEach(function(o){if(typeof o.g!=="string"||!o.g||o.g.length>=40)delete o.g})});
@@ -644,6 +695,7 @@ function ensureShape(st){
     });
     if(any)st.links=ls;else delete st.links;
   }
+  if(st.cj!==undefined){var cjl=cjClean(st.cj);if(cjl)st.cj=cjl;else delete st.cj}
   st.v=1;
   normWinsOn(st);
   cleanGroupsIn(st);
@@ -655,6 +707,44 @@ function cleanGroupsIn(st){
   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
   cleanGroupNames(st);
+  cleanCircIn(st);
+  cleanCalcIn(st);
+  cleanFondoIn(st);
+}
+/* circuitos fijados a mano: st.cc = {id de la pieza: etiqueta del circuito}, st.cq = {etiqueta: {brk, cab, nm}}.
+   Solo quedan las piezas que existen y las etiquetas que tienen alguna pieza */
+function cleanCircIn(st){
+  if(st.cc===undefined&&st.cq===undefined)return;
+  var ids={};allSyms(st).forEach(function(q){ids[q.id]=1});
+  var cc={},cq={},used={},any=false,anyq=false;
+  var src=(st.cc&&typeof st.cc==="object"&&!Array.isArray(st.cc))?st.cc:{};
+  Object.keys(src).forEach(function(k){
+    var t=src[k];
+    if(ids[k]&&typeof t==="string"&&/^[A-Za-z0-9]{1,6}$/.test(t)){cc[k]=t;used[t]=1;any=true}
+  });
+  var qs=(st.cq&&typeof st.cq==="object"&&!Array.isArray(st.cq))?st.cq:{};
+  Object.keys(qs).forEach(function(t){
+    var q=qs[t];if(!used[t]||!q||typeof q!=="object"||Array.isArray(q))return;
+    var o={},n=0;
+    if(typeof q.brk==="string"&&REC_BRKS.indexOf(q.brk)>=0){o.brk=q.brk;n++}
+    if(typeof q.cab==="string"&&REC_CABS.indexOf(q.cab)>=0){o.cab=q.cab;n++}
+    if(typeof q.nm==="string"&&q.nm.trim()){o.nm=q.nm.trim().slice(0,24);n++}
+    if(n){cq[t]=o;anyq=true}
+  });
+  if(any)st.cc=cc;else delete st.cc;
+  if(anyq)st.cq=cq;else delete st.cq;
+}
+/* st.cv: potencia (VA) que se supone por tipo de pieza, solo los tipos conocidos y los que cambiaste */
+function cleanCalcIn(st){
+  if(st.cv===undefined)return;
+  var o={},n=0,src=(st.cv&&typeof st.cv==="object"&&!Array.isArray(st.cv))?st.cv:{};
+  Object.keys(src).forEach(function(t){
+    var v=src[t];
+    if(CAL_VA[t]==null||typeof v!=="number"||!isFinite(v)||v<0||v>100000)return;
+    v=Math.round(v);if(v===CAL_VA[t])return;
+    o[t]=v;n++;
+  });
+  if(n)st.cv=o;else delete st.cv;
 }
 function cleanGroups(){cleanGroupsIn(S)}
 /* nombres de los grupos (st.gn = {id del grupo: nombre}): solo se guardan los de grupos que existen en alguna hoja */
@@ -904,13 +994,13 @@ function paperLines(g){
   el(g,"line",{x1:80,y1:0,x2:80,y2:PH,stroke:MARG,"stroke-width":1.4});
 }
 var maskN=0;
-function drawWalls(g){
+function drawWalls(g,list){
   var id="wm"+(maskN++);
   var defs=el(g,"defs",{}),mask=el(defs,"mask",{id:id,maskUnits:"userSpaceOnUse",x:-60,y:-60,width:PW+120,height:PH+120});
   el(mask,"rect",{x:-60,y:-60,width:PW+120,height:PH+120,fill:"#fff"});
   var mg=el(mask,"g",{stroke:"#000","stroke-width":WT,fill:"none","stroke-linecap":"square"});
   var ig=el(g,"g",{mask:"url(#"+id+")",stroke:INK,"stroke-width":WT+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
-  S.walls.forEach(function(w){
+  (list||S.walls).forEach(function(w){
     var gm=wallGeom(w);if(!gm)return;
     var a={x1:gm.A.x,y1:gm.A.y,x2:gm.B.x,y2:gm.B.y};
     el(mg,"line",a);el(ig,"line",a);
@@ -992,6 +1082,10 @@ function drawLegend(g,refs){
   XSYM_ORDER.forEach(function(t){
     if(c[t])rows.push([function(gs,x,y,k,gt,ax,ay){xShape(gs,t,x,y);xLabels(gt,t,ax,ay,null,k)},SYMX[t].leg,c[t],symRange(t,refs),SYMX[t].n]);
   });
+  if(S.par&&S.par.bx){
+    var cj=cajasCuenta();
+    CAJ_LEG.forEach(function(q){if(cj[q[0]])rows.push([function(gs,x,y){cajaShape(gs,q[0],x,y,null,.62)},q[1],cj[q[0]],"",q[2]]);});
+  }
   if(S.wins.length)rows.push([function(g,x,y){winGlyph(g,x-15,y,x+15,y,0,1)},"Ventana",null,"","Ventana"]);
   if(off.length)rows.push([function(g,x,y){outlet(g,x,y,.5);scrib(g,x,y)},"Símbolo tachado (no contado)",off.length,refs[off[0].id]+(off.length>1?"–"+refs[off[off.length-1].id]:""),"Símbolo tachado"]);
   /* con pocas filas se ve como siempre; con muchas se juntan y los dibujos se achican; si aun así no caben, el resto va a la Lista */
@@ -1021,7 +1115,9 @@ function drawLegend(g,refs){
 }
 /* hoja 1 completa (la usan la pantalla y el PDF) */
 function drawPlan(g,screen){
-  el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+  /* con foto de fondo, en pantalla el papel y la foto van aparte (gBg, debajo); al exportar, la foto sale solo si se activó */
+  if(!(screen&&fondoVisible()))el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+  if(!screen)fondoDraw(g);
   paperLines(g);
   var refs=computeRefs();
   /* en pantalla las capas ocultas no se dibujan y las bloqueadas se ven tenues; al exportar sale todo completo */
@@ -1030,16 +1126,41 @@ function drawPlan(g,screen){
     if(LAY.hide[k])return null;
     return LAY.lock[k]?el(g,"g",{opacity:.4}):g;
   }
-  var gl=layer("wall");if(gl)drawWalls(gl);
-  gl=layer("win");if(gl)S.wins.forEach(function(v){srand(hashStr(v.id));drawWin(gl,v)});
-  gl=layer("dim");if(gl)S.dims.forEach(function(d){srand(hashStr(d.id));drawDim(gl,d)});
-  gl=layer("txt");if(gl)S.txts.forEach(function(t){drawText(gl,t)});
+  /* capas propias (grupos con nombre): en pantalla, lo de un grupo oculto no se dibuja y lo de uno bloqueado se ve tenue */
+  var gdim={};
+  function split(list){
+    if(!screen||!Object.keys(LAY.grp).length)return{show:list,dim:[]};
+    var show=[],dim=[];
+    list.forEach(function(o){var r=o.g?grpFlag(o.g):null;if(!r)show.push(o);else if(!r.h)dim.push(o)});
+    return{show:show,dim:dim};
+  }
+  function dimOf(gl,key){
+    if(gl.getAttribute("opacity"))return gl;   // la capa entera ya está tenue
+    return gdim[key]||(gdim[key]=el(gl,"g",{opacity:.4}));
+  }
+  function each(gl,key,list,fn){
+    var sp=split(list);
+    sp.show.forEach(function(o){fn(gl,o)});
+    if(sp.dim.length){var gd=dimOf(gl,key);sp.dim.forEach(function(o){fn(gd,o)})}
+  }
+  var gl=layer("wall");
+  if(gl){
+    var sw=split(S.walls);
+    drawWalls(gl,sw.show);
+    if(sw.dim.length)drawWalls(dimOf(gl,"wall"),sw.dim);
+  }
+  gl=layer("win");if(gl)each(gl,"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
+  gl=layer("dim");if(gl)each(gl,"dim",S.dims,function(q,d){srand(hashStr(d.id));drawDim(q,d)});
+  gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
   gl=layer("rec");if(gl)drawRecorrido(gl);
-  gl=layer("sym");if(gl)S.syms.forEach(function(s){drawSym(gl,s,refs)});
+  gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim)}
+  gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){drawSym(q,s,refs)});
+  gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){drawSym(q,s,refs)});
   if(screen)drawLinkMode(g);
   if(screen&&showNums)drawNums(g);
   srand(4242);drawLegend(g,refs);
   drawHojaTag(g);
+  drawMarks(g);
 }
 /* con varias hojas, cada una lleva su nombre arriba a la derecha (se arma sola con el nombre de la hoja) */
 function drawHojaTag(g){
@@ -1094,15 +1215,24 @@ function computeBOM(){
   if(c.sw)A.push({k:"plS",q:String(c.sw),d:"Placa para interruptor sencillo",r:""});
   if(X.plate)A.push({k:"plX",q:String(X.plate),d:"Placas para interruptores y tomas especiales",r:""});
   if(rutas){
-    var tuboM=useR?RR.tubo+X.low*m:rutas*m;
-    Bq.push({k:"tubo",q:"~"+Math.ceil(tuboM*mar/3),d:"Tubo conduit PVC ½\" x 3 m",r:"~"+Math.round(tuboM)+" m"+(useR?" de recorrido":"")+" + "+S.par.mar+" %"});
-    var n12=c.t120+(X.cab["12"]||0),n14=c.luz+c.sw+(X.cab["14"]||0),n10=c.t240+(X.cab["10"]||0),n8=X.cab["8"]||0;
+    var tuboM=useR?RR.tubo+X.low*m:rutas*m,gruesos=0;
+    /* con el recorrido, los circuitos que no caben en ½" (cable grueso o muchos conductores) llevan tubo más ancho: fila aparte */
+    if(useR)CAL_TUBOS.forEach(function(q,i){if(i&&RR.tuboD[q[0]])gruesos+=RR.tuboD[q[0]]});
+    if(tuboM-gruesos>.05||!gruesos)Bq.push({k:"tubo",q:"~"+Math.ceil((tuboM-gruesos)*mar/3),d:"Tubo conduit PVC ½\" x 3 m",r:"~"+Math.round(tuboM-gruesos)+" m"+(useR?" de recorrido":"")+" + "+S.par.mar+" %"});
+    if(useR)CAL_TUBOS.forEach(function(q,i){
+      if(i&&RR.tuboD[q[0]])Bq.push({k:q[2],q:"~"+Math.ceil(RR.tuboD[q[0]]*mar/3),d:"Tubo conduit PVC "+q[0]+" x 3 m (cable grueso)",r:"~"+Math.round(RR.tuboD[q[0]])+" m de recorrido + "+S.par.mar+" %"});
+    });
+    var n12=c.t120+(X.cab["12"]||0),n14=c.luz+c.sw+(X.cab["14"]||0),n10=c.t240+(X.cab["10"]||0),n8=X.cab["8"]||0,n6=0;
+    /* con el recorrido, qué calibres hay lo dicen los circuitos (que se pueden cambiar a mano) */
+    if(useR){n12=RR.cab["12"]>0?1:0;n14=RR.cab["14"]>0?1:0;n10=RR.cab["10"]>0?1:0;n8=RR.cab["8"]>0?1:0;n6=RR.cab["6"]>0?1:0}
+    var neuC=useR&&RR.circuits.some(function(q){return q.oc});   // si cambiaste un calibre, ya no se dice «para qué» es cada uno
     /* metros de cable por calibre: del recorrido real, o (sin tablero) salida por salida */
     function cm(g,n){return useR?(RR.cab[g]||0):n*m*3}
-    if(n12)Bq.push({k:"c12",q:"~"+up10(cm("12",n12)*mar)+" m",d:"Cable THHN #12 (tomas: fase, neutro y tierra)",r:""});
-    if(n14)Bq.push({k:"c14",q:"~"+up10(cm("14",n14)*mar)+" m",d:"Cable THHN #14 (luces e interruptores)",r:""});
-    if(n10)Bq.push({k:"c10",q:"~"+up10(cm("10",n10)*mar)+" m",d:(c.t240&&!X.cab["10"])?"Cable THHN #10 (toma 240 V: dos fases y tierra)":"Cable THHN #10 (240 V: dos fases y tierra)",r:""});
-    if(n8)Bq.push({k:"c8",q:"~"+up10(cm("8",n8)*mar)+" m",d:"Cable THHN #8 (estufa: dos fases y tierra)",r:""});
+    if(n12)Bq.push({k:"c12",q:"~"+up10(cm("12",n12)*mar)+" m",d:neuC?"Cable THHN #12":"Cable THHN #12 (tomas: fase, neutro y tierra)",r:""});
+    if(n14)Bq.push({k:"c14",q:"~"+up10(cm("14",n14)*mar)+" m",d:neuC?"Cable THHN #14":"Cable THHN #14 (luces e interruptores)",r:""});
+    if(n10)Bq.push({k:"c10",q:"~"+up10(cm("10",n10)*mar)+" m",d:neuC?"Cable THHN #10":(c.t240&&!X.cab["10"])?"Cable THHN #10 (toma 240 V: dos fases y tierra)":"Cable THHN #10 (240 V: dos fases y tierra)",r:""});
+    if(n8)Bq.push({k:"c8",q:"~"+up10(cm("8",n8)*mar)+" m",d:neuC?"Cable THHN #8":"Cable THHN #8 (estufa: dos fases y tierra)",r:""});
+    if(n6)Bq.push({k:"c6",q:"~"+up10(cm("6",n6)*mar)+" m",d:"Cable THHN #6",r:""});
     if(X.cab.rg6)Bq.push({k:"rg6",q:"~"+up10(X.cab.rg6*m*mar)+" m",d:"Cable coaxial RG6 (tomas de TV)",r:""});
     if(X.cab.utp)Bq.push({k:"utp",q:"~"+up10(X.cab.utp*m*mar)+" m",d:"Cable de red UTP Cat6 (tomas de datos)",r:""});
     if(X.cab.tim)Bq.push({k:"tim",q:"~"+up10(X.cab.tim*m*mar)+" m",d:"Cable de timbre #18, 2 hilos",r:""});
@@ -1115,22 +1245,27 @@ function computeBOM(){
     var parts=[];
     function pa(n,what){parts.push(n+(parts.length?" de ":(n===1?" pastilla de ":" pastillas de "))+what)}
     var B15=c.luz+c.sw+(X.brk["15"]||0)>0?1:0,B20=Math.ceil((c.t120+(X.brk["20"]||0))/4),Bd20=X.brk.d20||0,B30=c.t240+(X.brk["2p30"]||0),B40=X.brk["2p40"]||0;
+    var Bx={"30":0,"2p20":0,"2p50":0},neuB=false;   // pastillas que solo salen si se eligieron a mano; neuB: si cambiaste alguna, ya no se dice «para qué» es cada una
     if(useR){
       /* con el recorrido, las pastillas son los circuitos que salieron */
       B15=B20=Bd20=B30=B40=0;
+      neuB=RR.circuits.some(function(q){return q.ob});
       RR.circuits.forEach(function(q){
-        if(q.brk==="15")B15++;else if(q.brk==="20")B20++;else if(q.brk==="d20")Bd20++;else if(q.brk==="2p30")B30++;else if(q.brk==="2p40")B40++;
+        if(q.brk==="15")B15++;else if(q.brk==="20")B20++;else if(q.brk==="d20"){if(neuB)B20++;else Bd20++}else if(q.brk==="2p30")B30++;else if(q.brk==="2p40")B40++;else if(Bx[q.brk]!=null)Bx[q.brk]++;
       });
       RR.circuits.forEach(function(q){
         Cq.push({k:"cir"+q.n,q:q.name,d:q.label+" · pastilla "+REC_BRK[q.brk]+" · cable #"+q.cab,
           r:q.refs+" · "+q.sal+(q.sal===1?" salida · ":" salidas · ")+recM(q.tubo)+" m de tubo"+(hojaCount()>1?" · "+hojaViews()[q.h].n:"")});
       });
     }
-    if(B15>0)pa(B15,"15 A (luces)");
-    if(B20>0)pa(B20,"20 A (tomas)");
+    if(B15>0)pa(B15,neuB?"15 A":"15 A (luces)");
+    if(B20>0)pa(B20,neuB?"20 A":"20 A (tomas)");
     if(Bd20)pa(Bd20,"20 A (bomba)");
-    if(B30>0)pa(B30,"2 polos 30 A (240 V"+(X.brk["2p30"]?" y equipos":"")+")");
-    if(B40)pa(B40,"2 polos 40 A (estufa)");
+    if(Bx["30"])pa(Bx["30"],"30 A");
+    if(Bx["2p20"])pa(Bx["2p20"],"2 polos 20 A");
+    if(B30>0)pa(B30,neuB?"2 polos 30 A":"2 polos 30 A (240 V"+(X.brk["2p30"]?" y equipos":"")+")");
+    if(B40)pa(B40,neuB?"2 polos 40 A":"2 polos 40 A (estufa)");
+    if(Bx["2p50"])pa(Bx["2p50"],"2 polos 50 A");
     if(parts.length)sub="sugerido: "+joinY(parts);
   }
   S.extras.forEach(function(e){D.push({k:e.id,q:String(e.qty),d:e.name,r:"",ex:e})});
@@ -1270,6 +1405,8 @@ function listPages(){
   if(!S.extras.length)items.push({t:"sub",s:"(ninguno)"});
   S.extras.forEach(function(e){var r={k:e.id,q:String(e.qty),d:e.name,r:""};items.push(prDe2({t:"row",r:r,lines:wrapW(e.name,17.5,560)},prFilaDe(r,true,"D")))});
   items.push({t:"gap"});
+  var CI=calcItems();
+  if(CI.length){CI.forEach(function(x){items.push(x)});items.push({t:"gap"})}
   items.push({t:"head",s:"Para confirmar"});
   var notes=B.pre.concat(S.listNotes.split("\n").map(function(l){return l.trim()}).filter(Boolean),B.post);
   notes.forEach(function(n){items.push({t:"note",lines:wrapW("- "+n,15.5,690)})});
@@ -1311,9 +1448,17 @@ function drawListSheet(g,pi,pages){
     }
     else if(it.t==="sub"){(it.lines||[it.s]).forEach(function(l){tx(g,228,y-6,l,{size:14.5,fill:RED,op:.9});y+=30})}
     else if(it.t==="note"){it.lines.forEach(function(l,i){tx(g,108+(i?14:0),y-6,l,{size:15.5});y+=30})}
+    else if(it.t==="car"){
+      /* un circuito de «Cargas»: nombre y estado, luego sus números; los avisos van en rojo */
+      tx(g,108,y-6,it.lines[0],{size:19});
+      tx(g,806,y-6,it.st,{anchor:"end",size:15.5,fill:it.lv?RED:INK,op:it.lv?1:.75});
+      for(var i=1;i<it.lines.length;i++)tx(g,130,y-6+i*30,it.lines[i],{size:i<3?15:14.5,fill:i<3?INK:RED,op:i<3?.9:1});
+      y+=it.lines.length*30;
+    }
     else if(it.t==="total"){tx(g,108,y-6,it.s,{size:25,cls:"hand",fill:RED,jit:.4});y+=30}
     else y+=30;
   });
+  srand(7100+pi);drawListMarks(g);
 }
 function boxDraw(g,x,y,done){
   var o={amp:.2,single:true,over:1};
@@ -1393,6 +1538,22 @@ function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
   var vw=r.width/view.k,vh=r.height/view.k;
   svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
+  var zh=$("zHome");if(zh)zh.classList.toggle("lost",viewLost());
+}
+/* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
+function viewLost(){
+  var r=stageRect();if(!r.width||!r.height)return false;
+  var vw=r.width/view.k,vh=r.height/view.k,x0=view.cx-vw/2,y0=view.cy-vh/2;
+  var ox=Math.min(x0+vw,PW)-Math.max(x0,0),oy=Math.min(y0+vh,PH)-Math.max(y0,0);
+  return ox<.5*Math.min(PW,vw)||oy<.5*Math.min(PH,vh);
+}
+/* botón del punto 0,0: se ve la hoja entera con su esquina 0,0 (arriba a la izquierda) arriba a la izquierda de la pantalla */
+function goOrigin(){
+  var r=stageRect();if(!r.width||!r.height)return;
+  var pad=10;
+  view.k=Math.min(r.width/(PW+pad*2),r.height/(PH+pad*2));
+  view.cx=r.width/view.k/2-pad;view.cy=r.height/view.k/2-pad;
+  clampView();applyView();renderOverlay();
 }
 function zoomAt(f,sx,sy){
   var r=stageRect(),w0=sx==null?{x:view.cx,y:view.cy}:toWorld(sx,sy),kl=kLimits(),k2=clamp(view.k*f,kl[0],kl[1]);
@@ -1422,6 +1583,7 @@ function fitBox(b,pad){
 function render(){
   if(!gDyn)return;
   gDyn.textContent="";TXSINK=null;
+  fondoSync();layBadge();
   drawPlan(gDyn,true);
   renderOverlay();
   syncInsp();
@@ -1484,6 +1646,7 @@ function renderOverlay(){
   gOv.textContent="";
   var k=view.k;
   el(gOv,"rect",{x:0,y:0,width:PW,height:PH,fill:"none",stroke:"rgba(20,30,50,.38)","stroke-width":1/k});
+  if(fdEdit)fondoOverlay(gOv);
   if(drag&&drag.kind==="newwall"&&drag.b){
     el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
     el(gOv,"circle",{cx:drag.a.x,cy:drag.a.y,r:5/k,fill:SELC});el(gOv,"circle",{cx:drag.b.x,cy:drag.b.y,r:5/k,fill:SELC});
@@ -1544,31 +1707,37 @@ function pickHandle(p){
   return best;
 }
 function layerOn(k,any){return!LAY.hide[k]&&(any||!LAY.lock[k])}
+/* la capa de una pieza: casi siempre es su tipo; las cajas de registro (símbolos) tienen la suya */
+function objLayer(kind,id){
+  if(kind==="sym"){var o=symById(id);return o?symLay(o.t):"sym"}
+  return kind;
+}
 function pickObj(p,any){
   var k=view.k,i,o,d,bd,best=null;
-  if(layerOn("sym",any)){
-    bd=Math.max(15,19/k);
-    for(i=0;i<S.syms.length;i++){o=S.syms[i];d=dist(p.x,p.y,o.x,o.y);if(d<=bd){bd=d;best={kind:"sym",id:o.id}}}
-    if(best)return best;
+  bd=Math.max(15,19/k);
+  for(i=0;i<S.syms.length;i++){
+    o=S.syms[i];if(!objOn("sym",o,any))continue;
+    d=dist(p.x,p.y,o.x,o.y);if(d<=bd){bd=d;best={kind:"sym",id:o.id}}
   }
+  if(best)return best;
   var pad=Math.max(3,6/k);
   if(layerOn("txt",any)){
-    for(i=S.txts.length-1;i>=0;i--)if(hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};
+    for(i=S.txts.length-1;i>=0;i--)if(grpOn(S.txts[i],any)&&hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};
   }
   var tl=Math.max(8,13/k);
   if(layerOn("dim",any)){
     bd=tl;
-    for(i=0;i<S.dims.length;i++){o=S.dims[i];d=distSeg(p.x,p.y,o.x1,o.y1,o.x2,o.y2).d;if(dimLabelHit(o,p,pad))d=Math.min(d,1);if(d<=bd){bd=d;best={kind:"dim",id:o.id}}}
+    for(i=0;i<S.dims.length;i++){o=S.dims[i];if(!grpOn(o,any))continue;d=distSeg(p.x,p.y,o.x1,o.y1,o.x2,o.y2).d;if(dimLabelHit(o,p,pad))d=Math.min(d,1);if(d<=bd){bd=d;best={kind:"dim",id:o.id}}}
     if(best)return best;
   }
   if(layerOn("win",any)){
     bd=Math.max(WH+3,tl*.8);
-    for(i=0;i<S.wins.length;i++){var s=winSpan(S.wins[i]);if(!s)continue;d=distSeg(p.x,p.y,s.x1,s.y1,s.x2,s.y2).d;if(d<=bd){bd=d;best={kind:"win",id:S.wins[i].id}}}
+    for(i=0;i<S.wins.length;i++){if(!grpOn(S.wins[i],any))continue;var s=winSpan(S.wins[i]);if(!s)continue;d=distSeg(p.x,p.y,s.x1,s.y1,s.x2,s.y2).d;if(d<=bd){bd=d;best={kind:"win",id:S.wins[i].id}}}
     if(best)return best;
   }
   if(layerOn("wall",any)){
     bd=Math.max(WH+3,tl*.8);
-    for(i=0;i<S.walls.length;i++){var g=wallGeom(S.walls[i]);if(!g)continue;d=distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d;if(d<=bd){bd=d;best={kind:"wall",id:S.walls[i].id}}}
+    for(i=0;i<S.walls.length;i++){if(!grpOn(S.walls[i],any))continue;var g=wallGeom(S.walls[i]);if(!g)continue;d=distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d;if(d<=bd){bd=d;best={kind:"wall",id:S.walls[i].id}}}
   }
   return best;
 }
@@ -1604,6 +1773,7 @@ function onDown(e){
   var p=toWorld(e.clientX,e.clientY);
   down={x:e.clientX,y:e.clientY,p:p,moved:false};drag=null;
   if(e.pointerType==="mouse"&&(e.button===1||e.button===2)){drag=panDrag(false);return}
+  if(fdEdit){drag=fondoDown(p);return}
   if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
   if(TOOL==="select"){
     var hd=pickHandle(p);
@@ -1664,6 +1834,7 @@ function onMove(e){
   switch(drag.kind){
     case "pan":case "alignpick":
       view.cx=drag.c0.cx-dxs/view.k;view.cy=drag.c0.cy-dys/view.k;clampView();applyView();renderOverlay();break;
+    case "fdmove":fondoMove(p);break;
     case "move":
       var nx=snapTo(p.x+drag.ox,drag.step),ny=snapTo(p.y+drag.oy,drag.step);
       if(nx!==o.x||ny!==o.y){o.x=nx;o.y=ny;schedule()}break;
@@ -1733,9 +1904,12 @@ function onUp(){
   /* toque sin arrastrar */
   if(d.kind==="multimove"){if(TOOL==="multi")msToggle(d.hit);else if(!d.fresh)selectObj(d.hit);return}
   if(d.kind==="alignpick"){applyAlign(down.p);return}
+  if(d.fd==="cal"){fondoPunto(down.p);return}
   if(d.kind==="pan"&&d.tapDeselect&&TOOL==="select"){
     var lh=pickObj(down.p,true);
-    if(lh&&LAY.lock[lh.kind])toast("«"+layerName(lh.kind)+"» está bloqueada. Suéltala en Capas para editarla.");
+    var ll=lh&&objLayer(lh.kind,lh.id),lo=lh&&objOf(lh.kind,lh.id),gl=lo&&lo.g?grpFlag(lo.g):null;
+    if(ll&&LAY.lock[ll])toast("«"+layerName(ll)+"» está bloqueada. Suéltala en Capas para editarla.");
+    else if(gl&&gl.l)toast("El grupo «"+gl.n+"» está bloqueado. Suéltalo en Capas para editarlo.");
     selectObj(null);return;
   }
   if(TOOL!=="select"&&d.kind==="pan"&&down)tapTool(down.p);
@@ -1795,10 +1969,12 @@ function fireHold(){
 /* ---------- punteros: un dedo arrastra, dos dedos acercan ---------- */
 function startGesture(){
   var ids=Object.keys(ptrs),a=ptrs[ids[0]],b=ptrs[ids[1]];
+  if(fondoGestOn()){var fg=fdGestStart(a,b);if(fg){gest=fg;return}}   // ajustando la foto: dos dedos la agrandan a ella, no al plano
   gest={d0:Math.max(10,dist(a.x,a.y,b.x,b.y)),k0:view.k,w0:toWorld((a.x+b.x)/2,(a.y+b.y)/2)};
 }
 function moveGesture(){
   var ids=Object.keys(ptrs);if(ids.length<2)return;
+  if(gest.fd){fdGestMove(ptrs[ids[0]],ptrs[ids[1]]);return}
   var a=ptrs[ids[0]],b=ptrs[ids[1]],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=stageRect(),kl=kLimits();
   var k2=clamp(gest.k0*dist(a.x,a.y,b.x,b.y)/gest.d0,kl[0],kl[1]);
   view.k=k2;view.cx=gest.w0.x-(mx-r.left-r.width/2)/k2;view.cy=gest.w0.y-(my-r.top-r.height/2)/k2;
@@ -1823,7 +1999,7 @@ function bindStage(){
   function up(e){
     if(!ptrs[e.pointerId])return;
     delete ptrs[e.pointerId];
-    if(gest){if(Object.keys(ptrs).length<2)gest=null;return}
+    if(gest){if(Object.keys(ptrs).length<2){if(gest.fd)commit();gest=null}return}
     if(e.type==="pointercancel"){endHold();drag=null;return}
     onUp();
   }
@@ -2039,6 +2215,7 @@ function renderInsp(){
     var rk=recKind(o.t);
     if(rk==="int")box.appendChild(mkBtn("Luces que prende","",function(){startLink({link:o.id})},"Elegir qué luces prende este interruptor"));
     else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
+    if(o.on!==0&&circKind(o.t)&&recResult().ok)box.appendChild(mkBtn("Circuito","",function(){openCirc({ids:[o.id]})},"Ver el circuito de esta pieza y pasarla a otro"));
     box.appendChild(mkBtn("Duplicar","",dupSel));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -2099,6 +2276,7 @@ function syncInsp(){
 
 /* ---------- pestañas, menú y diálogos ---------- */
 function showTab(which){
+  if(fdEdit)fondoSalir(true);
   listOn=which==="list";
   $("viewPlan").hidden=listOn;$("viewList").hidden=!listOn;$("tools").hidden=listOn;$("hojas").hidden=listOn;
   $("tabPlan").classList.toggle("on",!listOn);$("tabList").classList.toggle("on",listOn);
@@ -2112,11 +2290,14 @@ function openMenu(){
   if(!m.hidden){m.hidden=true;return}
   m.textContent="";resetArmed=false;blankArmed=false;
   function item(txt,fn,keep){var b=h("button",{type:"button",text:txt});b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
+  item("Compartir…",function(){openCompartir()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
   else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
   item("Recorrido de tubería…",function(){openRec()});
   item("Hojas y tamaño del papel…",function(){openHojas()});
+  item("Cajetín y hoja…",function(){openCajetin()});
+  item("Foto de fondo…",function(){openFondo()});
   item("Grupos…",function(){openGrupos()});
   item("Machote con IA…",function(){openFacil()});
   item("Machotes y cuartos…",function(){openMachotes()});
@@ -2149,18 +2330,25 @@ function openHelp(){
     li("Lista: ","la pestaña de arriba se arma sola con lo que hay en el plano. Ahí agregas otros materiales y marcas lo que ya compraste."),
     li("Varias: ","toca «Varias» abajo (junto a Mover). Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con varias elegidas, arrastra una y se mueven todas; también puedes girarlas, duplicarlas, alinearlas, repartirlas parejo o borrarlas juntas. «Todas» elige todo lo que no esté bloqueado en Capas. Paredes y ventanas también entran: así mueves un cuarto entero."),
     li("Cota: ","elige varias piezas o paredes con «Varias» (o toca una pared sola) y toca «Cota». Te pregunta el lado (arriba, abajo, izquierda o derecha) y pone la medida de la primera a la última, ya escrita. Arriba y abajo miden el ancho; izquierda y derecha, el alto."),
+    li("Compartir: ","menú ⋯ › «Compartir». Elige qué mandar: el PDF (plano y lista), la lista de materiales como texto, o la copia del plano para abrirla en otro teléfono. Toca «Compartir» y el teléfono abre su menú (WhatsApp, correo, Mensajes…). El PDF se arma al abrir el cuadro; cuando dice «Listo para mandar» ya puedes tocar. Si tu navegador no abre ese menú, usa «Guardar archivo» o «Copiar texto»; «WhatsApp» abre WhatsApp con la lista ya escrita. El PDF lleva el texto de verdad bajo el dibujo: se puede buscar y copiar."),
+    li("Cajetín y hoja: ","menú ⋯ › «Cajetín y hoja». Escribe la obra, la ubicación, quién dibujó y la fecha («Hoy» la pone sola). Puedes poner también la escala gráfica (una regla en metros que sigue la escala de la hoja), la flecha de norte y el aviso de «estimación» para que nadie lo tome por plano final. Salen abajo a la derecha de cada hoja y en el PDF; la obra y la fecha también salen arriba en la Lista."),
+    li("Foto de fondo: ","menú ⋯ › «Foto de fondo». Elige la foto de tu boceto (o un PDF escaneado) y queda detrás del plano para calcarla encima. Con un dedo la mueves, con dos la agrandas; abajo le bajas la opacidad, la giras un poco y, con «Calibrar», tocas dos puntos de la foto y escribes cuánto miden en la realidad para dejarla a escala. Se guarda solo en este aparato y no sale en el PDF salvo que pongas «Sale en el PDF»."),
+    li("Volver al 0,0: ","el primer botón de abajo a la derecha (un punto con dos flechas) te lleva a la esquina 0,0 de la hoja y muestra la hoja entera. Si te sales de la hoja se pone azul y dice «Volver a la hoja». «Ver todo el plano» (el de las cuatro esquinas) te lleva a donde está lo dibujado."),
     li("Elegir varias: ","toca «Varias», luego toca piezas (símbolos, textos, medidas, paredes) para sumarlas o quitarlas, o arrastra un recuadro para tomar todo lo de adentro. «Todas» elige todo. Con varias elegidas puedes moverlas, girarlas, alinearlas, copiarlas o borrarlas juntas."),
     li("Agrupar: ","con 2 o más elegidas, toca «Agrupar»; desde ahí, al tocar una pieza se elige todo el grupo y se mueve junto. «Nombre» le pone nombre (por ejemplo «Cocina»). Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez. Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo». «Desagrupar» suelta todo. En el menú ⋯ › «Grupos» están todos con su nombre, para elegirlos."),
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
     li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
-    li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. El PDF siempre sale completo."),
+    li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
     li("Machotes: ","en el menú, «Machotes y cuartos». «Armar un cuarto» te da cuatro paredes con sus medidas (ancho × largo, en metros). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras. «Plano en blanco» (en el menú) empieza de cero."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla o elegir el tamaño del papel (carta, doble carta, grande…). La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende»."),
+    li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos."),
+    li("Cajas: ","la lista de materiales ya cuenta las cajas de cada pieza (octagonal por luz, rectangular 2x4 por toma e interruptor, cuadrada 4x4 por 240 V y equipos). Para verlas en el plano, abre «Capas» y toca «Mostrar» en «Caja de cada pieza»: se dibujan bajo cada símbolo y salen en el PDF y en la leyenda. En «Más» › «Cajas de registro» hay registro octagonal, rectangular, caja de paso y registro de concreto en el suelo; se ponen donde van, viven en la capa «Cajas» (se pueden ocultar o bloquear) y entran a la lista."),
+    li("Cargas: ","en la pestaña Lista, toca «Cargas». Con un tablero en el plano, cada circuito muestra su carga en VA y amperios contra su pastilla, la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase en que queda y el diámetro del tubo; abajo, la potencia que se supone por pieza, que puedes cambiar (por ejemplo, un aire de 2 toneladas). Con «Editar» cambias la pastilla, el cable o repartes las piezas. Sale también en el PDF, sección E."),
     li("Precios de referencia: ","en la pestaña Lista, toca «Precios». Escribe dónde cotizas (una tienda) y el precio de cada material; si cambias de tienda puedes comparar, y el total te dice cuánto sale todo en cada una. Los precios se guardan en tu aparato, sirven para todos tus planos y se pasan en «Copia del plano». En el PDF solo salen si activas «Poner los precios en el PDF»."),
     li("Medidas para dibujar: ","en la pestaña Lista, toca «Medidas». Trae el plano con números (P = pared, V = ventana), tablas con las coordenadas en metros, cm o mm desde la esquina de abajo a la izquierda, y «Guardar DXF» para abrirlo en AutoCAD o SketchUp Pro.")
   ]),h("div",{class:"acts"},[mkBtn("Entendido","on",function(){d.hidden=true})])]));
@@ -2288,13 +2476,14 @@ function bindKeys(){
    leg texto de la leyenda · sal si cuenta como salida (tubo y cable) · box caja (R 2x4, C 4x4, O octagonal) ·
    plate lleva placa · cab cable · brk pastilla · bd texto de la lista de materiales ·
    dx figura en AutoCAD (r rectángulo, q cuadrado, c círculo, t triángulo, o toma) con dw×dh · ly capa en AutoCAD. */
-var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","timb","caja","med"];
+var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","timb","caja","cro","crr","reg","med"];
 var XSYM_GROUPS=[
   ["Aire y equipos",["ac","vent","ext","ducha","cal","bomba","est"]],
   ["Interruptores",["sw2","sw3"]],
   ["Tomas",["gfci","tv","dat"]],
   ["Luces",["apl","ref","emerg","lin"]],
-  ["Otros",["timb","caja","med"]]
+  ["Cajas de registro",["cro","crr","caja","reg"]],
+  ["Otros",["timb","med"]]
 ];
 var SYMX={
   ac:{n:"Aire acondicionado",s:"AC",p:"AC",a:"un aire acondicionado",leg:"Aire acondicionado",sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para aire acondicionado, 240 V con desconectador (la unidad va aparte)",dx:"r",ly:"EQUIPOS",dw:.42,dh:.22},
@@ -2314,10 +2503,16 @@ var SYMX={
   emerg:{n:"Luz de emergencia",s:"Emerg.",p:"LE",a:"una luz de emergencia",leg:"Luz de emergencia",sal:1,box:"O",cab:"14",brk:"15",bd:"Luz de emergencia con batería",dx:"r",ly:"LUCES",dw:.3,dh:.16},
   lin:{n:"Luminaria lineal",s:"Lineal",p:"LL",a:"una luminaria lineal",leg:"Luminaria lineal (tubo LED)",sal:1,box:"O",cab:"14",brk:"15",bd:"Luminaria lineal (tubo LED)",dx:"r",ly:"LUCES",dw:.6,dh:.12},
   timb:{n:"Timbre",s:"Timbre",p:"TM",a:"un timbre",leg:"Timbre",sal:0,box:"R",cab:"tim",bd:"Timbre con transformador y pulsador",dx:"c",ly:"EQUIPOS"},
-  caja:{n:"Caja de paso",s:"Caja",p:"CP",a:"una caja de paso",leg:"Caja de paso (registro)",sal:0,bd:"Caja de paso o registro con tapa",dx:"q",ly:"TABLERO"},
+  caja:{n:"Caja de paso",s:"Caja",p:"CP",a:"una caja de paso",leg:"Caja de paso (registro)",sal:0,bd:"Caja de paso o registro con tapa",dx:"q",ly:"CAJAS"},
+  cro:{n:"Registro octagonal",s:"Reg. oct.",p:"RO",a:"una caja de registro octagonal",leg:"Caja de registro octagonal",sal:0,bd:"Caja de registro octagonal 4\" con tapa ciega",dx:"c",ly:"CAJAS"},
+  crr:{n:"Registro rectangular",s:"Reg. rect.",p:"RR",a:"una caja de registro rectangular",leg:"Caja de registro rectangular",sal:0,bd:"Caja de registro rectangular 2x4\" con tapa ciega",dx:"r",ly:"CAJAS",dw:.1,dh:.2},
+  reg:{n:"Registro de concreto",s:"Concreto",p:"RC",a:"un registro de concreto en el suelo",leg:"Registro de concreto (en el suelo)",sal:0,bd:"Caja de registro de concreto 30x30 cm con tapa (en el suelo)",dx:"r",ly:"CAJAS",dw:.3,dh:.3},
   med:{n:"Medidor",s:"Medidor",p:"ME",a:"un medidor",leg:"Medidor de energía",sal:0,bd:"Base de medidor (contador de energía)",dx:"r",ly:"TABLERO",dw:.3,dh:.22}
 };
-XSYM_ORDER.forEach(function(k){SYMNAME[k]=SYMX[k].n;HINTS[k]="Toca el plano para poner "+SYMX[k].a;TOOLLAYER[k]="sym"});
+/* las cajas de registro tienen su propia capa («Cajas»); todo lo demás va en «Símbolos» */
+var LAYBOX={caja:1,cro:1,crr:1,reg:1};
+function symLay(t){return LAYBOX[t]?"box":"sym"}
+XSYM_ORDER.forEach(function(k){SYMNAME[k]=SYMX[k].n;HINTS[k]="Toca el plano para poner "+SYMX[k].a;TOOLLAYER[k]=symLay(k)});
 /* ¿cuenta como salida (lleva tubo y cable de fuerza)? */
 function isSalida(t){return t==="t120"||t==="t240"||t==="luz"||t==="sw"||!!(SYMX[t]&&SYMX[t].sal)}
 
@@ -2326,6 +2521,12 @@ function xRect(g,cx,cy,hw,hh,op){
   var o={amp:.25,single:true,over:.8,op:op};
   ln(g,cx-hw,cy-hh,cx+hw,cy-hh,RED,1.9,o);ln(g,cx+hw,cy-hh,cx+hw,cy+hh,RED,1.9,o);
   ln(g,cx+hw,cy+hh,cx-hw,cy+hh,RED,1.9,o);ln(g,cx-hw,cy+hh,cx-hw,cy-hh,RED,1.9,o);
+}
+/* polígono regular (el octágono de la caja octagonal) */
+function xPoly(g,cx,cy,r,n,a0,op){
+  var o={amp:.25,single:true,over:.8,op:op},p=[],i;
+  for(i=0;i<n;i++){var a=(a0+i*360/n)*Math.PI/180;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}
+  for(i=0;i<n;i++)ln(g,p[i][0],p[i][1],p[(i+1)%n][0],p[(i+1)%n][1],RED,1.9,o);
 }
 function xLab(g,cx,cy,s,size,op){tx(g,cx,cy+size*.32,s,{size:size,fill:RED,op:op==null?.95:op,anchor:"middle",jit:.4,cls:"hand"})}
 /* solo trazos (se puede escalar con un grupo) */
@@ -2376,6 +2577,9 @@ function xShape(g,t,cx,cy,op){
       ln(g,cx-10,cy+5.5,cx+10,cy+5.5,RED,1.8,o);circ(g,cx,cy+9.5,1.8,RED,1.4,op);
       break;
     case "caja":circ(g,cx,cy,9.5,RED,1.8,op);break;
+    case "cro":xPoly(g,cx,cy,12,8,22.5,op);break;
+    case "crr":xRect(g,cx,cy,8,13,op);break;
+    case "reg":xRect(g,cx,cy,13,13,op);xRect(g,cx,cy,8.5,8.5,op);break;
     case "med":xRect(g,cx,cy,14,10.5,op);break;
     default:outlet(g,cx,cy,op);
   }
@@ -2393,6 +2597,9 @@ function xLabels(g,t,cx,cy,op,k){
     case "cal":xLab(g,cx,cy,"CA",11*k,op);break;
     case "bomba":xLab(g,cx,cy,"M",14*k,op);break;
     case "caja":xLab(g,cx,cy,"J",13*k,op);break;
+    case "cro":xLab(g,cx,cy,"R",12*k,op);break;
+    case "crr":xLab(g,cx,cy,"R",12*k,op);break;
+    case "reg":xLab(g,cx,cy,"RC",9.5*k,op);break;
     case "med":xLab(g,cx,cy,"kWh",9.5*k,op);break;
   }
 }
@@ -2487,7 +2694,7 @@ function rasterSheet(sh){
         });
         c.toBlob(function(b){
           if(!b){rej(new Error("jpeg"));return}
-          b.arrayBuffer().then(function(ab){res({jpeg:new Uint8Array(ab),pxw:EW,pxh:EH,w:sh.w,h:sh.h})},rej);
+          b.arrayBuffer().then(function(ab){res({jpeg:new Uint8Array(ab),pxw:EW,pxh:EH,w:sh.w,h:sh.h,texts:sh.texts})},rej);
         },"image/jpeg",.92);
       }catch(err){rej(err)}
     };
@@ -2496,18 +2703,50 @@ function rasterSheet(sh){
   });
 }
 function latin1(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a}
+/* ---------- texto real en el PDF: cada letra va como imagen, y encima va el mismo texto invisible (modo 3) para poder buscar y copiar ---------- */
+/* anchos de Helvetica (milésimas de em) de ' ' a '~'; el texto invisible se estira para ocupar lo mismo que la letra dibujada */
+var HELV_W=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,
+  556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,
+  667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,
+  278,278,278,469,556,333,
+  556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,
+  334,260,334,584];
+var HELV_X={"á":556,"à":556,"â":556,"ä":556,"ã":556,"å":556,"é":556,"è":556,"ê":556,"ë":556,"í":278,"ì":278,"î":278,"ï":278,"ó":556,"ò":556,"ô":556,"ö":556,"õ":556,"ú":556,"ù":556,"û":556,"ü":556,"ñ":556,"ç":500,
+  "Á":667,"À":667,"Â":667,"Ä":667,"Ã":667,"Å":667,"É":667,"È":667,"Ê":667,"Ë":667,"Í":278,"Ì":278,"Î":278,"Ï":278,"Ó":778,"Ò":778,"Ô":778,"Ö":778,"Õ":778,"Ú":722,"Ù":722,"Û":722,"Ü":722,"Ñ":722,"Ç":722,
+  "¿":611,"¡":333,"°":400,"·":278,"×":584,"½":834,"¾":834,"¼":834,"«":556,"»":556,"–":556,"—":1000,"…":1000,"²":333,"³":333,"Ø":778,"ø":611};
+var HELV_ANSI={"–":150,"—":151,"…":133,"‘":145,"’":146,"“":147,"”":148,"•":149,"€":128};   // lo que WinAnsi pone fuera de Latin-1
+function pdfCode(ch){var c=ch.charCodeAt(0);if(c>=32&&c<=126)return c;if(c>=160&&c<=255)return c;return HELV_ANSI[ch]||63}
+function helvW(ch){var c=ch.charCodeAt(0);if(c>=32&&c<=126)return HELV_W[c-32];return HELV_X[ch]||556}
+function pdfNum(v,d){var k=Math.pow(10,d||2);return String(Math.round(v*k)/k)}
+function pdfTextLayer(pg){
+  var T=pg.texts;if(!T||!T.length)return"";
+  var o=["BT","3 Tr"],H=pg.h;
+  T.forEach(function(t){
+    var s=String(t.s);if(!s.trim())return;
+    var hex="",hw=0,i,b;
+    for(i=0;i<s.length;i++){b=pdfCode(s.charAt(i));hex+=("0"+b.toString(16)).slice(-2);hw+=helvW(s.charAt(i))}
+    hw=hw*t.size/1000;                                   // ancho natural en Helvetica (px del plano)
+    var mw=textW(s,t.size,t.hand)||hw;                   // ancho de la letra que se dibujó
+    var sh=t.anchor==="middle"?mw/2:(t.anchor==="end"?mw:0),a=(t.rot||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
+    var x=t.x-sh*c,y=t.y-sh*sn,z=hw>0?Math.max(20,Math.min(400,mw/hw*100)):100;
+    /* matriz del texto en el PDF: y hacia arriba y .72 puntos por píxel del plano */
+    o.push("/F1 "+pdfNum(Math.max(1,t.size*.72))+" Tf "+pdfNum(z)+" Tz "+pdfNum(c,4)+" "+pdfNum(-sn,4)+" "+pdfNum(sn,4)+" "+pdfNum(c,4)+" "+pdfNum(x*.72)+" "+pdfNum((H-y)*.72)+" Tm <"+hex+"> Tj");
+  });
+  o.push("ET");
+  return o.join("\n")+"\n";
+}
 /* pages: [{jpeg, pxw, pxh, w, h}]  (w × h es el papel en píxeles del plano: 100 px = 1 pulgada = 72 puntos) */
 function buildPDF(pages){
   var chunks=[],pos=0,offs=[],i,n=pages.length,total=2+3*n;
   function put(x){var b=typeof x==="string"?latin1(x):x;chunks.push(b);pos+=b.length}
   function pt(v){return String(Math.round(v*.72*100)/100)}
   put("%PDF-1.4\n%âãÏÓ\n");
-  offs[1]=pos;put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  offs[1]=pos;put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R /Lang (es) >>\nendobj\n");
   var kids=[];for(i=0;i<n;i++)kids.push((3+3*i)+" 0 R");
   offs[2]=pos;put("2 0 obj\n<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>\nendobj\n");
   for(i=0;i<n;i++){
-    var pg=pages[i],po=3+3*i,co=4+3*i,io=5+3*i,W=pt(pg.w),H=pt(pg.h),cs="q\n"+W+" 0 0 "+H+" 0 0 cm\n/Im"+i+" Do\nQ\n";
-    offs[po]=pos;put(po+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /XObject << /Im"+i+" "+io+" 0 R >> >> /Contents "+co+" 0 R >>\nendobj\n");
+    var pg=pages[i],po=3+3*i,co=4+3*i,io=5+3*i,W=pt(pg.w),H=pt(pg.h),cs="q\n"+W+" 0 0 "+H+" 0 0 cm\n/Im"+i+" Do\nQ\n"+pdfTextLayer(pg);
+    offs[po]=pos;put(po+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /XObject << /Im"+i+" "+io+" 0 R >> /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> >> >> /Contents "+co+" 0 R >>\nendobj\n");
     offs[co]=pos;put(co+" 0 obj\n<< /Length "+cs.length+" >>\nstream\n"+cs+"endstream\nendobj\n");
     offs[io]=pos;put(io+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+pg.pxw+" /Height "+pg.pxh+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+pg.jpeg.length+" >>\nstream\n");
     put(pg.jpeg);put("\nendstream\nendobj\n");
@@ -2517,18 +2756,22 @@ function buildPDF(pages){
   put(x);put("trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n");
   return new Blob(chunks,{type:"application/pdf"});
 }
-function exportPDF(){
-  if(exporting)return Promise.resolve();
-  if(!DL){toast("Aquí no se puede guardar el archivo. Pídele el PDF a Claude y te lo manda.");return Promise.resolve()}
-  exporting=true;toast("Preparando el PDF…");
+/* arma el PDF entero (hojas del plano y lista) → Blob; onProg(i,total) avisa cada hoja lista; stop() → true corta */
+function pdfBlob(onProg,stop){
   var pp=pdfPages(),pages=pp.pages,total=pp.total,nH=pp.nH;
   var fonts=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]):Promise.resolve();
   return fonts.then(function(){
     var jp=[],p=Promise.resolve();
-    for(var i=0;i<total;i++)(function(i){p=p.then(function(){return rasterSheet(sheetFor(i,pages,nH))}).then(function(b){jp.push(b)})})(i);
+    for(var i=0;i<total;i++)(function(i){p=p.then(function(){if(stop&&stop())throw{code:"cancel"};return rasterSheet(sheetFor(i,pages,nH))}).then(function(b){jp.push(b);if(onProg)onProg(i+1,total)})})(i);
     return p.then(function(){return jp});
-  }).then(function(jp){
-    return DL.save({filename:"Plano electrico y lista.pdf",data:buildPDF(jp)});
+  }).then(function(jp){return buildPDF(jp)});
+}
+function exportPDF(){
+  if(exporting)return Promise.resolve();
+  if(!DL){toast("Aquí no se puede guardar el archivo. Pídele el PDF a Claude y te lo manda.");return Promise.resolve()}
+  exporting=true;toast("Preparando el PDF…");
+  return pdfBlob().then(function(b){
+    return DL.save({filename:"Plano electrico y lista.pdf",data:b});
   }).then(function(){toast("PDF guardado")},function(err){
     var c=err&&err.code;
     if(c==="declined"){$("toast").hidden=true;return}
@@ -2726,39 +2969,88 @@ function openVersions(){
 
 /* ================= CAPAS: bloquear u ocultar tipos de piezas mientras se edita =================
    Bloqueada: se ve tenue y no se puede tocar (así no se selecciona por error).
-   Oculta: no se dibuja en pantalla. Ninguna de las dos cambia el plano, la lista ni el PDF. */
-var LAYERS=[["sym","Símbolos"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["win","Ventanas"],["wall","Paredes"]];
+   Oculta: no se dibuja en pantalla. Ninguna de las dos cambia el plano, la lista ni el PDF.
+   Capas propias: cada grupo con nombre también se puede ocultar o bloquear (lo guardado queda en este aparato). */
+var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["win","Ventanas"],["wall","Paredes"]];
 var LKEY=KEY+"-capas";
 function layerName(k){for(var i=0;i<LAYERS.length;i++)if(LAYERS[i][0]===k)return LAYERS[i][1];return k}
 function loadLayers(){
   try{
     var r=JSON.parse(localStorage.getItem(LKEY)||"null");
-    if(r&&typeof r==="object")LAYERS.forEach(function(L){
-      LAY.lock[L[0]]=r.lock&&r.lock[L[0]]?1:0;LAY.hide[L[0]]=r.hide&&r.hide[L[0]]?1:0;
-    });
+    if(r&&typeof r==="object"){
+      LAYERS.forEach(function(L){
+        LAY.lock[L[0]]=r.lock&&r.lock[L[0]]?1:0;LAY.hide[L[0]]=r.hide&&r.hide[L[0]]?1:0;
+      });
+      LAY.grp={};
+      if(r.grp&&typeof r.grp==="object")Object.keys(r.grp).slice(0,GRPMAX).forEach(function(g){
+        var x=r.grp[g];
+        if(x&&typeof x.n==="string"&&x.n&&(x.h||x.l))LAY.grp[g]={n:x.n.slice(0,40),h:x.h?1:0,l:x.l?1:0};
+      });
+    }
   }catch(_){}
 }
 function saveLayers(){try{localStorage.setItem(LKEY,JSON.stringify(LAY))}catch(_){}}
-function layerCount(){var n=0;LAYERS.forEach(function(L){if(LAY.lock[L[0]]||LAY.hide[L[0]])n++});return n}
+
+/* ---- capas propias: un grupo con nombre se oculta o se bloquea como una capa ----
+   Lo guardado es {id del grupo: {n: nombre, h: oculto, l: bloqueado}} y solo vale si el grupo del plano abierto
+   se sigue llamando igual (los ids de grupo se repiten de un plano a otro). */
+var GRPMAX=40;
+function grpFlag(g){
+  var r=g&&LAY.grp?LAY.grp[g]:null;
+  return r&&S.gn&&S.gn[g]===r.n&&(r.h||r.l)?r:null;
+}
+/* ¿se ve (any) o se puede tocar la pieza, según su grupo? */
+function grpOn(o,any){var r=o&&o.g?grpFlag(o.g):null;return!r||(!r.h&&(any||!r.l))}
+/* ¿se ve y se puede tocar esta pieza de tipo k, por su capa y por su grupo? */
+function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):k,any)&&grpOn(o,any)}
+function grpActive(){
+  if(!Object.keys(LAY.grp).length)return[];
+  return gAll().filter(function(x){return x.name&&grpFlag(x.g)});
+}
+function grpSet(g,field,val){
+  var nm=gName(g);if(!nm)return;
+  var r=LAY.grp[g];
+  if(!r||r.n!==nm)r=LAY.grp[g]={n:nm,h:0,l:0};
+  r[field]=val?1:0;
+  if(!r.h&&!r.l)delete LAY.grp[g];
+  var k=Object.keys(LAY.grp);while(k.length>GRPMAX)delete LAY.grp[k.shift()];
+  layersChanged();
+}
+/* si el grupo se suelta o cambia de nombre, sus marcas lo siguen (o se borran) */
+function grpRename(g,nm){var r=LAY.grp[g];if(r){if(nm)r.n=nm;else delete LAY.grp[g];saveLayers()}}
+function grpClear(g){if(LAY.grp[g]){delete LAY.grp[g];saveLayers()}}
+/* quitarle al grupo lo que le impide elegirlo (lo pide quien lo elige a propósito) */
+function grpFree(g){
+  var r=grpFlag(g);if(!r)return false;
+  delete LAY.grp[g];saveLayers();layersUI();render();
+  return r;
+}
+function layerCount(){
+  var n=0;LAYERS.forEach(function(L){if(LAY.lock[L[0]]||LAY.hide[L[0]])n++});
+  return n+grpActive().length;
+}
+/* la cifra del botón «Capas» */
+function layBadge(){
+  var b=$("layBtn");if(!b)return;
+  var n=layerCount(),bd=b.querySelector("b");
+  b.classList.toggle("on",n>0);bd.textContent=n?String(n):"";bd.hidden=!n;
+}
 function layersChanged(){
   saveLayers();
-  if(sel&&!layerOn(sel.kind,false))selectObj(null);
+  if(sel){var so=selObj();if(!so||!objOn(sel.kind,so,false))selectObj(null)}
   if(ms)selectObj(null);
   if(TOOLLAYER[TOOL]&&!layerOn(TOOLLAYER[TOOL],false)&&TOOL!=="select")setTool("select");
   render();renderOverlay();layersUI();recUI();
 }
 function setLayer(k,field,val){LAY[field][k]=val?1:0;layersChanged()}
 function layerPreset(only){
-  LAYERS.forEach(function(L){LAY.lock[L[0]]=only&&L[0]!==only?1:0;LAY.hide[L[0]]=0});
+  LAYERS.forEach(function(L){var k=L[0],libre=!only||k===only||(only==="sym"&&k==="box");LAY.lock[k]=libre?0:1;LAY.hide[k]=0});
+  if(!only)LAY.grp={};   // «Todo libre» también suelta los grupos
   layersChanged();
 }
 function closeLayers(){var p=$("layers");if(p)p.hidden=true}
 function layersUI(){
-  var b=$("layBtn");
-  if(b){
-    var n=layerCount(),bd=b.querySelector("b");
-    b.classList.toggle("on",n>0);bd.textContent=n?String(n):"";bd.hidden=!n;
-  }
+  layBadge();
   var pn=$("layers");if(!pn||pn.hidden)return;
   pn.textContent="";
   pn.appendChild(h("div",{class:"lh"},[h("b",{text:"Capas"}),mkBtn("Cerrar","mini",closeLayers)]));
@@ -2770,9 +3062,14 @@ function layersUI(){
       mkBtn(lck?"Bloqueada":"Bloquear","mini"+(lck?" on":""),function(){setLayer(k,"lock",!lck)},(lck?"Desbloquear ":"Bloquear ")+L[1].toLowerCase())
     ]));
   });
+  grpRows(pn);
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Números P y V"}),
     mkBtn(showNums?"Visibles":"Mostrar","mini"+(showNums?" on":""),function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar u ocultar los números de paredes (P) y ventanas (V) sobre el plano")
+  ]));
+  pn.appendChild(h("div",{class:"lr"},[
+    h("span",{class:"ln",text:"Caja de cada pieza"}),
+    mkBtn(S.par.bx?"Visibles":"Mostrar","mini"+(S.par.bx?" on":""),cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4")
   ]));
   pn.appendChild(h("div",{class:"lp"},[
     mkBtn("Solo símbolos","mini",function(){layerPreset("sym")}),
@@ -2780,6 +3077,30 @@ function layersUI(){
     mkBtn("Todo libre","mini",function(){layerPreset(null)})
   ]));
   pn.appendChild(h("p",{class:"fine",text:"Bloqueada: se ve tenue y no se puede tocar. Ocultar y bloquear son solo para trabajar: el PDF y la lista salen completos."}));
+  layFit();
+}
+/* el panel nunca queda debajo de la tarjeta de la pieza elegida: si no cabe, se desplaza por dentro */
+function layFit(){
+  var pn=$("layers"),bx=$("insp");if(!pn)return;
+  pn.style.setProperty("--ih",(bx&&!bx.hidden?bx.offsetHeight+8:0)+"px");
+}
+/* una fila por cada grupo con nombre de esta hoja: se oculta o se bloquea como una capa */
+function grpRows(pn){
+  var T=gAll(),L=T.filter(function(x){return x.name});
+  if(!L.length){
+    /* solo si hay grupos sin nombre se explica cómo; sin grupos el panel queda como siempre */
+    if(T.length)pn.appendChild(h("p",{class:"fine",text:"Ponle nombre a un grupo y saldrá aquí para ocultarlo o bloquearlo."}));
+    return;
+  }
+  pn.appendChild(h("div",{class:"lsec",text:"Mis grupos"}));
+  L.forEach(function(x){
+    var r=grpFlag(x.g),hid=!!(r&&r.h),lck=!!(r&&r.l);
+    pn.appendChild(h("div",{class:"lr","data-g":x.g},[
+      h("span",{class:"ln",text:x.name,title:x.name+" · "+x.resumen}),
+      mkBtn(hid?"Oculto":"Ocultar","mini"+(hid?" on":""),function(){grpSet(x.g,"h",!hid)},(hid?"Mostrar el grupo ":"Ocultar el grupo ")+x.name),
+      mkBtn(lck?"Bloqueado":"Bloquear","mini"+(lck?" on":""),function(){grpSet(x.g,"l",!lck)},(lck?"Desbloquear el grupo ":"Bloquear el grupo ")+x.name)
+    ]));
+  });
 }
 function toggleLayers(){
   var pn=$("layers");
@@ -2891,9 +3212,10 @@ function inRect(p,r){return!!p&&p.x>=r.x0&&p.x<=r.x1&&p.y>=r.y0&&p.y<=r.y1}
 function marqueeItems(a,b){
   var r={x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)},out=[];
   MKINDS.forEach(function(k){
-    if(!layerOn(k,false))return;
+    if(k!=="sym"&&!layerOn(k,false))return;
     (S[OBJCOLL[k]]||[]).forEach(function(o){
       var hit;
+      if(!objOn(k,o,false))return;
       if(k==="wall"){var g=wallGeom(o);hit=!!g&&inRect(g.A,r)&&inRect(g.B,r)}
       else hit=inRect(pieceCenter(k,o),r);
       if(hit)out.push({kind:k,id:o.id});
@@ -2918,7 +3240,10 @@ function msToggle(hit){
 }
 function msAll(){
   var out=[];
-  MKINDS.forEach(function(k){if(!layerOn(k,false))return;(S[OBJCOLL[k]]||[]).forEach(function(o){out.push({kind:k,id:o.id})})});
+  MKINDS.forEach(function(k){
+    if(k!=="sym"&&!layerOn(k,false))return;
+    (S[OBJCOLL[k]]||[]).forEach(function(o){if(!objOn(k,o,false))return;out.push({kind:k,id:o.id})});
+  });
   selectMulti(out,true);
   toast(out.length?(out.length+" piezas elegidas"):"No hay piezas libres. Revisa «Capas»");
 }
@@ -3049,6 +3374,7 @@ function gSetName(g,t){
   t=String(t||"").trim().slice(0,40);
   if(t){if(!S.gn)S.gn={};S.gn[g]=t}
   else if(S.gn){delete S.gn[g];if(!Object.keys(S.gn).length)delete S.gn}
+  grpRename(g,t);   // si el grupo estaba oculto o bloqueado, sigue así con su nombre nuevo
 }
 function cntResumen(cnt){
   return MKINDS.filter(function(k){return cnt[k]}).map(function(k){var n=cnt[k];return n+" "+MNAME[k][n===1?0:1]}).join(", ");
@@ -3069,6 +3395,8 @@ function gAll(){
 }
 /* deja lo elegido como lo que está en el grupo y lo lleva a la vista */
 function gElegir(x){
+  var lib=grpFree(x.g);   // un grupo oculto o bloqueado se suelta para poder elegirlo
+  if(lib)toast("Grupo «"+lib.n+"» activado para poder elegirlo");
   if(listOn)showTab("plan");
   setTool("select");
   selectMulti(x.items,true);
@@ -3078,7 +3406,7 @@ function gElegir(x){
   renderOverlay();ensureVisible();
 }
 function gSoltar(g){
-  var n=0;
+  var n=0;grpClear(g);
   MKINDS.forEach(function(k){(S[OBJCOLL[k]]||[]).forEach(function(o){if(o.g===g){delete o.g;n++}})});
   if(n)commit();
   return n;
@@ -3097,7 +3425,7 @@ function openGroupName(g,done){
   inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();save()}});
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Nombre del grupo"}),
-    h("p",{text:"Un nombre corto para reconocerlo en la lista de grupos."}),
+    h("p",{text:"Un nombre corto para reconocerlo en la lista de grupos. Con nombre, el grupo sale en «Capas» para ocultarlo o bloquearlo."}),
     h("div",{class:"vrow"},[inp,mkBtn("Guardar","on",save)]),
     h("div",{class:"acts"},[mkBtn("Cancelar","",cerrar)])
   ]));
@@ -3111,7 +3439,8 @@ function openGrupos(){
   ];
   if(!L.length)kids.push(h("div",{class:"msg",text:"Todavía no hay grupos en esta hoja."}));
   L.forEach(function(x){
-    var row=h("div",{class:"vi","data-g":x.g},[h("b",{text:x.name||"Sin nombre"}),h("small",{text:x.resumen})]);
+    var fl=grpFlag(x.g),est=fl?(fl.h?" · oculto":" · bloqueado"):"";
+    var row=h("div",{class:"vi","data-g":x.g},[h("b",{text:x.name||"Sin nombre"}),h("small",{text:x.resumen+est})]);
     row.appendChild(h("div",{class:"acts l"},[
       mkBtn("Elegir","on",function(){d.hidden=true;gElegir(x)},"Elegir este grupo en el plano"),
       mkBtn("Nombre","",function(){openGroupName(x.g,openGrupos)},"Ponerle o cambiarle el nombre"),
@@ -3124,7 +3453,8 @@ function openGrupos(){
     h("li",{text:"Toca «Varias». Toca las piezas para sumarlas o quitarlas, o arrastra un recuadro para tomar todo lo de adentro (textos también)."}),
     h("li",{text:"Con 2 o más elegidas, toca «Agrupar». Desde ahí se mueven juntas. «Nombre» le pone nombre."}),
     h("li",{text:"Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez."}),
-    h("li",{text:"Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo»."})
+    h("li",{text:"Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo»."}),
+    h("li",{text:"Los grupos con nombre salen en «Capas»: ahí los ocultas o los bloqueas mientras trabajas en otra cosa."})
   ]));
   kids.push(h("div",{class:"acts"},[mkBtn("Cerrar","on",function(){d.hidden=true})]));
   d.appendChild(h("div",{class:"box"},kids));d.hidden=false;
@@ -3203,6 +3533,8 @@ function renderMultiInsp(box){
   if(n){
     var hb2=h("span",{class:"hb"});
     if(ms.g)hb2.appendChild(mkBtn("Nombre","mini",function(){openGroupName(ms.g)},"Ponerle o cambiarle el nombre al grupo"));
+    var cids=ms.items.filter(function(it){return it.kind==="sym"}).map(function(it){return it.id}).filter(function(id){var q=circSym(id);return q&&q.on!==0&&circKind(q.t)});
+    if(cids.length&&recResult().ok)hb2.appendChild(mkBtn("Circuito","mini",function(){openCirc({ids:cids})},"Pasar lo elegido a otro circuito"));
     hb2.appendChild(mkBtn("Cota","mini",function(){cotaOpen(ms.items)},"Poner una cota de punta a punta de lo elegido"));
     hb2.appendChild(mkBtn("Machote","mini",function(){openMachotes({save:true})},"Guardar lo elegido como machote para usarlo en otros planos"));
     ti.appendChild(hb2);
@@ -3435,7 +3767,7 @@ function wallStop(shapes,v,exclW,exclN){
   if(LAY.hide.wall)return null;
   var best=null;
   S.walls.forEach(function(w){
-    if(exclW[w.id]||exclN[w.a]||exclN[w.b])return;
+    if(exclW[w.id]||exclN[w.a]||exclN[w.b]||!grpOn(w,true))return;   // una pared oculta (por su grupo) tampoco frena
     var Q=wallPoly(w),g=wallGeom(w);if(!Q||!g)return;
     var across=Math.abs(v[0]*g.nx+v[1]*g.ny),qc=polyCenter(Q);
     shapes.forEach(function(P){
@@ -3720,11 +4052,11 @@ function numTag(g,x,y,s,col){
 function drawNums(g){
   var wl=wallLabs(),vl=winLabs();
   S.walls.forEach(function(w){
-    var gm=wallGeom(w);if(!gm)return;
+    var gm=wallGeom(w);if(!gm||!grpOn(w,true))return;
     numTag(g,(gm.A.x+gm.B.x)/2+gm.nx*17,(gm.A.y+gm.B.y)/2+gm.ny*17,wl[w.id],INK);
   });
   S.wins.forEach(function(v){
-    var s=winSpan(v);if(!s)return;
+    var s=winSpan(v);if(!s||!grpOn(v,true))return;
     numTag(g,(s.x1+s.x2)/2-s.nx*17,(s.y1+s.y2)/2-s.ny*17,vl[v.id],DGRN);
   });
 }
@@ -3771,7 +4103,7 @@ function dxfEsc(s){
   }
   return o;
 }
-var DXFLAY=[["0",7],["PAREDES_EJE",7],["VENTANAS",3],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
+var DXFLAY=[["0",7],["PAREDES_EJE",7],["VENTANAS",3],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
 function buildDXF(D,unit){
   var f=MU[unit].f,dec=unit==="m"?4:(unit==="cm"?3:2),ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   function F(v){var n=v*f;if(Math.abs(n)<Math.pow(10,-dec-1))n=0;return n.toFixed(dec)}
@@ -3894,7 +4226,7 @@ function readmeText(Ds,unit){
     "Unidades: "+u+". Al importar elige \""+u.charAt(0).toUpperCase()+u.slice(1)+"\".",
     "Origen (0,0): esquina de abajo a la izquierda de las paredes. X hacia la derecha, Y hacia arriba.",
     "Las paredes vienen como líneas por su eje (el centro de la pared); el grueso lo pones tú al dibujar.",
-    "","Capas: PAREDES_EJE, VENTANAS, TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
+    "","Capas: PAREDES_EJE, VENTANAS, TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), CAJAS (registros de paso, octagonales, rectangulares y de concreto), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
     ].concat(multi?["","Hay un archivo por hoja (nivel): "+Ds.map(function(q){return q.n}).join(", ")+". Todos empiezan en su propio 0,0; si vas a apilarlos, súbelos en Z o muévelos tú."]:[]).concat([
     "","Capa RECORRIDO: el recorrido de tubería (una línea por tramo), solo si estaba a la vista en el plano.",
     Ds.map(function(q){return(multi?q.n+": ":"")+"Paredes: "+q.D.walls.length+" · Ventanas: "+q.D.wins.length+" · Símbolos: "+q.D.syms.length}).join("\r\n"),""]).join("\r\n");
@@ -3991,9 +4323,9 @@ function renderMeasView(){
 function setListMode(m){listMode=m;refreshList();var v=$("viewList");if(v)v.scrollTop=0}
 function refreshList(){
   var m=listMode;
-  $("listPage").hidden=m!=="mat";$("measPage").hidden=m!=="meas";$("prPage").hidden=m!=="prec";
-  $("segMat").classList.toggle("on",m==="mat");$("segPre").classList.toggle("on",m==="prec");$("segMed").classList.toggle("on",m==="meas");
-  if(m==="meas")renderMeasView();else if(m==="prec")renderPrecios();else renderListView();
+  $("listPage").hidden=m!=="mat";$("measPage").hidden=m!=="meas";$("prPage").hidden=m!=="prec";$("carPage").hidden=m!=="car";
+  $("segMat").classList.toggle("on",m==="mat");$("segPre").classList.toggle("on",m==="prec");$("segCar").classList.toggle("on",m==="car");$("segMed").classList.toggle("on",m==="meas");
+  if(m==="meas")renderMeasView();else if(m==="prec")renderPrecios();else if(m==="car")renderCargas();else renderListView();
 }
 
 /* ================= MACHOTES, CUARTOS Y PLANO EN BLANCO =================
@@ -4396,6 +4728,7 @@ function nextHojaName(){
 function makeMulti(){
   if(S.hojas)return;
   S.hojas=[{id:newId("h"),n:"Nivel 1"}];S.cur=0;
+  fondoMigra(S.hojas[0].id);
 }
 function blankContent(){
   var t=[];
@@ -4427,6 +4760,7 @@ function dropSel(){sel=null;ms=null;calib=false;cancelAlign()}
 /* ---------- operaciones ---------- */
 function goHoja(j){
   if(!S.hojas||j<0||j>=S.hojas.length||j===S.cur)return false;
+  fondoSalir(true);
   swapTo(S,j);syncSheet();dropSel();resetObjHist();
   onChange(true);          // guarda en qué hoja quedaste, la dibuja y ajusta la vista
   return true;
@@ -4449,6 +4783,10 @@ function addHoja(copy){
     });
     Object.keys(ex).forEach(function(k){S.links[k]=(S.links[k]||[]).concat(ex[k])});
   }
+  /* los circuitos fijados a mano también: la copia queda con las mismas etiquetas (cada hoja es su propio circuito) */
+  if(copy&&c.smap&&S.cc){
+    Object.keys(S.cc).slice().forEach(function(k){if(c.smap[k])S.cc[c.smap[k]]=S.cc[k]});
+  }
   commit();resetObjHist();
   return hj.n;
 }
@@ -4459,6 +4797,7 @@ function removeHoja(){
   var tid=S.hojas[S.cur].id;
   S.hojas=S.hojas.filter(function(x){return x.id!==oldId});
   S.cur=0;S.hojas.forEach(function(x,i){if(x.id===tid)S.cur=i});
+  fondoSalir(true);cleanFondoIn(S);
   syncSheet();dropSel();
   commit();resetObjHist();
   return true;
@@ -4590,7 +4929,9 @@ function openHojas(note,bad){
 var REC_COL=["#0b8f8c","#d9730d","#7b2cbf","#c2185b","#2e7d32","#1565c0","#8a5a2b","#b8860b"];
 /* altura (m) a la que queda la caja de equipos de pared; las luces de techo no bajan */
 var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6};
-var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A"};
+var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","30":"30 A","2p20":"2 polos 20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A","2p50":"2 polos 50 A"};
+var REC_BRKS=["15","20","30","2p20","2p30","2p40","2p50"];   // pastillas que se pueden elegir a mano
+var REC_CABS=["14","12","10","8","6"];                       // calibres THHN que se pueden elegir a mano
 
 function recKind(t){
   if(t==="tab")return"tab";
@@ -4714,32 +5055,45 @@ function recPath(a,b){
   if(Math.abs(dx)<1.5||Math.abs(dy)<1.5)return[[a.px,a.py],[b.px,b.py]];
   return Math.abs(dx)>=Math.abs(dy)?[[a.px,a.py],[b.px,a.py],[b.px,b.py]]:[[a.px,a.py],[a.px,b.py],[b.px,b.py]];
 }
-function recMake(R,P,kind,pn,h,root,boxes,leaves,n){
+function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
   var edges=recRoute(root,boxes,leaves),m=0,segs=[];
-  edges.forEach(function(e){m+=recMan(e.a,e.b);segs.push({pts:recPath(e.a,e.b),leaf:e.leaf})});
-  var porPiso=P.piso&&kind!=="luz",drops=0,nd=0;
+  /* cada tramo guarda de qué caja a qué caja va (a, b; "" es el tablero) y sus metros: con eso se calcula la caída de tensión */
+  edges.forEach(function(e){var em=recMan(e.a,e.b);m+=em;segs.push({pts:recPath(e.a,e.b),leaf:e.leaf,a:e.a.id||"",b:e.b.id||"",m:em})});
+  var porPiso=P.piso&&kind!=="luz",drops=0,nd=0,dm={};
   var todos=boxes.concat(leaves.map(function(l){return l.sw}));
-  todos.forEach(function(q){var dr=recDrop(q.t,P,porPiso&&recKind(q.t)!=="int");if(dr>0){drops+=dr;nd++}});
+  todos.forEach(function(q){var dr=recDrop(q.t,P,porPiso&&recKind(q.t)!=="int");if(dr>0){drops+=dr;nd++}dm[q.id]=dr});
   var pd=porPiso?P.hp:Math.max(0,P.H-P.hp);
   var rz=root.remote?Math.abs(pn.h-h)*(P.H+.25):0;
-  var tubo=m+drops+pd+rz,cab,brk,label;
+  var tubo=m+drops+pd+rz,cab,brk,label,ob=false,oc=false;
   if(kind==="luz"){cab="14";brk="15";label="Luces"}
   else if(kind==="toma"){cab="12";brk="20";label="Tomas"}
   else{
     var t=boxes[0].t,sp=SYMX[t]||{};
     cab=t==="t240"?"10":(sp.cab||"12");brk=t==="t240"?"2p30":(sp.brk||"20");label=SYMNAME[t]||t;
   }
+  var db=brk,dc=cab;   // lo que saldría solo
+  /* cuántos conductores van en el tubo (fase, neutro o fase, tierra y, si hay interruptores de 2 o 3 vías, los retornos) */
+  var nc=3;leaves.forEach(function(l){if(l.sw.t==="sw3")nc=Math.max(nc,5);else if(l.sw.t==="sw2")nc=Math.max(nc,4)});
+  /* lo que se cambió a mano en un circuito fijo: pastilla, calibre y nombre */
+  if(ov){
+    if(ov.brk){brk=ov.brk;ob=true}
+    if(ov.cab){cab=ov.cab;oc=true}
+    if(ov.nm)label=ov.nm;
+  }
   var c={name:"C"+n,n:n,kind:kind,h:h,panel:pn.ref,pid:pn.id,label:label,cab:cab,brk:brk,col:REC_COL[(n-1)%REC_COL.length],
     refs:recRefs(todos),sal:todos.length,m:m,drops:drops,nd:nd,pd:pd,rz:rz,tubo:tubo,segs:segs,
-    root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h}};
-  R.tubo+=tubo;R.cab[cab]=(R.cab[cab]||0)+tubo*3;R.sal+=c.sal;
+    root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
+    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
+    dm:dm,nc:nc,dia:calcDia(cab,nc)};
+  todos.forEach(function(q){R.cOf[q.id]=n});
+  R.tubo+=tubo;R.cab[cab]=(R.cab[cab]||0)+tubo*3;R.sal+=c.sal;R.tuboD[c.dia]=(R.tuboD[c.dia]||0)+tubo;
   return c;
 }
 
 /* ---------- todo el cálculo (con memoria: solo se rehace si algo cambió) ---------- */
 function recCompute(){
   var P=recPar(),views=hojaViews(),refs=computeRefs();
-  var R={ok:false,P:P,circuits:[],tubo:0,cab:{},sal:0,swOf:{},luzOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
+  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},cab:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
   var panels=[];
   views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="tab")panels.push(recLoad(s,v,refs))})});
   R.nPan=panels.length;
@@ -4748,11 +5102,17 @@ function recCompute(){
     var c=panels.filter(function(p){return p.h===q.h});if(!c.length)c=panels;
     var b=c[0],bd=1e18;c.forEach(function(p){var d=recMan(p,q);if(d<bd){bd=d;b=p}});return b;
   }
-  var per={};panels.forEach(function(p){per[p.id]={luz:[],toma:[],ded:[]}});
+  var per={},mp={};panels.forEach(function(p){per[p.id]={luz:[],toma:[],ded:[]};mp[p.id]=[]});
+  /* lo fijado a mano (S.cc: pieza → etiqueta de circuito) no se reparte solo: va al circuito que se le dijo */
+  var PIN=S.cc||{},CQ=S.cq||{},man={};
+  function fija(k,tag,h,it){var key=k+"|"+tag+"|"+h;(man[key]||(man[key]={k:k,tag:tag,h:h,items:[]})).items.push(it)}
+  function etiq(g){var a=g.luces.concat(g.sws);for(var i=0;i<a.length;i++)if(PIN[a[i].id])return PIN[a[i].id];return null}
   views.forEach(function(v){
     recGroups(v,refs).forEach(function(g){
-      var c=recCen(g),pn=cerca({h:v.i,x:c.x,y:c.y});
-      per[pn.id].luz.push({g:g,x:c.x,y:c.y,w:g.luces.length});
+      var c=recCen(g),pn=cerca({h:v.i,x:c.x,y:c.y}),it={g:g,x:c.x,y:c.y,w:g.luces.length},tg=etiq(g);
+      if(tg)fija("luz",tg,v.i,it);else per[pn.id].luz.push(it);
+      var ids=g.luces.concat(g.sws).map(function(q){return q.id});
+      ids.forEach(function(id){R.gOf[id]=ids});
       g.luces.forEach(function(l){R.swOf[l.id]=g.sws.map(function(q){return q.id})});
       g.sws.forEach(function(q){R.luzOf[q.id]=g.luces.map(function(l){return l.id})});
       if(!g.sws.length)g.luces.forEach(function(l){R.sinSw.push(l.ref)});
@@ -4761,9 +5121,19 @@ function recCompute(){
     v.syms.forEach(function(s){
       if(s.on===0)return;
       var k=recKind(s.t);if(k!=="toma"&&k!=="ded")return;
-      var l=recLoad(s,v,refs);per[cerca(l).id][k].push(l);
+      var l=recLoad(s,v,refs);
+      if(PIN[l.id])fija(k,PIN[l.id],v.i,l);else per[cerca(l).id][k].push(l);
     });
   });
+  /* cada circuito fijo cuelga del tablero más cercano a su centro */
+  function tagKey(t){return/^\d+$/.test(t)?("0000"+t).slice(-6):t}
+  Object.keys(man).map(function(k){return man[k]}).sort(function(a,b){
+    var x=tagKey(a.tag),y=tagKey(b.tag);return x<y?-1:x>y?1:a.h-b.h;
+  }).forEach(function(gr){
+    var sx=0,sy=0;gr.items.forEach(function(it){sx+=it.x;sy+=it.y});
+    mp[cerca({h:gr.h,x:sx/gr.items.length,y:sy/gr.items.length}).id].push(gr);
+  });
+  function ovDe(tag){var q=CQ[tag]||{};return{tag:tag,brk:q.brk||"",cab:q.cab||"",nm:q.nm||""}}
   function raiz(pn,h){
     if(pn.h===h)return{x:pn.x,y:pn.y,px:pn.px,py:pn.py,remote:false};
     var pp=views[h].ppm;return{x:pn.x,y:pn.y,px:pn.x*pp,py:pn.y*pp,remote:true};
@@ -4773,8 +5143,10 @@ function recCompute(){
     return Object.keys(by).map(Number).sort(function(a,b){return a-b}).map(function(h){return{h:h,list:by[h]}});
   }
   var n=0;
+  function porRef(a,b){return recRefKey(a.ref)<recRefKey(b.ref)?-1:1}
   panels.forEach(function(pn){
-    var d=per[pn.id];
+    var d=per[pn.id],M=mp[pn.id];
+    function fijos(k,fn){M.filter(function(gr){return gr.k===k}).forEach(fn)}
     porHoja(d.luz,function(it){return it.g.h}).forEach(function(hh){
       var root=raiz(pn,hh.h);
       recSplit(hh.list,root,P.nl).forEach(function(ch){
@@ -4787,14 +5159,29 @@ function recCompute(){
         R.circuits.push(recMake(R,P,"luz",pn,hh.h,root,boxes,leaves,++n));
       });
     });
+    fijos("luz",function(gr){
+      var boxes=[],leaves=[];
+      gr.items.forEach(function(it){
+        it.g.luces.forEach(function(l){boxes.push(l)});
+        it.g.sws.forEach(function(q){leaves.push({sw:q,near:it.g.luces})});
+      });
+      if(!boxes.length&&!leaves.length)return;
+      R.circuits.push(recMake(R,P,"luz",pn,gr.h,raiz(pn,gr.h),boxes,leaves,++n,ovDe(gr.tag)));
+    });
     porHoja(d.toma,function(l){return l.h}).forEach(function(hh){
       var root=raiz(pn,hh.h);
       recSplit(hh.list.map(function(l){return{l:l,x:l.x,y:l.y,w:1}}),root,P.nt).forEach(function(ch){
         R.circuits.push(recMake(R,P,"toma",pn,hh.h,root,ch.map(function(it){return it.l}),[],++n));
       });
     });
-    d.ded.sort(function(a,b){return recRefKey(a.ref)<recRefKey(b.ref)?-1:1}).forEach(function(l){
+    fijos("toma",function(gr){
+      R.circuits.push(recMake(R,P,"toma",pn,gr.h,raiz(pn,gr.h),gr.items.slice().sort(porRef),[],++n,ovDe(gr.tag)));
+    });
+    d.ded.sort(porRef).forEach(function(l){
       R.circuits.push(recMake(R,P,"ded",pn,l.h,raiz(pn,l.h),[l],[],++n));
+    });
+    fijos("ded",function(gr){
+      R.circuits.push(recMake(R,P,"ded",pn,gr.h,raiz(pn,gr.h),gr.items.slice().sort(porRef),[],++n,ovDe(gr.tag)));
     });
   });
   R.ok=R.circuits.length>0;
@@ -4802,7 +5189,7 @@ function recCompute(){
 }
 var _rec={sig:"",res:null};
 function recSig(){
-  var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0)];
+  var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0)];
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
     v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1))});
@@ -4920,14 +5307,16 @@ function recLinkInsp(box){
 }
 /* lo que dice la barra de una pieza: qué prende o quién la prende */
 function recInfo(o){
-  var k=recKind(o.t);if(k!=="int"&&k!=="luz")return"";
-  var R=recResult(),refs=computeRefs();
+  var k=recKind(o.t);if(!k||k==="tab")return"";
+  var R=recResult(),refs=computeRefs(),s="",cn=R.ok&&R.cOf[o.id]?"C"+R.cOf[o.id]:"";
   if(k==="luz"){
-    var s=R.swOf[o.id];if(!s)return"";
-    return s.length?"la prende "+s.map(function(id){return refs[id]}).join(" y "):"sin interruptor";
+    var sw=R.swOf[o.id];
+    if(sw)s=sw.length?"la prende "+sw.map(function(id){return refs[id]}).join(" y "):"sin interruptor";
+  }else if(k==="int"){
+    var l=R.luzOf[o.id];
+    if(l)s=l.length?"prende "+(l.length>3?l.length+" luces":l.map(function(id){return refs[id]}).join(", ")):"no prende ninguna luz";
   }
-  var l=R.luzOf[o.id];if(!l)return"";
-  return l.length?"prende "+(l.length>3?l.length+" luces":l.map(function(id){return refs[id]}).join(", ")):"no prende ninguna luz";
+  return[s,cn].filter(Boolean).join(" · ");
 }
 
 /* ---------- pantalla «Recorrido de tubería» ---------- */
@@ -4988,9 +5377,10 @@ function openRec(){
         h("i",{class:"dot",style:"background:"+c.col}),
         h("div",{class:"rt"},[
           h("b",{text:c.name+" · "+c.label+(R.nPan>1?" · "+c.panel:"")}),
-          h("small",{text:c.refs+(hojaCount()>1?" · "+hv.n:"")})
+          h("small",{text:c.refs+(hojaCount()>1?" · "+hv.n:"")+(c.fix?" · fijo":"")})
         ]),
-        h("div",{class:"rn"},[REC_BRK[c.brk]+" · #"+c.cab,h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"})])
+        h("div",{class:"rn"},[REC_BRK[c.brk]+" · #"+c.cab,h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"})]),
+        mkBtn("Editar","mini",function(){openCirc({first:c.ids[0],back:"rec"})},"Editar el circuito "+c.name+": pastilla, cable y nombre")
       ]));
     });
     var cabs=Object.keys(R.cab).sort(function(a,b){return b-a}).map(function(g){return"#"+g+" "+Math.round(R.cab[g])+" m"});
@@ -5008,7 +5398,7 @@ function openRec(){
   ]));
   kids.push(h("div",{class:"vrow rpiso"},[h("span",{text:"Las tomas llegan por"}),
     mkBtn("Techo",P.piso?"":"on",function(){recSet("pt","t",true)}),mkBtn("Piso",P.piso?"on":"",function(){recSet("pt","p",true)})]));
-  kids.push(h("p",{class:"fine",text:"Cada luz se enlaza sola con el interruptor más cercano. Para cambiarlo, toca un interruptor en el plano y elige «Luces que prende» (o toca una luz y «Su interruptor»). Los metros salen del dibujo: si mueves piezas, se recalculan."}));
+  kids.push(h("p",{class:"fine",text:"Cada luz se enlaza sola con el interruptor más cercano. Para cambiarlo, toca un interruptor en el plano y elige «Luces que prende» (o toca una luz y «Su interruptor»). Para pasar una pieza a otro circuito, toca la pieza y «Circuito»; para cambiar la pastilla, el cable o el nombre de un circuito, toca «Editar» en su renglón. Los metros salen del dibujo: si mueves piezas, se recalculan."}));
   kids.push(h("div",{class:"acts"},[mkBtn("Listo","on",close)]));
   var box=h("div",{class:"box","data-rec":"1"},kids);
   d.appendChild(box);
@@ -5028,7 +5418,8 @@ var FC_PAPERS=[[850,1100],[1100,850],[1100,1700],[1700,1100],[1700,2200],[2200,1
 var FC_SYN={
   paredes:["paredes","muros","walls"],puertas:["puertas","aberturas","doors"],ventanas:["ventanas","windows"],
   simbolos:["simbolos","símbolos","salidas","symbols"],textos:["textos","texts","etiquetas"],
-  cuartos:["cuartos","habitaciones","rooms"],cotas:["cotas","dims"],niveles:["niveles","plantas","levels","hojas"],notas:["notas","notes"]
+  cuartos:["cuartos","habitaciones","rooms"],cotas:["cotas","dims"],niveles:["niveles","plantas","levels","hojas"],notas:["notas","notes"],
+  cajetin:["cajetin","cajetín","bloque","title_block"],norte:["norte","north"]
 };
 
 /* ---------- limpiar el texto que viene de un chat ---------- */
@@ -5314,6 +5705,28 @@ function fcContenido(g,lay,ctx,titulo,sub){
   return c;
 }
 
+/* cajetín y marcas de la hoja: un plano hecho con IA es una estimación, así que sale con escala gráfica y con el aviso;
+   el cajetín solo si la IA trae sus datos, y el norte solo si da los grados */
+function fcCajetin(o,av){
+  var cj={ve:1,va:1},c=fcKey(o,"cajetin"),n=fcKey(o,"norte");
+  if(c!==undefined){
+    if(!c||typeof c!=="object"||Array.isArray(c))av.push("«cajetin» tiene que ser un objeto { \"obra\", \"ubicacion\", \"dibujo\", \"fecha\", \"rev\" }; lo salté.");
+    else{
+      var m={ob:["obra","proyecto","nombre"],ub:["ubicacion","ubicación","direccion","dirección"],dr:["dibujo","dibujó","dibujante","autor"],fe:["fecha"],rv:["rev","revision","revisión"]};
+      Object.keys(m).forEach(function(k){
+        for(var i=0;i<m[k].length;i++){var v=c[m[k][i]];if(v!=null&&String(v).trim()){cj[k]=String(v);break}}
+      });
+      if(cj.ob||cj.ub||cj.dr||cj.fe||cj.rv)cj.vc=1;
+    }
+  }
+  if(n!==undefined&&n!==null&&n!==false){
+    var g=fcNum(n);
+    if(g==null)av.push("«norte» tiene que ser un número de grados (0 = arriba, 90 = derecha); lo salté.");
+    else{cj.vn=1;cj.ng=g}
+  }
+  return cj;
+}
+
 /* ---------- el JSON fácil entero → plano del editor ---------- */
 function facilArmar(o){
   var av=[],niv=fcKey(o,"niveles"),raws=[],i,gs=[],g,R;
@@ -5361,6 +5774,7 @@ function facilArmar(o){
     });
     st.cur=0;
   }
+  st.cj=fcCajetin(o,av);
   var ok=ensureShape(st);
   if(!ok){var m3="No se pudo armar el plano con ese JSON.";return{err:m3,errores:[m3].concat(av)}}
   var nW=0,nV=0,nS=0,nP=0;
@@ -5404,6 +5818,7 @@ var FACIL_EJEMPLO=[
   '    {"t": "t120", "x": 0, "y": 1}, {"t": "t120", "x": 3.95, "y": 1}, {"t": "t120", "x": 7, "y": 2.5},',
   '    {"t": "tab", "x": 0, "y": 2.8}',
   '  ],',
+  '  "cajetin": {"obra": "Casa de ejemplo", "ubicacion": "Guatemala"},',
   '  "notas": ["Medidas de ejemplo"]',
   '}'
 ].join("\n");
@@ -5420,6 +5835,8 @@ function facilTexto(){
     "- \"simbolos\": {\"t\",\"x\",\"y\"}. Tipos de \"t\": luz (luminaria de techo), t120 (toma 120 V), t240 (toma 240 V), sw (interruptor sencillo), tab (tablero), sw2 (interruptor doble), sw3 (interruptor de 3 vías), gfci (toma GFCI), tv, dat (datos), apl (luz de pared), ac (aire acondicionado), vent (ventilador de techo), ext (extractor), ducha, cal (calentador de agua), bomba, est (estufa eléctrica), ref (reflector exterior), emerg (luz de emergencia), lin (luminaria lineal), timb (timbre), caja (caja de paso), med (medidor). Las tomas, los interruptores y el tablero se pegan solos a la pared más cercana.",
     "- \"textos\": {\"x\",\"y\",\"s\"} para notas sueltas (el nombre de cada cuarto ya sale de \"cuartos\").",
     "- \"notas\": lista de textos con lo que supusiste o no se leía bien (salen en la Lista).",
+    "- \"cajetin\" (opcional, solo si el plano lo trae): {\"obra\",\"ubicacion\",\"dibujo\",\"fecha\",\"rev\"} con el nombre de la obra, la dirección, quién lo dibujó, la fecha y la revisión. Si no se leen, no inventes: omite el campo.",
+    "- \"norte\" (opcional, solo si el plano trae flecha de norte): grados hacia donde apunta el norte medidos desde arriba del plano en sentido del reloj (0 = arriba, 90 = derecha, 180 = abajo, 270 = izquierda).",
     "- Varios pisos: en vez de todo lo anterior, \"niveles\": [{\"nombre\":\"Planta baja\", \"cuartos\":[…], \"paredes\":[…], \"puertas\":[…], \"ventanas\":[…], \"simbolos\":[…]}, {\"nombre\":\"Planta alta\", …}] con las mismas coordenadas de la casa.",
     "",
     "MEDIDAS:",
@@ -5553,8 +5970,8 @@ function prMoneda(n){
 
 /* ---------- qué filas de la lista llevan precio ---------- */
 function prUnidad(r){
-  if(r.k==="tubo")return"pieza";
-  if(/^(c8|c10|c12|c14|rg6|utp|tim)$/.test(r.k))return"m";
+  if(/^tubo/.test(r.k))return"pieza";
+  if(/^(c6|c8|c10|c12|c14|rg6|utp|tim)$/.test(r.k))return"m";
   return"c/u";
 }
 function prCant(r){var n=parseFloat(String(r.q).replace("~",""));return isFinite(n)?n:0}
@@ -5724,6 +6141,1255 @@ function renderPrecios(){
   }
 }
 
+/* ================= CAJETÍN, ESCALA GRÁFICA, NORTE Y AVISO DE «ESTIMACIÓN» =================
+   S.cj = {ob,ub,dr,fe,rv: textos del cajetín (obra, ubicación, quién dibujó, fecha, revisión);
+           vc,ve,vn,va: 1 si se ven (cajetín, escala gráfica, norte, aviso); ng: giro del norte en grados}.
+   Es del plano entero: todas las hojas llevan lo mismo, y la escala gráfica se mide con la escala (ppm) de cada hoja.
+   Sin S.cj no sale nada, así los planos de antes se ven igual. Todo va abajo a la derecha, de abajo hacia arriba:
+   cajetín, escala con norte y aviso. La leyenda queda a la izquierda (llega hasta x ≈ 516), por eso aquí nada pasa de x = PW-322. */
+var CJ_TXT=[["ob",60],["ub",70],["dr",40],["fe",20],["rv",12]],CJ_FLG=["vc","ve","vn","va"],CJ_W=286;
+function cjAng(v){var g=Math.round(Number(v));if(!isFinite(g))return 0;g=((g%360)+360)%360;return g>180?g-360:g}
+/* deja solo lo válido: textos cortos y sin espacios de más, marcas en 1, giro entero; null si no queda nada */
+function cjClean(o){
+  if(!o||typeof o!=="object"||Array.isArray(o))return null;
+  var c={},any=false;
+  CJ_TXT.forEach(function(q){
+    var v=typeof o[q[0]]==="string"?o[q[0]].replace(/\s+/g," ").trim().slice(0,q[1]):"";
+    if(v){c[q[0]]=v;any=true}
+  });
+  CJ_FLG.forEach(function(k){if(o[k]===1||o[k]===true){c[k]=1;any=true}});
+  var g=cjAng(o.ng);if(g){c.ng=g;any=true}
+  return any?c:null;
+}
+function cjFecha(){var t=new Date(),p=function(n){return(n<10?"0":"")+n};return p(t.getDate())+"/"+p(t.getMonth()+1)+"/"+t.getFullYear()}
+function cjFit(s,size,maxW,hand,min){
+  while(size>min&&textW(s,size,hand)>maxW)size-=.5;
+  return size;
+}
+function cjNum(v){return String(Math.round(v*100)/100)}
+
+/* ---------- dibujo ---------- */
+function drawMarks(g){
+  var c=S.cj;if(!c)return;
+  var x1=PW-36,x0=x1-CJ_W,y=PH-24;
+  srand(5151);
+  if(c.vc)y=drawCajetin(g,x0,x1,y,c)-10;
+  if(c.ve||c.vn)y=drawEscala(g,x0,y,c)-10;
+  if(c.va)drawAviso(g,x0,x1,y);
+}
+function drawCajetin(g,x0,x1,yb,c){
+  var H=114,y0=yb-H,yA=y0+46,yB=yA+34,c1=x0+120,c2=x0+222,o={amp:.5,over:1.4},o2={amp:.4,over:.8};
+  el(g,"rect",{x:x0,y:y0,width:x1-x0,height:H,fill:PAPER});
+  ln(g,x0,y0,x1,y0,INK,1.9,o);ln(g,x1,y0,x1,yb,INK,1.9,o);ln(g,x1,yb,x0,yb,INK,1.9,o);ln(g,x0,yb,x0,y0,INK,1.9,o);
+  ln(g,x0,yA,x1,yA,INK,1.2,o2);ln(g,x0,yB,x1,yB,INK,1.2,o2);ln(g,c1,yB,c1,yb,INK,1.2,o2);ln(g,c2,yB,c2,yb,INK,1.2,o2);
+  function lab(x,y,s){tx(g,x,y,s,{size:10.5,op:.6,jit:.2})}
+  lab(x0+9,y0+13,"OBRA");lab(x0+9,yA+12,"UBICACIÓN");lab(x0+9,yB+12,"DIBUJÓ");lab(c1+8,yB+12,"FECHA");lab(c2+8,yB+12,"REV.");
+  if(c.ob)tx(g,x0+10,y0+39,c.ob,{size:cjFit(c.ob,30,CJ_W-20,true,16),cls:"hand",jit:.3});
+  if(c.ub)tx(g,x0+10,yA+28,c.ub,{size:cjFit(c.ub,16.5,CJ_W-20,false,11),jit:.3});
+  if(c.dr)tx(g,x0+10,yB+28,c.dr,{size:cjFit(c.dr,16.5,106,false,11),jit:.3});
+  if(c.fe)tx(g,c1+9,yB+28,c.fe,{size:cjFit(c.fe,16.5,88,false,11),jit:.3});
+  if(c.rv)tx(g,c2+9,yB+28,c.rv,{size:cjFit(c.rv,16.5,50,false,11),jit:.3});
+  return y0;
+}
+/* escala gráfica: largo redondo (m) y en cuántos tramos se parte, el más largo que cabe en 176 px */
+var CJ_ESC=[[.1,2],[.2,2],[.5,2],[1,2],[2,2],[3,3],[4,4],[5,5],[10,5],[20,4],[50,5],[100,5],[200,4],[500,5],[1000,5]];
+function cjEscala(ppm){
+  var b=CJ_ESC[0];
+  CJ_ESC.forEach(function(q){if(q[0]*ppm<=176)b=q});
+  return{L:b[0],n:b[1],px:b[0]*ppm};
+}
+function drawEscala(g,x0,yb,c){
+  var rh=c.vn?62:36,y0=yb-rh,mid=y0+rh/2,i;
+  if(c.vn)drawNorte(g,x0+31,mid,c.ng||0);
+  if(c.ve&&S.ppm>0){
+    var e=cjEscala(S.ppm),bx=x0+(c.vn?74:12),by=mid-9,sw=e.px/e.n,o={amp:.3,over:.6};
+    for(i=0;i<e.n;i++)el(g,"rect",{x:bx+i*sw,y:by,width:sw,height:7,fill:i%2?PAPER:INK,"fill-opacity":i%2?1:.8});
+    ln(g,bx,by,bx+e.px,by,INK,1.5,o);ln(g,bx,by+7,bx+e.px,by+7,INK,1.5,o);
+    for(i=0;i<=e.n;i++){
+      var xx=bx+i*sw;
+      ln(g,xx,by-3,xx,by+10,INK,1.5,{amp:.2,over:.3,single:true});
+      tx(g,xx,by+25,cjNum(i*e.L/e.n)+(i===e.n?" m":""),{size:13,anchor:"middle",jit:.2});
+    }
+  }
+  return y0;
+}
+/* flecha de norte: círculo con una flecha que apunta hacia donde queda el norte (deg grados desde arriba, en sentido del reloj) */
+function drawNorte(g,cx,cy,deg){
+  var a=deg*Math.PI/180,s=Math.sin(a),k=Math.cos(a),tx0=cx+s*12,ty0=cy-k*12;
+  circ(g,cx,cy,15,INK,1.4,.8);
+  ln(g,cx-s*11,cy+k*11,tx0,ty0,INK,1.8,{amp:.2,over:0,single:true});
+  [-1,1].forEach(function(sg){
+    var b=a+Math.PI+sg*.5;
+    ln(g,tx0,ty0,tx0+Math.sin(b)*8,ty0-Math.cos(b)*8,INK,1.8,{amp:.1,over:0,single:true});
+  });
+  tx(g,cx+s*23,cy-k*23+5.5,"N",{size:18,cls:"hand",anchor:"middle",jit:0});
+}
+function drawAviso(g,x0,x1,yb){
+  var H=46,y0=yb-H,o={amp:.5,over:1.2},cx=(x0+x1)/2;
+  el(g,"rect",{x:x0,y:y0,width:x1-x0,height:H,fill:PAPER});
+  ln(g,x0,y0,x1,y0+.5,RED,1.9,o);ln(g,x1,y0,x1-.5,yb,RED,1.9,o);ln(g,x1,yb,x0,yb-.5,RED,1.9,o);ln(g,x0,yb,x0+.5,y0,RED,1.9,o);
+  tx(g,cx,y0+24,"ESTIMACIÓN",{size:25,cls:"hand",anchor:"middle",fill:RED,jit:.3});
+  tx(g,cx,y0+40,"no es plano final · verificar en obra",{size:13.5,anchor:"middle",fill:RED,jit:.2});
+  return y0;
+}
+/* arriba a la derecha de las hojas de la lista (siempre carta): obra, datos del cajetín y el aviso */
+function drawListMarks(g){
+  var c=S.cj;if(!c)return;
+  var x=806;
+  if(c.vc){
+    if(c.ob)tx(g,x,68,c.ob,{size:cjFit(c.ob,30,400,true,16),cls:"hand",anchor:"end",jit:.3});
+    var l2=[c.ub,c.dr?"dibujó "+c.dr:"",c.fe,c.rv?"rev. "+c.rv:""].filter(Boolean).join(" · ");
+    if(l2)tx(g,x,92,l2,{size:cjFit(l2,14.5,400,false,11),anchor:"end",jit:.2});
+  }
+  if(c.va)tx(g,x,118,"ESTIMACIÓN · verificar cantidades en obra",{size:14.5,anchor:"end",fill:RED,jit:.2});
+}
+
+/* ---------- ¿se encima con lo dibujado? (para avisar y poder moverlo) ---------- */
+function cjZona(c){
+  if(!c)return null;
+  var y=PH-24,top=y;
+  if(c.vc)top-=124;                                // 114 del cajetín + 10 de aire
+  if(c.ve||c.vn)top-=(c.vn?62:36)+10;
+  if(c.va)top-=56;
+  if(top===y)return null;
+  return{x0:PW-36-CJ_W-6,x1:PW-30,y0:top+4,y1:PH-18};
+}
+function cjChoques(){
+  var z=cjZona(S.cj),r={txt:[],sym:[],dim:[],wall:[],n:0};if(!z)return r;
+  function caja(x0,y0,x1,y1){return x1>=z.x0&&x0<=z.x1&&y1>=z.y0&&y0<=z.y1}
+  function seg(ax,ay,bx,by,m){
+    if(!caja(Math.min(ax,bx)-m,Math.min(ay,by)-m,Math.max(ax,bx)+m,Math.max(ay,by)+m))return false;
+    var n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/8)),i,t;
+    for(i=0;i<=n;i++){t=i/n;if(caja(ax+(bx-ax)*t-m,ay+(by-ay)*t-m,ax+(bx-ax)*t+m,ay+(by-ay)*t+m))return true}
+    return false;
+  }
+  S.txts.forEach(function(t){
+    var w=textW(t.s,t.sz,!!t.hand),x0=t.an==="middle"?t.x-w/2:(t.an==="end"?t.x-w:t.x);
+    if(caja(x0,t.y-t.sz,x0+w,t.y+t.sz*.3))r.txt.push(t.id);
+  });
+  S.syms.forEach(function(q){if(caja(q.x-16,q.y-16,q.x+22,q.y+26))r.sym.push(q.id)});
+  S.dims.forEach(function(d){
+    var p=dimLabelPos(d),w=d.s?textW(d.s,d.sz||16,false):0,x0=p.an==="middle"?p.x-w/2:(p.an==="end"?p.x-w:p.x);
+    if(seg(d.x1,d.y1,d.x2,d.y2,6)||(d.s&&caja(x0,p.y-(d.sz||16),x0+w,p.y+4)))r.dim.push(d.id);
+  });
+  S.walls.forEach(function(w){var g=wallGeom(w);if(g&&seg(g.A.x,g.A.y,g.B.x,g.B.y,WH))r.wall.push(w.id)});
+  r.n=r.txt.length+r.sym.length+r.dim.length+r.wall.length;
+  return r;
+}
+function cjChoquesItems(r){
+  var it=[];
+  r.txt.forEach(function(i){it.push({kind:"txt",id:i})});r.sym.forEach(function(i){it.push({kind:"sym",id:i})});
+  r.dim.forEach(function(i){it.push({kind:"dim",id:i})});r.wall.forEach(function(i){it.push({kind:"wall",id:i})});
+  return it;
+}
+function cjChoquesTexto(r){
+  var p=[];
+  if(r.txt.length)p.push(r.txt.length+(r.txt.length===1?" texto":" textos"));
+  if(r.sym.length)p.push(r.sym.length+(r.sym.length===1?" símbolo":" símbolos"));
+  if(r.dim.length)p.push(r.dim.length+(r.dim.length===1?" medida":" medidas"));
+  if(r.wall.length)p.push(r.wall.length+(r.wall.length===1?" pared":" paredes"));
+  return"Ojo: en esta hoja hay "+p.join(", ")+" justo donde salen estas marcas, y quedarían tapados o encimados. Elígelos y muévelos, o apaga lo que no necesites.";
+}
+
+/* ---------- la pantalla «Cajetín y hoja» (menú ⋯) ---------- */
+function openCajetin(){
+  var d=$("dlg");d.textContent="";
+  var ins={},sw={},pv=el(null,"svg",{"class":"cjp","aria-hidden":"true"}),choq=h("div",{class:"msg bad mm","data-choque":"1"});
+  function cur(){if(!S.cj)S.cj={};return S.cj}
+  function marcas(){
+    CJ_FLG.forEach(function(k){var on=!!(S.cj&&S.cj[k]);sw[k][0].classList.toggle("on",on);sw[k][1].classList.toggle("on",!on)});
+  }
+  function vista(){
+    /* la esquina de abajo a la derecha de la hoja, con la proporción del cuadro */
+    var rc=pv.getBoundingClientRect(),asp=(rc.width>50&&rc.height>50)?rc.width/rc.height:2,vh=272,vw=Math.min(PW,Math.round(vh*asp)),vx=PW-vw,vy=PH-vh;
+    pv.setAttribute("viewBox",vx+" "+vy+" "+vw+" "+vh);pv.textContent="";
+    el(pv,"rect",{x:vx,y:vy,width:vw,height:vh,fill:PAPER});
+    paperLines(pv);
+    drawMarks(pv);
+    choques();
+  }
+  function choques(){
+    choq.textContent="";
+    var r=cjChoques();if(!r.n)return;
+    choq.appendChild(document.createTextNode(cjChoquesTexto(r)+" "));
+    choq.appendChild(mkBtn("Elegirlos","mini",function(){
+      var it=cjChoquesItems(cjChoques());if(!it.length)return;
+      aplicar(true);d.hidden=true;setTool("multi");selectMulti(it);
+      toast("Elegiste "+it.length+" piezas: arrástralas hacia arriba o a un lado para despejar la esquina");
+    },"Elegir esas piezas en el plano para moverlas"));
+  }
+  /* cada cambio se ve al momento; se guarda en el historial al terminar de escribir (change) o al tocar un botón */
+  function aplicar(guardar){
+    if(guardar){var l=cjClean(S.cj);if(l)S.cj=l;else delete S.cj;commit()}
+    else schedule();
+    marcas();vista();
+  }
+  function escribio(k,v){
+    var c=cur();c[k]=v;
+    if(v.trim()&&!c.vc){c.vc=1;if(!c.fe||!String(c.fe).trim()){c.fe=cjFecha();ins.fe.value=c.fe}}
+    aplicar(false);
+  }
+  function campo(label,k,max,ph){
+    var inp=h("input",{type:"text",maxlength:String(max),"aria-label":label,placeholder:ph||"",autocomplete:"off"});
+    inp.value=(S.cj&&S.cj[k])||"";ins[k]=inp;
+    inp.addEventListener("input",function(){escribio(k,inp.value)});
+    inp.addEventListener("change",function(){aplicar(true)});
+    return inp;
+  }
+  function fila(label,k){
+    var si=mkBtn("Sí","",function(){cur()[k]=1;if(k==="vc"&&!cur().fe){cur().fe=cjFecha();ins.fe.value=cur().fe}aplicar(true)}),
+        no=mkBtn("No","",function(){if(S.cj)delete S.cj[k];aplicar(true)});
+    sw[k]=[si,no];
+    return h("div",{class:"vrow rpiso","data-k":k},[h("span",{text:label}),si,no]);
+  }
+  var fe=campo("Fecha","fe",20,"dd/mm/aaaa");
+  var hoy=mkBtn("Hoy","",function(){fe.value=cjFecha();escribio("fe",fe.value);aplicar(true)},"Poner la fecha de hoy");
+  var ng=h("input",{type:"text",inputmode:"numeric","aria-label":"Giro del norte en grados",autocomplete:"off"});
+  ng.value=String(S.cj&&S.cj.ng?S.cj.ng:0);
+  ng.addEventListener("change",function(){
+    var v=parseNum(ng.value);
+    if(v==null){ng.value=String(S.cj&&S.cj.ng?S.cj.ng:0);return}
+    cur().ng=cjAng(v);ng.value=String(cur().ng);aplicar(true);
+  });
+  var kids=[
+    h("h3",{text:"Cajetín y hoja"}),
+    h("p",{text:"Sale abajo a la derecha de cada hoja del plano y en el PDF. Todo es opcional."}),
+    h("div",{class:"cjpw"},[pv]),
+    choq,
+    h("div",{class:"sec",text:"Cajetín"}),
+    fila("Mostrar el cajetín","vc"),
+    h("label",{class:"rf cjl"},["Obra",campo("Obra","ob",60,"Por ejemplo: Casa Pérez, instalación eléctrica")]),
+    h("label",{class:"rf cjl"},["Ubicación",campo("Ubicación","ub",70,"Por ejemplo: Morales, Izabal")]),
+    h("div",{class:"rgrid"},[
+      h("label",{class:"rf cjl"},["Dibujó",campo("Dibujó","dr",40,"Tu nombre")]),
+      h("label",{class:"rf cjl"},["Revisión",campo("Revisión","rv",12,"A")])
+    ]),
+    h("label",{class:"rf cjl"},["Fecha",h("div",{class:"vrow"},[fe,hoy])]),
+    h("div",{class:"sec",text:"En la hoja"}),
+    fila("Escala gráfica (regla en metros)","ve"),
+    fila("Flecha de norte","vn"),
+    h("label",{class:"rf cjl"},["Hacia dónde queda el norte, en grados (0 = arriba, 90 = derecha, 180 = abajo, 270 = izquierda)",ng]),
+    fila("Aviso de «estimación»","va"),
+    h("p",{class:"fine",text:"El aviso dice que no es plano final y que se verifica en obra. También sale en la Lista del PDF, junto con la obra y la fecha."}),
+    h("div",{class:"acts"},[mkBtn("Listo","on",function(){aplicar(true);d.hidden=true})])
+  ];
+  d.appendChild(h("div",{class:"box","data-cj":"1"},kids));
+  marcas();vista();
+  d.hidden=false;vista();
+}
+
+/* ================= COMPARTIR: manda el PDF, la lista o la copia del plano con el menú del teléfono ================= */
+/* El menú del teléfono (navigator.share) solo se abre desde un toque. Por eso el PDF se arma antes, al abrir el cuadro,
+   y el botón «Compartir» queda listo cuando termina: así el toque llama directo a share(), sin esperar nada. */
+var CP={sig:"",blob:null,p:null,runs:0,tok:0,on:null,n:0};   // el último PDF armado: se reutiliza mientras el plano no cambie
+
+function cpHash(s){var a=5381,i;for(i=0;i<s.length;i++)a=((a*33)^s.charCodeAt(i))>>>0;return a+":"+s.length}
+function cpSig(){return cpHash(JSON.stringify(S)+"|"+JSON.stringify(PR))}
+/* nombre de archivo: solo letras, números, espacio y . _ - */
+function cpSafe(s){return String(s||"").replace(/[^A-Za-z0-9À-ɏ ._-]+/g," ").replace(/\s+/g," ").replace(/^[ .]+|[ .]+$/g,"").slice(0,40)}
+function cpName(base,ext){var o=S.cj&&S.cj.ob?cpSafe(S.cj.ob):"";return base+(o?" - "+o:"")+"."+ext}
+function cpFiles(files){
+  /* ¿este navegador deja mandar estos archivos con el menú de compartir? (sin canShare no se puede saber: se dice que no) */
+  try{return typeof navigator.share==="function"&&typeof navigator.canShare==="function"&&!!navigator.canShare({files:files})}catch(_){return false}
+}
+function cpFree(){
+  /* espera a que no haya otro PDF armándose (la hoja se dibuja en un solo lienzo a la vez) */
+  return new Promise(function(res){
+    (function t(){if(!exporting)res();else setTimeout(t,250)})();
+  });
+}
+/* arma el PDF (o devuelve el de la última vez si el plano no cambió) */
+function cpPdf(onProg){
+  var sig=cpSig();
+  if(CP.blob&&CP.sig===sig)return Promise.resolve(CP.blob);
+  if(CP.p&&CP.sig===sig){CP.on=onProg;return CP.p}
+  var tok=++CP.tok;
+  CP.sig=sig;CP.blob=null;CP.on=onProg;
+  CP.p=cpFree().then(function(){
+    if(CP.tok!==tok)throw{code:"cancel"};
+    exporting=true;CP.runs++;
+    return pdfBlob(function(i,n){if(CP.tok===tok){CP.n=n;if(CP.on)CP.on(i,n)}},function(){return CP.tok!==tok}).then(function(b){
+      exporting=false;
+      if(CP.tok===tok)CP.blob=b;
+      return b;
+    },function(err){exporting=false;throw err});
+  });
+  CP.p.then(null,function(){if(CP.tok===tok){CP.p=null;CP.sig=""}});
+  return CP.p;
+}
+/* al cerrar el cuadro: si el PDF seguía en camino, se corta en la próxima hoja */
+function cpCancel(){CP.tok++;if(!CP.blob){CP.p=null;CP.sig=""}}
+
+/* ---------- la lista de materiales como texto (para pegar en WhatsApp: *negrita* y _cursiva_) ---------- */
+function listaTexto(){
+  var B=computeBOM(),showPr=!!PR.pdf&&prCuenta()>0,c=S.cj||{},L=[];
+  L.push("*Lista de materiales"+(c.vc&&c.ob?" · "+c.ob:"")+"*");
+  if(c.vc){
+    var l2=[c.ub,c.dr?"dibujó "+c.dr:"",c.fe,c.rv?"rev. "+c.rv:""].filter(Boolean).join(" · ");
+    if(l2)L.push(l2);
+  }
+  if(c.va)L.push("ESTIMACIÓN · verificar cantidades en obra");
+  L.push("");
+  function fila(r,ex,s){
+    var t="• "+r.q+" · "+r.d+(r.r?" ("+r.r+")":"");
+    if(showPr){var f=prFilaDe(r,ex,s);if(f&&prMejor(f.key))t+="\n   "+prLineaFila(f)}
+    L.push(t);
+  }
+  B.sections.forEach(function(sec){
+    L.push("*"+sec.title+"*");
+    sec.rows.forEach(function(r){fila(r,false)});
+    if(sec.sub)L.push("_"+sec.sub+"_");
+    L.push("");
+  });
+  if(!B.sections.length){L.push("Todavía no hay símbolos en el plano.");L.push("")}
+  L.push("*D · Otros materiales*");
+  if(!S.extras.length)L.push("(ninguno)");
+  S.extras.forEach(function(e){fila({k:e.id,q:String(e.qty),d:e.name,r:""},true,"D")});
+  L.push("");
+  var notes=B.pre.concat(S.listNotes.split("\n").map(function(l){return l.trim()}).filter(Boolean),B.post);
+  if(notes.length){L.push("*Para confirmar*");notes.forEach(function(n){L.push("- "+n)});L.push("")}
+  L.push("*"+B.total+"*");
+  if(showPr){
+    var PT=prTotales(B);
+    if(PT.n){L.push("");prResumen(PT).forEach(function(l){L.push(l.t==="tot"?"*"+l.s+"*":l.s)})}
+  }
+  return L.join("\n");
+}
+
+/* la copia del plano como archivo: .json si el menú lo acepta, si no .txt (es el mismo texto y se abre igual) */
+function cpCopiaFile(){
+  var txt=planEnvelope(),nm=cpName("Plano electrico "+stamp(),"json"),out=null;
+  [["application/json",nm],["text/plain",nm.replace(/\.json$/,".txt")]].forEach(function(c){
+    if(out)return;
+    try{var f=new File([txt],c[1],{type:c[0]});if(cpFiles([f]))out=f}catch(_){}
+  });
+  return out;
+}
+
+function openCompartir(){
+  var d=$("dlg");d.textContent="";
+  var opt="pdf",ps={k:"wait",i:0,n:0,blob:null,file:null},txt="",copia=null,say="",bad=false,mytok=0;
+  var body=h("div",{});
+  var texto=null;   // el cuadro con el texto de la lista (se crea al pintar)
+  function setMsg(t,b){say=t;bad=!!b;paint()}
+  function clearMsg(){say="";bad=false;var m=$("cpMsg");if(m){m.textContent="";m.className="msg"}}   // sin repintar: el toque sigue en curso
+  function kb(n){return n>=1048576?(Math.round(n/104857.6)/10)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+
+  /* ----- lo que cada opción necesita ----- */
+  function startPdf(){
+    ps={k:"work",i:0,n:0,blob:null,file:null};
+    var me=++mytok;
+    paint();
+    cpPdf(function(i,n){if(me===mytok&&opt==="pdf"){ps.i=i;ps.n=n;paint()}}).then(function(b){
+      if(me!==mytok)return;
+      var f=null;
+      try{f=new File([b],cpName("Plano electrico y lista","pdf"),{type:"application/pdf"})}catch(_){}
+      ps={k:"ready",i:CP.n,n:CP.n,blob:b,file:f};paint();
+    },function(err){
+      if(me!==mytok||(err&&err.code==="cancel"))return;
+      ps={k:"err",i:0,n:0,blob:null,file:null};paint();
+    });
+  }
+  function choose(o){
+    opt=o;say="";bad=false;
+    if(o==="pdf")startPdf();
+    else{
+      mytok++;                       // si había un PDF en camino, esta pantalla ya no lo espera
+      if(o==="lista")txt=listaTexto();
+      else copia=cpCopiaFile();
+      paint();
+    }
+  }
+
+  /* ----- acciones (el toque llama directo a share) ----- */
+  function afterShare(p){
+    Promise.resolve(p).then(function(){setMsg("Listo.")},function(err){
+      if(err&&err.name==="AbortError")return;     // cerró el menú sin mandar
+      setMsg("No se pudo abrir el menú de compartir. "+(opt==="lista"?"Usa «Copiar texto» o «WhatsApp».":(DL?"Usa «Guardar archivo».":"Pídele el archivo a Claude.")),true);
+    });
+  }
+  function shareNow(f,title){
+    clearMsg();
+    var p;try{p=navigator.share({files:[f],title:title})}catch(err){p=Promise.reject(err)}
+    afterShare(p);
+  }
+  function saveFile(name,data,okMsg){
+    clearMsg();
+    if(!DL){setMsg("Aquí no se pueden guardar archivos.",true);return}
+    DL.save({filename:name,data:data}).then(function(){setMsg(okMsg)},function(err){
+      var c=err&&err.code;if(c==="declined")return;
+      setMsg(c==="host_unavailable"||c==="unavailable"||c==="not_granted"?"Tu app no deja guardar archivos.":"No se pudo guardar el archivo.",true);
+    });
+  }
+  function copyText(){
+    clearMsg();
+    function fb(){
+      if(texto){texto.focus();texto.select();try{texto.setSelectionRange(0,texto.value.length)}catch(_){}}
+      var ok=false;try{ok=document.execCommand("copy")}catch(_){}
+      setMsg(ok?"Texto copiado. Pégalo en un mensaje.":"Mantén presionado el texto de arriba y elige Copiar.",!ok);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){setMsg("Texto copiado. Pégalo en un mensaje.")},fb);
+    else fb();
+  }
+
+  /* ----- pintar ----- */
+  function paint(){
+    body.textContent="";
+    var tipos=[
+      ["pdf","PDF del plano y la lista","Las hojas del plano y la lista de materiales, listas para imprimir."],
+      ["lista","Lista de materiales (texto)","Para pegar en un mensaje: cantidades, tubo, cable y tablero."],
+      ["copia","Copia del plano","Todo tu plano en un archivo, para abrirlo en otro teléfono o dárselo a la IA."]];
+    var grp=h("div",{role:"radiogroup","aria-label":"Qué quieres mandar"});
+    tipos.forEach(function(t){
+      var b=h("button",{type:"button",class:"cpo",role:"radio","aria-checked":opt===t[0]?"true":"false","data-o":t[0]},[h("b",{text:t[1]}),h("small",{text:t[2]})]);
+      b.addEventListener("click",function(){if(opt!==t[0])choose(t[0])});
+      grp.appendChild(b);
+    });
+    body.appendChild(grp);
+
+    /* los precios (los mismos que se ponen en el PDF de la lista) */
+    if(opt!=="copia"&&prCuenta()>0){
+      var ck=h("input",{type:"checkbox","aria-label":"Con precios de referencia"});ck.checked=!!PR.pdf;
+      ck.addEventListener("change",function(){PR.pdf=ck.checked?1:0;prSave();if(opt==="pdf")startPdf();else{txt=listaTexto();paint()}});
+      body.appendChild(h("label",{class:"cpck"},[ck,h("span",{text:"Con precios de referencia"})]));
+    }
+
+    var acts=h("div",{class:"acts l cpa"});
+    var st=null;
+    if(opt==="pdf"){
+      if(ps.k==="work"||ps.k==="wait")st="Preparando el PDF…"+(ps.n?" hoja "+ps.i+" de "+ps.n:"");
+      else if(ps.k==="err")st="No se pudo hacer el PDF. Toca «Reintentar» o pídeselo a Claude.";
+      else st="Listo para mandar · "+ps.n+(ps.n===1?" hoja":" hojas")+" · "+kb(ps.blob.size);
+      var can=ps.k==="ready"&&ps.file&&cpFiles([ps.file]);
+      if(ps.k==="err")acts.appendChild(mkBtn("Reintentar","on",startPdf));
+      else{
+        var bs=mkBtn("Compartir","on",function(){if(can)shareNow(ps.file,ps.file.name)});
+        bs.id="cpShare";bs.disabled=!can;acts.appendChild(bs);
+        if(ps.k==="ready"&&DL){var bg=mkBtn("Guardar archivo","",function(){saveFile(cpName("Plano electrico y lista","pdf"),ps.blob,"PDF guardado.")});bg.id="cpSave";acts.appendChild(bg)}
+      }
+      if(ps.k==="ready"&&!can)st+=" · este navegador no abre el menú de compartir archivos"+(DL?": guarda el PDF y mándalo desde tus archivos.":".");
+    }else if(opt==="lista"){
+      texto=h("textarea",{readonly:"readonly",class:"cpv","aria-label":"Texto de la lista"});texto.value=txt;
+      body.appendChild(texto);
+      if(typeof navigator.share==="function"){
+        var bt=mkBtn("Compartir","on",function(){clearMsg();var p;try{p=navigator.share({title:"Lista de materiales",text:txt})}catch(err){p=Promise.reject(err)}afterShare(p)});
+        bt.id="cpShare";acts.appendChild(bt);
+      }
+      var bc=mkBtn("Copiar texto",typeof navigator.share==="function"?"":"on",copyText);bc.id="cpCopy";acts.appendChild(bc);
+      var wa=h("a",{class:"bt",id:"cpWa",href:"https://wa.me/?text="+encodeURIComponent(txt),target:"_blank",rel:"noopener",text:"WhatsApp"});
+      acts.appendChild(wa);
+    }else{
+      var okf=!!copia;
+      var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
+      if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(cpName("Plano electrico "+stamp(),"json"),planEnvelope(),"Copia guardada.")});bgc.id="cpSave";acts.appendChild(bgc)}
+      if(!okf)st="Este navegador no abre el menú de compartir archivos"+(DL?": guarda la copia y mándala desde tus archivos.":". Usa «Copia del plano (.json)» del menú y copia el texto.");
+    }
+    if(st)body.appendChild(h("p",{class:"cpst",id:"cpSt",text:st}));
+    body.appendChild(acts);
+    body.appendChild(h("p",{class:"msg"+(bad?" bad":""),id:"cpMsg",text:say}));
+  }
+
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:"Compartir"}),
+    h("p",{text:"Manda tu plano por WhatsApp, correo o lo que tengas: se abre el menú de tu teléfono."}),
+    body,
+    h("div",{class:"acts"},[mkBtn("Cerrar","",function(){cpCancel();mytok++;d.hidden=true})])
+  ]));
+  d.hidden=false;
+  choose("pdf");
+}
+
+/* ================= CIRCUITOS A MANO: pasar una pieza a otro circuito y cambiar pastilla, cable y nombre de un circuito =================
+   Los circuitos salen solos del recorrido. Cuando cambias algo a mano, ese circuito queda «fijo»: sus piezas se guardan en
+   S.cc (pieza → etiqueta del circuito) y lo que cambiaste en S.cq (etiqueta → pastilla, calibre, nombre).
+   Lo demás sigue repartiéndose solo. «Automático» suelta las piezas y el circuito vuelve a salir del cálculo. */
+
+/* qué clase de circuito lleva la pieza: las luces y sus interruptores van juntos */
+function circKind(t){var k=recKind(t);return k==="int"?"luz":(k==="luz"||k==="toma"||k==="ded")?k:""}
+function circSym(id){var a=allSyms();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+function circHoja(id){var v=hojaViews();for(var i=0;i<v.length;i++)for(var j=0;j<v[i].syms.length;j++)if(v[i].syms[j].id===id)return i;return -1}
+function circOf(id){var R=recResult();if(!R.ok)return null;var n=R.cOf[id];return n?R.circuits[n-1]:null}
+/* las piezas de una luz o interruptor se mueven con todo su grupo (el interruptor y las luces que prende) */
+function circExpand(ids){
+  var R=recResult(),out=[],seen={};
+  ids.forEach(function(id){(R.gOf[id]||[id]).forEach(function(x){if(!seen[x]){seen[x]=1;out.push(x)}})});
+  return out;
+}
+function circNewTag(){
+  var used={},n=0;
+  Object.keys(S.cc||{}).forEach(function(k){used[S.cc[k]]=1});
+  Object.keys(S.cq||{}).forEach(function(k){used[k]=1});
+  do{n++}while(used[String(n)]);
+  return String(n);
+}
+function circPin(ids,tag){var C=S.cc||(S.cc={});ids.forEach(function(id){C[id]=tag})}
+/* deja el circuito «fijo» (si no lo estaba) y devuelve su etiqueta */
+function circFix(c){if(c.tag)return c.tag;var t=circNewTag();circPin(c.ids,t);return t}
+function circSet(c,p){
+  var t=circFix(c),Q=S.cq||(S.cq={}),q=Q[t]||(Q[t]={});
+  Object.keys(p).forEach(function(k){if(p[k]==null||p[k]==="")delete q[k];else q[k]=p[k]});
+  if(!Object.keys(q).length)delete Q[t];
+  commit();
+}
+function circMove(ids,target){
+  var e=circExpand(ids),tag=target==="new"?circNewTag():circFix(target);
+  circPin(e,tag);commit();
+}
+function circAuto(ids){
+  var e=circExpand(ids);
+  e.forEach(function(id){if(S.cc)delete S.cc[id]});
+  commit();
+}
+function circRelease(c){
+  if(!c.tag)return;
+  c.ids.forEach(function(id){if(S.cc&&S.cc[id]===c.tag)delete S.cc[id]});
+  if(S.cq)delete S.cq[c.tag];
+  commit();
+}
+
+/* ---------- la pantalla del circuito ---------- */
+function openCirc(ctx){
+  var d=$("dlg"),prev=d.hidden?null:d.querySelector(".box[data-circ]"),sc=prev?prev.scrollTop:0;
+  d.textContent="";
+  var R=recResult(),refs=computeRefs();
+  function volver(){if(ctx.back==="rec")openRec();else{d.hidden=true;if(ctx.back==="car"&&listMode==="car")refreshList()}}
+  if(!R.ok){
+    d.appendChild(h("div",{class:"box"},[h("h3",{text:"Circuitos"}),
+      h("p",{class:"msg bad",text:"Todavía no hay circuitos. Pon el símbolo «Tablero» en el plano y salen solos."}),
+      h("div",{class:"acts"},[mkBtn("Cerrar","on",function(){d.hidden=true})])]));
+    d.hidden=false;return;
+  }
+  /* las piezas que se van a pasar de circuito (solo las que cuentan y llevan circuito) */
+  var T=(ctx.ids||[]).filter(function(id){var o=circSym(id);return o&&o.on!==0&&circKind(o.t)&&R.cOf[id]});
+  var cur=null;
+  if(ctx.first)cur=circOf(ctx.first);
+  else if(T.length){
+    var c0=circOf(T[0]);
+    if(c0&&T.every(function(id){return circOf(id)===c0}))cur=c0;
+  }
+  var kinds={},hojas={};
+  T.forEach(function(id){kinds[circKind(circSym(id).t)]=1;hojas[circHoja(id)]=1});
+  var kind=Object.keys(kinds).length===1?Object.keys(kinds)[0]:"",hoja=Object.keys(hojas).length===1?Number(Object.keys(hojas)[0]):-1;
+  var firstId=(cur&&cur.ids[0])||ctx.first||"";
+  function reopen(){openCirc({ids:T,first:T.length?null:firstId,back:ctx.back})}   // con piezas elegidas, el circuito se busca por ellas
+
+  var title="Circuito";
+  if(T.length===1)title="Circuito de "+refs[T[0]];
+  else if(T.length>1)title="Circuito de "+T.length+" piezas";
+  else if(cur)title="Circuito "+cur.name;
+  var kids=[h("h3",{text:title})];
+
+  /* ----- este circuito: nombre, pastilla y cable ----- */
+  if(cur){
+    var hv=hojaViews()[cur.h];
+    kids.push(h("p",{class:"fine",text:cur.name+" · "+cur.label+" · "+cur.refs+" · "+cur.sal+(cur.sal===1?" salida · ":" salidas · ")+recM(cur.tubo)+" m de tubo"+(hojaCount()>1?" · "+hv.n:"")+(R.nPan>1?" · "+cur.panel:"")}));
+    var nm=h("input",{type:"text","aria-label":"Nombre del circuito",placeholder:cur.nm?"":cur.label,maxlength:"24"});nm.value=cur.nm;
+    nm.addEventListener("change",function(){
+      var v=nm.value.trim().slice(0,24);
+      if(v===cur.nm)return;
+      circSet(cur,{nm:v});reopen();
+    });
+    kids.push(h("label",{class:"rf cjl"},["Nombre",nm]));
+    function fila(rot,opts,val,dflt,ovr,etq,key){
+      kids.push(h("div",{class:"sec",text:rot}));
+      var acts=h("div",{class:"acts l cpa"});
+      var b0=mkBtn("Auto ("+etq(dflt)+")",!ovr?"on mini":"mini",function(){if(!cur.fix||!ovr)return;var p={};p[key]="";circSet(cur,p);reopen()},"Dejar "+rot.toLowerCase()+" automática");
+      b0.setAttribute("data-v","auto");acts.appendChild(b0);
+      opts.forEach(function(o){
+        var b=mkBtn(etq(o),(ovr&&val===o)?"on mini":"mini",function(){var p={};p[key]=o;circSet(cur,p);reopen()},rot+" "+etq(o));
+        b.setAttribute("data-v",o);acts.appendChild(b);
+      });
+      kids.push(acts);
+    }
+    fila("Pastilla",REC_BRKS,cur.brk==="d20"?"20":cur.brk,cur.db==="d20"?"20":cur.db,cur.ob,function(k){return REC_BRK[k]},"brk");
+    fila("Cable",REC_CABS,cur.cab,cur.dc,cur.oc,function(k){return"#"+k},"cab");
+    kids.push(h("p",{class:"fine",text:cur.fix
+      ?"Este circuito está fijo: lo que le agregues después lo pasas tú. «Automático» lo suelta y vuelve a repartirse solo."
+      :"Si cambias algo, el circuito queda fijo: sus piezas ya no cambian de circuito solas."}));
+    if(cur.fix)kids.push(h("div",{class:"acts l"},[mkBtn("Automático","",function(){circRelease(cur);cur=null;reopen()},"Soltar el circuito: vuelve a repartirse solo")]));
+  }
+
+  /* ----- pasar las piezas elegidas a otro circuito ----- */
+  if(T.length){
+    kids.push(h("div",{class:"sec",text:T.length===1?"Pasar a otro circuito":"Pasar las "+T.length+" piezas a otro circuito"}));
+    if(!kind)kids.push(h("p",{class:"msg bad",text:"Son de distinto tipo. Elige solo tomas, o solo luces (con sus interruptores), o solo equipos."}));
+    else if(hoja<0)kids.push(h("p",{class:"msg bad",text:"Son de hojas distintas. Un circuito no pasa de una hoja a otra."}));
+    else{
+      var otros=R.circuits.filter(function(c){return c.kind===kind&&c.h===hoja&&c!==cur});
+      otros.forEach(function(c){
+        var b=h("button",{type:"button",class:"cpo","data-n":String(c.n)},[
+          h("b",{text:c.name+" · "+c.label+(c.fix?" · fijo":"")}),
+          h("small",{text:c.refs+" · "+REC_BRK[c.brk]+" · #"+c.cab})]);
+        b.addEventListener("click",function(){
+          circMove(T,c);
+          toast("Listo: ahora en el circuito "+(circOf(T[0])?circOf(T[0]).name:c.name));
+          reopen();
+        });
+        kids.push(b);
+      });
+      if(!otros.length)kids.push(h("p",{class:"fine",text:"No hay otro circuito de este tipo en esta hoja."}));
+      kids.push(h("div",{class:"acts l cpa"},[
+        mkBtn("Circuito nuevo","on",function(){circMove(T,"new");toast("Listo: circuito nuevo");reopen()},"Pasarlas a un circuito nuevo, aparte")
+      ]));
+      if(kind==="luz")kids.push(h("p",{class:"fine",text:"Las luces de un mismo interruptor van juntas: se pasan con él."}));
+    }
+    var pinned=circExpand(T).some(function(id){return S.cc&&S.cc[id]});
+    if(pinned)kids.push(h("div",{class:"acts l"},[mkBtn("Volver a automático","",function(){circAuto(T);toast("Esas piezas se reparten solas otra vez");reopen()},"Soltar las piezas: vuelven a repartirse solas")]));
+  }
+  kids.push(h("div",{class:"acts"},[mkBtn("Listo","on",volver)]));
+  var box=h("div",{class:"box","data-circ":"1"},kids);
+  d.appendChild(box);
+  d.hidden=false;
+  box.scrollTop=sc;
+}
+
+/* ================= CÁLCULOS: carga por circuito, caída de tensión, balance de fases y diámetro de tubo =================
+   Todo sale de los circuitos del Recorrido (también los que cambiaste a mano): no se guarda nada salvo las potencias
+   que cambies (S.cv: tipo de pieza → VA). Son cálculos de referencia: el diseño final lo confirma quien lo firma.
+   - Carga: suma de la potencia supuesta de cada pieza del circuito (120 V las pastillas de 1 polo, 240 V las de 2 polos).
+   - Pastilla: lo continuo (luces, aire, calentadores, bombas) hasta el 80 %; tomas y estufa hasta el 100 %.
+   - Caída de tensión: de la pastilla a la caja más lejana, con la corriente que pasa por cada tramo (2 conductores, cobre).
+   - Tubo: PVC cédula 40, hasta el 40 % de relleno con los conductores del circuito. */
+var CAL_VA={t120:180,gfci:180,t240:5000,luz:25,apl:25,lin:20,ref:100,emerg:10,vent:80,ext:40,ac:2500,ducha:5000,cal:4500,bomba:1200,est:8000};
+var CAL_ORD=["luz","apl","lin","ref","emerg","vent","ext","t120","gfci","t240","ac","ducha","cal","bomba","est"];
+var CAL_CONT={luz:1,apl:1,lin:1,ref:1,emerg:1,vent:1,ext:1,ac:1,ducha:1,cal:1,bomba:1};   // cargas continuas: se limitan al 80 % de la pastilla
+var CAL_OHM={"14":10.3,"12":6.5,"10":4.07,"8":2.55,"6":1.61};        // Ω por km, cobre (NEC cap. 9, tabla 8)
+var CAL_AMP={"14":15,"12":20,"10":30,"8":40,"6":55};                  // A más grandes de pastilla para ese calibre (THHN, columna de 60 °C)
+var CAL_AREA={"14":.0097,"12":.0133,"10":.0211,"8":.0366,"6":.0507}; // pulg² de un conductor THHN
+var CAL_CALS=["14","12","10","8","6"];
+/* tubo PVC cédula 40: medida, pulg² al 40 % de relleno, clave de la lista de materiales */
+var CAL_TUBOS=[["½\"",.114,"tubo"],["¾\"",.203,"tubo34"],["1\"",.333,"tubo1"],["1¼\"",.581,"tubo114"],["1½\"",.794,"tubo112"],["2\"",1.316,"tubo2"]];
+var CAL_MAIN=[30,40,50,60,70,80,90,100,125,150,175,200,225,250];
+var CAL_MAXVD=3;   // % de caída que se recomienda no pasar
+
+function calcDia(cab,nc){
+  var a=(CAL_AREA[cab]||CAL_AREA["12"])*(nc||3);
+  for(var i=0;i<CAL_TUBOS.length;i++)if(a<=CAL_TUBOS[i][1]+1e-9)return CAL_TUBOS[i][0];
+  return CAL_TUBOS[CAL_TUBOS.length-1][0];
+}
+function calcVA(t){var v=S.cv&&S.cv[t];return(typeof v==="number"&&v>=0&&v<=100000)?v:(CAL_VA[t]||0)}
+function calcFmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function calcDec(n,d){var k=Math.pow(10,d);return(Math.round(n*k)/k).toFixed(d)}
+/* calibre más fino que aguanta esa pastilla */
+function calcCabPara(amps){for(var i=0;i<CAL_CALS.length;i++)if(CAL_AMP[CAL_CALS[i]]>=amps)return CAL_CALS[i];return "4"}
+
+var _cal={sig:"",res:null};
+function calcResult(){
+  var k=recSig()+"|"+JSON.stringify(S.cv||0);
+  if(_cal.sig!==k||!_cal.res){_cal.res=calcCompute();_cal.sig=k}
+  return _cal.res;
+}
+function calcCompute(){
+  var R=recResult(),out={ok:false,noPanel:!!(R&&R.noPanel),circuits:[],panels:[],va:0,dem:0,main:0,tipos:{},malos:0,A:0,B:0};
+  if(!R||!R.ok)return out;
+  var by={},refs=computeRefs(),views=hojaViews(),pans={},orden=[];
+  views.forEach(function(v){v.syms.forEach(function(s){by[s.id]=s})});
+  function carga(id){var s=by[id];return s&&s.on!==0?calcVA(s.t):0}
+  R.circuits.forEach(function(c){
+    var v=/^2p/.test(c.brk)?240:120,amps=parseInt(String(c.brk).replace(/^(2p|d)/,""),10)||15,va=0,cont=false;
+    c.ids.forEach(function(id){
+      var s=by[id];if(!s)return;
+      if(CAL_VA[s.t]!=null)out.tipos[s.t]=(out.tipos[s.t]||0)+1;
+      var q=calcVA(s.t);if(q>0){va+=q;if(CAL_CONT[s.t])cont=true}
+    });
+    /* el árbol del circuito: de cada caja, de cuál cuelga y cuántos metros; la corriente de un tramo es la de todo lo que queda más allá */
+    var kids={},par={},sub={};
+    c.segs.forEach(function(sg){if(sg.leaf)return;(kids[sg.a]=kids[sg.a]||[]).push(sg.b);par[sg.b]={a:sg.a,m:sg.m||0}});
+    function down(id){
+      if(sub[id]!==undefined)return sub[id];
+      var t=id===""?0:carga(id);
+      (kids[id]||[]).forEach(function(q){t+=down(q)});
+      return(sub[id]=t);
+    }
+    var tot=down(""),r1=CAL_OHM[c.cab]||CAL_OHM["12"],trunk=(c.pd||0)+(c.rz||0),worst=null;
+    Object.keys(par).forEach(function(id){
+      var vd=2*r1/1000*trunk*(tot/v),L=trunk,q=id,d=(c.dm&&c.dm[id])||0;
+      while(q!==""&&par[q]){vd+=2*r1/1000*par[q].m*(down(q)/v);L+=par[q].m;q=par[q].a}
+      vd+=2*r1/1000*d*(carga(id)/v);L+=d;
+      if(!worst||vd>worst.vd+1e-9||(Math.abs(vd-worst.vd)<=1e-9&&L>worst.L))worst={id:id,vd:vd,L:L};
+    });
+    var vd=worst?worst.vd:0,L=worst?worst.L:trunk,vdp=vd/v*100,I=va/v,pct=amps?I/amps*100:0,lim=cont?.8:1;
+    var est=I>amps+1e-9?"sobre":(I>amps*lim+1e-9?"alto":"ok"),msgs=[],sug="";
+    var corto=!!(CAL_AMP[c.cab]&&amps>CAL_AMP[c.cab]);
+    if(vdp>CAL_MAXVD){
+      /* el cable más fino, de los que hay más gruesos que este, con el que ya no pasa del límite */
+      for(var i=CAL_CALS.indexOf(c.cab)+1;i<CAL_CALS.length&&!sug;i++)if(vdp*CAL_OHM[CAL_CALS[i]]/r1<=CAL_MAXVD+1e-9)sug=CAL_CALS[i];
+    }
+    if(est==="sobre")msgs.push("Pasa de la pastilla: "+calcDec(I,1)+" A en una de "+amps+" A. Pasa piezas a otro circuito.");
+    else if(est==="alto")msgs.push("Pasa el 80 % de la pastilla en carga continua ("+Math.round(pct)+" %). Conviene repartir las piezas en dos circuitos.");
+    if(corto)msgs.push("Una pastilla de "+amps+" A pide cable #"+calcCabPara(amps)+" o más grueso (este lleva #"+c.cab+").");
+    if(vdp>CAL_MAXVD)msgs.push("La caída pasa del "+CAL_MAXVD+" %"+(sug?": con cable #"+sug+" baja a "+calcDec(vdp*CAL_OHM[sug]/r1,1)+" %.":": acerca el tablero o parte el circuito."));
+    var lv=(est==="sobre"||corto)?2:((est==="alto"||vdp>CAL_MAXVD)?1:0);
+    var st=est==="sobre"?"sobrecargado":corto?"cable corto":est==="alto"?"al límite":vdp>CAL_MAXVD?"mucha caída":"bien";
+    var q={n:c.n,name:c.name,label:c.label,panel:c.panel,pid:c.pid,h:c.h,kind:c.kind,brk:c.brk,amps:amps,cab:c.cab,v:v,va:va,I:I,pct:pct,cont:cont,est:est,
+      vd:vd,vdp:vdp,L:L,far:worst&&worst.id?(refs[worst.id]||""):"",sug:sug,dia:c.dia,nc:c.nc,tubo:c.tubo,sal:c.sal,fix:c.fix,ids:c.ids,
+      msgs:msgs,lv:lv,st:st,ph:""};
+    out.circuits.push(q);
+    if(lv)out.malos++;
+    var P=pans[c.pid];
+    if(!P){P=pans[c.pid]={id:c.pid,ref:c.panel,h:c.root.ph,A:0,B:0,va:0,list:[]};orden.push(c.pid)}
+    P.list.push(q);
+  });
+  /* fases: las pastillas de 2 polos cargan las dos por igual; las de 1 polo se reparten, las más grandes primero, a la fase con menos carga */
+  orden.forEach(function(k){
+    var P=pans[k];
+    P.list.forEach(function(c){if(c.v===240){P.A+=c.va/2;P.B+=c.va/2;c.ph="A y B"}});
+    P.list.filter(function(c){return c.v===120}).sort(function(a,b){return b.va-a.va||a.n-b.n}).forEach(function(c){
+      if(P.A<=P.B){P.A+=c.va;c.ph="A"}else{P.B+=c.va;c.ph="B"}
+    });
+    P.va=P.A+P.B;
+    P.dif=Math.max(P.A,P.B)>0?Math.abs(P.A-P.B)/Math.max(P.A,P.B)*100:0;
+    out.panels.push(P);out.va+=P.va;out.A+=P.A;out.B+=P.B;
+  });
+  /* acometida orientativa: los primeros 10 kVA al 100 % y el resto al 40 % (método opcional del NEC para viviendas) */
+  out.dem=out.va<=10000?out.va:10000+(out.va-10000)*.4;
+  out.main=CAL_MAIN[CAL_MAIN.length-1];
+  for(var j=0;j<CAL_MAIN.length;j++)if(CAL_MAIN[j]>=out.dem/240-1e-9){out.main=CAL_MAIN[j];break}
+  out.ok=true;
+  return out;
+}
+
+/* ---------- textos (los usan la pantalla y el PDF) ---------- */
+function calcResumen(C){
+  var L=[];
+  L.push("Carga conectada: "+calcFmt(C.va)+" VA ("+calcDec(C.va/240,1)+" A a 240 V).");
+  C.panels.forEach(function(P){
+    var hv=hojaCount()>1&&hojaViews()[P.h]?" ("+hojaViews()[P.h].n+")":"";
+    L.push((C.panels.length>1?"Tablero "+P.ref+hv+": "+calcFmt(P.va)+" VA · ":"Fases: ")+"A "+calcFmt(P.A)+" VA · B "+calcFmt(P.B)+" VA · diferencia "+Math.round(P.dif)+" %"+(P.dif>20&&P.va>1000?" (mueve alguna carga de fase)":"")+".");
+  });
+  L.push("Pastilla principal orientativa: "+C.main+" A (demanda "+calcFmt(C.dem)+" VA).");
+  return L;
+}
+function calcLinea2(c){return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A de "+c.amps+" A ("+Math.round(c.pct)+" %) · "+c.v+" V · fase "+c.ph}
+function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable #"+c.cab+" · tubo "+c.dia}
+
+/* ---------- pestaña «Cargas» de la Lista ---------- */
+function calcCard(c){
+  var b=mkBtn("Editar","mini",function(){openCirc({first:c.ids[0],back:"car"})},"Editar el circuito "+c.name);
+  var kids=[h("div",{class:"c1"},[h("b",{text:c.name}),h("span",{class:"cn",text:c.label+(c.fix?" · fijo":"")}),h("span",{class:"st",text:c.st}),b])];
+  kids.push(h("div",{class:"c2",text:calcLinea2(c)}));
+  kids.push(h("div",{class:"c3",text:calcLinea3(c)}));
+  c.msgs.forEach(function(m){kids.push(h("div",{class:"c4",text:m}))});
+  return h("div",{class:"cc lv"+c.lv,"data-n":String(c.n)},kids);
+}
+function renderCargas(){
+  var host=$("carPage");if(!host)return;
+  host.textContent="";
+  host.appendChild(h("h1",{text:"Cargas"}));
+  host.appendChild(h("div",{class:"sub0",text:"carga, caída de tensión y tubo de cada circuito"}));
+  var C=calcResult();
+  if(!C.ok){
+    host.appendChild(h("div",{class:"note",text:C.noPanel?"Pon un tablero en el plano y aquí salen la carga de cada circuito, la caída de tensión y el tubo.":"Todavía no hay luces ni tomas que cuelguen del tablero."}));
+    return;
+  }
+  calcResumen(C).forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
+  host.appendChild(h("div",{class:C.malos?"note cmal":"note",text:C.malos?(C.malos===1?"1 circuito para revisar.":C.malos+" circuitos para revisar.")+" Tócalo en «Editar» para cambiar pastilla, cable o repartir las piezas.":"Todos los circuitos están dentro de los límites."}));
+  host.appendChild(h("div",{class:"gap"}));
+  C.panels.forEach(function(P){
+    var hv=hojaCount()>1&&hojaViews()[P.h]?" · "+hojaViews()[P.h].n:"";
+    host.appendChild(h("div",{class:"hd",text:"Tablero "+P.ref+hv}));
+    P.list.forEach(function(c){host.appendChild(calcCard(c))});
+    host.appendChild(h("div",{class:"gap"}));
+  });
+  /* potencias que se suponen: se pueden cambiar (por ejemplo, el aire de 2 toneladas) */
+  host.appendChild(h("div",{class:"hd",text:"Potencia que se supone por pieza"}));
+  CAL_ORD.forEach(function(t){
+    var n=C.tipos[t];if(!n)return;
+    var nm=SYMNAME[t]||t,inp=h("input",{type:"text",inputmode:"numeric","aria-label":"Potencia de "+nm+" en VA","data-t":t});
+    inp.value=String(calcVA(t));
+    inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();inp.blur()}});
+    inp.addEventListener("change",function(){
+      var v=parseNum(inp.value);
+      if(v==null||!(v>=0)||v>100000){toast("Escribe una potencia en VA, de 0 a 100000.");inp.value=String(calcVA(t));return}
+      calcPonVA(t,Math.round(v));
+    });
+    var kids=[h("span",{class:"cvn",text:nm+" ×"+n}),inp,h("span",{class:"cvu",text:"VA"})];
+    if(calcVA(t)!==CAL_VA[t])kids.push(mkBtn("Volver a "+calcFmt(CAL_VA[t]),"mini",function(){calcPonVA(t,CAL_VA[t])},"Volver a la potencia de "+nm+" de "+CAL_VA[t]+" VA"));
+    host.appendChild(h("div",{class:"cvr"},kids));
+  });
+  host.appendChild(h("div",{class:"gap"}));
+  var pk=h("input",{type:"checkbox","aria-label":"Poner los cálculos en el PDF"});pk.checked=S.par.cg!==0;
+  pk.addEventListener("change",function(){S.par.cg=pk.checked?1:0;commit()});
+  host.appendChild(h("label",{class:"prpdf"},[pk,"Poner estos cálculos en el PDF"]));
+  host.appendChild(h("div",{class:"gap"}));
+  host.appendChild(h("div",{class:"hd",text:"Cómo se calcula"}));
+  [
+    "Carga: lo que supones por pieza (arriba). Una toma doble cuenta 180 VA, como pide el NEC.",
+    "Pastilla principal: la demanda cuenta los primeros 10 kVA al 100 % y el resto al 40 % (método opcional del NEC para viviendas), entre 240 V.",
+    "Pastilla: lo continuo (luces, aire, calentadores, bombas) hasta el 80 %; tomas y estufa hasta el 100 %.",
+    "Caída: de la pastilla a la caja más lejana, con la corriente que pasa por cada tramo del tubo. Lo recomendado es no pasar del "+CAL_MAXVD+" %.",
+    "Tubo: PVC cédula 40 hasta el 40 % de relleno con fase, neutro (o segunda fase) y tierra del mismo calibre.",
+    "Son cálculos de referencia para armar el machote: el diseño final lo confirma quien lo firma."
+  ].forEach(function(t){host.appendChild(h("div",{class:"note",text:"- "+t}))});
+}
+function calcPonVA(t,v){
+  if(!S.cv)S.cv={};
+  if(v===CAL_VA[t])delete S.cv[t];else S.cv[t]=v;
+  if(!Object.keys(S.cv).length)delete S.cv;
+  commit();
+}
+
+/* ---------- sección «E» de la Lista en el PDF ---------- */
+function calcItems(){
+  var C=calcResult(),it=[];
+  if(!C.ok||S.par.cg===0)return it;
+  it.push({t:"head",s:"E · Cargas y caídas de tensión"});
+  calcResumen(C).forEach(function(t){it.push({t:"note",lines:wrapW(t,15.5,690)})});
+  C.panels.forEach(function(P){
+    if(C.panels.length>1||hojaCount()>1){
+      var hv=hojaCount()>1&&hojaViews()[P.h]?" · "+hojaViews()[P.h].n:"";
+      it.push({t:"note",lines:["Tablero "+P.ref+hv]});
+    }
+    P.list.forEach(function(c){
+      var l=[c.name+" · "+c.label+" · "+REC_BRK[c.brk]+" · #"+c.cab,calcLinea2(c),calcLinea3(c)];
+      c.msgs.forEach(function(m){wrapW(m,14.5,640).forEach(function(x){l.push(x)})});
+      it.push({t:"car",lines:l,lv:c.lv,st:c.st});
+    });
+  });
+  it.push({t:"note",lines:wrapW("Son cálculos de referencia: carga supuesta por pieza, pastilla al 80 % en lo continuo, caída hasta la caja más lejana y tubo PVC al 40 % de relleno.",14.5,690)});
+  return it;
+}
+
+/* ================= CAJAS: la capa «Cajas» =================
+   Bajo cada pieza se puede ver su caja (S.par.bx): octagonal (luces, ventiladores), rectangular 2x4" (tomas, interruptores
+   y la mayoría de los especiales) o cuadrada 4x4" (240 V y equipos). Salen solas de los símbolos, igual que en la Lista.
+   Las cajas de registro (octagonal, rectangular, de paso y de concreto en el suelo) son símbolos que se ponen donde van
+   y viven en la misma capa «Cajas». */
+var CAJ_COL="#1565c0";
+var CAJ_TXT={O:"octag.",R:"2x4",C:"4x4"};
+/* qué caja lleva cada tipo de pieza (es la misma cuenta que hace la Lista de materiales) */
+function cajaDe(t){
+  if(t==="t120"||t==="sw")return"R";
+  if(t==="t240")return"C";
+  if(t==="luz")return"O";
+  var sp=SYMX[t];
+  return sp&&(sp.box==="R"||sp.box==="C"||sp.box==="O")?sp.box:"";
+}
+function cajaPts(k,cx,cy,sc){
+  var p=[],i;
+  sc=sc||1;
+  if(k==="O"){for(i=0;i<8;i++){var a=(22.5+i*45)*Math.PI/180;p.push([cx+Math.cos(a)*17*sc,cy+Math.sin(a)*17*sc])}}
+  else if(k==="C")p=[[cx-14*sc,cy-14*sc],[cx+14*sc,cy-14*sc],[cx+14*sc,cy+14*sc],[cx-14*sc,cy+14*sc]];
+  else p=[[cx-9*sc,cy-16*sc],[cx+9*sc,cy-16*sc],[cx+9*sc,cy+16*sc],[cx-9*sc,cy+16*sc]];
+  return p;
+}
+/* el contorno de una caja: relleno suave y trazo en rayas, azul para no confundirlo con los símbolos */
+function cajaShape(g,k,cx,cy,op,sc){
+  var p=cajaPts(k,cx,cy,sc),pts=p.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ");
+  el(g,"polygon",{points:pts,fill:CAJ_COL,"fill-opacity":.09,stroke:"none"});
+  var q=pen(g,p.concat([p[0]]),CAJ_COL,1.5,op==null?.85:op);
+  q.setAttribute("stroke-dasharray","5 3");
+}
+function drawCajas(g,list){
+  if(!S.par||!S.par.bx)return;
+  (list||S.syms).forEach(function(s){
+    if(s.on===0)return;
+    var k=cajaDe(s.t);if(!k)return;
+    srand(hashStr("cj"+s.id));
+    var rot=+s.rot||0,gb=el(g,"g",{"class":"cajab","data-k":k,"data-id":s.id});
+    var gg=rot?el(gb,"g",{transform:"rotate("+r1(rot)+" "+s.x+" "+s.y+")"}):gb;
+    cajaShape(gg,k,s.x,s.y);
+    tx(gb,s.x+(k==="O"?12:(k==="C"?16:11)),s.y+(k==="R"?20:19),CAJ_TXT[k],{size:8.5,fill:CAJ_COL,anchor:"start",jit:.2});
+  });
+}
+/* cuántas piezas de esta hoja llevan cada caja (para la leyenda) */
+function cajasCuenta(){
+  var c={O:0,R:0,C:0};
+  S.syms.forEach(function(s){if(s.on===0)return;var k=cajaDe(s.t);if(k)c[k]++});
+  return c;
+}
+var CAJ_LEG=[["O","Caja octagonal 4\" (luces)","Caja octagonal"],["R","Caja rectangular 2x4\"","Caja rectangular"],["C","Caja cuadrada 4x4\"","Caja cuadrada"]];
+function cajaToggle(){
+  S.par.bx=S.par.bx?0:1;
+  if(S.par.bx&&LAY.hide.box){LAY.hide.box=0;saveLayers()}   // si lo pides, se ve aunque la capa estuviera oculta
+  commit();render();layersUI();
+}
+
+/* ================= FOTO DE FONDO: la foto del boceto (o un PDF escaneado) detrás del plano, para calcar encima =================
+   Dónde está, qué tan grande, cuánto está girada y su opacidad van dentro del plano (S.fd, una por hoja), así «Atrás» las deshace.
+   La foto en sí (un JPEG reducido) se guarda aparte, solo en este aparato: no viaja en la copia del plano y no sale en el PDF
+   salvo que se active. En pantalla vive en su propio grupo (gBg), debajo del plano, para no recargarla en cada dibujo. */
+var FDKEY=KEY+"-fotos",FDI={},FDMAXCH=400000,FDTOTAL=1300000,FDMAXN=4;
+var fdEdit=false,fdMode="foto",fdCal=null,fdBar=null,fdFileIn=null,fdImgEl=null,fdBgSig="",fdN=0,gBg=null;
+
+function fdIdOk(s){return typeof s==="string"&&/^[A-Za-z0-9_-]{1,24}$/.test(s)}
+function fdRot(r){r=Number(r);if(!isFinite(r))return 0;r=((r%360)+360)%360;if(r>180)r-=360;return Math.round(r*10)/10}
+function fdLoad(){
+  FDI={};
+  try{
+    var r=JSON.parse(localStorage.getItem(FDKEY)||"null");
+    if(r&&typeof r==="object"&&!Array.isArray(r))Object.keys(r).forEach(function(k){
+      var v=r[k];
+      if(fdIdOk(k)&&v&&typeof v.s==="string"&&v.s.indexOf("data:image/jpeg;base64,")===0&&v.s.length<=FDMAXCH+2000&&v.w>0&&v.h>0)
+        FDI[k]={s:v.s,w:Math.round(v.w),h:Math.round(v.h),at:Number(v.at)||0};
+    });
+  }catch(_){FDI={}}
+}
+function fdSave(){try{localStorage.setItem(FDKEY,JSON.stringify(FDI));return true}catch(_){return false}}
+function fdTotal(){var n=0;Object.keys(FDI).forEach(function(k){n+=FDI[k].s.length});return n}
+/* se sueltan las fotos que el plano de ahora no usa, las más viejas primero, hasta que quepan */
+function fdGc(){
+  var ref={};if(S.fd)Object.keys(S.fd).forEach(function(k){ref[S.fd[k].i]=1});
+  var ks=Object.keys(FDI).sort(function(a,b){return FDI[a].at-FDI[b].at});
+  for(var i=0;i<ks.length&&(Object.keys(FDI).length>FDMAXN||fdTotal()>FDTOTAL);i++)if(!ref[ks[i]])delete FDI[ks[i]];
+}
+
+/* ---------- lo que va dentro del plano (S.fd = {hoja: {i, x, y, k, r, op, on, pdf}}) ---------- */
+function fkey(st){return curHojaId(st||S)||"1"}
+function cleanFondoIn(st){
+  if(st.fd===undefined)return;
+  var o=st.fd,out={},any=false,ok={};
+  if(st.hojas)st.hojas.forEach(function(hj){ok[hj.id]=1});else ok["1"]=1;
+  if(o&&typeof o==="object"&&!Array.isArray(o))Object.keys(o).forEach(function(k){
+    var g=o[k];if(!ok[k]||!g||typeof g!=="object"||!fdIdOk(g.i))return;
+    var x=Number(g.x),y=Number(g.y),kk=Number(g.k),op=Number(g.op);
+    if(!isFinite(x)||!isFinite(y)||!(kk>0))return;
+    out[k]={i:g.i,x:Math.round(clamp(x,-9000,12000)*10)/10,y:Math.round(clamp(y,-9000,12000)*10)/10,
+      k:Math.round(clamp(kk,.005,30)*10000)/10000,r:fdRot(g.r),op:isFinite(op)?Math.round(clamp(op,.1,1)*100)/100:.5,on:g.on===0?0:1,pdf:g.pdf?1:0};
+    any=true;
+  });
+  if(any)st.fd=out;else delete st.fd;
+}
+/* de una sola hoja a varias: la foto de la hoja única pasa a la primera hoja */
+function fondoMigra(newId){if(S.fd&&S.fd["1"]){S.fd[newId]=S.fd["1"];delete S.fd["1"]}}
+function fondoAct(st){
+  st=st||S;if(!st.fd)return null;
+  var g=st.fd[fkey(st)];if(!g)return null;
+  return{g:g,im:FDI[g.i]||null};
+}
+function fondoVisible(){var f=fondoAct();return!!(f&&f.im&&f.g.on)}
+function fdTf(g){return"translate("+r1(g.x)+" "+r1(g.y)+") rotate("+(g.r||0)+") scale("+g.k+")"}
+
+/* ---------- dibujo ---------- */
+/* en pantalla: el papel y la foto van en gBg (debajo del plano); la foto se crea una vez y solo se le cambian sus atributos */
+function fondoSync(){
+  if(!gBg)return;
+  var f=fondoAct();
+  if(fdEdit&&!(f&&f.im))fondoSalir(true);
+  if(!(f&&f.im&&f.g.on)){if(gBg.firstChild){gBg.textContent="";fdImgEl=null;fdBgSig=""}return}
+  var sig=f.g.i+"|"+PW+"|"+PH;
+  if(sig!==fdBgSig||!fdImgEl){
+    gBg.textContent="";
+    el(gBg,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+    var id="fc"+(fdN++),cp=el(el(gBg,"defs",{}),"clipPath",{id:id});
+    el(cp,"rect",{x:0,y:0,width:PW,height:PH});
+    var cg=el(gBg,"g",{"clip-path":"url(#"+id+")"});
+    fdImgEl=el(cg,"image",{href:f.im.s,x:-f.im.w/2,y:-f.im.h/2,width:f.im.w,height:f.im.h,preserveAspectRatio:"none"});
+    fdBgSig=sig;
+  }
+  fdImgEl.setAttribute("transform",fdTf(f.g));
+  fdImgEl.setAttribute("opacity",String(f.g.op));
+}
+/* al exportar (PDF, imprimir): solo si se activó «Sale en el PDF» */
+function fondoDraw(g){
+  var f=fondoAct();
+  if(!(f&&f.im&&f.g.pdf))return;
+  var id="fc"+(fdN++),cp=el(el(g,"defs",{}),"clipPath",{id:id});
+  el(cp,"rect",{x:0,y:0,width:PW,height:PH});
+  var cg=el(g,"g",{"clip-path":"url(#"+id+")"});
+  el(cg,"image",{href:f.im.s,x:-f.im.w/2,y:-f.im.h/2,width:f.im.w,height:f.im.h,preserveAspectRatio:"none",transform:fdTf(f.g),opacity:String(f.g.op)});
+}
+/* el marco de la foto mientras se ajusta, y los puntos de la calibración */
+function fondoOverlay(g){
+  var f=fondoAct();if(!f||!f.im)return;
+  var k=view.k,G=f.g,w=f.im.w*G.k/2,hh=f.im.h*G.k/2,a=(G.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  var P=[[-w,-hh],[w,-hh],[w,hh],[-w,hh]].map(function(q){return[G.x+q[0]*c-q[1]*s,G.y+q[0]*s+q[1]*c]});
+  el(g,"polygon",{points:P.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"none",stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(9/k)+" "+(6/k),"stroke-linejoin":"round"});
+  P.forEach(function(p){el(g,"circle",{cx:p[0],cy:p[1],r:5/k,fill:SELC})});
+  pill(g,(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2-16/k,"Foto · "+fmtM(f.im.w*G.k)+" × "+fmtM(f.im.h*G.k)+" m");
+  if(fdCal)fdCal.pts.forEach(function(p,i){
+    el(g,"circle",{cx:p.x,cy:p.y,r:9/k,fill:"rgba(211,32,47,.25)",stroke:RED,"stroke-width":2/k});
+    el(g,"line",{x1:p.x-14/k,y1:p.y,x2:p.x+14/k,y2:p.y,stroke:RED,"stroke-width":1.5/k});
+    el(g,"line",{x1:p.x,y1:p.y-14/k,x2:p.x,y2:p.y+14/k,stroke:RED,"stroke-width":1.5/k});
+    pill(g,p.x+18/k,p.y-14/k,i?"B":"A");
+  });
+  if(fdCal&&fdCal.pts.length===2){
+    var A=fdCal.pts[0],B=fdCal.pts[1];
+    el(g,"line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:RED,"stroke-width":2/k,"stroke-dasharray":(6/k)+" "+(4/k)});
+  }
+}
+
+/* ---------- elegir y reducir la imagen ---------- */
+function fdLeer(file){
+  return new Promise(function(res,rej){
+    var rd=new FileReader();
+    rd.onload=function(){res(new Uint8Array(rd.result))};rd.onerror=function(){rej(new Error("leer"))};
+    rd.readAsArrayBuffer(file);
+  });
+}
+/* en un PDF busca la imagen JPEG más grande: los PDF escaneados (y los que hace este mismo editor) guardan cada hoja como un JPEG */
+function fdPdfJpeg(u8){
+  var CH=8192,parts=[],i;
+  for(i=0;i<u8.length;i+=CH)parts.push(String.fromCharCode.apply(null,u8.subarray(i,Math.min(u8.length,i+CH))));
+  var s=parts.join(""),best=null,pos=0,n=0;
+  while(n<80){
+    var hit=s.indexOf("/DCTDecode",pos);if(hit<0)break;
+    pos=hit+10;n++;
+    var a=s.lastIndexOf("obj",hit),st=s.indexOf("stream",hit);
+    if(a<0||st<0||st-a>4000)continue;
+    var dict=s.slice(a,st);
+    if(!/\/Subtype\s*\/Image/.test(dict))continue;
+    if(/\/(FlateDecode|Fl|LZWDecode|LZW|ASCII85Decode|A85|ASCIIHexDecode|AHx|RunLengthDecode|RL|CCITTFaxDecode|JBIG2Decode|JPXDecode)\b/.test(dict.replace(/\/DCTDecode/g,"")))continue;
+    var p=st+6;if(s.charCodeAt(p)===13)p++;if(s.charCodeAt(p)===10)p++;
+    var m=/\/Length\s+(\d+)(?=\s*(?:\/|>>))/.exec(dict),len=-1;
+    if(m){len=parseInt(m[1],10);if(!/^\s*endstream/.test(s.substr(p+len,14)))len=-1}
+    if(len<0){
+      var e=s.indexOf("endstream",p);if(e<0)continue;
+      len=e-p;if(s.charCodeAt(p+len-1)===10)len--;if(s.charCodeAt(p+len-1)===13)len--;
+    }
+    if(len<200||u8[p]!==255||u8[p+1]!==216)continue;
+    var w=/\/Width\s+(\d+)/.exec(dict),hh=/\/Height\s+(\d+)/.exec(dict),area=(w&&hh)?parseInt(w[1],10)*parseInt(hh[1],10):len;
+    if(!best||area>best.area)best={p:p,len:len,area:area};
+  }
+  return best?new Blob([u8.subarray(best.p,best.p+best.len)],{type:"image/jpeg"}):null;
+}
+function fdDecode(blob){
+  return new Promise(function(res,rej){
+    var u=URL.createObjectURL(blob),im=new Image();
+    im.onload=function(){URL.revokeObjectURL(u);res(im)};
+    im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("img"))};
+    im.src=u;
+  });
+}
+/* la foto se reduce (lado más largo ≤ 1500 px) y se guarda como JPEG de poco peso */
+function fdReduce(im){
+  var w0=im.naturalWidth,h0=im.naturalHeight;if(!(w0>0&&h0>0))throw new Error("img");
+  var sc=Math.min(1,1500/Math.max(w0,h0)),q=[.72,.6,.5,.42],out=null,t,j;
+  for(t=0;t<4&&!out;t++){
+    var w=Math.max(1,Math.round(w0*sc)),hh=Math.max(1,Math.round(h0*sc)),c=document.createElement("canvas");
+    c.width=w;c.height=hh;
+    var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,hh);x.drawImage(im,0,0,w,hh);
+    for(j=0;j<q.length&&!out;j++){
+      var s=c.toDataURL("image/jpeg",q[j]);
+      if(s.indexOf("data:image/jpeg;base64,")!==0)throw new Error("img");
+      if(s.length<=FDMAXCH)out={s:s,w:w,h:hh};
+    }
+    sc*=.8;
+  }
+  if(!out)throw new Error("img");
+  return out;
+}
+function fondoElegir(){
+  if(!fdFileIn){
+    fdFileIn=h("input",{type:"file",accept:"image/*,application/pdf,.pdf","aria-label":"Foto o PDF del boceto"});
+    fdFileIn.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+    document.body.appendChild(fdFileIn);
+    fdFileIn.addEventListener("change",function(){var f=fdFileIn.files&&fdFileIn.files[0];if(f)fondoArchivo(f)});
+  }
+  fdFileIn.value="";fdFileIn.click();
+}
+function fondoArchivo(file){
+  if(file.size>25e6){toast("Ese archivo es muy grande. Usa una foto de menos de 25 MB.");return}
+  toast("Preparando la foto…");
+  var esPdf=/pdf/i.test(file.type||"")||/\.pdf$/i.test(file.name||"");
+  var pr=esPdf?fdLeer(file).then(function(u8){var b=fdPdfJpeg(u8);if(!b)throw{code:"pdf"};return b}):Promise.resolve(file);
+  pr.then(fdDecode).then(fdReduce).then(fondoPon).catch(function(err){
+    if(err&&err.code==="pdf")toast("Ese PDF no trae una foto adentro (es un dibujo en vectores). Hazle una captura de pantalla y súbela como foto.");
+    else toast("No se pudo leer esa imagen. Prueba con una foto JPG o PNG.");
+  });
+}
+/* la foto recién reducida se pone en la hoja de ahora, centrada y a medio ver, y se pasa a ajustarla */
+function fondoPon(r){
+  var id="f"+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36);
+  FDI[id]={s:r.s,w:r.w,h:r.h,at:Date.now()};
+  var old=S.fd&&S.fd[fkey()],fit=Math.min(PW*.92/r.w,PH*.7/r.h);
+  if(!S.fd)S.fd={};
+  S.fd[fkey()]={i:id,x:Math.round(PW/2),y:Math.round(PH*.4),k:Math.round(fit*10000)/10000,r:0,op:old?old.op:.5,on:1,pdf:old?old.pdf:0};
+  fdGc();
+  var guardada=fdSave();
+  if(!guardada){
+    /* no cabe en la memoria de este aparato: se sueltan las fotos que no se usan y se intenta otra vez */
+    Object.keys(FDI).forEach(function(k){if(k!==id)delete FDI[k]});
+    guardada=fdSave();
+  }
+  commit();
+  fondoEditar(false);
+  toast(guardada?"Foto puesta. Muévela con un dedo y agrándala con dos.":"Foto puesta, pero no cupo en la memoria de este aparato: se ve mientras no cierres la página.");
+}
+function fondoQuitar(){
+  if(S.fd){delete S.fd[fkey()];if(!Object.keys(S.fd).length)delete S.fd}
+  fondoSalir(true);commit();
+}
+
+/* ---------- ajustar en el plano ---------- */
+function fondoEditar(cal){
+  var f=fondoAct();if(!f||!f.im){toast("Primero elige la foto");return}
+  $("dlg").hidden=true;
+  if(listOn)showTab("plan");
+  if(!f.g.on){f.g.on=1}
+  fdEdit=true;fdMode="foto";fdCal=cal?{pts:[]}:null;
+  sel=null;ms=null;
+  $("tools").hidden=true;$("insp").hidden=true;
+  fondoBarra();
+  fitBox({x0:0,y0:0,x1:PW,y1:PH},10);
+  schedule();
+}
+function fondoSalir(quiet){
+  if(!fdEdit)return;
+  fdEdit=false;fdCal=null;
+  if(fdBar)fdBar.hidden=true;
+  $("tools").hidden=listOn;
+  if(!quiet){renderOverlay();schedule()}
+}
+/* botones que repiten mientras se mantienen apretados */
+function fdRep(b,fn){
+  var t=0,iv=0;
+  function stop(){var was=t||iv;clearTimeout(t);clearInterval(iv);t=0;iv=0;if(was)commit()}
+  b.addEventListener("pointerdown",function(e){e.preventDefault();fn();t=setTimeout(function(){t=0;iv=setInterval(fn,70)},380)});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){b.addEventListener(ev,stop)});
+  b.addEventListener("click",function(e){if(e.detail===0){fn();commit()}});
+}
+function fondoEsc(fac){
+  var F=fondoAct();if(!F)return;
+  var g=F.g,k2=clamp(g.k*fac,.005,30),ff=k2/g.k;
+  g.x=view.cx+(g.x-view.cx)*ff;g.y=view.cy+(g.y-view.cy)*ff;g.k=k2;
+  schedule();renderOverlay();
+}
+function fondoGiro(d){var F=fondoAct();if(!F)return;F.g.r=fdRot(F.g.r+d);schedule();renderOverlay()}
+function fondoBarra(){
+  if(!fdBar){fdBar=h("div",{id:"fdbar","aria-label":"Ajustar la foto de fondo"});$("viewPlan").appendChild(fdBar)}
+  fdBar.textContent="";fdBar.hidden=!fdEdit;
+  var f=fondoAct();if(!f||!fdEdit)return;
+  var txt=fdCal?(fdCal.pts.length===0?"Calibrar: toca un primer punto de la foto (por ejemplo, la esquina de una pared).":(fdCal.pts.length===1?"Calibrar: toca un segundo punto de la foto.":"Calibrar: escribe cuánto miden en la realidad esos dos puntos.")):
+    (fdMode==="foto"?"Un dedo mueve la foto; dos dedos la agrandan.":"Moviendo la vista (acercar y desplazar): la foto no se toca.");
+  fdBar.appendChild(h("div",{class:"ft",text:txt}));
+  if(fdCal){
+    fdBar.appendChild(h("div",{class:"fr"},[mkBtn("Cancelar","",function(){fdCal=null;fondoBarra();renderOverlay()})]));
+    return;
+  }
+  var op=h("input",{type:"range",min:"10",max:"100",step:"5","aria-label":"Opacidad de la foto"});
+  op.value=String(Math.round(f.g.op*100));
+  var lab=h("span",{text:"Opacidad "+op.value+" %"});
+  op.addEventListener("input",function(){var F=fondoAct();if(!F)return;F.g.op=Math.round(Number(op.value))/100;lab.textContent="Opacidad "+op.value+" %";schedule()});
+  op.addEventListener("change",function(){commit()});
+  fdBar.appendChild(h("label",{class:"fo"},[lab,op]));
+  var bm=mkBtn("−","sq ar",function(){},"Achicar la foto"),bp=mkBtn("+","sq ar",function(){},"Agrandar la foto"),
+      bl=mkBtn("↺","sq ar",function(){},"Girar la foto un poco a la izquierda"),br=mkBtn("↻","sq ar",function(){},"Girar la foto un poco a la derecha");
+  fdRep(bm,function(){fondoEsc(1/1.012)});fdRep(bp,function(){fondoEsc(1.012)});
+  fdRep(bl,function(){fondoGiro(-.5)});fdRep(br,function(){fondoGiro(.5)});
+  fdBar.appendChild(h("div",{class:"fr"},[h("span",{class:"fl",text:"Tamaño"}),bm,bp,h("span",{class:"fl",text:"Giro"}),bl,br]));
+  fdBar.appendChild(h("div",{class:"fr"},[
+    mkBtn(fdMode==="foto"?"Mover la vista":"Mover la foto","",function(){fdMode=fdMode==="foto"?"vista":"foto";fondoBarra()},"Cambiar entre mover la foto y mover la vista"),
+    mkBtn("Calibrar","",function(){fdCal={pts:[]};fdMode="foto";fondoBarra();renderOverlay()},"Calibrar el tamaño de la foto con una medida real"),
+    mkBtn("Listo","on",function(){fondoSalir()})
+  ]));
+}
+/* ---------- toques y dedos mientras se ajusta (los llama el manejo de punteros de la pantalla) ---------- */
+function fondoDown(p){
+  if(fdMode==="vista")return panDrag(false);
+  if(fdCal){var d=panDrag(false);d.fd="cal";return d}
+  var F=fondoAct();if(!F)return panDrag(false);
+  return{kind:"fdmove",p0:p,x0:F.g.x,y0:F.g.y};
+}
+function fondoMove(p){
+  var F=fondoAct();if(!F)return;
+  F.g.x=drag.x0+(p.x-drag.p0.x);F.g.y=drag.y0+(p.y-drag.p0.y);
+  schedule();renderOverlay();
+}
+function fondoGestOn(){return fdEdit&&fdMode==="foto"&&!fdCal}
+function fdGestStart(a,b){
+  var F=fondoAct();if(!F)return null;
+  var m=toWorld((a.x+b.x)/2,(a.y+b.y)/2);
+  return{fd:1,d0:Math.max(10,dist(a.x,a.y,b.x,b.y)),k0:F.g.k,ux:F.g.x-m.x,uy:F.g.y-m.y};
+}
+function fdGestMove(a,b){
+  var F=fondoAct();if(!F)return;
+  var G=gest,m=toWorld((a.x+b.x)/2,(a.y+b.y)/2),k2=clamp(G.k0*dist(a.x,a.y,b.x,b.y)/G.d0,.005,30),ff=k2/G.k0;
+  F.g.k=k2;F.g.x=m.x+G.ux*ff;F.g.y=m.y+G.uy*ff;
+  schedule();renderOverlay();
+}
+/* calibración: dos puntos de la foto y lo que miden en la realidad */
+function fondoPunto(p){
+  if(!fdCal)return;
+  if(fdCal.pts.length>=2)fdCal.pts=[];
+  fdCal.pts.push({x:p.x,y:p.y});
+  fondoBarra();renderOverlay();
+  if(fdCal.pts.length<2)return;
+  var A=fdCal.pts[0],B=fdCal.pts[1],L=dist(A.x,A.y,B.x,B.y);
+  if(L<14/Math.max(.2,view.k)){toast("Los puntos están muy juntos. Toca dos puntos más separados.");fdCal.pts=[];fondoBarra();renderOverlay();return}
+  fondoPregunta(A,B,L);
+}
+function fdMetros(t){
+  var s=String(t).trim(),cm=parseCm(/(mm|cm|m)\s*$/i.test(s)?s:s+" m");
+  return cm==null?null:cm/100;
+}
+function fondoPregunta(A,B,L){
+  var d=$("dlg");d.textContent="";
+  var inp=h("input",{type:"text",inputmode:"decimal",autocomplete:"off","aria-label":"Distancia real entre los dos puntos",placeholder:"3.5 (metros) o 80 cm"}),
+      msg=h("div",{class:"msg bad mm",hidden:"hidden"});
+  function cancelar(){d.hidden=true;if(fdCal)fdCal.pts=[];fondoBarra();renderOverlay()}
+  function aplicar(){
+    var v=fdMetros(inp.value);
+    if(!(v>.02&&v<500)){msg.textContent="Escribe la distancia real, por ejemplo 3.5 (metros) o 80 cm.";msg.hidden=false;return}
+    var F=fondoAct();if(!F){cancelar();return}
+    var fac=v*S.ppm/L,k2=F.g.k*fac;
+    if(k2<.005||k2>30){msg.textContent="Con esa medida la foto queda demasiado grande o chica. Revisa los dos puntos.";msg.hidden=false;return}
+    F.g.x=A.x+(F.g.x-A.x)*fac;F.g.y=A.y+(F.g.y-A.y)*fac;F.g.k=Math.round(k2*10000)/10000;
+    d.hidden=true;fdCal=null;commit();fondoBarra();renderOverlay();
+    toast("Listo, la foto está a escala. Muévela hasta que coincida con tu plano.");
+  }
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")aplicar()});
+  d.appendChild(h("div",{class:"box","data-fdq":"1"},[
+    h("h3",{text:"Medida real"}),
+    h("p",{text:"Los dos puntos que tocaste están a unos "+fmtM(L)+" m en la escala de ahora. ¿Cuánto miden en la realidad?"}),
+    h("label",{class:"rf cjl"},["Distancia entre A y B",inp]),
+    msg,
+    h("div",{class:"acts"},[mkBtn("Cancelar","",cancelar),mkBtn("Aplicar","on",aplicar)])
+  ]));
+  d.hidden=false;
+  setTimeout(function(){try{inp.focus()}catch(_){}},60);
+}
+
+/* ---------- el cuadro del menú ---------- */
+function openFondo(){
+  var d=$("dlg");d.textContent="";
+  var f=fondoAct(),tiene=!!(f&&f.im),falta=!!(f&&!f.im),quitarArmado=false;
+  var kids=[h("h3",{text:"Foto de fondo"+(S.hojas&&S.hojas.length>1?" · "+S.hojas[S.cur].n:"")}),
+    h("p",{text:"Pon la foto de tu boceto (o un PDF escaneado) detrás del plano para calcarlo encima. La mueves, la agrandas, le bajas la opacidad y la calibras con una medida real."})];
+  function otra(){return mkBtn(tiene?"Cambiar foto":"Elegir foto o PDF",tiene?"":"on",function(){fondoElegir()})}
+  if(!tiene){
+    if(falta)kids.push(h("div",{class:"msg bad mm",text:"La foto de este plano no está en este aparato (el plano vino de otro lugar). Elígela otra vez."}));
+    kids.push(h("div",{class:"acts l"},[otra()]));
+  }else{
+    var im=f.im,pct=h("span",{text:"Opacidad de la foto: "+Math.round(f.g.op*100)+" %"}),
+        op=h("input",{type:"range",min:"10",max:"100",step:"5","aria-label":"Opacidad de la foto"}),
+        medida=h("p",{class:"fine"});
+    op.value=String(Math.round(f.g.op*100));
+    var txtMedida=function(){var F=fondoAct();if(F&&F.im)medida.textContent="La foto mide ahora "+fmtM(F.im.w*F.g.k)+" × "+fmtM(F.im.h*F.g.k)+" m en el plano."};
+    txtMedida();
+    op.addEventListener("input",function(){var F=fondoAct();if(!F)return;F.g.op=Math.round(Number(op.value))/100;pct.textContent="Opacidad de la foto: "+op.value+" %";schedule()});
+    op.addEventListener("change",function(){commit()});
+    var sw={};
+    var marcas=function(){var F=fondoAct();if(!F)return;["on","pdf"].forEach(function(k){var v=!!F.g[k];sw[k][0].classList.toggle("on",v);sw[k][1].classList.toggle("on",!v)})};
+    var fila=function(label,k,txt){
+      var si=mkBtn("Sí","",function(){var F=fondoAct();if(!F)return;F.g[k]=1;commit();marcas()}),
+          no=mkBtn("No","",function(){var F=fondoAct();if(!F)return;F.g[k]=0;commit();marcas()});
+      sw[k]=[si,no];
+      return[h("div",{class:"vrow rpiso","data-k":k},[h("span",{text:label}),si,no]),txt?h("p",{class:"fine",text:txt}):null];
+    };
+    var th=h("img",{class:"fdth",alt:"Foto de fondo"});th.src=im.s;
+    kids.push(th);
+    kids.push(h("label",{class:"rf cjl"},[pct,op]));
+    kids.push(medida);
+    kids.push(h("div",{class:"acts l"},[
+      mkBtn("Ajustar en el plano","on",function(){fondoEditar(false)}),
+      mkBtn("Calibrar con una medida","",function(){fondoEditar(true)})
+    ]));
+    fila("Ver la foto","on").forEach(function(x){if(x)kids.push(x)});
+    fila("Sale en el PDF","pdf","Por defecto la foto es solo para calcar y no sale en el PDF ni en lo que compartes.").forEach(function(x){if(x)kids.push(x)});
+    var q=mkBtn("Quitar la foto","",function(){
+      if(!quitarArmado){quitarArmado=true;q.textContent="Toca otra vez para confirmar";q.style.color="#b3141f";return}
+      fondoQuitar();d.hidden=true;toast("Foto quitada","Deshacer",undo);
+    });
+    kids.push(h("div",{class:"acts l"},[otra(),q]));
+    setTimeout(marcas,0);
+  }
+  kids.push(h("p",{class:"fine",text:"La foto se guarda solo en este aparato; no viaja en la copia del plano."}));
+  kids.push(h("div",{class:"acts"},[mkBtn("Listo","on",function(){d.hidden=true})]));
+  d.appendChild(h("div",{class:"box","data-fd":"1"},kids));
+  d.hidden=false;
+}
+
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){return dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo")}
@@ -5751,7 +7417,7 @@ function webDownloads(){
     return new Promise(function(res,rej){
       try{
         var ext=String(o.filename).split(".").pop().toLowerCase();
-        var type={pdf:"application/pdf",json:"application/json",csv:"text/csv;charset=utf-8",zip:"application/zip",dxf:"application/dxf"}[ext]||"application/octet-stream";
+        var type={pdf:"application/pdf",json:"application/json",csv:"text/csv;charset=utf-8",txt:"text/plain;charset=utf-8",zip:"application/zip",dxf:"application/dxf"}[ext]||"application/octet-stream";
         var blob=o.data instanceof Blob?o.data:new Blob([o.data],{type:type});
         var url=URL.createObjectURL(blob),a=document.createElement("a");
         a.href=url;a.download=o.filename;a.style.display="none";
@@ -5827,22 +7493,25 @@ function boot(){
   var st=loadLocal();
   S=st||initialState();resetHistory();
   vLoadLocal();mcLoadLocal();
-  loadLayers();loadMeasPrefs();prLoad();
-  gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
+  loadLayers();loadMeasPrefs();prLoad();fdLoad();
+  gBg=el(svgEl,"g",{id:"gBg"});gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
   buildTools();bindStage();bindKeys();
   $("tabPlan").addEventListener("click",function(){showTab("plan")});
   $("tabList").addEventListener("click",function(){showTab("list")});
   $("segMat").addEventListener("click",function(){setListMode("mat")});
   $("segPre").addEventListener("click",function(){setListMode("prec")});
+  $("segCar").addEventListener("click",function(){setListMode("car")});
   $("segMed").addEventListener("click",function(){setListMode("meas")});
   $("bUndo").addEventListener("click",function(){undo()});
   $("bRedo").addEventListener("click",function(){redo()});
   $("bMenu").addEventListener("click",function(e){e.stopPropagation();openMenu()});
   $("layBtn").addEventListener("click",function(e){e.stopPropagation();toggleLayers()});
+  if(window.ResizeObserver)try{new ResizeObserver(layFit).observe($("insp"))}catch(_){}
   $("recBtn").addEventListener("click",function(e){e.stopPropagation();var lp0=$("layers");if(lp0)lp0.hidden=true;openRec()});
   $("zIn").addEventListener("click",function(){zoomAt(1.35)});
   $("zOut").addEventListener("click",function(){zoomAt(1/1.35)});
   $("zFit").addEventListener("click",function(){fitBox(planBox())});
+  $("zHome").addEventListener("click",goOrigin);
   $("dlg").addEventListener("click",function(e){if(e.target===$("dlg"))$("dlg").hidden=true});
   /* en el celular, al escribir un número la barra de ajustes sube para que el teclado no la tape */
   var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches,ib=$("insp");
@@ -5901,6 +7570,22 @@ function boot(){
     exportPDF:exportPDF,
     flush:function(){if(rafId){cancelAnimationFrame(rafId);rafId=0}render()},
     get:function(){return{S:S,sel:sel,ms:ms,view:view,tool:TOOL,hist:hist.length,hi:hi}},
+    cj:function(){return S.cj?JSON.parse(JSON.stringify(S.cj)):null},
+    setCj:function(o){var l=cjClean(o);if(l)S.cj=l;else delete S.cj;commit()},
+    fondo:function(){var f=fondoAct();return{g:f?JSON.parse(JSON.stringify(f.g)):null,im:f&&f.im?{w:f.im.w,h:f.im.h,n:f.im.s.length}:null,edit:fdEdit,mode:fdMode,cal:fdCal?fdCal.pts.length:-1,imgs:Object.keys(FDI).length,stored:(function(){try{return(localStorage.getItem(FDKEY)||"").length}catch(_){return-1}})()}},
+    grpLayers:function(){return{flags:JSON.parse(JSON.stringify(LAY.grp)),count:layerCount(),active:grpActive().map(function(x){return x.g}),stored:localStorage.getItem(LKEY)}},
+    fondoSet:function(p){var f=fondoAct();if(!f)return false;["x","y","k","r","op","on","pdf"].forEach(function(k){if(p[k]!==undefined)f.g[k]=p[k]});commit();return true},
+    fdPdfJpeg:function(a){var b=fdPdfJpeg(new Uint8Array(a));return b?b.size:0},
+    sheetTexts:function(i){var pp=pdfPages(),sh=sheetFor(i,pp.pages,pp.nH);return{w:sh.w,h:sh.h,total:pp.total,texts:sh.texts.map(function(t){return{x:t.x,y:t.y,s:t.s,size:t.size,anchor:t.anchor,rot:t.rot,hand:t.hand}})}},
+    cajasPDF:function(){var g=document.createElementNS(NS,"g");drawPlan(g,false);return g.querySelectorAll(".cajab").length},
+    calc:function(){return JSON.parse(JSON.stringify(calcResult()))},calcVA:calcVA,calcItems:function(){return JSON.parse(JSON.stringify(calcItems()))},
+    openCirc:openCirc,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs}}):[]},
+    cOf:function(){return recResult().cOf},cc:function(){return S.cc?JSON.parse(JSON.stringify(S.cc)):null},cq:function(){return S.cq?JSON.parse(JSON.stringify(S.cq)):null},
+    circMove:function(ids,n){var R=recResult();circMove(ids,n==="new"?"new":R.circuits[n-1])},circSet:function(n,p){var R=recResult();circSet(R.circuits[n-1],p)},circAuto:circAuto,
+    openCompartir:openCompartir,listaTexto:listaTexto,cp:function(){return{runs:CP.runs,has:!!CP.blob,n:CP.n}},cpReset:function(){cpCancel();CP.blob=null;CP.sig="";CP.p=null},
+    openCajetin:openCajetin,cjEscala:cjEscala,cjChoques:function(){var r=cjChoques();return{txt:r.txt.length,sym:r.sym.length,dim:r.dim.length,wall:r.wall.length,n:r.n}},
+    setView:function(cx,cy,k){view.cx=cx;view.cy=cy;if(k)view.k=k;clampView();applyView();renderOverlay()},
+    viewBox:function(){return svgEl.getAttribute("viewBox")},
     bom:computeBOM,
     hv:function(){return hojaViews().map(function(v){return{i:v.i,id:v.id,n:v.n,act:v.act,pw:v.pw,ph:v.ph,ppm:v.ppm,syms:v.syms.length,walls:v.walls.length,txts:v.txts.length}})},
     goHoja:goHoja,addHoja:addHoja,removeHoja:removeHoja,moveHoja:moveHoja,renameHoja:renameHoja,setSheet:setSheet,refs:computeRefs,

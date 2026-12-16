@@ -75,7 +75,7 @@ function wallStop(shapes,v,exclW,exclN){
   if(LAY.hide.wall)return null;
   var best=null;
   S.walls.forEach(function(w){
-    if(exclW[w.id]||exclN[w.a]||exclN[w.b])return;
+    if(exclW[w.id]||exclN[w.a]||exclN[w.b]||!grpOn(w,true))return;   // una pared oculta (por su grupo) tampoco frena
     var Q=wallPoly(w),g=wallGeom(w);if(!Q||!g)return;
     var across=Math.abs(v[0]*g.nx+v[1]*g.ny),qc=polyCenter(Q);
     shapes.forEach(function(P){

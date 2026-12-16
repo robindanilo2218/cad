@@ -6,7 +6,9 @@
 var REC_COL=["#0b8f8c","#d9730d","#7b2cbf","#c2185b","#2e7d32","#1565c0","#8a5a2b","#b8860b"];
 /* altura (m) a la que queda la caja de equipos de pared; las luces de techo no bajan */
 var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6};
-var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A"};
+var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","30":"30 A","2p20":"2 polos 20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A","2p50":"2 polos 50 A"};
+var REC_BRKS=["15","20","30","2p20","2p30","2p40","2p50"];   // pastillas que se pueden elegir a mano
+var REC_CABS=["14","12","10","8","6"];                       // calibres THHN que se pueden elegir a mano
 
 function recKind(t){
   if(t==="tab")return"tab";
@@ -130,32 +132,45 @@ function recPath(a,b){
   if(Math.abs(dx)<1.5||Math.abs(dy)<1.5)return[[a.px,a.py],[b.px,b.py]];
   return Math.abs(dx)>=Math.abs(dy)?[[a.px,a.py],[b.px,a.py],[b.px,b.py]]:[[a.px,a.py],[a.px,b.py],[b.px,b.py]];
 }
-function recMake(R,P,kind,pn,h,root,boxes,leaves,n){
+function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
   var edges=recRoute(root,boxes,leaves),m=0,segs=[];
-  edges.forEach(function(e){m+=recMan(e.a,e.b);segs.push({pts:recPath(e.a,e.b),leaf:e.leaf})});
-  var porPiso=P.piso&&kind!=="luz",drops=0,nd=0;
+  /* cada tramo guarda de qué caja a qué caja va (a, b; "" es el tablero) y sus metros: con eso se calcula la caída de tensión */
+  edges.forEach(function(e){var em=recMan(e.a,e.b);m+=em;segs.push({pts:recPath(e.a,e.b),leaf:e.leaf,a:e.a.id||"",b:e.b.id||"",m:em})});
+  var porPiso=P.piso&&kind!=="luz",drops=0,nd=0,dm={};
   var todos=boxes.concat(leaves.map(function(l){return l.sw}));
-  todos.forEach(function(q){var dr=recDrop(q.t,P,porPiso&&recKind(q.t)!=="int");if(dr>0){drops+=dr;nd++}});
+  todos.forEach(function(q){var dr=recDrop(q.t,P,porPiso&&recKind(q.t)!=="int");if(dr>0){drops+=dr;nd++}dm[q.id]=dr});
   var pd=porPiso?P.hp:Math.max(0,P.H-P.hp);
   var rz=root.remote?Math.abs(pn.h-h)*(P.H+.25):0;
-  var tubo=m+drops+pd+rz,cab,brk,label;
+  var tubo=m+drops+pd+rz,cab,brk,label,ob=false,oc=false;
   if(kind==="luz"){cab="14";brk="15";label="Luces"}
   else if(kind==="toma"){cab="12";brk="20";label="Tomas"}
   else{
     var t=boxes[0].t,sp=SYMX[t]||{};
     cab=t==="t240"?"10":(sp.cab||"12");brk=t==="t240"?"2p30":(sp.brk||"20");label=SYMNAME[t]||t;
   }
+  var db=brk,dc=cab;   // lo que saldría solo
+  /* cuántos conductores van en el tubo (fase, neutro o fase, tierra y, si hay interruptores de 2 o 3 vías, los retornos) */
+  var nc=3;leaves.forEach(function(l){if(l.sw.t==="sw3")nc=Math.max(nc,5);else if(l.sw.t==="sw2")nc=Math.max(nc,4)});
+  /* lo que se cambió a mano en un circuito fijo: pastilla, calibre y nombre */
+  if(ov){
+    if(ov.brk){brk=ov.brk;ob=true}
+    if(ov.cab){cab=ov.cab;oc=true}
+    if(ov.nm)label=ov.nm;
+  }
   var c={name:"C"+n,n:n,kind:kind,h:h,panel:pn.ref,pid:pn.id,label:label,cab:cab,brk:brk,col:REC_COL[(n-1)%REC_COL.length],
     refs:recRefs(todos),sal:todos.length,m:m,drops:drops,nd:nd,pd:pd,rz:rz,tubo:tubo,segs:segs,
-    root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h}};
-  R.tubo+=tubo;R.cab[cab]=(R.cab[cab]||0)+tubo*3;R.sal+=c.sal;
+    root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
+    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
+    dm:dm,nc:nc,dia:calcDia(cab,nc)};
+  todos.forEach(function(q){R.cOf[q.id]=n});
+  R.tubo+=tubo;R.cab[cab]=(R.cab[cab]||0)+tubo*3;R.sal+=c.sal;R.tuboD[c.dia]=(R.tuboD[c.dia]||0)+tubo;
   return c;
 }
 
 /* ---------- todo el cálculo (con memoria: solo se rehace si algo cambió) ---------- */
 function recCompute(){
   var P=recPar(),views=hojaViews(),refs=computeRefs();
-  var R={ok:false,P:P,circuits:[],tubo:0,cab:{},sal:0,swOf:{},luzOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
+  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},cab:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
   var panels=[];
   views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="tab")panels.push(recLoad(s,v,refs))})});
   R.nPan=panels.length;
@@ -164,11 +179,17 @@ function recCompute(){
     var c=panels.filter(function(p){return p.h===q.h});if(!c.length)c=panels;
     var b=c[0],bd=1e18;c.forEach(function(p){var d=recMan(p,q);if(d<bd){bd=d;b=p}});return b;
   }
-  var per={};panels.forEach(function(p){per[p.id]={luz:[],toma:[],ded:[]}});
+  var per={},mp={};panels.forEach(function(p){per[p.id]={luz:[],toma:[],ded:[]};mp[p.id]=[]});
+  /* lo fijado a mano (S.cc: pieza → etiqueta de circuito) no se reparte solo: va al circuito que se le dijo */
+  var PIN=S.cc||{},CQ=S.cq||{},man={};
+  function fija(k,tag,h,it){var key=k+"|"+tag+"|"+h;(man[key]||(man[key]={k:k,tag:tag,h:h,items:[]})).items.push(it)}
+  function etiq(g){var a=g.luces.concat(g.sws);for(var i=0;i<a.length;i++)if(PIN[a[i].id])return PIN[a[i].id];return null}
   views.forEach(function(v){
     recGroups(v,refs).forEach(function(g){
-      var c=recCen(g),pn=cerca({h:v.i,x:c.x,y:c.y});
-      per[pn.id].luz.push({g:g,x:c.x,y:c.y,w:g.luces.length});
+      var c=recCen(g),pn=cerca({h:v.i,x:c.x,y:c.y}),it={g:g,x:c.x,y:c.y,w:g.luces.length},tg=etiq(g);
+      if(tg)fija("luz",tg,v.i,it);else per[pn.id].luz.push(it);
+      var ids=g.luces.concat(g.sws).map(function(q){return q.id});
+      ids.forEach(function(id){R.gOf[id]=ids});
       g.luces.forEach(function(l){R.swOf[l.id]=g.sws.map(function(q){return q.id})});
       g.sws.forEach(function(q){R.luzOf[q.id]=g.luces.map(function(l){return l.id})});
       if(!g.sws.length)g.luces.forEach(function(l){R.sinSw.push(l.ref)});
@@ -177,9 +198,19 @@ function recCompute(){
     v.syms.forEach(function(s){
       if(s.on===0)return;
       var k=recKind(s.t);if(k!=="toma"&&k!=="ded")return;
-      var l=recLoad(s,v,refs);per[cerca(l).id][k].push(l);
+      var l=recLoad(s,v,refs);
+      if(PIN[l.id])fija(k,PIN[l.id],v.i,l);else per[cerca(l).id][k].push(l);
     });
   });
+  /* cada circuito fijo cuelga del tablero más cercano a su centro */
+  function tagKey(t){return/^\d+$/.test(t)?("0000"+t).slice(-6):t}
+  Object.keys(man).map(function(k){return man[k]}).sort(function(a,b){
+    var x=tagKey(a.tag),y=tagKey(b.tag);return x<y?-1:x>y?1:a.h-b.h;
+  }).forEach(function(gr){
+    var sx=0,sy=0;gr.items.forEach(function(it){sx+=it.x;sy+=it.y});
+    mp[cerca({h:gr.h,x:sx/gr.items.length,y:sy/gr.items.length}).id].push(gr);
+  });
+  function ovDe(tag){var q=CQ[tag]||{};return{tag:tag,brk:q.brk||"",cab:q.cab||"",nm:q.nm||""}}
   function raiz(pn,h){
     if(pn.h===h)return{x:pn.x,y:pn.y,px:pn.px,py:pn.py,remote:false};
     var pp=views[h].ppm;return{x:pn.x,y:pn.y,px:pn.x*pp,py:pn.y*pp,remote:true};
@@ -189,8 +220,10 @@ function recCompute(){
     return Object.keys(by).map(Number).sort(function(a,b){return a-b}).map(function(h){return{h:h,list:by[h]}});
   }
   var n=0;
+  function porRef(a,b){return recRefKey(a.ref)<recRefKey(b.ref)?-1:1}
   panels.forEach(function(pn){
-    var d=per[pn.id];
+    var d=per[pn.id],M=mp[pn.id];
+    function fijos(k,fn){M.filter(function(gr){return gr.k===k}).forEach(fn)}
     porHoja(d.luz,function(it){return it.g.h}).forEach(function(hh){
       var root=raiz(pn,hh.h);
       recSplit(hh.list,root,P.nl).forEach(function(ch){
@@ -203,14 +236,29 @@ function recCompute(){
         R.circuits.push(recMake(R,P,"luz",pn,hh.h,root,boxes,leaves,++n));
       });
     });
+    fijos("luz",function(gr){
+      var boxes=[],leaves=[];
+      gr.items.forEach(function(it){
+        it.g.luces.forEach(function(l){boxes.push(l)});
+        it.g.sws.forEach(function(q){leaves.push({sw:q,near:it.g.luces})});
+      });
+      if(!boxes.length&&!leaves.length)return;
+      R.circuits.push(recMake(R,P,"luz",pn,gr.h,raiz(pn,gr.h),boxes,leaves,++n,ovDe(gr.tag)));
+    });
     porHoja(d.toma,function(l){return l.h}).forEach(function(hh){
       var root=raiz(pn,hh.h);
       recSplit(hh.list.map(function(l){return{l:l,x:l.x,y:l.y,w:1}}),root,P.nt).forEach(function(ch){
         R.circuits.push(recMake(R,P,"toma",pn,hh.h,root,ch.map(function(it){return it.l}),[],++n));
       });
     });
-    d.ded.sort(function(a,b){return recRefKey(a.ref)<recRefKey(b.ref)?-1:1}).forEach(function(l){
+    fijos("toma",function(gr){
+      R.circuits.push(recMake(R,P,"toma",pn,gr.h,raiz(pn,gr.h),gr.items.slice().sort(porRef),[],++n,ovDe(gr.tag)));
+    });
+    d.ded.sort(porRef).forEach(function(l){
       R.circuits.push(recMake(R,P,"ded",pn,l.h,raiz(pn,l.h),[l],[],++n));
+    });
+    fijos("ded",function(gr){
+      R.circuits.push(recMake(R,P,"ded",pn,gr.h,raiz(pn,gr.h),gr.items.slice().sort(porRef),[],++n,ovDe(gr.tag)));
     });
   });
   R.ok=R.circuits.length>0;
@@ -218,7 +266,7 @@ function recCompute(){
 }
 var _rec={sig:"",res:null};
 function recSig(){
-  var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0)];
+  var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0)];
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
     v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1))});
@@ -336,14 +384,16 @@ function recLinkInsp(box){
 }
 /* lo que dice la barra de una pieza: qué prende o quién la prende */
 function recInfo(o){
-  var k=recKind(o.t);if(k!=="int"&&k!=="luz")return"";
-  var R=recResult(),refs=computeRefs();
+  var k=recKind(o.t);if(!k||k==="tab")return"";
+  var R=recResult(),refs=computeRefs(),s="",cn=R.ok&&R.cOf[o.id]?"C"+R.cOf[o.id]:"";
   if(k==="luz"){
-    var s=R.swOf[o.id];if(!s)return"";
-    return s.length?"la prende "+s.map(function(id){return refs[id]}).join(" y "):"sin interruptor";
+    var sw=R.swOf[o.id];
+    if(sw)s=sw.length?"la prende "+sw.map(function(id){return refs[id]}).join(" y "):"sin interruptor";
+  }else if(k==="int"){
+    var l=R.luzOf[o.id];
+    if(l)s=l.length?"prende "+(l.length>3?l.length+" luces":l.map(function(id){return refs[id]}).join(", ")):"no prende ninguna luz";
   }
-  var l=R.luzOf[o.id];if(!l)return"";
-  return l.length?"prende "+(l.length>3?l.length+" luces":l.map(function(id){return refs[id]}).join(", ")):"no prende ninguna luz";
+  return[s,cn].filter(Boolean).join(" · ");
 }
 
 /* ---------- pantalla «Recorrido de tubería» ---------- */
@@ -404,9 +454,10 @@ function openRec(){
         h("i",{class:"dot",style:"background:"+c.col}),
         h("div",{class:"rt"},[
           h("b",{text:c.name+" · "+c.label+(R.nPan>1?" · "+c.panel:"")}),
-          h("small",{text:c.refs+(hojaCount()>1?" · "+hv.n:"")})
+          h("small",{text:c.refs+(hojaCount()>1?" · "+hv.n:"")+(c.fix?" · fijo":"")})
         ]),
-        h("div",{class:"rn"},[REC_BRK[c.brk]+" · #"+c.cab,h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"})])
+        h("div",{class:"rn"},[REC_BRK[c.brk]+" · #"+c.cab,h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"})]),
+        mkBtn("Editar","mini",function(){openCirc({first:c.ids[0],back:"rec"})},"Editar el circuito "+c.name+": pastilla, cable y nombre")
       ]));
     });
     var cabs=Object.keys(R.cab).sort(function(a,b){return b-a}).map(function(g){return"#"+g+" "+Math.round(R.cab[g])+" m"});
@@ -424,7 +475,7 @@ function openRec(){
   ]));
   kids.push(h("div",{class:"vrow rpiso"},[h("span",{text:"Las tomas llegan por"}),
     mkBtn("Techo",P.piso?"":"on",function(){recSet("pt","t",true)}),mkBtn("Piso",P.piso?"on":"",function(){recSet("pt","p",true)})]));
-  kids.push(h("p",{class:"fine",text:"Cada luz se enlaza sola con el interruptor más cercano. Para cambiarlo, toca un interruptor en el plano y elige «Luces que prende» (o toca una luz y «Su interruptor»). Los metros salen del dibujo: si mueves piezas, se recalculan."}));
+  kids.push(h("p",{class:"fine",text:"Cada luz se enlaza sola con el interruptor más cercano. Para cambiarlo, toca un interruptor en el plano y elige «Luces que prende» (o toca una luz y «Su interruptor»). Para pasar una pieza a otro circuito, toca la pieza y «Circuito»; para cambiar la pastilla, el cable o el nombre de un circuito, toca «Editar» en su renglón. Los metros salen del dibujo: si mueves piezas, se recalculan."}));
   kids.push(h("div",{class:"acts"},[mkBtn("Listo","on",close)]));
   var box=h("div",{class:"box","data-rec":"1"},kids);
   d.appendChild(box);

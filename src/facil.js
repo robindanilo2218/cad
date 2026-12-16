@@ -10,7 +10,8 @@ var FC_PAPERS=[[850,1100],[1100,850],[1100,1700],[1700,1100],[1700,2200],[2200,1
 var FC_SYN={
   paredes:["paredes","muros","walls"],puertas:["puertas","aberturas","doors"],ventanas:["ventanas","windows"],
   simbolos:["simbolos","símbolos","salidas","symbols"],textos:["textos","texts","etiquetas"],
-  cuartos:["cuartos","habitaciones","rooms"],cotas:["cotas","dims"],niveles:["niveles","plantas","levels","hojas"],notas:["notas","notes"]
+  cuartos:["cuartos","habitaciones","rooms"],cotas:["cotas","dims"],niveles:["niveles","plantas","levels","hojas"],notas:["notas","notes"],
+  cajetin:["cajetin","cajetín","bloque","title_block"],norte:["norte","north"]
 };
 
 /* ---------- limpiar el texto que viene de un chat ---------- */
@@ -296,6 +297,28 @@ function fcContenido(g,lay,ctx,titulo,sub){
   return c;
 }
 
+/* cajetín y marcas de la hoja: un plano hecho con IA es una estimación, así que sale con escala gráfica y con el aviso;
+   el cajetín solo si la IA trae sus datos, y el norte solo si da los grados */
+function fcCajetin(o,av){
+  var cj={ve:1,va:1},c=fcKey(o,"cajetin"),n=fcKey(o,"norte");
+  if(c!==undefined){
+    if(!c||typeof c!=="object"||Array.isArray(c))av.push("«cajetin» tiene que ser un objeto { \"obra\", \"ubicacion\", \"dibujo\", \"fecha\", \"rev\" }; lo salté.");
+    else{
+      var m={ob:["obra","proyecto","nombre"],ub:["ubicacion","ubicación","direccion","dirección"],dr:["dibujo","dibujó","dibujante","autor"],fe:["fecha"],rv:["rev","revision","revisión"]};
+      Object.keys(m).forEach(function(k){
+        for(var i=0;i<m[k].length;i++){var v=c[m[k][i]];if(v!=null&&String(v).trim()){cj[k]=String(v);break}}
+      });
+      if(cj.ob||cj.ub||cj.dr||cj.fe||cj.rv)cj.vc=1;
+    }
+  }
+  if(n!==undefined&&n!==null&&n!==false){
+    var g=fcNum(n);
+    if(g==null)av.push("«norte» tiene que ser un número de grados (0 = arriba, 90 = derecha); lo salté.");
+    else{cj.vn=1;cj.ng=g}
+  }
+  return cj;
+}
+
 /* ---------- el JSON fácil entero → plano del editor ---------- */
 function facilArmar(o){
   var av=[],niv=fcKey(o,"niveles"),raws=[],i,gs=[],g,R;
@@ -343,6 +366,7 @@ function facilArmar(o){
     });
     st.cur=0;
   }
+  st.cj=fcCajetin(o,av);
   var ok=ensureShape(st);
   if(!ok){var m3="No se pudo armar el plano con ese JSON.";return{err:m3,errores:[m3].concat(av)}}
   var nW=0,nV=0,nS=0,nP=0;
@@ -386,6 +410,7 @@ var FACIL_EJEMPLO=[
   '    {"t": "t120", "x": 0, "y": 1}, {"t": "t120", "x": 3.95, "y": 1}, {"t": "t120", "x": 7, "y": 2.5},',
   '    {"t": "tab", "x": 0, "y": 2.8}',
   '  ],',
+  '  "cajetin": {"obra": "Casa de ejemplo", "ubicacion": "Guatemala"},',
   '  "notas": ["Medidas de ejemplo"]',
   '}'
 ].join("\n");
@@ -402,6 +427,8 @@ function facilTexto(){
     "- \"simbolos\": {\"t\",\"x\",\"y\"}. Tipos de \"t\": luz (luminaria de techo), t120 (toma 120 V), t240 (toma 240 V), sw (interruptor sencillo), tab (tablero), sw2 (interruptor doble), sw3 (interruptor de 3 vías), gfci (toma GFCI), tv, dat (datos), apl (luz de pared), ac (aire acondicionado), vent (ventilador de techo), ext (extractor), ducha, cal (calentador de agua), bomba, est (estufa eléctrica), ref (reflector exterior), emerg (luz de emergencia), lin (luminaria lineal), timb (timbre), caja (caja de paso), med (medidor). Las tomas, los interruptores y el tablero se pegan solos a la pared más cercana.",
     "- \"textos\": {\"x\",\"y\",\"s\"} para notas sueltas (el nombre de cada cuarto ya sale de \"cuartos\").",
     "- \"notas\": lista de textos con lo que supusiste o no se leía bien (salen en la Lista).",
+    "- \"cajetin\" (opcional, solo si el plano lo trae): {\"obra\",\"ubicacion\",\"dibujo\",\"fecha\",\"rev\"} con el nombre de la obra, la dirección, quién lo dibujó, la fecha y la revisión. Si no se leen, no inventes: omite el campo.",
+    "- \"norte\" (opcional, solo si el plano trae flecha de norte): grados hacia donde apunta el norte medidos desde arriba del plano en sentido del reloj (0 = arriba, 90 = derecha, 180 = abajo, 270 = izquierda).",
     "- Varios pisos: en vez de todo lo anterior, \"niveles\": [{\"nombre\":\"Planta baja\", \"cuartos\":[…], \"paredes\":[…], \"puertas\":[…], \"ventanas\":[…], \"simbolos\":[…]}, {\"nombre\":\"Planta alta\", …}] con las mismas coordenadas de la casa.",
     "",
     "MEDIDAS:",

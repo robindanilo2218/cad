@@ -20,6 +20,7 @@ function nextHojaName(){
 function makeMulti(){
   if(S.hojas)return;
   S.hojas=[{id:newId("h"),n:"Nivel 1"}];S.cur=0;
+  fondoMigra(S.hojas[0].id);
 }
 function blankContent(){
   var t=[];
@@ -51,6 +52,7 @@ function dropSel(){sel=null;ms=null;calib=false;cancelAlign()}
 /* ---------- operaciones ---------- */
 function goHoja(j){
   if(!S.hojas||j<0||j>=S.hojas.length||j===S.cur)return false;
+  fondoSalir(true);
   swapTo(S,j);syncSheet();dropSel();resetObjHist();
   onChange(true);          // guarda en qué hoja quedaste, la dibuja y ajusta la vista
   return true;
@@ -73,6 +75,10 @@ function addHoja(copy){
     });
     Object.keys(ex).forEach(function(k){S.links[k]=(S.links[k]||[]).concat(ex[k])});
   }
+  /* los circuitos fijados a mano también: la copia queda con las mismas etiquetas (cada hoja es su propio circuito) */
+  if(copy&&c.smap&&S.cc){
+    Object.keys(S.cc).slice().forEach(function(k){if(c.smap[k])S.cc[c.smap[k]]=S.cc[k]});
+  }
   commit();resetObjHist();
   return hj.n;
 }
@@ -83,6 +89,7 @@ function removeHoja(){
   var tid=S.hojas[S.cur].id;
   S.hojas=S.hojas.filter(function(x){return x.id!==oldId});
   S.cur=0;S.hojas.forEach(function(x,i){if(x.id===tid)S.cur=i});
+  fondoSalir(true);cleanFondoIn(S);
   syncSheet();dropSel();
   commit();resetObjHist();
   return true;

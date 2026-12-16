@@ -154,7 +154,7 @@ function ensureShape(st){
     var v=Number(st.par[q[0]]);st.par[q[0]]=(v>=q[2]&&v<=q[3])?(q[0]==="nl"||q[0]==="nt"?Math.round(v):v):q[1];
   });
   if(st.par.pt!=="p")st.par.pt="t";
-  st.par.rc=st.par.rc===0?0:1;st.par.rv=st.par.rv?1:0;
+  st.par.rc=st.par.rc===0?0:1;st.par.rv=st.par.rv?1:0;st.par.cg=st.par.cg===0?0:1;st.par.bx=st.par.bx?1:0;
   if(!(st.ppm>0))st.ppm=75;if(!(st.seq>0))st.seq=1000;
   if(typeof st.listNotes!=="string")st.listNotes="";
   [st.syms,st.txts,st.dims,st.walls,st.wins].forEach(function(a){a.forEach(function(o){if(typeof o.g!=="string"||!o.g||o.g.length>=40)delete o.g})});
@@ -191,6 +191,7 @@ function ensureShape(st){
     });
     if(any)st.links=ls;else delete st.links;
   }
+  if(st.cj!==undefined){var cjl=cjClean(st.cj);if(cjl)st.cj=cjl;else delete st.cj}
   st.v=1;
   normWinsOn(st);
   cleanGroupsIn(st);
@@ -202,6 +203,44 @@ function cleanGroupsIn(st){
   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
   cleanGroupNames(st);
+  cleanCircIn(st);
+  cleanCalcIn(st);
+  cleanFondoIn(st);
+}
+/* circuitos fijados a mano: st.cc = {id de la pieza: etiqueta del circuito}, st.cq = {etiqueta: {brk, cab, nm}}.
+   Solo quedan las piezas que existen y las etiquetas que tienen alguna pieza */
+function cleanCircIn(st){
+  if(st.cc===undefined&&st.cq===undefined)return;
+  var ids={};allSyms(st).forEach(function(q){ids[q.id]=1});
+  var cc={},cq={},used={},any=false,anyq=false;
+  var src=(st.cc&&typeof st.cc==="object"&&!Array.isArray(st.cc))?st.cc:{};
+  Object.keys(src).forEach(function(k){
+    var t=src[k];
+    if(ids[k]&&typeof t==="string"&&/^[A-Za-z0-9]{1,6}$/.test(t)){cc[k]=t;used[t]=1;any=true}
+  });
+  var qs=(st.cq&&typeof st.cq==="object"&&!Array.isArray(st.cq))?st.cq:{};
+  Object.keys(qs).forEach(function(t){
+    var q=qs[t];if(!used[t]||!q||typeof q!=="object"||Array.isArray(q))return;
+    var o={},n=0;
+    if(typeof q.brk==="string"&&REC_BRKS.indexOf(q.brk)>=0){o.brk=q.brk;n++}
+    if(typeof q.cab==="string"&&REC_CABS.indexOf(q.cab)>=0){o.cab=q.cab;n++}
+    if(typeof q.nm==="string"&&q.nm.trim()){o.nm=q.nm.trim().slice(0,24);n++}
+    if(n){cq[t]=o;anyq=true}
+  });
+  if(any)st.cc=cc;else delete st.cc;
+  if(anyq)st.cq=cq;else delete st.cq;
+}
+/* st.cv: potencia (VA) que se supone por tipo de pieza, solo los tipos conocidos y los que cambiaste */
+function cleanCalcIn(st){
+  if(st.cv===undefined)return;
+  var o={},n=0,src=(st.cv&&typeof st.cv==="object"&&!Array.isArray(st.cv))?st.cv:{};
+  Object.keys(src).forEach(function(t){
+    var v=src[t];
+    if(CAL_VA[t]==null||typeof v!=="number"||!isFinite(v)||v<0||v>100000)return;
+    v=Math.round(v);if(v===CAL_VA[t])return;
+    o[t]=v;n++;
+  });
+  if(n)st.cv=o;else delete st.cv;
 }
 function cleanGroups(){cleanGroupsIn(S)}
 /* nombres de los grupos (st.gn = {id del grupo: nombre}): solo se guardan los de grupos que existen en alguna hoja */

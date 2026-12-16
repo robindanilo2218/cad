@@ -102,9 +102,10 @@ function inRect(p,r){return!!p&&p.x>=r.x0&&p.x<=r.x1&&p.y>=r.y0&&p.y<=r.y1}
 function marqueeItems(a,b){
   var r={x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)},out=[];
   MKINDS.forEach(function(k){
-    if(!layerOn(k,false))return;
+    if(k!=="sym"&&!layerOn(k,false))return;
     (S[OBJCOLL[k]]||[]).forEach(function(o){
       var hit;
+      if(!objOn(k,o,false))return;
       if(k==="wall"){var g=wallGeom(o);hit=!!g&&inRect(g.A,r)&&inRect(g.B,r)}
       else hit=inRect(pieceCenter(k,o),r);
       if(hit)out.push({kind:k,id:o.id});
@@ -129,7 +130,10 @@ function msToggle(hit){
 }
 function msAll(){
   var out=[];
-  MKINDS.forEach(function(k){if(!layerOn(k,false))return;(S[OBJCOLL[k]]||[]).forEach(function(o){out.push({kind:k,id:o.id})})});
+  MKINDS.forEach(function(k){
+    if(k!=="sym"&&!layerOn(k,false))return;
+    (S[OBJCOLL[k]]||[]).forEach(function(o){if(!objOn(k,o,false))return;out.push({kind:k,id:o.id})});
+  });
   selectMulti(out,true);
   toast(out.length?(out.length+" piezas elegidas"):"No hay piezas libres. Revisa «Capas»");
 }
@@ -260,6 +264,7 @@ function gSetName(g,t){
   t=String(t||"").trim().slice(0,40);
   if(t){if(!S.gn)S.gn={};S.gn[g]=t}
   else if(S.gn){delete S.gn[g];if(!Object.keys(S.gn).length)delete S.gn}
+  grpRename(g,t);   // si el grupo estaba oculto o bloqueado, sigue así con su nombre nuevo
 }
 function cntResumen(cnt){
   return MKINDS.filter(function(k){return cnt[k]}).map(function(k){var n=cnt[k];return n+" "+MNAME[k][n===1?0:1]}).join(", ");
@@ -280,6 +285,8 @@ function gAll(){
 }
 /* deja lo elegido como lo que está en el grupo y lo lleva a la vista */
 function gElegir(x){
+  var lib=grpFree(x.g);   // un grupo oculto o bloqueado se suelta para poder elegirlo
+  if(lib)toast("Grupo «"+lib.n+"» activado para poder elegirlo");
   if(listOn)showTab("plan");
   setTool("select");
   selectMulti(x.items,true);
@@ -289,7 +296,7 @@ function gElegir(x){
   renderOverlay();ensureVisible();
 }
 function gSoltar(g){
-  var n=0;
+  var n=0;grpClear(g);
   MKINDS.forEach(function(k){(S[OBJCOLL[k]]||[]).forEach(function(o){if(o.g===g){delete o.g;n++}})});
   if(n)commit();
   return n;
@@ -308,7 +315,7 @@ function openGroupName(g,done){
   inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();save()}});
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Nombre del grupo"}),
-    h("p",{text:"Un nombre corto para reconocerlo en la lista de grupos."}),
+    h("p",{text:"Un nombre corto para reconocerlo en la lista de grupos. Con nombre, el grupo sale en «Capas» para ocultarlo o bloquearlo."}),
     h("div",{class:"vrow"},[inp,mkBtn("Guardar","on",save)]),
     h("div",{class:"acts"},[mkBtn("Cancelar","",cerrar)])
   ]));
@@ -322,7 +329,8 @@ function openGrupos(){
   ];
   if(!L.length)kids.push(h("div",{class:"msg",text:"Todavía no hay grupos en esta hoja."}));
   L.forEach(function(x){
-    var row=h("div",{class:"vi","data-g":x.g},[h("b",{text:x.name||"Sin nombre"}),h("small",{text:x.resumen})]);
+    var fl=grpFlag(x.g),est=fl?(fl.h?" · oculto":" · bloqueado"):"";
+    var row=h("div",{class:"vi","data-g":x.g},[h("b",{text:x.name||"Sin nombre"}),h("small",{text:x.resumen+est})]);
     row.appendChild(h("div",{class:"acts l"},[
       mkBtn("Elegir","on",function(){d.hidden=true;gElegir(x)},"Elegir este grupo en el plano"),
       mkBtn("Nombre","",function(){openGroupName(x.g,openGrupos)},"Ponerle o cambiarle el nombre"),
@@ -335,7 +343,8 @@ function openGrupos(){
     h("li",{text:"Toca «Varias». Toca las piezas para sumarlas o quitarlas, o arrastra un recuadro para tomar todo lo de adentro (textos también)."}),
     h("li",{text:"Con 2 o más elegidas, toca «Agrupar». Desde ahí se mueven juntas. «Nombre» le pone nombre."}),
     h("li",{text:"Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez."}),
-    h("li",{text:"Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo»."})
+    h("li",{text:"Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo»."}),
+    h("li",{text:"Los grupos con nombre salen en «Capas»: ahí los ocultas o los bloqueas mientras trabajas en otra cosa."})
   ]));
   kids.push(h("div",{class:"acts"},[mkBtn("Cerrar","on",function(){d.hidden=true})]));
   d.appendChild(h("div",{class:"box"},kids));d.hidden=false;
@@ -414,6 +423,8 @@ function renderMultiInsp(box){
   if(n){
     var hb2=h("span",{class:"hb"});
     if(ms.g)hb2.appendChild(mkBtn("Nombre","mini",function(){openGroupName(ms.g)},"Ponerle o cambiarle el nombre al grupo"));
+    var cids=ms.items.filter(function(it){return it.kind==="sym"}).map(function(it){return it.id}).filter(function(id){var q=circSym(id);return q&&q.on!==0&&circKind(q.t)});
+    if(cids.length&&recResult().ok)hb2.appendChild(mkBtn("Circuito","mini",function(){openCirc({ids:cids})},"Pasar lo elegido a otro circuito"));
     hb2.appendChild(mkBtn("Cota","mini",function(){cotaOpen(ms.items)},"Poner una cota de punta a punta de lo elegido"));
     hb2.appendChild(mkBtn("Machote","mini",function(){openMachotes({save:true})},"Guardar lo elegido como machote para usarlo en otros planos"));
     ti.appendChild(hb2);

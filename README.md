@@ -14,7 +14,9 @@ Sitio previsto: **plano.crgm.systems**
 - Mueves paredes y ventanas, y cambias medidas escribiéndolas
 - Calcula el recorrido de la tubería desde el tablero, con metros reales de tubo y cable
 - Varias hojas (niveles) y papel grande
-- Saca la lista de materiales y el PDF
+- Cajetín, escala, norte y foto de fondo para calcar un boceto
+- Circuitos, cargas, caída de tensión y cajas de cada pieza
+- Saca la lista de materiales y el PDF, y los comparte por WhatsApp o correo
 - Pasa el plano a AutoCAD o SketchUp con tablas y un DXF
 
 ---
@@ -50,6 +52,17 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Capas y capas propias
+
+- «Capas» (arriba a la derecha del plano) oculta o bloquea símbolos, cajas, recorrido, textos, medidas, ventanas o paredes mientras editas
+- Bloqueada: se ve tenue y no se puede tocar. Oculta: no se dibuja
+- Cada grupo con nombre sale en «Mis grupos» con sus propios botones Ocultar y Bloquear, como una capa más
+- «Todo libre» suelta todo; el número del botón dice cuántas capas están activas
+- Es solo para trabajar: el PDF y la lista salen completos
+- Las marcas se guardan en este aparato
+
+---
+
 ## Hojas, niveles y papel grande
 
 - La tira de arriba del plano tiene una hoja por nivel: toca una para verla y «+ Nivel» para agregar otra
@@ -71,6 +84,34 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Circuitos a mano
+
+- Con un tablero en el plano, toca una toma, una luz o un equipo y «Circuito»: la pasas a otro circuito o a uno nuevo
+- Con «Varias» puedes pasar varias a la vez; las luces van con su interruptor
+- En «Recorrido», «Editar» cambia la pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6) y el nombre
+- Lo que cambias deja ese circuito «fijo»; «Automático» lo suelta
+- La lista de materiales y los metros se rehacen solos
+
+---
+
+## Cargas por circuito
+
+- Lista › «Cargas»: cada circuito con su carga en VA y amperios contra su pastilla
+- También la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase y el diámetro del tubo
+- Abajo, la potencia que se supone por pieza; puedes cambiarla (por ejemplo, un aire de 2 toneladas)
+- Sale también en el PDF, sección E
+
+---
+
+## Cajas de cada pieza y de registro
+
+- La Lista ya cuenta las cajas: octagonal por luz, rectangular 2x4 por toma e interruptor, cuadrada 4x4 por 240 V y equipos
+- Capas › «Caja de cada pieza» › Mostrar: se dibujan bajo cada símbolo y salen en el PDF y en la leyenda
+- «Más» › «Cajas de registro»: registro octagonal, rectangular, caja de paso y registro de concreto en el suelo
+- Esas cajas viven en la capa «Cajas» (se pueden ocultar o bloquear) y entran a la lista
+
+---
+
 ## Qué interruptor prende cada luz
 
 - Cada luz se enlaza sola con el interruptor más cercano
@@ -78,6 +119,51 @@ Sitio previsto: **plano.crgm.systems**
 - O toca una luz › «Su interruptor» y toca el interruptor
 - «Automático» deja que el plano vuelva a elegir
 - Los de 3 vías se emparejan solos y prenden las mismas luces
+
+---
+
+## Cajetín, escala, norte y aviso
+
+- Menú ⋯ › «Cajetín y hoja»: la obra, la ubicación, quién dibujó y la fecha («Hoy» la pone sola)
+- Escala gráfica: una regla en metros que sigue la escala de la hoja
+- Flecha de norte
+- Aviso de «estimación», para que nadie lo tome por plano final
+- Salen abajo a la derecha de cada hoja y en el PDF; la obra y la fecha también salen arriba en la Lista
+
+---
+
+## Compartir sin servidor
+
+- Menú ⋯ › «Compartir»: eliges el PDF (plano y lista), la lista como texto o la copia del plano
+- «Compartir» abre el menú del teléfono (WhatsApp, correo, Mensajes…); no sube nada a ningún lado
+- Si el navegador no tiene ese menú: «Guardar archivo» o «Copiar texto»
+- «WhatsApp» abre WhatsApp con la lista ya escrita
+
+---
+
+## PDF con texto real
+
+- Cada hoja del PDF sigue siendo el dibujo a mano
+- Debajo lleva el texto de verdad, invisible: se puede buscar y copiar
+- No cambia cómo se ve la hoja ni lo que sale en ella
+
+---
+
+## Foto de fondo
+
+- Menú ⋯ › «Foto de fondo»: eliges la foto de tu boceto (o un PDF escaneado) y queda detrás del plano para calcarla
+- Un dedo la mueve y dos la agrandan; abajo le bajas la opacidad y la giras un poco
+- «Calibrar»: tocas dos puntos de la foto y escribes cuánto miden en la realidad, y queda a escala
+- Cada hoja tiene su propia foto
+- Se guarda solo en este aparato: no viaja en la copia del plano y no sale en el PDF salvo que pongas «Sale en el PDF»
+
+---
+
+## Volver al 0,0
+
+- El primer botón de abajo a la derecha (un punto con dos flechas) te lleva a la esquina 0,0 y muestra la hoja entera
+- Si te sales de la hoja se pone azul y dice «Volver a la hoja»
+- «Ver todo el plano» (el de las cuatro esquinas) te lleva a donde está lo dibujado
 
 ---
 
@@ -90,7 +176,7 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Qué sigue
 
-- La hoja de ruta está en HOJA_DE_RUTA.md: lo que ya se hizo, lo próximo en orden y lo anotado para después
+- La hoja de ruta está en HOJA_DE_RUTA.md: lo que ya se hizo y lo anotado para después (la nube)
 - Principio: todo estático, portable y sin conexión; nada necesita servidor
 
 ---
@@ -180,7 +266,7 @@ Fuera de Claude, el plano se guarda en el navegador de cada aparato.
 
 ## Archivos que saca
 
-PDF, copia `.json`, tablas `.csv` y el `.zip` con el DXF se guardan como una descarga normal del navegador.
+PDF, copia `.json`, tablas `.csv` y el `.zip` con el DXF se guardan como una descarga normal del navegador. También se pueden mandar desde «Compartir».
 
 En iPhone aparecen en la app Archivos, carpeta Descargas.
 

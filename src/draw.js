@@ -4,13 +4,13 @@ function paperLines(g){
   el(g,"line",{x1:80,y1:0,x2:80,y2:PH,stroke:MARG,"stroke-width":1.4});
 }
 var maskN=0;
-function drawWalls(g){
+function drawWalls(g,list){
   var id="wm"+(maskN++);
   var defs=el(g,"defs",{}),mask=el(defs,"mask",{id:id,maskUnits:"userSpaceOnUse",x:-60,y:-60,width:PW+120,height:PH+120});
   el(mask,"rect",{x:-60,y:-60,width:PW+120,height:PH+120,fill:"#fff"});
   var mg=el(mask,"g",{stroke:"#000","stroke-width":WT,fill:"none","stroke-linecap":"square"});
   var ig=el(g,"g",{mask:"url(#"+id+")",stroke:INK,"stroke-width":WT+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
-  S.walls.forEach(function(w){
+  (list||S.walls).forEach(function(w){
     var gm=wallGeom(w);if(!gm)return;
     var a={x1:gm.A.x,y1:gm.A.y,x2:gm.B.x,y2:gm.B.y};
     el(mg,"line",a);el(ig,"line",a);
@@ -92,6 +92,10 @@ function drawLegend(g,refs){
   XSYM_ORDER.forEach(function(t){
     if(c[t])rows.push([function(gs,x,y,k,gt,ax,ay){xShape(gs,t,x,y);xLabels(gt,t,ax,ay,null,k)},SYMX[t].leg,c[t],symRange(t,refs),SYMX[t].n]);
   });
+  if(S.par&&S.par.bx){
+    var cj=cajasCuenta();
+    CAJ_LEG.forEach(function(q){if(cj[q[0]])rows.push([function(gs,x,y){cajaShape(gs,q[0],x,y,null,.62)},q[1],cj[q[0]],"",q[2]]);});
+  }
   if(S.wins.length)rows.push([function(g,x,y){winGlyph(g,x-15,y,x+15,y,0,1)},"Ventana",null,"","Ventana"]);
   if(off.length)rows.push([function(g,x,y){outlet(g,x,y,.5);scrib(g,x,y)},"Símbolo tachado (no contado)",off.length,refs[off[0].id]+(off.length>1?"–"+refs[off[off.length-1].id]:""),"Símbolo tachado"]);
   /* con pocas filas se ve como siempre; con muchas se juntan y los dibujos se achican; si aun así no caben, el resto va a la Lista */
@@ -121,7 +125,9 @@ function drawLegend(g,refs){
 }
 /* hoja 1 completa (la usan la pantalla y el PDF) */
 function drawPlan(g,screen){
-  el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+  /* con foto de fondo, en pantalla el papel y la foto van aparte (gBg, debajo); al exportar, la foto sale solo si se activó */
+  if(!(screen&&fondoVisible()))el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+  if(!screen)fondoDraw(g);
   paperLines(g);
   var refs=computeRefs();
   /* en pantalla las capas ocultas no se dibujan y las bloqueadas se ven tenues; al exportar sale todo completo */
@@ -130,16 +136,41 @@ function drawPlan(g,screen){
     if(LAY.hide[k])return null;
     return LAY.lock[k]?el(g,"g",{opacity:.4}):g;
   }
-  var gl=layer("wall");if(gl)drawWalls(gl);
-  gl=layer("win");if(gl)S.wins.forEach(function(v){srand(hashStr(v.id));drawWin(gl,v)});
-  gl=layer("dim");if(gl)S.dims.forEach(function(d){srand(hashStr(d.id));drawDim(gl,d)});
-  gl=layer("txt");if(gl)S.txts.forEach(function(t){drawText(gl,t)});
+  /* capas propias (grupos con nombre): en pantalla, lo de un grupo oculto no se dibuja y lo de uno bloqueado se ve tenue */
+  var gdim={};
+  function split(list){
+    if(!screen||!Object.keys(LAY.grp).length)return{show:list,dim:[]};
+    var show=[],dim=[];
+    list.forEach(function(o){var r=o.g?grpFlag(o.g):null;if(!r)show.push(o);else if(!r.h)dim.push(o)});
+    return{show:show,dim:dim};
+  }
+  function dimOf(gl,key){
+    if(gl.getAttribute("opacity"))return gl;   // la capa entera ya está tenue
+    return gdim[key]||(gdim[key]=el(gl,"g",{opacity:.4}));
+  }
+  function each(gl,key,list,fn){
+    var sp=split(list);
+    sp.show.forEach(function(o){fn(gl,o)});
+    if(sp.dim.length){var gd=dimOf(gl,key);sp.dim.forEach(function(o){fn(gd,o)})}
+  }
+  var gl=layer("wall");
+  if(gl){
+    var sw=split(S.walls);
+    drawWalls(gl,sw.show);
+    if(sw.dim.length)drawWalls(dimOf(gl,"wall"),sw.dim);
+  }
+  gl=layer("win");if(gl)each(gl,"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
+  gl=layer("dim");if(gl)each(gl,"dim",S.dims,function(q,d){srand(hashStr(d.id));drawDim(q,d)});
+  gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
   gl=layer("rec");if(gl)drawRecorrido(gl);
-  gl=layer("sym");if(gl)S.syms.forEach(function(s){drawSym(gl,s,refs)});
+  gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim)}
+  gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){drawSym(q,s,refs)});
+  gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){drawSym(q,s,refs)});
   if(screen)drawLinkMode(g);
   if(screen&&showNums)drawNums(g);
   srand(4242);drawLegend(g,refs);
   drawHojaTag(g);
+  drawMarks(g);
 }
 /* con varias hojas, cada una lleva su nombre arriba a la derecha (se arma sola con el nombre de la hoja) */
 function drawHojaTag(g){
