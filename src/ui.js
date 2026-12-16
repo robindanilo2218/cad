@@ -87,7 +87,7 @@ function viewLost(){
    junto (paredes, piezas, textos, medidas y la foto de fondo) lo justo para que quepa, sin tener que moverlo pieza por pieza. */
 function dibujoFuera(){
   if(!S||!S.nodes)return null;
-  if(!Object.keys(S.nodes).length&&!S.syms.length&&!S.txts.length&&!S.dims.length)return null;
+  if(!Object.keys(S.nodes).length&&!S.syms.length&&!S.txts.length&&!S.dims.length&&!(S.pipes&&S.pipes.length))return null;
   var b=planBox(),T=1.5,mx=36,mt=44,mb=36;
   if(b.x0>=-T&&b.y0>=-T&&b.x1<=PW+T&&b.y1<=PH+T)return null;
   var w=b.x1-b.x0,hh=b.y1-b.y0,dx=0,dy=0;
@@ -102,6 +102,7 @@ function moveAll(dx,dy){
   S.dims.forEach(function(d){d.x1=r1(d.x1+dx);d.y1=r1(d.y1+dy);d.x2=r1(d.x2+dx);d.y2=r1(d.y2+dy)});
   rooms().forEach(function(r){r.x=r1(r.x+dx);r.y=r1(r.y+dy)});
   objsList().forEach(function(o){o.x=r1(o.x+dx);o.y=r1(o.y+dy)});
+  (S.pipes||[]).forEach(function(q){q.x1=r1(q.x1+dx);q.y1=r1(q.y1+dy);q.x2=r1(q.x2+dx);q.y2=r1(q.y2+dy)});
   var f=fondoAct();if(f&&f.g){f.g.x=r1(f.g.x+dx);f.g.y=r1(f.g.y+dy)}   // la foto de fondo se va con el dibujo, para seguir alineada
 }
 function traerDibujo(){
@@ -144,6 +145,7 @@ function planBox(){
   S.syms.forEach(function(s){add(s.x,s.y,16)});
   S.dims.forEach(function(d){add(d.x1,d.y1,34);add(d.x2,d.y2,34)});   // 34: lo que ocupa el número de la medida
   S.txts.forEach(function(t){if(!t.ch)add(t.x,t.y,t.sz)});
+  (S.pipes||[]).forEach(function(q){add(q.x1,q.y1,8);add(q.x2,q.y2,8)});
   if(x0>x1)return{x0:80,y0:120,x1:800,y1:780};
   return{x0:x0,y0:y0,x1:x1,y1:y1};
 }
@@ -167,7 +169,7 @@ function render(){
 function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render()})}
 function selObj(){
   if(!sel)return null;
-  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs}[sel.kind];
+  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs,pipe:S.pipes}[sel.kind];
   return a?byId(a,sel.id):null;
 }
 function selMid(){
@@ -176,14 +178,14 @@ function selMid(){
   if(sel.kind==="sym"||sel.kind==="txt"||sel.kind==="obj")return{x:o.x,y:o.y};
   if(sel.kind==="wall"){var g=wallGeom(o);return g&&{x:(g.A.x+g.B.x)/2,y:(g.A.y+g.B.y)/2}}
   if(sel.kind==="win"){var s=winSpan(o);return s&&{x:(s.x1+s.x2)/2,y:(s.y1+s.y2)/2}}
-  if(sel.kind==="dim")return{x:(o.x1+o.x2)/2,y:(o.y1+o.y2)/2};
+  if(sel.kind==="dim"||sel.kind==="pipe")return{x:(o.x1+o.x2)/2,y:(o.y1+o.y2)/2};
   return null;
 }
 function handlePts(){
   var o=selObj();if(!o)return[];
   if(sel.kind==="wall"){var g=wallGeom(o);return g?[{h:"a",x:g.A.x,y:g.A.y},{h:"b",x:g.B.x,y:g.B.y}]:[]}
   if(sel.kind==="win"){var s=winSpan(o);return s?[{h:"s",x:s.x1,y:s.y1},{h:"e",x:s.x2,y:s.y2}]:[]}
-  if(sel.kind==="dim")return[{h:"1",x:o.x1,y:o.y1},{h:"2",x:o.x2,y:o.y2}];
+  if(sel.kind==="dim"||sel.kind==="pipe")return[{h:"1",x:o.x1,y:o.y1},{h:"2",x:o.x2,y:o.y2}];
   return[];
 }
 function pill(g,x,y,s){
@@ -218,6 +220,8 @@ function selMark(sk,o,multi){
     if(!multi)dimMarks(o);
   }else if(sk==="obj"){
     objMark(o,multi);
+  }else if(sk==="pipe"){
+    pipeMark(o,multi);
   }
 }
 function renderOverlay(){
@@ -240,6 +244,8 @@ function renderOverlay(){
     }
     magMark(drag.a,!drag.b);magMark(drag.b,true);
   }
+  if(drag&&drag.kind==="newpipe")pipeDragMark(drag);
+  if(drag&&drag.kind==="pipeend")pipeSnapMark(drag.mag);
   if(drag&&drag.kind==="dimend")magMark(drag.mag,true);
   if(imanHover&&TOOL==="dim"&&!drag)magMark(imanHover,true);
   if(drag&&drag.kind==="marquee"&&drag.b){
@@ -294,6 +300,7 @@ function layerOn(k,any){return!LAY.hide[k]&&(any||!LAY.lock[k])}
 /* la capa de una pieza: casi siempre es su tipo; las cajas de registro (símbolos) tienen la suya */
 function objLayer(kind,id){
   if(kind==="sym"){var o=symById(id);return o?symLay(o.t):"sym"}
+  if(kind==="pipe"){var po=objOf("pipe",id);return pipeLay(po)}
   return kind;
 }
 function pickObj(p,any){
@@ -314,6 +321,7 @@ function pickObj(p,any){
     for(i=0;i<S.dims.length;i++){o=S.dims[i];if(!grpOn(o,any))continue;d=distSeg(p.x,p.y,o.x1,o.y1,o.x2,o.y2).d;if(dimLabelHit(o,p,pad))d=Math.min(d,1);if(d<=bd){bd=d;best={kind:"dim",id:o.id}}}
     if(best)return best;
   }
+  if(S.pipes&&S.pipes.length){best=pipePick(p,any);if(best)return best}
   if(layerOn("win",any)){
     bd=Math.max(WH+3,tl*.8);
     for(i=0;i<S.wins.length;i++){if(!grpOn(S.wins[i],any))continue;var s=winSpan(S.wins[i]);if(!s)continue;d=distSeg(p.x,p.y,s.x1,s.y1,s.x2,s.y2).d;if(d<=bd){bd=d;best={kind:"win",id:S.wins[i].id}}}
@@ -349,6 +357,7 @@ function startMove(kind,obj,p){
   if(kind==="win"){var s=winSpan(obj);return{kind:"winmove",o:obj,grab:(p.x-s.g.A.x)*s.ux+(p.y-s.g.A.y)*s.uy-s.off}}
   if(kind==="wall"){var g=wallGeom(obj);return{kind:"wallmove",o:obj,g:g,A0:{x:g.A.x,y:g.A.y},B0:{x:g.B.x,y:g.B.y},p0:p,s0:cloneGeo()}}
   if(kind==="dim")return{kind:"dimmove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
+  if(kind==="pipe")return{kind:"pipemove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
   return{kind:"pan"};
 }
 function cloneGeo(){return JSON.parse(JSON.stringify({nodes:S.nodes,wins:S.wins}))}
@@ -367,6 +376,7 @@ function onDown(e){
       if(sel.kind==="wall")drag={kind:"node",id:hd.h==="a"?o0.a:o0.b,s0:cloneGeo()};
       else if(sel.kind==="win")drag={kind:"winend",o:o0,h:hd.h};
       else if(sel.kind==="dim")drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};
+      else if(sel.kind==="pipe")drag={kind:"pipeend",o:o0,h:hd.h};
       return;
     }
     var o=pickObj(p);
@@ -391,6 +401,8 @@ function onDown(e){
   }else if(TOOL==="wall"||TOOL==="dim"){
     var a=TOOL==="dim"?dimPtSnap(p,e.pointerType):snapPt(p);drag={kind:TOOL==="wall"?"newwall":"newdim",a:a,b:null};
     renderOverlay();lupaTick(e);
+  }else if(isPipeTool()){
+    drag={kind:"newpipe",a:pipeSnap(p,null),b:null};renderOverlay();lupaTick(e);
   }else{
     /* con una herramienta de poner activa, tocar algo ya puesto del mismo tipo lo selecciona y lo mueve, en vez de poner otro encima */
     var tp=toolPick(p);
@@ -451,6 +463,14 @@ function onMove(e){
     case "dimmove":
       var ddx=snapTo(p.x-drag.p0.x,5),ddy=snapTo(p.y-drag.p0.y,5);
       o.x1=drag.s.x1+ddx;o.y1=drag.s.y1+ddy;o.x2=drag.s.x2+ddx;o.y2=drag.s.y2+ddy;schedule();break;
+    case "pipeend":
+      q=pipeSnap(p,drag.h==="1"?{x:o.x2,y:o.y2}:{x:o.x1,y:o.y1},o.id);drag.mag=q;
+      if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}
+      schedule();break;
+    case "pipemove":
+      var pdx=snapTo(p.x-drag.p0.x,5),pdy=snapTo(p.y-drag.p0.y,5);
+      o.x1=drag.s.x1+pdx;o.y1=drag.s.y1+pdy;o.x2=drag.s.x2+pdx;o.y2=drag.s.y2+pdy;schedule();break;
+    case "newpipe":drag.b=pipeSnap(p,drag.a);renderOverlay();break;
     case "newwall":drag.b=snapEnd(drag.a,p);renderOverlay();break;
     case "newdim":drag.b=dimEndSnap(drag.a,p,e.pointerType);renderOverlay();break;
     case "multimove":
@@ -489,6 +509,18 @@ function onUp(){
         var dm={id:newId("d"),x1:d.a.x,y1:d.a.y,x2:b.x,y2:b.y,s:lenText(dist(d.a.x,d.a.y,b.x,b.y)),sz:16};
         S.dims.push(dm);TOOL="select";setTool("select");commit();selectObj({kind:"dim",id:dm.id});
       }
+    }
+    return;
+  }
+  if(d.kind==="newpipe"){
+    var pb=d.b;renderOverlay();
+    if(moved&&pb&&dist(d.a.x,d.a.y,pb.x,pb.y)>=10){
+      var po=pipeAdd(String(TOOL).slice(5),d.a,pb);
+      if(po){commit();toast("Tubo agregado ("+lenText(dist(d.a.x,d.a.y,pb.x,pb.y))+" · "+pipeDiaTxt(po.d)+")","Deshacer",undo)}
+      else toast("Ya hay "+PIPE_MAX+" tramos de tubería: no caben más");
+    }else if(!moved){
+      var pk=pipePick(down.p,false);   // tocar un tubo ya trazado lo elige para cambiarle el diámetro, la pendiente o borrarlo
+      if(pk){setTool("select");selectObj(pk)}
     }
     return;
   }
@@ -618,6 +650,7 @@ function deleteSel(){
     case "win":S.wins=S.wins.filter(function(x){return x!==o});break;
     case "obj":objDel(o);break;
     case "wall":deleteWall(o.id);break;
+    case "pipe":pipeDel(o);break;
   }
   sel=null;commit();
 }
@@ -628,6 +661,7 @@ function dupSel(){
   }else if(sel.kind==="txt"){
     var c2=JSON.parse(JSON.stringify(o));c2.id=newId("t");delete c2.g;c2.x=o.x+10;c2.y=o.y+20;c2.ch=0;S.txts.push(c2);commit();selectObj({kind:"txt",id:c2.id});
   }else if(sel.kind==="obj"){objDup(o)}
+  else if(sel.kind==="pipe"){pipeDup(o)}
 }
 function setWallLen(w,meters){
   var g=wallGeom(w);if(!g||!(meters>0))return;
@@ -778,6 +812,7 @@ function renderInspBase(){
   if(ms||TOOL==="multi"){renderMultiInsp(box);return}
   var o=selObj();
   if(!o&&(TOOL==="dim"||TOOL==="wall")){sel=null;toolInsp(box);return}
+  if(!o&&isPipeTool()){sel=null;pipeToolInsp(box);return}
   if(!o){sel=null;box.hidden=true;return}
   box.hidden=false;
   if(alignMode&&(alignMode.link||alignMode.linkLuz)){recLinkInsp(box);return}
@@ -794,6 +829,7 @@ function renderInspBase(){
   else if(kind==="txt"){title="Texto"}
   else if(kind==="dim"){title="Medida"}
   else if(kind==="obj"){title=obName(o);sub=lenText(o.w)+" × "+lenText(o.h)}
+  else if(kind==="pipe"){title="Tubería · "+pipeKind(o.k).n;sub=pipeSub(o)}
   if(o.g&&groupSet({kind:kind,id:o.id}))sub=(sub?sub+" · ":"")+"en un grupo";
   ti.appendChild(h("span",{text:title}));if(sub)ti.appendChild(h("i",{text:sub}));
   var oc=objCan(kind,o.id),hb=h("span",{class:"hb"});
@@ -874,8 +910,10 @@ function renderInspBase(){
     dimInspector(box,o);
   }else if(kind==="obj"){
     objInsp(box,o);
+  }else if(kind==="pipe"){
+    pipeInsp(box,o);
   }
-  if(adjOpen&&!calib)box.appendChild(adjBlock(kind,o));
+  if(adjOpen&&!calib&&kind!=="pipe")box.appendChild(adjBlock(kind,o));
 }
 /* actualiza los números de la barra mientras se arrastra (sin reconstruirla) */
 function syncInsp(){
@@ -883,6 +921,7 @@ function syncInsp(){
   function put(i,v){if(i){i._last=v;if(document.activeElement!==i)i.value=v}}
   if(sel.kind==="win"){var q=winVals(o);put(inspRefs.wlen,fmtM(q.len));put(inspRefs.wfrom,fmtM(q.from))}
   else if(sel.kind==="wall"&&!calib){var g=wallGeom(o);if(g){put(inspRefs.wall,fmtM(g.L));put(inspRefs.ang,angTxt(angOf(o)))}}
+  else if(sel.kind==="pipe"){put(inspRefs.plen,fmtM(pipeLenPx(o)))}
   else if(sel.kind==="dim"){put(inspRefs.dlen,fmtM(dimLenPx(o)));put(inspRefs.dang,angTxt(dimAngOf(o)));if(document.activeElement!==inspRefs.text&&inspRefs.text&&inspRefs.text.value!==o.s)inspRefs.text.value=o.s;dimAjustarSync()}
 }
 
@@ -915,6 +954,8 @@ function openMenu(){
   item("Grupos…",function(){openGrupos()});
   item("Machote con IA…",function(){openFacil()});
   item("Machotes y cuartos…",function(){openMachotes()});
+  item("Diseñar símbolos y muebles…",function(){sdOpenLib()});
+  item("Despiece de muebles del plano…",function(){sdOpenPlanDz()});
   item("Cuartos y pintura…",function(){roomsDlg()});
   item("Cómo se usa",function(){openHelp()});
   if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
@@ -959,7 +1000,8 @@ function openHelp(){
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
     li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
-    li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; papel de la hoja (renglones, cuadros o blanco); cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF); imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
+    li("La hoja (papel): ","toca el nombre de la hoja (arriba a la derecha). Ahí están el fondo del papel (renglones, cuadros o blanco), la cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF), el tamaño del papel y agregar, copiar, mover o borrar hojas."),
+    li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el plano ampliado arriba del dedo mientras arrastras, para acomodar con precisión. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
@@ -1079,6 +1121,7 @@ function updateBadge(){var n=0;allSyms().forEach(function(s){if(s.on!==0&&isSali
 /* ---------- teclado (para la compu) ---------- */
 function bindKeys(){
   document.addEventListener("keydown",function(e){
+    if(sdOpen)return;
     var tg=e.target&&e.target.tagName;
     if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
     var mod=e.ctrlKey||e.metaKey;

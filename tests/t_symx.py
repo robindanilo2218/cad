@@ -28,7 +28,8 @@ with sync_playwright() as p:
     ok('toast says AC1 agregado', 'AC1 agregado' in pg.inner_text('#toast'), pg.inner_text('#toast'))
     # palette
     pg.click('#tools [data-tool="mas"]'); pg.wait_for_timeout(120)
-    ok('palette opens with 22 symbols (with the registry boxes) + the gradas y muebles', pg.locator('#dlg .pb:not([data-obj])').count()==22 and pg.locator('#dlg .pb[data-obj]').count()>=20, (pg.locator('#dlg .pb:not([data-obj])').count(), pg.locator('#dlg .pb[data-obj]').count()))
+    ok('palette opens with 22 symbols (with the registry boxes) + the gradas y muebles', pg.locator('#dlg .pb:not([data-obj]):not([data-tpl])').count()==22 and pg.locator('#dlg .pb[data-obj]').count()>=20, (pg.locator('#dlg .pb:not([data-obj]):not([data-tpl])').count(), pg.locator('#dlg .pb[data-obj]').count()))
+    ok('palette also brings the 8 muebles con despiece and the water/drain symbols', pg.locator('#dlg .pb[data-tpl]').count()==8 and pg.locator('#dlg .pb[data-obj^="h-"]').count()==16, (pg.locator('#dlg .pb[data-tpl]').count(), pg.locator('#dlg .pb[data-obj^="h-"]').count()))
     names = [pg.locator('#dlg .pb').nth(i).inner_text().strip() for i in range(pg.locator('#dlg .pb').count())]
     print(names)
     ok('palette has group titles (6 de símbolos + «Gradas y muebles» con los suyos)', pg.locator('#dlg .sec').count()>=7 and 'Gradas y muebles' in pg.inner_text('#dlg'), pg.locator('#dlg .sec').count())

@@ -68,3 +68,30 @@ function paperSet(v){
   if(v==="c"||v==="b")S.par.pp=v;else delete S.par.pp;
   commit();render();
 }
+
+/* los ajustes del papel (renglones, cuadros o blanco, cuadrícula de apoyo) viven en la pantalla «Hojas»: toca el nombre de la hoja.
+   redo vuelve a abrir esa pantalla para que se vea el cambio */
+function ajRow(label,items){
+  var r=h("div",{class:"ajr"},[h("div",{class:"sec",text:label})]),b=h("div",{class:"acts l"});
+  items.forEach(function(x){b.appendChild(x)});r.appendChild(b);return r;
+}
+function paperKids(redo){
+  var kids=[],gm=S.par&&S.par.gm>0?S.par.gm:0;
+  kids.push(ajRow("Fondo del papel",[
+    mkBtn("Renglones","mini"+(!paperKind()?" on":""),function(){paperSet("");redo()},"Hoja con renglones y margen, como un cuaderno"),
+    mkBtn("Cuadros","mini"+(paperKind()==="c"?" on":""),function(){paperSet("c");redo()},"Hoja cuadriculada, como papel de dibujo"),
+    mkBtn("Blanco","mini"+(paperKind()==="b"?" on":""),function(){paperSet("b");redo()},"Hoja sin líneas")
+  ]));
+  kids.push(ajRow("Cuadrícula de apoyo (líneas punteadas)",[mkBtn("Ninguna","mini"+(!gm?" on":""),function(){gridSet(0);redo()},"Sin cuadrícula")].concat(grOpts().map(function(o){
+    return mkBtn(o[0],"mini"+(Math.abs(gm-o[1])<1e-6?" on":""),function(){gridSet(o[1]);redo()},"Cuadrícula cada "+o[0]);
+  }))));
+  if(gm)kids.push(ajRow("Letras (A, B, C…) y números (1, 2, 3…) en los bordes",[
+    mkBtn("Con letras y números","mini"+(!(S.par&&S.par.gl===0)?" on":""),function(){gridFlag("gl",true);redo()},"Poner las letras de las columnas y los números de las filas"),
+    mkBtn("Sin ellos","mini"+(S.par&&S.par.gl===0?" on":""),function(){gridFlag("gl",false);redo()},"Solo las líneas")
+  ]));
+  if(gm)kids.push(ajRow("La cuadrícula en el PDF y al imprimir",[
+    mkBtn("No sale","mini"+(!(S.par&&S.par.gp)?" on":""),function(){gridFlag("gp",false);redo()},"La cuadrícula es solo para trabajar en pantalla"),
+    mkBtn("Sí sale","mini"+(S.par&&S.par.gp?" on":""),function(){gridFlag("gp",true);redo()},"Que la cuadrícula salga en el PDF y al imprimir")
+  ]));
+  return kids;
+}

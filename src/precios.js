@@ -206,9 +206,9 @@ function renderPrecios(){
     });
     host.appendChild(h("div",{class:"gap"}));
   }
-  var G={A:[],B:[],C:[],D:[]};
-  F.forEach(function(f){G[f.s].push(f)});
-  seccion("A · Salidas",G.A);seccion("B · Tubo y cable (precio por pieza o por metro)",G.B);seccion("C · Tablero",G.C);seccion("D · Otros materiales",G.D);
+  var G={A:[],B:[],C:[],T:[],D:[]};
+  F.forEach(function(f){(G[f.s]||G.D).push(f)});
+  seccion("A · Salidas",G.A);seccion("B · Tubo y cable (precio por pieza o por metro)",G.B);seccion("C · Tablero",G.C);seccion("Tubería de agua y drenaje (precio por pieza)",G.T);seccion("D · Otros materiales",G.D);
   host.appendChild(h("div",{class:"hd",text:"Total"}));
   host.appendChild(tot);
   var ck=h("input",{type:"checkbox"});ck.checked=!!PR.pdf;

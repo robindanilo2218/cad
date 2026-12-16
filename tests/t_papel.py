@@ -11,9 +11,8 @@ with sync_playwright() as p:
     a = P()
     ok('por defecto: renglones y margen rojo, como siempre', a['lines'] == 34 and a['margin'] == 1 and a['paths'] == 0 and a['kind'] == '', a)
 
-    pg.click('#bMenu'); pg.wait_for_timeout(100)
-    pg.click('#menu button:has-text("Ajustes")'); pg.wait_for_timeout(200)
-    ok('Ajustes trae «Papel de la hoja» con los tres botones', pg.locator('#dlg .sec', has_text='Papel de la hoja').count() == 1 and
+    pg.locator('#hojas button').first.click(); pg.wait_for_timeout(250)
+    ok('el ajuste de la hoja trae «Fondo del papel» con los tres botones', pg.locator('#dlg .sec', has_text='Fondo del papel').count() == 1 and
        all(pg.locator('#dlg .box button', has_text=t).count() >= 1 for t in ('Renglones', 'Cuadros', 'Blanco')))
     pg.locator('#dlg .box button', has_text='Cuadros').first.click(); pg.wait_for_timeout(250)
     a = P()

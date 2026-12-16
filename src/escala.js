@@ -100,6 +100,7 @@ function escalarDibujo(f,cx,cy){
   S.wins.forEach(function(v){v.off=r1(v.off*f);v.len=r1(v.len*f)});
   rooms().forEach(function(r){r.x=X(r.x);r.y=Y(r.y)});
   objsList().forEach(function(o){o.x=X(o.x);o.y=Y(o.y);o.w=r1(o.w*f);o.h=r1(o.h*f)});
+  (S.pipes||[]).forEach(function(q){q.x1=X(q.x1);q.y1=Y(q.y1);q.x2=X(q.x2);q.y2=Y(q.y2)});
   var F=fondoAct();
   if(F&&F.g){F.g.x=r1(cx+(F.g.x-cx)*f);F.g.y=r1(cy+(F.g.y-cy)*f);F.g.k=Math.round(clamp(F.g.k*f,.005,30)*10000)/10000}
   normWins();
@@ -118,12 +119,13 @@ function papelPara(w,hh){
   return null;
 }
 var CAL_MX=36,CAL_MT=44,CAL_MB=36;    // los mismos márgenes que usa «Traer el dibujo a la hoja»
-function calGeoSnap(){return JSON.stringify({nodes:S.nodes,syms:S.syms,txts:S.txts,dims:S.dims,wins:S.wins,rooms:S.rooms,objs:S.objs,fd:S.fd,pw:S.pw,ph:S.ph})}
+function calGeoSnap(){return JSON.stringify({nodes:S.nodes,syms:S.syms,txts:S.txts,dims:S.dims,wins:S.wins,rooms:S.rooms,objs:S.objs,pipes:S.pipes,fd:S.fd,pw:S.pw,ph:S.ph})}
 function calGeoBack(j){
   var o=JSON.parse(j);
   S.nodes=o.nodes;S.syms=o.syms;S.txts=o.txts;S.dims=o.dims;S.wins=o.wins;
   if(o.rooms)S.rooms=o.rooms;else delete S.rooms;
   if(o.objs)S.objs=o.objs;else delete S.objs;
+  if(o.pipes)S.pipes=o.pipes;else delete S.pipes;
   if(o.fd)S.fd=o.fd;else delete S.fd;
   if(o.pw){S.pw=o.pw;S.ph=o.ph}else{delete S.pw;delete S.ph}
   syncSheet();

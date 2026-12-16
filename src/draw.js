@@ -115,6 +115,7 @@ function drawLegend(g,refs){
   }
   var wk={};S.wins.forEach(function(v){wk[winKind(v)]=(wk[winKind(v)]||0)+1});
   WIN_KINDS.forEach(function(q){if(wk[q[0]])rows.push([function(g,x,y){winLegendGlyph(g,q[0],x,y)},q[1],wk[q[0]],"",q[1]])});
+  pipeLegendRows().forEach(function(q){rows.push(q)});
   if(off.length)rows.push([function(g,x,y){outlet(g,x,y,.5);scrib(g,x,y)},"Símbolo tachado (no contado)",off.length,refs[off[0].id]+(off.length>1?"–"+refs[off[off.length-1].id]:""),"Símbolo tachado"]);
   /* con pocas filas se ve como siempre; con muchas se juntan y los dibujos se achican; si aun así no caben, el resto va a la Lista */
   var step=rows.length>5?29:34,sc=1,fs=16.5,cs=19,rs=12.5,cols=1,rpc=rows.length;
@@ -181,6 +182,7 @@ function drawPlan(g,screen){
   }
   gl=layer("win");if(gl)each(gl,"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
   gl=layer("obj");if(gl)drawObjs(gl);
+  if(S.pipes&&S.pipes.length)PIPE_K.forEach(function(P){gl=layer("tub"+P.k);if(gl)drawPipes(gl,P.k)});
   gl=layer("dim");if(gl)each(gl,"dim",S.dims,function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
   gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});

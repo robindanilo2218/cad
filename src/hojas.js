@@ -31,7 +31,7 @@ function blankContent(){
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
 function cloneContent(){
-  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs}));
+  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes}));
   var nm={},wm={},nodes={};
   Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
   c.nodes=nodes;
@@ -44,6 +44,7 @@ function cloneContent(){
   c.dims.forEach(function(o){o.id=newId("d")});
   if(c.rooms)c.rooms.forEach(function(o){o.id=newId("r")});
   if(c.objs)c.objs.forEach(function(o){o.id=newId("o")});
+  if(c.pipes)c.pipes.forEach(function(o){o.id=newId("p")});
   var gm={};
   [c.syms,c.txts,c.dims,c.walls,c.wins].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
   Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}});
@@ -116,6 +117,7 @@ function contentBox(){
   Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});
   S.syms.forEach(function(s){add(s.x,s.y,16)});
   S.dims.forEach(function(d){add(d.x1,d.y1,12);add(d.x2,d.y2,12)});
+  (S.pipes||[]).forEach(function(q){add(q.x1,q.y1,8);add(q.x2,q.y2,8)});
   S.txts.forEach(function(t){if(!t.ch)add(t.x,t.y,Math.min(t.sz,24))});
   return x0>x1?null:{x0:x0,y0:y0,x1:x1,y1:y1};
 }
@@ -210,11 +212,13 @@ function openHojas(note,bad){
     h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
     h("div",{class:"vrow"},[nameIn]),
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
+    h("div",{class:"sec",text:"Papel de esta hoja"})].concat(paperKids(function(){openHojas()}),[
+    h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."}),
     h("div",{class:"sec",text:"Tamaño del papel"}),
     h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
     h("div",{class:"szs"},rows),
     msg,
     h("div",{class:"acts"},[mkBtn("Agregar hoja en blanco","",function(){var nm=addHoja(false);close();toast("Hoja «"+nm+"» agregada","Deshacer",undo)}),mkBtn("Listo","on",close)])
-  ]));
+  ])));
   d.hidden=false;
 }

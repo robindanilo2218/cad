@@ -77,14 +77,14 @@ with sync_playwright() as p:
     # atajos
     S=e.S()
     pg.click('#layers .lp .bt:has-text("Solo símbolos")'); pg.wait_for_timeout(120)
-    l=lay(pg); chk('solo simbolos', l['lock']=={'sym':0,'box':0,'rec':1,'txt':1,'dim':1,'win':1,'wall':1,'room':1,'obj':1}, l['lock'])
+    l=lay(pg); chk('solo simbolos', {k:v for k,v in l['lock'].items() if not k.startswith('tub')}=={'sym':0,'box':0,'rec':1,'txt':1,'dim':1,'win':1,'wall':1,'room':1,'obj':1}, l['lock'])
     chk('badge 7', pg.inner_text('#layBtn b')=='7')
     nd=S['nodes'][S['walls'][0]['a']]
     r=pick(pg,nd['x']+5,nd['y']); chk('walls cannot be picked', not (r and r['kind'] in ('wall','win','txt','dim')), r)
     s0=[s for s in S['syms'] if s['id']!=a['id']][0]
     r=pick(pg,s0['x'],s0['y']); chk('symbol still picked', r and r['kind']=='sym', r)
     pg.click('#layers .lp .bt:has-text("Solo textos")'); pg.wait_for_timeout(120)
-    l=lay(pg); chk('solo textos', l['lock']=={'sym':1,'box':1,'rec':1,'txt':0,'dim':1,'win':1,'wall':1,'room':1,'obj':1}, l['lock'])
+    l=lay(pg); chk('solo textos', {k:v for k,v in l['lock'].items() if not k.startswith('tub')}=={'sym':1,'box':1,'rec':1,'txt':0,'dim':1,'win':1,'wall':1,'room':1,'obj':1}, l['lock'])
     r=pick(pg,s0['x'],s0['y']); chk('symbol not picked in solo textos', not (r and r['kind']=='sym'), r)
     # herramienta de poner reactiva la capa
     pg.click('#layers .lh .bt'); pg.wait_for_timeout(60)

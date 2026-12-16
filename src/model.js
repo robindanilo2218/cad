@@ -9,7 +9,7 @@ var onChange=function(){};
    (ppm) y el tamaño de su papel (pw × ph; si no está, 850 × 1100 = carta vertical). Las demás hojas viven completas en
    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
-var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs"];
+var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes"];
 function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
 function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
 function fixSize(o){
@@ -22,7 +22,7 @@ function curHojaId(st){st=st||S;return st.hojas&&st.hojas[st.cur]?st.hojas[st.cu
 function hojaViews(st){
   st=st||S;
   var sw=function(o){return o.pw>0?o.pw:850},sh=function(o){return o.ph>0?o.ph:1100};
-  if(!st.hojas)return[{i:0,id:"",n:"Nivel 1",act:true,pw:sw(st),ph:sh(st),ppm:st.ppm,nodes:st.nodes,walls:st.walls,wins:st.wins,syms:st.syms,txts:st.txts,dims:st.dims,rooms:st.rooms,objs:st.objs}];
+  if(!st.hojas)return[{i:0,id:"",n:"Nivel 1",act:true,pw:sw(st),ph:sh(st),ppm:st.ppm,nodes:st.nodes,walls:st.walls,wins:st.wins,syms:st.syms,txts:st.txts,dims:st.dims,rooms:st.rooms,objs:st.objs,pipes:st.pipes}];
   return st.hojas.map(function(hj,i){
     var a=i===st.cur,src=a?st:hj,o={i:i,id:hj.id,n:hj.n,act:a,pw:sw(src),ph:sh(src),ppm:src.ppm};
     HKEYS.forEach(function(k){o[k]=src[k]});
@@ -123,6 +123,7 @@ function arrOf(a){return Array.isArray(a)?a:[]}
 function ensureShape(st){
   if(!st||typeof st!=="object"||Array.isArray(st)||!st.nodes||typeof st.nodes!=="object"||Array.isArray(st.nodes)||!Array.isArray(st.walls))return null;
   var k,n;
+  cleanDefsIn(st);
   for(k in st.nodes){n=st.nodes[k];if(!n||!okN(n.x)||!okN(n.y))delete st.nodes[k]}
   st.walls=st.walls.filter(function(w){return w&&okId(w.id)&&st.nodes[w.a]&&st.nodes[w.b]&&w.a!==w.b});
   var wid={};st.walls.forEach(function(w){wid[w.id]=1});
@@ -167,8 +168,18 @@ function ensureShape(st){
       o.n=typeof o.n==="string"?o.n.trim().slice(0,24):"";if(!o.n)delete o.n;
       if(o.t==="gra"&&typeof o.ns==="number"&&o.ns>=2&&o.ns<=60)o.ns=Math.round(o.ns);else delete o.ns;
       if(o.t==="gra"&&o.fl)o.fl=1;else delete o.fl;
+      if(UD[o.t]){
+        if(okN(o.ht)&&o.ht>=.005&&o.ht<=6)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;
+        var pvc=simCleanPv(o.pv,UD[o.t]);if(pvc)o.pv=pvc;else delete o.pv;
+      }else{delete o.ht;delete o.pv}
     });
     if(!st.objs.length)delete st.objs;
+  }
+  /* tubería: tipo conocido, diámetro de la lista de su tipo y puntas; sin tubos no queda el campo */
+  if(st.pipes!==undefined){
+    st.pipes=arrOf(st.pipes).filter(function(p){return p&&okId(p.id)&&pipeKindOk(p.k)&&okN(p.x1)&&okN(p.y1)&&okN(p.x2)&&okN(p.y2)}).slice(0,PIPE_MAX);
+    st.pipes.forEach(pipeClean);
+    if(!st.pipes.length)delete st.pipes;
   }
   st.extras=arrOf(st.extras).filter(function(e){return e&&okId(e.id)&&typeof e.name==="string"});
   st.extras.forEach(function(e){if(!okN(e.qty)||e.qty<1)e.qty=1;e.qty=Math.round(e.qty)});
@@ -216,7 +227,7 @@ function ensureShape(st){
         hj.n=(typeof hj.n==="string"?hj.n.trim():"").slice(0,40)||("Nivel "+(i+1));
         if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
         var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
-          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs};
+          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes};
         ensureShape(t);
         HKEYS.forEach(function(k){hj[k]=t[k]});
         hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);
@@ -237,6 +248,7 @@ function ensureShape(st){
   }
   if(st.cj!==undefined){var cjl=cjClean(st.cj);if(cjl)st.cj=cjl;else delete st.cj}
   st.v=1;
+  pruneDefsIn(st);
   normWinsOn(st);
   cleanGroupsIn(st);
   return st;
@@ -445,12 +457,12 @@ function focusHoja(id){
 }
 function undo(){
   if(hi<=0)return false;
-  var from=snapHoja(hist[hi]);hi--;S=JSON.parse(hist[hi]);focusHoja(from);syncSheet();
+  var from=snapHoja(hist[hi]);hi--;S=JSON.parse(hist[hi]);simRegPlan();focusHoja(from);syncSheet();
   observeAll(false);onChange(true);return true;
 }
 function redo(){
   if(hi>=hist.length-1)return false;
-  hi++;S=JSON.parse(hist[hi]);syncSheet();
+  hi++;S=JSON.parse(hist[hi]);simRegPlan();syncSheet();
   observeAll(false);onChange(true);return true;
 }
 
@@ -458,7 +470,7 @@ function redo(){
    Cada pieza guarda la lista de estados por los que ha pasado. Atrás y Adelante la llevan a otro
    de esos estados sin tocar lo demás; el historial general sigue funcionando aparte. */
 var OH={};
-var OBJCOLL={sym:"syms",win:"wins",wall:"walls",txt:"txts",dim:"dims",obj:"objs"};
+var OBJCOLL={sym:"syms",win:"wins",wall:"walls",txt:"txts",dim:"dims",obj:"objs",pipe:"pipes"};
 function canon(v){
   if(v===null||typeof v!=="object")return JSON.stringify(v);
   if(Array.isArray(v))return"["+v.map(canon).join(",")+"]";

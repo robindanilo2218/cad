@@ -47,9 +47,9 @@ with sync_playwright() as p:
     cols = pg.evaluate("[0,25,26,27,51,52,701,702,703].map(window.__plano.grCol)")
     ok('A, Z, AA, AB, AZ, BA, ZZ, AAA, AAB', cols == ['A', 'Z', 'AA', 'AB', 'AZ', 'BA', 'ZZ', 'AAA', 'AAB'], cols)
 
-    # Ajustes
-    pg.click('#bMenu'); pg.wait_for_timeout(100); pg.click('#menu button:has-text("Ajustes")'); pg.wait_for_timeout(150)
-    ok('Ajustes tiene la cuadrícula con 0.5, 1, 2 y 5 m', all(('Cuadrícula de apoyo' in pg.inner_text('#dlg'), pg.locator('#dlg button', has_text=re.compile('^'+re.escape(t)+'$')).count() >= 1) for t in ['0.5 m', '1 m', '2 m', '5 m']))
+    # el ajuste de la hoja
+    pg.locator('#hojas button').first.click(); pg.wait_for_timeout(250)
+    ok('el ajuste de la hoja tiene la cuadrícula con 0.5, 1, 2 y 5 m', all(('Cuadrícula de apoyo' in pg.inner_text('#dlg'), pg.locator('#dlg button', has_text=re.compile('^'+re.escape(t)+'$')).count() >= 1) for t in ['0.5 m', '1 m', '2 m', '5 m']))
     pg.locator('#dlg button', has_text=re.compile('^5 m$')).first.click(); pg.wait_for_timeout(250)
     g = grid_info(pg)
     ok('5 m: 2 líneas verticales y 2 horizontales y columnas A a C', pg.evaluate("window.__plano.grid()")['gm'] == 5 and g['v'] == 2 and g['h'] == 2 and g['cols'] == list('ABC'), g)
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     pg.locator('#dlg button', has_text='Listo').first.click(); pg.wait_for_timeout(100)
     t0 = pg.evaluate("window.__plano.sheetTexts(0)")
     ok('por defecto la cuadrícula no sale en el PDF', not [t for t in t0['texts'] if t.get('fill') == '#a7afbd'], [t['s'] for t in t0['texts'] if t.get('fill') == '#a7afbd'][:5])
-    pg.click('#bMenu'); pg.wait_for_timeout(100); pg.click('#menu button:has-text("Ajustes")'); pg.wait_for_timeout(150)
+    pg.locator('#hojas button').first.click(); pg.wait_for_timeout(250)
     pg.locator('#dlg button', has_text='Sí sale').first.click(); pg.wait_for_timeout(250)
     pg.locator('#dlg button', has_text='Listo').first.click(); pg.wait_for_timeout(100)
     t1 = pg.evaluate("window.__plano.sheetTexts(0)")

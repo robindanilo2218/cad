@@ -144,10 +144,10 @@ ICO.mas='<g fill="none" stroke="#d3202f" stroke-width="2.2"><rect x="4" y="4" wi
 /* ---------- el botón «Más» enseña el símbolo que se está poniendo, y abre la paleta ---------- */
 function refreshMasBtn(){
   var nav=$("tools"),b=nav&&nav.querySelector('[data-tool="mas"]');if(!b)return;
-  var x=SYMX[TOOL]&&TOOL!=="ac"?TOOL:null;
-  b.innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true">'+(x?xToolIcon(x):ICO.mas)+'</svg><span>'+(x?SYMX[x].s:"Más")+'</span>';
-  b.classList.toggle("on",!!x);
-  b.setAttribute("aria-label",x?"Más símbolos. Ahora pones: "+SYMX[x].n:"Más símbolos");
+  var x=SYMX[TOOL]&&TOOL!=="ac"?TOOL:null,pp=isPipeTool();
+  b.innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true">'+(x?xToolIcon(x):ICO.mas)+'</svg><span>'+(x?SYMX[x].s:(pp?"Tubo":"Más"))+'</span>';
+  b.classList.toggle("on",!!x||pp);
+  b.setAttribute("aria-label",x?"Más símbolos. Ahora pones: "+SYMX[x].n:(pp?"Más símbolos. Ahora trazas: "+pipeToolName(TOOL):"Más símbolos"));
 }
 function openPalette(){
   var d=$("dlg");d.textContent="";
@@ -167,6 +167,7 @@ function openPalette(){
     });
     box.appendChild(grid);
   });
+  pipePaletteSection(box,d);
   objPaletteSections(box,d);
   box.appendChild(h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})]));
   d.appendChild(box);d.hidden=false;

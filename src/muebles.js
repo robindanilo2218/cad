@@ -92,9 +92,14 @@ function drawObj(g,o,pv){
   function L(ax,ay,bx,by,sw){var p=M(ax,ay),r=M(bx,by);ln(g,p[0],p[1],r[0],r[1],col,(sw||1.5)*k,{amp:.3,over:.5,single:true})}
   function R(x0,y0,x1,y1,sw){L(x0,y0,x1,y0,sw);L(x1,y0,x1,y1,sw);L(x1,y1,x0,y1,sw);L(x0,y1,x0,y0,sw)}
   function E(cx,cy,rx,ry,sw){obEll(g,M,cx,cy,rx,ry,col,(sw||1.3)*k)}
-  var cn=obCorners(o);
-  el(g,"polygon",{points:cn.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:col,"fill-opacity":.07,stroke:"none"});
-  R(-hw,-hh,hw,hh,1.8);
+  var cn=obCorners(o),ud=UD[t],bs=ud?ud.base:"rect";
+  if(bs==="oval"){
+    el(g,"polygon",{points:simOvalPts(hw,hh,28).map(function(p){var m=M(p[0],p[1]);return f1(m[0])+","+f1(m[1])}).join(" "),fill:col,"fill-opacity":.07,stroke:"none"});
+    E(0,0,hw,hh,1.8);
+  }else if(bs!=="none"){
+    el(g,"polygon",{points:cn.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:col,"fill-opacity":.07,stroke:"none"});
+    R(-hw,-hh,hw,hh,1.8);
+  }
   switch(t){
     case "gra":{
       var ns=obSteps(o);
@@ -163,6 +168,8 @@ function drawObj(g,o,pv){
       break;
     case "banca":case "mue":
       break;
+    default:
+      if(ud)simDrawIn(g,o,ud,M,col,k,pv);
   }
   if(pv)return;
   /* el nombre: el propio siempre; el de siempre solo en las piezas que lo traen y si cabe */
@@ -198,6 +205,7 @@ function objAdd(t,p){
   var d=obT(t),o={id:newId("o"),t:t,x:clamp(snapTo(p.x,5),0,PW),y:clamp(snapTo(p.y,5),0,PH),w:r1(d.w*S.ppm),h:r1(d.h*S.ppm)};
   if(!S.objs)S.objs=[];
   S.objs.push(o);
+  if(UD[t])simPlan(t);
   TOOL="select";setTool("select");commit();selectObj({kind:"obj",id:o.id});
   return o;
 }
@@ -215,6 +223,8 @@ function objSetType(o,t){
   if(Math.abs(o.w-a.w*S.ppm)<1.5&&Math.abs(o.h-a.h*S.ppm)<1.5){o.w=r1(b.w*S.ppm);o.h=r1(b.h*S.ppm)}
   o.t=t;
   if(t!=="gra"){delete o.ns;delete o.fl}
+  delete o.ht;delete o.pv;
+  if(UD[t])simPlan(t);
 }
 
 /* ---------- la paleta (dentro de «Más») ---------- */
@@ -229,7 +239,9 @@ function objThumb(t){
 function objPaletteSections(box,d){
   box.appendChild(h("div",{class:"sec",text:"Gradas y muebles"}));
   box.appendChild(h("p",{class:"fine",text:"Toca el plano para ponerlos y escribe su largo y ancho. No salen en la lista de materiales; sí en «Medidas para dibujar» y en el DXF."}));
+  simGrupo();
   OB_G.forEach(function(gr){
+    if(!gr[1].length)return;
     box.appendChild(h("div",{class:"sec",text:gr[0]}));
     var grid=h("div",{class:"pal"});
     gr[1].forEach(function(t){
@@ -240,6 +252,22 @@ function objPaletteSections(box,d){
     });
     box.appendChild(grid);
   });
+  /* muebles de carpintero con su despiece: un toque y se ponen (su símbolo se guarda la primera vez) */
+  box.appendChild(h("div",{class:"sec",text:"Muebles con despiece"}));
+  box.appendChild(h("p",{class:"fine",text:"Medidas de taller (cuerpo 18 mm, fondo 3 mm, zócalo 10 cm). Ponlos, cámbiales el ancho (30, 45, 60, 90…) y cada uno trae su lista de piezas para cortar."}));
+  var tg=h("div",{class:"pal"});
+  SIM_TPL.forEach(function(t){
+    var tmp=simTemplate(t.id);if(!tmp)return;
+    var b=h("button",{type:"button",class:"pb","data-tpl":t.id,"aria-label":t.n+", con despiece"});
+    b.appendChild(simThumbSvg(tmp));b.appendChild(h("span",{text:t.n}));
+    b.addEventListener("click",function(){var sid=simTplEnsure(t.id);if(sid){d.hidden=true;objArm(sid)}});
+    tg.appendChild(b);
+  });
+  box.appendChild(tg);
+  box.appendChild(h("div",{class:"acts l"},[
+    mkBtn("Fila de módulos…","",function(){openFila()},"Poner varios muebles pegados de una vez, por ejemplo una cocina"),
+    mkBtn("Diseñar mis símbolos y muebles…","",function(){d.hidden=true;sdOpenLib()},"Dibujar tus propios símbolos y muebles, con su despiece")
+  ]));
 }
 
 /* ---------- la barra de ajustes de una pieza ---------- */
@@ -269,6 +297,7 @@ function objInsp(box,o){
   inspRefs.oh=mkNum(fmtM(o.h),function(n){var c=selObj();if(!c)return;c.h=r1(clamp(n*S.ppm,5,3000));commit()},(gra?"Ancho de la escalera en ":"Largo en ")+unName(),"len");
   box.appendChild(h("label",{class:"f"},[(gra?"Largo ("+unAb()+")":"Ancho ("+unAb()+")"),inspRefs.ow]));
   box.appendChild(h("label",{class:"f"},[(gra?"Ancho ("+unAb()+")":"Largo ("+unAb()+")"),inspRefs.oh]));
+  simInsp(box,o);
   if(gra){
     inspRefs.ons=obNumIn(String(obSteps(o)),function(n){var c=selObj();if(c){c.ns=clamp(Math.round(n),2,60);commit()}},"Número de escalones");
     box.appendChild(h("label",{class:"f"},["Escalones",inspRefs.ons]));
@@ -297,13 +326,15 @@ function obDxf(D,line,text){
     var a=-o.rot*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),hw=o.w/2,hh=o.h/2;
     function P(x,y){return[o.x+x*ca-y*sa,o.y+x*sa+y*ca]}
     function L2(ax,ay,bx,by){var p=P(ax,ay),q=P(bx,by);line("MUEBLES",p[0],p[1],q[0],q[1])}
-    L2(-hw,-hh,hw,-hh);L2(hw,-hh,hw,hh);L2(hw,hh,-hw,hh);L2(-hw,hh,-hw,-hh);
+    var ud=UD[o.t];
+    if(!ud||(ud.base!=="oval"&&ud.base!=="none")){L2(-hw,-hh,hw,-hh);L2(hw,-hh,hw,hh);L2(hw,hh,-hw,hh);L2(-hw,hh,-hw,-hh)}
     if(o.t==="gra"){
       var i,d=o.fl?-1:1,hl=Math.min(.25,o.w*.07);
       for(i=1;i<o.ns;i++)L2(-hw+o.w*i/o.ns,-hh,-hw+o.w*i/o.ns,hh);
       L2(-d*o.w*.4,0,d*o.w*.4,0);L2(d*o.w*.4,0,d*o.w*.4-d*hl,-hl*.6);L2(d*o.w*.4,0,d*o.w*.4-d*hl,hl*.6);
     }else if(o.t==="arm"){L2(-hw,-hh,hw,hh);L2(hw,-hh,-hw,hh)}
     else if(o.t==="duch"){L2(-hw,-hh,hw,hh);L2(hw,-hh,-hw,hh)}
+    else if(ud)simDxf(o,L2);
     text("MUEBLES",o.x,o.y,HTX,o.name+" "+o.lab,0,1);
   });
 }

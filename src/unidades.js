@@ -213,22 +213,8 @@ function openAjustes(){
     var b=mkBtn(c[1],"mini cdot"+(on?" on":""),function(){dimSetDefault(c[0]);openAjustes()},"Poner todas las cotas y medidas en "+c[1].toLowerCase());
     b.style.setProperty("--dc",c[2]);return b;
   })));
-  kids.push(seg("Papel de la hoja",[
-    mkBtn("Renglones","mini"+(!paperKind()?" on":""),function(){paperSet("");openAjustes()},"Hoja con renglones y margen, como un cuaderno"),
-    mkBtn("Cuadros","mini"+(paperKind()==="c"?" on":""),function(){paperSet("c");openAjustes()},"Hoja cuadriculada, como papel de dibujo"),
-    mkBtn("Blanco","mini"+(paperKind()==="b"?" on":""),function(){paperSet("b");openAjustes()},"Hoja sin líneas")
-  ]));
-  var gm=S.par&&S.par.gm>0?S.par.gm:0;
-  kids.push(seg("Cuadrícula de apoyo (líneas punteadas)",[mkBtn("Ninguna","mini"+(!gm?" on":""),function(){gridSet(0);openAjustes()},"Sin cuadrícula")].concat(grOpts().map(function(o){
-    return mkBtn(o[0],"mini"+(Math.abs(gm-o[1])<1e-6?" on":""),function(){gridSet(o[1]);openAjustes()},"Cuadrícula cada "+o[0]);
-  }))));
-  if(gm)kids.push(seg("Letras (A, B, C…) y números (1, 2, 3…) en los bordes",[
-    mkBtn("Con letras y números","mini"+(!(S.par&&S.par.gl===0)?" on":""),function(){gridFlag("gl",true);openAjustes()},"Poner las letras de las columnas y los números de las filas"),
-    mkBtn("Sin ellos","mini"+(S.par&&S.par.gl===0?" on":""),function(){gridFlag("gl",false);openAjustes()},"Solo las líneas")
-  ]));
-  if(gm)kids.push(seg("La cuadrícula en el PDF y al imprimir",[
-    mkBtn("No sale","mini"+(!(S.par&&S.par.gp)?" on":""),function(){gridFlag("gp",false);openAjustes()},"La cuadrícula es solo para trabajar en pantalla"),
-    mkBtn("Sí sale","mini"+(S.par&&S.par.gp?" on":""),function(){gridFlag("gp",true);openAjustes()},"Que la cuadrícula salga en el PDF y al imprimir")
+  kids.push(seg("Papel y cuadrícula",[
+    mkBtn("Ajuste de la hoja…","",function(){openHojas()},"Renglones, cuadros o blanco, cuadrícula de apoyo y tamaño del papel: todo junto en la pantalla de la hoja")
   ]));
   kids.push(seg("Imán de la Medida (en este aparato)",[
     mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),

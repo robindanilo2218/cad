@@ -28,7 +28,7 @@ function measData(){
   var ppm=S.ppm,wl=wallLabs(),vl=winLabs(),refs=computeRefs(),pts=[];
   S.walls.forEach(function(w){var g=wallGeom(w);if(g)pts.push([g.A.x,g.A.y],[g.B.x,g.B.y])});
   var hasWalls=pts.length>0;
-  if(!hasWalls){S.syms.forEach(function(s){pts.push([s.x,s.y])});S.dims.forEach(function(d){pts.push([d.x1,d.y1],[d.x2,d.y2])})}
+  if(!hasWalls){S.syms.forEach(function(s){pts.push([s.x,s.y])});S.dims.forEach(function(d){pts.push([d.x1,d.y1],[d.x2,d.y2])});(S.pipes||[]).forEach(function(q){pts.push([q.x1,q.y1],[q.x2,q.y2])})}
   var minX=0,maxX=0,minY=0,maxY=0;
   if(pts.length){
     minX=1e9;maxX=-1e9;minY=1e9;maxY=-1e9;
@@ -36,7 +36,7 @@ function measData(){
   }
   function X(x){return(x-minX)/ppm}
   function Y(y){return(maxY-y)/ppm}
-  var D={ppm:ppm,ox:minX,oy:maxY,hasWalls:hasWalls,W:(maxX-minX)/ppm,H:(maxY-minY)/ppm,X:X,Y:Y,walls:[],wins:[],syms:[],dims:[],objs:[],sumL:0};
+  var D={ppm:ppm,ox:minX,oy:maxY,hasWalls:hasWalls,W:(maxX-minX)/ppm,H:(maxY-minY)/ppm,X:X,Y:Y,walls:[],wins:[],syms:[],dims:[],objs:[],pipes:[],sumL:0};
   S.walls.forEach(function(w){
     var g=wallGeom(w);if(!g)return;
     var ax=X(g.A.x),ay=Y(g.A.y),bx=X(g.B.x),by=Y(g.B.y);
@@ -67,6 +67,9 @@ function measData(){
   var ol=obLabs();
   objsList().forEach(function(o){
     D.objs.push({id:o.id,lab:ol[o.id],t:o.t,name:obName(o),x:X(o.x),y:Y(o.y),w:o.w/ppm,h:o.h/ppm,rot:+o.rot||0,ns:o.t==="gra"?obSteps(o):0,fl:!!o.fl});
+  });
+  (S.pipes||[]).forEach(function(q){
+    D.pipes.push({k:q.k,d:q.d,pd:pipePd(q),x1:X(q.x1),y1:Y(q.y1),x2:X(q.x2),y2:Y(q.y2)});
   });
   S.dims.forEach(function(d,i){
     var Ld=dist(d.x1,d.y1,d.x2,d.y2)/ppm,wr=parseMeasText(d.s);
@@ -253,7 +256,7 @@ function dxfEsc(s){
   }
   return o;
 }
-var DXFLAY=[["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
+var DXFLAY=[["TUB_AGUA_FRIA",5],["TUB_AGUA_CALIENTE",1],["TUB_DRENAJE",30],["TUB_PLUVIAL",3],["TUB_VENTILACION",8],["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
 function buildDXF(D,unit){
   var f=MU[unit].f,dec={m:4,cm:3,mm:2,ft:4,"in":3}[unit],ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   function F(v){var n=v*f;if(Math.abs(n)<Math.pow(10,-dec-1))n=0;return n.toFixed(dec)}
@@ -311,6 +314,8 @@ function buildDXF(D,unit){
   }finally{RM_UK=""}
   /* gradas y muebles: el contorno a tamaño real (y en las gradas, los escalones y la flecha) */
   obDxf(D,line,text);
+  /* tubería de agua y drenaje: una línea por tramo en la capa de su tipo, con el diámetro junto */
+  pipesDxf(D,line,text);
   /* símbolos: figura simple a tamaño real + su etiqueta (T1, L1, S1…) */
   var LY={t120:"TOMAS",t240:"TOMAS",luz:"LUCES",sw:"INTERRUPTORES",tab:"TABLERO"};
   D.syms.forEach(function(s){
@@ -408,6 +413,7 @@ function readmeText(Ds,unit){
     "","Capas: PAREDES_EJE, VENTANAS, PUERTAS, CUARTOS, MUEBLES (gradas y muebles), TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), CAJAS (registros de paso, octagonales, rectangulares y de concreto), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
     ].concat(multi?["","Hay un archivo por hoja (nivel): "+Ds.map(function(q){return q.n}).join(", ")+". Todos empiezan en su propio 0,0; si vas a apilarlos, súbelos en Z o muévelos tú."]:[]).concat([
     "","Capa RECORRIDO: el recorrido de tubería (una línea por tramo), solo si estaba a la vista en el plano.",
+    "Capas TUB_AGUA_FRIA, TUB_AGUA_CALIENTE, TUB_DRENAJE, TUB_PLUVIAL y TUB_VENTILACION: la tubería de agua y drenaje (una línea por tramo, con el diámetro en pulgadas escrito al lado).",
     Ds.map(function(q){return(multi?q.n+": ":"")+"Paredes: "+q.D.walls.length+" · Ventanas: "+q.D.wins.length+" · Símbolos: "+q.D.syms.length}).join("\r\n"),""]).join("\r\n");
 }
 

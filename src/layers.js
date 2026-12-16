@@ -74,8 +74,10 @@ function layersChanged(){
   render();renderOverlay();layersUI();recUI();
 }
 function setLayer(k,field,val){LAY[field][k]=val?1:0;layersChanged()}
+/* las capas de tubería salen en el panel (y en los atajos) solo si ya hay tubos de ese tipo, o si quedaron ocultas o bloqueadas */
+function layerListed(k){return k.indexOf("tub")!==0||!!LAY.hide[k]||!!LAY.lock[k]||pipeUsed(k.slice(3))}
 function layerPreset(only){
-  LAYERS.forEach(function(L){var k=L[0],libre=!only||k===only||(only==="sym"&&k==="box");LAY.lock[k]=libre?0:1;LAY.hide[k]=0});
+  LAYERS.forEach(function(L){var k=L[0],libre=!only||k===only||(only==="sym"&&k==="box")||!layerListed(k);LAY.lock[k]=libre?0:1;LAY.hide[k]=0});
   if(!only)LAY.grp={};   // «Todo libre» también suelta los grupos
   layersChanged();
 }
@@ -87,6 +89,7 @@ function layersUI(){
   pn.appendChild(h("div",{class:"lh"},[h("b",{text:"Capas"}),mkBtn("Cerrar","mini",closeLayers)]));
   LAYERS.forEach(function(L){
     var k=L[0],hid=!!LAY.hide[k],lck=!!LAY.lock[k];
+    if(!layerListed(k))return;
     pn.appendChild(h("div",{class:"lr"},[
       h("span",{class:"ln",text:L[1]}),
       mkBtn(hid?"Oculta":"Ocultar","mini"+(hid?" on":""),function(){setLayer(k,"hide",!hid)},(hid?"Mostrar ":"Ocultar ")+L[1].toLowerCase()),
