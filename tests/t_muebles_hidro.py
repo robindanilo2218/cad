@@ -18,7 +18,7 @@ with sync_playwright() as p:
     secs = pg.eval_on_selector_all('#dlg .sec', 'els=>els.map(x=>x.textContent)')
     ok('la paleta tiene «Muebles con despiece» y «Agua y drenaje»', 'Muebles con despiece' in secs and 'Agua y drenaje' in secs, secs)
     ok('«Agua y drenaje» sale antes de «Mis símbolos» (si esa existe)', 'Mis símbolos' not in secs or secs.index('Agua y drenaje') < secs.index('Mis símbolos'), secs)
-    ok('8 plantillas de mueble, cada una con su dibujito', pg.locator('#dlg .pb[data-tpl]').count() == 8 and pg.locator('#dlg .pb[data-tpl] svg').count() == 8, pg.locator('#dlg .pb[data-tpl]').count())
+    ok('15 plantillas de mueble, cada una con su dibujito', pg.locator('#dlg .pb[data-tpl]').count() == 15 and pg.locator('#dlg .pb[data-tpl] svg').count() == 15, pg.locator('#dlg .pb[data-tpl]').count())
     ok('los muebles de la paleta dicen «con despiece» para quien usa lector de pantalla', all('despiece' in (x or '') for x in pg.eval_on_selector_all('#dlg .pb[data-tpl]', 'els=>els.map(x=>x.getAttribute("aria-label"))')))
     ok('16 símbolos de agua y drenaje de fábrica, con dibujito', pg.locator('#dlg .pb[data-obj^="h-"]').count() == 16 and pg.locator('#dlg .pb[data-obj^="h-"] svg').count() == 16, pg.locator('#dlg .pb[data-obj^="h-"]').count())
     hid = api("window.__plano.hid()")
@@ -119,7 +119,7 @@ with sync_playwright() as p:
     lat = pg.locator('#sdg table.rmt tr', has_text='Lateral').first.inner_text().replace('\n', ' ').replace('\t', ' ').split()
     ok('8 laterales (2 por módulo), sumando los de los cuatro', lat[0] == '8' or '8' in lat[:3], lat[:6])
     pu = pg.locator('#sdg table.rmt tr', has_text='Puerta')
-    qs = [x.inner_text().replace('\n', ' ').replace('\t', ' ').split()[0] for x in pu.all()]
+    qs = [x.inner_text().replace('\n', ' ').replace('\t', ' ').split()[1] for x in pu.all()]
     ok('5 puertas: una en 60, 60 y 45 y dos en el de 90', sum(int(q) for q in qs if q.isdigit()) == 5, qs)
     hw = pg.inner_text('#sdg'); hw = hw[hw.find('Herrajes'):]
     ok('los herrajes también se suman (10 bisagras, 5 jaladeras)', '10 pza · Bisagras' in hw and '5 pza · Jaladeras' in hw, hw[:120])
@@ -133,9 +133,9 @@ with sync_playwright() as p:
     pg.evaluate("window.__plano.blank()"); pg.wait_for_timeout(200)
     pg.click('#tools [data-tool="mas"]'); pg.wait_for_timeout(300)
     pg.click('#dlg button:has-text("Fila de módulos")'); pg.wait_for_timeout(300)
-    ok('se abre «Fila de módulos» con tipo, anchos y un ejemplo ya escrito', pg.locator('#dlg h3', has_text='Fila de módulos').count() == 1 and pg.locator('#dlg select option').count() == 5 and pg.locator('#dlg input.wide').input_value() == '60 60 90 60')
+    ok('se abre «Fila de módulos» con tipo, anchos y un ejemplo ya escrito', pg.locator('#dlg h3', has_text='Fila de módulos').count() == 1 and pg.locator('#dlg select option').count() == 8 and pg.locator('#dlg input.wide').input_value() == '60 60 90 60')
     opts = pg.eval_on_selector_all('#dlg select option', 'els=>els.map(x=>x.textContent)')
-    ok('con gabinetes bajos, aéreos, despenseros, cajoneras y roperos', opts == ['Gabinetes bajos', 'Gabinetes aéreos', 'Despenseros (altos)', 'Cajoneras', 'Roperos'], opts)
+    ok('con gabinetes bajos, para fregadero, de cajones, aéreos, despenseros, torres, cajoneras y roperos', opts == ['Gabinetes bajos', 'Gabinetes para fregadero', 'Gabinetes de cajones', 'Gabinetes aéreos', 'Despenseros (altos)', 'Torres para horno', 'Cajoneras', 'Roperos'], opts)
     inp = pg.locator('#dlg input.wide')
     inp.fill('5'); pg.click('#dlg button:has-text("Poner en el plano")'); pg.wait_for_timeout(200)
     ok('un ancho que no vale avisa y no pone nada ni cierra', 'Escribe los anchos' in pg.inner_text('#dlg') and len(O()) == 0 and pg.locator('#dlg h3', has_text='Fila de módulos').count() == 1, pg.inner_text('#dlg .msg'))

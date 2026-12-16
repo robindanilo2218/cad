@@ -506,7 +506,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #sdg .dzg h4,#sdg .sdh4{margin:0 0 4px;font-size:15px}
 #sdg .dzt{margin:6px 0;font-size:13px;font-weight:600;color:var(--text)}
 #sdg .dzhw{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
-#sdg .dzsh{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+#sdg .dzsh{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin:8px 0}
 #sdg .dzshi small{display:block;margin-bottom:2px;font-size:11.5px;color:var(--mut)}
 #sdg svg.dzsv{display:block;width:100%;height:auto;border-radius:4px}
 #sdg .rmt{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0}
@@ -3294,53 +3294,119 @@ function dzGroups(items,kerf,trim){
   groups.sort(function(x,y){return(x.m.n<y.m.n?-1:(x.m.n>y.m.n?1:y.e-x.e))});
   groups.forEach(function(g){
     delete g.ri;
+    g.rows.forEach(function(r,i){r.id=i+1});
     if(g.m.h){
       g.trim=trim;
       g.pack=dzPack(g.rows,g.m.h[0]-trim,g.m.h[1]-trim,kerf,!!g.m.v);
     }
   });
-  return{groups:groups,hw:hws};
+  return{groups:groups,hw:hws,kerf:kerf};
 }
 
-/* ---------- cuántas láminas hacen falta (un cálculo aproximado, por estantes: el aserrador lo afina) ----------
-   Se llenan filas de arriba abajo. Con veta el largo de cada pieza va siempre a lo largo de la lámina; sin veta se prueban
-   las dos posiciones (como vienen, o con el lado largo a lo largo) y se queda la que gasta menos láminas. */
-function dzPackRun(rows,L,W,kerf,rot){
+/* ---------- cuántas láminas hacen falta y cómo caben (por estantes; el aserrador lo afina) ----------
+   Cada «estante» es una fila que sale de un corte a lo largo de toda la lámina y se corta pieza por pieza. Con veta, el largo de cada pieza va
+   siempre a lo largo de la lámina; sin veta se prueban las dos posiciones. Se prueban varias maneras de ordenar las piezas y se queda la que gasta
+   menos láminas. Además de las piezas se sacan los cortes de sierra (cuántos y cuántos metros) y los sobrantes que todavía sirven. */
+var DZ_SOBMIN=100;   // un sobrante con un lado de menos de 100 mm ya no se cuenta como pieza que sirve
+function dzPackRun(rows,L,W,kerf,rot,ord,tall){
   var ps=[],over=[],sheets=[],k=Math.max(0,kerf||0),tot=0;
   rows.forEach(function(r){
-    var pl=r.l,pw=r.a,i;
-    if(rot&&pw>pl){pl=r.a;pw=r.l}
-    if(pl>L+1e-6||pw>W+1e-6){
-      if(rot&&pw>pl&&pw<=L+1e-6&&pl<=W+1e-6){pl=r.a;pw=r.l}
-      else{over.push(r.n+" ("+r.l+" × "+r.a+")");return}
-    }
-    for(i=0;i<r.q;i++){ps.push({n:r.n,pl:pl,pw:pw,l:r.l,a:r.a});tot+=pl*pw}
+    var o=[],i;
+    /* posiciones posibles: como viene (el largo a lo largo de la lámina) y, si se puede girar, la otra */
+    if(r.l<=L+1e-6&&r.a<=W+1e-6)o.push({pl:r.l,pw:r.a,sw:false});
+    if(rot&&r.a!==r.l&&r.a<=L+1e-6&&r.l<=W+1e-6)o.push({pl:r.a,pw:r.l,sw:true});
+    if(!o.length){over.push(r.n+" ("+r.l+" × "+r.a+")");return}
+    for(i=0;i<r.q;i++){ps.push({n:r.n,id:r.id,l:r.l,a:r.a,cl:r.cl,ca:r.ca,ct:r.ct,o:o});tot+=r.l*r.a}
   });
-  ps.sort(function(x,y){return y.pw-x.pw||y.pl-x.pl});
-  function put(s,f,pc){s.pcs.push({x:f.used,y:f.y,w:pc.pl,h:pc.pw,n:pc.n,l:pc.l,a:pc.a});f.used+=pc.pl+k}
-  ps.forEach(function(pc){
-    var done=false,si,fi,s,f;
-    for(si=0;si<sheets.length&&!done;si++){
+  function kk(p){
+    if(ord===2)return[p.l*p.a,0];
+    if(rot)return ord===1?[Math.min(p.l,p.a),Math.max(p.l,p.a)]:[Math.max(p.l,p.a),Math.min(p.l,p.a)];
+    return ord===1?[p.l,p.a]:[p.a,p.l];
+  }
+  ps.sort(function(x,y){var a=kk(x),b=kk(y);return b[0]-a[0]||b[1]-a[1]});
+  function put(s,f,p,q){
+    var c={x:f.used,y:f.y,w:q.pl,h:q.pw,n:p.n,id:p.id,l:p.l,a:p.a,cl:p.cl,ca:p.ca,ct:p.ct,sw:q.sw};
+    f.pcs.push(c);s.pcs.push(c);f.used+=q.pl+k;
+  }
+  function pref(os){
+    os=os.slice();
+    if(os.length>1)os.sort(function(x,y){return tall?y.pw-x.pw:x.pw-y.pw});
+    return os;
+  }
+  ps.forEach(function(p){
+    var best=null,si,fi,oi,s,f,q,w,left,os;
+    /* primero, la fila donde se desperdicia menos (arriba de la pieza y al lado) */
+    for(si=0;si<sheets.length;si++){
       s=sheets[si];
-      for(fi=0;fi<s.shelves.length&&!done;fi++){
+      for(fi=0;fi<s.shelves.length;fi++){
         f=s.shelves[fi];
-        if(pc.pw<=f.h+1e-6&&f.used+pc.pl<=L+1e-6){put(s,f,pc);done=true}
+        for(oi=0;oi<p.o.length;oi++){
+          q=p.o[oi];
+          if(q.pw<=f.h+1e-6&&f.used+q.pl<=L+1e-6){
+            w=(f.h-q.pw)*q.pl;left=L-f.used-q.pl;
+            if(!best||w<best.w-1e-6||(Math.abs(w-best.w)<=1e-6&&left<best.left-1e-6))best={s:s,f:f,q:q,w:w,left:left};
+          }
+        }
       }
-      if(!done&&s.y+pc.pw<=W+1e-6){f={y:s.y,h:pc.pw,used:0};s.shelves.push(f);s.y+=pc.pw+k;put(s,f,pc);done=true}
     }
-    if(!done){s={shelves:[],y:0,pcs:[]};sheets.push(s);f={y:0,h:pc.pw,used:0};s.shelves.push(f);s.y=pc.pw+k;put(s,f,pc)}
+    if(best){put(best.s,best.f,p,best.q);return}
+    /* si no cabe en ninguna fila, abre una fila nueva en la primera lámina con lugar */
+    os=pref(p.o);
+    for(si=0;si<sheets.length;si++){
+      s=sheets[si];
+      for(oi=0;oi<os.length;oi++){
+        q=os[oi];
+        if(s.y+q.pw<=W+1e-6){f={y:s.y,h:q.pw,used:0,pcs:[]};s.shelves.push(f);s.y+=q.pw+k;put(s,f,p,q);return}
+      }
+    }
+    q=os[0];for(oi=0;oi<os.length;oi++)if(os[oi].pw<=W+1e-6){q=os[oi];break}
+    s={shelves:[],y:0,pcs:[]};sheets.push(s);f={y:0,h:q.pw,used:0,pcs:[]};s.shelves.push(f);s.y=q.pw+k;put(s,f,p,q);
   });
-  return{n:sheets.length,sheets:sheets,over:over,L:L,W:W,use:sheets.length?tot/(sheets.length*L*W):0};
+  return dzPackInfo({n:sheets.length,sheets:sheets,over:over,L:L,W:W,k:k,use:sheets.length?tot/(sheets.length*L*W):0});
+}
+/* cortes de sierra de cada lámina (cuántos y de qué largo) y sobrantes: el corte de cada estante, el de cada pieza y el que la deja a su alto */
+function dzPackInfo(p){
+  var L=p.L,W=p.W,k=p.k,cuts=0,len=0,sizes={},lst=[];
+  p.sheets.forEach(function(s,si){
+    var sc=0,sl=0,ar=0;s.off=[];
+    s.pcs.forEach(function(q){ar+=q.w*q.h});
+    s.use=L*W>0?ar/(L*W):0;
+    s.shelves.forEach(function(f,fi){
+      var last=fi===s.shelves.length-1,n=f.pcs.length,endX=f.used-k,rest=L-f.used,tr=(L-endX>.5?1:0);
+      if(!last||f.y+f.h<W-.5){sc++;sl+=L}
+      sc+=Math.max(0,n-1)+tr;sl+=(Math.max(0,n-1)+tr)*f.h;
+      f.pcs.forEach(function(q){if(q.h<f.h-.5){sc++;sl+=q.w}});
+      if(rest>=DZ_SOBMIN&&f.h>=DZ_SOBMIN)s.off.push({x:f.used,y:f.y,w:rest,h:f.h});
+    });
+    if(W-s.y>=DZ_SOBMIN)s.off.push({x:0,y:s.y,w:L,h:W-s.y});
+    s.cuts=sc;s.len=sl;cuts+=sc;len+=sl;
+    s.off.forEach(function(o){
+      var key=Math.round(o.w)+"×"+Math.round(o.h),e=sizes[key];
+      if(!e){e=sizes[key]={id:"",w:Math.round(o.w),h:Math.round(o.h),q:0};lst.push(e)}
+      e.q++;o.sheet=si+1;o.key=key;
+    });
+  });
+  /* los sobrantes se numeran de mayor a menor: S1 es el más grande */
+  lst.sort(function(x,y){return y.w*y.h-x.w*x.h});
+  lst.forEach(function(e,i){e.id="S"+(i+1)});
+  p.sheets.forEach(function(s){s.off.forEach(function(o){o.id=sizes[o.key].id;delete o.key})});
+  p.cuts=cuts;p.len=len;p.offList=lst;
+  return p;
+}
+function dzPackBetter(a,b){
+  if(a.over.length!==b.over.length)return a.over.length<b.over.length;
+  if(a.n!==b.n)return a.n<b.n;
+  if(Math.abs(a.use-b.use)>1e-9)return a.use>b.use;
+  return a.cuts<b.cuts;
 }
 function dzPack(rows,L,W,kerf,grain){
-  var tmp,a,b;
+  var tmp,best=null,o,r,t,c;
   if(W>L){tmp=L;L=W;W=tmp}
-  a=dzPackRun(rows,L,W,kerf,false);
-  if(grain)return a;
-  b=dzPackRun(rows,L,W,kerf,true);
-  /* se queda con la que deja menos piezas sin caber, y después con menos láminas */
-  if(b.over.length!==a.over.length)return b.over.length<a.over.length?b:a;
-  return b.n<a.n||(b.n===a.n&&b.use>a.use)?b:a;
+  for(r=0;r<(grain?1:2);r++)for(o=0;o<3;o++)for(t=0;t<(r?2:1);t++){
+    c=dzPackRun(rows,L,W,kerf,r===1,o,t===1);
+    if(!best||dzPackBetter(c,best))best=c;
+  }
+  return best;
 }
 
 /* ---------- cómo se escriben las medidas en las listas: mm, cm o pulgadas ---------- */
@@ -3403,6 +3469,7 @@ function dzCanto(r){var t=dzSides(r);return t.length?t.join(" ")+" "+dzCantoLet(
 /* abisagrado: se perfora el lado del largo y van tantas bisagras por pieza */
 function dzBis(r){return r.bs>0?r.bs+" en el lado de "+dzFmt(r.l):""}
 function dzArea(a){return(Math.round(a*100)/100).toFixed(2)}
+function dzMts(mm){return(Math.round(mm/100)/10).toFixed(1)}
 function dzText(title,G){
   var L=[];
   L.push("*Despiece"+(title?" · "+title:"")+"*");
@@ -3414,11 +3481,35 @@ function dzText(title,G){
       L.push("• "+r.q+" × "+r.n+" — "+dzFmt(r.l)+" × "+dzFmt(r.a)+(dzCanto(r)?" · canto "+dzCanto(r):"")+(dzBis(r)?" · bisagras: "+dzBis(r):"")+(r.nt?" ("+r.nt+")":"")+(r.from.length>1||(r.from.length===1&&G.multi)?" ["+r.from.join(", ")+"]":""));
     });
     L.push("Total: "+g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas"):""));
+    if(g.pack&&g.pack.n){
+      L.push("Sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)"+(g.pack.offList.length?" · Sobrantes: "+g.pack.offList.map(function(e){return e.id+" "+e.q+" de "+dzFmt(e.w)+" × "+dzFmt(e.h)}).join(", "):""));
+    }
   });
   if(G.hw.length){
     L.push("");L.push("*Herrajes*");
     G.hw.forEach(function(x){L.push("• "+x.q+" "+x.u+" · "+x.n+(x.nt?" ("+x.nt+")":""))});
   }
+  return L.join("\n");
+}
+/* ---------- para teclear en un optimizador de cortes en línea: cantidad, largo, ancho, descripción, girar y tapacanto (siempre en mm) ---------- */
+function dzOptNum(x){return String(Math.round(x*10)/10)}
+function dzOptLados(r){
+  var t=[];
+  if(r.cl>0)t.push(r.cl>=2?"los 2 lados largos":"1 lado largo");
+  if(r.ca>0)t.push(r.ca>=2?"los 2 lados anchos":"1 lado ancho");
+  return t.length?t.join(" y ")+(r.ct==="g"?" (canto grueso)":" (canto delgado)"):"";
+}
+function dzOptText(G){
+  var L=["*Para teclear en el optimizador de cortes*","Medidas en milímetros. «Largo» es el lado que va con la veta. En cada pieza: cantidad, largo, ancho, descripción, si se puede girar y los lados con tapacanto."];
+  G.groups.forEach(function(g){
+    var m=g.m;
+    L.push("");
+    L.push("*"+m.n+(g.e?" · "+dzOptNum(g.e)+" mm":"")+"*"+(m.h?" — lámina "+m.h[0]+" × "+m.h[1]+" mm"+(g.trim>0?" (medida refilada "+(m.h[0]-g.trim)+" × "+(m.h[1]-g.trim)+")":"")+", sierra "+dzOptNum(G.kerf==null?3:G.kerf)+" mm":""));
+    g.rows.forEach(function(r){
+      var c=dzOptLados(r);
+      L.push(r.id+") Cantidad "+r.q+" · Largo "+dzOptNum(r.l)+" · Ancho "+dzOptNum(r.a)+" · "+r.n+(m.h?" · Girar: "+(m.v?"no":"sí"):"")+" · Tapacanto: "+(c||"ninguno"));
+    });
+  });
   return L.join("\n");
 }
 function dzCsvCell(v){v=String(v==null?"":v);return/[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
@@ -3473,7 +3564,8 @@ function simShL(x1,y1,x2,y2,d){return{t:"linea",x1:x1,y1:y1,x2:x2,y2:y2,d:d?1:0}
 function simDzP(k,n,t,v){return{k:k,n:n,t:t,v:v}}
 function simDzZ(n,q,l,a,e,m,cl,ca,nt,x){var o={n:n,q:q,l:l,a:a,e:e,m:m,cl:cl,ca:ca},k;if(nt)o.nt=nt;if(x)for(k in x)o[k]=x[k];return o}
 /* bisagras por puerta según su alto (hp): hasta 90 cm 2, 160 cm 3, 200 cm 4, 240 cm 5 (tabla común de los fabricantes) */
-var SIM_BIS="si(hp<=900,2,si(hp<=1600,3,si(hp<=2000,4,5)))",SIM_PUERTA={ct:"g",bs:SIM_BIS};
+function simBisF(v){return"si("+v+"<=900,2,si("+v+"<=1600,3,si("+v+"<=2000,4,5)))"}
+var SIM_BIS=simBisF("hp"),SIM_PUERTA={ct:"g",bs:SIM_BIS};
 function simDzH(n,q,u,nt){var o={n:n,q:q,u:u||"pza"};if(nt)o.nt=nt;return o}
 var SIM_TPL=[
   {id:"gabinete_bajo",n:"Gabinete bajo",ancho:.6,fondo:.58,alto:.86,
@@ -3524,6 +3616,58 @@ var SIM_TPL=[
         simDzZ("Fondo","1","al-z","an","ef","mdf",0,0),
         simDzZ("Puerta","np","hp","(an-(np+1)*h)/np","e","mel",2,2,"",SIM_PUERTA)],
       herrajes:[simDzH("Bisagras","np*"+SIM_BIS),simDzH("Jaladeras","np"),simDzH("Soportes de repisa","nr*4"),simDzH("Patas niveladoras","si(z>0,si(an>900,6,4),0)")],
+      materiales:[SIM_M18,SIM_M6]}}},
+  {id:"gabinete_fregadero",n:"Gabinete para fregadero",ancho:.8,fondo:.58,alto:.86,
+    formas:function(){return[simShL(-.5,.3,.5,.3),simShL(0,.3,0,.5)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura del zócalo","l","100"),
+        simDzP("np","Puertas","n","si(an>650,2,1)"),simDzP("h","Holgura de las puertas","l","3"),simDzP("hp","Alto de la puerta","l","al-z-h")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Travesaño del frente","1","an-2*e","80","e","mel",1,0),
+        simDzZ("Travesaño de atrás","1","an-2*e","80","e","mel",0,0),
+        simDzZ("Zócalo","si(z>0,1,0)","an","z","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0,"Recortar para los tubos"),
+        simDzZ("Puerta","np","hp","(an-(np+1)*h)/np","e","mel",2,2,"",SIM_PUERTA)],
+      herrajes:[simDzH("Bisagras","np*"+SIM_BIS),simDzH("Jaladeras","np"),simDzH("Patas niveladoras","si(z>0,si(an>900,6,4),0)")],
+      materiales:[SIM_M18,SIM_M6]}}},
+  {id:"gabinete_cajones",n:"Gabinete de cajones",ancho:.6,fondo:.58,alto:.86,
+    formas:function(){return[simShL(-.5,.3,.5,.3),simShL(-.5,.4,.5,.4)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura del zócalo","l","100"),
+        simDzP("nc","Cajones","n","3"),simDzP("h","Holgura entre frentes","l","3"),simDzP("ec","Espesor de la caja del cajón","l","15"),simDzP("hc","Alto de la caja del cajón","l","150")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Travesaño del frente","1","an-2*e","80","e","mel",1,0),
+        simDzZ("Travesaño de atrás","1","an-2*e","80","e","mel",0,0),
+        simDzZ("Zócalo","si(z>0,1,0)","an","z","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0),
+        simDzZ("Frente de cajón","nc","an-2*h","(al-z-(nc+1)*h)/nc","e","mel",2,2,"",{ct:"g"}),
+        simDzZ("Costado de cajón","nc*2","fo-ef-50","hc","ec","caja",0,0),
+        simDzZ("Frente y trasera de caja","nc*2","an-2*e-26-2*ec","hc","ec","caja",0,0),
+        simDzZ("Fondo de cajón","nc","fo-ef-50","an-2*e-26","ef","mdf",0,0)],
+      herrajes:[simDzH("Correderas (par)","nc","par"),simDzH("Jaladeras","nc"),simDzH("Patas niveladoras","si(z>0,si(an>900,6,4),0)")],
+      materiales:[SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}},
+  {id:"torre_horno",n:"Torre para horno y microondas",ancho:.6,fondo:.58,alto:2.1,
+    formas:function(){return[simShL(-.5,-.5,.5,.5),simShL(.5,-.5,-.5,.5),simShL(-.5,.35,.5,.35)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura del zócalo","l","100"),
+        simDzP("hb","Alto del hueco de abajo","l","450"),simDzP("hm","Alto del hueco del horno","l","600"),simDzP("hw","Alto del hueco del microondas","l","380"),
+        simDzP("h","Holgura de las puertas","l","3"),simDzP("hs","Alto del hueco de arriba","l","al-z-5*e-hb-hm-hw"),
+        simDzP("hpi","Alto de la puerta de abajo","l","hb+e-h"),simDzP("hps","Alto de la puerta de arriba","l","hs+e-h"),
+        simDzP("bi","Bisagras puerta de abajo","n",simBisF("hpi")),simDzP("bj","Bisagras puerta de arriba","n",simBisF("hps"))],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Tapa","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Divisor fijo","3","an-2*e","fo-ef","e","mel",1,0,"Bajo el horno, entre horno y microondas, y sobre el microondas"),
+        simDzZ("Zócalo","si(z>0,1,0)","an","z","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0,"Los huecos de horno y microondas llevan ventilación"),
+        simDzZ("Puerta de abajo","1","hpi","an-2*h","e","mel",2,2,"",{ct:"g",bs:"bi"}),
+        simDzZ("Puerta de arriba","1","hps","an-2*h","e","mel",2,2,"",{ct:"g",bs:"bj"})],
+      herrajes:[simDzH("Bisagras","bi+bj"),simDzH("Jaladeras","2"),simDzH("Patas niveladoras","4")],
       materiales:[SIM_M18,SIM_M6]}}},
   {id:"ropero",n:"Ropero",ancho:1.2,fondo:.55,alto:2.2,
     formas:function(){return[simShL(-.5,-.5,.5,.5),simShL(.5,-.5,-.5,.5),simShL(-.5,.35,.5,.35)]},
@@ -3579,6 +3723,63 @@ var SIM_TPL=[
         simDzZ("Travesaño corto","2","fo-2*ep-100","80","er","mad",0,0)],
       herrajes:[simDzH("Escuadras o tornillos de unión","8")],
       materiales:[{k:"tab",n:"Tablero de la tapa",h:[2440,1220]},{k:"mad",n:"Madera"}]}}},
+  {id:"mesa_noche",n:"Mesa de noche",ancho:.45,fondo:.4,alto:.5,
+    formas:function(){return[simShL(-.5,.3,.5,.3)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura de las patas","l","100"),
+        simDzP("nc","Cajones","n","1"),simDzP("hf","Alto del frente del cajón","l","130"),simDzP("h","Holgura entre frentes","l","3"),
+        simDzP("ec","Espesor de la caja del cajón","l","15"),simDzP("hc","Alto de la caja del cajón","l","100")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Tapa","1","an","fo","e","mel",2,2),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0),
+        simDzZ("Frente de cajón","nc","an-2*e-2*h","hf","e","mel",2,2,"",{ct:"g"}),
+        simDzZ("Costado de cajón","nc*2","fo-ef-50","hc","ec","caja",0,0),
+        simDzZ("Frente y trasera de caja","nc*2","an-2*e-26-2*ec","hc","ec","caja",0,0),
+        simDzZ("Fondo de cajón","nc","fo-ef-50","an-2*e-26","ef","mdf",0,0)],
+      herrajes:[simDzH("Correderas (par)","nc","par"),simDzH("Jaladeras","nc"),simDzH("Patas","4")],
+      materiales:[SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}},
+  {id:"escritorio",n:"Escritorio",ancho:1.2,fondo:.6,alto:.75,
+    formas:function(){return[simShL(-.5,.4,.5,.4)]},
+    dz:function(){return{
+      param:[simDzP("et","Espesor de la tapa","l","25"),simDzP("e","Espesor de los laterales","l","18"),simDzP("rt","Retiro de los laterales","l","40"),
+        simDzP("hf","Alto del faldón trasero","l","250")],
+      piezas:[
+        simDzZ("Tapa","1","an","fo","et","tab",2,2,"",{ct:"g"}),
+        simDzZ("Lateral","2","al-et","fo-rt-20","e","mel",1,0),
+        simDzZ("Faldón trasero","1","an-2*e","hf","e","mel",0,0)],
+      herrajes:[simDzH("Escuadras o tornillos de unión","8"),simDzH("Pasacables","1"),simDzH("Patas niveladoras","4")],
+      materiales:[{k:"tab",n:"Tablero de la tapa",h:[2440,1220]},SIM_M18]}}},
+  {id:"mueble_tv",n:"Mueble de TV",ancho:1.6,fondo:.4,alto:.5,
+    formas:function(){return[simShL(-.5,.3,.5,.3),simShL(-.17,.3,-.17,.5),simShL(.17,.3,.17,.5)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura de las patas","l","100"),
+        simDzP("nd","Divisores verticales","n","2"),simDzP("np","Puertas","n","0"),simDzP("h","Holgura de las puertas","l","3"),simDzP("hp","Alto de la puerta","l","al-z-h")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Tapa","1","an","fo","e","mel",2,2),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Divisor vertical","nd","al-z-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0,"Dejar abierto o recortar para los cables"),
+        simDzZ("Puerta","np","hp","(an-(np+1)*h)/np","e","mel",2,2,"",SIM_PUERTA)],
+      herrajes:[simDzH("Bisagras","np*"+SIM_BIS),simDzH("Jaladeras","np"),simDzH("Patas","4"),simDzH("Pasacables","1")],
+      materiales:[SIM_M18,SIM_M6]}}},
+  {id:"mueble_bano",n:"Mueble de baño (lavamanos)",ancho:.6,fondo:.46,alto:.8,
+    formas:function(){return[simShL(-.5,.3,.5,.3),simShL(0,.3,0,.5)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura de las patas","l","100"),
+        simDzP("np","Puertas","n","si(an>650,2,1)"),simDzP("nr","Repisas","n","1"),simDzP("h","Holgura de las puertas","l","3"),simDzP("hp","Alto de la puerta","l","al-z-h")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Travesaño del frente","1","an-2*e","80","e","mel",1,0),
+        simDzZ("Travesaño de atrás","1","an-2*e","80","e","mel",0,0),
+        simDzZ("Repisa","nr","an-2*e-2","fo-ef-20","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0,"Recortar para los tubos y el desagüe"),
+        simDzZ("Puerta","np","hp","(an-(np+1)*h)/np","e","mel",2,2,"",SIM_PUERTA)],
+      herrajes:[simDzH("Bisagras","np*"+SIM_BIS),simDzH("Jaladeras","np"),simDzH("Soportes de repisa","nr*4"),simDzH("Patas","4")],
+      materiales:[SIM_M18,SIM_M6]}}},
   {id:"tablero",n:"Tablero o repisa",ancho:.8,fondo:.3,alto:.018,
     formas:function(){return[]},
     dz:function(){return{
@@ -3608,7 +3809,7 @@ function simTplEnsure(id){
 }
 
 /* ---------- una fila de módulos de una vez (cocina, closet…) ---------- */
-var FILA_T=[["gabinete_bajo","Gabinetes bajos"],["gabinete_aereo","Gabinetes aéreos"],["gabinete_alto","Despenseros (altos)"],["cajonera","Cajoneras"],["ropero","Roperos"]];
+var FILA_T=[["gabinete_bajo","Gabinetes bajos"],["gabinete_fregadero","Gabinetes para fregadero"],["gabinete_cajones","Gabinetes de cajones"],["gabinete_aereo","Gabinetes aéreos"],["gabinete_alto","Despenseros (altos)"],["torre_horno","Torres para horno"],["cajonera","Cajoneras"],["ropero","Roperos"]];
 /* «60 60 90 45», «60,60,90» o «3x60 90» → anchos en cm (de 10 a 300; hasta 24 módulos); null si algo no se entiende */
 function filaParse(txt){
   var out=[],parts=String(txt==null?"":txt).replace(/[,;+]/g," ").split(/\s+/),i,m,n,w,k;
@@ -4895,23 +5096,63 @@ function dzHelpSheet(){
   ]);
 }
 
-/* ---------- las dibujitos de cómo caben las piezas en cada lámina ---------- */
+/* ---------- los dibujitos de cómo caben las piezas en cada lámina ----------
+   Cada pieza lleva su número (el mismo de la lista) y sus medidas; el canto se marca con una línea en el lado que lo lleva; los sobrantes que
+   sirven van rayados con su letra S. */
 function dzSheetsSvg(pack,max){
   var wrap=h("div",{class:"dzsh"}),fills=["#e8edff","#e3f3ea","#fff1dc","#f3e6fb","#e1f2f7"];
   pack.sheets.slice(0,max||8).forEach(function(s,si){
-    var sv=document.createElementNS(NS,"svg"),pw=pack.L,ph=pack.W,t;
+    var sv=document.createElementNS(NS,"svg"),pw=pack.L,ph=pack.W,t,df,pt;
     sv.setAttribute("viewBox","0 0 "+pw+" "+ph);sv.setAttribute("class","dzsv");sv.setAttribute("role","img");sv.setAttribute("aria-label","Lámina "+(si+1)+" de "+pack.n);
+    df=el(sv,"defs",{});pt=el(df,"pattern",{id:"dzhat",width:36,height:36,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"});
+    el(pt,"line",{x1:0,y1:0,x2:0,y2:36,stroke:"#b9c0d4","stroke-width":7});
     el(sv,"rect",{x:0,y:0,width:pw,height:ph,fill:"#fff",stroke:"#6b7690","stroke-width":6});
+    s.off.forEach(function(o){
+      var fs=Math.min(o.h*.4,o.w*.3,64);
+      el(sv,"rect",{x:o.x,y:o.y,width:o.w,height:o.h,fill:"url(#dzhat)",stroke:"#9aa3b8","stroke-width":2});
+      if(fs>=22){
+        el(sv,"rect",{x:o.x+o.w/2-fs*.9,y:o.y+o.h/2-fs*.6,width:fs*1.8,height:fs*1.2,rx:fs*.2,fill:"#fff","fill-opacity":.85});
+        el(sv,"text",{x:o.x+o.w/2,y:o.y+o.h/2,"font-size":fs,"text-anchor":"middle","dominant-baseline":"central",fill:"#55607f",class:"sdrt"},o.id);
+      }
+    });
     s.pcs.forEach(function(p,i){
-      el(sv,"rect",{x:p.x,y:p.y,width:p.w,height:p.h,fill:fills[i%fills.length],stroke:"#4f60b8","stroke-width":3});
-      var lab=dzFmt(p.l)+"×"+dzFmt(p.a),fs=Math.min(p.h*.42,p.w/(lab.length*.58));
-      if(fs>=26)el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2,"font-size":Math.min(fs,70),"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63",class:"sdrt"},lab);
+      var num=p.id!=null?String(p.id):"",dm=dzFmt(p.l)+"×"+dzFmt(p.a),fs,top,bot,lef,rig,ln=function(x1,y1,x2,y2){
+        el(sv,"line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:p.ct==="g"?"#c2410c":"#e8891c","stroke-width":p.ct==="g"?13:8})};
+      el(sv,"rect",{x:p.x,y:p.y,width:p.w,height:p.h,fill:fills[(p.id||i)%fills.length],stroke:"#4f60b8","stroke-width":3});
+      /* canto: L1 y L2 son los lados del largo; A1 y A2 los del ancho (si la pieza está girada, el largo va de arriba abajo) */
+      if(!p.sw){top=p.cl>=1;bot=p.cl>=2;lef=p.ca>=1;rig=p.ca>=2}else{lef=p.cl>=1;rig=p.cl>=2;top=p.ca>=1;bot=p.ca>=2}
+      if(top)ln(p.x+8,p.y+8,p.x+p.w-8,p.y+8);
+      if(bot)ln(p.x+8,p.y+p.h-8,p.x+p.w-8,p.y+p.h-8);
+      if(lef)ln(p.x+8,p.y+8,p.x+8,p.y+p.h-8);
+      if(rig)ln(p.x+p.w-8,p.y+8,p.x+p.w-8,p.y+p.h-8);
+      fs=Math.min(p.h*.3,p.w/(Math.max(dm.length,num.length+2)*.6),70);
+      if(fs>=22&&num){
+        el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2-fs*.6,"font-size":fs,"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63","font-weight":700,class:"sdrt"},"("+num+")");
+        el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2+fs*.6,"font-size":fs,"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63",class:"sdrt"},dm);
+      }else{
+        fs=Math.min(p.h*.5,p.w/(Math.max(num.length,1)*.7),70);
+        if(fs>=22&&num)el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2,"font-size":fs,"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63","font-weight":700,class:"sdrt"},num);
+        else{
+          fs=Math.min(p.h*.42,p.w/(dm.length*.58));
+          if(fs>=26)el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2,"font-size":Math.min(fs,70),"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63",class:"sdrt"},dm);
+        }
+      }
     });
     t=h("div",{class:"dzshi"});
-    t.appendChild(h("small",{text:"Lámina "+(si+1)+" de "+pack.n}));t.appendChild(sv);wrap.appendChild(t);
+    t.appendChild(h("small",{text:"Lámina "+(si+1)+" de "+pack.n+" · "+s.pcs.length+(s.pcs.length===1?" pieza":" piezas")+" · "+s.cuts+" cortes (≈ "+dzMts(s.len)+" m)"}));t.appendChild(sv);wrap.appendChild(t);
   });
   if(pack.sheets.length>(max||8))wrap.appendChild(h("small",{class:"fine",text:"Se muestran las primeras "+(max||8)+" láminas."}));
   return wrap;
+}
+/* los sobrantes que todavía sirven (de 100 mm o más por lado), de mayor a menor */
+function dzOffList(pack){
+  var box=h("div",{class:"dzof"});
+  if(!pack.offList||!pack.offList.length){box.appendChild(h("small",{class:"fine",text:"No quedan sobrantes que sirvan (todos de menos de "+dzFmt(DZ_SOBMIN)+" por lado)."}));return box}
+  box.appendChild(h("small",{class:"fine",text:"Sobrantes que sirven (rayados en el dibujo):"}));
+  var ul=h("ul",{class:"dzhw"});
+  pack.offList.forEach(function(e){ul.appendChild(h("li",{text:e.id+" · "+e.q+" de "+dzFmt(e.w)+" × "+dzFmt(e.h)}))});
+  box.appendChild(ul);
+  return box;
 }
 
 /* ---------- la lista de cortes ---------- */
@@ -4943,7 +5184,7 @@ function dzListUI(box,items,o){
       var card=h("div",{class:"dzg"}),tb=h("table",{class:"rmt"}),th=h("tr");
       card.appendChild(h("h4",{text:g.m.n+(g.e?" · "+dzFmt(g.e)+" "+dzUnit():"")}));
       if(g.m.h)card.appendChild(h("small",{class:"fine",text:dzSheetTxt(g).replace(/^l/,"L")+" · "+dzGirar(g)}));
-      var hasC=g.rows.some(function(r){return r.cl||r.ca}),hasB=g.rows.some(function(r){return r.bs>0}),cols=[["Cant.","n"],["Largo","n"],["Ancho","n"],["Pieza",""]];
+      var hasC=g.rows.some(function(r){return r.cl||r.ca}),hasB=g.rows.some(function(r){return r.bs>0}),cols=[["#","n"],["Cant.","n"],["Largo","n"],["Ancho","n"],["Pieza",""]];
       if(hasC)cols=cols.concat([["L1","cs"],["L2","cs"],["A1","cs"],["A2","cs"]]);
       if(hasB)cols.push(["Bisag.","cs"]);
       cols.push(["Girar","cs"]);
@@ -4954,7 +5195,7 @@ function dzListUI(box,items,o){
         var c2=h("td");c2.appendChild(document.createTextNode(r.n));
         if(r.nt)c2.appendChild(h("small",{class:"fine",text:" "+r.nt}));
         if(G.multi&&r.from.length)c2.appendChild(h("small",{class:"fine",text:" ["+r.from.join(", ")+"]"}));
-        tr.appendChild(h("td",{text:String(r.q),class:"n"}));
+        tr.appendChild(h("td",{text:String(r.id),class:"n"}));tr.appendChild(h("td",{text:String(r.q),class:"n"}));
         tr.appendChild(h("td",{text:dzFmt(r.l),class:"n"}));tr.appendChild(h("td",{text:dzFmt(r.a),class:"n"}));
         tr.appendChild(c2);
         if(hasC)["L1","L2","A1","A2"].forEach(function(k){var on=sd.indexOf(k)>=0;tr.appendChild(h("td",{text:on?dzCantoLet(r):"·",class:"cs"+(on?" m":"")}))});
@@ -4964,12 +5205,12 @@ function dzListUI(box,items,o){
       });
       var sc=h("div",{class:"dzscroll"});sc.appendChild(tb);card.appendChild(sc);
       if(hasC||hasB)card.appendChild(h("small",{class:"fine",text:(hasC?"Canto: L1 L2 = lados largos, A1 A2 = lados anchos; D delgado, G grueso. ":"")+(hasB?"Bisag.: bisagras por pieza, en el lado largo.":"")}));
-      card.appendChild(h("p",{class:"dzt",text:g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+" (aprovecha "+Math.round(g.pack.use*100)+" %)":"")}));
+      card.appendChild(h("p",{class:"dzt",text:g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+" (aprovecha "+Math.round(g.pack.use*100)+" %)":"")+(g.pack&&g.pack.n?" · sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)":"")}));
       if(g.pack&&g.pack.over.length)card.appendChild(h("p",{class:"sdinfo bad",text:"No caben en la lámina: "+g.pack.over.join(", ")}));
       if(g.pack&&g.pack.n){
         var sb=mkBtn(shows[gi]?"Ocultar el corte":"Ver cómo se cortan","mini",function(){shows[gi]=!shows[gi];draw()});
         card.appendChild(sb);
-        if(shows[gi])card.appendChild(dzSheetsSvg(g.pack,8));
+        if(shows[gi]){card.appendChild(dzSheetsSvg(g.pack,8));card.appendChild(dzOffList(g.pack))}
         card.appendChild(h("p",{class:"fine",text:"Es un cálculo aproximado para comprar láminas; el aserrador lo ajusta."}));
       }
       wrap.appendChild(card);
@@ -4980,10 +5221,11 @@ function dzListUI(box,items,o){
       G.hw.forEach(function(x){hu.appendChild(h("li",{text:x.q+" "+x.u+" · "+x.n+(x.nt?" ("+x.nt+")":"")}))});
       hc.appendChild(hu);wrap.appendChild(hc);
     }
-    txt=dzText(o.title||"",G);
+    txt=dzText(o.title||"",G);var otx=dzOptText(G);
     var acts=h("div",{class:"sdrow"});
     acts.appendChild(mkBtn("Copiar texto","on",function(){copyText(txt,ta,function(m,b){msg.textContent=m;msg.className="msg"+(b?" bad":"")},"Lista copiada. Pégala donde quieras.")}));
     acts.appendChild(h("a",{class:"bt",href:"https://wa.me/?text="+encodeURIComponent(txt),target:"_blank",rel:"noopener",text:"WhatsApp"}));
+    acts.appendChild(mkBtn("Para el optimizador","",function(){copyText(otx,ta,function(m,b){msg.textContent=m;msg.className="msg"+(b?" bad":"")},"Lista copiada en milímetros, lista para teclearla en el optimizador de cortes.")},"Copiar la lista en milímetros para teclearla en un optimizador de cortes en línea"));
     if(DL)acts.appendChild(mkBtn("CSV (Excel)","",function(){
       saveFile(simFileName("Despiece "+(o.title||""),".csv"),dzCsv(G),function(m,b){msg.textContent=m;msg.className="msg"+(b?" bad":"")},"Archivo guardado.");
     },"Guardar la lista para abrirla en Excel"));
@@ -6699,7 +6941,7 @@ function openHelp(){
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
     li("Machotes: ","en el menú, «Machotes y cuartos». Ahí está «Armar un cuarto» (mira el punto de abajo). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras; si elegiste todas las paredes de un cuarto, también se guardan su nombre y sus muebles. «Plano en blanco» (en el menú) empieza de cero."),
-    li("Símbolos y muebles propios: ","menú ⋯ › «Diseñar símbolos y muebles…». Con «＋ Nuevo» dibujas un símbolo (formas sobre una cuadrícula, con lupa) o un mueble con sus medidas reales, lo guardas en tu biblioteca y sale en «Más» para ponerlo en el plano; «Exportar» e «Importar» pasan un símbolo o toda la colección en un archivo .json. Un mueble puede llevar despiece: cada pieza con su medida, material y canto, y los herrajes (bisagras, correderas…). «Despiece de los muebles del plano» saca la lista de piezas para cortar, por mueble o todo junto, y el CSV para Excel; «Guía de estándares» trae las medidas, cantos y reglas de armado más usadas. En «Más» › «Gradas y muebles» › «Muebles con despiece» hay gabinetes y closets ya armados, con botones de ancho y «Fila de módulos…» para poner varios pegados de una vez."),
+    li("Símbolos y muebles propios: ","menú ⋯ › «Diseñar símbolos y muebles…». Con «＋ Nuevo» dibujas un símbolo (formas sobre una cuadrícula, con lupa) o un mueble con sus medidas reales, lo guardas en tu biblioteca y sale en «Más» para ponerlo en el plano; «Exportar» e «Importar» pasan un símbolo o toda la colección en un archivo .json. Un mueble puede llevar despiece: cada pieza con su medida, material y canto, y los herrajes (bisagras, correderas…). «Despiece de los muebles del plano» saca la lista de piezas para cortar, numeradas, por mueble o todo junto, y el CSV para Excel; «Ver cómo se cortan» dibuja cada lámina con las piezas, el canto, los sobrantes y los cortes de sierra, y «Para el optimizador» copia la lista en milímetros para teclearla en un optimizador de cortes en línea. «Guía de estándares» trae las medidas, cantos y reglas de armado más usadas. En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 15 módulos ya armados (gabinetes, torre de horno, ropero, cajonera, escritorio, mueble de TV, de baño…), con botones de ancho y «Fila de módulos…» para poner varios pegados de una vez."),
     li("Tubería de agua y drenaje: ","en «Más» (se llama «Tubo» mientras la usas) elige agua fría, agua caliente, drenaje (WC y aguas grises), drenaje pluvial o ventilación, escoge el diámetro y arrastra de punta a punta. Se pega a las puntas de otros tubos, a las esquinas y a los símbolos de agua (cisterna, caja de registro, bajante…); si empiezas en medio de otro tubo del mismo tipo, sale una derivación. Los drenajes llevan pendiente (1 a 4 %) y una flecha hacia donde corre el agua. Toca un tubo para cambiar su tipo, diámetro o largo, invertirlo, duplicarlo o borrarlo. Cada tipo se oculta por separado en «Capas», y en la lista salen los metros, codos y tees; también en el PDF y en el DXF. «Metros de tubería…» resume todo por diámetro."),
     li("Acometida y cargas: ","en la Lista, pestaña «Cargas», están la carga de cada circuito, su caída de tensión y la acometida. Pon el símbolo «Medidor» (en «Más») donde va el medidor principal; escribe en «Cargas» (o en la barra del medidor) cuántos metros hay del transformador de la calle al medidor y si el cable es de cobre o aluminio. Sale el cable que aguanta la pastilla principal sin pasar del 2 % de caída, el tubo del medidor al tablero y la caída total hasta la toma más lejana (lo recomendado es no pasar del 5 %). También va al PDF y a la lista de materiales."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla o elegir el tamaño del papel (carta, doble carta, grande…). La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
@@ -13907,7 +14149,7 @@ function boot(){
     simPut:function(d){var c=simClean(d);return c?simPut(c):null},simGet:function(id){return UD[id]?JSON.parse(JSON.stringify(UD[id])):null},simLib:function(){return JSON.parse(JSON.stringify(SIM.items))},simDel:simDel,simDup:simDup,
     simParse:simParse,simImport:simImport,simJsonOne:simJsonOne,simJsonCol:simJsonCol,simTemplate:simTemplate,simTpl:function(){return SIM_TPL.map(function(t){return t.id})},simPrims:simPrims,simAi:simAiText,simClean:simClean,simPlan:simPlan,simGrupo:simGrupo,obG:function(){return JSON.parse(JSON.stringify(OB_G))},
     openHojas:openHojas,openFila:openFila,filaParse:filaParse,filaPut:function(t,a){var r=filaPut(t,a);if(r.length)commit();return r},simTplEnsure:simTplEnsure,pipes:function(){return JSON.parse(JSON.stringify(S.pipes||[]))},pipePut:function(k,x1,y1,x2,y2,d,pd){var o=pipeAdd(k,{x:x1,y:y1},{x:x2,y:y2});if(!o)return null;if(d)o.d=d;if(pd!=null)o.pd=pd;pipeClean(o);commit();return o.id},pipeStats:pipeStats,pipeListRows:pipeListRows,pipeText:pipeText,openPipes:openPipes,pipeArm:pipeArm,pipesPDF:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}PIPE_K.forEach(function(P){r[P.k]=g.querySelectorAll('line[stroke="'+P.c+'"]').length});r.arrows=g.querySelectorAll("polygon").length;return r},pipeKinds:function(){return PIPE_K.map(function(q){return q.k})},pipeSnap:function(x,y,k){return pipeSnap({x:x,y:y},null,null,k)},hid:function(){return HID.map(function(d){return d.id})},biIds:function(){return Object.keys(SIM_BI)},
-    dzCalc:dzCalc,dzCanto:dzCanto,dzBis:dzBis,dzRun:dzRun,dzClean:dzClean,dzGroups:dzGroups,dzPack:dzPack,dzCsv:dzCsv,dzText:dzText,dzParse:dzParse,dzFmt:dzFmt,dzUnit:dzUnit,dzUnitSet:dzUnitSet,dzKerf:dzKerf,dzKerfSet:dzKerfSet,dzTrim:dzTrim,dzTrimSet:dzTrimSet,dzPlaced:function(){return dzPlacedAll().map(function(a){return{id:a.o.id,t:a.o.t,lab:a.lab}})},dzOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t];return ud&&ud.despiece?dzRunOf(o,ud):null},guia:function(){return DZ_GUIA}
+    dzCalc:dzCalc,dzCanto:dzCanto,dzBis:dzBis,dzRun:dzRun,dzClean:dzClean,dzGroups:dzGroups,dzPack:dzPack,dzCsv:dzCsv,dzText:dzText,dzOptText:dzOptText,dzParse:dzParse,dzFmt:dzFmt,dzUnit:dzUnit,dzUnitSet:dzUnitSet,dzKerf:dzKerf,dzKerfSet:dzKerfSet,dzTrim:dzTrim,dzTrimSet:dzTrimSet,dzPlaced:function(){return dzPlacedAll().map(function(a){return{id:a.o.id,t:a.o.t,lab:a.lab}})},dzOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t];return ud&&ud.despiece?dzRunOf(o,ud):null},guia:function(){return DZ_GUIA}
   };
   window.__booted=true;
 }

@@ -253,53 +253,119 @@ function dzGroups(items,kerf,trim){
   groups.sort(function(x,y){return(x.m.n<y.m.n?-1:(x.m.n>y.m.n?1:y.e-x.e))});
   groups.forEach(function(g){
     delete g.ri;
+    g.rows.forEach(function(r,i){r.id=i+1});
     if(g.m.h){
       g.trim=trim;
       g.pack=dzPack(g.rows,g.m.h[0]-trim,g.m.h[1]-trim,kerf,!!g.m.v);
     }
   });
-  return{groups:groups,hw:hws};
+  return{groups:groups,hw:hws,kerf:kerf};
 }
 
-/* ---------- cuántas láminas hacen falta (un cálculo aproximado, por estantes: el aserrador lo afina) ----------
-   Se llenan filas de arriba abajo. Con veta el largo de cada pieza va siempre a lo largo de la lámina; sin veta se prueban
-   las dos posiciones (como vienen, o con el lado largo a lo largo) y se queda la que gasta menos láminas. */
-function dzPackRun(rows,L,W,kerf,rot){
+/* ---------- cuántas láminas hacen falta y cómo caben (por estantes; el aserrador lo afina) ----------
+   Cada «estante» es una fila que sale de un corte a lo largo de toda la lámina y se corta pieza por pieza. Con veta, el largo de cada pieza va
+   siempre a lo largo de la lámina; sin veta se prueban las dos posiciones. Se prueban varias maneras de ordenar las piezas y se queda la que gasta
+   menos láminas. Además de las piezas se sacan los cortes de sierra (cuántos y cuántos metros) y los sobrantes que todavía sirven. */
+var DZ_SOBMIN=100;   // un sobrante con un lado de menos de 100 mm ya no se cuenta como pieza que sirve
+function dzPackRun(rows,L,W,kerf,rot,ord,tall){
   var ps=[],over=[],sheets=[],k=Math.max(0,kerf||0),tot=0;
   rows.forEach(function(r){
-    var pl=r.l,pw=r.a,i;
-    if(rot&&pw>pl){pl=r.a;pw=r.l}
-    if(pl>L+1e-6||pw>W+1e-6){
-      if(rot&&pw>pl&&pw<=L+1e-6&&pl<=W+1e-6){pl=r.a;pw=r.l}
-      else{over.push(r.n+" ("+r.l+" × "+r.a+")");return}
-    }
-    for(i=0;i<r.q;i++){ps.push({n:r.n,pl:pl,pw:pw,l:r.l,a:r.a});tot+=pl*pw}
+    var o=[],i;
+    /* posiciones posibles: como viene (el largo a lo largo de la lámina) y, si se puede girar, la otra */
+    if(r.l<=L+1e-6&&r.a<=W+1e-6)o.push({pl:r.l,pw:r.a,sw:false});
+    if(rot&&r.a!==r.l&&r.a<=L+1e-6&&r.l<=W+1e-6)o.push({pl:r.a,pw:r.l,sw:true});
+    if(!o.length){over.push(r.n+" ("+r.l+" × "+r.a+")");return}
+    for(i=0;i<r.q;i++){ps.push({n:r.n,id:r.id,l:r.l,a:r.a,cl:r.cl,ca:r.ca,ct:r.ct,o:o});tot+=r.l*r.a}
   });
-  ps.sort(function(x,y){return y.pw-x.pw||y.pl-x.pl});
-  function put(s,f,pc){s.pcs.push({x:f.used,y:f.y,w:pc.pl,h:pc.pw,n:pc.n,l:pc.l,a:pc.a});f.used+=pc.pl+k}
-  ps.forEach(function(pc){
-    var done=false,si,fi,s,f;
-    for(si=0;si<sheets.length&&!done;si++){
+  function kk(p){
+    if(ord===2)return[p.l*p.a,0];
+    if(rot)return ord===1?[Math.min(p.l,p.a),Math.max(p.l,p.a)]:[Math.max(p.l,p.a),Math.min(p.l,p.a)];
+    return ord===1?[p.l,p.a]:[p.a,p.l];
+  }
+  ps.sort(function(x,y){var a=kk(x),b=kk(y);return b[0]-a[0]||b[1]-a[1]});
+  function put(s,f,p,q){
+    var c={x:f.used,y:f.y,w:q.pl,h:q.pw,n:p.n,id:p.id,l:p.l,a:p.a,cl:p.cl,ca:p.ca,ct:p.ct,sw:q.sw};
+    f.pcs.push(c);s.pcs.push(c);f.used+=q.pl+k;
+  }
+  function pref(os){
+    os=os.slice();
+    if(os.length>1)os.sort(function(x,y){return tall?y.pw-x.pw:x.pw-y.pw});
+    return os;
+  }
+  ps.forEach(function(p){
+    var best=null,si,fi,oi,s,f,q,w,left,os;
+    /* primero, la fila donde se desperdicia menos (arriba de la pieza y al lado) */
+    for(si=0;si<sheets.length;si++){
       s=sheets[si];
-      for(fi=0;fi<s.shelves.length&&!done;fi++){
+      for(fi=0;fi<s.shelves.length;fi++){
         f=s.shelves[fi];
-        if(pc.pw<=f.h+1e-6&&f.used+pc.pl<=L+1e-6){put(s,f,pc);done=true}
+        for(oi=0;oi<p.o.length;oi++){
+          q=p.o[oi];
+          if(q.pw<=f.h+1e-6&&f.used+q.pl<=L+1e-6){
+            w=(f.h-q.pw)*q.pl;left=L-f.used-q.pl;
+            if(!best||w<best.w-1e-6||(Math.abs(w-best.w)<=1e-6&&left<best.left-1e-6))best={s:s,f:f,q:q,w:w,left:left};
+          }
+        }
       }
-      if(!done&&s.y+pc.pw<=W+1e-6){f={y:s.y,h:pc.pw,used:0};s.shelves.push(f);s.y+=pc.pw+k;put(s,f,pc);done=true}
     }
-    if(!done){s={shelves:[],y:0,pcs:[]};sheets.push(s);f={y:0,h:pc.pw,used:0};s.shelves.push(f);s.y=pc.pw+k;put(s,f,pc)}
+    if(best){put(best.s,best.f,p,best.q);return}
+    /* si no cabe en ninguna fila, abre una fila nueva en la primera lámina con lugar */
+    os=pref(p.o);
+    for(si=0;si<sheets.length;si++){
+      s=sheets[si];
+      for(oi=0;oi<os.length;oi++){
+        q=os[oi];
+        if(s.y+q.pw<=W+1e-6){f={y:s.y,h:q.pw,used:0,pcs:[]};s.shelves.push(f);s.y+=q.pw+k;put(s,f,p,q);return}
+      }
+    }
+    q=os[0];for(oi=0;oi<os.length;oi++)if(os[oi].pw<=W+1e-6){q=os[oi];break}
+    s={shelves:[],y:0,pcs:[]};sheets.push(s);f={y:0,h:q.pw,used:0,pcs:[]};s.shelves.push(f);s.y=q.pw+k;put(s,f,p,q);
   });
-  return{n:sheets.length,sheets:sheets,over:over,L:L,W:W,use:sheets.length?tot/(sheets.length*L*W):0};
+  return dzPackInfo({n:sheets.length,sheets:sheets,over:over,L:L,W:W,k:k,use:sheets.length?tot/(sheets.length*L*W):0});
+}
+/* cortes de sierra de cada lámina (cuántos y de qué largo) y sobrantes: el corte de cada estante, el de cada pieza y el que la deja a su alto */
+function dzPackInfo(p){
+  var L=p.L,W=p.W,k=p.k,cuts=0,len=0,sizes={},lst=[];
+  p.sheets.forEach(function(s,si){
+    var sc=0,sl=0,ar=0;s.off=[];
+    s.pcs.forEach(function(q){ar+=q.w*q.h});
+    s.use=L*W>0?ar/(L*W):0;
+    s.shelves.forEach(function(f,fi){
+      var last=fi===s.shelves.length-1,n=f.pcs.length,endX=f.used-k,rest=L-f.used,tr=(L-endX>.5?1:0);
+      if(!last||f.y+f.h<W-.5){sc++;sl+=L}
+      sc+=Math.max(0,n-1)+tr;sl+=(Math.max(0,n-1)+tr)*f.h;
+      f.pcs.forEach(function(q){if(q.h<f.h-.5){sc++;sl+=q.w}});
+      if(rest>=DZ_SOBMIN&&f.h>=DZ_SOBMIN)s.off.push({x:f.used,y:f.y,w:rest,h:f.h});
+    });
+    if(W-s.y>=DZ_SOBMIN)s.off.push({x:0,y:s.y,w:L,h:W-s.y});
+    s.cuts=sc;s.len=sl;cuts+=sc;len+=sl;
+    s.off.forEach(function(o){
+      var key=Math.round(o.w)+"×"+Math.round(o.h),e=sizes[key];
+      if(!e){e=sizes[key]={id:"",w:Math.round(o.w),h:Math.round(o.h),q:0};lst.push(e)}
+      e.q++;o.sheet=si+1;o.key=key;
+    });
+  });
+  /* los sobrantes se numeran de mayor a menor: S1 es el más grande */
+  lst.sort(function(x,y){return y.w*y.h-x.w*x.h});
+  lst.forEach(function(e,i){e.id="S"+(i+1)});
+  p.sheets.forEach(function(s){s.off.forEach(function(o){o.id=sizes[o.key].id;delete o.key})});
+  p.cuts=cuts;p.len=len;p.offList=lst;
+  return p;
+}
+function dzPackBetter(a,b){
+  if(a.over.length!==b.over.length)return a.over.length<b.over.length;
+  if(a.n!==b.n)return a.n<b.n;
+  if(Math.abs(a.use-b.use)>1e-9)return a.use>b.use;
+  return a.cuts<b.cuts;
 }
 function dzPack(rows,L,W,kerf,grain){
-  var tmp,a,b;
+  var tmp,best=null,o,r,t,c;
   if(W>L){tmp=L;L=W;W=tmp}
-  a=dzPackRun(rows,L,W,kerf,false);
-  if(grain)return a;
-  b=dzPackRun(rows,L,W,kerf,true);
-  /* se queda con la que deja menos piezas sin caber, y después con menos láminas */
-  if(b.over.length!==a.over.length)return b.over.length<a.over.length?b:a;
-  return b.n<a.n||(b.n===a.n&&b.use>a.use)?b:a;
+  for(r=0;r<(grain?1:2);r++)for(o=0;o<3;o++)for(t=0;t<(r?2:1);t++){
+    c=dzPackRun(rows,L,W,kerf,r===1,o,t===1);
+    if(!best||dzPackBetter(c,best))best=c;
+  }
+  return best;
 }
 
 /* ---------- cómo se escriben las medidas en las listas: mm, cm o pulgadas ---------- */
@@ -362,6 +428,7 @@ function dzCanto(r){var t=dzSides(r);return t.length?t.join(" ")+" "+dzCantoLet(
 /* abisagrado: se perfora el lado del largo y van tantas bisagras por pieza */
 function dzBis(r){return r.bs>0?r.bs+" en el lado de "+dzFmt(r.l):""}
 function dzArea(a){return(Math.round(a*100)/100).toFixed(2)}
+function dzMts(mm){return(Math.round(mm/100)/10).toFixed(1)}
 function dzText(title,G){
   var L=[];
   L.push("*Despiece"+(title?" · "+title:"")+"*");
@@ -373,11 +440,35 @@ function dzText(title,G){
       L.push("• "+r.q+" × "+r.n+" — "+dzFmt(r.l)+" × "+dzFmt(r.a)+(dzCanto(r)?" · canto "+dzCanto(r):"")+(dzBis(r)?" · bisagras: "+dzBis(r):"")+(r.nt?" ("+r.nt+")":"")+(r.from.length>1||(r.from.length===1&&G.multi)?" ["+r.from.join(", ")+"]":""));
     });
     L.push("Total: "+g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas"):""));
+    if(g.pack&&g.pack.n){
+      L.push("Sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)"+(g.pack.offList.length?" · Sobrantes: "+g.pack.offList.map(function(e){return e.id+" "+e.q+" de "+dzFmt(e.w)+" × "+dzFmt(e.h)}).join(", "):""));
+    }
   });
   if(G.hw.length){
     L.push("");L.push("*Herrajes*");
     G.hw.forEach(function(x){L.push("• "+x.q+" "+x.u+" · "+x.n+(x.nt?" ("+x.nt+")":""))});
   }
+  return L.join("\n");
+}
+/* ---------- para teclear en un optimizador de cortes en línea: cantidad, largo, ancho, descripción, girar y tapacanto (siempre en mm) ---------- */
+function dzOptNum(x){return String(Math.round(x*10)/10)}
+function dzOptLados(r){
+  var t=[];
+  if(r.cl>0)t.push(r.cl>=2?"los 2 lados largos":"1 lado largo");
+  if(r.ca>0)t.push(r.ca>=2?"los 2 lados anchos":"1 lado ancho");
+  return t.length?t.join(" y ")+(r.ct==="g"?" (canto grueso)":" (canto delgado)"):"";
+}
+function dzOptText(G){
+  var L=["*Para teclear en el optimizador de cortes*","Medidas en milímetros. «Largo» es el lado que va con la veta. En cada pieza: cantidad, largo, ancho, descripción, si se puede girar y los lados con tapacanto."];
+  G.groups.forEach(function(g){
+    var m=g.m;
+    L.push("");
+    L.push("*"+m.n+(g.e?" · "+dzOptNum(g.e)+" mm":"")+"*"+(m.h?" — lámina "+m.h[0]+" × "+m.h[1]+" mm"+(g.trim>0?" (medida refilada "+(m.h[0]-g.trim)+" × "+(m.h[1]-g.trim)+")":"")+", sierra "+dzOptNum(G.kerf==null?3:G.kerf)+" mm":""));
+    g.rows.forEach(function(r){
+      var c=dzOptLados(r);
+      L.push(r.id+") Cantidad "+r.q+" · Largo "+dzOptNum(r.l)+" · Ancho "+dzOptNum(r.a)+" · "+r.n+(m.h?" · Girar: "+(m.v?"no":"sí"):"")+" · Tapacanto: "+(c||"ninguno"));
+    });
+  });
   return L.join("\n");
 }
 function dzCsvCell(v){v=String(v==null?"":v);return/[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}

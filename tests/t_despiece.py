@@ -49,7 +49,7 @@ with sync_playwright() as p:
 
     # ---------- las plantillas: todas calculan sin errores y las cuentas cuadran
     ids = pg.evaluate("window.__plano.simTpl()")
-    ok('hay 8 plantillas', len(ids) == 8, ids)
+    ok('hay 15 plantillas', len(ids) == 15, ids)
     R = {}
     for i in ids:
         R[i] = pg.evaluate("""(i)=>{var d=window.__plano.simTemplate(i);var r=window.__plano.dzRun(d.despiece,d.ancho*1000,d.fondo*1000,(d.alto||0)*1000,null);

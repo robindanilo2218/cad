@@ -178,8 +178,12 @@ Sitio previsto: **plano.crgm.systems**
 - Un mueble propio puede llevar despiece: cada pieza con su medida, cantidad, material y canto, más los herrajes (bisagras, correderas…)
 - Las medidas pueden depender del ancho, fondo y alto del mueble, así que al cambiarlas el despiece se rehace solo
 - «Despiece de los muebles del plano»: la lista de piezas para cortar, «Por mueble» o «Todo junto», y «CSV (Excel)» para mandarla a cortar
+- Cada pieza lleva su número (el mismo en la lista y en el dibujo), con cantidad, largo × ancho, canto por lado y si se puede girar (sin veta)
+- «Ver cómo se cortan»: dibuja cada lámina con las piezas numeradas y el canto marcado, los sobrantes rayados (S1, S2…), cuántos cortes de sierra lleva y cuántos metros recorre; cada lámina se acomoda probando varias órdenes y giros para gastar menos
+- «Para el optimizador»: copia la lista en milímetros (cantidad, largo, ancho, descripción, girar y tapacanto, con la medida de la lámina y de la sierra) lista para teclearla en un optimizador de cortes en línea; es una aproximación y el aserrador puede ajustar
 - «Guía de estándares»: medidas típicas, cantos, láminas y reglas de armado, para no empezar de cero
-- En «Más» › «Gradas y muebles» › «Muebles con despiece» hay gabinetes y closets ya armados; con botones de ancho y «Fila de módulos…» pones varios pegados de una vez, por ejemplo una cocina
+- En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 15 módulos ya armados con medidas de taller: gabinetes (bajo, aéreo, alto, para fregadero, de cajones), torre para horno y microondas, ropero, cajonera, librero, mesa, mesa de noche, escritorio, mueble de TV, mueble de baño y tablero; con botones de ancho y «Fila de módulos…» pones varios pegados de una vez, por ejemplo una cocina
+- Para cambiar o agregar módulos: «Diseñar símbolos y muebles…», edita el despiece y «Exportar» el `.json`
 
 ---
 

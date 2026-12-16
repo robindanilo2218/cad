@@ -36,23 +36,63 @@ function dzHelpSheet(){
   ]);
 }
 
-/* ---------- las dibujitos de cómo caben las piezas en cada lámina ---------- */
+/* ---------- los dibujitos de cómo caben las piezas en cada lámina ----------
+   Cada pieza lleva su número (el mismo de la lista) y sus medidas; el canto se marca con una línea en el lado que lo lleva; los sobrantes que
+   sirven van rayados con su letra S. */
 function dzSheetsSvg(pack,max){
   var wrap=h("div",{class:"dzsh"}),fills=["#e8edff","#e3f3ea","#fff1dc","#f3e6fb","#e1f2f7"];
   pack.sheets.slice(0,max||8).forEach(function(s,si){
-    var sv=document.createElementNS(NS,"svg"),pw=pack.L,ph=pack.W,t;
+    var sv=document.createElementNS(NS,"svg"),pw=pack.L,ph=pack.W,t,df,pt;
     sv.setAttribute("viewBox","0 0 "+pw+" "+ph);sv.setAttribute("class","dzsv");sv.setAttribute("role","img");sv.setAttribute("aria-label","Lámina "+(si+1)+" de "+pack.n);
+    df=el(sv,"defs",{});pt=el(df,"pattern",{id:"dzhat",width:36,height:36,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"});
+    el(pt,"line",{x1:0,y1:0,x2:0,y2:36,stroke:"#b9c0d4","stroke-width":7});
     el(sv,"rect",{x:0,y:0,width:pw,height:ph,fill:"#fff",stroke:"#6b7690","stroke-width":6});
+    s.off.forEach(function(o){
+      var fs=Math.min(o.h*.4,o.w*.3,64);
+      el(sv,"rect",{x:o.x,y:o.y,width:o.w,height:o.h,fill:"url(#dzhat)",stroke:"#9aa3b8","stroke-width":2});
+      if(fs>=22){
+        el(sv,"rect",{x:o.x+o.w/2-fs*.9,y:o.y+o.h/2-fs*.6,width:fs*1.8,height:fs*1.2,rx:fs*.2,fill:"#fff","fill-opacity":.85});
+        el(sv,"text",{x:o.x+o.w/2,y:o.y+o.h/2,"font-size":fs,"text-anchor":"middle","dominant-baseline":"central",fill:"#55607f",class:"sdrt"},o.id);
+      }
+    });
     s.pcs.forEach(function(p,i){
-      el(sv,"rect",{x:p.x,y:p.y,width:p.w,height:p.h,fill:fills[i%fills.length],stroke:"#4f60b8","stroke-width":3});
-      var lab=dzFmt(p.l)+"×"+dzFmt(p.a),fs=Math.min(p.h*.42,p.w/(lab.length*.58));
-      if(fs>=26)el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2,"font-size":Math.min(fs,70),"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63",class:"sdrt"},lab);
+      var num=p.id!=null?String(p.id):"",dm=dzFmt(p.l)+"×"+dzFmt(p.a),fs,top,bot,lef,rig,ln=function(x1,y1,x2,y2){
+        el(sv,"line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:p.ct==="g"?"#c2410c":"#e8891c","stroke-width":p.ct==="g"?13:8})};
+      el(sv,"rect",{x:p.x,y:p.y,width:p.w,height:p.h,fill:fills[(p.id||i)%fills.length],stroke:"#4f60b8","stroke-width":3});
+      /* canto: L1 y L2 son los lados del largo; A1 y A2 los del ancho (si la pieza está girada, el largo va de arriba abajo) */
+      if(!p.sw){top=p.cl>=1;bot=p.cl>=2;lef=p.ca>=1;rig=p.ca>=2}else{lef=p.cl>=1;rig=p.cl>=2;top=p.ca>=1;bot=p.ca>=2}
+      if(top)ln(p.x+8,p.y+8,p.x+p.w-8,p.y+8);
+      if(bot)ln(p.x+8,p.y+p.h-8,p.x+p.w-8,p.y+p.h-8);
+      if(lef)ln(p.x+8,p.y+8,p.x+8,p.y+p.h-8);
+      if(rig)ln(p.x+p.w-8,p.y+8,p.x+p.w-8,p.y+p.h-8);
+      fs=Math.min(p.h*.3,p.w/(Math.max(dm.length,num.length+2)*.6),70);
+      if(fs>=22&&num){
+        el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2-fs*.6,"font-size":fs,"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63","font-weight":700,class:"sdrt"},"("+num+")");
+        el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2+fs*.6,"font-size":fs,"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63",class:"sdrt"},dm);
+      }else{
+        fs=Math.min(p.h*.5,p.w/(Math.max(num.length,1)*.7),70);
+        if(fs>=22&&num)el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2,"font-size":fs,"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63","font-weight":700,class:"sdrt"},num);
+        else{
+          fs=Math.min(p.h*.42,p.w/(dm.length*.58));
+          if(fs>=26)el(sv,"text",{x:p.x+p.w/2,y:p.y+p.h/2,"font-size":Math.min(fs,70),"text-anchor":"middle","dominant-baseline":"central",fill:"#1b2a63",class:"sdrt"},dm);
+        }
+      }
     });
     t=h("div",{class:"dzshi"});
-    t.appendChild(h("small",{text:"Lámina "+(si+1)+" de "+pack.n}));t.appendChild(sv);wrap.appendChild(t);
+    t.appendChild(h("small",{text:"Lámina "+(si+1)+" de "+pack.n+" · "+s.pcs.length+(s.pcs.length===1?" pieza":" piezas")+" · "+s.cuts+" cortes (≈ "+dzMts(s.len)+" m)"}));t.appendChild(sv);wrap.appendChild(t);
   });
   if(pack.sheets.length>(max||8))wrap.appendChild(h("small",{class:"fine",text:"Se muestran las primeras "+(max||8)+" láminas."}));
   return wrap;
+}
+/* los sobrantes que todavía sirven (de 100 mm o más por lado), de mayor a menor */
+function dzOffList(pack){
+  var box=h("div",{class:"dzof"});
+  if(!pack.offList||!pack.offList.length){box.appendChild(h("small",{class:"fine",text:"No quedan sobrantes que sirvan (todos de menos de "+dzFmt(DZ_SOBMIN)+" por lado)."}));return box}
+  box.appendChild(h("small",{class:"fine",text:"Sobrantes que sirven (rayados en el dibujo):"}));
+  var ul=h("ul",{class:"dzhw"});
+  pack.offList.forEach(function(e){ul.appendChild(h("li",{text:e.id+" · "+e.q+" de "+dzFmt(e.w)+" × "+dzFmt(e.h)}))});
+  box.appendChild(ul);
+  return box;
 }
 
 /* ---------- la lista de cortes ---------- */
@@ -84,7 +124,7 @@ function dzListUI(box,items,o){
       var card=h("div",{class:"dzg"}),tb=h("table",{class:"rmt"}),th=h("tr");
       card.appendChild(h("h4",{text:g.m.n+(g.e?" · "+dzFmt(g.e)+" "+dzUnit():"")}));
       if(g.m.h)card.appendChild(h("small",{class:"fine",text:dzSheetTxt(g).replace(/^l/,"L")+" · "+dzGirar(g)}));
-      var hasC=g.rows.some(function(r){return r.cl||r.ca}),hasB=g.rows.some(function(r){return r.bs>0}),cols=[["Cant.","n"],["Largo","n"],["Ancho","n"],["Pieza",""]];
+      var hasC=g.rows.some(function(r){return r.cl||r.ca}),hasB=g.rows.some(function(r){return r.bs>0}),cols=[["#","n"],["Cant.","n"],["Largo","n"],["Ancho","n"],["Pieza",""]];
       if(hasC)cols=cols.concat([["L1","cs"],["L2","cs"],["A1","cs"],["A2","cs"]]);
       if(hasB)cols.push(["Bisag.","cs"]);
       cols.push(["Girar","cs"]);
@@ -95,7 +135,7 @@ function dzListUI(box,items,o){
         var c2=h("td");c2.appendChild(document.createTextNode(r.n));
         if(r.nt)c2.appendChild(h("small",{class:"fine",text:" "+r.nt}));
         if(G.multi&&r.from.length)c2.appendChild(h("small",{class:"fine",text:" ["+r.from.join(", ")+"]"}));
-        tr.appendChild(h("td",{text:String(r.q),class:"n"}));
+        tr.appendChild(h("td",{text:String(r.id),class:"n"}));tr.appendChild(h("td",{text:String(r.q),class:"n"}));
         tr.appendChild(h("td",{text:dzFmt(r.l),class:"n"}));tr.appendChild(h("td",{text:dzFmt(r.a),class:"n"}));
         tr.appendChild(c2);
         if(hasC)["L1","L2","A1","A2"].forEach(function(k){var on=sd.indexOf(k)>=0;tr.appendChild(h("td",{text:on?dzCantoLet(r):"·",class:"cs"+(on?" m":"")}))});
@@ -105,12 +145,12 @@ function dzListUI(box,items,o){
       });
       var sc=h("div",{class:"dzscroll"});sc.appendChild(tb);card.appendChild(sc);
       if(hasC||hasB)card.appendChild(h("small",{class:"fine",text:(hasC?"Canto: L1 L2 = lados largos, A1 A2 = lados anchos; D delgado, G grueso. ":"")+(hasB?"Bisag.: bisagras por pieza, en el lado largo.":"")}));
-      card.appendChild(h("p",{class:"dzt",text:g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+" (aprovecha "+Math.round(g.pack.use*100)+" %)":"")}));
+      card.appendChild(h("p",{class:"dzt",text:g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+" (aprovecha "+Math.round(g.pack.use*100)+" %)":"")+(g.pack&&g.pack.n?" · sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)":"")}));
       if(g.pack&&g.pack.over.length)card.appendChild(h("p",{class:"sdinfo bad",text:"No caben en la lámina: "+g.pack.over.join(", ")}));
       if(g.pack&&g.pack.n){
         var sb=mkBtn(shows[gi]?"Ocultar el corte":"Ver cómo se cortan","mini",function(){shows[gi]=!shows[gi];draw()});
         card.appendChild(sb);
-        if(shows[gi])card.appendChild(dzSheetsSvg(g.pack,8));
+        if(shows[gi]){card.appendChild(dzSheetsSvg(g.pack,8));card.appendChild(dzOffList(g.pack))}
         card.appendChild(h("p",{class:"fine",text:"Es un cálculo aproximado para comprar láminas; el aserrador lo ajusta."}));
       }
       wrap.appendChild(card);
@@ -121,10 +161,11 @@ function dzListUI(box,items,o){
       G.hw.forEach(function(x){hu.appendChild(h("li",{text:x.q+" "+x.u+" · "+x.n+(x.nt?" ("+x.nt+")":"")}))});
       hc.appendChild(hu);wrap.appendChild(hc);
     }
-    txt=dzText(o.title||"",G);
+    txt=dzText(o.title||"",G);var otx=dzOptText(G);
     var acts=h("div",{class:"sdrow"});
     acts.appendChild(mkBtn("Copiar texto","on",function(){copyText(txt,ta,function(m,b){msg.textContent=m;msg.className="msg"+(b?" bad":"")},"Lista copiada. Pégala donde quieras.")}));
     acts.appendChild(h("a",{class:"bt",href:"https://wa.me/?text="+encodeURIComponent(txt),target:"_blank",rel:"noopener",text:"WhatsApp"}));
+    acts.appendChild(mkBtn("Para el optimizador","",function(){copyText(otx,ta,function(m,b){msg.textContent=m;msg.className="msg"+(b?" bad":"")},"Lista copiada en milímetros, lista para teclearla en el optimizador de cortes.")},"Copiar la lista en milímetros para teclearla en un optimizador de cortes en línea"));
     if(DL)acts.appendChild(mkBtn("CSV (Excel)","",function(){
       saveFile(simFileName("Despiece "+(o.title||""),".csv"),dzCsv(G),function(m,b){msg.textContent=m;msg.className="msg"+(b?" bad":"")},"Archivo guardado.");
     },"Guardar la lista para abrirla en Excel"));

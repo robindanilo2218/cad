@@ -7,7 +7,8 @@ function simShL(x1,y1,x2,y2,d){return{t:"linea",x1:x1,y1:y1,x2:x2,y2:y2,d:d?1:0}
 function simDzP(k,n,t,v){return{k:k,n:n,t:t,v:v}}
 function simDzZ(n,q,l,a,e,m,cl,ca,nt,x){var o={n:n,q:q,l:l,a:a,e:e,m:m,cl:cl,ca:ca},k;if(nt)o.nt=nt;if(x)for(k in x)o[k]=x[k];return o}
 /* bisagras por puerta según su alto (hp): hasta 90 cm 2, 160 cm 3, 200 cm 4, 240 cm 5 (tabla común de los fabricantes) */
-var SIM_BIS="si(hp<=900,2,si(hp<=1600,3,si(hp<=2000,4,5)))",SIM_PUERTA={ct:"g",bs:SIM_BIS};
+function simBisF(v){return"si("+v+"<=900,2,si("+v+"<=1600,3,si("+v+"<=2000,4,5)))"}
+var SIM_BIS=simBisF("hp"),SIM_PUERTA={ct:"g",bs:SIM_BIS};
 function simDzH(n,q,u,nt){var o={n:n,q:q,u:u||"pza"};if(nt)o.nt=nt;return o}
 var SIM_TPL=[
   {id:"gabinete_bajo",n:"Gabinete bajo",ancho:.6,fondo:.58,alto:.86,
@@ -58,6 +59,58 @@ var SIM_TPL=[
         simDzZ("Fondo","1","al-z","an","ef","mdf",0,0),
         simDzZ("Puerta","np","hp","(an-(np+1)*h)/np","e","mel",2,2,"",SIM_PUERTA)],
       herrajes:[simDzH("Bisagras","np*"+SIM_BIS),simDzH("Jaladeras","np"),simDzH("Soportes de repisa","nr*4"),simDzH("Patas niveladoras","si(z>0,si(an>900,6,4),0)")],
+      materiales:[SIM_M18,SIM_M6]}}},
+  {id:"gabinete_fregadero",n:"Gabinete para fregadero",ancho:.8,fondo:.58,alto:.86,
+    formas:function(){return[simShL(-.5,.3,.5,.3),simShL(0,.3,0,.5)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura del zócalo","l","100"),
+        simDzP("np","Puertas","n","si(an>650,2,1)"),simDzP("h","Holgura de las puertas","l","3"),simDzP("hp","Alto de la puerta","l","al-z-h")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Travesaño del frente","1","an-2*e","80","e","mel",1,0),
+        simDzZ("Travesaño de atrás","1","an-2*e","80","e","mel",0,0),
+        simDzZ("Zócalo","si(z>0,1,0)","an","z","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0,"Recortar para los tubos"),
+        simDzZ("Puerta","np","hp","(an-(np+1)*h)/np","e","mel",2,2,"",SIM_PUERTA)],
+      herrajes:[simDzH("Bisagras","np*"+SIM_BIS),simDzH("Jaladeras","np"),simDzH("Patas niveladoras","si(z>0,si(an>900,6,4),0)")],
+      materiales:[SIM_M18,SIM_M6]}}},
+  {id:"gabinete_cajones",n:"Gabinete de cajones",ancho:.6,fondo:.58,alto:.86,
+    formas:function(){return[simShL(-.5,.3,.5,.3),simShL(-.5,.4,.5,.4)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura del zócalo","l","100"),
+        simDzP("nc","Cajones","n","3"),simDzP("h","Holgura entre frentes","l","3"),simDzP("ec","Espesor de la caja del cajón","l","15"),simDzP("hc","Alto de la caja del cajón","l","150")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Travesaño del frente","1","an-2*e","80","e","mel",1,0),
+        simDzZ("Travesaño de atrás","1","an-2*e","80","e","mel",0,0),
+        simDzZ("Zócalo","si(z>0,1,0)","an","z","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0),
+        simDzZ("Frente de cajón","nc","an-2*h","(al-z-(nc+1)*h)/nc","e","mel",2,2,"",{ct:"g"}),
+        simDzZ("Costado de cajón","nc*2","fo-ef-50","hc","ec","caja",0,0),
+        simDzZ("Frente y trasera de caja","nc*2","an-2*e-26-2*ec","hc","ec","caja",0,0),
+        simDzZ("Fondo de cajón","nc","fo-ef-50","an-2*e-26","ef","mdf",0,0)],
+      herrajes:[simDzH("Correderas (par)","nc","par"),simDzH("Jaladeras","nc"),simDzH("Patas niveladoras","si(z>0,si(an>900,6,4),0)")],
+      materiales:[SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}},
+  {id:"torre_horno",n:"Torre para horno y microondas",ancho:.6,fondo:.58,alto:2.1,
+    formas:function(){return[simShL(-.5,-.5,.5,.5),simShL(.5,-.5,-.5,.5),simShL(-.5,.35,.5,.35)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura del zócalo","l","100"),
+        simDzP("hb","Alto del hueco de abajo","l","450"),simDzP("hm","Alto del hueco del horno","l","600"),simDzP("hw","Alto del hueco del microondas","l","380"),
+        simDzP("h","Holgura de las puertas","l","3"),simDzP("hs","Alto del hueco de arriba","l","al-z-5*e-hb-hm-hw"),
+        simDzP("hpi","Alto de la puerta de abajo","l","hb+e-h"),simDzP("hps","Alto de la puerta de arriba","l","hs+e-h"),
+        simDzP("bi","Bisagras puerta de abajo","n",simBisF("hpi")),simDzP("bj","Bisagras puerta de arriba","n",simBisF("hps"))],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Tapa","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Divisor fijo","3","an-2*e","fo-ef","e","mel",1,0,"Bajo el horno, entre horno y microondas, y sobre el microondas"),
+        simDzZ("Zócalo","si(z>0,1,0)","an","z","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0,"Los huecos de horno y microondas llevan ventilación"),
+        simDzZ("Puerta de abajo","1","hpi","an-2*h","e","mel",2,2,"",{ct:"g",bs:"bi"}),
+        simDzZ("Puerta de arriba","1","hps","an-2*h","e","mel",2,2,"",{ct:"g",bs:"bj"})],
+      herrajes:[simDzH("Bisagras","bi+bj"),simDzH("Jaladeras","2"),simDzH("Patas niveladoras","4")],
       materiales:[SIM_M18,SIM_M6]}}},
   {id:"ropero",n:"Ropero",ancho:1.2,fondo:.55,alto:2.2,
     formas:function(){return[simShL(-.5,-.5,.5,.5),simShL(.5,-.5,-.5,.5),simShL(-.5,.35,.5,.35)]},
@@ -113,6 +166,63 @@ var SIM_TPL=[
         simDzZ("Travesaño corto","2","fo-2*ep-100","80","er","mad",0,0)],
       herrajes:[simDzH("Escuadras o tornillos de unión","8")],
       materiales:[{k:"tab",n:"Tablero de la tapa",h:[2440,1220]},{k:"mad",n:"Madera"}]}}},
+  {id:"mesa_noche",n:"Mesa de noche",ancho:.45,fondo:.4,alto:.5,
+    formas:function(){return[simShL(-.5,.3,.5,.3)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura de las patas","l","100"),
+        simDzP("nc","Cajones","n","1"),simDzP("hf","Alto del frente del cajón","l","130"),simDzP("h","Holgura entre frentes","l","3"),
+        simDzP("ec","Espesor de la caja del cajón","l","15"),simDzP("hc","Alto de la caja del cajón","l","100")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Tapa","1","an","fo","e","mel",2,2),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0),
+        simDzZ("Frente de cajón","nc","an-2*e-2*h","hf","e","mel",2,2,"",{ct:"g"}),
+        simDzZ("Costado de cajón","nc*2","fo-ef-50","hc","ec","caja",0,0),
+        simDzZ("Frente y trasera de caja","nc*2","an-2*e-26-2*ec","hc","ec","caja",0,0),
+        simDzZ("Fondo de cajón","nc","fo-ef-50","an-2*e-26","ef","mdf",0,0)],
+      herrajes:[simDzH("Correderas (par)","nc","par"),simDzH("Jaladeras","nc"),simDzH("Patas","4")],
+      materiales:[SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}},
+  {id:"escritorio",n:"Escritorio",ancho:1.2,fondo:.6,alto:.75,
+    formas:function(){return[simShL(-.5,.4,.5,.4)]},
+    dz:function(){return{
+      param:[simDzP("et","Espesor de la tapa","l","25"),simDzP("e","Espesor de los laterales","l","18"),simDzP("rt","Retiro de los laterales","l","40"),
+        simDzP("hf","Alto del faldón trasero","l","250")],
+      piezas:[
+        simDzZ("Tapa","1","an","fo","et","tab",2,2,"",{ct:"g"}),
+        simDzZ("Lateral","2","al-et","fo-rt-20","e","mel",1,0),
+        simDzZ("Faldón trasero","1","an-2*e","hf","e","mel",0,0)],
+      herrajes:[simDzH("Escuadras o tornillos de unión","8"),simDzH("Pasacables","1"),simDzH("Patas niveladoras","4")],
+      materiales:[{k:"tab",n:"Tablero de la tapa",h:[2440,1220]},SIM_M18]}}},
+  {id:"mueble_tv",n:"Mueble de TV",ancho:1.6,fondo:.4,alto:.5,
+    formas:function(){return[simShL(-.5,.3,.5,.3),simShL(-.17,.3,-.17,.5),simShL(.17,.3,.17,.5)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura de las patas","l","100"),
+        simDzP("nd","Divisores verticales","n","2"),simDzP("np","Puertas","n","0"),simDzP("h","Holgura de las puertas","l","3"),simDzP("hp","Alto de la puerta","l","al-z-h")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Tapa","1","an","fo","e","mel",2,2),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Divisor vertical","nd","al-z-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0,"Dejar abierto o recortar para los cables"),
+        simDzZ("Puerta","np","hp","(an-(np+1)*h)/np","e","mel",2,2,"",SIM_PUERTA)],
+      herrajes:[simDzH("Bisagras","np*"+SIM_BIS),simDzH("Jaladeras","np"),simDzH("Patas","4"),simDzH("Pasacables","1")],
+      materiales:[SIM_M18,SIM_M6]}}},
+  {id:"mueble_bano",n:"Mueble de baño (lavamanos)",ancho:.6,fondo:.46,alto:.8,
+    formas:function(){return[simShL(-.5,.3,.5,.3),simShL(0,.3,0,.5)]},
+    dz:function(){return{
+      param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Altura de las patas","l","100"),
+        simDzP("np","Puertas","n","si(an>650,2,1)"),simDzP("nr","Repisas","n","1"),simDzP("h","Holgura de las puertas","l","3"),simDzP("hp","Alto de la puerta","l","al-z-h")],
+      piezas:[
+        simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0),
+        simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0),
+        simDzZ("Travesaño del frente","1","an-2*e","80","e","mel",1,0),
+        simDzZ("Travesaño de atrás","1","an-2*e","80","e","mel",0,0),
+        simDzZ("Repisa","nr","an-2*e-2","fo-ef-20","e","mel",1,0),
+        simDzZ("Fondo","1","al-z","an","ef","mdf",0,0,"Recortar para los tubos y el desagüe"),
+        simDzZ("Puerta","np","hp","(an-(np+1)*h)/np","e","mel",2,2,"",SIM_PUERTA)],
+      herrajes:[simDzH("Bisagras","np*"+SIM_BIS),simDzH("Jaladeras","np"),simDzH("Soportes de repisa","nr*4"),simDzH("Patas","4")],
+      materiales:[SIM_M18,SIM_M6]}}},
   {id:"tablero",n:"Tablero o repisa",ancho:.8,fondo:.3,alto:.018,
     formas:function(){return[]},
     dz:function(){return{
@@ -142,7 +252,7 @@ function simTplEnsure(id){
 }
 
 /* ---------- una fila de módulos de una vez (cocina, closet…) ---------- */
-var FILA_T=[["gabinete_bajo","Gabinetes bajos"],["gabinete_aereo","Gabinetes aéreos"],["gabinete_alto","Despenseros (altos)"],["cajonera","Cajoneras"],["ropero","Roperos"]];
+var FILA_T=[["gabinete_bajo","Gabinetes bajos"],["gabinete_fregadero","Gabinetes para fregadero"],["gabinete_cajones","Gabinetes de cajones"],["gabinete_aereo","Gabinetes aéreos"],["gabinete_alto","Despenseros (altos)"],["torre_horno","Torres para horno"],["cajonera","Cajoneras"],["ropero","Roperos"]];
 /* «60 60 90 45», «60,60,90» o «3x60 90» → anchos en cm (de 10 a 300; hasta 24 módulos); null si algo no se entiende */
 function filaParse(txt){
   var out=[],parts=String(txt==null?"":txt).replace(/[,;+]/g," ").split(/\s+/),i,m,n,w,k;
