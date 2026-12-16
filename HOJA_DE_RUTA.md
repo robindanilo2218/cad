@@ -52,7 +52,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Ya hecho: medir con precisión
 
-- Unidades (m, cm, mm, ft, in), decimales y ceros; papel y cuadrícula de apoyo
+- Unidades (m, cm, mm, ft, in, ft in), decimales y ceros; pulgadas en fracciones (1/2, 1/4, 1/8, 1/16) como magicplan; papel y cuadrícula de apoyo
 - Imán y lupa en la Medida; calibrar, ángulo y cotas por dentro o por fuera
 - Altura de cada pieza en la Lista
 - Solo el plano, barras compactas y abanico para ver más plano

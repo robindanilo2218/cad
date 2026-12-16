@@ -50,10 +50,10 @@ with sync_playwright() as p:
     ex = pg.inner_text('#dlg .ajex')
     ok('pies: el ejemplo cambia (3.5 m = 11.48 ft)', '11.48 ft' in ex, ex)
     pg.locator('#dlg .box button', has_text='Pulgadas').first.click(); pg.wait_for_timeout(150)
-    ok('pulgadas: el ejemplo (3.5 m = 137.8 in)', '137.8 in' in pg.inner_text('#dlg .ajex'), pg.inner_text('#dlg .ajex'))
+    ok('pulgadas: el ejemplo (3.5 m = 137 3/4 in, en fracciones)', '137 3/4 in' in pg.inner_text('#dlg .ajex'), pg.inner_text('#dlg .ajex'))
     pg.locator('#dlg .box button', has_text='Pies y pulgadas').first.click(); pg.wait_for_timeout(150)
     ex = pg.inner_text('#dlg .ajex')
-    ok("pies y pulgadas: 3.5 m = 11' 5.8\"", "11' 5.8\"" in ex, ex)
+    ok("pies y pulgadas: 3.5 m = 11' 5 3/4\" (en fracciones)", "11' 5 3/4\"" in ex, ex)
     # decimales y ceros
     pg.locator('#dlg .box button', has_text='Metros').first.click(); pg.wait_for_timeout(120)
     for dc, esp in ((0, '4 m'), (1, '3.5 m'), (3, '3.5 m')):
@@ -118,7 +118,7 @@ with sync_playwright() as p:
     ok('el subtítulo dice «medidas en pies y pulgadas»', any('medidas en pies y pulgadas' in t for t in txt), txt)
     pg.evaluate("window.__plano.room(3,4)"); pg.wait_for_timeout(200)
     S = e.S(); dms = [d['s'] for d in S['dims']]
-    ok("las medidas del cuarto salen en pies y pulgadas (3 m = 9' 10.1\")", any("9' 10.1\"" in d for d in dms) and any("13' 1.5\"" in d for d in dms), dms)
+    ok("las medidas del cuarto salen en pies y pulgadas con fracciones (3 m = 9' 10 1/8\")", any("9' 10 1/8\"" in d for d in dms) and any("13' 1 1/2\"" in d for d in dms), dms)
     pg.reload(); pg.wait_for_timeout(900)
     ok('al recargar sigue en pies y pulgadas', e.S()['par'].get('un') == 'fi', e.S()['par'])
 

@@ -184,6 +184,7 @@ function ensureShape(st){
   /* unidad con la que se muestran y escriben las medidas (m es la de siempre y no se guarda), decimales (2 es lo normal) y ceros al final */
   if(st.par.un!=="ft"&&st.par.un!=="in"&&st.par.un!=="fi"&&st.par.un!=="cm"&&st.par.un!=="mm")delete st.par.un;
   if(!(st.par.dc===0||st.par.dc===1||st.par.dc===2||st.par.dc===3)||st.par.dc===unDecDef(st.par.un||"m"))delete st.par.dc;
+  if(!unFrOk(st.par.fr)||st.par.fr===unFrDef(st.par.un||"m"))delete st.par.fr;
   if(st.par.zc)st.par.zc=1;else delete st.par.zc;
   /* grueso real de la pared (cm) que usan las cotas por fuera y por dentro; sin él se usa el dibujado */
   if(!(st.par.gw>=4&&st.par.gw<=80))delete st.par.gw;else st.par.gw=Math.round(st.par.gw*10)/10;

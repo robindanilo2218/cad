@@ -641,7 +641,7 @@ function renderCotaInsp(box){
   });
   box.appendChild(mr);
   if(b.thick&&md!=="e"){
-    var gr=h("div",{class:"cmodo"}),gu=unSmall(),gi=h("input",{type:"text",inputmode:unKey()==="fi"?"text":"decimal",class:"num sm","aria-label":"Grueso de la pared, en "+unSmallName()});
+    var gr=h("div",{class:"cmodo"}),gu=unSmall(),gi=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal",class:"num sm","aria-label":"Grueso de la pared, en "+unSmallName()});
     gi.value=fmtDec(cotaGrueso()*unSmallPerCm(),1,false);
     gi.addEventListener("change",function(){
       var m=parseLen(gi.value,gu),cm=m==null?null:m*100;

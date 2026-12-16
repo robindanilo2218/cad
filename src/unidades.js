@@ -11,6 +11,12 @@ function unKey(){return unRow(S.par&&S.par.un)[0]}
 function unDecDef(k){return k==="mm"?0:((k==="cm"||k==="in"||k==="fi")?1:2)}
 function unDec(){var d=S.par&&S.par.dc;return(d===0||d===1||d===2||d===3)?d:unDecDef(unKey())}
 function unZeros(){return!!(S.par&&S.par.zc)}
+/* pulgadas en fracciones, como en magicplan: 1/2, 1/4, 1/8 o 1/16 de pulgada. Solo en «pies y pulgadas» y en «pulgadas».
+   S.par.fr: 0 = con decimales; 2, 4, 8 o 16 = ese denominador; sin él vale 1/8 en esas dos unidades (y no se guarda) */
+var FR_LIST=[2,4,8,16],FR_DEF=8;
+function unFrOk(v){return v===0||v===2||v===4||v===8||v===16}
+function unFrDef(k){return(k==="fi"||k==="in")?FR_DEF:0}
+function unFr(){var k=unKey();if(k!=="fi"&&k!=="in")return 0;var v=S.par&&S.par.fr;return unFrOk(v)?v:FR_DEF}
 /* cómo se llama la unidad entre paréntesis: m, ft, in o ft in */
 function unAb(){return unRow(unKey())[2]}
 /* nombre de la unidad en minúsculas («pies y pulgadas»), el sufijo que va tras un número suelto (en pies y pulgadas no hace falta: ya lleva ' y ") y un ejemplo de qué escribir */
@@ -23,6 +29,7 @@ function unInherit(par){
   if(P.un==="ft"||P.un==="in"||P.un==="fi"||P.un==="cm"||P.un==="mm")par.un=P.un;
   if(P.dc===0||P.dc===1||P.dc===2||P.dc===3)par.dc=P.dc;
   if(P.zc)par.zc=1;
+  if(unFrOk(P.fr)&&P.fr!==unFrDef(par.un||"m"))par.fr=P.fr;
   return par;
 }
 /* con qué unidad se escribe lo chico (lo que se mueve con las flechas): cm si el plano va en metros o en cm, mm si va en mm, pulgadas en los demás */
@@ -42,25 +49,43 @@ function fmtDec(v,d,z){
   if(!z&&t.indexOf(".")>=0)t=t.replace(/0+$/,"").replace(/\.$/,"");
   return/^-0(\.0*)?$/.test(t)?t.slice(1):t;
 }
-/* metros → texto en la unidad un, con d decimales; suf pone la unidad detrás ("3.5 m"); en pies y pulgadas siempre lleva sus signos */
-function fmtLenM(m,un,d,z,suf){
+/* el máximo común divisor: para dejar 4/8 en 1/2 */
+function unGcd(a,b){while(b){var t=a%b;a=b;b=t}return a}
+/* metros → texto en la unidad un, con d decimales; suf pone la unidad detrás ("3.5 m"); en pies y pulgadas siempre lleva sus signos.
+   fr > 0 (solo en pies y pulgadas y en pulgadas): las pulgadas van en fracciones de 1/fr, reducidas: 10' 6 1/2", 8' 1/4", 137 3/4 in.
+   Los pies justos van solos (8'), igual que en magicplan */
+function fmtLenM(m,un,d,z,suf,fr){
+  var tot,p;
+  if((un==="fi"||un==="in")&&fr>0){
+    var n=Math.round(Math.abs(m)/0.0254*fr+1e-9),sg=(m<0&&n>0)?"-":"",whole=Math.floor(n/fr),num=n-whole*fr,den=fr,g,fx="";
+    if(num){g=unGcd(num,den);fx=(num/g)+"/"+(den/g)}
+    if(un==="fi"){
+      /* como magicplan: pies justos van solos (8'), y 1/4" suelto va tras los pies (21' 1/4") */
+      var ft=Math.floor(whole/12),inch=whole-ft*12;
+      return sg+ft+"'"+((inch||fx)?" "+(inch?inch+(fx?" "+fx:""):fx)+'"':"");
+    }
+    var t=whole?whole+(fx?" "+fx:""):(fx||"0");
+    return sg+(suf?t+" in":t);
+  }
   if(un==="fi"){
-    var tot=Math.abs(m)/0.0254,ft=Math.floor(tot/12+1e-9),inch=tot-ft*12,p=Math.pow(10,d);
-    inch=Math.round(inch*p)/p;
-    if(inch>=12){ft++;inch=0}
-    return(m<0?"-":"")+ft+"' "+fmtDec(inch,d,z)+'"';
+    tot=Math.abs(m)/0.0254;var ft2=Math.floor(tot/12+1e-9),inch2=tot-ft2*12;p=Math.pow(10,d);
+    inch2=Math.round(inch2*p)/p;
+    if(inch2>=12){ft2++;inch2=0}
+    return((m<0&&(ft2||inch2))?"-":"")+ft2+"'"+((inch2||z)?" "+fmtDec(inch2,d,z)+'"':"");
   }
   var v=fmtDec(m/unRow(un)[3],d,z);
   return suf?v+" "+unRow(un)[2]:v;
 }
-/* un largo en unidades de hoja, con su unidad: «3.5 m», «11.48 ft», «137.8 in» o «11' 5.8"» */
-function lenText(units){return fmtLenM(units/S.ppm,unKey(),unDec(),unZeros(),true)}
+/* un largo en metros como se muestra ahora: unidad, decimales, ceros y fracciones del plano; suf pone la unidad detrás */
+function unLen(m,suf){return fmtLenM(m,unKey(),unDec(),unZeros(),suf,unFr())}
+/* un largo en unidades de hoja, con su unidad: «3.5 m», «11.48 ft», «137 3/4 in» o «11' 5 3/4"» */
+function lenText(units){return unLen(units/S.ppm,true)}
 /* lo mismo, pero desde metros (para lo que llega en metros: machotes, la IA) */
-function lenTextM(m){return fmtLenM(m,unKey(),unDec(),unZeros(),true)}
+function lenTextM(m){return unLen(m,true)}
 /* un largo en metros como número suelto: sin la unidad detrás (salvo pies y pulgadas, que traen sus marcas) */
-function lenNumM(m){return fmtLenM(m,unKey(),unDec(),unZeros(),false)}
+function lenNumM(m){return unLen(m,false)}
 /* el número para los campos de las tarjetas (la unidad va en la etiqueta) */
-function fmtM(units){return fmtLenM(units/S.ppm,unKey(),unDec(),unZeros(),false)}
+function fmtM(units){return unLen(units/S.ppm,false)}
 
 /* lo que se escribe → metros, o null. Sin unidad vale la unidad del plano (defU la cambia); con unidad vale esa:
    m, cm, mm, ft o ', in o ". También «12' 6"», «12 ft 6 in», «12'6» y, con el plano en pies y pulgadas, «12 6» o «12-6» */
@@ -93,12 +118,14 @@ function parseLen(t,defU){
 function parseCm(t){var m=parseLen(t,unSmall());return m==null?null:m*100}
 /* qué escribir para mover con las flechas: «10 (cm) o 0,5 m» o «4 (in) o 1 ft» */
 function unNudgeEj(){var u=unSmall();return u==="cm"?"10 (cm) o 0,5 m":(u==="mm"?"10 (mm) o 2 cm":"4 (in) o 1 ft")}
+/* ¿se escribe con marcas (' " /)? Entonces el teclado del teléfono tiene que ser el de texto y no el numérico */
+function unTecladoTexto(){return unKey()==="fi"||unFr()>0}
 /* un ejemplo de qué escribir, según la unidad */
-function unEjemplo(){var k=unKey();return k==="fi"?"12' 6\"":(k==="m"?"3.5":(k==="ft"?"11.5":(k==="cm"?"350":(k==="mm"?"3500":"138"))))}
+function unEjemplo(){var k=unKey(),f=unFr()>0;return k==="fi"?(f?"12' 6 1/2\"":"12' 6\""):(k==="m"?"3.5":(k==="ft"?"11.5":(k==="cm"?"350":(k==="mm"?"3500":(f?"138 1/2":"138")))))}
 
 /* ---------- lo que ya está escrito en las medidas del plano ---------- */
 /* cuánto vale en metros el último dígito que se muestra con la unidad k y d decimales */
-function unStepM(k,d){return(k==="fi"?.0254:unRow(k)[3])/Math.pow(10,d)}
+function unStepM(k,d,fr){return(fr>0&&(k==="fi"||k==="in"))?.0254/fr:(k==="fi"?.0254:unRow(k)[3])/Math.pow(10,d)}
 /* lo escrito en una medida → metros (o null si no es un largo), leyendo un número solo en la unidad k; «libre» y «ext.» no estorban;
    en metros, un número solo de 30 o más se lee en centímetros */
 function unTextM(s,k){
@@ -116,7 +143,7 @@ function unDimSuf(s){var q=String(s==null?"":s).match(/\s+(libre|ext)\.?\s*$/i);
    Lo que no es un largo («ancho libre») no se toca. */
 function unConvertDims(old){
   /* «lo mismo que el dibujo»: dentro de medio paso de lo que se veía, o de medio centímetro si se escribió con menos decimales que ahora */
-  var n=0,defU=old?old.k:"m",tol=old?Math.max(unStepM(old.k,old.d)/2,.005)+1e-6:-1;
+  var n=0,defU=old?old.k:"m",tol=old?Math.max(unStepM(old.k,old.d,old.fr)/2,.005)+1e-6:-1;
   hojaViews().forEach(function(v){
     var ppm=v.ppm>0?v.ppm:S.ppm;
     (v.dims||[]).forEach(function(d){
@@ -147,9 +174,10 @@ function unConvertTexts(){
 var unAviso="";   // lo que pasó con las medidas escritas, para decirlo dentro del cuadro (el aviso de arriba queda tapado)
 function unSet(k,v){
   if(!S.par)S.par={};
-  var old={k:unKey(),d:unDec()};
+  var old={k:unKey(),d:unDec(),fr:unFr()};
   if(k==="un"){if(v==="m")delete S.par.un;else S.par.un=v;adjAmt=unSmall()==="in"?"4":"10";if(S.par.dc===unDecDef(unKey()))delete S.par.dc}
   else if(k==="dc"){if(v===unDecDef(unKey()))delete S.par.dc;else S.par.dc=v}
+  else if(k==="fr"){if(v===unFrDef(unKey()))delete S.par.fr;else S.par.fr=v}
   else if(k==="zc"){if(v)S.par.zc=1;else delete S.par.zc}
   var n=unConvertDims(old),nt=k==="un"?unConvertTexts():0;   // las cotas y el subtítulo siguen a la unidad
   commit();render();renderOverlay();renderInsp();
@@ -168,11 +196,15 @@ function openAjustes(){
     var on=unKey()===u[0];
     return mkBtn(u[1],on?"on":"",function(){unSet("un",u[0]);openAjustes()},"Medidas en "+u[1].toLowerCase());
   })));
-  kids.push(seg("Decimales",[0,1,2,3].map(function(n){
+  var inch=unKey()==="fi"||unKey()==="in";
+  if(inch)kids.push(seg("Pulgadas en fracciones",FR_LIST.map(function(n){
+    return mkBtn("1/"+n,"mini"+(unFr()===n?" on":""),function(){unSet("fr",n);openAjustes()},"Pulgadas en "+(n===2?"medios":(n===4?"cuartos":(n===8?"octavos":"dieciseisavos")))+": "+fmtLenM(.1397,unKey(),1,false,true,n));
+  }).concat([mkBtn("Decimales","mini"+(unFr()===0?" on":""),function(){unSet("fr",0);openAjustes()},"Pulgadas con decimales: "+fmtLenM(.1397,unKey(),1,false,true,0))])));
+  if(!inch||unFr()===0)kids.push(seg("Decimales",[0,1,2,3].map(function(n){
     var on=unDec()===n;
     return mkBtn(String(n),"mini"+(on?" on":""),function(){unSet("dc",n);openAjustes()},n+(n===1?" decimal":" decimales"));
   })));
-  kids.push(seg("Ceros al final",[
+  if(!inch||unFr()===0)kids.push(seg("Ceros al final",[
     mkBtn("Sin ceros","mini"+(!unZeros()?" on":""),function(){unSet("zc",0);openAjustes()},"No poner ceros al final: 3.5"),
     mkBtn("Con ceros","mini"+(unZeros()?" on":""),function(){unSet("zc",1);openAjustes()},"Poner ceros al final: 3.50")
   ]));
@@ -218,7 +250,7 @@ function openAjustes(){
     h("b",{text:"Así se ve: "}),
     h("span",{text:lenTextM(3.5)+"  ·  "+lenTextM(.45)+"  ·  "+lenTextM(12.3456)})
   ]));
-  kids.push(h("p",{class:"fine",text:"Se puede escribir con su unidad: 3.5 m, 80 cm, 12 ft, 138 in o 12' 6\". Sin unidad vale la del plano; para mover con las flechas, "+unSmall()+"."}));
+  kids.push(h("p",{class:"fine",text:"Se puede escribir con su unidad: 3.5 m, 80 cm, 12 ft, 138 in o 12' 6 1/2\" (con fracción). Sin unidad vale la del plano; para mover con las flechas, "+unSmall()+"."}));
   kids.push(h("div",{class:"sec",text:"Medidas ya escritas"}));
   if(unAviso)kids.push(h("p",{class:"ajok",text:"✓ "+unAviso+". «Atrás» lo deja como estaba."}));
   kids.push(h("p",{text:"Al cambiar la unidad o los decimales, las medidas del plano se escriben solas de nuevo. Si abriste un plano con medidas en otra unidad, conviértelas aquí (un número sin unidad se lee en metros)."}));

@@ -389,7 +389,7 @@ function openMachotes(o){
   }
   function enter(inp,fn){inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();fn()}})}
   /* armar un cuarto: nombre, medidas, techo y las puertas y ventanas con su pared, su lugar y su medida */
-  var IM=unKey()==="fi"?"text":"decimal";
+  var IM=unTecladoTexto()?"text":"decimal";
   var inName=h("input",{type:"text",maxlength:"30",placeholder:"Nombre (ej. Dormitorio)","aria-label":"Nombre del cuarto",class:"mcname"}),
       iw=h("input",{type:"text",inputmode:IM,"aria-label":"Ancho del cuarto, en "+unName(),class:"mcnum"}),
       il=h("input",{type:"text",inputmode:IM,"aria-label":"Largo del cuarto, en "+unName(),class:"mcnum"}),

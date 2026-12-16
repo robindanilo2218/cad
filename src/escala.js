@@ -37,7 +37,7 @@ function dimLenPx(d){return Math.hypot(d.x2-d.x1,d.y2-d.y1)}
 function dimAngOf(d){return angDir(d.x2-d.x1,d.y2-d.y1)}
 function dimStraight(d){return angNorm(Math.round(dimAngOf(d)/90)*90)}
 /* medio paso de lo que se muestra, en metros (con dos decimales en metros, 5 mm) */
-function dimStep(){return .5*Math.pow(10,-unDec())*(unKey()==="fi"?.0254:unMeters())}
+function dimStep(){return .5*unStepM(unKey(),unDec(),unFr())}
 /* ¿el texto dice lo que mide el dibujo? (con el redondeo de lo que se muestra) */
 function dimSynced(d){
   var n=dimTextM(d.s);if(n==null)return false;

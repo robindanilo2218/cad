@@ -225,7 +225,7 @@ function rmAU(){return rmFeet()?"ft²":"m²"}
 function rmVU(){return rmFeet()?"ft³":"m³"}
 function rmA(m2){return fmtDec(rmFeet()?m2*RM_FT2:m2,rmFeet()?1:2,unZeros())}
 function rmV(m3){return fmtDec(rmFeet()?m3*RM_FT2*3.280839895:m3,rmFeet()?0:2,unZeros())}
-function rmL(m){return fmtLenM(m,unKey(),unDec(),unZeros(),false)}
+function rmL(m){return unLen(m,false)}
 function rmManos(){var v=S.par&&S.par.pm;return v>=1&&v<=6?Math.round(v):2}
 /* m² por galón: sin elegir, 35 m² (350 ft² si el plano va en pies) */
 function rmRinde(){var v=S.par&&S.par.py;return v>0?v:(rmFeet()?350/RM_FT2:35)}

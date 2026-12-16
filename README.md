@@ -91,6 +91,7 @@ Sitio previsto: **plano.crgm.systems**
 ## Ajustes: unidades, papel y cuadrícula
 
 - Menú ⋯ › «Ajustes»: metros, cm, mm, pies, pulgadas o pies y pulgadas
+- Pies y pulgadas (y pulgadas) en fracciones, como magicplan: 10' 6 1/2", 21' 1/4", pies justos solos (5'); se elige 1/2, 1/4, 1/8 (lo normal), 1/16 o decimales
 - Decimales (0 a 3) y si se ponen ceros al final
 - Al cambiar la unidad o los decimales, las cotas y medidas ya escritas se pasan solas (con un solo «Deshacer»)
 - Papel de la hoja: renglones, cuadros o blanco

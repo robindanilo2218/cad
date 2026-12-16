@@ -88,10 +88,10 @@ with sync_playwright() as p:
 
     abrir_ajustes(pg); unidad(pg, 'Pies y pulgadas')
     t = textos(e)
-    ok("pies y pulgadas: 3.4567 m se escribe 11' 4.1\"", t[0] == "11' 4.1\"", t[0])
-    ok("conserva «libre»: 2.5 m = 8' 2.4\" libre", t[1] == "8' 2.4\" libre", t[1])
-    ok("conserva «ext.»: 4.1 m = 13' 5.4\" ext.", t[2] == "13' 5.4\" ext.", t[2])
-    ok("lo escrito a mano (9 m) pasa tal cual: 29' 6.3\"", t[3] == "29' 6.3\"", t[3])
+    ok("pies y pulgadas: 3.4567 m se escribe 11' 4 1/8\"", t[0] == "11' 4 1/8\"", t[0])
+    ok("conserva «libre»: 2.5 m = 8' 2 3/8\" libre", t[1] == "8' 2 3/8\" libre", t[1])
+    ok("conserva «ext.»: 4.1 m = 13' 5 3/8\" ext.", t[2] == "13' 5 3/8\" ext.", t[2])
+    ok("lo escrito a mano (9 m) pasa tal cual: 29' 6 3/8\"", t[3] == "29' 6 3/8\"", t[3])
     ok('lo que no es un largo no se toca', t[4] == 'ancho libre', t[4])
     ok('un 320 solo en metros era 3.2 m: ahora 10\' 6"', t[5] == "10' 6\"", t[5])
     ok('aparece el aviso con Deshacer', 'pasaron a pies y pulgadas' in pg.inner_text('#toast') and 'Deshacer' in pg.inner_text('#toast'), pg.inner_text('#toast'))
@@ -103,7 +103,7 @@ with sync_playwright() as p:
     ok('a pies sigue con «libre» y «ext.»', t[1] == '8.2 ft libre' and t[2] == '13.45 ft ext.', t[1:3])
     unidad(pg, 'Pulgadas')
     t = textos(e)
-    ok('a pulgadas: 136.1 in', t[0] == '136.1 in', t[0])
+    ok('a pulgadas: 136 1/8 in', t[0] == '136 1/8 in', t[0])
     unidad(pg, 'Milímetros')
     t = textos(e)
     ok('a milímetros: 3457 mm', t[0] == '3457 mm', t[0])
@@ -170,7 +170,7 @@ with sync_playwright() as p:
     e.shot('cotas_pasaron_a_metros')
     abrir_ajustes(pg); unidad(pg, 'Pies y pulgadas'); cerrar(pg)
     t = [d['s'] for d in e.S()['dims']]
-    ok('y de vuelta a pies y pulgadas queda como al principio', t[0] == "10' 6\"" and t[2] == "9' 0\"", t)
+    ok('y de vuelta a pies y pulgadas queda como al principio', t[0] == "10' 6\"" and t[2] == "9'", t)
 
     # =========== 4) los cuartos armados ya traen cotas en la unidad de ahora
     pg.evaluate("window.__plano.blank()"); pg.wait_for_timeout(150)
