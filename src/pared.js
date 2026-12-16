@@ -35,6 +35,7 @@ function wallPoly(w){
 /* los polígonos que ocupa una pieza (una ventana no tiene: corre por su pared) */
 function pieceShapes(kind,o){
   if(kind==="sym")return[boxPoly(o.x,o.y,symBox(o),o.rot)];
+  if(kind==="obj")return[boxPoly(o.x,o.y,[-o.w/2,-o.h/2,o.w/2,o.h/2],o.rot)];
   if(kind==="txt")return[extentPts("txt",o)];
   if(kind==="dim")return[[{x:o.x1,y:o.y1},{x:o.x2,y:o.y2}]];
   if(kind==="wall"){var p=wallPoly(o);return p?[p]:[]}

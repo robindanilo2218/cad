@@ -1,0 +1,196 @@
+/* ================= UNIDADES Y DECIMALES =================
+   El plano se guarda siempre en unidades de hoja (S.ppm unidades = un metro). Aquí solo se decide cómo se MUESTRA un largo
+   y cómo se ESCRIBE: metros, pies, pulgadas, o pies y pulgadas; con los decimales que quieras, con ceros al final o sin ellos.
+   Lo elegido vive en el plano (S.par.un, S.par.dc, S.par.zc), así que viaja en la copia .json.
+   No cambia la lista de materiales: el tubo y el cable se siguen contando en metros (así se compran). */
+var UNITS=[["m","Metros","m",1],["cm","Centímetros","cm",.01],["mm","Milímetros","mm",.001],["ft","Pies","ft",.3048],["in","Pulgadas","in",.0254],["fi","Pies y pulgadas","ft in",.3048]];
+var UNIT_TO_M={mm:.001,cm:.01,m:1,ft:.3048,"'":.3048,"in":.0254,'"':.0254};
+function unRow(k){for(var i=0;i<UNITS.length;i++)if(UNITS[i][0]===k)return UNITS[i];return UNITS[0]}
+function unKey(){return unRow(S.par&&S.par.un)[0]}
+/* decimales de entrada: 2 (un centímetro en metros; 3 mm en pies) y 1 en pulgadas, que ya es más fino que lo que guarda el dibujo */
+function unDecDef(k){return k==="mm"?0:((k==="cm"||k==="in"||k==="fi")?1:2)}
+function unDec(){var d=S.par&&S.par.dc;return(d===0||d===1||d===2||d===3)?d:unDecDef(unKey())}
+function unZeros(){return!!(S.par&&S.par.zc)}
+/* cómo se llama la unidad entre paréntesis: m, ft, in o ft in */
+function unAb(){return unRow(unKey())[2]}
+/* nombre de la unidad en minúsculas («pies y pulgadas»), el sufijo que va tras un número suelto (en pies y pulgadas no hace falta: ya lleva ' y ") y un ejemplo de qué escribir */
+function unName(){return unRow(unKey())[1].toLowerCase()}
+function unSuf(){return unKey()==="fi"?"":" "+unAb()}
+function unEjemplo2(){var k=unKey();return k==="fi"?"10' y 13' 6\"":(k==="m"?"3 y 4":(k==="ft"?"10 y 13":(k==="cm"?"300 y 400":(k==="mm"?"3000 y 4000":"120 y 160"))))}
+/* los planos nuevos (en blanco o hechos con IA) empiezan con la unidad y los decimales que tengas ahora */
+function unInherit(par){
+  var P=(S&&S.par)||{};
+  if(P.un==="ft"||P.un==="in"||P.un==="fi"||P.un==="cm"||P.un==="mm")par.un=P.un;
+  if(P.dc===0||P.dc===1||P.dc===2||P.dc===3)par.dc=P.dc;
+  if(P.zc)par.zc=1;
+  return par;
+}
+/* con qué unidad se escribe lo chico (lo que se mueve con las flechas): cm si el plano va en metros o en cm, mm si va en mm, pulgadas en los demás */
+function unSmall(){var k=unKey();return(k==="m"||k==="cm")?"cm":(k==="mm"?"mm":"in")}
+function unSmallName(){var u=unSmall();return u==="cm"?"centímetros":(u==="mm"?"milímetros":"pulgadas")}
+/* cuántas de esas unidades chicas hay en un centímetro */
+function unSmallPerCm(){var u=unSmall();return u==="cm"?1:(u==="mm"?10:1/2.54)}
+/* metros que vale una unidad de la regla (para la escala gráfica): m, ft o in */
+function unMeters(){var k=unKey();return k==="fi"?.3048:unRow(k)[3]}
+function unRuler(){var k=unKey();return k==="fi"?"ft":((k==="cm"||k==="mm")?"m":unRow(k)[2])}
+/* lo que mide en metros la unidad de la escala gráfica: en cm y mm la regla va en metros (un tramo de 1 cm no se ve) */
+function unRulerM(){var k=unKey();return(k==="cm"||k==="mm")?1:unMeters()}
+
+/* un número con los decimales pedidos; sin ceros al final salvo que se pidan */
+function fmtDec(v,d,z){
+  var p=Math.pow(10,d),t=(Math.round(v*p)/p).toFixed(d);
+  if(!z&&t.indexOf(".")>=0)t=t.replace(/0+$/,"").replace(/\.$/,"");
+  return/^-0(\.0*)?$/.test(t)?t.slice(1):t;
+}
+/* metros → texto en la unidad un, con d decimales; suf pone la unidad detrás ("3.5 m"); en pies y pulgadas siempre lleva sus signos */
+function fmtLenM(m,un,d,z,suf){
+  if(un==="fi"){
+    var tot=Math.abs(m)/0.0254,ft=Math.floor(tot/12+1e-9),inch=tot-ft*12,p=Math.pow(10,d);
+    inch=Math.round(inch*p)/p;
+    if(inch>=12){ft++;inch=0}
+    return(m<0?"-":"")+ft+"' "+fmtDec(inch,d,z)+'"';
+  }
+  var v=fmtDec(m/unRow(un)[3],d,z);
+  return suf?v+" "+unRow(un)[2]:v;
+}
+/* un largo en unidades de hoja, con su unidad: «3.5 m», «11.48 ft», «137.8 in» o «11' 5.8"» */
+function lenText(units){return fmtLenM(units/S.ppm,unKey(),unDec(),unZeros(),true)}
+/* lo mismo, pero desde metros (para lo que llega en metros: machotes, la IA) */
+function lenTextM(m){return fmtLenM(m,unKey(),unDec(),unZeros(),true)}
+/* un largo en metros como número suelto: sin la unidad detrás (salvo pies y pulgadas, que traen sus marcas) */
+function lenNumM(m){return fmtLenM(m,unKey(),unDec(),unZeros(),false)}
+/* el número para los campos de las tarjetas (la unidad va en la etiqueta) */
+function fmtM(units){return fmtLenM(units/S.ppm,unKey(),unDec(),unZeros(),false)}
+
+/* lo que se escribe → metros, o null. Sin unidad vale la unidad del plano (defU la cambia); con unidad vale esa:
+   m, cm, mm, ft o ', in o ". También «12' 6"», «12 ft 6 in», «12'6» y, con el plano en pies y pulgadas, «12 6» o «12-6» */
+function lenNorm(t){
+  return String(t==null?"":t).trim().toLowerCase().replace(/,/g,".").replace(/[′’´]/g,"'").replace(/[″”¨]/g,'"')
+    .replace(/cent[ií]metros?\b/g,"cm").replace(/mil[ií]metros?\b/g,"mm").replace(/metros?\b|mts?\b/g,"m")
+    .replace(/pies?\b|feet\b|foot\b/g,"ft").replace(/pulgadas?\b|pulg\b|inch(?:es)?\b/g,"in");
+}
+function parseLen(t,defU){
+  var s=lenNorm(t);if(!s)return null;
+  defU=defU||unKey();
+  var fiMode=defU==="fi";if(fiMode)defU="ft";
+  /* pies y pulgadas: 12' 6", 12'6, 21' 1/4" (pies y solo una fracción), 7' 5 1/2" */
+  var m=s.match(/^(\d+(?:\.\d+)?|\.\d+)\s*(?:ft|')\s*[- ]?\s*(?:(?:(\d+(?:\.\d+)?|\.\d+)(?:\s+(\d+)\s*\/\s*(\d+))?|(\d+)\s*\/\s*(\d+))\s*(?:in|")?)?$/);
+  if(!m&&fiMode)m=s.match(/^(\d+)\s*[- ]\s*(?:(\d+(?:\.\d+)?|\.\d+)(?:\s+(\d+)\s*\/\s*(\d+))?|(\d+)\s*\/\s*(\d+))$/);
+  if(m){
+    var f=parseFloat(m[1]),i=m[2]!=null?parseFloat(m[2]):0;
+    if(m[3]!=null&&+m[4])i+=(+m[3])/(+m[4]);
+    if(m[5]!=null&&+m[6])i+=(+m[5])/(+m[6]);
+    return f*.3048+i*.0254;
+  }
+  m=s.match(/^(\d+(?:\.\d+)?|\.\d+)\s*(mm|cm|m|ft|in|'|")?$/);
+  if(m)return parseFloat(m[1])*UNIT_TO_M[m[2]||defU];
+  /* una fracción sola o con su entero: 1/2", 3 1/2 in */
+  m=s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)\s*(mm|cm|m|ft|in|'|")?$/);
+  if(m&&+m[3])return((m[1]!=null?+m[1]:0)+(+m[2])/(+m[3]))*UNIT_TO_M[m[4]||defU];
+  return null;
+}
+/* lo que se escribe en lo chico (mover con flechas): centímetros, para quien ya los usaba */
+function parseCm(t){var m=parseLen(t,unSmall());return m==null?null:m*100}
+/* qué escribir para mover con las flechas: «10 (cm) o 0,5 m» o «4 (in) o 1 ft» */
+function unNudgeEj(){var u=unSmall();return u==="cm"?"10 (cm) o 0,5 m":(u==="mm"?"10 (mm) o 2 cm":"4 (in) o 1 ft")}
+/* un ejemplo de qué escribir, según la unidad */
+function unEjemplo(){var k=unKey();return k==="fi"?"12' 6\"":(k==="m"?"3.5":(k==="ft"?"11.5":(k==="cm"?"350":(k==="mm"?"3500":"138"))))}
+
+/* ---------- lo que ya está escrito en las medidas del plano ---------- */
+/* las medidas con texto que se lee como largo («1.25», «40 cm», «11.5 ft») se vuelven a escribir en la unidad de ahora;
+   un número solo se lee en metros. Lo que no es un largo («ancho libre») no se toca */
+function unConvertDims(){
+  var n=0;
+  S.dims.forEach(function(d){
+    var q=String(d.s||"").match(/^(.*?)(\s+(?:libre|ext\.))?$/),m=parseLen(q?q[1]:d.s,"m");
+    if(m==null)return;
+    var t=lenTextM(m)+(q&&q[2]?q[2]:"");if(t!==d.s){d.s=t;n++}
+  });
+  return n;
+}
+
+/* ---------- el cuadro de Ajustes ---------- */
+function unSet(k,v){
+  if(!S.par)S.par={};
+  if(k==="un"){if(v==="m")delete S.par.un;else S.par.un=v;adjAmt=unSmall()==="in"?"4":"10";if(S.par.dc===unDecDef(unKey()))delete S.par.dc}
+  else if(k==="dc"){if(v===unDecDef(unKey()))delete S.par.dc;else S.par.dc=v}
+  else if(k==="zc"){if(v)S.par.zc=1;else delete S.par.zc}
+  commit();render();renderOverlay();renderInsp();
+}
+function openAjustes(){
+  var d=$("dlg");d.textContent="";
+  function cerrar(){d.hidden=true}
+  function seg(label,items){
+    var r=h("div",{class:"ajr"},[h("div",{class:"sec",text:label})]),b=h("div",{class:"acts l"});
+    items.forEach(function(x){b.appendChild(x)});r.appendChild(b);return r;
+  }
+  var kids=[h("h3",{text:"Ajustes"}),h("p",{text:"Cómo se muestran y cómo se escriben las medidas del plano. Se guardan con el plano."})];
+  kids.push(seg("Unidad de medida",UNITS.map(function(u){
+    var on=unKey()===u[0];
+    return mkBtn(u[1],on?"on":"",function(){unSet("un",u[0]);openAjustes()},"Medidas en "+u[1].toLowerCase());
+  })));
+  kids.push(seg("Decimales",[0,1,2,3].map(function(n){
+    var on=unDec()===n;
+    return mkBtn(String(n),"mini"+(on?" on":""),function(){unSet("dc",n);openAjustes()},n+(n===1?" decimal":" decimales"));
+  })));
+  kids.push(seg("Ceros al final",[
+    mkBtn("Sin ceros","mini"+(!unZeros()?" on":""),function(){unSet("zc",0);openAjustes()},"No poner ceros al final: 3.5"),
+    mkBtn("Con ceros","mini"+(unZeros()?" on":""),function(){unSet("zc",1);openAjustes()},"Poner ceros al final: 3.50")
+  ]));
+  kids.push(seg("Color de las cotas y medidas",DIMCOLS.map(function(c){
+    var on=dimColKey(null)===c[0];
+    var b=mkBtn(c[1],"mini cdot"+(on?" on":""),function(){dimSetDefault(c[0]);openAjustes()},"Poner todas las cotas y medidas en "+c[1].toLowerCase());
+    b.style.setProperty("--dc",c[2]);return b;
+  })));
+  kids.push(seg("Papel de la hoja",[
+    mkBtn("Renglones","mini"+(!paperKind()?" on":""),function(){paperSet("");openAjustes()},"Hoja con renglones y margen, como un cuaderno"),
+    mkBtn("Cuadros","mini"+(paperKind()==="c"?" on":""),function(){paperSet("c");openAjustes()},"Hoja cuadriculada, como papel de dibujo"),
+    mkBtn("Blanco","mini"+(paperKind()==="b"?" on":""),function(){paperSet("b");openAjustes()},"Hoja sin líneas")
+  ]));
+  var gm=S.par&&S.par.gm>0?S.par.gm:0;
+  kids.push(seg("Cuadrícula de apoyo (líneas punteadas)",[mkBtn("Ninguna","mini"+(!gm?" on":""),function(){gridSet(0);openAjustes()},"Sin cuadrícula")].concat(grOpts().map(function(o){
+    return mkBtn(o[0],"mini"+(Math.abs(gm-o[1])<1e-6?" on":""),function(){gridSet(o[1]);openAjustes()},"Cuadrícula cada "+o[0]);
+  }))));
+  if(gm)kids.push(seg("Letras (A, B, C…) y números (1, 2, 3…) en los bordes",[
+    mkBtn("Con letras y números","mini"+(!(S.par&&S.par.gl===0)?" on":""),function(){gridFlag("gl",true);openAjustes()},"Poner las letras de las columnas y los números de las filas"),
+    mkBtn("Sin ellos","mini"+(S.par&&S.par.gl===0?" on":""),function(){gridFlag("gl",false);openAjustes()},"Solo las líneas")
+  ]));
+  if(gm)kids.push(seg("La cuadrícula en el PDF y al imprimir",[
+    mkBtn("No sale","mini"+(!(S.par&&S.par.gp)?" on":""),function(){gridFlag("gp",false);openAjustes()},"La cuadrícula es solo para trabajar en pantalla"),
+    mkBtn("Sí sale","mini"+(S.par&&S.par.gp?" on":""),function(){gridFlag("gp",true);openAjustes()},"Que la cuadrícula salga en el PDF y al imprimir")
+  ]));
+  kids.push(seg("Imán de la Medida (en este aparato)",[
+    mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),
+    mkBtn("Sin imán","mini"+(!imanOn()?" on":""),function(){imanSet(false);openAjustes()},"La punta cae justo donde sueltas")
+  ]));
+  kids.push(seg("Lupa al arrastrar con el dedo (en este aparato)",[
+    mkBtn("Con lupa","mini"+(lupaOn()?" on":""),function(){lupaSet(true);openAjustes()},"Un círculo con el plano ampliado arriba del dedo"),
+    mkBtn("Sin lupa","mini"+(!lupaOn()?" on":""),function(){lupaSet(false);openAjustes()},"Sin círculo de ampliación")
+  ]));
+  kids.push(seg("Barras de la pantalla (en este aparato)",[
+    mkBtn("Compactas","mini"+(panCompact()?" on":""),function(){panCompactSet(true);openAjustes()},"Barras más delgadas: se ve más plano"),
+    mkBtn("Normales","mini"+(!panCompact()?" on":""),function(){panCompactSet(false);openAjustes()},"Barras con botones más grandes")
+  ]));
+  kids.push(seg("Solo el plano (en este aparato)",[
+    mkBtn("Esconder las barras","mini"+(PAN.solo?" on":""),function(){soloSet(true);cerrar()},"Dejar solo el plano; para volver, toca la rayita de abajo o desliza hacia arriba"),
+    mkBtn("Con barras","mini"+(!PAN.solo?" on":""),function(){soloSet(false);openAjustes()},"Mostrar las barras")
+  ]));
+  kids.push(h("div",{class:"ajex"},[
+    h("b",{text:"Así se ve: "}),
+    h("span",{text:lenTextM(3.5)+"  ·  "+lenTextM(.45)+"  ·  "+lenTextM(12.3456)})
+  ]));
+  kids.push(h("p",{class:"fine",text:"Se puede escribir con su unidad: 3.5 m, 80 cm, 12 ft, 138 in o 12' 6\". Sin unidad vale la del plano; para mover con las flechas, "+unSmall()+"."}));
+  kids.push(h("div",{class:"sec",text:"Medidas ya escritas"}));
+  kids.push(h("p",{text:"Los números que ya pusiste en las medidas del plano no cambian solos. Si quieres verlos en esta unidad, conviértelos (un número sin unidad se lee en metros)."}));
+  kids.push(h("div",{class:"acts l"},[
+    mkBtn("Convertir las medidas escritas","",function(){
+      var n=unConvertDims();
+      if(n){commit();render();toast(n+(n===1?" medida convertida":" medidas convertidas"),"Deshacer",undo)}
+      else toast("No hay medidas que convertir");
+      cerrar();
+    },"Volver a escribir las medidas del plano en la unidad de ahora")
+  ]));
+  kids.push(h("p",{class:"fine",text:"La lista de materiales sigue en metros: así se compran el tubo y el cable."}));
+  kids.push(h("div",{class:"acts"},[mkBtn("Listo","on",cerrar)]));
+  d.appendChild(h("div",{class:"box"},kids));d.hidden=false;
+}

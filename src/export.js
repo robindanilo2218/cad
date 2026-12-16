@@ -44,6 +44,7 @@ function rasterSheet(sh){
           ctx.font=(t.hand?"700 ":"400 ")+t.size+"px "+(t.hand?"Caveat":"'Patrick Hand'")+",cursive";
           ctx.textAlign=t.anchor==="middle"?"center":(t.anchor==="end"?"right":"left");
           ctx.textBaseline="alphabetic";ctx.fillStyle=t.fill;ctx.globalAlpha=t.op;
+          if(t.halo){ctx.lineJoin="round";ctx.lineWidth=t.halo*2;ctx.strokeStyle=PAPER;ctx.strokeText(t.s,0,0)}
           ctx.fillText(t.s,0,0);ctx.restore();
         });
         c.toBlob(function(b){

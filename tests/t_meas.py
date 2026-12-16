@@ -56,7 +56,7 @@ with sync_playwright() as p:
     chk('copy tables says something', ('copiad' in msg.lower()) or ('copiar' in msg.lower()), msg)
     # --- CSV
     csv=pg.evaluate("window.__plano.csv()")
-    chk('csv has sections', 'Paredes (14)' in csv and 'Ventanas (5)' in csv and 'Símbolos (18)' in csv and 'Cotas del croquis (7)' in csv)
+    chk('csv has sections', 'Paredes (14)' in csv and 'Ventanas y puertas (5)' in csv and 'Símbolos (18)' in csv and 'Cotas del croquis (7)' in csv)
     chk('csv header row for walls is flat', 'Pared,De X,De Y,A X,A Y,Largo' in csv)
     chk('csv uses CRLF', '\r\n' in csv)
     pg.click('#measPage .macts .bt:has-text("Guardar CSV")'); pg.wait_for_timeout(300)

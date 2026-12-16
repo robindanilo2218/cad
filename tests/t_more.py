@@ -11,7 +11,7 @@ with sync_playwright() as p:
     S = e.S()
     ok('window added', len(S['wins'])==nw+1, len(S['wins']))
     sel = e.st()['sel']; ok('new window selected', sel and sel['kind']=='win', sel)
-    ok('window inspector fields', pg.locator('#insp input.num').count()==2)
+    ok('window inspector fields (largo, desde, alto, antepecho)', pg.locator('#insp input.num').count()==4)
     # edit window length & from
     pg.fill('#insp input.num >> nth=0', '1,2'); pg.press('#insp input.num >> nth=0','Enter'); pg.wait_for_timeout(80)
     v = [x for x in e.S()['wins'] if x['id']==sel['id']][0]

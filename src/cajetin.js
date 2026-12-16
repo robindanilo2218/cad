@@ -51,9 +51,9 @@ function drawCajetin(g,x0,x1,yb,c){
 /* escala gráfica: largo redondo (m) y en cuántos tramos se parte, el más largo que cabe en 176 px */
 var CJ_ESC=[[.1,2],[.2,2],[.5,2],[1,2],[2,2],[3,3],[4,4],[5,5],[10,5],[20,4],[50,5],[100,5],[200,4],[500,5],[1000,5]];
 function cjEscala(ppm){
-  var b=CJ_ESC[0];
-  CJ_ESC.forEach(function(q){if(q[0]*ppm<=176)b=q});
-  return{L:b[0],n:b[1],px:b[0]*ppm};
+  var b=CJ_ESC[0],pu=ppm*unRulerM();/* píxeles por metro, por pie o por pulgada, según la unidad del plano */
+  CJ_ESC.forEach(function(q){if(q[0]*pu<=176)b=q});
+  return{L:b[0],n:b[1],px:b[0]*pu};
 }
 function drawEscala(g,x0,yb,c){
   var rh=c.vn?62:36,y0=yb-rh,mid=y0+rh/2,i;
@@ -65,7 +65,7 @@ function drawEscala(g,x0,yb,c){
     for(i=0;i<=e.n;i++){
       var xx=bx+i*sw;
       ln(g,xx,by-3,xx,by+10,INK,1.5,{amp:.2,over:.3,single:true});
-      tx(g,xx,by+25,cjNum(i*e.L/e.n)+(i===e.n?" m":""),{size:13,anchor:"middle",jit:.2});
+      tx(g,xx,by+25,cjNum(i*e.L/e.n)+(i===e.n?" "+unRuler():""),{size:13,anchor:"middle",jit:.2});
     }
   }
   return y0;

@@ -16,7 +16,12 @@ with sync_playwright() as p:
 
     ej = api("window.__plano.facilEjemplo()")
     r = api("t=>window.__plano.facil(t)", ej)
-    api("t=>window.__plano.load(t)", r['plano']); pg.wait_for_timeout(200)
+    # el ejemplo ya trae «Sala» y «Cuarto» como cuartos (no como textos): añadimos dos textos sueltos para agrupar
+    pl = json.loads(r['plano'])
+    pl['txts'] = pl.get('txts', []) + [
+        {'id': 'tg1', 'x': 150, 'y': 120, 's': 'Sala', 'sz': 14},
+        {'id': 'tg2', 'x': 520, 'y': 120, 's': 'Cuarto', 'sz': 14}]
+    api("t=>window.__plano.load(t)", json.dumps(pl)); pg.wait_for_timeout(200)
     st = S()
     sala = [t['id'] for t in st['txts'] if t['s'] == 'Sala'][0]
     cuarto = [t['id'] for t in st['txts'] if t['s'] == 'Cuarto'][0]
@@ -39,7 +44,7 @@ with sync_playwright() as p:
     ok('el aviso dice que se agruparon', 'Agrupadas' in pg.inner_text('#toast'), pg.inner_text('#toast'))
     ok('ahora ofrece Desagrupar, Nombre y Duplicar', has('Desagrupar') and has('Nombre') and has('Duplicar') and not has('Agrupar'))
     ok('sin nombre el título dice «Grupo» y cuántas piezas', 'Grupo' in pg.inner_text('#insp .ti') and '3 piezas' in pg.inner_text('#insp .ti'), pg.inner_text('#insp .ti').replace('\n', ' '))
-    ok('el botón «Nombre» está en la fila del título (no agranda la barra)', pg.query_selector('#insp .ti .hb .bt:text-is("Nombre")') is not None and api("document.getElementById('insp').offsetHeight") <= 150, api("document.getElementById('insp').offsetHeight"))
+    ok('el botón «Nombre» está en la fila del título (no agranda la barra)', pg.query_selector('#insp .ti .hb .bt:text-is("Nombre")') is not None and api("document.getElementById('insp').offsetHeight") <= 170, api("document.getElementById('insp').offsetHeight"))
 
     # ---- 3) ponerle nombre
     pg.click(btn('Nombre')); pg.wait_for_timeout(200)

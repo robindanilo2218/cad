@@ -59,11 +59,15 @@ with sync_playwright() as p:
     chk('zero width -> message', pg.is_visible('#dlg .box') and 'Escribe el ancho' in pg.inner_text('#dlg'))
     pg.fill('.mcroom input >> nth=0','20'); pg.fill('.mcroom input >> nth=1','30'); pg.click('#dlg .mcgo .bt'); pg.wait_for_timeout(80)
     t=pg.inner_text('#dlg')
-    chk('too big -> message with the maximum', 'No cabe en la hoja' in t and '10.4' in t, t[-300:])
+    import re as _re
+    mx_=_re.search(r'Lo máximo es ([0-9.]+) × ([0-9.]+)', t)
+    chk('too big -> message with the maximum (por dentro: un grueso menos que de eje a eje)', 'No cabe en la hoja' in t and mx_ is not None and 10.2<=float(mx_.group(1))<=10.4, t[-300:])
     chk('plan untouched after errors', len(S(pg)['walls'])==nW0)
 
     # ---- armar cuarto 3,5 x 4 (con coma) ----
-    pg.fill('.mcroom input >> nth=0','3,5'); pg.fill('.mcroom input >> nth=1','4'); pg.click('#dlg .mcgo .bt'); pg.wait_for_timeout(250)
+    pg.fill('.mcroom input >> nth=0','3,5'); pg.fill('.mcroom input >> nth=1','4')
+    pg.click('#dlg .mcseg .bt >> nth=1')    # «De eje a eje»: así las paredes miden justo 3.5 y 4
+    pg.click('#dlg .mcgo .bt'); pg.wait_for_timeout(250)
     chk('dialog closed after Armar', pg.is_hidden('#dlg'))
     s1=S(pg)
     chk('4 walls + 2 dims added', len(s1['walls'])==nW0+4 and len(s1['dims'])==nD0+2, (len(s1['walls']),len(s1['dims'])))

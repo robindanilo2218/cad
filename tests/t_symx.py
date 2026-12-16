@@ -28,10 +28,10 @@ with sync_playwright() as p:
     ok('toast says AC1 agregado', 'AC1 agregado' in pg.inner_text('#toast'), pg.inner_text('#toast'))
     # palette
     pg.click('#tools [data-tool="mas"]'); pg.wait_for_timeout(120)
-    ok('palette opens with 22 symbols (with the registry boxes)', pg.locator('#dlg .pb').count()==22, pg.locator('#dlg .pb').count())
+    ok('palette opens with 22 symbols (with the registry boxes) + the gradas y muebles', pg.locator('#dlg .pb:not([data-obj])').count()==22 and pg.locator('#dlg .pb[data-obj]').count()>=20, (pg.locator('#dlg .pb:not([data-obj])').count(), pg.locator('#dlg .pb[data-obj]').count()))
     names = [pg.locator('#dlg .pb').nth(i).inner_text().strip() for i in range(pg.locator('#dlg .pb').count())]
     print(names)
-    ok('palette has group titles', pg.locator('#dlg .sec').count()==6)
+    ok('palette has group titles (6 de símbolos + «Gradas y muebles» con los suyos)', pg.locator('#dlg .sec').count()>=7 and 'Gradas y muebles' in pg.inner_text('#dlg'), pg.locator('#dlg .sec').count())
     e.shot('symx_palette')
     pg.click('#dlg .pb[data-sym="vent"]'); pg.wait_for_timeout(100)
     ok('dialog closes and tool is vent', e.st()['tool']=='vent' and pg.evaluate("document.getElementById('dlg').hidden"), e.st()['tool'])

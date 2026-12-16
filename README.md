@@ -18,17 +18,102 @@ Sitio previsto: **plano.crgm.systems**
 - Circuitos, cargas, caída de tensión y cajas de cada pieza
 - Saca la lista de materiales y el PDF, y los comparte por WhatsApp o correo
 - Pasa el plano a AutoCAD o SketchUp con tablas y un DXF
+- Puertas con su arco, ventanas con alto y antepecho, cuartos con su área y su pintura
+- Gradas y muebles dibujados a escala
+- Medidas en m, cm, mm, pies o pulgadas; imán y lupa para medir con precisión
 
 ---
 
 ## Machote con IA
 
 - Menú ⋯ › «Machote con IA»: copias las instrucciones y se las pegas a la IA junto con la foto del plano
-- La IA te devuelve un JSON sencillo, todo en metros: cuartos, paredes, puertas, ventanas, símbolos, textos y notas
+- La IA te devuelve un JSON sencillo: cuartos con sus puertas y ventanas por pared, paredes, muebles, gradas, símbolos, textos y notas
+- Sirve en metros o en pies y pulgadas; las medidas pueden ser por dentro o de eje a eje
+- Cada cuarto puede traer su techo, si es exterior y dónde va su nombre («etiqueta»)
 - Lo pegas en la misma pantalla y se abre como plano nuevo: escoge el papel y la escala, une las paredes, abre las puertas y pega tomas e interruptores a la pared
 - Sirve con o sin el bloque de código; si algo falla, te dice qué y puedes copiar el aviso para que la IA lo corrija
 - Varios pisos: «niveles» arma una hoja por piso
 - «Probar con el ejemplo» te enseña el formato
+
+---
+
+## Armar un cuarto con sus puertas y ventanas
+
+- Menú ⋯ › «Machotes y cuartos» › «Armar un cuarto»
+- Nombre, ancho × largo y alto del techo; «Por dentro» (como las toma la cinta) o «De eje a eje»
+- «Exterior» para un patio o balcón: no lleva techo
+- «+ Puerta» y «+ Ventana»: eliges la pared, desde dónde empieza (vacío = centrada), ancho, alto y antepecho
+- En las puertas, hacia dónde abre y de qué lado va la bisagra
+- Se arma todo de una vez, en un lugar libre de la hoja; si dos aberturas se montan, avisa antes de dibujar
+
+---
+
+## Puertas y ventanas
+
+- «Ventana» o «Puerta» abajo, y toca una pared
+- Cinco tipos: ventana, ventana fija, puerta (con su hoja y su arco), puerta corrediza y hueco sin puerta
+- Cada una lleva ancho y alto; las ventanas, además, el antepecho (del piso al borde de abajo del vidrio)
+- En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro
+- La pared se corta en la abertura: así los cuartos quedan cerrados y de ahí salen sus caras, áreas y pintura
+
+---
+
+## Cuartos, áreas y pintura
+
+- «Cuarto» abajo, y toca dentro de un cuarto cerrado: le pones nombre
+- Ves el área, el perímetro, el volumen, cada cara de pared y lo que hay que pintar
+- Cada puerta y ventana descuenta su ancho × su alto de la cara donde está
+- Pintura = paredes sin aberturas + techo, por las manos que des, entre lo que rinde un galón
+- Un cuarto exterior (patio, balcón) no cuenta techo; si el cuarto se abre, lo avisa
+- Menú ⋯ › «Cuartos y pintura»: todos los cuartos juntos
+- Con «Varias», si eliges todas las paredes de un cuarto, su nombre y sus muebles se mueven, giran y copian con ellas
+
+---
+
+## Gradas y muebles
+
+- «Más» › «Gradas y muebles»: gradas, refrigerador, estufa, inodoro, ducha, lavadora, cama, closet, sofá…
+- Tocas el plano y escribes su largo y ancho; se dibujan a escala
+- Se mueven con el dedo, se giran, se duplican y se acomodan con «Ajustar»
+- Las gradas llevan sus escalones y la flecha de subida, que se puede invertir
+- No entran en la lista de materiales; sí en «Medidas para dibujar» y en el DXF
+
+---
+
+## Altura de cada pieza
+
+- Toca una pieza y escribe su altura en «Altura (m)»; con «Todas» o «Varias» se la pones a varias a la vez
+- Sin ella vale la de siempre: tomas a 0.40 m, interruptores a 1.20 m, tablero a 1.50 m
+- La usan el recorrido (las bajadas de tubo), la Lista, el PDF, el texto para compartir y las tablas de medidas
+
+---
+
+## Ajustes: unidades, papel y cuadrícula
+
+- Menú ⋯ › «Ajustes»: metros, cm, mm, pies, pulgadas o pies y pulgadas
+- Decimales (0 a 3) y si se ponen ceros al final
+- Papel de la hoja: renglones, cuadros o blanco
+- Cuadrícula de apoyo con letras y números en los bordes («el tablero va en C4»); puede salir o no en el PDF
+- Se puede escribir con su unidad: 3.5 m, 80 cm, 12 ft, 138 in. La lista de materiales sigue en metros
+
+---
+
+## Medir con precisión
+
+- Medida: el imán pega la punta a esquinas, bordes y centros de puertas y ventanas; un círculo verde dice a qué
+- Lupa: al arrastrar con el dedo sale el plano ampliado arriba del dedo
+- Calibrar: escribes cuánto mide una pared en la realidad y se estira el dibujo, o solo cambia la escala
+- Ángulo: «Enderezar», «⊥ a la vecina» y desde qué punta gira
+- Cotas y medidas: de eje a eje, por fuera o por dentro de las paredes (con «Grueso de pared»), y con su propio color
+
+---
+
+## Más plano en la pantalla
+
+- «Solo el plano» esconde las barras; se vuelve con la rayita de abajo
+- Mantén presionado un punto vacío: se abre un abanico con Atrás, Mover, tus herramientas más usadas y Solo plano
+- Barras compactas (Ajustes) y tarjeta de la pieza que se recoge con su flechita
+- Son preferencias de este aparato: no viajan con el plano
 
 ---
 

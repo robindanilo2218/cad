@@ -25,7 +25,8 @@ function recPar(){
     nl:Math.round(n(p.nl,10,1,40)),nt:Math.round(n(p.nt,4,1,20)),use:p.rc!==0,show:!!p.rv};
 }
 /* altura de la caja (m); null si va pegada al techo */
-function recHeight(t,P){
+function recHeight(t,P,hov){
+  if(hov!=null)return hov;                            // la altura que se le puso a mano a esa pieza
   var k=recKind(t);
   if(k==="int")return P.hs;
   if(k==="tab")return P.hp;
@@ -33,12 +34,12 @@ function recHeight(t,P){
   return REC_H[t]!=null?REC_H[t]:null;
 }
 /* metros de tubo que bajan (o suben, si va por el piso) desde el tubo principal hasta la caja */
-function recDrop(t,P,porPiso){
-  var hh=recHeight(t,P);if(hh==null)return 0;
+function recDrop(t,P,porPiso,hov){
+  var hh=recHeight(t,P,hov);if(hh==null)return 0;
   return porPiso?hh:Math.max(0,P.H-hh);
 }
 function recMan(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
-function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm}}
+function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm,hh:typeof s.ah==="number"?s.ah:null}}
 function recRefKey(r){return String(r).replace(/\d+/,function(d){return("0000"+d).slice(-4)})}
 function recRefs(list){
   var a=list.map(function(q){return q.ref}).sort(function(x,y){return recRefKey(x)<recRefKey(y)?-1:1});
@@ -138,8 +139,8 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
   edges.forEach(function(e){var em=recMan(e.a,e.b);m+=em;segs.push({pts:recPath(e.a,e.b),leaf:e.leaf,a:e.a.id||"",b:e.b.id||"",m:em})});
   var porPiso=P.piso&&kind!=="luz",drops=0,nd=0,dm={};
   var todos=boxes.concat(leaves.map(function(l){return l.sw}));
-  todos.forEach(function(q){var dr=recDrop(q.t,P,porPiso&&recKind(q.t)!=="int");if(dr>0){drops+=dr;nd++}dm[q.id]=dr});
-  var pd=porPiso?P.hp:Math.max(0,P.H-P.hp);
+  todos.forEach(function(q){var dr=recDrop(q.t,P,porPiso&&recKind(q.t)!=="int",q.hh);if(dr>0){drops+=dr;nd++}dm[q.id]=dr});
+  var hpn=pn.hh!=null?pn.hh:P.hp,pd=porPiso?hpn:Math.max(0,P.H-hpn);      // la bajada del tablero (su altura puede ser la suya)
   var rz=root.remote?Math.abs(pn.h-h)*(P.H+.25):0;
   var tubo=m+drops+pd+rz,cab,brk,label,ob=false,oc=false;
   if(kind==="luz"){cab="14";brk="15";label="Luces"}
@@ -269,7 +270,7 @@ function recSig(){
   var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0)];
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
-    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1))});
+    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:""))});
   });
   return a.join(";");
 }

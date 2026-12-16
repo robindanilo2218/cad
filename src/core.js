@@ -69,11 +69,12 @@ function tx(g,x,y,s,o){
   o=o||{};
   var size=o.size||17,anchor=o.anchor||"start";
   var rot=(o.rot||0)+rr(-1,1)*(o.jit==null?.7:o.jit);
-  if(TXSINK){TXSINK.push({x:x,y:y,s:String(s),size:size,anchor:anchor,hand:o.cls==="hand",fill:o.fill||INK,op:o.op==null?1:o.op,rot:rot});return null}
+  if(TXSINK){TXSINK.push({x:x,y:y,s:String(s),size:size,anchor:anchor,hand:o.cls==="hand",fill:o.fill||INK,op:o.op==null?1:o.op,rot:rot,halo:o.halo||0});return null}
   var t=el(g,"text",{x:x,y:y,"font-size":size,"text-anchor":anchor},s);
   if(o.cls)t.setAttribute("class",o.cls);
   if(o.fill)t.style.fill=o.fill;
   if(o.op!=null)t.style.fillOpacity=o.op;
+  if(o.halo){t.style.stroke=PAPER;t.style.strokeWidth=o.halo*2;t.style.strokeLinejoin="round";t.style.paintOrder="stroke"}   // borde del color del papel: se lee encima de una pared
   if(rot)t.setAttribute("transform","rotate("+rot.toFixed(2)+" "+f1(x)+" "+f1(y)+")");
   return t;
 }

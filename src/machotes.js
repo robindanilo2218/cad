@@ -64,12 +64,13 @@ function fragBox(f){
   f.syms.forEach(function(s){pts.push({x:s.x-17,y:s.y-17},{x:s.x+17,y:s.y+17})});
   f.txts.forEach(function(t){extentPts("txt",t).forEach(function(p){pts.push(p)})});
   f.dims.forEach(function(d){pts.push({x:d.x1,y:d.y1},{x:d.x2,y:d.y2})});
+  (f.objs||[]).forEach(function(o){obCorners(o,0).forEach(function(c){pts.push({x:c[0],y:c[1]})})});
   return bboxOf(pts);
 }
 /* revisa lo que viene de afuera (guardado o nube) igual que un plano; null si no sirve */
 function mcShape(f){
   if(!f||typeof f!=="object"||Array.isArray(f))return null;
-  var q=ensureShape({v:1,seq:1,ppm:f.ppm,nodes:f.nodes,walls:f.walls,wins:f.wins,syms:f.syms,txts:f.txts,dims:f.dims});
+  var q=ensureShape({v:1,seq:1,ppm:f.ppm,nodes:f.nodes,walls:f.walls,wins:f.wins,syms:f.syms,txts:f.txts,dims:f.dims,rooms:f.rooms,objs:f.objs});
   if(!q||!(q.walls.length||q.syms.length||q.txts.length||q.dims.length))return null;
   var b=fragBox(q);if(!b)return null;
   q.bx=b.x0;q.by=b.y0;q.w=r1(b.x1-b.x0);q.h=r1(b.y1-b.y0);
@@ -82,9 +83,9 @@ function mcParse(it){
   mcPC[it.id]={at:it.at,len:it.json.length,f:f};
   return f;
 }
-function mcCounts(f){return{wall:f.walls.length,win:f.wins.length,sym:f.syms.length,txt:f.txts.length,dim:f.dims.length}}
+function mcCounts(f){return{wall:f.walls.length,win:f.wins.length,sym:f.syms.length,txt:f.txts.length,dim:f.dims.length,room:(f.rooms||[]).length,obj:(f.objs||[]).length}}
 function mcSumText(c){
-  return["wall","win","sym","txt","dim"].filter(function(k){return c[k]}).map(function(k){return c[k]+" "+MNAME[k][c[k]===1?0:1]}).join(", ");
+  return["wall","win","sym","txt","dim","room","obj"].filter(function(k){return c[k]}).map(function(k){return c[k]+" "+MNAME[k][c[k]===1?0:1]}).join(", ");
 }
 function r2(v){return String(Math.round(v*100)/100)}
 /* medida real (de eje a eje de las paredes) de lo que tiene paredes */
@@ -92,7 +93,7 @@ function mcSize(f){
   var ks=Object.keys(f.nodes);if(!ks.length||!(f.ppm>0))return"";
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   ks.forEach(function(k){var n=f.nodes[k];x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x);y1=Math.max(y1,n.y)});
-  return r2((x1-x0)/f.ppm)+" × "+r2((y1-y0)/f.ppm)+" m";
+  return lenNumM((x1-x0)/f.ppm)+" × "+lenNumM((y1-y0)/f.ppm)+unSuf();
 }
 
 /* ---------- guardar lo elegido (o todo el plano) ---------- */
@@ -104,7 +105,7 @@ function mcCapture(){
     src="all";
     MKINDS.forEach(function(k){(S[OBJCOLL[k]]||[]).forEach(function(o){objs.push({kind:k,id:o.id,o:o})})});
   }
-  var f={v:1,ppm:S.ppm,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[]},wallSel={};
+  var f={v:1,ppm:S.ppm,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],rooms:[],objs:[]},wallSel={};
   function cl(o){return JSON.parse(JSON.stringify(o))}
   objs.forEach(function(x){
     var o=x.o;
@@ -120,6 +121,10 @@ function mcCapture(){
   /* las ventanas viajan con su pared; una ventana elegida sin su pared no se guarda sola */
   objs.forEach(function(x){if(x.kind==="win"&&!wallSel[x.o.w])lone++});
   S.wins.forEach(function(v){if(wallSel[v.w])f.wins.push(cl(v))});
+  /* un cuarto viaja con su nombre, su techo y los muebles de adentro cuando se eligen todas sus paredes (o todo el plano) */
+  var ow=src==="all"?null:rmOwned(wallSel);
+  (S.rooms||[]).forEach(function(r){if(!ow||ow.rooms.indexOf(r.id)>=0){var c=cl(r);delete c.g;f.rooms.push(c)}});
+  (S.objs||[]).forEach(function(o){if(!ow||ow.objs.indexOf(o.id)>=0){var c=cl(o);delete c.g;f.objs.push(c)}});
   if(!(f.walls.length||f.syms.length||f.txts.length||f.dims.length)){
     return{ok:false,src:src,msg:src==="all"?"El plano está vacío: no hay nada que guardar.":
       (lone?"Una ventana no se guarda sola. Elige también su pared.":"No hay nada que guardar en lo elegido.")};
@@ -130,6 +135,10 @@ function mcCapture(){
   f.syms.forEach(function(o){mv(o,["x","y"])});
   f.txts.forEach(function(o){mv(o,["x","y"])});
   f.dims.forEach(function(o){mv(o,["x1","y1","x2","y2"])});
+  f.rooms.forEach(function(o){mv(o,["x","y"])});
+  f.objs.forEach(function(o){mv(o,["x","y"])});
+  if(!f.rooms.length)delete f.rooms;
+  if(!f.objs.length)delete f.objs;
   f.w=r1(b.x1-b.x0);f.h=r1(b.y1-b.y0);
   cleanGroupsIn(f);
   var c=mcCounts(f);
@@ -180,6 +189,44 @@ function mcFreeSpot(pts,ox,oy,lim){
   }
   return[ox,oy];
 }
+/* ¿algo del plano cae dentro de este recuadro? Sirve para no poner un cuarto encima de otro: si los dos puntos de adentro caen
+   en el mismo espacio, uno de los dos cuartos se pierde. */
+function mcSegRect(ax,ay,bx,by,x0,y0,x1,y1){
+  var dx=bx-ax,dy=by-ay,t0=0,t1=1,p=[-dx,dx,-dy,dy],q=[ax-x0,x1-ax,ay-y0,y1-ay],i,r;
+  for(i=0;i<4;i++){
+    if(p[i]===0){if(q[i]<0)return false}
+    else{
+      r=q[i]/p[i];
+      if(p[i]<0){if(r>t1)return false;if(r>t0)t0=r}
+      else{if(r<t0)return false;if(r<t1)t1=r}
+    }
+  }
+  return true;
+}
+function mcBoxHit(b,x0,y0,x1,y1){return b&&b.x0<=x1&&b.x1>=x0&&b.y0<=y1&&b.y1>=y0}
+function mcRectBusy(x0,y0,x1,y1){
+  var k,j,n,w,A,B,list;
+  for(k in S.nodes){n=S.nodes[k];if(n.x>=x0&&n.x<=x1&&n.y>=y0&&n.y<=y1)return true}
+  for(j=0;j<S.walls.length;j++){w=S.walls[j];A=S.nodes[w.a];B=S.nodes[w.b];if(A&&B&&mcSegRect(A.x,A.y,B.x,B.y,x0,y0,x1,y1))return true}
+  list=S.syms;for(j=0;j<list.length;j++){n=list[j];if(n.x>=x0&&n.x<=x1&&n.y>=y0&&n.y<=y1)return true}
+  list=S.rooms||[];for(j=0;j<list.length;j++){n=list[j];if(n.x>=x0&&n.x<=x1&&n.y>=y0&&n.y<=y1)return true}
+  list=S.objs||[];for(j=0;j<list.length;j++){if(mcBoxHit(bboxOf(obCorners(list[j],0).map(function(c){return{x:c[0],y:c[1]}})),x0,y0,x1,y1))return true}
+  list=S.txts;for(j=0;j<list.length;j++){if(mcBoxHit(bboxOf(extentPts("txt",list[j])),x0,y0,x1,y1))return true}
+  return false;
+}
+/* esquina de arriba a la izquierda de un recuadro de W × H libre, lo más cerca posible de (px,py); null si no hay lugar */
+function mcFreeRect(W,H,px,py,pad){
+  pad=pad==null?14:pad;
+  var xa=36,xb=PW-36-W,ya=44,yb=PH-36-H,x,y,cand=[],i;
+  if(xb<xa||yb<ya)return null;
+  px=clamp(px,xa,xb);py=clamp(py,ya,yb);
+  function busy(a,b){return mcRectBusy(a-pad,b-pad,a+W+pad,b+H+pad)}
+  if(!busy(px,py))return[px,py];
+  for(x=Math.ceil(xa/5)*5;x<=xb;x+=20)for(y=Math.ceil(ya/5)*5;y<=yb;y+=20)cand.push([x,y,(x-px)*(x-px)+(y-py)*(y-py)]);
+  cand.sort(function(a,b){return a[2]-b[2]});
+  for(i=0;i<cand.length;i++)if(!busy(cand[i][0],cand[i][1]))return[cand[i][0],cand[i][1]];
+  return null;
+}
 /* crea las piezas (todas con ids nuevos) en el plano S, con el centro del machote en (cx,cy); devuelve lo creado */
 function mcPlace(f,o){
   o=o||{};
@@ -193,6 +240,7 @@ function mcPlace(f,o){
   f.syms.forEach(function(s2){rel.push([(s2.x-f.bx)*k,(s2.y-f.by)*k])});
   var fs=mcFreeSpot(rel,ox,oy,[W<=PW-20?10:ox,W<=PW-20?PW-10-W:ox,H<=PH-20?10:oy,H<=PH-20?PH-10-H:oy]);
   ox=fs[0];oy=fs[1];
+  if(f.rooms&&f.rooms.length){var fr=mcFreeRect(W,H,ox,oy,14);if(fr){ox=fr[0];oy=fr[1]}}
   function X(x){return r1(ox+(x-f.bx)*k)}
   function Y(y){return r1(oy+(y-f.by)*k)}
   var nm={},wm={},gm={},out=[];
@@ -205,11 +253,21 @@ function mcPlace(f,o){
   });
   f.wins.forEach(function(v){
     if(!wm[v.w])return;
-    var c={id:newId("v"),w:wm[v.w],off:r1(v.off*k),len:r1(v.len*k)};G(v,c);S.wins.push(c);out.push({kind:"win",id:c.id});
+    var c={id:newId("v"),w:wm[v.w],off:r1(v.off*k),len:r1(v.len*k)};winCopyExtra(v,c);G(v,c);S.wins.push(c);out.push({kind:"win",id:c.id});
   });
   f.syms.forEach(function(s){var c=cl(s);c.id=newId("s");c.x=X(s.x);c.y=Y(s.y);G(s,c);S.syms.push(c);out.push({kind:"sym",id:c.id})});
   f.txts.forEach(function(t){var c=cl(t);c.id=newId("t");c.x=X(t.x);c.y=Y(t.y);c.ch=0;G(t,c);S.txts.push(c);out.push({kind:"txt",id:c.id})});
   f.dims.forEach(function(d){var c=cl(d);c.id=newId("d");c.x1=X(d.x1);c.y1=Y(d.y1);c.x2=X(d.x2);c.y2=Y(d.y2);G(d,c);S.dims.push(c);out.push({kind:"dim",id:c.id})});
+  /* los cuartos (con su nombre, techo y rótulo) y sus muebles; no se eligen aparte: van con sus paredes */
+  (f.rooms||[]).forEach(function(r){
+    var c=cl(r);c.id=newId("r");c.x=X(r.x);c.y=Y(r.y);delete c.g;
+    if(r.ld)c.ld=[r1(r.ld[0]*k),r1(r.ld[1]*k)];
+    if(!S.rooms)S.rooms=[];S.rooms.push(c);
+  });
+  (f.objs||[]).forEach(function(o){
+    var c=cl(o);c.id=newId("o");c.x=X(o.x);c.y=Y(o.y);c.w=r1(o.w*k);c.h=r1(o.h*k);delete c.g;
+    if(!S.objs)S.objs=[];S.objs.push(c);
+  });
   normWins();
   return out;
 }
@@ -230,33 +288,76 @@ function mcInsert(it){
   return true;
 }
 
-/* ---------- armar un cuarto (ancho × largo, de eje a eje de las paredes) ---------- */
-function mcRoom(wm,hm){
-  if(wm==null||hm==null||!(wm>=.5&&hm>=.5)||wm>60||hm>60)return{ok:false,msg:"Escribe el ancho y el largo en metros. Por ejemplo 3 y 4."};
-  var W=wm*S.ppm,H=hm*S.ppm;
-  if(W>PW-70||H>PH-70)return{ok:false,msg:"No cabe en la hoja a esta escala. Lo máximo es "+r2((PW-70)/S.ppm)+" × "+r2((PH-70)/S.ppm)+" m."};
+/* ---------- armar un cuarto: medidas, nombre, techo y sus puertas y ventanas ----------
+   opt (todo opcional): name, ht (alto del techo, m), inter (las medidas son por dentro; si no, de eje a eje), ex (exterior),
+   ab: [{k: v|f|d|c|h, lado: u|d|l|r (arriba, abajo, izquierda, derecha), from (m, desde la esquina de adentro de la izquierda o
+   de arriba; sin él queda centrada), w, al, an (m; sin ellos, los de siempre), abre: "in"|"out", bis: "min"|"max" (bisagra en el
+   extremo de la izquierda o de arriba, o en el otro)}]. Sin opt sale como antes: cuatro paredes y dos medidas. */
+var MC_ABW={v:1.2,f:1.2,d:.9,c:1.8,h:.9};   // ancho de siempre de cada abertura, en metros
+var MC_LADOS=[["u","Arriba"],["d","Abajo"],["l","Izquierda"],["r","Derecha"]];
+var MC_LADO_DE={u:"de arriba",d:"de abajo",l:"de la izquierda",r:"de la derecha"};
+function mcRoom(wm,hm,opt){
+  var legacy=!opt;opt=opt||{};
+  if(wm==null||hm==null||!(wm>=.5&&hm>=.5)||wm>60||hm>60)return{ok:false,msg:"Escribe el ancho y el largo en "+unName()+". Por ejemplo "+unEjemplo2()+"."};
+  var ppm=S.ppm,e=opt.inter?cotaHalf():0,W=wm*ppm,H=hm*ppm,TW=W+2*e,TH=H+2*e;
+  if(TW>PW-70||TH>PH-70)return{ok:false,msg:"No cabe en la hoja a esta escala. Lo máximo es "+lenNumM((PW-70-2*e)/ppm)+" × "+lenNumM((PH-70-2*e)/ppm)+unSuf()+"."};
+  /* las aberturas se calculan y se revisan antes de dibujar nada: si alguna se monta con otra no se crea el cuarto */
+  var ab=Array.isArray(opt.ab)?opt.ab:[],ops=[],IDX={u:0,r:1,d:2,l:3},i,j;
+  for(i=0;i<ab.length;i++){
+    var a=ab[i],lado=IDX[a.lado]!=null?a.lado:"d",k=MC_ABW[a.k]?a.k:"d",horiz=lado==="u"||lado==="d",Lp=horiz?W:H;
+    var wd=Math.min(Math.max((a.w>0?a.w:MC_ABW[k])*ppm,.3*ppm),Lp);
+    var fr=a.from==null?(Lp-wd)/2:Math.max(0,Math.min(Lp-wd,a.from*ppm));
+    var wl=Lp+2*e,far=lado==="d"||lado==="l";   // en la pared de abajo y en la de la izquierda el punto A queda en el otro extremo
+    ops.push({a:a,k:k,lado:lado,idx:IDX[lado],far:far,off:Math.max(0,Math.min(wl-wd,far?wl-(e+fr+wd):e+fr)),len:wd,n:i+1});
+  }
+  for(i=0;i<ops.length;i++)for(j=i+1;j<ops.length;j++){
+    var p=ops[i],q=ops[j];
+    if(p.idx===q.idx&&p.off<q.off+q.len-1&&q.off<p.off+p.len-1){
+      return{ok:false,msg:"«"+winKindName({k:p.k})+" "+p.n+"» y «"+winKindName({k:q.k})+" "+q.n+"» se montan en la pared "+MC_LADO_DE[p.lado]+". Cambia «Desde» o el ancho de una."};
+    }
+  }
   showTab("plan");
-  var x0=clamp(snapTo(view.cx-W/2,5),36,PW-36-W),y0=clamp(snapTo(view.cy-H/2,5),44,PH-36-H);
-  var fs=mcFreeSpot([[0,0],[W,0],[W,H],[0,H]],x0,y0,[36,PW-36-W,44,PH-36-H]);
-  x0=fs[0];y0=fs[1];
-  var x1=r1(x0+W),y1=r1(y0+H);
-  var n1=newNode(x0,y0),n2=newNode(x1,y0),n3=newNode(x1,y1),n4=newNode(x0,y1),out=[];
-  [[n1,n2],[n2,n3],[n3,n4],[n4,n1]].forEach(function(p){var w={id:newId("w"),a:p[0],b:p[1]};S.walls.push(w);out.push({kind:"wall",id:w.id})});
+  var x0=clamp(snapTo(view.cx-TW/2,5),36,PW-36-TW),y0=clamp(snapTo(view.cy-TH/2,5),44,PH-36-TH);
+  var fr=mcFreeRect(TW+26,TH+26,x0-26,y0-26,12);   // con lugar para sus dos medidas, que van 26 afuera
+  if(fr){x0=fr[0]+26;y0=fr[1]+26}
+  else{var fs=mcFreeSpot([[0,0],[TW,0],[TW,TH],[0,TH]],x0,y0,[36,PW-36-TW,44,PH-36-TH]);x0=fs[0];y0=fs[1]}
+  var x1=r1(x0+TW),y1=r1(y0+TH);
+  var n1=newNode(x0,y0),n2=newNode(x1,y0),n3=newNode(x1,y1),n4=newNode(x0,y1),out=[],wl4=[];
+  /* en este orden: arriba, derecha, abajo, izquierda (siempre en el sentido de las agujas del reloj) */
+  [[n1,n2],[n2,n3],[n3,n4],[n4,n1]].forEach(function(pr){var w={id:newId("w"),a:pr[0],b:pr[1]};S.walls.push(w);wl4.push(w);out.push({kind:"wall",id:w.id})});
   var dy=r1(y0-26),dx=r1(x0-26);
-  var d1={id:newId("d"),x1:r1(x0),y1:dy,x2:x1,y2:dy,s:r2(wm)+" m",sz:16},d2={id:newId("d"),x1:dx,y1:r1(y0),x2:dx,y2:y1,s:r2(hm)+" m",sz:16};
+  var d1={id:newId("d"),x1:r1(x0+e),y1:dy,x2:r1(x1-e),y2:dy,s:lenTextM(wm),sz:16},d2={id:newId("d"),x1:dx,y1:r1(y0+e),x2:dx,y2:r1(y1-e),s:lenTextM(hm),sz:16};
   S.dims.push(d1,d2);out.push({kind:"dim",id:d1.id},{kind:"dim",id:d2.id});
+  ops.forEach(function(o){
+    var a=o.a,v={id:newId("v"),w:wl4[o.idx].id,off:r1(o.off),len:r1(o.len)};
+    if(o.k!=="v")v.k=o.k;
+    if(a.al>0)winSetAl(v,a.al);
+    if(a.an!=null&&a.an>=0&&(o.k==="v"||o.k==="f"))winSetAn(v,a.an);
+    if(o.k==="d"){
+      if(a.abre==="out")v.sd=-1;   // todas las paredes van en el sentido de las agujas del reloj: la cara 1 de cada una mira hacia adentro
+      var minEnd=o.far?1:0;        // el extremo de menor x o y es el A (0) o el B (1)
+      v.hg=a.bis==="max"?1-minEnd:minEnd;
+      if(v.hg!==1)delete v.hg;
+    }
+    S.wins.push(v);out.push({kind:"win",id:v.id});
+  });
+  var rm={id:newId("r"),n:String(opt.name||"").replace(/\s+/g," ").trim().slice(0,30),x:r1((x0+x1)/2),y:r1((y0+y1)/2)},def=(S.par&&S.par.ht>0)?S.par.ht:2.6;
+  if(opt.ht>0&&Math.abs(opt.ht-def)>.0005)rm.ht=Math.round(clamp(opt.ht,1,12)*1000)/1000;
+  if(opt.ex)rm.ex=1;
+  if(!legacy){if(!S.rooms)S.rooms=[];S.rooms.push(rm)}
+  normWins();
   commit();
-  mcShowPlaced(out,"Cuarto de "+r2(wm)+" × "+r2(hm)+" m. Arrástralo para acomodarlo.");
-  return{ok:true};
+  mcShowPlaced(out,(rm.n?"«"+rm.n+"»":"Cuarto")+" de "+lenNumM(wm)+" × "+lenNumM(hm)+unSuf()+". Arrástralo para acomodarlo.");
+  return{ok:true,room:rm.id,wins:out.filter(function(x){return x.kind==="win"}).map(function(x){return x.id})};
 }
 
 /* ---------- plano en blanco ---------- */
 function fechaCorta(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
 function blankState(){
-  var st={v:1,seq:1,ppm:(S&&S.ppm>0)?S.ppm:75,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],extras:[],ticks:{},par:{m:6,mar:10},listNotes:""};
+  var st={v:1,seq:1,ppm:(S&&S.ppm>0)?S.ppm:75,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],extras:[],ticks:{},par:unInherit({m:6,mar:10}),listNotes:""};
   function Tx(x,y,s,sz,hand,ul,jit){st.txts.push({id:"t"+(st.seq++),x:x,y:y,s:s,sz:sz,an:"start",col:"ink",hand:hand?1:0,rot:0,ch:1,ul:ul?1:0,jit:jit})}
   Tx(108,78,"Plano eléctrico",46,1,1,.4);
-  Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en metros",15.5,0,0,.7);
+  Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en "+unName(),15.5,0,0,.7);
   return st;
 }
 function newBlankPlan(){
@@ -287,22 +388,111 @@ function openMachotes(o){
     return b;
   }
   function enter(inp,fn){inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();fn()}})}
-  /* armar un cuarto */
-  var iw=h("input",{type:"text",inputmode:"decimal","aria-label":"Ancho del cuarto, en metros",class:"mcnum"}),
-      il=h("input",{type:"text",inputmode:"decimal","aria-label":"Largo del cuarto, en metros",class:"mcnum"});
-  iw.value="3";il.value="4";
+  /* armar un cuarto: nombre, medidas, techo y las puertas y ventanas con su pared, su lugar y su medida */
+  var IM=unKey()==="fi"?"text":"decimal";
+  var inName=h("input",{type:"text",maxlength:"30",placeholder:"Nombre (ej. Dormitorio)","aria-label":"Nombre del cuarto",class:"mcname"}),
+      iw=h("input",{type:"text",inputmode:IM,"aria-label":"Ancho del cuarto, en "+unName(),class:"mcnum"}),
+      il=h("input",{type:"text",inputmode:IM,"aria-label":"Largo del cuarto, en "+unName(),class:"mcnum"}),
+      iht=h("input",{type:"text",inputmode:IM,"aria-label":"Alto del techo, en "+unName(),class:"mcnum"}),
+      cbEx=h("input",{type:"checkbox","aria-label":"Es exterior, un patio o un balcón: sin techo"});
+  iw.value=lenNumM(3);il.value=lenNumM(4);iht.value=lenNumM((S.par&&S.par.ht>0)?S.par.ht:2.6);
+  var inter=true,segIn=null,segAx=null,medHint=h("p",{class:"fine"}),rows=[],abList=h("div",{class:"mcab"});
+  function setInter(v){
+    inter=v;segIn.className="bt mini"+(v?" on":"");segAx.className="bt mini"+(v?"":" on");
+    medHint.textContent="Ancho es de lado a lado y largo de arriba a abajo en el plano. "+(v
+      ?"Las medidas son de pared a pared por dentro, como las mides con la cinta: el área sale justo la que escribes."
+      :"Las medidas son de eje a eje de las paredes.");
+  }
+  segIn=mkBtn("Por dentro","mini on",function(){setInter(true)},"Las medidas son por dentro, de pared a pared");
+  segAx=mkBtn("De eje a eje","mini",function(){setInter(false)},"Las medidas son de eje a eje de las paredes");
+  setInter(true);
+  function lbl(txt,inp,cls){return h("label",cls?{class:cls}:{},[txt,inp])}
+  function opts(list){return list.map(function(q){return h("option",{value:q[0],text:q[1]})})}
+  function renum(){rows.forEach(function(r,i){r.num.textContent=String(i+1)})}
+  function addRow(k){
+    var r={k:k||"d",lado:["d","u","r","l"][rows.length%4]};
+    var sK=h("select",{"aria-label":"Tipo de abertura",class:"mck"},opts(WIN_KINDS)),sL=h("select",{"aria-label":"En qué pared",class:"mcl"},opts(MC_LADOS)),
+        iF=h("input",{type:"text",inputmode:IM,"aria-label":"Desde dónde empieza, medido desde la esquina de adentro"}),
+        iA=h("input",{type:"text",inputmode:IM,"aria-label":"Ancho"}),iH=h("input",{type:"text",inputmode:IM,"aria-label":"Alto"}),
+        iS=h("input",{type:"text",inputmode:IM,"aria-label":"Antepecho: del piso al borde de abajo de la ventana"}),
+        sO=h("select",{"aria-label":"Hacia dónde abre la puerta"},opts([["in","Hacia adentro"],["out","Hacia afuera"]])),
+        sB=h("select",{"aria-label":"De qué lado va la bisagra"},[]),
+        tF=h("span",{text:"Desde la izquierda"}),
+        num=h("span",{class:"n"}),
+        del=mkBtn("✕","mini x",function(){
+          rows.splice(rows.indexOf(r),1);if(r.el.parentNode)r.el.parentNode.removeChild(r.el);renum();
+        },"Quitar esta puerta o ventana");
+    sK.value=r.k;sL.value=r.lado;
+    var rowW=h("div",{class:"r"},[lbl("Antepecho ("+unAb()+")",iS)]),
+        rowD=h("div",{class:"r"},[lbl("Abre",sO),lbl("Bisagra",sB)]);
+    r.el=h("div",{class:"mcop"},[
+      h("div",{class:"r"},[num,sK,sL,del]),
+      h("div",{class:"r"},[h("label",{},[tF,iF]),lbl("Ancho ("+unAb()+")",iA),lbl("Alto ("+unAb()+")",iH)]),
+      rowW,rowD
+    ]);
+    r.num=num;r.sO=sO;r.sB=sB;r.iF=iF;r.iA=iA;r.iH=iH;r.iS=iS;
+    function sync(){
+      var kk=sK.value,horiz=sL.value==="u"||sL.value==="d",cur=sB.value||"min";
+      r.k=kk;r.lado=sL.value;
+      tF.textContent=horiz?"Desde la izquierda":"Desde arriba";
+      iF.placeholder="centrada";iA.placeholder=lenNumM(MC_ABW[kk]);iH.placeholder=lenNumM(WIN_AL[kk]);iS.placeholder=lenNumM(WIN_AN[kk]);
+      rowW.style.display=(kk==="v"||kk==="f")?"":"none";rowD.style.display=kk==="d"?"":"none";
+      sB.textContent="";
+      opts([["min",horiz?"Izquierda":"Arriba"],["max",horiz?"Derecha":"Abajo"]]).forEach(function(o){sB.appendChild(o)});
+      sB.value=cur;
+    }
+    sK.addEventListener("change",sync);sL.addEventListener("change",sync);
+    [iF,iA,iH,iS].forEach(function(inp){enter(inp,doRoom)});
+    rows.push(r);abList.appendChild(r.el);renum();sync();
+    return r;
+  }
+  /* lo escrito en las tarjetas, en metros; null en un campo vacío (queda lo de siempre o centrada) */
+  function readRows(){
+    var out=[],msg=null;
+    rows.forEach(function(r,i){
+      if(msg)return;
+      var nm=winKindName({k:r.k})+" "+(i+1);
+      function num(inp,what,pos){
+        var t=inp.value.trim();if(t==="")return null;
+        var v=parseLen(t);
+        if(v==null||!(pos?v>0:v>=0)){msg="«"+nm+"»: revisa "+what+".";return null}
+        return v;
+      }
+      var o={k:r.k,lado:r.lado,from:num(r.iF,"«Desde»",false),w:num(r.iA,"el ancho",true),al:num(r.iH,"el alto",true),an:num(r.iS,"el antepecho",false)};
+      if(r.k==="d"){o.abre=r.sO.value;o.bis=r.sB.value}
+      out.push(o);
+    });
+    return msg?{msg:msg}:{ab:out};
+  }
   function doRoom(){
-    var r=mcRoom(parseNum(iw.value),parseNum(il.value));
+    var rr=readRows();
+    if(rr.msg){mRoom.say(rr.msg,true);return}
+    var ht=null;
+    if(iht.value.trim()!==""){
+      ht=parseLen(iht.value);
+      if(ht==null||!(ht>=1&&ht<=12)){mRoom.say("Escribe el alto del techo en "+unName()+", entre "+lenNumM(1)+" y "+lenNumM(12)+unSuf()+".",true);return}
+    }
+    var r=mcRoom(parseLen(iw.value),parseLen(il.value),{name:inName.value,ht:ht,inter:inter,ex:cbEx.checked,ab:rr.ab});
     if(!r.ok){mRoom.say(r.msg,true);return}
     close();
   }
-  enter(iw,doRoom);enter(il,doRoom);
+  [inName,iw,il,iht].forEach(function(inp){enter(inp,doRoom)});
   var roomBox=[
     h("div",{class:"sec",text:"Armar un cuarto"}),
+    inName,
     h("div",{class:"mcroom"},[
-      h("label",{},["Ancho (m)",iw]),h("span",{class:"x",text:"×"}),h("label",{},["Largo (m)",il])
+      h("label",{},["Ancho ("+unAb()+")",iw]),h("span",{class:"x",text:"×"}),h("label",{},["Largo ("+unAb()+")",il])
     ]),
-    h("p",{class:"fine",text:"Ancho es de lado a lado y largo de arriba a abajo en el plano. Las medidas son de eje a eje de las paredes. Sale con sus medidas escritas y lo puedes arrastrar."}),
+    h("div",{class:"mcseg"},[segIn,segAx]),
+    medHint,
+    h("div",{class:"mcrow2"},[lbl("Techo ("+unAb()+")",iht),h("label",{class:"mcck"},[cbEx,h("span",{text:"Exterior (patio, balcón)"})])]),
+    h("div",{class:"sec",text:"Puertas y ventanas"}),
+    abList,
+    h("div",{class:"mcadd"},[
+      mkBtn("+ Puerta","",function(){addRow("d")},"Agregar una puerta al cuarto"),
+      mkBtn("+ Ventana","",function(){addRow("v")},"Agregar una ventana al cuarto")
+    ]),
+    h("p",{class:"fine",text:"En cada una eliges la pared y desde dónde empieza, medido desde la esquina de adentro (si lo dejas vacío queda centrada). El ancho, el alto y el antepecho (del piso al borde de abajo de la ventana) salen de los de siempre si no los escribes. Con eso el cuarto calcula las caras de pared, el área y la pintura."}),
     h("div",{class:"mcgo"},[mkBtn("Armar cuarto","on",doRoom)]),
     mRoom.el
   ];

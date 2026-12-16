@@ -31,7 +31,7 @@ function blankContent(){
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
 function cloneContent(){
-  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims}));
+  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs}));
   var nm={},wm={},nodes={};
   Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
   c.nodes=nodes;
@@ -42,6 +42,8 @@ function cloneContent(){
   c.smap=sm;
   c.txts.forEach(function(o){o.id=newId("t")});
   c.dims.forEach(function(o){o.id=newId("d")});
+  if(c.rooms)c.rooms.forEach(function(o){o.id=newId("r")});
+  if(c.objs)c.objs.forEach(function(o){o.id=newId("o")});
   var gm={};
   [c.syms,c.txts,c.dims,c.walls,c.wins].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
   Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}});
@@ -120,6 +122,16 @@ function contentBox(){
 /* cambia el papel de esta hoja. Lo dibujado se queda donde está; las notas y la firma bajan con el borde.
    Si el papel nuevo es más chico y el dibujo ya no cabe, no se cambia y se dice por qué. */
 var LEG_H=264;   // abajo de la hoja van la leyenda y las notas
+/* pone el papel de ese tamaño (sin guardar todavía): las notas de abajo y la firma bajan con el borde */
+function sheetApply(w,h){
+  var ow=PW,oh=PH,dx=w-ow,dy=h-oh;
+  S.txts.forEach(function(t){
+    if(!t.ch||t.y<oh-260)return;                    // el título y el subtítulo se quedan arriba
+    var firma=t.x>=ow*.7&&t.y>=oh-60;
+    t.y=r1(t.y+dy);if(firma)t.x=r1(t.x+dx);
+  });
+  putSize(S,w,h);syncSheet();
+}
 function setSheet(w,h){
   var ow=PW,oh=PH;
   if(w===ow&&h===oh)return{ok:true};
@@ -133,13 +145,7 @@ function setSheet(w,h){
         (best?"Prueba con «"+sheetName(best[0],best[1])+"».":"Acerca las piezas o achica el dibujo.")};
     }
   }
-  var dx=w-ow,dy=h-oh;
-  S.txts.forEach(function(t){
-    if(!t.ch||t.y<oh-260)return;                    // el título y el subtítulo se quedan arriba
-    var firma=t.x>=ow*.7&&t.y>=oh-60;
-    t.y=r1(t.y+dy);if(firma)t.x=r1(t.x+dx);
-  });
-  putSize(S,w,h);
+  sheetApply(w,h);
   commit();
   fitBox({x0:0,y0:0,x1:PW,y1:PH},10);
   return{ok:true};
@@ -205,7 +211,7 @@ function openHojas(note,bad){
     h("div",{class:"vrow"},[nameIn]),
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
     h("div",{class:"sec",text:"Tamaño del papel"}),
-    h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+" m (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
+    h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
     h("div",{class:"szs"},rows),
     msg,
     h("div",{class:"acts"},[mkBtn("Agregar hoja en blanco","",function(){var nm=addHoja(false);close();toast("Hoja «"+nm+"» agregada","Deshacer",undo)}),mkBtn("Listo","on",close)])

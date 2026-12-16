@@ -23,20 +23,22 @@ function computeBOM(){
   var RR=recResult(),useR=!!(RR&&RR.ok&&RR.P.use);
   function rng(t){var l=on.filter(function(s){return s.t===t});if(!l.length)return"";var a=refs[l[0].id],b=refs[l[l.length-1].id];return l.length>1?a+"–"+b:a}
   var A=[],Bq=[],Cq=[],D=[];
-  if(c.t120)A.push({k:"t120",q:String(c.t120),d:"Tomacorriente doble con tierra, 15 A / 125 V",r:rng("t120")});
-  if(c.t240)A.push({k:"t240",q:String(c.t240),d:"Tomacorriente 240 V con tierra, 30 A",r:rng("t240")});
-  if(c.sw)A.push({k:"sw",q:String(c.sw),d:"Interruptor sencillo, 15 A",r:rng("sw")});
-  if(c.luz)A.push({k:"luz",q:String(c.luz),d:"Luminaria de techo (plafón LED o portalámpara + foco)",r:rng("luz")});
-  xs.forEach(function(t){A.push({k:t,q:String(c[t]),d:SYMX[t].bd,r:rng(t)})});
+  function alt(ts){return alturaTxt(on.filter(function(s){return ts.indexOf(s.t)>=0}))}
+  if(c.t120)A.push({k:"t120",q:String(c.t120),d:"Tomacorriente doble con tierra, 15 A / 125 V",r:rng("t120"),a:alt(["t120"])});
+  if(c.t240)A.push({k:"t240",q:String(c.t240),d:"Tomacorriente 240 V con tierra, 30 A",r:rng("t240"),a:alt(["t240"])});
+  if(c.sw)A.push({k:"sw",q:String(c.sw),d:"Interruptor sencillo, 15 A",r:rng("sw"),a:alt(["sw"])});
+  if(c.luz)A.push({k:"luz",q:String(c.luz),d:"Luminaria de techo (plafón LED o portalámpara + foco)",r:rng("luz"),a:alt(["luz"])});
+  xs.forEach(function(t){A.push({k:t,q:String(c[t]),d:SYMX[t].bd,r:rng(t),a:alt([t])})});
+  function xbox(b){return xs.filter(function(t){return SYMX[t].box===b})}
   var nR=c.t120+c.sw+X.R;
   if(nR){
     var pr=[];if(c.t120)pr.push(c.t120+" tomas");if(c.sw)pr.push(c.sw+" interr.");if(X.R)pr.push(X.R+" especiales");
-    A.push({k:"cajaR",q:String(nR),d:"Caja rectangular 2x4\"",r:pr.join(" + ")});
+    A.push({k:"cajaR",q:String(nR),d:"Caja rectangular 2x4\"",r:pr.join(" + "),a:alt(["t120","sw"].concat(xbox("R")))});
   }
   var nC=c.t240+X.C;
-  if(nC)A.push({k:"cajaC",q:String(nC),d:"Caja cuadrada 4x4\"",r:c.t240?(X.C?"tomas 240 V y equipos":"tomas 240 V"):"equipos"});
+  if(nC)A.push({k:"cajaC",q:String(nC),d:"Caja cuadrada 4x4\"",r:c.t240?(X.C?"tomas 240 V y equipos":"tomas 240 V"):"equipos",a:alt(["t240"].concat(xbox("C")))});
   var nO=c.luz+X.O;
-  if(nO)A.push({k:"cajaO",q:String(nO),d:"Caja octagonal 4\"",r:X.O?"luminarias y ventiladores":"luminarias"});
+  if(nO)A.push({k:"cajaO",q:String(nO),d:"Caja octagonal 4\"",r:X.O?"luminarias y ventiladores":"luminarias",a:alt(["luz"].concat(xbox("O")))});
   if(c.t120)A.push({k:"plT",q:String(c.t120),d:"Placa para tomacorriente doble",r:""});
   if(c.t240)A.push({k:"plE",q:String(c.t240),d:"Placa para toma 240 V",r:""});
   if(c.sw)A.push({k:"plS",q:String(c.sw),d:"Placa para interruptor sencillo",r:""});
@@ -68,7 +70,7 @@ function computeBOM(){
   }
   var sub="";
   if(salidas||c.tab){
-    Cq.push({k:"cc",q:String(Math.max(1,c.tab)),d:"Centro de carga con pastillas termomagnéticas",r:""});
+    Cq.push({k:"cc",q:String(Math.max(1,c.tab)),d:"Centro de carga con pastillas termomagnéticas",r:"",a:alt(["tab"])});
     var parts=[];
     function pa(n,what){parts.push(n+(parts.length?" de ":(n===1?" pastilla de ":" pastillas de "))+what)}
     var B15=c.luz+c.sw+(X.brk["15"]||0)>0?1:0,B20=Math.ceil((c.t120+(X.brk["20"]||0))/4),Bd20=X.brk.d20||0,B30=c.t240+(X.brk["2p30"]||0),B40=X.brk["2p40"]||0;
@@ -120,6 +122,7 @@ function saveSoft(){userEdited=true;saveLocal();scheduleDbSave()}
 function listRow(r){
   var ck=h("input",{type:"checkbox"});ck.checked=!!S.ticks[r.k];
   var d=h("div",{class:"d"},[r.d]);if(r.r)d.appendChild(h("span",{class:"r",text:r.r}));
+  if(r.a)d.appendChild(h("span",{class:"al",text:"altura "+r.a}));
   var pf=prFilaDe(r,false);
   if(pf&&prMejor(pf.key)){
     /* con precio anotado: lo muestra; tocarlo lleva a la pestaña Precios, a esa fila */
@@ -223,7 +226,7 @@ function listPages(){
     items.push({t:"head",s:sec.title});
     sec.rows.forEach(function(r){
       var maxW=806-228-(r.r?textW(r.r,13.5,false)+16:0);
-      items.push(prDe2({t:"row",r:r,lines:wrapW(r.d,17.5,maxW)},prFilaDe(r,false)));
+      items.push(prDe2({t:"row",r:r,lines:wrapW(r.d,17.5,maxW),al:r.a?"altura "+r.a:""},prFilaDe(r,false)));
     });
     if(sec.sub)items.push({t:"sub",s:sec.sub,lines:wrapW(sec.sub,14.5,578)});
     items.push({t:"gap"});
@@ -237,6 +240,7 @@ function listPages(){
   items.push({t:"head",s:"Para confirmar"});
   var notes=B.pre.concat(S.listNotes.split("\n").map(function(l){return l.trim()}).filter(Boolean),B.post);
   notes.forEach(function(n){items.push({t:"note",lines:wrapW("- "+n,15.5,690)})});
+  var tail=items.length;   // desde aquí es el cierre (el total y los totales de referencia): que no se parta de sus notas
   items.push({t:"gap"});
   items.push({t:"total",s:B.total});
   var PT=showPr?prTotales(B):null;
@@ -244,10 +248,12 @@ function listPages(){
     items.push({t:"gap"});
     prResumen(PT).forEach(function(l){items.push(l.t==="tot"?{t:"total",s:l.s}:{t:"note",lines:wrapW(l.s,15.5,690)})});
   }
-  var pages=[[]],y=150,LIM=1075;
-  function hgt(it){return(it.lines?it.lines.length*30:30)+(it.pr?30:0)}
+  var pages=[[]],y=150,LIM=1075,tailH=0,q;
+  function hgt(it){return(it.lines?it.lines.length*30:30)+(it.al?30:0)+(it.pr?30:0)}
+  for(q=tail;q<items.length;q++)tailH+=hgt(items[q]);
   items.forEach(function(it,i){
     var need=hgt(it)+(it.t==="head"?30:0);
+    if(i===tail&&y+tailH>LIM&&pages[pages.length-1].length){pages.push([]);y=150}   // el cierre completo pasa junto a la hoja siguiente
     if(y+need>LIM&&pages[pages.length-1].length){pages.push([]);y=150}
     if(it.t==="gap"&&y===150)return;
     pages[pages.length-1].push(it);y+=hgt(it);
@@ -271,6 +277,7 @@ function drawListSheet(g,pi,pages){
       it.lines.forEach(function(l,i){tx(g,228,y-6+i*30,l,{size:17.5})});
       if(it.r.r)tx(g,806,y-6,it.r.r,{anchor:"end",size:13.5,fill:RED});
       y+=it.lines.length*30;
+      if(it.al){tx(g,228,y-6,it.al,{size:14.5,fill:RED,op:.9});y+=30}
       if(it.pr){tx(g,228,y-6,it.pr,{size:14.5,fill:RED,op:.9});y+=30}
     }
     else if(it.t==="sub"){(it.lines||[it.s]).forEach(function(l){tx(g,228,y-6,l,{size:14.5,fill:RED,op:.9});y+=30})}

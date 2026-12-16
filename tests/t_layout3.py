@@ -16,7 +16,7 @@ with sync_playwright() as p:
         # toolbar
         nav = pg.evaluate("(()=>{const n=document.getElementById('tools');const bs=[...n.querySelectorAll('.tl')];return {sw:n.scrollWidth,cw:n.clientWidth,n:bs.length,names:bs.map(b=>b.textContent.trim()),minw:Math.min(...bs.map(b=>b.getBoundingClientRect().width)),h:Math.min(...bs.map(b=>b.getBoundingClientRect().height))}})()")
         print('toolbar', nav)
-        ok('toolbar has 13 buttons incl AC and Más '+tag, nav['n']==13 and any(x.endswith('AC') for x in nav['names']) and 'Más' in nav['names'], nav['names'])
+        ok('toolbar has 15 buttons incl AC, Más and Cuarto '+tag, nav['n']==15 and 'Cuarto' in nav['names'] and any(x.endswith('AC') for x in nav['names']) and 'Más' in nav['names'], nav['names'])
         ok('toolbar buttons are big enough '+tag, nav['minw']>=44 and nav['h']>=44, (nav['minw'],nav['h']))
         pg.evaluate("document.querySelector('#tools [data-tool=\"mas\"]').scrollIntoView({inline:'center'})"); pg.wait_for_timeout(80)
         vis = pg.evaluate("(()=>{const n=document.getElementById('tools').getBoundingClientRect();const b=document.querySelector('#tools [data-tool=\"mas\"]').getBoundingClientRect();return b.left>=n.left-1&&b.right<=n.right+1})()")
@@ -59,7 +59,7 @@ with sync_playwright() as p:
         acid=[s for s in e.S()['syms'] if s['t']=='ac'][0]
         pg.evaluate("(i)=>window.__plano.selone('sym',i)", acid['id']); pg.wait_for_timeout(120)
         hc = pg.evaluate("document.getElementById('insp').getBoundingClientRect().height")
-        ok('AC card is compact '+tag+' (h=%d)'%hc, hc<150, hc)
+        ok('AC card is compact '+tag+' (h=%d)'%hc, hc<=170, hc)
         ok('AC card within width '+tag, pg.evaluate("(()=>{const r=document.getElementById('insp');return r.scrollWidth<=r.clientWidth+1})()"))
         if w==360: e.shot('l3_card_360')
         # list tab with many new rows

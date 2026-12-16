@@ -1,6 +1,16 @@
 /* ================= DIBUJO DE LA HOJA DEL PLANO ================= */
+/* el papel: renglones con margen (el de siempre), cuadros o en blanco (S.par.pp = "c" o "b") */
 function paperLines(g){
-  for(var y=90;y<=PH-20;y+=30)el(g,"line",{x1:0,y1:y,x2:PW,y2:y,stroke:RULE,"stroke-width":1.1});
+  var pp=S&&S.par?S.par.pp:"",y,x;
+  if(pp==="b")return;
+  if(pp==="c"){
+    var d="";
+    for(y=30;y<PH;y+=30)d+="M0 "+y+"H"+PW;
+    for(x=20;x<PW;x+=30)d+="M"+x+" 0V"+PH;
+    el(g,"path",{d:d,stroke:RULE,"stroke-width":1.05,fill:"none"});
+    return;
+  }
+  for(y=90;y<=PH-20;y+=30)el(g,"line",{x1:0,y1:y,x2:PW,y2:y,stroke:RULE,"stroke-width":1.1});
   el(g,"line",{x1:80,y1:0,x2:80,y2:PH,stroke:MARG,"stroke-width":1.4});
 }
 var maskN=0;
@@ -18,17 +28,23 @@ function drawWalls(g,list){
   var cg=el(mask,"g",{stroke:"#000","stroke-width":WT+2*WLW+4,"stroke-linecap":"butt"});
   S.wins.forEach(function(v){var s=winSpan(v);if(!s)return;el(cg,"line",{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2})});
 }
-function winGlyph(g,x1,y1,x2,y2,nx,ny){
+function winGlyph(g,x1,y1,x2,y2,nx,ny,fixed){
   var ax=nx*WH,ay=ny*WH;
   el(g,"polygon",{points:[[x1-ax,y1-ay],[x2-ax,y2-ay],[x2+ax,y2+ay],[x1+ax,y1+ay]].map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:GRN,"fill-opacity":.45});
   ln(g,x1-ax,y1-ay,x2-ax,y2-ay,INK,1.5,{amp:.3,single:true});
   ln(g,x1+ax,y1+ay,x2+ax,y2+ay,INK,1.5,{amp:.3,single:true});
   ln(g,x1,y1,x2,y2,DGRN,1.2,{amp:.25,single:true,op:.8});
+  if(fixed){
+    /* ventana fija: una equis en el vidrio */
+    var mx=(x1+x2)/2,my=(y1+y2)/2,qx=ny*WH*.9,qy=-nx*WH*.9;
+    ln(g,mx-qx-ax,my-qy-ay,mx+qx+ax,my+qy+ay,DGRN,1,{amp:.15,single:true,op:.85});
+    ln(g,mx-qx+ax,my-qy+ay,mx+qx-ax,my+qy-ay,DGRN,1,{amp:.15,single:true,op:.85});
+  }
   var ex=nx*(WH+1.5),ey=ny*(WH+1.5);
   ln(g,x1-ex,y1-ey,x1+ex,y1+ey,INK,1.7,{amp:.15,single:true,over:.2});
   ln(g,x2-ex,y2-ey,x2+ex,y2+ey,INK,1.7,{amp:.15,single:true,over:.2});
 }
-function drawWin(g,v){var s=winSpan(v);if(s)winGlyph(g,s.x1,s.y1,s.x2,s.y2,s.nx,s.ny)}
+function drawWin(g,v){winDraw(g,v)}
 /* dónde va el número de una medida: por defecto arriba (si es horizontal) o a la izquierda (si es vertical);
    d.lb = "d" lo pone debajo y "r" a la derecha (lo usa la cota de varias piezas, para que quede del lado de afuera) */
 function dimLabelPos(d){
@@ -37,12 +53,13 @@ function dimLabelPos(d){
   return d.lb==="r"?{x:mx+8,y:my+5,an:"start"}:{x:mx-8,y:my+5,an:"end"};
 }
 function drawDim(g,d){
-  ln(g,d.x1,d.y1,d.x2,d.y2,INK,1.2,{amp:.3,single:true,over:.6});
+  var C=dimColHex(d);      // las medidas llevan su propio color (morado de entrada) para no confundirlas con las paredes
+  ln(g,d.x1,d.y1,d.x2,d.y2,C,1.2,{amp:.3,single:true,over:.6});
   var dx=d.x2-d.x1,dy=d.y2-d.y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
-  [[d.x1,d.y1],[d.x2,d.y2]].forEach(function(p){ln(g,p[0]-nx*5.5,p[1]-ny*5.5,p[0]+nx*5.5,p[1]+ny*5.5,INK,1.5,{amp:.15,single:true,over:.2})});
+  [[d.x1,d.y1],[d.x2,d.y2]].forEach(function(p){ln(g,p[0]-nx*5.5,p[1]-ny*5.5,p[0]+nx*5.5,p[1]+ny*5.5,C,1.5,{amp:.15,single:true,over:.2})});
   /* d.st: patitas que van de las puntas de la cota hacia las piezas medidas */
-  if(d.st&&d.st.length===2)[[d.x1,d.y1],[d.x2,d.y2]].forEach(function(p){ln(g,p[0],p[1],p[0]+d.st[0],p[1]+d.st[1],INK,1,{amp:.2,single:true,over:0,op:.7})});
-  if(d.s){var q=dimLabelPos(d);tx(g,q.x,q.y,d.s,{anchor:q.an,size:d.sz||16})}
+  if(d.st&&d.st.length===2)[[d.x1,d.y1],[d.x2,d.y2]].forEach(function(p){ln(g,p[0],p[1],p[0]+d.st[0],p[1]+d.st[1],C,1,{amp:.2,single:true,over:0,op:.7})});
+  if(d.s){var q=dimLabelPos(d);tx(g,q.x,q.y,d.s,{anchor:q.an,size:d.sz||16,fill:C,halo:3})}
 }
 function drawText(g,t){
   srand(hashStr(t.id));
@@ -96,7 +113,8 @@ function drawLegend(g,refs){
     var cj=cajasCuenta();
     CAJ_LEG.forEach(function(q){if(cj[q[0]])rows.push([function(gs,x,y){cajaShape(gs,q[0],x,y,null,.62)},q[1],cj[q[0]],"",q[2]]);});
   }
-  if(S.wins.length)rows.push([function(g,x,y){winGlyph(g,x-15,y,x+15,y,0,1)},"Ventana",null,"","Ventana"]);
+  var wk={};S.wins.forEach(function(v){wk[winKind(v)]=(wk[winKind(v)]||0)+1});
+  WIN_KINDS.forEach(function(q){if(wk[q[0]])rows.push([function(g,x,y){winLegendGlyph(g,q[0],x,y)},q[1],wk[q[0]],"",q[1]])});
   if(off.length)rows.push([function(g,x,y){outlet(g,x,y,.5);scrib(g,x,y)},"Símbolo tachado (no contado)",off.length,refs[off[0].id]+(off.length>1?"–"+refs[off[off.length-1].id]:""),"Símbolo tachado"]);
   /* con pocas filas se ve como siempre; con muchas se juntan y los dibujos se achican; si aun así no caben, el resto va a la Lista */
   var step=rows.length>5?29:34,sc=1,fs=16.5,cs=19,rs=12.5,cols=1,rpc=rows.length;
@@ -129,7 +147,9 @@ function drawPlan(g,screen){
   if(!(screen&&fondoVisible()))el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
   if(!screen)fondoDraw(g);
   paperLines(g);
+  drawGrid(g,screen);
   var refs=computeRefs();
+  var glr=layer("room");if(glr)drawRoomsTint(glr,screen);
   /* en pantalla las capas ocultas no se dibujan y las bloqueadas se ven tenues; al exportar sale todo completo */
   function layer(k){
     if(!screen)return g;
@@ -160,7 +180,9 @@ function drawPlan(g,screen){
     if(sw.dim.length)drawWalls(dimOf(gl,"wall"),sw.dim);
   }
   gl=layer("win");if(gl)each(gl,"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
+  gl=layer("obj");if(gl)drawObjs(gl);
   gl=layer("dim");if(gl)each(gl,"dim",S.dims,function(q,d){srand(hashStr(d.id));drawDim(q,d)});
+  gl=layer("room");if(gl)drawRoomLabels(gl,screen);
   gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
   gl=layer("rec");if(gl)drawRecorrido(gl);
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim)}

@@ -371,9 +371,9 @@ with sync_playwright() as p:
         e=fresh(p,w,h); pg=e.pg
         e.tool('multi'); e.drag(150,548,262,680,steps=10)
         hh=pg.evaluate("document.getElementById('insp').getBoundingClientRect().height")
-        chk('multi card compact at %d (h=%d)'%(w,hh), hh<=150, hh)
-        rows=pg.evaluate("""()=>{const b=document.getElementById('insp');const r=[];for(const c of b.children){const t=Math.round(c.getBoundingClientRect().top);if(!r.includes(t))r.push(t)}return r.length}""")
-        chk('card has title + 2 button rows at %d'%w, rows==3, rows)
+        chk('multi card compact at %d (h=%d)'%(w,hh), hh<=170, hh)
+        rows=pg.evaluate("""()=>{const b=document.getElementById('insp');const t=[];for(const c of b.children){t.push(Math.round(c.getBoundingClientRect().top))}t.sort((x,y)=>x-y);let n=0,last=-99;for(const x of t){if(x-last>8){n++;last=x}}return n}""")
+        chk('card has title + 3 button rows at %d (con la fila de Altura)'%w, rows==4, rows)
         chk('card does not overflow at %d'%w, pg.evaluate("(()=>{const r=document.getElementById('insp');return r.scrollWidth<=r.clientWidth+1})()"))
         btn(pg,'Ajustar ▾').click(); pg.wait_for_timeout(120)
         one=pg.evaluate("""()=>[...document.querySelectorAll('#insp .adjw .adj')].map(r=>{const tops=new Set([...r.children].map(c=>{const b=c.getBoundingClientRect();return Math.round((b.top+b.height/2)/8)}));return tops.size})""")

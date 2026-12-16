@@ -89,7 +89,7 @@ function fondoOverlay(g){
   var P=[[-w,-hh],[w,-hh],[w,hh],[-w,hh]].map(function(q){return[G.x+q[0]*c-q[1]*s,G.y+q[0]*s+q[1]*c]});
   el(g,"polygon",{points:P.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"none",stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(9/k)+" "+(6/k),"stroke-linejoin":"round"});
   P.forEach(function(p){el(g,"circle",{cx:p[0],cy:p[1],r:5/k,fill:SELC})});
-  pill(g,(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2-16/k,"Foto · "+fmtM(f.im.w*G.k)+" × "+fmtM(f.im.h*G.k)+" m");
+  pill(g,(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2-16/k,"Foto · "+fmtM(f.im.w*G.k)+" × "+fmtM(f.im.h*G.k)+unSuf());
   if(fdCal)fdCal.pts.forEach(function(p,i){
     el(g,"circle",{cx:p.x,cy:p.y,r:9/k,fill:"rgba(211,32,47,.25)",stroke:RED,"stroke-width":2/k});
     el(g,"line",{x1:p.x-14/k,y1:p.y,x2:p.x+14/k,y2:p.y,stroke:RED,"stroke-width":1.5/k});
@@ -303,12 +303,11 @@ function fondoPunto(p){
   fondoPregunta(A,B,L);
 }
 function fdMetros(t){
-  var s=String(t).trim(),cm=parseCm(/(mm|cm|m)\s*$/i.test(s)?s:s+" m");
-  return cm==null?null:cm/100;
+  return parseLen(t);
 }
 function fondoPregunta(A,B,L){
   var d=$("dlg");d.textContent="";
-  var inp=h("input",{type:"text",inputmode:"decimal",autocomplete:"off","aria-label":"Distancia real entre los dos puntos",placeholder:"3.5 (metros) o 80 cm"}),
+  var inp=h("input",{type:"text",inputmode:"decimal",autocomplete:"off","aria-label":"Distancia real entre los dos puntos",placeholder:unEjemplo()+" "+unAb()+" o con su unidad"}),
       msg=h("div",{class:"msg bad mm",hidden:"hidden"});
   function cancelar(){d.hidden=true;if(fdCal)fdCal.pts=[];fondoBarra();renderOverlay()}
   function aplicar(){
@@ -324,7 +323,7 @@ function fondoPregunta(A,B,L){
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")aplicar()});
   d.appendChild(h("div",{class:"box","data-fdq":"1"},[
     h("h3",{text:"Medida real"}),
-    h("p",{text:"Los dos puntos que tocaste están a unos "+fmtM(L)+" m en la escala de ahora. ¿Cuánto miden en la realidad?"}),
+    h("p",{text:"Los dos puntos que tocaste están a unos "+lenText(L)+" en la escala de ahora. ¿Cuánto miden en la realidad?"}),
     h("label",{class:"rf cjl"},["Distancia entre A y B",inp]),
     msg,
     h("div",{class:"acts"},[mkBtn("Cancelar","",cancelar),mkBtn("Aplicar","on",aplicar)])
@@ -348,7 +347,7 @@ function openFondo(){
         op=h("input",{type:"range",min:"10",max:"100",step:"5","aria-label":"Opacidad de la foto"}),
         medida=h("p",{class:"fine"});
     op.value=String(Math.round(f.g.op*100));
-    var txtMedida=function(){var F=fondoAct();if(F&&F.im)medida.textContent="La foto mide ahora "+fmtM(F.im.w*F.g.k)+" × "+fmtM(F.im.h*F.g.k)+" m en el plano."};
+    var txtMedida=function(){var F=fondoAct();if(F&&F.im)medida.textContent="La foto mide ahora "+fmtM(F.im.w*F.g.k)+" × "+fmtM(F.im.h*F.g.k)+unSuf()+" en el plano."};
     txtMedida();
     op.addEventListener("input",function(){var F=fondoAct();if(!F)return;F.g.op=Math.round(Number(op.value))/100;pct.textContent="Opacidad de la foto: "+op.value+" %";schedule()});
     op.addEventListener("change",function(){commit()});

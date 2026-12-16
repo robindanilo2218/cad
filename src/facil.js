@@ -11,7 +11,9 @@ var FC_SYN={
   paredes:["paredes","muros","walls"],puertas:["puertas","aberturas","doors"],ventanas:["ventanas","windows"],
   simbolos:["simbolos","símbolos","salidas","symbols"],textos:["textos","texts","etiquetas"],
   cuartos:["cuartos","habitaciones","rooms"],cotas:["cotas","dims"],niveles:["niveles","plantas","levels","hojas"],notas:["notas","notes"],
-  cajetin:["cajetin","cajetín","bloque","title_block"],norte:["norte","north"]
+  cajetin:["cajetin","cajetín","bloque","title_block"],norte:["norte","north"],
+  unidad:["unidad","unidades","unit","units"],escaleras:["escaleras","gradas","stairs"],muebles:["muebles","equipos","furniture"],
+  techo:["techo","alto_techo","altura_techo","ceiling"],medidas:["medidas","modo"],grueso:["grueso","grosor","espesor","thickness"]
 };
 
 /* ---------- limpiar el texto que viene de un chat ---------- */
@@ -53,9 +55,25 @@ function fcNum(v){
   return null;
 }
 function fcR2(v){return Math.round(v*100)/100}
+/* la unidad del JSON (por defecto metros): FC_UK es su clave y FC_UM cuántos metros vale; FC_TOP guarda lo de arriba del todo */
+var FC_UK="m",FC_UM=1,FC_UEXP=false,FC_TOP={};
+function fcUnidadDe(v,av){
+  if(v===undefined||v===null||v==="")return;
+  var s=fcSin(v).replace(/[_\-\.]+/g," ").trim(),k,
+    m={m:["m","metro","metros","mts","mt"],cm:["cm","centimetro","centimetros"],mm:["mm","milimetro","milimetros"],ft:["ft","pie","pies","feet","foot"],
+       "in":["in","pulgada","pulgadas","inch","inches"],fi:["ft in","pies y pulgadas","pies pulgadas","pies y pulg","ft y in","feet inches","fi"]};
+  for(k in m)if(m[k].indexOf(s)>=0){FC_UK=k;FC_UM=k==="fi"?.3048:UNIT_TO_M[k];FC_UEXP=true;return}
+  av.push("«unidad» no se entendió ("+v+"): usa m, cm, mm, ft, in o ft-in; dejé metros.");
+}
+/* un largo del JSON, en metros: un número vale en la unidad del JSON; un texto puede traer la suya («80 cm», «21' 2 1/2\"») */
+function fcLen(v){
+  if(typeof v==="number")return isFinite(v)?v*FC_UM:null;
+  if(typeof v==="string"&&v.trim()){var m=parseLen(v,FC_UK);return m==null||!isFinite(m)?null:m}
+  return null;
+}
 function fcPt(v){
-  if(Array.isArray(v)&&v.length===2){var a=fcNum(v[0]),b=fcNum(v[1]);return a!=null&&b!=null?[a,b]:null}
-  if(v&&typeof v==="object"){var x=fcNum(v.x),y=fcNum(v.y);return x!=null&&y!=null?[x,y]:null}
+  if(Array.isArray(v)&&v.length===2){var a=fcLen(v[0]),b=fcLen(v[1]);return a!=null&&b!=null?[a,b]:null}
+  if(v&&typeof v==="object"){var x=fcLen(v.x),y=fcLen(v.y);return x!=null&&y!=null?[x,y]:null}
   return null;
 }
 function fcKey(o,k){var l=FC_SYN[k];for(var i=0;i<l.length;i++)if(o[l[i]]!==undefined)return o[l[i]];return undefined}
@@ -105,12 +123,12 @@ function fcSegs(list,tag,av,out){
   list.forEach(function(w,i){
     var t=tag+"["+i+"]",a=null,k,pl=null;
     if(Array.isArray(w)){
-      if(w.length===4&&w.every(function(v){return fcNum(v)!=null}))a=[fcNum(w[0]),fcNum(w[1]),fcNum(w[2]),fcNum(w[3])];
+      if(w.length===4&&w.every(function(v){return fcLen(v)!=null}))a=[fcLen(w[0]),fcLen(w[1]),fcLen(w[2]),fcLen(w[3])];
       else if(w.length>=2&&w.every(function(v){return fcPt(v)}))pl=w.map(fcPt);
     }else if(w&&typeof w==="object"){
       var p1=fcPt(w.de||w.desde||w.from),p2=fcPt(w.a||w.hasta||w.to);
       if(p1&&p2)a=[p1[0],p1[1],p2[0],p2[1]];
-      else if([w.x1,w.y1,w.x2,w.y2].every(function(v){return fcNum(v)!=null}))a=[fcNum(w.x1),fcNum(w.y1),fcNum(w.x2),fcNum(w.y2)];
+      else if([w.x1,w.y1,w.x2,w.y2].every(function(v){return fcLen(v)!=null}))a=[fcLen(w.x1),fcLen(w.y1),fcLen(w.x2),fcLen(w.y2)];
       else{var arr=w.puntos||w.points;if(Array.isArray(arr)&&arr.length>=2&&arr.every(function(v){return fcPt(v)}))pl=arr.map(fcPt)}
     }
     if(pl){for(k=0;k<pl.length-1;k++)out.push([pl[k][0],pl[k][1],pl[k+1][0],pl[k+1][1]]);return}
@@ -118,39 +136,133 @@ function fcSegs(list,tag,av,out){
     out.push(a);
   });
 }
+/* qué tipo de abertura es: v ventana, f ventana fija, d puerta, c puerta corrediza, h hueco sin puerta */
+function fcTipoAb(t,def){
+  var s=fcSin(t==null?"":t).replace(/[_\-]+/g," ").trim();
+  if(!s)return def||null;
+  if(/^(puerta|door|p|d)$/.test(s))return"d";
+  if(/corred|desliz|sliding/.test(s)&&/puerta|door/.test(s))return"c";
+  if(/^(corrediza|corredera|puerta corrediza|puerta corredera)$/.test(s))return"c";
+  if(/hueco|abertura|arco|sin puerta|paso|opening/.test(s))return"h";
+  if(/fij/.test(s)||s==="fixed"||s==="f")return"f";
+  if(/ventana|window|^v$/.test(s))return"v";
+  return null;
+}
+var FC_ABW={v:1.2,f:1.2,d:.9,c:1.8,h:.9};
+var FC_LADO={arriba:"u",norte:"u",abajo:"d",sur:"d",izquierda:"l",oeste:"l",derecha:"r",este:"r"};
+/* una abertura de las que cada cuarto trae en «aberturas»: pared, desde dónde y de qué medida */
+function fcAbertura(R,rm,a,t,av,e){
+  var lado=FC_LADO[fcSin(a&&(a.pared!=null?a.pared:a.lado))],tipo=fcTipoAb(a&&(a.tipo!=null?a.tipo:a.t),"d");
+  if(!a||!lado||!tipo){av.push(t+": necesita pared (arriba, abajo, izquierda o derecha) y tipo (puerta, ventana, fija, corrediza o hueco); la salté.");return}
+  var horiz=lado==="u"||lado==="d",L=horiz?rm.w:rm.l,w=fcLen(a.ancho!=null?a.ancho:a.w);
+  if(w==null||!(w>0))w=FC_ABW[tipo];
+  w=Math.min(w,L);
+  var d=(a.desde!=null&&!/^cent/.test(fcSin(a.desde)))?fcLen(a.desde):null,from=d==null?(L-w)/2:Math.max(0,Math.min(L-w,d)),cx,cy;
+  if(horiz){cx=rm.x+from+w/2;cy=lado==="u"?rm.y-e:rm.y+rm.l+e}
+  else{cy=rm.y+from+w/2;cx=lado==="l"?rm.x-e:rm.x+rm.w+e}
+  R.ops.push({x:cx,y:cy,w:w,k:tipo,al:fcLen(a.alto!=null?a.alto:a.al),an:fcLen(a.antepecho!=null?a.antepecho:a.an),abre:a.abre,hacia:a.hacia,bis:a.bisagra,room:rm,src:t});
+}
+function fcDir(v){
+  var s=fcSin(v);
+  if(s==="arriba"||s==="norte")return[0,-1];if(s==="abajo"||s==="sur")return[0,1];
+  if(s==="izquierda"||s==="oeste")return[-1,0];if(s==="derecha"||s==="este")return[1,0];
+  return null;
+}
+var FC_MUE=null;
+function fcMuebles(){
+  if(FC_MUE)return FC_MUE;
+  var m={};
+  Object.keys(OB_T).forEach(function(k){m[k]=k;m[fcSin(OB_T[k].n)]=k});
+  function add(k,l){l.forEach(function(n){m[fcSin(n)]=k})}
+  add("gra",["escalera","escaleras","gradas","grada","stairs"]);
+  add("ref",["refri","refrigeradora","refrigerador","nevera","heladera"]);
+  add("est",["cocina","estufa de gas","cocina de gas","hornilla"]);
+  add("fre",["lavatrastos","lavaplatos","lavaplato","fregadero doble"]);
+  add("gab",["gabinete","mueble de cocina","muebles de cocina","alacena"]);
+  add("inod",["wc","sanitario","taza","excusado"]);
+  add("lava",["lavabo","lavamano"]);
+  add("duch",["regadera"]);
+  add("tina",["banera","bañera"]);
+  add("pila",["lavadero"]);
+  add("cama",["cama king","cama queen","cama doble"]);
+  add("camas",["cama individual","cama twin","litera"]);
+  add("arm",["armario","ropero","guardarropa","clóset"]);
+  add("mesa",["comedor","mesa de comedor"]);
+  add("sofa",["sillon","sofá"]);
+  add("escr",["mesa de trabajo"]);
+  add("banca",["banco","banqueta"]);
+  add("mue",["otro","repisa","estante","librera","mueble de tv"]);
+  FC_MUE=m;return m;
+}
 function fcLeer(o,tag,av){
-  var R={segs:[],rooms:[],doors:[],wins:[],syms:[],txts:[],cotas:[],notas:[],nombre:""};
-  var cuartos=fcLista(fcKey(o,"cuartos"),tag+"cuartos",av),k;
+  var R={segs:[],rooms:[],ops:[],syms:[],txts:[],cotas:[],notas:[],objs:[],nombre:"",inter:false,gr:.147},top=FC_TOP,k;
+  var md=fcSin(fcKey(o,"medidas")!=null?fcKey(o,"medidas"):top.medidas);
+  R.inter=md==="interiores"||md==="interior"||md==="libres"||md==="adentro"||md==="cara a cara";
+  var gv=fcLen(fcKey(o,"grueso")!=null?fcKey(o,"grueso"):top.grueso);
+  if(gv!=null&&gv>=.04&&gv<=.8)R.gr=gv;
+  var e=R.inter?R.gr/2:0,tch=fcLen(fcKey(o,"techo")!=null?fcKey(o,"techo"):top.techo);
+  if(!(tch>=1&&tch<=12))tch=null;
+  var cuartos=fcLista(fcKey(o,"cuartos"),tag+"cuartos",av);
   cuartos.forEach(function(c,i){
-    var x=fcNum(c&&c.x),y=fcNum(c&&c.y),w=fcNum(c&&(c.ancho!=null?c.ancho:c.w)),l=fcNum(c&&(c.largo!=null?c.largo:(c.alto!=null?c.alto:c.h)));
-    if(x==null||y==null||w==null||l==null||w<.5||l<.5){av.push(tag+"cuartos["+i+"]: necesita nombre, x, y, ancho y largo en metros (mínimo 0.5); lo salté.");return}
-    R.rooms.push({n:String(c.nombre||c.name||"").slice(0,30),x:x,y:y,w:w,l:l});
-    R.segs.push([x,y,x+w,y],[x+w,y,x+w,y+l],[x+w,y+l,x,y+l],[x,y+l,x,y]);
+    var x=fcLen(c&&c.x),y=fcLen(c&&c.y),w=fcLen(c&&(c.ancho!=null?c.ancho:c.w)),l=fcLen(c&&(c.largo!=null?c.largo:c.h));
+    var seed=!!c&&c.ancho==null&&c.w==null&&c.largo==null&&c.h==null&&x!=null&&y!=null&&String(c.nombre||c.name||"").trim()!=="";
+    if(seed){w=0;l=0}
+    else if(x==null||y==null||w==null||l==null||w<.5||l<.5){av.push(tag+"cuartos["+i+"]: necesita nombre, x, y, ancho y largo (mínimo 0.5 m); lo salté.");return}
+    var th=fcLen(c.techo),rm={n:String(c.nombre||c.name||"").slice(0,30),x:x,y:y,w:w,l:l,seed:seed,
+      ht:(th>=1&&th<=12)?th:tch,ex:!!(c.exterior===true||c.exterior===1||/^(si|sí|true)$/i.test(String(c.exterior||"")))};
+    var lb=seed?null:fcPt(c.etiqueta!=null?c.etiqueta:(c.rotulo!=null?c.rotulo:c.label));
+    if(lb){
+      if(lb[0]>x&&lb[0]<x+w&&lb[1]>y&&lb[1]<y+l)rm.lb=lb;
+      else av.push(tag+"cuartos["+i+"].etiqueta: tiene que caer dentro del cuarto; la ignoré.");
+    }
+    R.rooms.push(rm);
+    if(seed)return;
+    R.segs.push([x-e,y-e,x+w+e,y-e],[x+w+e,y-e,x+w+e,y+l+e],[x+w+e,y+l+e,x-e,y+l+e],[x-e,y+l+e,x-e,y-e]);
+    fcLista(c.aberturas,tag+"cuartos["+i+"].aberturas",av).forEach(function(a,j){fcAbertura(R,rm,a,tag+"cuartos["+i+"].aberturas["+j+"]",av,e)});
   });
   fcSegs(fcLista(fcKey(o,"paredes"),tag+"paredes",av),tag+"paredes",av,R.segs);
-  [["puertas","doors",.9],["ventanas","wins",1.2]].forEach(function(q){
+  [["puertas","d"],["ventanas","v"]].forEach(function(q){
     fcLista(fcKey(o,q[0]),tag+q[0],av).forEach(function(v,i){
-      var x=fcNum(v&&v.x),y=fcNum(v&&v.y),w=fcNum(v&&(v.ancho!=null?v.ancho:v.w));
-      if(x==null||y==null){av.push(tag+q[0]+"["+i+"]: necesita x e y (el centro, sobre la pared, en metros); la salté.");return}
-      if(w==null||w<=0)w=q[2];
-      R[q[1]].push({x:x,y:y,w:Math.min(w,12)});
+      var x=fcLen(v&&v.x),y=fcLen(v&&v.y),w=fcLen(v&&(v.ancho!=null?v.ancho:v.w)),t=tag+q[0]+"["+i+"]",kk=fcTipoAb(v&&(v.tipo!=null?v.tipo:v.t),q[1]);
+      if(x==null||y==null){av.push(t+": necesita x e y (el centro, sobre la pared); la salté.");return}
+      if(!kk)kk=q[1];
+      if(w==null||!(w>0))w=FC_ABW[kk];
+      R.ops.push({x:x,y:y,w:Math.min(w,12),k:kk,al:fcLen(v.alto!=null?v.alto:v.al),an:fcLen(v.antepecho!=null?v.antepecho:v.an),abre:v.abre,hacia:v.hacia,bis:v.bisagra,src:t});
     });
   });
   fcLista(fcKey(o,"simbolos"),tag+"simbolos",av).forEach(function(s,i){
-    var x=fcNum(s&&s.x),y=fcNum(s&&s.y),t=s&&fcTipo(s.t!=null?s.t:(s.tipo!=null?s.tipo:s.type));
+    var x=fcLen(s&&s.x),y=fcLen(s&&s.y),t=s&&fcTipo(s.t!=null?s.t:(s.tipo!=null?s.tipo:s.type));
     if(!t){av.push(tag+"simbolos["+i+"]: el tipo «"+(s&&(s.t!=null?s.t:(s.tipo!=null?s.tipo:s.type)))+"» no existe; lo salté. Tipos: "+fcListaTipos()+".");return}
-    if(x==null||y==null){av.push(tag+"simbolos["+i+"]: necesita x e y en metros; lo salté.");return}
+    if(x==null||y==null){av.push(tag+"simbolos["+i+"]: necesita x e y; lo salté.");return}
     R.syms.push({t:t,x:x,y:y,giro:fcNum(s.giro!=null?s.giro:s.rot)});
   });
+  /* gradas y muebles */
+  fcLista(fcKey(o,"escaleras"),tag+"escaleras",av).forEach(function(s,i){
+    var x=fcLen(s&&s.x),y=fcLen(s&&s.y);
+    if(x==null||y==null){av.push(tag+"escaleras["+i+"]: necesita x e y (el centro); la salté.");return}
+    var L=fcLen(s.largo!=null?s.largo:s.l),A=fcLen(s.ancho!=null?s.ancho:s.w),dr=fcSin(s.direccion!=null?s.direccion:(s.sube!=null?s.sube:s.dir)),rot=0,fl=0,ns=fcNum(s.escalones!=null?s.escalones:s.ns);
+    if(!(L>0))L=OB_T.gra.w;if(!(A>0))A=OB_T.gra.h;
+    if(dr==="izquierda"||dr==="oeste")fl=1;else if(dr==="abajo"||dr==="sur")rot=90;else if(dr==="arriba"||dr==="norte"){rot=90;fl=1}
+    var g0=fcNum(s.giro);if(g0!=null)rot=g0;
+    R.objs.push({t:"gra",x:x,y:y,w:L,l:A,rot:rot,fl:fl,ns:ns>=2&&ns<=60?Math.round(ns):0,n:s.nombre!=null?String(s.nombre).slice(0,24):""});
+  });
+  fcLista(fcKey(o,"muebles"),tag+"muebles",av).forEach(function(s,i){
+    var x=fcLen(s&&s.x),y=fcLen(s&&s.y),raw=s&&(s.t!=null?s.t:(s.tipo!=null?s.tipo:s.nombre));
+    if(x==null||y==null||raw==null){av.push(tag+"muebles["+i+"]: necesita t (el tipo), x e y (el centro); lo salté.");return}
+    var key=fcSin(raw).replace(/[_\-]+/g," ").trim(),t=fcMuebles()[key],nm=s.nombre!=null?String(s.nombre).slice(0,24):"";
+    if(!t){t="mue";if(!nm)nm=String(raw).slice(0,24)}
+    var d=OB_T[t],w=fcLen(s.ancho!=null?s.ancho:s.w),l=fcLen(s.largo!=null?s.largo:s.l);
+    R.objs.push({t:t,x:x,y:y,w:w>0?w:d.w,l:l>0?l:d.h,rot:fcNum(s.giro!=null?s.giro:s.rot)||0,fl:0,ns:0,n:nm});
+  });
   fcLista(fcKey(o,"textos"),tag+"textos",av).forEach(function(s,i){
-    var x=fcNum(s&&s.x),y=fcNum(s&&s.y),tt=s&&(s.s!=null?s.s:s.texto);
+    var x=fcLen(s&&s.x),y=fcLen(s&&s.y),tt=s&&(s.s!=null?s.s:s.texto);
     if(x==null||y==null||tt==null||String(tt).trim()===""){av.push(tag+"textos["+i+"]: necesita x, y y s (el texto); lo salté.");return}
     R.txts.push({x:x,y:y,s:String(tt).slice(0,60),sz:fcNum(s.tam)||17});
   });
   var cot=fcKey(o,"cotas");
   if(cot===false)R.cotasOff=true;
   else if(Array.isArray(cot))cot.forEach(function(c,i){
-    var a=fcPt(c&&(c.de||c.desde)),b=fcPt(c&&(c.a||c.hasta)),x1=fcNum(c&&c.x1),y1=fcNum(c&&c.y1),x2=fcNum(c&&c.x2),y2=fcNum(c&&c.y2);
+    var a=fcPt(c&&(c.de||c.desde)),b=fcPt(c&&(c.a||c.hasta)),x1=fcLen(c&&c.x1),y1=fcLen(c&&c.y1),x2=fcLen(c&&c.x2),y2=fcLen(c&&c.y2);
     if(a&&b){x1=a[0];y1=a[1];x2=b[0];y2=b[1]}
     if(x1==null||y1==null||x2==null||y2==null){av.push(tag+"cotas["+i+"]: necesita de:[x,y] y a:[x,y]; la salté.");return}
     R.cotas.push({x1:x1,y1:y1,x2:x2,y2:y2,s:c.texto!=null?String(c.texto).slice(0,20):null});
@@ -159,7 +271,7 @@ function fcLeer(o,tag,av){
   if(typeof nt==="string"&&nt.trim())R.notas=[nt.trim()];
   else if(Array.isArray(nt))R.notas=nt.filter(function(x){return typeof x==="string"&&x.trim()}).map(function(x){return x.trim()});
   R.nombre=String(o.nombre||o.name||o.titulo||"").trim().slice(0,40);
-  for(k=0;k<R.segs.length;k++){var s=R.segs[k];if(Math.abs(s[0])>300||Math.abs(s[1])>300||Math.abs(s[2])>300||Math.abs(s[3])>300)return{err:"Hay paredes a más de 300 m: revisa que todo esté en metros (no en centímetros ni píxeles)."}}
+  for(k=0;k<R.segs.length;k++){var s0=R.segs[k];if(Math.abs(s0[0])>300||Math.abs(s0[1])>300||Math.abs(s0[2])>300||Math.abs(s0[3])>300)return{err:"Hay paredes a más de 300 m: revisa que todo esté en metros (no en centímetros ni píxeles)."}}
   return R;
 }
 function fcListaTipos(){return["luz","t120","t240","sw","tab"].concat(XSYM_ORDER).join(", ")}
@@ -194,35 +306,46 @@ function fcGeom(R,tag,av){
       prev=c.k;
     });
   });
-  var nPuertas=0;
-  R.doors.forEach(function(d,i){
-    var n=fcCerca(pieces,pts,d.x,d.y,.4);
-    if(!n){av.push(tag+"puertas["+i+"]: no hay ninguna pared a menos de 0.4 m de ("+d.x+", "+d.y+"); la salté.");return}
-    var p=pieces[n.i],A=pts[p[0]],B=pts[p[1]],L=n.L,s=n.t*L,w=Math.min(d.w,L),lo=s-w/2,hi=s+w/2,rep=[];
-    if(lo<0){lo=0;hi=w}else if(hi>L){hi=L;lo=L-w}
-    var ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L;
-    if(lo>.04){pts.push([A[0]+ux*lo,A[1]+uy*lo]);rep.push([p[0],pts.length-1])}
-    if(L-hi>.04){pts.push([A[0]+ux*hi,A[1]+uy*hi]);rep.push([pts.length-1,p[1]])}
-    pieces.splice.apply(pieces,[n.i,1].concat(rep));nPuertas++;
-  });
-  var wins=[];
-  R.wins.forEach(function(v,i){
-    var n=fcCerca(pieces,pts,v.x,v.y,.4);
-    if(!n){av.push(tag+"ventanas["+i+"]: no hay ninguna pared a menos de 0.4 m de ("+v.x+", "+v.y+"); la salté.");return}
-    var L=n.L,w=Math.min(Math.max(v.w,.3),L),off=Math.max(0,Math.min(L-w,n.t*L-w/2));
-    wins.push({p:pieces[n.i],off:off,len:w});
-  });
-  /* lo que cae lejos de las paredes se salta (una x o y mal puesta no debe encoger todo el plano) */
+  /* el cuadro del plano: sirve para saber hacia dónde abren las puertas y para saltar lo que cae lejos */
   var bb=null;
   pieces.forEach(function(p){[pts[p[0]],pts[p[1]]].forEach(function(q){
     if(!bb)bb=[q[0],q[1],q[0],q[1]];else{bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1])}
   })});
   if(!bb)return{err:"No hay paredes"};
+  var nPuertas=0,wins=[];
+  R.ops.forEach(function(v){
+    var puerta=v.k==="d"||v.k==="c"||v.k==="h",n=fcCerca(pieces,pts,v.x,v.y,.4);
+    if(!n){av.push(tag+v.src+": no hay ninguna pared a menos de 0.4 m de ("+fcR2(v.x)+", "+fcR2(v.y)+"); la salté.");return}
+    var L=n.L,w=Math.min(Math.max(v.w,.3),L),off=Math.max(0,Math.min(L-w,n.t*L-w/2)),p=pieces[n.i];
+    var rec={p:p,off:off,len:w,k:v.k,al:v.al,an:v.an,sd:1,hg:0};
+    if(v.k==="d"){
+      /* de qué lado abre: hacia donde dice «abre», hacia el cuarto de «hacia», hacia el cuarto al que pertenece o hacia el centro del plano */
+      var A=pts[p[0]],B=pts[p[1]],ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L,nx=-uy,ny=ux,cx=A[0]+ux*(off+w/2),cy=A[1]+uy*(off+w/2),dv=fcDir(v.abre),tg=null;
+      if(!dv&&v.hacia!=null){
+        var hn=fcSin(v.hacia);
+        R.rooms.forEach(function(r){if(!tg&&fcSin(r.n)===hn)tg=[r.seed?r.x:r.x+r.w/2,r.seed?r.y:r.y+r.l/2]});
+      }
+      var ab=fcSin(v.abre),afuera=ab==="afuera"||ab==="exterior"||ab==="hacia afuera";
+      if(!dv&&!tg&&v.room)tg=[v.room.x+v.room.w/2,v.room.y+v.room.l/2];
+      if(!dv&&!tg)tg=[(bb[0]+bb[2])/2,(bb[1]+bb[3])/2];
+      var dot=dv?dv[0]*nx+dv[1]*ny:(tg[0]-cx)*nx+(tg[1]-cy)*ny;
+      if(afuera&&v.room&&!dv)dot=-dot;
+      rec.sd=dot<0?-1:1;
+      /* la bisagra: en el extremo de la izquierda / de arriba, o en el de la derecha / de abajo */
+      var bs=fcSin(v.bis),minEnd=(Math.abs(ux)>=Math.abs(uy)?ux:uy)>=0?0:1;   // 0 si el principio del tramo (el de A) es el de menor x o y
+      if(bs==="izquierda"||bs==="arriba"||bs==="inicio")rec.hg=minEnd===0?0:1;
+      else if(bs==="derecha"||bs==="abajo"||bs==="fin")rec.hg=minEnd===0?1:0;
+    }
+    if(puerta)nPuertas++;
+    wins.push(rec);
+  });
+  /* lo que cae lejos de las paredes se salta (una x o y mal puesta no debe encoger todo el plano) */
   function dentro(x,y){return x>=bb[0]-2.5&&x<=bb[2]+2.5&&y>=bb[1]-2.5&&y<=bb[3]+2.5}
   var syms=R.syms.filter(function(s,i){if(dentro(s.x,s.y))return true;av.push(tag+"simbolos: «"+s.t+"» en ("+s.x+", "+s.y+") queda fuera del plano; lo salté.");return false});
   var txts=R.txts.filter(function(s){if(dentro(s.x,s.y))return true;av.push(tag+"textos: «"+s.s+"» queda fuera del plano; lo salté.");return false});
-  return{pts:pts,pieces:pieces,wins:wins,syms:syms,txts:txts,rooms:R.rooms,cotas:R.cotas,cotasOff:R.cotasOff,bb:bb,nPuertas:nPuertas,
-    notas:R.notas,nombre:R.nombre}
+  var objs=R.objs.filter(function(s){if(dentro(s.x,s.y))return true;av.push(tag+"gradas o muebles: «"+(s.n||OB_T[s.t].n)+"» en ("+fcR2(s.x)+", "+fcR2(s.y)+") queda fuera del plano; lo salté.");return false});
+  return{pts:pts,pieces:pieces,wins:wins,syms:syms,txts:txts,objs:objs,rooms:R.rooms,cotas:R.cotas,cotasOff:R.cotasOff,bb:bb,nPuertas:nPuertas,
+    notas:R.notas,nombre:R.nombre,inter:R.inter,gr:R.gr}
 }
 
 /* ---------- papel y escala: el papel más chico donde el plano se ve bien ---------- */
@@ -245,7 +368,7 @@ function fcLayout(gs){
 
 /* ---------- de metros a un plano del editor ---------- */
 function fcContenido(g,lay,ctx,titulo,sub){
-  var c={nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[]},ppm=lay.ppm,nid={};
+  var c={nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],rooms:[],objs:[]},ppm=lay.ppm,nid={};
   function X(m){return r1(lay.x0+(m-lay.gx)*ppm)}
   function Y(m){return r1(lay.y0+(m-lay.gy)*ppm)}
   function id(p){return p+(ctx.seq++)}
@@ -257,7 +380,16 @@ function fcContenido(g,lay,ctx,titulo,sub){
     });
     var w={id:id("w"),a:ids[0],b:ids[1]};c.walls.push(w);p.wid=w.id;
   });
-  g.wins.forEach(function(v){if(v.p.wid)c.wins.push({id:id("v"),w:v.p.wid,off:r1(v.off*ppm),len:r1(v.len*ppm)})});
+  g.wins.forEach(function(v){
+    if(!v.p.wid)return;
+    var q={id:id("v"),w:v.p.wid,off:r1(v.off*ppm),len:r1(v.len*ppm)};
+    if(v.k&&v.k!=="v")q.k=v.k;
+    if(v.al!=null)q.al=v.al;
+    if(v.an!=null)q.an=v.an;
+    if(v.sd===-1)q.sd=-1;
+    if(v.hg===1)q.hg=1;
+    c.wins.push(q);
+  });
   g.syms.forEach(function(s){
     var o={id:id("s"),t:s.t,x:X(s.x),y:Y(s.y),on:1,tg:[14,-13,"start"]},rot=s.giro,n,q,A,B,ux,uy,nx,ny,side,off,sx,sy;
     if(FC_WALL[s.t]){
@@ -279,18 +411,29 @@ function fcContenido(g,lay,ctx,titulo,sub){
     if(rot!=null&&isFinite(rot)){var rr=Math.round(((rot%360)+360)%360);if(rr>180)rr-=360;if(rr)o.rot=rr}
     c.syms.push(o);
   });
+  /* cada cuarto queda como cuarto del editor: con su nombre, su área, su techo y su pintura */
   g.rooms.forEach(function(r){
-    var cx=X(r.x+r.w/2),cy=Y(r.y+r.l/2);
-    /* el nombre y la medida van arriba del centro: ahí abajo suele ir la luz */
-    if(r.n)Tx(cx,cy-46,r.n,22,"middle",1,0,0,.6);
-    Tx(cx,cy-(r.n?26:30),fcR2(r.w)+" × "+fcR2(r.l)+" m",14.5,"middle",0,0,0,.6);
+    /* el nombre y el área van un poco arriba del centro: en el centro suele ir la luz */
+    var q={id:id("r"),n:r.n||"",x:X(r.seed?r.x:r.x+r.w/2),y:Y(r.seed?r.y:r.y+r.l/2-Math.min(.6,r.l*.22))},def=(S.par&&S.par.ht>0)?S.par.ht:2.6;
+    if(r.ht&&Math.abs(r.ht-def)>.0005)q.ht=Math.round(r.ht*1000)/1000;
+    if(r.ex)q.ex=1;
+    if(r.lb)q.ld=[r1(X(r.lb[0])-q.x),r1(Y(r.lb[1])-q.y)];
+    c.rooms.push(q);
+  });
+  g.objs.forEach(function(o){
+    var q={id:id("o"),t:o.t,x:X(o.x),y:Y(o.y),w:r1(o.w*ppm),h:r1(o.l*ppm)};
+    if(o.rot)q.rot=o.rot;
+    if(o.n)q.n=o.n;
+    if(o.ns)q.ns=o.ns;
+    if(o.fl)q.fl=1;
+    c.objs.push(q);
   });
   g.txts.forEach(function(t){Tx(X(t.x),Y(t.y),t.s,t.sz,"start",0,0,0,.7)});
   function Dm(x1,y1,x2,y2,s){c.dims.push({id:id("d"),x1:r1(x1),y1:r1(y1),x2:r1(x2),y2:r1(y2),s:s,sz:16})}
-  if(g.cotas.length)g.cotas.forEach(function(d){Dm(X(d.x1),Y(d.y1),X(d.x2),Y(d.y2),d.s!=null?d.s:fcR2(Math.hypot(d.x2-d.x1,d.y2-d.y1))+" m")});
+  if(g.cotas.length)g.cotas.forEach(function(d){Dm(X(d.x1),Y(d.y1),X(d.x2),Y(d.y2),d.s!=null?d.s:lenTextM(Math.hypot(d.x2-d.x1,d.y2-d.y1)))});
   else if(!g.cotasOff){
-    Dm(X(g.bb[0]),Y(g.bb[1])-26,X(g.bb[2]),Y(g.bb[1])-26,fcR2(g.bb[2]-g.bb[0])+" m");
-    Dm(X(g.bb[0])-26,Y(g.bb[1]),X(g.bb[0])-26,Y(g.bb[3]),fcR2(g.bb[3]-g.bb[1])+" m");
+    Dm(X(g.bb[0]),Y(g.bb[1])-26,X(g.bb[2]),Y(g.bb[1])-26,lenTextM(g.bb[2]-g.bb[0]));
+    Dm(X(g.bb[0])-26,Y(g.bb[1]),X(g.bb[0])-26,Y(g.bb[3]),lenTextM(g.bb[3]-g.bb[1]));
   }
   Tx(108,78,titulo,46,"start",1,1,1,.4);
   Tx(108,114,sub,15.5,"start",0,1,0,.7);
@@ -322,6 +465,9 @@ function fcCajetin(o,av){
 /* ---------- el JSON fácil entero → plano del editor ---------- */
 function facilArmar(o){
   var av=[],niv=fcKey(o,"niveles"),raws=[],i,gs=[],g,R;
+  FC_UK="m";FC_UM=1;FC_UEXP=false;
+  fcUnidadDe(fcKey(o,"unidad"),av);
+  FC_TOP={medidas:fcKey(o,"medidas"),grueso:fcKey(o,"grueso"),techo:fcKey(o,"techo")};
   if(Array.isArray(niv)&&niv.length){
     niv.forEach(function(n,j){
       if(!n||typeof n!=="object"||Array.isArray(n)){av.push("niveles["+j+"] tiene que ser un objeto { … }; lo salté.");return}
@@ -348,15 +494,25 @@ function facilArmar(o){
   }
   var lay=fcLayout(gs);
   if(!lay){var m2="El plano mide más de 150 m: revisa que todo esté en metros (no en centímetros ni píxeles).";return{err:m2,errores:[m2]}}
-  var ctx={seq:1},fecha=fechaCorta(),multi=gs.length>1,conts=[];
-  gs.forEach(function(gg){
-    conts.push(fcContenido(gg,lay,ctx,multi?gg.nivel:(nombre||"Plano eléctrico"),
-      (multi&&nombre?nombre+" · ":"")+"croquis con IA · "+fecha+" · medidas en metros"));
-  });
+  /* los ajustes del plano nuevo: si el JSON trae su unidad el plano se ve en ella (si no, la de ahora); si las medidas son de adentro,
+     el grueso de pared sirve para medir los cuartos; el alto de techo del JSON pasa a ser el de todos los cuartos */
+  var par=unInherit({m:6,mar:10});
+  if(FC_UEXP){if(FC_UK==="m")delete par.un;else par.un=FC_UK}
+  var gI=null;gs.forEach(function(gg){if(gg.inter&&gI==null)gI=gg.gr});
+  if(gI!=null)par.gw=Math.round(gI*1000)/10;
+  var tT=fcLen(FC_TOP.techo);if(tT>=1&&tT<=12)par.ht=Math.round(tT*1000)/1000;
+  var ctx={seq:1},fecha=fechaCorta(),multi=gs.length>1,conts=[],sv=S.par;
+  S.par=par;   // los textos de las cotas y del subtítulo salen en la unidad del plano nuevo
+  try{
+    gs.forEach(function(gg){
+      conts.push(fcContenido(gg,lay,ctx,multi?gg.nivel:(nombre||"Plano eléctrico"),
+        (multi&&nombre?nombre+" · ":"")+"croquis con IA · "+fecha+" · medidas en "+unName()));
+    });
+  }finally{S.par=sv}
   var c0=conts[0],notas=[];
   gs.forEach(function(gg){gg.notas.forEach(function(x){notas.push(x)})});
-  var st={v:1,seq:ctx.seq,ppm:lay.ppm,nodes:c0.nodes,walls:c0.walls,wins:c0.wins,syms:c0.syms,txts:c0.txts,dims:c0.dims,extras:[],ticks:{},
-    par:{m:6,mar:10},listNotes:notas.join("\n")};
+  var st={v:1,seq:ctx.seq,ppm:lay.ppm,nodes:c0.nodes,walls:c0.walls,wins:c0.wins,syms:c0.syms,txts:c0.txts,dims:c0.dims,rooms:c0.rooms,objs:c0.objs,extras:[],ticks:{},
+    par:par,listNotes:notas.join("\n")};
   putSize(st,lay.pw,lay.ph);
   if(multi){
     st.hojas=conts.map(function(c,j){
@@ -369,9 +525,9 @@ function facilArmar(o){
   st.cj=fcCajetin(o,av);
   var ok=ensureShape(st);
   if(!ok){var m3="No se pudo armar el plano con ese JSON.";return{err:m3,errores:[m3].concat(av)}}
-  var nW=0,nV=0,nS=0,nP=0;
-  gs.forEach(function(gg){nW+=gg.pieces.length;nV+=gg.wins.length;nS+=gg.syms.length;nP+=gg.nPuertas});
-  var res=nW+" paredes"+(nV?", "+nV+(nV===1?" ventana":" ventanas"):"")+(nP?", "+nP+(nP===1?" puerta":" puertas"):"")+(nS?", "+nS+" símbolos":"")+(multi?", "+gs.length+" niveles":"");
+  var nW=0,nV=0,nS=0,nP=0,nR=0,nO=0;
+  gs.forEach(function(gg){nW+=gg.pieces.length;nV+=gg.wins.length-gg.nPuertas;nS+=gg.syms.length;nP+=gg.nPuertas;nR+=gg.rooms.length;nO+=gg.objs.length});
+  var res=nW+" paredes"+(nV?", "+nV+(nV===1?" ventana":" ventanas"):"")+(nP?", "+nP+(nP===1?" puerta":" puertas"):"")+(nR?", "+nR+(nR===1?" cuarto":" cuartos"):"")+(nO?", "+nO+" gradas o muebles":"")+(nS?", "+nS+" símbolos":"")+(multi?", "+gs.length+" niveles":"");
   return{st:ok,avisos:av,resumen:res};
 }
 
@@ -398,16 +554,25 @@ var FACIL_EJEMPLO=[
   '{',
   '  "formato": "plano-facil",',
   '  "nombre": "Ejemplo",',
+  '  "unidad": "m",',
+  '  "medidas": "interiores",',
+  '  "grueso": 0.15,',
+  '  "techo": 2.6,',
   '  "cuartos": [',
-  '    {"nombre": "Sala", "x": 0, "y": 0, "ancho": 4, "largo": 3.5},',
-  '    {"nombre": "Cuarto", "x": 4, "y": 0, "ancho": 3, "largo": 3.5}',
+  '    {"nombre": "Sala", "x": 0, "y": 0, "ancho": 4, "largo": 3.5, "aberturas": [',
+  '      {"pared": "abajo", "tipo": "puerta", "desde": 0.5, "ancho": 0.9, "abre": "afuera", "bisagra": "izquierda"},',
+  '      {"pared": "arriba", "tipo": "ventana", "ancho": 1.5, "alto": 1.2, "antepecho": 0.9}',
+  '    ]},',
+  '    {"nombre": "Cuarto", "x": 4.15, "y": 0, "ancho": 3, "largo": 3.5, "aberturas": [',
+  '      {"pared": "izquierda", "tipo": "puerta", "desde": 2.1, "ancho": 0.9, "abre": "adentro", "bisagra": "abajo"},',
+  '      {"pared": "arriba", "tipo": "ventana", "ancho": 1.2}',
+  '    ]}',
   '  ],',
-  '  "puertas": [{"x": 1.5, "y": 3.5, "ancho": 0.9}, {"x": 4, "y": 2.5, "ancho": 0.9}],',
-  '  "ventanas": [{"x": 2, "y": 0, "ancho": 1.5}, {"x": 5.5, "y": 0, "ancho": 1.2}],',
+  '  "muebles": [{"t": "cama matrimonial", "x": 5.65, "y": 1.9}],',
   '  "simbolos": [',
-  '    {"t": "luz", "x": 2, "y": 1.75}, {"t": "luz", "x": 5.5, "y": 1.75},',
-  '    {"t": "sw", "x": 0.9, "y": 3.5}, {"t": "sw", "x": 4, "y": 1.9},',
-  '    {"t": "t120", "x": 0, "y": 1}, {"t": "t120", "x": 3.95, "y": 1}, {"t": "t120", "x": 7, "y": 2.5},',
+  '    {"t": "luz", "x": 2, "y": 1.75}, {"t": "luz", "x": 5.65, "y": 1.75},',
+  '    {"t": "sw", "x": 0.9, "y": 3.5}, {"t": "sw", "x": 4.07, "y": 1.9},',
+  '    {"t": "t120", "x": 0, "y": 1}, {"t": "t120", "x": 3.95, "y": 1}, {"t": "t120", "x": 7.2, "y": 2.5},',
   '    {"t": "tab", "x": 0, "y": 2.8}',
   '  ],',
   '  "cajetin": {"obra": "Casa de ejemplo", "ubicacion": "Guatemala"},',
@@ -416,24 +581,24 @@ var FACIL_EJEMPLO=[
 ].join("\n");
 function facilTexto(){
   return[
-    "Ayúdame a hacer un machote de plano eléctrico para mi editor. Te voy a mandar la foto o las medidas de un plano. Respóndeme SOLO con un JSON, en un único bloque de código, con comillas dobles, sin comentarios ni comas sobrantes y sin explicaciones.",
+    "Ayúdame a hacer un machote de plano para mi editor. Te voy a mandar la foto, el PDF o las medidas de un plano. Respóndeme SOLO con un JSON, en un único bloque de código, con comillas dobles, sin comentarios ni comas sobrantes y sin explicaciones.",
     "",
-    "FORMATO (todo en METROS; el punto (0,0) es la esquina de arriba a la izquierda de la casa; x crece hacia la derecha e y hacia abajo):",
-    "- \"nombre\": título del plano.",
-    "- \"cuartos\": cuartos rectangulares {\"nombre\",\"x\",\"y\",\"ancho\",\"largo\"}; x,y es su esquina de arriba a la izquierda. Ya traen sus 4 paredes y su nombre.",
-    "- \"paredes\": las demás paredes, cada una [x1,y1,x2,y2] por su línea central. Las paredes que se tocan se unen solas y una pared repetida se junta; no hace falta partirlas.",
-    "- \"puertas\": {\"x\",\"y\",\"ancho\"} con x,y en el centro de la puerta, sobre la pared. Abren un hueco en la pared (no la dibujes partida).",
-    "- \"ventanas\": {\"x\",\"y\",\"ancho\"} con x,y en el centro de la ventana, sobre la pared.",
+    "FORMATO (el punto (0,0) es la esquina de arriba a la izquierda de la casa; x crece hacia la derecha e y hacia abajo):",
+    "- \"unidad\": \"m\" (por defecto), \"cm\", \"mm\", \"ft\", \"in\" o \"ft-in\". Todo número va en esa unidad; un texto puede traer la suya: \"21' 2 1/2\\\"\", \"80 cm\".",
+    "- \"medidas\": \"interiores\" si el plano da las medidas libres (de cara a cara); con \"grueso\" de la pared (ej. 0.15 m, 0.48 ft). Entonces deja entre un cuarto y el de al lado un espacio igual al grueso. Sin eso, las paredes van por su línea central.",
+    "- \"nombre\": título del plano. \"techo\": alto del techo (también se puede poner en cada cuarto o nivel).",
+    "- \"cuartos\": {\"nombre\",\"x\",\"y\",\"ancho\",\"largo\",\"techo\",\"exterior\",\"etiqueta\",\"aberturas\"}; x,y es su esquina de arriba a la izquierda; ancho va en x y largo en y. Cada cuarto trae sus 4 paredes, su nombre, su área y su pintura; \"etiqueta\":[x,y] (opcional) mueve el nombre y el área a un punto libre del cuarto. Si no es rectangular, pon solo {\"nombre\",\"x\",\"y\"} (un punto dentro) y dibuja sus paredes en \"paredes\". \"exterior\": true en patios y balcones.",
+    "- \"aberturas\" de un cuarto: {\"pared\":\"arriba|abajo|izquierda|derecha\",\"tipo\":\"puerta|ventana|fija|corrediza|hueco\",\"desde\" (distancia desde la esquina de arriba o la izquierda; sin ella queda centrada),\"ancho\",\"alto\",\"antepecho\" (ventanas: del piso al borde de abajo),\"abre\":\"adentro|afuera\",\"bisagra\":\"izquierda|derecha\" (arriba|abajo si la pared es vertical)}.",
+    "- \"paredes\": las demás paredes, [x1,y1,x2,y2] por su línea central. Las que se tocan se unen solas.",
+    "- \"puertas\" y \"ventanas\" sueltas (en paredes que no son de un cuarto): {\"x\",\"y\",\"ancho\",\"alto\",\"antepecho\",\"tipo\",\"abre\",\"bisagra\"} con x,y en el centro, sobre la pared. En una puerta \"abre\" es arriba|abajo|izquierda|derecha (hacia dónde gira la hoja) o \"hacia\":\"nombre del cuarto\".",
+    "- \"escaleras\": {\"x\",\"y\",\"largo\",\"ancho\",\"escalones\",\"direccion\":\"derecha|izquierda|arriba|abajo\",\"nombre\"}, x,y al centro; largo va en el sentido en que se sube.",
+    "- \"muebles\": {\"t\",\"x\",\"y\",\"ancho\",\"largo\",\"giro\",\"nombre\"}, x,y al centro; ancho va en x y largo en y (antes de girar). \"t\": refrigerador, estufa, fregadero, gabinetes, inodoro, lavamanos, ducha, tina, lavadora, secadora, pila, cama matrimonial, cama sencilla, closet, mesa, sofa, escritorio, banca o mueble.",
     "- \"simbolos\": {\"t\",\"x\",\"y\"}. Tipos de \"t\": luz (luminaria de techo), t120 (toma 120 V), t240 (toma 240 V), sw (interruptor sencillo), tab (tablero), sw2 (interruptor doble), sw3 (interruptor de 3 vías), gfci (toma GFCI), tv, dat (datos), apl (luz de pared), ac (aire acondicionado), vent (ventilador de techo), ext (extractor), ducha, cal (calentador de agua), bomba, est (estufa eléctrica), ref (reflector exterior), emerg (luz de emergencia), lin (luminaria lineal), timb (timbre), caja (caja de paso), med (medidor). Las tomas, los interruptores y el tablero se pegan solos a la pared más cercana.",
-    "- \"textos\": {\"x\",\"y\",\"s\"} para notas sueltas (el nombre de cada cuarto ya sale de \"cuartos\").",
-    "- \"notas\": lista de textos con lo que supusiste o no se leía bien (salen en la Lista).",
-    "- \"cajetin\" (opcional, solo si el plano lo trae): {\"obra\",\"ubicacion\",\"dibujo\",\"fecha\",\"rev\"} con el nombre de la obra, la dirección, quién lo dibujó, la fecha y la revisión. Si no se leen, no inventes: omite el campo.",
-    "- \"norte\" (opcional, solo si el plano trae flecha de norte): grados hacia donde apunta el norte medidos desde arriba del plano en sentido del reloj (0 = arriba, 90 = derecha, 180 = abajo, 270 = izquierda).",
-    "- Varios pisos: en vez de todo lo anterior, \"niveles\": [{\"nombre\":\"Planta baja\", \"cuartos\":[…], \"paredes\":[…], \"puertas\":[…], \"ventanas\":[…], \"simbolos\":[…]}, {\"nombre\":\"Planta alta\", …}] con las mismas coordenadas de la casa.",
+    "- \"textos\": {\"x\",\"y\",\"s\"} para notas sueltas. \"notas\": lista de textos con lo que supusiste o no se leía bien (salen en la Lista).",
+    "- \"cajetin\" (solo si el plano lo trae): {\"obra\",\"ubicacion\",\"dibujo\",\"fecha\",\"rev\"}; si no se leen, no inventes. \"norte\" (solo si trae flecha): grados hacia donde apunta, desde arriba y en sentido del reloj.",
+    "- Varios pisos: \"niveles\": [{\"nombre\":\"Planta baja\",\"techo\",\"cuartos\":[…],\"paredes\":[…],\"puertas\":[…],\"ventanas\":[…],\"escaleras\":[…],\"muebles\":[…],\"simbolos\":[…]}, {\"nombre\":\"Planta alta\",…}] con las mismas coordenadas de la casa.",
     "",
-    "MEDIDAS:",
-    "- Las paredes van por su línea central. Si el plano da medidas libres (de cara a cara), suma unos 0.10 m por pared.",
-    "- Si no se lee una medida, estímala y anótalo en \"notas\".",
+    "Si no se lee una medida, estímala y anótalo en \"notas\".",
     "",
     "INSTALACIÓN (solo si te lo pido; si solo quiero el boceto, deja \"simbolos\" vacío):",
     "- luz: una al centro de cada cuarto (dos si pasa de 20 m² o es muy largo).",

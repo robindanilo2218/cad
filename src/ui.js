@@ -11,12 +11,14 @@ var ICO={
   sw:'<text x="15" y="24" text-anchor="middle" font-size="26" font-weight="700" fill="#d3202f" font-family="Georgia,serif">$</text>',
   tab:'<rect x="5" y="8" width="20" height="14" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M9 22l5-14M14 22l5-14M19 22l5-14" stroke="#d3202f" stroke-width="1.5"/>',
   win:'<rect x="3" y="11.5" width="24" height="7" fill="#2fa84a" fill-opacity=".5" stroke="#1f2fc2" stroke-width="2"/><path d="M3 8v14M27 8v14" stroke="#1f2fc2" stroke-width="2"/>',
+  door:'<path d="M2 24h5M23 24h5" stroke="#1f2fc2" stroke-width="2.4" fill="none"/><path d="M7 24V8" stroke="#1f2fc2" stroke-width="2" fill="none"/><path d="M23 24A16 16 0 0 0 7 8" stroke="#1f2fc2" stroke-width="1.6" stroke-dasharray="3 2.5" fill="none"/>',
+  room:'<path d="M4 6h22v18H4z" fill="#1f2fc2" fill-opacity=".1" stroke="#1f2fc2" stroke-width="2.2"/><path d="M9 15h12M9 19h8" stroke="#1f2fc2" stroke-width="2" stroke-linecap="round"/>',
   wall:'<path d="M3 10h24M3 20h24M3 10v10M27 10v10" stroke="#1f2fc2" stroke-width="2.2" fill="none"/>',
   dim:'<path d="M3 15h24M3 9v12M27 9v12M3 15l5-3M3 15l5 3M27 15l-5-3M27 15l-5 3" stroke="#1f2fc2" stroke-width="2" fill="none"/>',
   txt:'<text x="15" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2fc2" font-family="Georgia,serif">Aa</text>'
 };
-var TOOLS=[["select","Mover"],["multi","Varias"],["t120","Toma"],["t240","240 V"],["luz","Luz"],["sw","Interr."],["tab","Tablero"],["ac","AC"],["mas","Más"],null,["win","Ventana"],["wall","Pared"],["dim","Medida"],["txt","Texto"]];
-var HINTS={t120:"Toca el plano para poner una toma",t240:"Toca el plano para poner una toma 240 V",luz:"Toca el plano para poner una luz",sw:"Toca el plano para poner un interruptor",tab:"Toca el plano para poner el tablero",win:"Toca una pared para poner una ventana",wall:"Arrastra para dibujar la pared",dim:"Arrastra de un punto a otro para medir",txt:"Toca el plano para escribir una nota"};
+var TOOLS=[["select","Mover"],["multi","Varias"],["t120","Toma"],["t240","240 V"],["luz","Luz"],["sw","Interr."],["tab","Tablero"],["ac","AC"],["mas","Más"],null,["win","Ventana"],["door","Puerta"],["wall","Pared"],["room","Cuarto"],["dim","Medida"],["txt","Texto"]];
+var HINTS={t120:"Toca el plano para poner una toma",t240:"Toca el plano para poner una toma 240 V",luz:"Toca el plano para poner una luz",sw:"Toca el plano para poner un interruptor",tab:"Toca el plano para poner el tablero",win:"Toca una pared para poner una ventana",door:"Toca una pared para poner una puerta",room:"Toca dentro de un cuarto cerrado para ponerle nombre y ver su área y su pintura",wall:"Arrastra para dibujar la pared",dim:"Arrastra de un punto a otro para medir",txt:"Toca el plano para escribir una nota"};
 
 function buildTools(){
   var nav=$("tools");nav.textContent="";
@@ -28,9 +30,9 @@ function buildTools(){
     nav.appendChild(b);
   });
 }
-var TOOLLAYER={t120:"sym",t240:"sym",luz:"sym",sw:"sym",tab:"sym",win:"win",wall:"wall",dim:"dim",txt:"txt"};
+var TOOLLAYER={t120:"sym",t240:"sym",luz:"sym",sw:"sym",tab:"sym",win:"win",door:"win",wall:"wall",room:"room",dim:"dim",txt:"txt"};
 function setTool(k){
-  TOOL=k;cancelAlign();
+  TOOL=k;cancelAlign();imanHover=null;lupaHide();fanNote(k);
   var tl=TOOLLAYER[k];
   if(tl&&(LAY.lock[tl]||LAY.hide[tl])){LAY.lock[tl]=0;LAY.hide[tl]=0;layersChanged();toast("Capa «"+layerName(tl)+"» activada para poder poner")}
   var bs=$("tools").querySelectorAll(".tl");
@@ -43,6 +45,7 @@ function setTool(k){
   }else if(k!=="select"){sel=null;ms=null}
   renderInsp();
   setHint(HINTS[k]||"");
+  panSync();
   renderOverlay();
 }
 function setHint(t,ms){
@@ -70,7 +73,7 @@ function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
   var vw=r.width/view.k,vh=r.height/view.k;
   svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
-  var zh=$("zHome");if(zh)zh.classList.toggle("lost",viewLost());
+  homeSync();
 }
 /* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
 function viewLost(){
@@ -79,6 +82,47 @@ function viewLost(){
   var ox=Math.min(x0+vw,PW)-Math.max(x0,0),oy=Math.min(y0+vh,PH)-Math.max(y0,0);
   return ox<.5*Math.min(PW,vw)||oy<.5*Math.min(PH,vh);
 }
+/* ---------- traer el dibujo a la hoja ----------
+   El botón del 0,0 solo mueve la vista. Si parte del dibujo quedó fuera del papel, el mismo botón mueve TODO el dibujo
+   junto (paredes, piezas, textos, medidas y la foto de fondo) lo justo para que quepa, sin tener que moverlo pieza por pieza. */
+function dibujoFuera(){
+  if(!S||!S.nodes)return null;
+  if(!Object.keys(S.nodes).length&&!S.syms.length&&!S.txts.length&&!S.dims.length)return null;
+  var b=planBox(),T=1.5,mx=36,mt=44,mb=36;
+  if(b.x0>=-T&&b.y0>=-T&&b.x1<=PW+T&&b.y1<=PH+T)return null;
+  var w=b.x1-b.x0,hh=b.y1-b.y0,dx=0,dy=0;
+  if(w>PW-2*mx||b.x0<mx)dx=mx-b.x0;else if(b.x1>PW-mx)dx=PW-mx-b.x1;
+  if(hh>PH-mt-mb||b.y0<mt)dy=mt-b.y0;else if(b.y1>PH-mb)dy=PH-mb-b.y1;
+  return{dx:r1(dx),dy:r1(dy),fits:w<=PW-2*mx&&hh<=PH-mt-mb,box:b};
+}
+function moveAll(dx,dy){
+  Object.keys(S.nodes).forEach(function(k){var n=S.nodes[k];n.x=r1(n.x+dx);n.y=r1(n.y+dy)});
+  S.syms.forEach(function(s){s.x=r1(s.x+dx);s.y=r1(s.y+dy)});
+  S.txts.forEach(function(t){if(t.ch)return;t.x=r1(t.x+dx);t.y=r1(t.y+dy)});   // los textos de la hoja (título, notas, firma) se quedan donde están
+  S.dims.forEach(function(d){d.x1=r1(d.x1+dx);d.y1=r1(d.y1+dy);d.x2=r1(d.x2+dx);d.y2=r1(d.y2+dy)});
+  rooms().forEach(function(r){r.x=r1(r.x+dx);r.y=r1(r.y+dy)});
+  objsList().forEach(function(o){o.x=r1(o.x+dx);o.y=r1(o.y+dy)});
+  var f=fondoAct();if(f&&f.g){f.g.x=r1(f.g.x+dx);f.g.y=r1(f.g.y+dy)}   // la foto de fondo se va con el dibujo, para seguir alineada
+}
+function traerDibujo(){
+  var m=dibujoFuera();
+  if(!m){goOrigin();toast("Todo el dibujo ya está dentro de la hoja");return}
+  sel=null;ms=null;cotaMode=null;
+  moveAll(m.dx,m.dy);commit();showTab("plan");goOrigin();renderInsp();
+  toast(m.fits?"Dibujo traído a la hoja":"El dibujo es más grande que la hoja: lo puse desde la esquina 0,0. Agranda el papel en «Hojas y tamaño del papel».","Deshacer",undo);
+}
+/* el botón 0,0 avisa cuando hay dibujo fuera de la hoja y entonces trae el dibujo; si no, lleva la vista al 0,0 */
+function homeSync(){
+  var zh=$("zHome");if(!zh)return;
+  var out=!!dibujoFuera();
+  zh.classList.toggle("lost",out||viewLost());zh.classList.toggle("fuera",out);
+  var tt=out?"Traer el dibujo a la hoja":"Volver al punto 0,0 de la hoja";
+  if(zh.title!==tt){
+    zh.title=tt;
+    zh.setAttribute("aria-label",out?"Traer el dibujo a la hoja: mueve todo lo dibujado junto para que quede dentro del papel":"Volver al punto 0,0 de la hoja (esquina de arriba a la izquierda) y ver la hoja entera");
+  }
+}
+function homeTap(){if(dibujoFuera())traerDibujo();else goOrigin()}
 /* botón del punto 0,0: se ve la hoja entera con su esquina 0,0 (arriba a la izquierda) arriba a la izquierda de la pantalla */
 function goOrigin(){
   var r=stageRect();if(!r.width||!r.height)return;
@@ -115,7 +159,7 @@ function fitBox(b,pad){
 function render(){
   if(!gDyn)return;
   gDyn.textContent="";TXSINK=null;
-  fondoSync();layBadge();
+  fondoSync();layBadge();homeSync();gridSync();
   drawPlan(gDyn,true);
   renderOverlay();
   syncInsp();
@@ -123,13 +167,13 @@ function render(){
 function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render()})}
 function selObj(){
   if(!sel)return null;
-  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims}[sel.kind];
+  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs}[sel.kind];
   return a?byId(a,sel.id):null;
 }
 function selMid(){
   if(ms){var mb=bboxOf(anchorPts());return mb&&{x:(mb.x0+mb.x1)/2,y:(mb.y0+mb.y1)/2}}
   var o=selObj();if(!o)return null;
-  if(sel.kind==="sym"||sel.kind==="txt")return{x:o.x,y:o.y};
+  if(sel.kind==="sym"||sel.kind==="txt"||sel.kind==="obj")return{x:o.x,y:o.y};
   if(sel.kind==="wall"){var g=wallGeom(o);return g&&{x:(g.A.x+g.B.x)/2,y:(g.A.y+g.B.y)/2}}
   if(sel.kind==="win"){var s=winSpan(o);return s&&{x:(s.x1+s.x2)/2,y:(s.y1+s.y2)/2}}
   if(sel.kind==="dim")return{x:(o.x1+o.x2)/2,y:(o.y1+o.y2)/2};
@@ -161,16 +205,19 @@ function selMark(sk,o,multi){
     var g=wallGeom(o);
     if(g){
       el(gOv,"line",{x1:g.A.x,y1:g.A.y,x2:g.B.x,y2:g.B.y,stroke:SELC,"stroke-width":WT+9,"stroke-opacity":.28,"stroke-linecap":"round"});
-      if(!multi)pill(gOv,(g.A.x+g.B.x)/2+g.nx*(WH+16/k),(g.A.y+g.B.y)/2+g.ny*(WH+16/k),fmtM(g.L)+" m");
+      if(!multi){pill(gOv,(g.A.x+g.B.x)/2+g.nx*(WH+16/k),(g.A.y+g.B.y)/2+g.ny*(WH+16/k),lenText(g.L)+" · "+angTxt(angOf(o))+"°");angMarks(g)}
     }
   }else if(sk==="win"){
     var s=winSpan(o);
     if(s){
       el(gOv,"line",{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2,stroke:SELC,"stroke-width":WT+9,"stroke-opacity":.3,"stroke-linecap":"butt"});
-      if(!multi)pill(gOv,(s.x1+s.x2)/2+s.nx*(WH+16/k),(s.y1+s.y2)/2+s.ny*(WH+16/k),fmtM(s.len)+" m");
+      if(!multi)pill(gOv,(s.x1+s.x2)/2+s.nx*(WH+16/k),(s.y1+s.y2)/2+s.ny*(WH+16/k),lenText(s.len));
     }
   }else if(sk==="dim"){
     el(gOv,"line",{x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2,stroke:SELC,"stroke-width":6,"stroke-opacity":.3,"stroke-linecap":"round"});
+    if(!multi)dimMarks(o);
+  }else if(sk==="obj"){
+    objMark(o,multi);
   }
 }
 function renderOverlay(){
@@ -183,13 +230,18 @@ function renderOverlay(){
     el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
     el(gOv,"circle",{cx:drag.a.x,cy:drag.a.y,r:5/k,fill:SELC});el(gOv,"circle",{cx:drag.b.x,cy:drag.b.y,r:5/k,fill:SELC});
     var Lm=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
-    if(Lm>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,fmtM(Lm)+" m");
+    if(Lm>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lenText(Lm));
   }
-  if(drag&&drag.kind==="newdim"&&drag.b){
-    el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":2/k});
-    var Ld=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
-    if(Ld>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,fmtM(Ld)+" m");
+  if(drag&&drag.kind==="newdim"){
+    if(drag.b){
+      el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":2/k});
+      var Ld=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
+      if(Ld>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lenText(Ld));
+    }
+    magMark(drag.a,!drag.b);magMark(drag.b,true);
   }
+  if(drag&&drag.kind==="dimend")magMark(drag.mag,true);
+  if(imanHover&&TOOL==="dim"&&!drag)magMark(imanHover,true);
   if(drag&&drag.kind==="marquee"&&drag.b){
     (drag.hot||[]).forEach(function(it){var ho=objOf(it.kind,it.id);if(ho)selMark(it.kind,ho,true)});
     el(gOv,"rect",{x:Math.min(drag.a.x,drag.b.x),y:Math.min(drag.a.y,drag.b.y),width:Math.abs(drag.b.x-drag.a.x),height:Math.abs(drag.b.y-drag.a.y),fill:SELC,"fill-opacity":.1,stroke:SELC,"stroke-width":1.6/k,"stroke-dasharray":(6/k)+" "+(4/k)});
@@ -271,6 +323,7 @@ function pickObj(p,any){
     bd=Math.max(WH+3,tl*.8);
     for(i=0;i<S.walls.length;i++){if(!grpOn(S.walls[i],any))continue;var g=wallGeom(S.walls[i]);if(!g)continue;d=distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d;if(d<=bd){bd=d;best={kind:"wall",id:S.walls[i].id}}}
   }
+  if(!best)best=objPick(p,any);
   return best;
 }
 function snapPt(p,ex){
@@ -292,7 +345,7 @@ function snapEnd(a,p){
 
 /* ---------- toques y arrastres ---------- */
 function startMove(kind,obj,p){
-  if(kind==="sym"||kind==="txt")return{kind:"move",o:obj,ox:obj.x-p.x,oy:obj.y-p.y,step:kind==="sym"?5:2};
+  if(kind==="sym"||kind==="txt"||kind==="obj")return{kind:"move",o:obj,ox:obj.x-p.x,oy:obj.y-p.y,step:kind==="txt"?2:5};
   if(kind==="win"){var s=winSpan(obj);return{kind:"winmove",o:obj,grab:(p.x-s.g.A.x)*s.ux+(p.y-s.g.A.y)*s.uy-s.off}}
   if(kind==="wall"){var g=wallGeom(obj);return{kind:"wallmove",o:obj,g:g,A0:{x:g.A.x,y:g.A.y},B0:{x:g.B.x,y:g.B.y},p0:p,s0:cloneGeo()}}
   if(kind==="dim")return{kind:"dimmove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
@@ -304,7 +357,7 @@ function panDrag(tapDeselect){return{kind:"pan",c0:{cx:view.cx,cy:view.cy},tapDe
 function onDown(e){
   var p=toWorld(e.clientX,e.clientY);
   down={x:e.clientX,y:e.clientY,p:p,moved:false};drag=null;
-  if(e.pointerType==="mouse"&&(e.button===1||e.button===2)){drag=panDrag(false);return}
+  if(e.pointerType==="mouse"&&(e.button===1||e.button===2)){drag=panDrag(false);if(e.button===2)drag.rc=true;return}
   if(fdEdit){drag=fondoDown(p);return}
   if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
   if(TOOL==="select"){
@@ -313,7 +366,7 @@ function onDown(e){
       var o0=selObj();
       if(sel.kind==="wall")drag={kind:"node",id:hd.h==="a"?o0.a:o0.b,s0:cloneGeo()};
       else if(sel.kind==="win")drag={kind:"winend",o:o0,h:hd.h};
-      else if(sel.kind==="dim")drag={kind:"dimend",o:o0,h:hd.h};
+      else if(sel.kind==="dim")drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};
       return;
     }
     var o=pickObj(p);
@@ -328,7 +381,7 @@ function onDown(e){
       var gs=was?null:groupSet(o);
       if(gs){selectMulti(gs,true);drag=startMultiMove(p,o);drag.fresh=true;return}
       selectObj(o,true);
-      if(o.kind==="sym"||o.kind==="txt"||o.kind==="win"||was)drag=startMove(o.kind,selObj(),p);
+      if(o.kind==="sym"||o.kind==="txt"||o.kind==="win"||o.kind==="obj"||was)drag=startMove(o.kind,selObj(),p);
       else drag=panDrag(false);
     }else drag=panDrag(true);
   }else if(TOOL==="multi"){
@@ -336,7 +389,8 @@ function onDown(e){
     if(mo&&msHas(mo))drag=startMultiMove(p,mo);
     else drag={kind:"marquee",a:p,b:null,hit:mo,hot:[]};
   }else if(TOOL==="wall"||TOOL==="dim"){
-    var a=snapPt(p);drag={kind:TOOL==="wall"?"newwall":"newdim",a:a,b:null};
+    var a=TOOL==="dim"?dimPtSnap(p,e.pointerType):snapPt(p);drag={kind:TOOL==="wall"?"newwall":"newdim",a:a,b:null};
+    renderOverlay();lupaTick(e);
   }else{
     /* con una herramienta de poner activa, tocar algo ya puesto del mismo tipo lo selecciona y lo mueve, en vez de poner otro encima */
     var tp=toolPick(p);
@@ -345,15 +399,18 @@ function onDown(e){
       selectObj(tp,true);drag=startMove(tp.kind,selObj(),p);
     }else drag=panDrag(false);
   }
+  fanArm(e);
 }
 function toolPick(p){
   var o=pickObj(p);if(!o)return null;
-  if(TOOL==="win")return o.kind==="win"?o:null;
+  if(TOOL==="win"||TOOL==="door")return o.kind==="win"?o:null;
   if(TOOL==="txt")return o.kind==="txt"?o:null;
+  if(String(TOOL).indexOf("o:")===0)return o.kind==="obj"?o:null;
   return o.kind==="sym"?o:null;
 }
 function onMove(e){
   if(!drag||!down)return;
+  if(drag.kind==="fan"){fanHover(e.clientX,e.clientY);return}
   var dxs=e.clientX-down.x,dys=e.clientY-down.y;
   if(drag.kind==="hold"){
     /* se movió antes de tiempo: era un desplazamiento, no una pieza que se quería tomar */
@@ -362,6 +419,7 @@ function onMove(e){
   }
   if(!down.moved&&Math.hypot(dxs,dys)>5)down.moved=true;
   if(!down.moved)return;
+  if(!panBusyOn&&Math.hypot(dxs,dys)>10)panBusy(true);
   var p=toWorld(e.clientX,e.clientY),o=drag.o,t,q;
   switch(drag.kind){
     case "pan":case "alignpick":
@@ -387,21 +445,26 @@ function onMove(e){
     case "node":
       q=snapPt(p,drag.id);restoreGeo(drag.s0);moveNode(drag.id,q.x,q.y);schedule();break;
     case "dimend":
-      q=snapPt(p);if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}schedule();break;
+      q=dimPtSnap(p,e.pointerType,o.id);drag.mag=q;if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}
+      if(drag.sync)o.s=dimRelabel(o);      // si el número era el dibujado, sigue a la punta
+      schedule();break;
     case "dimmove":
       var ddx=snapTo(p.x-drag.p0.x,5),ddy=snapTo(p.y-drag.p0.y,5);
       o.x1=drag.s.x1+ddx;o.y1=drag.s.y1+ddy;o.x2=drag.s.x2+ddx;o.y2=drag.s.y2+ddy;schedule();break;
-    case "newwall":case "newdim":
-      drag.b=snapEnd(drag.a,p);renderOverlay();break;
+    case "newwall":drag.b=snapEnd(drag.a,p);renderOverlay();break;
+    case "newdim":drag.b=dimEndSnap(drag.a,p,e.pointerType);renderOverlay();break;
     case "multimove":
       var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5);
       if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy);schedule()}break;
     case "marquee":
       drag.b=p;drag.hot=marqueeItems(drag.a,p);renderOverlay();break;
   }
+  lupaTick(e);
 }
 function onUp(){
-  var d=drag;drag=null;
+  fanDisarm();panBusy(false);
+  if(drag&&drag.kind==="fan"){drag=null;fanUp();return}
+  var d=drag;drag=null;lupaHide();
   if(!d||!down)return;
   if(d.kind==="hold"){
     /* toque corto sobre una pieza: la elige (si es de un grupo, elige el grupo) */
@@ -411,6 +474,7 @@ function onUp(){
     return;
   }
   var moved=down.moved;
+  if(d.kind==="pan"&&d.rc&&!moved){fanRight(down);return}   // clic derecho sin arrastrar: abanico
   if(d.kind==="marquee"){
     renderOverlay();
     if(moved&&d.b)msAddItems(marqueeItems(d.a,d.b));
@@ -419,10 +483,10 @@ function onUp(){
   }
   if(d.kind==="newwall"||d.kind==="newdim"){
     var b=d.b;renderOverlay();
-    if(moved&&b&&dist(d.a.x,d.a.y,b.x,b.y)>=12){
-      if(d.kind==="newwall"){addWall(d.a.x,d.a.y,b.x,b.y);commit();toast("Pared agregada ("+fmtM(dist(d.a.x,d.a.y,b.x,b.y))+" m)","Deshacer",undo)}
+    if(moved&&b&&dist(d.a.x,d.a.y,b.x,b.y)>=(d.a.lb&&b.lb?4:12)){
+      if(d.kind==="newwall"){addWall(d.a.x,d.a.y,b.x,b.y);commit();toast("Pared agregada ("+lenText(dist(d.a.x,d.a.y,b.x,b.y))+")","Deshacer",undo)}
       else{
-        var dm={id:newId("d"),x1:d.a.x,y1:d.a.y,x2:b.x,y2:b.y,s:fmtM(dist(d.a.x,d.a.y,b.x,b.y))+" m",sz:16};
+        var dm={id:newId("d"),x1:d.a.x,y1:d.a.y,x2:b.x,y2:b.y,s:lenText(dist(d.a.x,d.a.y,b.x,b.y)),sz:16};
         S.dims.push(dm);TOOL="select";setTool("select");commit();selectObj({kind:"dim",id:dm.id});
       }
     }
@@ -442,12 +506,14 @@ function onUp(){
     var ll=lh&&objLayer(lh.kind,lh.id),lo=lh&&objOf(lh.kind,lh.id),gl=lo&&lo.g?grpFlag(lo.g):null;
     if(ll&&LAY.lock[ll])toast("«"+layerName(ll)+"» está bloqueada. Suéltala en Capas para editarla.");
     else if(gl&&gl.l)toast("El grupo «"+gl.n+"» está bloqueado. Suéltalo en Capas para editarlo.");
+    else if(!lh){var rl=roomLabelAt(down.p);if(rl){selectObj(null);roomDlg(rl.id);return}}
     selectObj(null);return;
   }
   if(TOOL!=="select"&&d.kind==="pan"&&down)tapTool(down.p);
 }
 function tapTool(p){
   var o;
+  if(String(TOOL).indexOf("o:")===0){objAdd(TOOL.slice(2),p);return}
   if(SYMX[TOOL]){
     sel=null;o=addSym(TOOL,snapTo(p.x,5),snapTo(p.y,5));commit();
     toast(computeRefs()[o.id]+" agregado","Deshacer",undo);return;
@@ -456,10 +522,11 @@ function tapTool(p){
     case "t120":case "t240":case "luz":case "sw":case "tab":
       sel=null;o=addSym(TOOL,snapTo(p.x,5),snapTo(p.y,5));commit();
       toast(computeRefs()[o.id]+" agregado","Deshacer",undo);break;
-    case "win":
+    case "room":roomTap(p);break;
+    case "win":case "door":
       var near=1e9;S.walls.forEach(function(w){var g=wallGeom(w);if(g)near=Math.min(near,distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d)});
       if(near>Math.max(22,34/view.k)){toast("Toca sobre una pared");break}
-      var v=addWindowNear(p.x,p.y);if(v){commit();selectObj({kind:"win",id:v.id})}break;
+      var v=addOpeningNear(p.x,p.y,TOOL==="door"?"d":"v");if(v){commit();selectObj({kind:"win",id:v.id})}break;
     case "txt":
       var t={id:newId("t"),x:snapTo(p.x,2),y:snapTo(p.y,2),s:"Texto",sz:17,an:"start",col:"ink",hand:0,rot:0,ch:0,ul:0,jit:.7};
       S.txts.push(t);TOOL="select";setTool("select");commit();selectObj({kind:"txt",id:t.id});
@@ -476,6 +543,7 @@ function holdRing(cls,x,y){
   void holdEl.offsetWidth;holdEl.className=cls;
 }
 function endHold(){
+  fanDisarm();if(FAN.open)fanClose();panBusy(false);
   if(holdT){clearTimeout(holdT);holdT=0}
   if(holdEl&&holdEl.className==="go")holdEl.className="";
 }
@@ -518,12 +586,12 @@ function bindStage(){
     try{stage.setPointerCapture(e.pointerId)}catch(_){}
     ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
     var n=Object.keys(ptrs).length;
-    if(n===2){endHold();drag=null;down=null;startGesture();return}
+    if(n===2){endHold();drag=null;down=null;lupaHide();startGesture();return}
     if(n>2)return;
     onDown(e);
   });
   stage.addEventListener("pointermove",function(e){
-    if(!ptrs[e.pointerId])return;
+    if(!ptrs[e.pointerId]){imanHoverMove(e);return}
     ptrs[e.pointerId].x=e.clientX;ptrs[e.pointerId].y=e.clientY;
     if(gest){moveGesture();return}
     onMove(e);
@@ -532,7 +600,7 @@ function bindStage(){
     if(!ptrs[e.pointerId])return;
     delete ptrs[e.pointerId];
     if(gest){if(Object.keys(ptrs).length<2){if(gest.fd)commit();gest=null}return}
-    if(e.type==="pointercancel"){endHold();drag=null;return}
+    if(e.type==="pointercancel"){endHold();drag=null;lupaHide();renderOverlay();return}
     onUp();
   }
   stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
@@ -548,6 +616,7 @@ function deleteSel(){
     case "txt":S.txts=S.txts.filter(function(x){return x!==o});break;
     case "dim":S.dims=S.dims.filter(function(x){return x!==o});break;
     case "win":S.wins=S.wins.filter(function(x){return x!==o});break;
+    case "obj":objDel(o);break;
     case "wall":deleteWall(o.id);break;
   }
   sel=null;commit();
@@ -558,7 +627,7 @@ function dupSel(){
     var c=JSON.parse(JSON.stringify(o));c.id=newId("s");delete c.g;c.x=r1(o.x+25);c.y=r1(o.y+25);S.syms.push(c);commit();selectObj({kind:"sym",id:c.id});
   }else if(sel.kind==="txt"){
     var c2=JSON.parse(JSON.stringify(o));c2.id=newId("t");delete c2.g;c2.x=o.x+10;c2.y=o.y+20;c2.ch=0;S.txts.push(c2);commit();selectObj({kind:"txt",id:c2.id});
-  }
+  }else if(sel.kind==="obj"){objDup(o)}
 }
 function setWallLen(w,meters){
   var g=wallGeom(w);if(!g||!(meters>0))return;
@@ -578,9 +647,11 @@ function setWinVals(v,from,len){
 
 /* ---------- barra de ajustes (aparece al elegir algo) ---------- */
 var inspRefs={};
-function mkNum(val,cb,label){
-  var i=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":label});i.value=val;
-  i.addEventListener("change",function(){var n=parseNum(i.value);if(n!=null&&n>=0)cb(n);else syncInsp()});
+/* kind "len": un largo (se escribe en la unidad del plano o con la suya) y cb recibe metros; kind "ang": grados (cb recibe de 0 a 360) */
+function mkNum(val,cb,label,kind){
+  var ang=kind==="ang";
+  var i=h("input",{type:"text",inputmode:(ang||unKey()!=="fi")?"decimal":"text",class:"num","aria-label":label});i.value=val;i._last=val;
+  i.addEventListener("change",function(){var n=ang?parseAng(i.value):parseLen(i.value);if(n!=null&&n>=0)cb(n);else{i.value=i._last;syncInsp()}});
   i.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();i.blur()}});
   return i;
 }
@@ -590,12 +661,7 @@ function mkBtn(txt,cls,fn,label){
 }
 /* ---------- ajustes finos: mover escribiendo la medida, alinear y girar ---------- */
 var adjOpen=false,adjAmt="10",alignMode=null;
-function parseCm(t){
-  var m=String(t).trim().toLowerCase().replace(",",".").match(/^(\d+(?:\.\d+)?|\.\d+)\s*(mm|cm|m)?$/);
-  if(!m)return null;
-  var n=parseFloat(m[1]),u=m[2]||"cm";
-  return u==="m"?n*100:(u==="mm"?n/10:n);
-}
+/* (parseCm vive en unidades.js: entiende m, cm, mm, pies y pulgadas) */
 function normRot(a){a=((a%360)+360)%360;if(a>180)a-=360;return r1(a)}
 function dirVec(d){return d==="l"?[-1,0]:(d==="r"?[1,0]:(d==="u"?[0,-1]:[0,1]))}
 function moveOk(kind,o,d){
@@ -607,7 +673,7 @@ function moveOk(kind,o,d){
 function moveSelBy(d,u){
   var o=selObj();if(!o||!moveOk(sel.kind,o,d))return false;
   var v=dirVec(d),dx=v[0]*u,dy=v[1]*u,k=sel.kind;
-  if(k==="sym"||k==="txt"){o.x=r1(o.x+dx);o.y=r1(o.y+dy)}
+  if(k==="sym"||k==="txt"||k==="obj"){o.x=r1(o.x+dx);o.y=r1(o.y+dy)}
   else if(k==="dim"){o.x1=r1(o.x1+dx);o.y1=r1(o.y1+dy);o.x2=r1(o.x2+dx);o.y2=r1(o.y2+dy)}
   else if(k==="win"){var q=winVals(o);setWinVals(o,q.from+(q.horiz?dx:dy),q.len)}
   else if(k==="wall"){
@@ -619,13 +685,13 @@ function moveSelBy(d,u){
 }
 function nudge(d){
   var cm=parseCm(adjAmt);
-  if(cm==null||!(cm>0)){toast("Escribe cuánto mover: 10 (cm) o 0,5 m");return}
+  if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
   if(moveSelBy(d,cm*S.ppm/100)===false)toast("No se puede mover más en esa dirección");
 }
 function setSelRot(deg){
-  var o=selObj();if(!o||(sel.kind!=="sym"&&sel.kind!=="txt"))return;
+  var o=selObj();if(!o||(sel.kind!=="sym"&&sel.kind!=="txt"&&sel.kind!=="obj"))return;
   var v=normRot(deg);
-  if(sel.kind==="sym"){if(v)o.rot=v;else delete o.rot}else o.rot=v;
+  if(sel.kind==="sym"||sel.kind==="obj"){if(v)o.rot=v;else delete o.rot}else o.rot=v;
   commit();
 }
 function cancelAlign(){var a=alignMode||cotaMode;alignMode=null;cotaMode=null;if(a)renderInsp()}
@@ -637,7 +703,7 @@ function startAlign(axis){
 /* punto de referencia de otra pieza para alinear; null si esa pieza no sirve */
 function alignRef(hit,axis,cur){
   var o=objOf(hit.kind,hit.id);if(!o)return null;
-  if(hit.kind==="sym"||hit.kind==="txt")return axis==="y"?o.y:o.x;
+  if(hit.kind==="sym"||hit.kind==="txt"||hit.kind==="obj")return axis==="y"?o.y:o.x;
   if(hit.kind==="win"){var s=winSpan(o);return s?(axis==="y"?(s.y1+s.y2)/2:(s.x1+s.x2)/2):null}
   if(hit.kind==="wall"){
     var g=wallGeom(o);if(!g)return null;
@@ -664,18 +730,18 @@ function adjBlock(kind,o){
     var r=h("div",{class:"adj"});r.appendChild(h("span",{class:"lb",text:label}));
     items.forEach(function(x){r.appendChild(x)});w.appendChild(r);
   }
-  var ai=h("input",{type:"text",inputmode:"decimal",class:"num sm","aria-label":"Cuánto mover, en centímetros"});
+  var ai=h("input",{type:"text",inputmode:"decimal",class:"num sm","aria-label":"Cuánto mover, en "+unSmallName()});
   ai.value=adjAmt;
   ai.addEventListener("input",function(){adjAmt=ai.value});
   ai.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ai.blur()}});
-  var mv=[ai,h("span",{class:"un",text:"cm"})];
+  var mv=[ai,h("span",{class:"un",text:unSmall()})];
   [["l","←","izquierda"],["r","→","derecha"],["u","↑","arriba"],["d","↓","abajo"]].forEach(function(d){
     var b=mkBtn(d[1],"sq ar",function(){nudge(d[0])},"Mover hacia "+d[2]);
     b.disabled=!moveOk(kind,o,d[0]);b.setAttribute("data-d",d[0]);mv.push(b);
   });
   row("Mover",mv);
   row("A pared",wallBtnRow(toWall,"Llevar hasta la pared de la ",function(d){return moveOk(kind,o,d)}));
-  if(kind==="sym"||kind==="txt"){
+  if(kind==="sym"||kind==="txt"||kind==="obj"){
     row("Alinear",[
       mkBtn("↔ Misma fila","mini al"+(alignMode&&alignMode.axis==="y"?" on":""),function(){startAlign("y")},"Poner en la misma fila que otra pieza"),
       mkBtn("↕ Misma columna","mini al"+(alignMode&&alignMode.axis==="x"?" on":""),function(){startAlign("x")},"Poner en la misma columna que otra pieza")
@@ -690,6 +756,7 @@ function adjBlock(kind,o){
       ri,h("span",{class:"un",text:"°"})
     ]);
   }
+  if(kind==="wall")angRow(o,row);
   return w;
 }
 function pieceStep(dir){
@@ -705,11 +772,12 @@ function adjToggle(){
     adjOpen=!adjOpen;cancelAlign();renderInsp();ensureVisible();
   },"Mover con medidas, alinear y girar");
 }
-function renderInsp(){
-  var box=$("insp");box.textContent="";inspRefs={};
+function renderInspBase(){
+  var box=$("insp");box.textContent="";inspRefs={};box.classList.remove("tool");
   if(cotaMode){if(renderCotaInsp(box))return;cotaMode=null}
   if(ms||TOOL==="multi"){renderMultiInsp(box);return}
   var o=selObj();
+  if(!o&&(TOOL==="dim"||TOOL==="wall")){sel=null;toolInsp(box);return}
   if(!o){sel=null;box.hidden=true;return}
   box.hidden=false;
   if(alignMode&&(alignMode.link||alignMode.linkLuz)){recLinkInsp(box);return}
@@ -721,10 +789,11 @@ function renderInsp(){
   }
   var kind=sel.kind,refs=computeRefs(),ti=h("div",{class:"ti"}),title="",sub="";
   if(kind==="sym"){title=refs[o.id];sub=o.on===0?"tachado, no cuenta":recInfo(o)}
-  else if(kind==="win"){title="Ventana"}
+  else if(kind==="win"){title=winKindName(o)}
   else if(kind==="wall"){title="Pared"}
   else if(kind==="txt"){title="Texto"}
   else if(kind==="dim"){title="Medida"}
+  else if(kind==="obj"){title=obName(o);sub=lenText(o.w)+" × "+lenText(o.h)}
   if(o.g&&groupSet({kind:kind,id:o.id}))sub=(sub?sub+" · ":"")+"en un grupo";
   ti.appendChild(h("span",{text:title}));if(sub)ti.appendChild(h("i",{text:sub}));
   var oc=objCan(kind,o.id),hb=h("span",{class:"hb"});
@@ -744,6 +813,10 @@ function renderInsp(){
     box.appendChild(sl);
     box.appendChild(mkBtn(o.on===0?"Contar":"Tachar",o.on===0?"on":"",function(){var c=selObj();if(c){c.on=c.on===0?1:0;commit()}}));
     box.appendChild(rotBtn());
+    var ahv=symAltura(o);
+    inspRefs.alt=mkNum(ahv!=null?lenNumM(ahv):"",function(n){var c=selObj();if(!c)return;if(n>6)toast("La altura va de 0 a "+lenTextM(6));symSetAltura(c,n);commit()},"Altura de la pieza en "+unName(),"len");
+    box.appendChild(h("label",{class:"f"},["Altura ("+unAb()+")",inspRefs.alt]));
+    if(o.ah!=null)box.appendChild(mkBtn("Altura normal","mini",function(){var c=selObj();if(c){delete c.ah;commit()}},"Volver a la altura de siempre ("+lenTextM(symAlturaDef(o.t)||0)+")"));
     var rk=recKind(o.t);
     if(rk==="int")box.appendChild(mkBtn("Luces que prende","",function(){startLink({link:o.id})},"Elegir qué luces prende este interruptor"));
     else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
@@ -753,27 +826,38 @@ function renderInsp(){
     box.appendChild(mkBtn("Borrar","red",deleteSel));
   }else if(kind==="win"){
     var vv=winVals(o);
-    inspRefs.wlen=mkNum(fmtM(vv.len),function(n){var c=selObj();if(!c)return;var q=winVals(c);setWinVals(c,q.from,n*S.ppm);commit()},"Largo en metros");
-    inspRefs.wfrom=mkNum(fmtM(vv.from),function(n){var c=selObj();if(!c)return;var q=winVals(c);setWinVals(c,n*S.ppm,q.len);commit()},"Distancia desde la esquina");
-    box.appendChild(h("label",{class:"f"},["Largo (m)",inspRefs.wlen]));
-    box.appendChild(h("label",{class:"f"},[vv.horiz?"Desde la izquierda (m)":"Desde arriba (m)",inspRefs.wfrom]));
+    var ks=h("select",{"aria-label":"Tipo de abertura",class:"tipo"});
+    WIN_KINDS.forEach(function(q){var op=h("option",{value:q[0],text:q[1]});if(q[0]===winKind(o))op.selected=true;ks.appendChild(op)});
+    ks.addEventListener("change",function(){var c=selObj();if(c){winSetKind(c,ks.value);commit()}});
+    box.appendChild(ks);
+    inspRefs.wlen=mkNum(fmtM(vv.len),function(n){var c=selObj();if(!c)return;var q=winVals(c);setWinVals(c,q.from,n*S.ppm);commit()},"Largo en "+unName(),"len");
+    inspRefs.wfrom=mkNum(fmtM(vv.from),function(n){var c=selObj();if(!c)return;var q=winVals(c);setWinVals(c,n*S.ppm,q.len);commit()},"Distancia desde la esquina, en "+unName(),"len");
+    box.appendChild(h("label",{class:"f"},["Largo ("+unAb()+")",inspRefs.wlen]));
+    box.appendChild(h("label",{class:"f"},[(vv.horiz?"Desde la izquierda (":"Desde arriba (")+unAb()+")",inspRefs.wfrom]));
+    winInsp(box,o);
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
   }else if(kind==="wall"){
     var gm=wallGeom(o);
     inspRefs.wall=mkNum(fmtM(gm.L),function(n){
       var c=selObj();if(!c)return;
-      if(calib){var g2=wallGeom(c);if(n>0){S.ppm=clamp(g2.L/n,10,400)}calib=false}
-      else setWallLen(c,n);
-      commit();
-    },"Largo de la pared en metros");
-    var lab=h("label",{class:"f"},[calib?"Mide en realidad (m)":"Largo (m)",inspRefs.wall]);
+      if(calib){calib=false;calibWall(c,n);return}
+      setWallLen(c,n);commit();
+    },"Largo de la pared en "+unName(),"len");
+    var lab=h("label",{class:"f"},[(calib?"Mide en realidad (":"Largo (")+unAb()+")",inspRefs.wall]);
     box.appendChild(lab);
+    if(calib)box.appendChild(calibModoRow());
+    if(!calib){
+      var an0=angOf(o);
+      inspRefs.ang=mkNum(angTxt(an0),function(n){angApply(n)},"Ángulo de la pared en grados, de 0 (arriba) a 360 en el sentido del reloj","ang");
+      box.appendChild(h("label",{class:"f"},["Ángulo (°)",inspRefs.ang]));
+      if(angOff(an0)>.05)box.appendChild(mkBtn("Enderezar","",function(){angApply(angStraight(selObj()))},"Dejar la pared en el ángulo recto más cercano"));
+    }
     var cb=mkBtn("Calibrar",calib?"on":"",function(){calib=!calib;renderInsp()});
     box.appendChild(cb);
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
-    box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%"},[calib?"Escribe cuánto mide esta pared de verdad y todo el plano se ajusta a esa escala.":"Arrastra la pared (o sus puntas). Si cambias el largo, se mueve el extremo derecho o de abajo."]));
+    box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%"},[calib?(calibModo()==="s"?"Escribe cuánto mide esta pared de verdad. No se mueve nada: solo cambia la escala, o sea los números de todo el plano.":"Escribe cuánto mide esta pared de verdad. El dibujo entero crece o se encoge, desde el punto 1, hasta que mida eso (si no cabe, el papel se agranda)."):"Arrastra la pared (o sus puntas). Si cambias el largo, se mueve el extremo derecho o de abajo. El ángulo (0° arriba, 90° derecha) gira la pared desde su primer punto, el del aro con el 1."]));
   }else if(kind==="txt"){
     var ti2=h("input",{type:"text",class:"wide","aria-label":"Texto"});ti2.value=o.s;inspRefs.text=ti2;
     ti2.addEventListener("input",function(){var c=selObj();if(c){c.s=ti2.value;schedule()}});
@@ -787,23 +871,19 @@ function renderInsp(){
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
   }else if(kind==="dim"){
-    var di=h("input",{type:"text",class:"wide","aria-label":"Texto de la medida"});di.value=o.s;inspRefs.text=di;
-    di.addEventListener("input",function(){var c=selObj();if(c){c.s=di.value;schedule()}});
-    di.addEventListener("change",function(){commit()});
-    di.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();di.blur()}});
-    box.appendChild(di);
-    box.appendChild(mkBtn("Medir","",function(){var c=selObj();if(c){c.s=fmtM(dist(c.x1,c.y1,c.x2,c.y2))+" m";commit()}}));
-    box.appendChild(adjToggle());
-    box.appendChild(mkBtn("Borrar","red",deleteSel));
+    dimInspector(box,o);
+  }else if(kind==="obj"){
+    objInsp(box,o);
   }
   if(adjOpen&&!calib)box.appendChild(adjBlock(kind,o));
 }
 /* actualiza los números de la barra mientras se arrastra (sin reconstruirla) */
 function syncInsp(){
   var o=selObj();if(!o||$("insp").hidden)return;
-  function put(i,v){if(i&&document.activeElement!==i)i.value=v}
+  function put(i,v){if(i){i._last=v;if(document.activeElement!==i)i.value=v}}
   if(sel.kind==="win"){var q=winVals(o);put(inspRefs.wlen,fmtM(q.len));put(inspRefs.wfrom,fmtM(q.from))}
-  else if(sel.kind==="wall"&&!calib){var g=wallGeom(o);if(g)put(inspRefs.wall,fmtM(g.L))}
+  else if(sel.kind==="wall"&&!calib){var g=wallGeom(o);if(g){put(inspRefs.wall,fmtM(g.L));put(inspRefs.ang,angTxt(angOf(o)))}}
+  else if(sel.kind==="dim"){put(inspRefs.dlen,fmtM(dimLenPx(o)));put(inspRefs.dang,angTxt(dimAngOf(o)));if(document.activeElement!==inspRefs.text&&inspRefs.text&&inspRefs.text.value!==o.s)inspRefs.text.value=o.s;dimAjustarSync()}
 }
 
 /* ---------- pestañas, menú y diálogos ---------- */
@@ -812,7 +892,7 @@ function showTab(which){
   listOn=which==="list";
   $("viewPlan").hidden=listOn;$("viewList").hidden=!listOn;$("tools").hidden=listOn;$("hojas").hidden=listOn;
   $("tabPlan").classList.toggle("on",!listOn);$("tabList").classList.toggle("on",listOn);
-  closeMenu();
+  panSync();closeMenu();
   if(listOn)refreshList();else{applyView();render()}
 }
 function closeMenu(){$("menu").hidden=true}
@@ -829,13 +909,17 @@ function openMenu(){
   item("Recorrido de tubería…",function(){openRec()});
   item("Hojas y tamaño del papel…",function(){openHojas()});
   item("Cajetín y hoja…",function(){openCajetin()});
+  item("Solo el plano (esconder las barras)",function(){showTab("plan");soloSet(true)});
+  item("Ajustes…",function(){openAjustes()});
   item("Foto de fondo…",function(){openFondo()});
   item("Grupos…",function(){openGrupos()});
   item("Machote con IA…",function(){openFacil()});
   item("Machotes y cuartos…",function(){openMachotes()});
+  item("Cuartos y pintura…",function(){roomsDlg()});
   item("Cómo se usa",function(){openHelp()});
   if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
   item("Ver toda la hoja",function(){showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10)});
+  item("Traer el dibujo a la hoja",function(){traerDibujo()});
   item("Centrar en el plano",function(){showTab("plan");fitBox(planBox())});
   item("Versiones guardadas…",function(){openVersions()});
   item("Abrir plano de un archivo (.json)",function(){pickPlanFile()});
@@ -858,6 +942,10 @@ function openHelp(){
     li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),
     li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso y medidor."),
     li("Pared y medida: ","elige Pared o Medida y arrastra de un punto a otro."),
+    li("Ventanas y puertas: ","toca «Ventana» o «Puerta» abajo y luego una pared. Con la abertura elegida cambias el tipo (ventana, ventana fija, puerta, puerta corrediza o hueco sin puerta), su ancho, su alto y, en las ventanas, el antepecho (del piso al borde de abajo del vidrio). En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro; se dibuja con su arco. Esas medidas son las que descuentan la pintura de cada cara de pared."),
+    li("Cuartos y pintura: ","toca «Cuarto» abajo y luego dentro de un cuarto cerrado: le pones nombre y ves su área, perímetro, volumen, cada cara de pared con lo que hay que pintar (pared menos puertas y ventanas) y el techo. Un cuarto exterior (patio, balcón) no cuenta techo. En el menú, «Cuartos y pintura» junta todos con las manos y lo que rinde un galón. Si eliges con «Varias» todas las paredes de un cuarto, su nombre y los muebles de adentro se mueven, giran y copian con ellas."),
+    li("Armar un cuarto: ","menú ⋯ › «Machotes y cuartos» › «Armar un cuarto». Escribe el nombre, el ancho × largo y el alto del techo; elige si las medidas son «Por dentro» (lo que mides con la cinta) o «De eje a eje», y marca «Exterior» si no lleva techo. Con «+ Puerta» o «+ Ventana» sumas cada abertura: la pared (arriba, abajo, izquierda o derecha), desde dónde empieza (vacío = centrada), ancho, alto y antepecho; en las puertas, hacia dónde abre y de qué lado va la bisagra. Se arma todo de una vez, en un lugar libre de la hoja, y si dos aberturas se montan te avisa antes de dibujar."),
+    li("Gradas y muebles: ","en «Más» hay una sección de gradas, cocina, baño, lavandería, dormitorio y sala (cama, closet, sofá, estufa, refrigerador, inodoro, ducha…). Toca el que quieras, toca el plano y escribe su largo y ancho; se mueve con el dedo, se gira, se duplica y se acomoda con «Ajustar». Las gradas llevan escalones y la flecha de subida. No salen en la lista de materiales, pero sí en «Medidas para dibujar» y en el DXF."),
     li("Dos dedos: ","acercan y alejan el plano. Un dedo lo desplaza."),
     li("Lista: ","la pestaña de arriba se arma sola con lo que hay en el plano. Ahí agregas otros materiales y marcas lo que ya compraste."),
     li("Varias: ","toca «Varias» abajo (junto a Mover). Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con varias elegidas, arrastra una y se mueven todas; también puedes girarlas, duplicarlas, alinearlas, repartirlas parejo o borrarlas juntas. «Todas» elige todo lo que no esté bloqueado en Capas. Paredes y ventanas también entran: así mueves un cuarto entero."),
@@ -871,11 +959,15 @@ function openHelp(){
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
     li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
+    li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies o pulgadas), decimales y ceros al final; color de las cotas; papel de la hoja (renglones, cuadros o blanco); cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF); imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in."),
+    li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el plano ampliado arriba del dedo mientras arrastras, para acomodar con precisión. Se prenden y apagan en la barra de Medida o en Ajustes."),
+    li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
+    li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
-    li("Machotes: ","en el menú, «Machotes y cuartos». «Armar un cuarto» te da cuatro paredes con sus medidas (ancho × largo, en metros). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras. «Plano en blanco» (en el menú) empieza de cero."),
+    li("Machotes: ","en el menú, «Machotes y cuartos». Ahí está «Armar un cuarto» (mira el punto de abajo). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras; si elegiste todas las paredes de un cuarto, también se guardan su nombre y sus muebles. «Plano en blanco» (en el menú) empieza de cero."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla o elegir el tamaño del papel (carta, doble carta, grande…). La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
-    li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
+    li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Cada cuarto puede traer su nombre, medidas, techo, sus puertas y ventanas por pared (con ancho, alto, antepecho, hacia dónde abre y bisagra) y dónde va su nombre; también muebles, gradas, símbolos y varios niveles. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende»."),
     li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos."),

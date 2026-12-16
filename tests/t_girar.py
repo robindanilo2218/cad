@@ -15,7 +15,7 @@ with sync_playwright() as p:
         chk('loose Girar visible %d'%w, btn.is_visible())
         # sin abrir Ajustar, la tarjeta es de una o dos filas
         hcard=pg.evaluate("document.getElementById('insp').getBoundingClientRect().height")
-        chk('card compact %d (h=%d)'%(w,hcard), hcard<150, hcard)
+        chk('card compact %d (h=%d)'%(w,hcard), hcard<=170, hcard)   # con la fila de Altura de las piezas
         chk('card within width %d'%w, pg.evaluate("(()=>{const r=document.getElementById('insp');return r.scrollWidth<=r.clientWidth+1})()"))
         btn.click(); pg.wait_for_timeout(100)
         sa=[x for x in e.S()['syms'] if x['id']==s['id']][0]

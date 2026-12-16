@@ -1,21 +1,23 @@
 /* ================= MEDIDAS PARA DIBUJAR: tablas, mini plano, CSV, DXF y ZIP =================
    Sirven para pasar el croquis a AutoCAD, SketchUp u otro programa de dibujo.
    Origen (0,0): esquina de abajo a la izquierda de las paredes. X crece hacia la derecha y Y hacia arriba (como en AutoCAD). */
-var MU={m:{f:1,d:2,ab:"m",nm:"metros"},cm:{f:100,d:1,ab:"cm",nm:"centímetros"},mm:{f:1000,d:0,ab:"mm",nm:"milímetros"}};
-var MUKEY=KEY+"-unidades",NUMKEY=KEY+"-numeros",measUnit="m",showNums=false,listMode="mat";
+var MU={m:{f:1,d:2,ab:"m",nm:"metros"},cm:{f:100,d:1,ab:"cm",nm:"centímetros"},mm:{f:1000,d:0,ab:"mm",nm:"milímetros"},
+  ft:{f:3.280839895,d:3,ab:"ft",nm:"pies"},"in":{f:39.37007874,d:2,ab:"in",nm:"pulgadas"}};
+var MUKEY=KEY+"-unidades",NUMKEY=KEY+"-numeros",measUnit="m",measPref=false,showNums=false,listMode="mat";
 function loadMeasPrefs(){
-  try{var u=localStorage.getItem(MUKEY);if(MU[u])measUnit=u;showNums=localStorage.getItem(NUMKEY)==="1"}catch(_){}
+  try{var u=localStorage.getItem(MUKEY);if(MU[u]){measUnit=u;measPref=true}showNums=localStorage.getItem(NUMKEY)==="1"}catch(_){}
 }
-function saveMeasPrefs(){try{localStorage.setItem(MUKEY,measUnit);localStorage.setItem(NUMKEY,showNums?"1":"0")}catch(_){}}
+function saveMeasPrefs(){measPref=true;try{localStorage.setItem(MUKEY,measUnit);localStorage.setItem(NUMKEY,showNums?"1":"0")}catch(_){}}
 
 /* P1, P2… para paredes y V1, V2… para ventanas: siguen el orden en que están en el plano */
 function wallLabs(){var m={};S.walls.forEach(function(w,i){m[w.id]="P"+(i+1)});return m}
-function winLabs(){var m={};S.wins.forEach(function(v,i){m[v.id]="V"+(i+1)});return m}
+function winLabs(){var m={},nv=0,nd=0;S.wins.forEach(function(v){m[v.id]=winIsDoor(v)?"D"+(++nd):"V"+(++nv)});return m}
 
 /* "1.8 m", "40 cm", "2.93" → metros (sin unidad: menos de 30 son metros, 30 o más son cm); null si no es un número */
 function parseMeasText(s){
+  s=String(s||"").replace(/\s+(libre|ext\.?)\s*$/i,"");   // las cotas por dentro y por fuera llevan «libre» o «ext.»
   var m=String(s||"").trim().toLowerCase().replace(",",".").match(/^~?(\d+(?:\.\d+)?|\.\d+)\s*(mm|cm|m)?$/);
-  if(!m)return null;
+  if(!m)return/(ft|in|pies?|pulg|'|")/i.test(String(s||""))?parseLen(String(s).replace(/^\s*~/,""),"m"):null;
   var n=parseFloat(m[1]),u=m[2];
   if(u==="m")return n;if(u==="cm")return n/100;if(u==="mm")return n/1000;
   return n<30?n:n/100;
@@ -34,7 +36,7 @@ function measData(){
   }
   function X(x){return(x-minX)/ppm}
   function Y(y){return(maxY-y)/ppm}
-  var D={ppm:ppm,ox:minX,oy:maxY,hasWalls:hasWalls,W:(maxX-minX)/ppm,H:(maxY-minY)/ppm,X:X,Y:Y,walls:[],wins:[],syms:[],dims:[],sumL:0};
+  var D={ppm:ppm,ox:minX,oy:maxY,hasWalls:hasWalls,W:(maxX-minX)/ppm,H:(maxY-minY)/ppm,X:X,Y:Y,walls:[],wins:[],syms:[],dims:[],objs:[],sumL:0};
   S.walls.forEach(function(w){
     var g=wallGeom(w);if(!g)return;
     var ax=X(g.A.x),ay=Y(g.A.y),bx=X(g.B.x),by=Y(g.B.y);
@@ -48,7 +50,10 @@ function measData(){
     D.walls.forEach(function(q){if(q.id===v.w)wd=q});if(!wd)return;
     var desde=wd.flip?s.L-(s.off+s.len):s.off;
     var x1=X(s.x1),y1=Y(s.y1),x2=X(s.x2),y2=Y(s.y2);
-    D.wins.push({id:v.id,lab:vl[v.id],wall:wd.lab,desde:desde/ppm,ancho:s.len/ppm,resto:(s.L-desde-s.len)/ppm,x1:x1,y1:y1,x2:x2,y2:y2,cx:(x1+x2)/2,cy:(y1+y2)/2});
+    var wq={id:v.id,lab:vl[v.id],wall:wd.lab,desde:desde/ppm,ancho:s.len/ppm,resto:(s.L-desde-s.len)/ppm,x1:x1,y1:y1,x2:x2,y2:y2,cx:(x1+x2)/2,cy:(y1+y2)/2,
+      k:winKind(v),al:winAl(v),an:winAn(v)};
+    if(wq.k==="d"){var dl=doorLeaf(v,s);wq.hx=X(dl.Hx);wq.hy=Y(dl.Hy);wq.ox=X(dl.Ox);wq.oy=Y(dl.Oy);wq.ex=X(dl.Ex);wq.ey=Y(dl.Ey)}
+    D.wins.push(wq);
   });
   S.syms.forEach(function(s){
     var best=null;
@@ -57,7 +62,11 @@ function measData(){
       var q=distSeg(s.x,s.y,g.A.x,g.A.y,g.B.x,g.B.y);
       if(!best||q.d<best.d)best={d:q.d,w:w.id};
     });
-    D.syms.push({id:s.id,lab:refs[s.id],t:s.t,on:s.on!==0,rot:+s.rot||0,x:X(s.x),y:Y(s.y),wall:best?wl[best.w]:"",dist:best?best.d/ppm:null});
+    D.syms.push({id:s.id,lab:refs[s.id],t:s.t,on:s.on!==0,rot:+s.rot||0,x:X(s.x),y:Y(s.y),wall:best?wl[best.w]:"",dist:best?best.d/ppm:null,alt:symAltura(s)});
+  });
+  var ol=obLabs();
+  objsList().forEach(function(o){
+    D.objs.push({id:o.id,lab:ol[o.id],t:o.t,name:obName(o),x:X(o.x),y:Y(o.y),w:o.w/ppm,h:o.h/ppm,rot:+o.rot||0,ns:o.t==="gra"?obSteps(o):0,fl:!!o.fl});
   });
   S.dims.forEach(function(d,i){
     var Ld=dist(d.x1,d.y1,d.x2,d.y2)/ppm,wr=parseMeasText(d.s);
@@ -80,12 +89,14 @@ function measSections(D,flat){
   sec.push({k:"walls",title:"Paredes ("+D.walls.length+")",
     head:flat?["Pared","De X","De Y","A X","A Y","Largo"]:["Pared","De (x, y)","A (x, y)","Largo"],al:flat?"lrrrrr":"lrrr",
     rows:D.walls.map(function(w){return flat?[w.lab,mf(w.x1),mf(w.y1),mf(w.x2),mf(w.y2),mf(w.L)]:[w.lab,mpt(w.x1,w.y1),mpt(w.x2,w.y2),mf(w.L)]})});
-  sec.push({k:"wins",title:"Ventanas ("+D.wins.length+")",
-    head:["Vent.","Pared","Desde","Ancho","Resto"],al:"llrrr",
-    rows:D.wins.map(function(v){return[v.lab,v.wall,mf(v.desde),mf(v.ancho),mf(v.resto)]})});
+  sec.push({k:"wins",title:"Ventanas y puertas ("+D.wins.length+")",
+    head:["Pieza","Tipo","Pared","Desde","Ancho","Alto","Antep.","Resto"],al:"lllrrrrr",
+    rows:D.wins.map(function(v){return[v.lab,winKindName({k:v.k}),v.wall,mf(v.desde),mf(v.ancho),mf(v.al),(v.k==="v"||v.k==="f")?mf(v.an):"—",mf(v.resto)]})});
+  var rsec=rmSection(flat);if(rsec)sec.push(rsec);
+  var osec=obSection(D);if(osec)sec.push(osec);
   sec.push({k:"syms",title:"Símbolos ("+D.syms.length+")",
-    head:["Ref.","X","Y","Pared","Dist."],al:"lrrlr",
-    rows:D.syms.map(function(s){return[s.lab,mf(s.x),mf(s.y),s.wall||"—",s.dist==null?"—":mf(s.dist)]})});
+    head:["Ref.","X","Y","Pared","Dist.","Altura"],al:"lrrlrr",
+    rows:D.syms.map(function(s){return[s.lab,mf(s.x),mf(s.y),s.wall||"—",s.dist==null?"—":mf(s.dist),s.alt==null?"—":mf(s.alt)]})});
   sec.push({k:"dims",title:"Cotas del croquis ("+D.dims.length+")",
     head:["Cota","Escrita","Dibujada","Dif."],al:"lrrr",
     rows:D.dims.map(function(d){
@@ -144,7 +155,7 @@ function miniPlan(st,o){
   st.wins.forEach(function(v){
     var w=byId(st.walls,v.w),a=w&&N[w.a],b=w&&N[w.b];if(!a||!b)return;
     var dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,off=clamp(v.off,0,Math.max(0,L-6)),len=clamp(v.len,6,Math.max(6,L-off));
-    el(gv,"line",{x1:a.x+ux*off,y1:a.y+uy*off,x2:a.x+ux*(off+len),y2:a.y+uy*(off+len)});
+    el(gv,"line",{x1:a.x+ux*off,y1:a.y+uy*off,x2:a.x+ux*(off+len),y2:a.y+uy*(off+len),stroke:winIsDoor(v)?DOORC:GRN});
   });
   var r=fs*.46,refs=o.refs||{};
   st.syms.forEach(function(s){
@@ -170,7 +181,7 @@ function miniPlan(st,o){
   if(o.labels&&o.vl)st.wins.forEach(function(v){
     var w=byId(st.walls,v.w),a=w&&N[w.a],b=w&&N[w.b];if(!a||!b||!o.vl[v.id])return;
     var dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,m=(v.off+v.len/2);
-    lab(a.x+dx/L*m+dy/L*fs*.95,a.y+dy/L*m-dx/L*fs*.95,o.vl[v.id],DGRN,.74);
+    lab(a.x+dx/L*m+dy/L*fs*.95,a.y+dy/L*m-dx/L*fs*.95,o.vl[v.id],winIsDoor(v)?DOORC:DGRN,.74);
   });
   if(o.origin){
     var gx=el(svg,"g",{stroke:"#222","stroke-width":r1(sw*1.2)});
@@ -196,7 +207,7 @@ function drawNums(g){
   });
   S.wins.forEach(function(v){
     var s=winSpan(v);if(!s||!grpOn(v,true))return;
-    numTag(g,(s.x1+s.x2)/2-s.nx*17,(s.y1+s.y2)/2-s.ny*17,vl[v.id],DGRN);
+    numTag(g,(s.x1+s.x2)/2-s.nx*17,(s.y1+s.y2)/2-s.ny*17,vl[v.id],winIsDoor(v)?DOORC:DGRN);
   });
 }
 
@@ -242,9 +253,9 @@ function dxfEsc(s){
   }
   return o;
 }
-var DXFLAY=[["0",7],["PAREDES_EJE",7],["VENTANAS",3],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
+var DXFLAY=[["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
 function buildDXF(D,unit){
-  var f=MU[unit].f,dec=unit==="m"?4:(unit==="cm"?3:2),ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  var f=MU[unit].f,dec={m:4,cm:3,mm:2,ft:4,"in":3}[unit],ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   function F(v){var n=v*f;if(Math.abs(n)<Math.pow(10,-dec-1))n=0;return n.toFixed(dec)}
   function g(arr,c,v){arr.push(("  "+c).slice(-3));arr.push(String(v))}
   function e(c,v){g(E,c,v)}
@@ -266,11 +277,40 @@ function buildDXF(D,unit){
   });
   /* ventanas: un rectángulo del grueso de la pared sobre su tramo */
   D.wins.forEach(function(v){
-    var dx=v.x2-v.x1,dy=v.y2-v.y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*HT,ny=dx/l*HT;
-    line("VENTANAS",v.x1+nx,v.y1+ny,v.x2+nx,v.y2+ny);line("VENTANAS",v.x1-nx,v.y1-ny,v.x2-nx,v.y2-ny);
-    line("VENTANAS",v.x1+nx,v.y1+ny,v.x1-nx,v.y1-ny);line("VENTANAS",v.x2+nx,v.y2+ny,v.x2-nx,v.y2-ny);
+    var dx=v.x2-v.x1,dy=v.y2-v.y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*HT,ny=dx/l*HT,ly=(v.k==="d"||v.k==="c"||v.k==="h")?"PUERTAS":"VENTANAS";
+    if(ly==="VENTANAS"){
+      line(ly,v.x1+nx,v.y1+ny,v.x2+nx,v.y2+ny);line(ly,v.x1-nx,v.y1-ny,v.x2-nx,v.y2-ny);
+    }
+    line(ly,v.x1+nx,v.y1+ny,v.x1-nx,v.y1-ny);line(ly,v.x2+nx,v.y2+ny,v.x2-nx,v.y2-ny);
+    if(v.k==="f"){line(ly,v.x1,v.y1,v.x2,v.y2)}
+    if(v.k==="c"){
+      line(ly,v.x1+nx*.4,v.y1+ny*.4,v.x1+dx*.56+nx*.4,v.y1+dy*.56+ny*.4);
+      line(ly,v.x1+dx*.44-nx*.4,v.y1+dy*.44-ny*.4,v.x2-nx*.4,v.y2-ny*.4);
+    }
+    if(v.k==="d"){
+      /* la hoja abierta y el arco por donde gira (en tramos cortos) */
+      line(ly,v.hx,v.hy,v.ex,v.ey);
+      var a0=Math.atan2(v.oy-v.hy,v.ox-v.hx),a1=Math.atan2(v.ey-v.hy,v.ex-v.hx),da=a1-a0,R=Math.hypot(v.ox-v.hx,v.oy-v.hy),i,pa,pb;
+      while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+      for(i=0;i<12;i++){
+        pa=a0+da*i/12;pb=a0+da*(i+1)/12;
+        line(ly,v.hx+Math.cos(pa)*R,v.hy+Math.sin(pa)*R,v.hx+Math.cos(pb)*R,v.hy+Math.sin(pb)*R);
+      }
+    }
     text("NUMEROS",v.cx+dy/l*.22,v.cy-dx/l*.22,.1,v.lab,0,1);
   });
+  /* cuartos: su contorno por dentro y el nombre con el área */
+  RM_UK=unit;
+  try{
+    rmInfos().forEach(function(inf){
+      if(!inf.ok||inf.dup)return;
+      var pp=inf.poly.map(function(p){return[D.X(p[0]),D.Y(p[1])]}),k;
+      for(k=0;k<pp.length;k++)line("CUARTOS",pp[k][0],pp[k][1],pp[(k+1)%pp.length][0],pp[(k+1)%pp.length][1]);
+      text("CUARTOS",D.X(inf.lab[0]),D.Y(inf.lab[1]),.14,(inf.r.n||"Cuarto")+" "+rmA(inf.area)+" "+rmAU(),0,1);
+    });
+  }finally{RM_UK=""}
+  /* gradas y muebles: el contorno a tamaño real (y en las gradas, los escalones y la flecha) */
+  obDxf(D,line,text);
   /* símbolos: figura simple a tamaño real + su etiqueta (T1, L1, S1…) */
   var LY={t120:"TOMAS",t240:"TOMAS",luz:"LUCES",sw:"INTERRUPTORES",tab:"TABLERO"};
   D.syms.forEach(function(s){
@@ -338,7 +378,7 @@ function buildDXF(D,unit){
   g(H,9,"$EXTMAX");g(H,10,F(ex.x1));g(H,20,F(ex.y1));g(H,30,"0.0");
   g(H,9,"$LIMMIN");g(H,10,"0.0");g(H,20,"0.0");
   g(H,9,"$LIMMAX");g(H,10,F(Math.max(12,ex.x1+2)));g(H,20,F(Math.max(9,ex.y1+2)));
-  g(H,9,"$LUNITS");g(H,70,2);g(H,9,"$LUPREC");g(H,70,4);
+  g(H,9,"$INSUNITS");g(H,70,{"in":1,ft:2,mm:4,cm:5,m:6}[unit]);g(H,9,"$LUNITS");g(H,70,2);g(H,9,"$LUPREC");g(H,70,4);
   g(H,9,"$TEXTSTYLE");g(H,7,"STANDARD");g(H,9,"$CLAYER");g(H,8,"0");
   g(H,0,"ENDSEC");
   g(T,0,"SECTION");g(T,2,"TABLES");
@@ -365,7 +405,7 @@ function readmeText(Ds,unit){
     "Unidades: "+u+". Al importar elige \""+u.charAt(0).toUpperCase()+u.slice(1)+"\".",
     "Origen (0,0): esquina de abajo a la izquierda de las paredes. X hacia la derecha, Y hacia arriba.",
     "Las paredes vienen como líneas por su eje (el centro de la pared); el grueso lo pones tú al dibujar.",
-    "","Capas: PAREDES_EJE, VENTANAS, TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), CAJAS (registros de paso, octagonales, rectangulares y de concreto), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
+    "","Capas: PAREDES_EJE, VENTANAS, PUERTAS, CUARTOS, MUEBLES (gradas y muebles), TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), CAJAS (registros de paso, octagonales, rectangulares y de concreto), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
     ].concat(multi?["","Hay un archivo por hoja (nivel): "+Ds.map(function(q){return q.n}).join(", ")+". Todos empiezan en su propio 0,0; si vas a apilarlos, súbelos en Z o muévelos tú."]:[]).concat([
     "","Capa RECORRIDO: el recorrido de tubería (una línea por tramo), solo si estaba a la vista en el plano.",
     Ds.map(function(q){return(multi?q.n+": ":"")+"Paredes: "+q.D.walls.length+" · Ventanas: "+q.D.wins.length+" · Símbolos: "+q.D.syms.length}).join("\r\n"),""]).join("\r\n");
@@ -423,6 +463,7 @@ function mtable(sc){
 }
 function renderMeasView(){
   var box=$("measPage"),D=measData();
+  if(!measPref){var uk=unKey();measUnit=(uk==="in"||uk==="m"||uk==="cm"||uk==="mm")?uk:"ft"}/* sin elección propia, las medidas salen en la unidad del plano */
   box.textContent="";
   var msg=h("p",{class:"mmsg"}),ta=h("textarea",{class:"mcopy",readonly:"readonly","aria-label":"Texto para copiar",rows:"6"});ta.hidden=true;
   function say(t,bad){msg.textContent=t;msg.className="mmsg"+(bad?" bad":"")}
@@ -431,7 +472,7 @@ function renderMeasView(){
   box.appendChild(h("div",{class:"mini-wrap"},[miniPlan(S,{labels:true,wl:wallLabs(),vl:winLabs(),refs:computeRefs(),origin:D.hasWalls?{x:D.ox,y:D.oy}:null,label:"Plano con números de paredes, ventanas y símbolos"})]));
   box.appendChild(h("p",{class:"ml",text:"P = pared · V = ventana · T, E, L, S = tomas, 240 V, luces, interruptores; AC, VT, EX y las demás letras son los símbolos de «Más». El punto 0,0 es la esquina de abajo a la izquierda."}));
   var us=h("div",{class:"useg"},[h("span",{text:"Unidades"})]);
-  ["m","cm","mm"].forEach(function(k){
+  ["m","cm","mm","ft","in"].forEach(function(k){
     us.appendChild(mkBtn(MU[k].ab,"mini"+(k===measUnit?" on":""),function(){measUnit=k;saveMeasPrefs();renderMeasView()},"Unidades en "+MU[k].nm));
   });
   box.appendChild(us);
@@ -453,7 +494,7 @@ function renderMeasView(){
   });
   box.appendChild(h("div",{class:"mnotes"},[
     h("div",{text:"«De» es la punta de la izquierda (pared horizontal) o la de abajo (pared vertical). «Desde» se mide desde esa punta, «Resto» es lo que queda hasta la otra."}),
-    h("div",{text:"«Dist.» es lo que separa el símbolo de la pared más cercana, hasta el centro de la pared."}),
+    h("div",{text:"«Dist.» es lo que separa el símbolo de la pared más cercana, hasta el centro de la pared. «Altura» es a la que se monta (la de siempre, o la que le pusiste a esa pieza)."}),
     h("div",{text:"«Dibujada» sale del dibujo. Si no coincide con la «Escrita», manda la escrita. Para ajustar la escala: toca una pared y «Calibrar»."}),
     h("div",{text:"«Guardar DXF» baja un .zip con Plano.dxf (el dibujo), Medidas.csv y un Leeme. El .dxf viene en 2D, con capas, y sus paredes son líneas por el eje."}),
     h("div",{text:"Para ver los números P y V sobre el plano: botón Capas › Números."})

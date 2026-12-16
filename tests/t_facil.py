@@ -16,15 +16,15 @@ with sync_playwright() as p:
     texto = api("window.__plano.facilTexto()")
     ej = api("window.__plano.facilEjemplo()")
     ok('las instrucciones traen el formato, los tipos y el ejemplo', all(k in texto for k in ['"cuartos"', '"puertas"', '"ventanas"', '"simbolos"', 't120', 'gfci', '"niveles"', 'EJEMPLO']) and ej in texto, len(texto))
-    ok('las instrucciones caben en un mensaje de chat (< 5 000 letras)', len(texto) < 5000, len(texto))
+    ok('las instrucciones caben en un mensaje de chat (< 9 000 letras)', len(texto) < 9000, len(texto))
     r = fac(ej)
     ok('el ejemplo se abre sin avisos', r['ok'] == 1 and r['avisos'] == [], (r.get('err'), r.get('avisos')))
     P = plan_of(r)
-    # Sala y Cuarto comparten la pared x=4 (y de 0 a 3.5): 4 + 4 - 1 = 7 paredes, la puerta de x=4,y=2.5 parte esa pared y la de y=3.5 parte la de abajo
-    ok('paredes compartidas se juntan y las puertas abren hueco', len(P['walls']) == 7 + 2 and r['resumen'].startswith('9 paredes'), (len(P['walls']), r['resumen']))
-    ok('2 ventanas, 8 símbolos', len(P['wins']) == 2 and len(P['syms']) == 8, (len(P['wins']), len(P['syms'])))
+    # Sala y Cuarto comparten la pared de en medio: 4 + 4 - 1 = 7 paredes; las puertas y ventanas ya no parten la pared, son aberturas
+    ok('paredes compartidas se juntan y las puertas son aberturas', len(P['walls']) == 7 and r['resumen'].startswith('7 paredes'), (len(P['walls']), r['resumen']))
+    ok('2 ventanas y 2 puertas, 8 símbolos', len(P['wins']) == 4 and len([w for w in P['wins'] if w.get('k') == 'd']) == 2 and len(P['syms']) == 8, (len(P['wins']), len(P['syms'])))
     ok('el papel es carta vertical (no trae pw/ph) y la escala es buena', 'pw' not in P and 70 <= P['ppm'] <= 110, (P.get('pw'), P['ppm']))
-    ok('hay título, nombres de cuartos y cotas', any(t['s'] == 'Ejemplo' for t in P['txts']) and any(t['s'] == 'Sala' for t in P['txts']) and len(P['dims']) == 2, (len(P['txts']), len(P['dims'])))
+    ok('hay título, cuartos con nombre y cotas', any(t['s'] == 'Ejemplo' for t in P['txts']) and sorted(x['n'] for x in P['rooms']) == ['Cuarto', 'Sala'] and len(P['dims']) == 2, (len(P['txts']), len(P['dims'])))
     ok('las notas pasan a la Lista', P['listNotes'] == 'Medidas de ejemplo', P['listNotes'])
     # el plano cabe en el papel, sobre la leyenda
     xs = [n['x'] for n in P['nodes'].values()]; ys = [n['y'] for n in P['nodes'].values()]
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     # ---- 3) texto sucio de un chat: ```json, texto alrededor, comentarios, comas de sobra y comillas curvas
     sucio = 'Claro, aquí tienes el machote:\n\n```json\n' + ej.replace('"nombre": "Ejemplo",', '"nombre": "Ejemplo", // el título\n  /* nota */').replace('"largo": 3.5}\n  ],', '"largo": 3.5},\n  ],') + '\n```\nCualquier cosa me dices.'
     r2 = fac(sucio)
-    ok('quita ``` , texto alrededor, comentarios y comas de sobra', r2['ok'] == 1 and len(plan_of(r2)['walls']) == 9, (r2.get('err'), r2.get('resumen')))
+    ok('quita ``` , texto alrededor, comentarios y comas de sobra', r2['ok'] == 1 and len(plan_of(r2)['walls']) == 7, (r2.get('err'), r2.get('resumen')))
     r3 = fac(ej.replace('"', '“', 1).replace('"formato"', '“formato”', 1))
     ok('comillas curvas mezcladas: no revienta (da un mensaje claro o abre)', r3['ok'] == 1 or 'JSON' in r3['err'], r3.get('err'))
     ok('la copia del editor (envelope) y el plano interno siguen abriendo', fac(json.dumps({'tipo': 'plano-electrico', 'version': 1, 'plano': P}))['ok'] == 1 and fac(json.dumps(P))['ok'] == 1)
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     ok('abre con avisos claros por lo que no cayó en una pared', r5['ok'] == 1 and len(r5['avisos']) == 4, r5.get('avisos'))
     ok('el aviso del tipo malo dice los tipos que sí hay', any('«raro»' in a and 't120' in a for a in r5['avisos']))
     ok('"toma" se entiende como t120 y se pega a la pared', any(s['t'] == 't120' for s in P5['syms']) and len(P5['syms']) == 2, [s['t'] for s in P5['syms']])
-    ok('la ventana de la derecha quedó en su pared', len(P5['wins']) == 1)
+    ok('la ventana y la puerta de verdad quedaron en su pared', len(P5['wins']) == 2)
 
     # ---- 6) varios pisos → varias hojas con la misma escala y papel
     t6 = {'nombre': 'Casa de dos pisos', 'niveles': [
@@ -120,8 +120,8 @@ with sync_playwright() as p:
     n_antes = len(e.S()['syms']); hist_antes = api("window.__plano.get().hist")
     pg.click('#dlg button:has-text("Probar con el ejemplo")'); pg.wait_for_timeout(100)
     pg.click('#dlg button:has-text("Abrir plano")'); pg.wait_for_timeout(500)
-    ok('abre el ejemplo, cierra la pantalla y dice qué abrió', pg.is_hidden('#dlg') and 'Machote abierto: 9 paredes' in pg.inner_text('#toast'), pg.inner_text('#toast'))
-    ok('el plano nuevo es el del ejemplo', len(e.S()['syms']) == 8 and len(e.S()['walls']) == 9)
+    ok('abre el ejemplo, cierra la pantalla y dice qué abrió', pg.is_hidden('#dlg') and 'Machote abierto: 7 paredes' in pg.inner_text('#toast'), pg.inner_text('#toast'))
+    ok('el plano nuevo es el del ejemplo', len(e.S()['syms']) == 8 and len(e.S()['walls']) == 7)
     e.shot('facil_abierto')
     pg.click('#toast button'); pg.wait_for_timeout(300)
     ok('Deshacer devuelve el plano de antes', len(e.S()['syms']) == n_antes, (len(e.S()['syms']), n_antes))
@@ -139,7 +139,7 @@ with sync_playwright() as p:
     pg.click('#bMenu'); pg.wait_for_timeout(120); pg.click('#menu button:has-text("Copia del plano")'); pg.wait_for_timeout(200)
     pg.fill('#dlg textarea[aria-label^="Pega"], #dlg textarea[placeholder^="…o pega"]', '```json\n' + ej + '\n```')
     pg.click('#dlg button:has-text("Abrir copia")'); pg.wait_for_timeout(500)
-    ok('«Copia del plano» abre el formato fácil aunque venga con ```', len(e.S()['walls']) == 9, len(e.S()['walls']))
+    ok('«Copia del plano» abre el formato fácil aunque venga con ```', len(e.S()['walls']) == 7, len(e.S()['walls']))
 
     ok('sin errores de página', not [x for x in errs if 'accounts.google' not in x], errs)
     e.close()

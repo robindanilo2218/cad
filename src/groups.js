@@ -5,7 +5,7 @@
    se elige todo el grupo. Las ventanas van pegadas a su pared: se mueven con ella. */
 var ms=null;   // {items:[{kind,id}], g: el grupo, si lo elegido es justo un grupo entero}
 var MKINDS=["sym","txt","dim","win","wall"];
-var MNAME={sym:["símbolo","símbolos"],txt:["texto","textos"],dim:["medida","medidas"],win:["ventana","ventanas"],wall:["pared","paredes"]};
+var MNAME={sym:["símbolo","símbolos"],txt:["texto","textos"],dim:["medida","medidas"],win:["ventana","ventanas"],wall:["pared","paredes"],room:["cuarto","cuartos"],obj:["mueble o grada","muebles o gradas"]};
 function mkey(k,id){return k+":"+id}
 function msHas(o){
   if(!ms||!o)return false;
@@ -141,7 +141,7 @@ function msAll(){
 /* ---------- mover ---------- */
 /* foto de cómo estaba todo al empezar: de ahí se calcula cada movimiento (así el arrastre es exacto) */
 function msSnapshot(){
-  var sn={sym:{},txt:{},dim:{},node:{},win:{},geo:null},selWall={};
+  var sn={sym:{},txt:{},dim:{},node:{},win:{},room:{},obj:{},geo:null},selWall={};
   msObjs().forEach(function(x){
     var o=x.o;
     if(x.kind==="sym"||x.kind==="txt")sn[x.kind][o.id]={x:o.x,y:o.y};
@@ -150,6 +150,10 @@ function msSnapshot(){
   });
   /* una ventana elegida sin su pared solo se desliza por esa pared; con su pared, viaja con ella */
   msObjs().forEach(function(x){if(x.kind==="win"&&!selWall[x.o.w])sn.win[x.o.id]={off:x.o.off}});
+  /* un cuarto con todas sus paredes elegidas lleva su nombre, su área y sus muebles */
+  var ow=rmOwned(selWall);
+  ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id);if(r)sn.room[id]={x:r.x,y:r.y}});
+  ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(o)sn.obj[id]={x:o.x,y:o.y}});
   sn.geo=cloneGeo();
   return sn;
 }
@@ -161,6 +165,8 @@ function msApply(sn,dx,dy){
   for(id in sn.dim){o=byId(S.dims,id);q=sn.dim[id];if(o){o.x1=r1(q.x1+dx);o.y1=r1(q.y1+dy);o.x2=r1(q.x2+dx);o.y2=r1(q.y2+dy)}}
   for(id in sn.node)list.push([id,sn.node[id].x+dx,sn.node[id].y+dy]);
   if(list.length)moveNodes(list);
+  for(id in sn.room){o=byId(S.rooms||[],id);if(o){o.x=r1(sn.room[id].x+dx);o.y=r1(sn.room[id].y+dy)}}
+  for(id in sn.obj){o=byId(S.objs||[],id);if(o){o.x=r1(sn.obj[id].x+dx);o.y=r1(sn.obj[id].y+dy)}}
   for(id in sn.win){
     o=byId(S.wins,id);if(!o)continue;
     var sp=winSpan(o);if(!sp)continue;
@@ -170,7 +176,7 @@ function msApply(sn,dx,dy){
 function startMultiMove(p,hit){return{kind:"multimove",p0:p,hit:hit,sn:msSnapshot(),lx:0,ly:0}}
 function nudgeMulti(d){
   var cm=parseCm(adjAmt);
-  if(cm==null||!(cm>0)){toast("Escribe cuánto mover: 10 (cm) o 0,5 m");return}
+  if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
   var u=cm*S.ppm/100,v=dirVec(d);
   msApply(msSnapshot(),v[0]*u,v[1]*u);
   if(commit())ensureVisible();else toast("No se pudo mover en esa dirección");
@@ -183,7 +189,11 @@ function msRotate(deg){
   var cx=r1((b.x0+b.x1)/2),cy=r1((b.y0+b.y1)/2),a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
   if(Math.abs(c)<1e-9)c=0;if(Math.abs(s)<1e-9)s=0;
   function rot(x,y){var dx=x-cx,dy=y-cy;return{x:r1(cx+dx*c-dy*s),y:r1(cy+dx*s+dy*c)}}
-  var seen={},list=[];
+  var seen={},list=[],selW={};
+  msObjs().forEach(function(it){if(it.kind==="wall")selW[it.id]=1});
+  var ow=rmOwned(selW);
+  ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id),q;if(r){q=rot(r.x,r.y);r.x=q.x;r.y=q.y;delete r.ld}});
+  ow.objs.forEach(function(id){var o=byId(S.objs||[],id),q,v;if(o){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}});
   msObjs().forEach(function(it){
     var o=it.o,q,v;
     if(it.kind==="sym"){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}
@@ -205,7 +215,18 @@ function msRotate(deg){
 /* ---------- copiar, borrar, agrupar ---------- */
 function msDuplicate(){
   var objs=msObjs();if(!objs.length)return;
-  var DX=25,DY=25,ng=ms.g?newId("g"):null,out=[],nodeMap={},wallMap={};
+  var DX=25,DY=25,ng=ms.g?newId("g"):null,out=[],nodeMap={},wallMap={},selW={};
+  objs.forEach(function(x){if(x.kind==="wall")selW[x.id]=1});
+  var ow=rmOwned(selW);
+  /* si lleva un cuarto completo, la copia se pone en un lugar libre (un cuarto sobre otro pierde su nombre y su área) */
+  if(ow.rooms.length){
+    var bp=[];objs.forEach(function(x){bp=bp.concat(extentPts(x.kind,x.o))});
+    var bb=bboxOf(bp);
+    if(bb){
+      var fr=mcFreeRect(bb.x1-bb.x0,bb.y1-bb.y0,bb.x1+24,bb.y0,14);
+      if(fr){DX=r1(fr[0]-bb.x0);DY=r1(fr[1]-bb.y0)}
+    }
+  }
   if(ng&&gName(ms.g))gSetName(ng,gName(ms.g)+" (copia)");
   function dn(id){if(!nodeMap[id]){var q=S.nodes[id];nodeMap[id]=newNode(q.x+DX,q.y+DY)}return nodeMap[id]}
   function tag(o){if(ng)o.g=ng;else delete o.g}
@@ -223,21 +244,30 @@ function msDuplicate(){
   /* las ventanas de las paredes copiadas viajan con la copia */
   S.wins.slice().forEach(function(v){
     if(!wallMap[v.w])return;
-    var c={id:newId("v"),w:wallMap[v.w],off:v.off,len:v.len};tag(c);S.wins.push(c);out.push({kind:"win",id:c.id});
+    var c={id:newId("v"),w:wallMap[v.w],off:v.off,len:v.len};winCopyExtra(v,c);tag(c);S.wins.push(c);out.push({kind:"win",id:c.id});
   });
   if(!out.length){toast("Las ventanas se copian junto con su pared");return}
+  /* los cuartos completos copian también su nombre y sus muebles */
+  ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id);if(!r)return;var c=clone(r,"r");c.x=r1(r.x+DX);c.y=r1(r.y+DY);S.rooms.push(c)});
+  ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(!o)return;var c=clone(o,"o");c.x=r1(o.x+DX);c.y=r1(o.y+DY);delete c.g;S.objs.push(c)});
   commit();
   selectMulti(out);
   toast("Copia hecha ("+out.length+(out.length===1?" pieza":" piezas")+")","Deshacer",undo);
 }
 function msDelete(){
   var objs=msObjs();if(!objs.length)return;
-  var dead={};objs.forEach(function(x){dead[mkey(x.kind,x.id)]=1});
+  var dead={},selW={};objs.forEach(function(x){dead[mkey(x.kind,x.id)]=1;if(x.kind==="wall")selW[x.id]=1});
+  var ow=rmOwned(selW);
   S.syms=S.syms.filter(function(o){return!dead["sym:"+o.id]});
   S.txts=S.txts.filter(function(o){return!dead["txt:"+o.id]});
   S.dims=S.dims.filter(function(o){return!dead["dim:"+o.id]});
   S.wins=S.wins.filter(function(o){return!dead["win:"+o.id]});
   objs.forEach(function(x){if(x.kind==="wall")deleteWall(x.id)});
+  /* un cuarto sin ninguna de sus paredes ya no existe; sus muebles se quedan */
+  if(ow.rooms.length&&S.rooms){
+    S.rooms=S.rooms.filter(function(r){return ow.rooms.indexOf(r.id)<0});
+    if(!S.rooms.length)delete S.rooms;
+  }
   var n=objs.length;
   ms=null;commit();renderInsp();renderOverlay();
   toast(n+(n===1?" pieza borrada":" piezas borradas"),"Deshacer",undo);
@@ -389,11 +419,11 @@ function multiAdjBlock(){
     var r=h("div",{class:"adj"});r.appendChild(h("span",{class:"lb",text:label}));
     items.forEach(function(x){r.appendChild(x)});w.appendChild(r);
   }
-  var ai=h("input",{type:"text",inputmode:"decimal",class:"num sm","aria-label":"Cuánto mover, en centímetros"});
+  var ai=h("input",{type:"text",inputmode:"decimal",class:"num sm","aria-label":"Cuánto mover, en "+unSmallName()});
   ai.value=adjAmt;
   ai.addEventListener("input",function(){adjAmt=ai.value});
   ai.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ai.blur()}});
-  var mv=[ai,h("span",{class:"un",text:"cm"})];
+  var mv=[ai,h("span",{class:"un",text:unSmall()})];
   [["l","←","izquierda"],["r","→","derecha"],["u","↑","arriba"],["d","↓","abajo"]].forEach(function(d){
     var b=mkBtn(d[1],"sq ar",function(){nudgeMulti(d[0])},"Mover todo hacia "+d[2]);b.setAttribute("data-d",d[0]);mv.push(b);
   });
@@ -442,6 +472,14 @@ function renderMultiInsp(box){
   box.appendChild(gb);
   box.appendChild(mkBtn("↻ Girar","",function(){msRotate(90)},"Girar todo 90 grados a la derecha"));
   box.appendChild(mkBtn("Duplicar","",msDuplicate,"Hacer una copia de todo lo elegido"));
+  /* la altura de todos los símbolos elegidos a la vez (vacío si no están todos a la misma) */
+  function msSyms(){return ms.items.filter(function(it){return it.kind==="sym"}).map(function(it){return symById(it.id)}).filter(Boolean)}
+  var sy=msSyms();
+  if(sy.length){
+    var h0=symAltura(sy[0]),igual=h0!=null&&sy.every(function(s){var a=symAltura(s);return a!=null&&Math.abs(a-h0)<.005});
+    var fa=mkNum(igual?lenNumM(h0):"",function(v){if(v>6)toast("La altura va de 0 a "+lenTextM(6));msSyms().forEach(function(s){symSetAltura(s,v)});commit()},"Altura de los símbolos elegidos en "+unName(),"len");
+    box.appendChild(h("label",{class:"f"},["Altura ("+unAb()+")",fa]));
+  }
   box.appendChild(adjToggle());
   if(TOOL==="multi")box.appendChild(mkBtn("Todas","",msAll,"Elegir todo lo que no esté bloqueado"));
   box.appendChild(mkBtn("Borrar","red",msDelete,"Borrar todo lo elegido"));
@@ -466,36 +504,64 @@ function cotaList(){
   cotaMode.items.forEach(function(it){var o=objOf(it.kind,it.id);if(o)r.push({kind:it.kind,id:it.id,o:o})});
   return r;
 }
-/* de dónde a dónde mide lo elegido: {x0,y0,x1,y1,w,h,thick} (thick: hay paredes o ventanas, que tienen grueso) */
+/* de dónde a dónde mide lo elegido: {x0,y0,x1,y1,w,h,thick,fx0,fx1,fy0,fy1} (thick: hay paredes o ventanas, que tienen grueso;
+   fx0… dicen si en ese borde hay una pared (1, o más si va inclinada): ahí se puede medir por fuera o por dentro del grueso) */
 function cotaGeom(list){
-  var pts=[],thick=false;
+  var pts=[],thick=false,wn=[];
   list.forEach(function(x){
     var o=x.o;
     if(x.kind==="sym"||x.kind==="txt")pts.push({x:o.x,y:o.y});
     else if(x.kind==="dim"){pts.push({x:o.x1,y:o.y1});pts.push({x:o.x2,y:o.y2})}
-    else if(x.kind==="wall"){var g=wallGeom(o);if(g){pts.push({x:g.A.x,y:g.A.y});pts.push({x:g.B.x,y:g.B.y});thick=true}}
+    else if(x.kind==="wall"){var g=wallGeom(o);if(g){pts.push({x:g.A.x,y:g.A.y});pts.push({x:g.B.x,y:g.B.y});thick=true;var f=Math.abs(g.ux)+Math.abs(g.uy);wn.push({x:g.A.x,y:g.A.y,f:f},{x:g.B.x,y:g.B.y,f:f})}}
     else if(x.kind==="win"){var sp=winSpan(o);if(sp){pts.push({x:sp.x1,y:sp.y1});pts.push({x:sp.x2,y:sp.y2});thick=true}}
   });
   var b=bboxOf(pts);if(!b)return null;
-  b.w=b.x1-b.x0;b.h=b.y1-b.y0;b.thick=thick;return b;
+  b.w=b.x1-b.x0;b.h=b.y1-b.y0;b.thick=thick;
+  b.fx0=b.fx1=b.fy0=b.fy1=0;
+  wn.forEach(function(q){
+    if(Math.abs(q.x-b.x0)<=1.5)b.fx0=Math.max(b.fx0,q.f);
+    if(Math.abs(q.x-b.x1)<=1.5)b.fx1=Math.max(b.fx1,q.f);
+    if(Math.abs(q.y-b.y0)<=1.5)b.fy0=Math.max(b.fy0,q.f);
+    if(Math.abs(q.y-b.y1)<=1.5)b.fy1=Math.max(b.fy1,q.f);
+  });
+  return b;
 }
+/* qué mide la cota: «e» de eje a eje (el centro de las paredes), «f» por fuera (de cara exterior a cara exterior)
+   o «d» por dentro (el espacio libre entre las caras de adentro). Se recuerda el último que usaste. */
+var COTAKEY=KEY+"-cotamodo",cotaMd=null;
+function cotaModo(){
+  if(cotaMd==null){try{cotaMd=localStorage.getItem(COTAKEY)}catch(_){}if(cotaMd!=="f"&&cotaMd!=="d")cotaMd="e"}
+  return cotaMd;
+}
+function cotaSetModo(m){cotaMd=m;try{localStorage.setItem(COTAKEY,m)}catch(_){}}
+/* la mitad del grueso de la pared, en unidades de hoja: el que escribas en la cota (en cm) o, si no, el dibujado */
+function cotaHalf(){return S.par&&S.par.gw>0?S.par.gw*S.ppm/200:WH}
+function cotaGrueso(){return cotaHalf()*2/S.ppm*100}   // en centímetros
 var COTA_MIN=3;   // menos que esto (unidades de hoja) no se puede medir
-/* la cota de ese lado: {x1,y1,x2,y2,len,lb,st}; null si ese lado no tiene largo */
-function cotaFor(b,side,more){
-  var horiz=side==="u"||side==="d",len=horiz?b.w:b.h;
+/* hasta dónde llegan las patitas: de la punta de la cota hacia lo medido, sin llegar del todo (gap) */
+function cotaLeg(target,v,gap){var q=target-v;return r1(q>0?Math.max(0,q-gap):Math.min(0,q+gap))}
+/* la cota de ese lado, según lo que mide (m): {x1,y1,x2,y2,len,s,lb,st}; null si ese lado no tiene largo */
+function cotaFor(b,side,more,m){
+  m=m||cotaModo();
+  var horiz=side==="u"||side==="d",lo=horiz?b.x0:b.y0,hi=horiz?b.x1:b.y1,fl=horiz?b.fx0:b.fy0,fh=horiz?b.fx1:b.fy1,hw=cotaHalf();
+  var p0=lo,p1=hi;
+  if(m==="f"){p0=lo-hw*fl;p1=hi+hw*fh}else if(m==="d"){p0=lo+hw*fl;p1=hi-hw*fh}
+  var len=p1-p0;
   if(!(len>=COTA_MIN))return null;
-  var gap=30+(b.thick?WH:0)+(more||0),d={len:len,s:fmtM(len)+" m"},v,ext;
+  var gap=30+(b.thick?WH:0)+(more||0),d={len:len,s:lenText(len)+(m==="d"?" libre":(m==="f"?" ext.":""))},v,ext,pe,sg,tgt,lg=5;
   if(horiz){
-    ext=side==="u"?b.y0:b.y1;
+    ext=side==="u"?b.y0:b.y1;pe=side==="u"?b.fy0:b.fy1;sg=side==="u"?1:-1;   // sg: hacia adentro del dibujo
     v=clamp(r1(side==="u"?b.y0-gap:b.y1+gap),14,PH-14);
-    d.x1=r1(b.x0);d.x2=r1(b.x1);d.y1=v;d.y2=v;
-    d.st=[0,r1((ext-v)>0?Math.max(0,ext-v-5):Math.min(0,ext-v+5))];
+    d.x1=r1(p0);d.x2=r1(p1);d.y1=v;d.y2=v;
+    if(m==="d"&&pe>0){tgt=ext+sg*hw*pe;lg=0}else if(m==="f"&&pe>0){tgt=ext-sg*hw*pe;lg=2}else tgt=ext;
+    d.st=[0,cotaLeg(tgt,v,lg)];
     if(side==="d")d.lb="d";
   }else{
-    ext=side==="l"?b.x0:b.x1;
+    ext=side==="l"?b.x0:b.x1;pe=side==="l"?b.fx0:b.fx1;sg=side==="l"?1:-1;
     v=clamp(r1(side==="l"?b.x0-gap:b.x1+gap),14,PW-14);
-    d.y1=r1(b.y0);d.y2=r1(b.y1);d.x1=v;d.x2=v;
-    d.st=[r1((ext-v)>0?Math.max(0,ext-v-5):Math.min(0,ext-v+5)),0];
+    d.y1=r1(p0);d.y2=r1(p1);d.x1=v;d.x2=v;
+    if(m==="d"&&pe>0){tgt=ext+sg*hw*pe;lg=0}else if(m==="f"&&pe>0){tgt=ext-sg*hw*pe;lg=2}else tgt=ext;
+    d.st=[cotaLeg(tgt,v,lg),0];
     if(side==="r")d.lb="r";
   }
   return d;
@@ -562,15 +628,36 @@ function renderCotaInsp(box){
   var list=cotaList(),b=list.length&&cotaGeom(list);
   if(!b)return false;
   box.hidden=false;
-  var ti=h("div",{class:"ti"});
+  var md=cotaModo(),ti=h("div",{class:"ti"});
   ti.appendChild(h("span",{text:"Cota"}));
-  ti.appendChild(h("i",{text:"¿de qué lado la pongo?"}));
+  ti.appendChild(h("i",{text:"¿qué mide y de qué lado la pongo?"}));
   box.appendChild(ti);
+  /* qué mide: de eje a eje, por fuera o por dentro (el espacio libre). La línea siempre queda afuera. */
+  var mr=h("div",{class:"cmodo"});
+  mr.appendChild(h("span",{class:"lb",text:"Mide"}));
+  [["e","De eje a eje","Medir de centro a centro de las paredes"],["f","Por fuera","Medir de la cara exterior a la cara exterior de las paredes"],["d","Por dentro","Medir el espacio libre entre las caras de adentro de las paredes"]].forEach(function(q){
+    var bt=mkBtn(q[1],"mini"+(md===q[0]?" on":""),function(){cotaSetModo(q[0]);renderOverlay();renderInsp()},q[2]);
+    bt.setAttribute("data-modo",q[0]);mr.appendChild(bt);
+  });
+  box.appendChild(mr);
+  if(b.thick&&md!=="e"){
+    var gr=h("div",{class:"cmodo"}),gu=unSmall(),gi=h("input",{type:"text",inputmode:unKey()==="fi"?"text":"decimal",class:"num sm","aria-label":"Grueso de la pared, en "+unSmallName()});
+    gi.value=fmtDec(cotaGrueso()*unSmallPerCm(),1,false);
+    gi.addEventListener("change",function(){
+      var m=parseLen(gi.value,gu),cm=m==null?null:m*100;
+      if(cm!=null&&cm>=4&&cm<=80){S.par.gw=Math.round(cm*10)/10;commit();renderOverlay();renderInsp()}
+      else{toast("Escribe el grueso de la pared, de 4 a 80 cm");renderInsp()}
+    });
+    gi.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();gi.blur()}});
+    gr.appendChild(h("span",{class:"lb",text:"Grueso de pared"}));gr.appendChild(gi);gr.appendChild(h("span",{class:"un",text:gu}));
+    box.appendChild(gr);
+  }
   var grid=h("div",{class:"cotas"});
-  [["u","↑ Arriba",b.w],["d","↓ Abajo",b.w],["l","← Izquierda",b.h],["r","→ Derecha",b.h]].forEach(function(s){
-    var ok=s[2]>=COTA_MIN,btn=h("button",{type:"button",class:"bt side","data-side":s[0],"aria-label":"Cota "+s[1].slice(2).toLowerCase()+(ok?", mide "+fmtM(s[2])+" metros":", sin largo")});
+  [["u","↑ Arriba"],["d","↓ Abajo"],["l","← Izquierda"],["r","→ Derecha"]].forEach(function(s){
+    var c=cotaFor(b,s[0],0,md),ok=!!c,txt=ok?lenText(c.len):"sin largo";
+    var btn=h("button",{type:"button",class:"bt side","data-side":s[0],"aria-label":"Cota "+s[1].slice(2).toLowerCase()+(ok?", mide "+txt:", sin largo")});
     btn.appendChild(h("b",{text:s[1]}));
-    btn.appendChild(h("small",{text:ok?fmtM(s[2])+" m":"sin largo"}));
+    btn.appendChild(h("small",{text:txt}));
     btn.disabled=!ok;
     btn.addEventListener("click",function(){cotaPut(s[0])});
     grid.appendChild(btn);

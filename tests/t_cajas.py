@@ -66,7 +66,7 @@ with sync_playwright() as p:
     # ---- 4) la capa «Cajas»
     abre_capas()
     rows = pg.eval_on_selector_all('#layers .ln', 'els=>els.map(x=>x.textContent)')
-    ok('el panel trae la capa Cajas', rows == ['Símbolos', 'Cajas', 'Recorrido', 'Textos', 'Medidas', 'Ventanas', 'Paredes', 'Números P y V', 'Caja de cada pieza'], rows)
+    ok('el panel trae la capa Cajas', rows == ['Símbolos', 'Cajas', 'Recorrido', 'Textos', 'Medidas', 'Ventanas', 'Paredes', 'Cuartos', 'Muebles', 'Números P y V', 'Caja de cada pieza'], rows)
     e.shot('cajas_capas')
     reg = [s for s in e.S()['syms'] if s['id'] == 'zrg'][0]
     ok('el registro se puede tocar', (pick(reg['x'], reg['y']) or {}).get('id') == 'zrg')

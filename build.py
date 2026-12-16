@@ -14,8 +14,8 @@ pat = (root / 'fonts' / 'patrick-hand-latin-400-normal.woff2').read_bytes()
 cav = (root / 'fonts' / 'caveat-latin-700-normal.woff2').read_bytes()
 
 # el orden importa: cada archivo usa lo que definen los anteriores
-ORDEN = ['core.js', 'model.js', 'draw.js', 'list.js', 'ui.js', 'symx.js', 'export.js', 'versions.js', 'layers.js',
-         'groups.js', 'pared.js', 'measures.js', 'machotes.js', 'hojas.js','recorrido.js', 'facil.js', 'precios.js', 'cajetin.js', 'compartir.js', 'circuitos.js', 'calculos.js', 'cajas.js', 'fondo.js', 'boot.js']
+ORDEN = ['core.js', 'model.js', 'unidades.js', 'draw.js', 'aberturas.js', 'cuartos.js', 'muebles.js', 'list.js', 'ui.js', 'symx.js', 'export.js', 'versions.js', 'layers.js',
+         'groups.js', 'pared.js', 'measures.js', 'machotes.js', 'hojas.js','recorrido.js', 'facil.js', 'precios.js', 'cajetin.js', 'compartir.js', 'circuitos.js', 'calculos.js', 'cajas.js', 'fondo.js', 'angulo.js', 'escala.js', 'cuadricula.js', 'alturas.js', 'iman.js', 'lupa.js', 'pantalla.js', 'boot.js']
 
 pwa_head = '' if ARTIFACT else '\n' + (src / 'pwa-head.html').read_text(encoding='utf-8').strip('\n')
 pwa_body = '' if ARTIFACT else (src / 'pwa-body.html').read_text(encoding='utf-8').strip('\n') + '\n'

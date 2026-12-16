@@ -28,7 +28,7 @@ with sync_playwright() as p:
     chk('group created', bool(oldg))
     chk('Machote shortcut sits in the title row', pg.locator('#insp .ti .hb .bt:has-text("Machote")').count()==1)
     r=pg.evaluate("(()=>{const i=document.getElementById('insp').getBoundingClientRect();const b=document.querySelector('#insp .ti .hb .bt').getBoundingClientRect();return {ih:i.height,bt:b.top,it:i.top,br:b.right,ir:i.right}})()")
-    chk('card stays compact (<=150px)', r['ih']<=150, r)
+    chk('card stays compact (<=170px, con la fila de Altura)', r['ih']<=170, r)
     chk('button inside the card', r['br']<=r['ir'] and r['bt']>=r['it'], r)
     ed.shot('mac2_00_bar')
     pg.click('#insp .ti .hb .bt:has-text("Machote")'); pg.wait_for_timeout(300)

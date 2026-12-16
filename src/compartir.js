@@ -52,6 +52,7 @@ function listaTexto(){
   L.push("");
   function fila(r,ex,s){
     var t="• "+r.q+" · "+r.d+(r.r?" ("+r.r+")":"");
+    if(r.a)t+="\n   altura "+r.a;
     if(showPr){var f=prFilaDe(r,ex,s);if(f&&prMejor(f.key))t+="\n   "+prLineaFila(f)}
     L.push(t);
   }

@@ -39,6 +39,25 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: cuartos, puertas y pintura
+
+- Puertas con arco y bisagra, ventanas con alto y antepecho, huecos sin puerta
+- Cuartos con nombre, área, volumen, caras de pared y pintura
+- «Armar un cuarto» con sus puertas y ventanas, por pared, de una vez
+- Gradas y muebles a escala; todo en el DXF y en las tablas de medidas
+- Machote con IA con unidades en pies, aberturas por pared, niveles y posición del nombre
+
+---
+
+## Ya hecho: medir con precisión
+
+- Unidades (m, cm, mm, ft, in), decimales y ceros; papel y cuadrícula de apoyo
+- Imán y lupa en la Medida; calibrar, ángulo y cotas por dentro o por fuera
+- Altura de cada pieza en la Lista
+- Solo el plano, barras compactas y abanico para ver más plano
+
+---
+
 ## Ya hecho antes
 
 - Machote con IA: instrucciones para la IA, pegar el JSON en metros y abrirlo como plano
@@ -50,6 +69,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 ## Para que no sorprenda
 
 - El PDF sigue siendo una imagen por hoja con el texto encima; para que pese menos y se vea nítido al ampliar habría que dibujarlo en vectores
+- Un cuarto es el espacio cerrado por sus paredes: si dos paredes casi coinciden (menos de 6 cm) se juntan, y dos cuartos encimados se pelean el nombre
+- El grueso de pared es uno solo; si el plano real tiene paredes de distinto grueso, las áreas salen con unos pocos por ciento de diferencia
 - La foto de fondo y las marcas de «Capas» viven en el aparato: no viajan en la copia del plano
 - La foto de fondo no sale en el PDF salvo que se pida
 
