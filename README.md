@@ -110,6 +110,7 @@ Sitio previsto: **plano.crgm.systems**
 - Lupa: al arrastrar con el dedo sale el dibujo limpio y ampliado junto al dedo (sin los puntos de selección encima). Al medir: mirilla chica con hueco, los puntos del imán que caen cerca y, debajo, a qué se pegó. Al mover una pieza, un grupo o una pared: mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y dice cuánto (naranja = falta, verde = pegada, rojo = traslape)
 - Calibrar: escribes cuánto mide una pared en la realidad y se estira el dibujo, o solo cambia la escala
 - Ángulo: «Enderezar», «⊥ a la vecina» y desde qué punta gira
+- Ángulo fijo con el dedo: al arrastrar la punta de una pared, medida o cota solo cambia el largo, sobre su misma línea (el imán deja la punta a la altura del punto notable); las paredes que salen de esa esquina se acomodan sin girar (un cuarto se hace más ancho o más largo sin torcerse); mover una pared o varias juntas tampoco gira nada. El ángulo se cambia solo en el menú del objeto. Se puede volver al arrastre libre en Ajustes › «Ángulo al arrastrar con el dedo» › Libre
 - Cotas y medidas: de eje a eje, por fuera o por dentro de las paredes (con «Grueso de pared»), y con su propio color
 
 ---

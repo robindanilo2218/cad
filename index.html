@@ -1110,11 +1110,12 @@ function cleanNodes(){
   var used={};S.walls.forEach(function(w){used[w.a]=1;used[w.b]=1});
   Object.keys(S.nodes).forEach(function(k){if(!used[k])delete S.nodes[k]});
 }
-function mergeNodeAt(id){
+function mergeNodeAt(id,tol){
   var n=S.nodes[id];if(!n)return id;
+  if(tol==null)tol=1.5;
   for(var k in S.nodes){
     if(k===id)continue;var m=S.nodes[k];
-    if(dist(n.x,n.y,m.x,m.y)<1.5){
+    if(dist(n.x,n.y,m.x,m.y)<tol){
       S.walls.forEach(function(w){if(w.a===id)w.a=k;if(w.b===id)w.b=k});
       delete S.nodes[id];
       S.walls=S.walls.filter(function(w){return w.a!==w.b});
@@ -1493,6 +1494,10 @@ function openAjustes(){
   kids.push(seg("Imán de la Medida (en este aparato)",[
     mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),
     mkBtn("Sin imán","mini"+(!imanOn()?" on":""),function(){imanSet(false);openAjustes()},"La punta cae justo donde sueltas")
+  ]));
+  kids.push(seg("Ángulo al arrastrar con el dedo (en este aparato)",[
+    mkBtn("Fijo","mini"+(afOn()?" on":""),function(){afSet(true);openAjustes()},"Al arrastrar la punta de una pared, medida o cota solo cambia el largo; el ángulo se cambia en el menú del objeto"),
+    mkBtn("Libre","mini"+(!afOn()?" on":""),function(){afSet(false);openAjustes()},"La punta va adonde sueltas el dedo y el ángulo cambia")
   ]));
   kids.push(seg("Lupa al arrastrar con el dedo (en este aparato)",[
     mkBtn("Con lupa","mini"+(lupaOn()?" on":""),function(){lupaSet(true);openAjustes()},"Un círculo con el plano ampliado arriba del dedo"),
@@ -6333,9 +6338,9 @@ function onDown(e){
     var hd=pickHandle(p);
     if(hd){
       var o0=selObj();
-      if(sel.kind==="wall")drag={kind:"node",id:hd.h==="a"?o0.a:o0.b,s0:cloneGeo()};
+      if(sel.kind==="wall"){drag={kind:"node",id:hd.h==="a"?o0.a:o0.b,s0:cloneGeo()};if(afOn())drag.lk=afWallLine(o0,hd.h)}
       else if(sel.kind==="win")drag={kind:"winend",o:o0,h:hd.h};
-      else if(sel.kind==="dim")drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};
+      else if(sel.kind==="dim"){drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};if(afOn())drag.lk=afDimLine(o0,hd.h)}
       else if(sel.kind==="pipe")drag={kind:"pipeend",o:o0,h:hd.h};
       return;
     }
@@ -6412,12 +6417,16 @@ function onMove(e){
     case "wallmove":
       var dd=snapTo((p.x-drag.p0.x)*drag.g.nx+(p.y-drag.p0.y)*drag.g.ny,5);
       restoreGeo(drag.s0);
-      moveNodes([[o.a,drag.A0.x+drag.g.nx*dd,drag.A0.y+drag.g.ny*dd],[o.b,drag.B0.x+drag.g.nx*dd,drag.B0.y+drag.g.ny*dd]]);
+      var wl=[[o.a,drag.A0.x+drag.g.nx*dd,drag.A0.y+drag.g.ny*dd],[o.b,drag.B0.x+drag.g.nx*dd,drag.B0.y+drag.g.ny*dd]];
+      moveNodes(afOn()?holdAngles(drag.s0.nodes,wl):wl);       // las vecinas se acomodan sin girar
       schedule();break;
     case "node":
+      if(drag.lk){afNode(drag,p);schedule();break}             // la punta corre por la línea de la pared: el ángulo no cambia
       q=snapPt(p,drag.id);restoreGeo(drag.s0);moveNode(drag.id,q.x,q.y);schedule();break;
     case "dimend":
-      q=dimPtSnap(p,e.pointerType,o.id);drag.mag=q;if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}
+      if(drag.lk){q=afEnd(drag.lk.F,drag.lk.u,p,null,o.id,e.pointerType);q.x=Math.round(q.x*100)/100;q.y=Math.round(q.y*100)/100}
+      else q=dimPtSnap(p,e.pointerType,o.id);
+      drag.mag=q;if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}
       if(drag.sync)o.s=dimRelabel(o);      // si el número era el dibujado, sigue a la punta
       schedule();break;
     case "dimmove":
@@ -6435,7 +6444,7 @@ function onMove(e){
     case "newdim":drag.b=dimEndSnap(drag.a,p,e.pointerType);renderOverlay();break;
     case "multimove":
       var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5);
-      if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy);schedule()}break;
+      if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy,afOn());schedule()}break;
     case "marquee":
       drag.b=p;drag.hot=marqueeItems(drag.a,p);renderOverlay();break;
   }
@@ -6486,7 +6495,7 @@ function onUp(){
   }
   if(moved){
     if(d.kind==="pan"||d.kind==="alignpick")return;
-    if(d.kind==="node"){mergeNodeAt(d.id)}
+    if(d.kind==="node"){mergeNodeAt(d.id,d.lk?AF_LAT+.01:null)}   // con el ángulo fijo solo se une si cae justo encima
     commit();return;
   }
   /* toque sin arrastrar */
@@ -6988,6 +6997,7 @@ function openHelp(){
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
+    li("El ángulo no se mueve con el dedo: ","al arrastrar la punta de una pared, medida o cota solo cambia el largo, sobre su misma línea (con el imán, la punta queda a la altura del punto notable). Las paredes que salen de esa esquina se acomodan sin girar: si es la esquina de un cuarto, el cuarto se hace más ancho o más largo sin torcerse. Mover una pared o varias juntas tampoco gira nada. El ángulo se cambia solo en el menú de la pared o de la medida («Ángulo (°)»). Una pared o medida nueva sí toma el ángulo del dedo. Si prefieres arrastrar a mano libre: ⋯ › Ajustes › «Ángulo al arrastrar con el dedo» › Libre."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
@@ -8259,14 +8269,14 @@ function msSnapshot(){
   sn.geo=cloneGeo();
   return sn;
 }
-function msApply(sn,dx,dy){
+function msApply(sn,dx,dy,hold){
   restoreGeo(sn.geo);
   var id,o,q,list=[];
   for(id in sn.sym){o=byId(S.syms,id);if(o){o.x=r1(sn.sym[id].x+dx);o.y=r1(sn.sym[id].y+dy)}}
   for(id in sn.txt){o=byId(S.txts,id);if(o){o.x=r1(sn.txt[id].x+dx);o.y=r1(sn.txt[id].y+dy)}}
   for(id in sn.dim){o=byId(S.dims,id);q=sn.dim[id];if(o){o.x1=r1(q.x1+dx);o.y1=r1(q.y1+dy);o.x2=r1(q.x2+dx);o.y2=r1(q.y2+dy)}}
   for(id in sn.node)list.push([id,sn.node[id].x+dx,sn.node[id].y+dy]);
-  if(list.length)moveNodes(list);
+  if(list.length)moveNodes(hold?holdAngles(sn.geo.nodes,list):list);     // hold: las paredes que no van en la selección no giran
   for(id in sn.room){o=byId(S.rooms||[],id);if(o){o.x=r1(sn.room[id].x+dx);o.y=r1(sn.room[id].y+dy)}}
   for(id in sn.obj){o=byId(S.objs||[],id);if(o){o.x=r1(sn.obj[id].x+dx);o.y=r1(sn.obj[id].y+dy)}}
   for(id in sn.win){
@@ -13138,6 +13148,148 @@ function angRow(o,row){
   row("Ángulo",[st,pe,pv]);
 }
 
+/* ================= ÁNGULO FIJO AL ARRASTRAR =================
+   Con el dedo (o el ratón) nunca cambia el ángulo de una pared, medida o cota que ya está dibujada: el ángulo se escribe
+   solo en el menú del objeto («Ángulo»).
+   · La punta de una medida o cota que se arrastra corre por su misma línea: cambia el largo, no la dirección. El imán y la
+     alineación jalan a lo largo de esa línea; si el sitio notable queda a un lado, la punta queda a su altura.
+   · La punta de una pared hace lo mismo y las paredes que salen de ese punto se acomodan sin girar: se corren o se
+     estiran lo mínimo (si una esquina es de un cuarto, el cuarto se hace más ancho o más largo, sin torcerse).
+   · Mover una pared entera, o varias piezas juntas, tampoco gira nada.
+   Se dibuja una pared o medida nueva como siempre (ahí el ángulo sale del dedo). En Ajustes se puede apagar («Libre»). */
+var AFKEY=KEY+"-angfijo",afV=null,AF_MIN=5,AF_LAT=.06,AF_MAXF=500;
+function afOn(){
+  if(afV==null){try{afV=localStorage.getItem(AFKEY)}catch(_){}afV=afV==="0"?"0":"1"}
+  return afV==="1";
+}
+function afSet(on){afV=on?"1":"0";try{localStorage.setItem(AFKEY,afV)}catch(_){}}
+
+/* la punta fija F y la dirección u (largo 1) de ella hacia la punta que se arrastra; null si es un punto sin largo */
+function afLine(F,E,keep){
+  var L=dist(F.x,F.y,E.x,E.y);
+  return L>.5?{F:{x:F.x,y:F.y},u:{x:(E.x-F.x)/L,y:(E.y-F.y)/L},keep:keep}:null;
+}
+function afWallLine(o,h){
+  var E=S.nodes[h==="a"?o.a:o.b],keep=h==="a"?o.b:o.a,F=S.nodes[keep];
+  return E&&F?afLine(F,E,keep):null;
+}
+function afDimLine(o,h){
+  return h==="1"?afLine({x:o.x2,y:o.y2},{x:o.x1,y:o.y1},null):afLine({x:o.x1,y:o.y1},{x:o.x2,y:o.y2},null);
+}
+
+/* dónde queda la punta que se arrastra: sobre la línea que sale de F con dirección u, lo más cerca posible del dedo p.
+   Se pega, en este orden, a: un sitio notable de la medida (imán, solo si exD es la medida que se arrastra), una esquina de
+   pared que cae justo sobre la línea, la x o la y de otra esquina, y la cuadrícula de 5. Nunca pasa por F (no se voltea).
+   Devuelve {x,y,t,magnet,lb}: t es el largo; lb dice a qué se pegó (si hace falta una etiqueta). */
+function afEnd(F,u,p,exN,exD,pt){
+  var tol=clamp(12/view.k,4,16),t0=(p.x-F.x)*u.x+(p.y-F.y)*u.y,nx=-u.y,ny=u.x,t=null,lb=null,hit=false,i,n,m,d,bd;
+  if(t0<AF_MIN)t0=AF_MIN;
+  if(exD!=null&&imanOn()){
+    m=magnetPick(p,imanTol(pt),exD);
+    if(m){
+      d=(m.x-F.x)*u.x+(m.y-F.y)*u.y;
+      if(d>=AF_MIN){t=d;hit=Math.abs((m.x-F.x)*nx+(m.y-F.y)*ny)<=AF_LAT;lb=hit?m.lb:"En línea con: "+m.lb}
+    }
+  }
+  if(t==null){
+    bd=tol;
+    for(i in S.nodes){
+      if(i===exN)continue;n=S.nodes[i];
+      if(Math.abs((n.x-F.x)*nx+(n.y-F.y)*ny)>AF_LAT)continue;
+      d=(n.x-F.x)*u.x+(n.y-F.y)*u.y;if(d<AF_MIN)continue;
+      var dd=dist(p.x,p.y,n.x,n.y);
+      if(dd<bd){bd=dd;t=d;hit=true}
+    }
+  }
+  if(t==null){
+    bd=tol*.7;
+    for(i in S.nodes){
+      if(i===exN)continue;n=S.nodes[i];
+      if(Math.abs(u.x)>.3){d=(n.x-F.x)/u.x;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.x)<bd){bd=Math.abs(d-t0)*Math.abs(u.x);t=d}}
+      if(Math.abs(u.y)>.3){d=(n.y-F.y)/u.y;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.y)<bd){bd=Math.abs(d-t0)*Math.abs(u.y);t=d}}
+    }
+  }
+  if(t==null){
+    if(Math.abs(u.x)===1)t=(snapTo(F.x+t0*u.x,5)-F.x)/u.x;
+    else if(Math.abs(u.y)===1)t=(snapTo(F.y+t0*u.y,5)-F.y)/u.y;
+    else t=snapTo(t0,5);
+    if(t<AF_MIN)t=AF_MIN;
+  }
+  return{x:F.x+t*u.x,y:F.y+t*u.y,t:t,magnet:hit,lb:lb};
+}
+
+/* Que cada pared conserve el ángulo que tenía al empezar el arrastre mientras unos nodos se mueven.
+   nodes0: los nodos al empezar. pins: [[id,x,y],…] los que se llevan a un lugar nuevo. still: ids de nodos que no se mueven.
+   Devuelve la lista [[id,x,y],…] de los pins y de los demás nodos de las mismas paredes que hay que correr: lo mínimo posible
+   (mínimos cuadrados). Cada pared pide que su punta final siga en su línea: n·(B−A)=0, con n perpendicular a su dirección. */
+function holdAngles(nodes0,pins,still){
+  var fx={},R={},adj={},ws=[],free=[],fi={},rows=[],i,j,k,id,w,q;
+  pins.forEach(function(c){var n=nodes0[c[0]];if(n)fx[c[0]]=[c[1]-n.x,c[2]-n.y]});
+  (still||[]).forEach(function(s){if(nodes0[s]&&!fx[s])fx[s]=[0,0]});
+  S.walls.forEach(function(w){
+    var A=nodes0[w.a],B=nodes0[w.b];if(!A||!B)return;
+    (adj[w.a]=adj[w.a]||[]).push(w);(adj[w.b]=adj[w.b]||[]).push(w);
+  });
+  /* los nodos que se tocan por paredes con algún nodo movido */
+  var cola=Object.keys(fx);
+  cola.forEach(function(s){R[s]=1});
+  while(cola.length){
+    id=cola.pop();
+    (adj[id]||[]).forEach(function(w){[w.a,w.b].forEach(function(s){if(!R[s]){R[s]=1;cola.push(s)}})});
+  }
+  Object.keys(R).forEach(function(s){if(!fx[s]){fi[s]=free.length;free.push(s)}});
+  if(!free.length)return pins;
+  /* una fila por pared: n·(δB−δA)=r, con δ lo que se mueve cada nodo */
+  var inc=free.map(function(){return[]});
+  S.walls.forEach(function(w){
+    var A=nodes0[w.a],B=nodes0[w.b];if(!A||!B||!R[w.a])return;
+    var fa=fx[w.a],fb=fx[w.b];if(fa&&fb)return;               // los dos se llevan a su lugar: nada que acomodar
+    var dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy);if(L<1e-6)return;
+    var nx=-dy/L,ny=dx/L,r=0,ri=rows.length;
+    if(fb)r-=nx*fb[0]+ny*fb[1];else inc[fi[w.b]].push([ri,nx,ny]);
+    if(fa)r+=nx*fa[0]+ny*fa[1];else inc[fi[w.a]].push([ri,-nx,-ny]);
+    rows.push(r);
+  });
+  var m=rows.length;
+  if(!m||m>AF_MAXF)return pins;
+  /* G=C·Cᵀ (con un pelo en la diagonal por si hay filas repetidas) y G·λ=r */
+  var G=[],b=rows.slice();
+  for(i=0;i<m;i++){G.push(new Array(m));for(j=0;j<m;j++)G[i][j]=0;G[i][i]=1e-9}
+  inc.forEach(function(L){
+    for(i=0;i<L.length;i++)for(j=0;j<L.length;j++)G[L[i][0]][L[j][0]]+=L[i][1]*L[j][1]+L[i][2]*L[j][2];
+  });
+  for(i=0;i<m;i++){
+    var pv=i,mx=Math.abs(G[i][i]);
+    for(j=i+1;j<m;j++)if(Math.abs(G[j][i])>mx){mx=Math.abs(G[j][i]);pv=j}
+    if(mx<1e-12)continue;
+    if(pv!==i){q=G[i];G[i]=G[pv];G[pv]=q;q=b[i];b[i]=b[pv];b[pv]=q}
+    for(j=i+1;j<m;j++){
+      var f=G[j][i]/G[i][i];if(!f)continue;
+      for(k=i;k<m;k++)G[j][k]-=f*G[i][k];
+      b[j]-=f*b[i];
+    }
+  }
+  var lam=new Array(m);
+  for(i=m-1;i>=0;i--){
+    var s=b[i];for(j=i+1;j<m;j++)s-=G[i][j]*lam[j];
+    lam[i]=Math.abs(G[i][i])<1e-12?0:s/G[i][i];
+  }
+  var out=pins.slice();
+  inc.forEach(function(L,vi){
+    var dx=0,dy=0,n=nodes0[free[vi]];
+    L.forEach(function(c){dx+=lam[c[0]]*c[1];dy+=lam[c[0]]*c[2]});
+    dx=Math.round(dx*1000)/1000;dy=Math.round(dy*1000)/1000;
+    if(dx||dy)out.push([free[vi],n.x+dx,n.y+dy]);
+  });
+  return out;
+}
+/* un nodo de la punta que se arrastra de una pared: va a q sobre su línea y las vecinas se acomodan sin girar */
+function afNode(d,p){
+  var q=afEnd(d.lk.F,d.lk.u,p,d.id,null,null);
+  restoreGeo(d.s0);
+  moveNodes(holdAngles(d.s0.nodes,[[d.id,q.x,q.y]],[d.lk.keep]));
+}
+
 /* ================= ESCALA, ÁNGULO Y COLOR DE LAS COTAS Y MEDIDAS =================
    Detrás del dibujo hay una escala fija (S.ppm píxeles por metro; 75 de entrada) y de ella salen todos los números.
    «Largo» de una pared mueve su punta. «Calibrar» (de una pared) y «Ajustar el dibujo» (de una medida o cota cuyo número
@@ -14381,7 +14533,7 @@ function boot(){
     paper:function(){var g=el(null,"g",{}),ru=0,mg=0,ps;paperLines(g);Array.prototype.forEach.call(g.querySelectorAll("line"),function(l){if(l.getAttribute("stroke")===MARG)mg++;else ru++});ps=g.querySelectorAll("path");return{lines:ru,margin:mg,paths:ps.length,d:ps.length?ps[0].getAttribute("d").length:0,kind:paperKind()}},
     paperSet:function(v){paperSet(v)},
     objs:function(){return JSON.parse(JSON.stringify(objsList()))},objAdd:function(t,x,y){var o=objAdd(t,{x:x,y:y});return o?o.id:null},objArm:objArm,objLabs:obLabs,objSteps:function(id){var o=objsList().filter(function(q){return q.id===id})[0];return o?obSteps(o):0},objHit:function(x,y){return objPick({x:x,y:y},true)},dxf:function(u){return buildDXF(measData(),u||"m")},measSecs:function(){return measSections(measData(),false).map(function(x){return{k:x.k,title:x.title,head:x.head,rows:x.rows}})},
-    magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},lupaOn:function(){return lupaOn()},lupaSet:function(v){lupaSet(v)},
+    magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},afOn:function(){return afOn()},afSet:function(v){afSet(v)},lupaOn:function(){return lupaOn()},lupaSet:function(v){lupaSet(v)},
     lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.childNodes.length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDef(s.t),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,

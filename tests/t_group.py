@@ -10,6 +10,12 @@ def msids(e):
     return sorted(i['kind']+':'+i['id'] for i in (m['items'] if m else []))
 def by(e,coll,id):
     return next((o for o in e.S()[coll] if o['id']==id),None)
+def wang(S,wid):
+    w=next(x for x in S['walls'] if x['id']==wid); A=S['nodes'][w['a']]; B=S['nodes'][w['b']]
+    return math.degrees(math.atan2(B['x']-A['x'],-(B['y']-A['y'])))%360
+def adif(a,b):
+    d=abs(a-b)%360
+    return min(d,360-d)
 def sym(e,id): return by(e,'syms',id)
 def near(a,b,t=.11): return abs(a-b)<=t
 def hide_toast(pg): pg.evaluate("document.getElementById('toast').hidden=true")
@@ -214,7 +220,7 @@ with sync_playwright() as p:
     S1=e.S()
     chk('wall nodes moved by (30,-20)', near(S1['nodes']['n6']['x']-n6['x'],30) and near(S1['nodes']['n6']['y']-n6['y'],-20) and near(S1['nodes']['n7']['x']-n7['x'],30), (S1['nodes']['n6'],n6))
     chk('window keeps its offset (rides with the wall)', near(by(e,'wins','v33')['off'],off0), (by(e,'wins','v33')['off'],off0))
-    chk('neighbour wall w22 stretched (shared node moved)', S1['nodes']['n5']==S0['nodes']['n5'] and S1['nodes']['n6']!=S0['nodes']['n6'])
+    chk('neighbour wall w22 followed (shared node moved) without turning (angle fixed)', S1['nodes']['n6']!=S0['nodes']['n6'] and adif(wang(S1,'w22'),wang(S0,'w22'))<0.05, (wang(S0,'w22'),wang(S1,'w22')))
     # girar 90
     btn(pg,'↻ Girar').click(); pg.wait_for_timeout(150)
     S2=e.S(); a=S2['nodes']['n6']; b=S2['nodes']['n7']
@@ -282,7 +288,7 @@ with sync_playwright() as p:
     e.drag(479.1,300,479.1+30,300+20,steps=8)
     S1=e.S()
     chk('dragging the group moves both walls by (30,20)', near(S1['nodes']['n3']['x']-a0['x'],30) and near(S1['nodes']['n2']['y']-b0['y'],20) and near(S1['nodes']['n2']['x']-b0['x'],30), (S1['nodes']['n3'],S1['nodes']['n2']))
-    chk('top wall w15 stretched (its end n2 moved)', S1['nodes']['n1']==S0['nodes']['n1'] and S1['nodes']['n2']!=S0['nodes']['n2'])
+    chk('top wall w15 followed (its end n2 moved) without turning (angle fixed)', S1['nodes']['n2']!=S0['nodes']['n2'] and adif(wang(S1,'w15'),wang(S0,'w15'))<0.05, (wang(S0,'w15'),wang(S1,'w15')))
     chk('errors 8', quiet(e), e.errs)
     e.close()
 

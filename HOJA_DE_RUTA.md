@@ -75,6 +75,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Unidades (m, cm, mm, ft, in, ft in), decimales y ceros; pulgadas en fracciones (1/2, 1/4, 1/8, 1/16) como magicplan; papel y cuadrícula de apoyo
 - Imán y lupa en la Medida; calibrar, ángulo y cotas por dentro o por fuera
 - Lupa v2: dibujo limpio (sin la capa de selección), mirilla chica, puntos del imán cercanos y, al mover piezas, grupos o paredes, el contacto más cercano con su distancia (naranja falta, verde pegada, rojo traslape)
+- Ángulo fijo con el dedo: puntas de pared, medida y cota corren por su línea; las paredes vecinas se acomodan sin girar (mínimos cuadrados sobre las direcciones de antes); mover una pared o varias juntas tampoco gira; el ángulo solo en el menú; ajuste «Fijo / Libre» en Ajustes
 - Altura de cada pieza en la Lista
 - Solo el plano, barras compactas y abanico para ver más plano
 

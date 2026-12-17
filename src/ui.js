@@ -373,9 +373,9 @@ function onDown(e){
     var hd=pickHandle(p);
     if(hd){
       var o0=selObj();
-      if(sel.kind==="wall")drag={kind:"node",id:hd.h==="a"?o0.a:o0.b,s0:cloneGeo()};
+      if(sel.kind==="wall"){drag={kind:"node",id:hd.h==="a"?o0.a:o0.b,s0:cloneGeo()};if(afOn())drag.lk=afWallLine(o0,hd.h)}
       else if(sel.kind==="win")drag={kind:"winend",o:o0,h:hd.h};
-      else if(sel.kind==="dim")drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};
+      else if(sel.kind==="dim"){drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};if(afOn())drag.lk=afDimLine(o0,hd.h)}
       else if(sel.kind==="pipe")drag={kind:"pipeend",o:o0,h:hd.h};
       return;
     }
@@ -452,12 +452,16 @@ function onMove(e){
     case "wallmove":
       var dd=snapTo((p.x-drag.p0.x)*drag.g.nx+(p.y-drag.p0.y)*drag.g.ny,5);
       restoreGeo(drag.s0);
-      moveNodes([[o.a,drag.A0.x+drag.g.nx*dd,drag.A0.y+drag.g.ny*dd],[o.b,drag.B0.x+drag.g.nx*dd,drag.B0.y+drag.g.ny*dd]]);
+      var wl=[[o.a,drag.A0.x+drag.g.nx*dd,drag.A0.y+drag.g.ny*dd],[o.b,drag.B0.x+drag.g.nx*dd,drag.B0.y+drag.g.ny*dd]];
+      moveNodes(afOn()?holdAngles(drag.s0.nodes,wl):wl);       // las vecinas se acomodan sin girar
       schedule();break;
     case "node":
+      if(drag.lk){afNode(drag,p);schedule();break}             // la punta corre por la línea de la pared: el ángulo no cambia
       q=snapPt(p,drag.id);restoreGeo(drag.s0);moveNode(drag.id,q.x,q.y);schedule();break;
     case "dimend":
-      q=dimPtSnap(p,e.pointerType,o.id);drag.mag=q;if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}
+      if(drag.lk){q=afEnd(drag.lk.F,drag.lk.u,p,null,o.id,e.pointerType);q.x=Math.round(q.x*100)/100;q.y=Math.round(q.y*100)/100}
+      else q=dimPtSnap(p,e.pointerType,o.id);
+      drag.mag=q;if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}
       if(drag.sync)o.s=dimRelabel(o);      // si el número era el dibujado, sigue a la punta
       schedule();break;
     case "dimmove":
@@ -475,7 +479,7 @@ function onMove(e){
     case "newdim":drag.b=dimEndSnap(drag.a,p,e.pointerType);renderOverlay();break;
     case "multimove":
       var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5);
-      if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy);schedule()}break;
+      if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy,afOn());schedule()}break;
     case "marquee":
       drag.b=p;drag.hot=marqueeItems(drag.a,p);renderOverlay();break;
   }
@@ -526,7 +530,7 @@ function onUp(){
   }
   if(moved){
     if(d.kind==="pan"||d.kind==="alignpick")return;
-    if(d.kind==="node"){mergeNodeAt(d.id)}
+    if(d.kind==="node"){mergeNodeAt(d.id,d.lk?AF_LAT+.01:null)}   // con el ángulo fijo solo se une si cae justo encima
     commit();return;
   }
   /* toque sin arrastrar */
@@ -1028,6 +1032,7 @@ function openHelp(){
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
+    li("El ángulo no se mueve con el dedo: ","al arrastrar la punta de una pared, medida o cota solo cambia el largo, sobre su misma línea (con el imán, la punta queda a la altura del punto notable). Las paredes que salen de esa esquina se acomodan sin girar: si es la esquina de un cuarto, el cuarto se hace más ancho o más largo sin torcerse. Mover una pared o varias juntas tampoco gira nada. El ángulo se cambia solo en el menú de la pared o de la medida («Ángulo (°)»). Una pared o medida nueva sí toma el ángulo del dedo. Si prefieres arrastrar a mano libre: ⋯ › Ajustes › «Ángulo al arrastrar con el dedo» › Libre."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),

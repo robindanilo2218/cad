@@ -371,11 +371,12 @@ function cleanNodes(){
   var used={};S.walls.forEach(function(w){used[w.a]=1;used[w.b]=1});
   Object.keys(S.nodes).forEach(function(k){if(!used[k])delete S.nodes[k]});
 }
-function mergeNodeAt(id){
+function mergeNodeAt(id,tol){
   var n=S.nodes[id];if(!n)return id;
+  if(tol==null)tol=1.5;
   for(var k in S.nodes){
     if(k===id)continue;var m=S.nodes[k];
-    if(dist(n.x,n.y,m.x,m.y)<1.5){
+    if(dist(n.x,n.y,m.x,m.y)<tol){
       S.walls.forEach(function(w){if(w.a===id)w.a=k;if(w.b===id)w.b=k});
       delete S.nodes[id];
       S.walls=S.walls.filter(function(w){return w.a!==w.b});

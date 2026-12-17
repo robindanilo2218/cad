@@ -220,6 +220,10 @@ function openAjustes(){
     mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),
     mkBtn("Sin imán","mini"+(!imanOn()?" on":""),function(){imanSet(false);openAjustes()},"La punta cae justo donde sueltas")
   ]));
+  kids.push(seg("Ángulo al arrastrar con el dedo (en este aparato)",[
+    mkBtn("Fijo","mini"+(afOn()?" on":""),function(){afSet(true);openAjustes()},"Al arrastrar la punta de una pared, medida o cota solo cambia el largo; el ángulo se cambia en el menú del objeto"),
+    mkBtn("Libre","mini"+(!afOn()?" on":""),function(){afSet(false);openAjustes()},"La punta va adonde sueltas el dedo y el ángulo cambia")
+  ]));
   kids.push(seg("Lupa al arrastrar con el dedo (en este aparato)",[
     mkBtn("Con lupa","mini"+(lupaOn()?" on":""),function(){lupaSet(true);openAjustes()},"Un círculo con el plano ampliado arriba del dedo"),
     mkBtn("Sin lupa","mini"+(!lupaOn()?" on":""),function(){lupaSet(false);openAjustes()},"Sin círculo de ampliación")

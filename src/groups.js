@@ -157,14 +157,14 @@ function msSnapshot(){
   sn.geo=cloneGeo();
   return sn;
 }
-function msApply(sn,dx,dy){
+function msApply(sn,dx,dy,hold){
   restoreGeo(sn.geo);
   var id,o,q,list=[];
   for(id in sn.sym){o=byId(S.syms,id);if(o){o.x=r1(sn.sym[id].x+dx);o.y=r1(sn.sym[id].y+dy)}}
   for(id in sn.txt){o=byId(S.txts,id);if(o){o.x=r1(sn.txt[id].x+dx);o.y=r1(sn.txt[id].y+dy)}}
   for(id in sn.dim){o=byId(S.dims,id);q=sn.dim[id];if(o){o.x1=r1(q.x1+dx);o.y1=r1(q.y1+dy);o.x2=r1(q.x2+dx);o.y2=r1(q.y2+dy)}}
   for(id in sn.node)list.push([id,sn.node[id].x+dx,sn.node[id].y+dy]);
-  if(list.length)moveNodes(list);
+  if(list.length)moveNodes(hold?holdAngles(sn.geo.nodes,list):list);     // hold: las paredes que no van en la selección no giran
   for(id in sn.room){o=byId(S.rooms||[],id);if(o){o.x=r1(sn.room[id].x+dx);o.y=r1(sn.room[id].y+dy)}}
   for(id in sn.obj){o=byId(S.objs||[],id);if(o){o.x=r1(sn.obj[id].x+dx);o.y=r1(sn.obj[id].y+dy)}}
   for(id in sn.win){

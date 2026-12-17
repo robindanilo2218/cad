@@ -13,6 +13,7 @@ with sync_playwright() as p:
     pg = e.pg
     def api(js, a=None): return pg.evaluate(js, a) if a is not None else pg.evaluate(js)
     L = lambda: api("window.__plano.lupa()")
+    api("window.__plano.afSet(false)")   # estas pruebas son de la lupa y el imán con el arrastre libre; el ángulo fijo se prueba en t_angfijo
     api("window.__plano.blank()"); pg.wait_for_timeout(150)
     api("window.__plano.room(4,3)"); pg.wait_for_timeout(250)
     S0 = e.S()
