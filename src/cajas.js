@@ -28,16 +28,17 @@ function cajaShape(g,k,cx,cy,op,sc){
   var q=pen(g,p.concat([p[0]]),CAJ_COL,1.5,op==null?.85:op);
   q.setAttribute("stroke-dasharray","5 3");
 }
-function drawCajas(g,list){
+function drawCajas(g,list,screen){
   if(!S.par||!S.par.bx)return;
   (list||S.syms).forEach(function(s){
     if(s.on===0)return;
     var k=cajaDe(s.t);if(!k)return;
     srand(hashStr("cj"+s.id));
-    var rot=+s.rot||0,gb=el(g,"g",{"class":"cajab","data-k":k,"data-id":s.id});
+    var rot=+s.rot||0,gb=el(g,"g",{"class":"cajab","data-k":k,"data-id":s.id}),i0=TXSINK?TXSINK.length:0,kd=symCajaXf(gb,s,screen);
     var gg=rot?el(gb,"g",{transform:"rotate("+r1(rot)+" "+s.x+" "+s.y+")"}):gb;
     cajaShape(gg,k,s.x,s.y);
     tx(gb,s.x+(k==="O"?12:(k==="C"?16:11)),s.y+(k==="R"?20:19),CAJ_TXT[k],{size:8.5,fill:CAJ_COL,anchor:"start",jit:.2});
+    if(kd!==1)symSinkScale(i0,s.x,s.y,kd);
   });
 }
 /* cuántas piezas de esta hoja llevan cada caja (para la leyenda) */

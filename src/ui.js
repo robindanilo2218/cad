@@ -73,7 +73,7 @@ function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
   var vw=r.width/view.k,vh=r.height/view.k;
   svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
-  homeSync();
+  symZoomSync();homeSync();
 }
 /* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
 function viewLost(){
@@ -161,7 +161,7 @@ function fitBox(b,pad){
 /* ---------- dibujo en pantalla ---------- */
 function render(){
   if(!gDyn)return;
-  gDyn.textContent="";TXSINK=null;
+  gDyn.textContent="";TXSINK=null;symReset();
   fondoSync();layBadge();homeSync();gridSync();
   mosDraw(gDyn);                       // las otras hojas, una al lado de la de trabajo
   drawPlan(gDyn,true);
@@ -200,7 +200,10 @@ function pill(g,x,y,s){
 function selMark(sk,o,multi){
   var k=view.k;
   if(sk==="sym"){
-    el(gOv,"circle",{cx:o.x,cy:o.y,r:Math.max(19,15/k),fill:SELC,"fill-opacity":.14,stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(5/k)+" "+(4/k)});
+    el(gOv,"circle",{cx:o.x,cy:o.y,r:Math.max(symHalf(o)+6/k,13/k),fill:SELC,"fill-opacity":.14,stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(5/k)+" "+(4/k)});
+    /* el punto exacto de la pieza: una cruz fina en su centro, que no cambia con el tamaño del dibujo */
+    var cz=6/k;
+    el(gOv,"path",{d:"M"+(o.x-cz)+" "+o.y+"H"+(o.x+cz)+"M"+o.x+" "+(o.y-cz)+"V"+(o.y+cz),fill:"none",stroke:SELC,"stroke-width":1.4/k,"stroke-linecap":"round"});
   }else if(sk==="txt"){
     var w=textW(o.s,o.sz,!!o.hand),x0=o.an==="middle"?-w/2:(o.an==="end"?-w:0),pd=4;
     var r=el(gOv,"rect",{x:x0-pd,y:-o.sz*.85-pd,width:w+pd*2,height:o.sz*1.15+pd*2,rx:3,fill:SELC,"fill-opacity":.12,stroke:SELC,"stroke-width":1.8/k,"stroke-dasharray":(5/k)+" "+(4/k)});
@@ -309,10 +312,11 @@ function objLayer(kind,id){
 }
 function pickObj(p,any){
   var k=view.k,i,o,d,bd,best=null;
-  bd=Math.max(15,19/k);
+  /* cada símbolo se toca dentro de su dibujo (más un margen para el dedo): uno chico deja poner otro muy cerca */
+  bd=1e9;
   for(i=0;i<S.syms.length;i++){
     o=S.syms[i];if(!objOn("sym",o,any))continue;
-    d=dist(p.x,p.y,o.x,o.y);if(d<=bd){bd=d;best={kind:"sym",id:o.id}}
+    d=dist(p.x,p.y,o.x,o.y);if(d<=symHitR(o)&&d<=bd){bd=d;best={kind:"sym",id:o.id}}
   }
   if(best)return best;
   var pad=Math.max(3,6/k);
@@ -888,6 +892,7 @@ function renderInspBase(){
     var ahv=symAltura(o);
     inspRefs.alt=mkNum(ahv!=null?lenNumM(ahv):"",function(n){var c=selObj();if(!c)return;if(n>6)toast("La altura va de 0 a "+lenTextM(6));symSetAltura(c,n);commit()},"Altura de la pieza en "+unName(),"len");
     box.appendChild(h("label",{class:"f"},["Altura ("+unAb()+")",inspRefs.alt]));
+    box.appendChild(symSizeToggle());
     if(o.ah!=null)box.appendChild(mkBtn("Altura normal","mini",function(){var c=selObj();if(c){delete c.ah;commit()}},"Volver a la altura de siempre ("+lenTextM(symAlturaDef(o.t)||0)+")"));
     if(o.t==="med")acoInspField(box);
     if(motIs(o.t))motInspFields(box,o);
@@ -899,6 +904,7 @@ function renderInspBase(){
     box.appendChild(mkBtn("Duplicar","",dupSel));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
+    if(tszOpen)symSizeInsp(box,o);
   }else if(kind==="win"){
     var vv=winVals(o);
     var ks=h("select",{"aria-label":"Tipo de abertura",class:"tipo"});
@@ -1025,6 +1031,7 @@ function openHelp(){
   d.appendChild(h("div",{class:"box"},[h("h3",{text:"Cómo se usa"}),h("ul",{class:"help"},[
     li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),
     li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso, medidor y, en «Motores y granja», motor monofásico y trifásico, mezcladora de masa, molino de maíz, picadora de zacate y mezcladora de alimento."),
+    li("Tamaño de los símbolos: ","toca un símbolo y el ícono ⤢ de su barra: con «−» y «+», «Su tipo» cambia todos los de ese tipo (todos los tomas, por ejemplo) y «Este» solo ese. En ⋯ › Ajustes cambias el tamaño de todo el plano y eliges «Tamaño fijo»: así no crecen al acercar el zoom, se separan, y al alejar mucho quedan como una marca en su punto. La cruz fina que sale al tocarlo es su punto exacto. El PDF sale con el tamaño del plano."),
     li("Motores y granja: ","elige el motor, ponle sus hp y cómo se alimenta en su tarjeta (1 fase 230 V o 115 V, o 3 fases con variador, convertidor rotativo o estático). En Cargas ves la corriente, el cable, la pastilla, el desconectador y la sobrecarga que pide el NEC. Para una granja o un corral aparte, haz otra hoja con su tablero, tócalo y marca «Edificio aparte» con los metros desde el medidor: sale su alimentador y la demanda del servicio. «Normas y cálculos» en el menú ⋯ explica cada regla."),
     li("Pared y medida: ","elige Pared o Medida y arrastra de un punto a otro."),
     li("Ventanas y puertas: ","toca «Ventana» o «Puerta» abajo y luego una pared. Con la abertura elegida cambias el tipo (ventana, ventana fija, puerta, puerta corrediza o hueco sin puerta), su ancho, su alto y, en las ventanas, el antepecho (del piso al borde de abajo del vidrio). En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro; se dibuja con su arco. Esas medidas son las que descuentan la pintura de cada cara de pared."),

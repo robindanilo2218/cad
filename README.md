@@ -26,6 +26,7 @@ Sitio previsto: **plano.crgm.systems**
 - Tubería de agua y drenaje con pendiente, y símbolos de agua y desagüe
 - Acometida: cable, tubo y caída de tensión del transformador al medidor y al tablero
 - Motores y granja: motores monofásicos y trifásicos (con convertidor de fases), molino, picadora, mezcladoras, y una granja aparte con su propio alimentador
+- Símbolos que se achican o agrandan (cada uno, todos los de un tipo o todo el plano), con tamaño fijo al hacer zoom y una marca simple en su punto cuando alejas mucho
 - Medidas en m, cm, mm, pies o pulgadas; imán y lupa para medir con precisión
 
 ---
@@ -92,6 +93,19 @@ Sitio previsto: **plano.crgm.systems**
 - Toca una pieza y escribe su altura en «Altura (m)»; con «Todas» o «Varias» se la pones a varias a la vez
 - Sin ella vale la de siempre: tomas a 0.40 m, interruptores a 1.20 m, tablero a 1.50 m
 - La usan el recorrido (las bajadas de tubo), la Lista, el PDF, el texto para compartir y las tablas de medidas
+
+---
+
+## Tamaño de los símbolos
+
+- Toca un símbolo y el ícono ⤢ de su barra (junto a la altura): «−» y «+» lo achican o agrandan, de 30 % a 300 %
+- «Su tipo» cambia todos los de ese tipo (todos los tomas, por ejemplo); «Este» solo ese. Con varios elegidos, cada uno sube o baja un paso desde su tamaño
+- ⋯ › Ajustes › «Tamaño de todos los símbolos» (de 50 % a 150 %): se guarda con el plano
+- El símbolo crece o se achica desde su punto: su posición no cambia, y la cruz fina que sale al tocarlo marca ese punto exacto
+- Ajustes › «Símbolos al acercar o alejar» (en este aparato): «Tamaño fijo», lo normal, mantiene el mismo tamaño en pantalla al hacer zoom; «Crecen con el plano» es como antes
+- Con «Tamaño fijo» nunca pasan de su tamaño normal al alejar, y muy lejos (menos de 7 px) quedan como una marca en su punto: ⌀ toma, S interruptor, ⊕ luz, cuadro el tablero y un punto los demás
+- El toque que elige un símbolo depende de su tamaño en pantalla: con ellos más chicos caben otros al lado
+- El PDF, la Lista y las hojas vecinas siempre salen al tamaño del plano, no al fijo de la pantalla
 
 ---
 

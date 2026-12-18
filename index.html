@@ -180,6 +180,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .bt.pw svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bt:disabled{opacity:.38}
 #insp label.f{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+#insp .tsz{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);flex-basis:100%}
+#insp .tsz .tszv{min-width:44px;text-align:center;color:var(--text);font-size:14px}
 #insp select.tipo{max-width:132px;text-overflow:ellipsis}
 #insp input[type=text],#insp select{height:36px;min-width:0;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px;color:var(--text)}
 #insp input.num{width:74px;text-align:center}
@@ -891,7 +893,7 @@ function ensureShape(st){
   st.wins=arrOf(st.wins).filter(function(v){return v&&okId(v.id)&&wid[v.w]&&okN(v.off)&&okN(v.len)});
   st.wins.forEach(winClean);
   st.syms=arrOf(st.syms).filter(function(s){return s&&okId(s.id)&&SYMNAME[s.t]&&okN(s.x)&&okN(s.y)});
-  st.syms.forEach(function(s){motClean(s);if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah});
+  st.syms.forEach(function(s){motClean(s);if(!tsOk(s.ts))delete s.ts;else s.ts=Math.round(s.ts*100)/100;if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah});
   st.txts=arrOf(st.txts).filter(function(t){return t&&okId(t.id)&&typeof t.s==="string"&&okN(t.x)&&okN(t.y)});
   st.txts.forEach(function(t){
     if(!okN(t.sz)||t.sz<4||t.sz>200)t.sz=17;
@@ -960,6 +962,12 @@ function ensureShape(st){
   if(st.par.zc)st.par.zc=1;else delete st.par.zc;
   if(typeof st.par.ad==="number"&&st.par.ad>=.01&&st.par.ad<=5000)st.par.ad=Math.round(st.par.ad*100)/100;else delete st.par.ad;
   if(st.par.am!=="al")delete st.par.am;
+  /* tamaño de los símbolos: de todo el plano (1 es lo normal y no se guarda) y de cada tipo */
+  if(!tsOk(st.par.ss)||Math.abs(st.par.ss-1)<.004)delete st.par.ss;else st.par.ss=Math.round(st.par.ss*100)/100;
+  if(st.par.ty&&typeof st.par.ty==="object"&&!Array.isArray(st.par.ty)){
+    var ty2={};Object.keys(st.par.ty).forEach(function(t){var v=st.par.ty[t];if(SYMNAME[t]&&tsOk(v)&&Math.abs(v-1)>=.004)ty2[t]=Math.round(v*100)/100});
+    if(Object.keys(ty2).length)st.par.ty=ty2;else delete st.par.ty;
+  }else delete st.par.ty;
   /* grueso real de la pared (cm) que usan las cotas por fuera y por dentro; sin él se usa el dibujado */
   if(!(st.par.gw>=4&&st.par.gw<=80))delete st.par.gw;else st.par.gw=Math.round(st.par.gw*10)/10;
   /* color de todas las cotas y medidas (el morado es el de entrada y no se guarda) */
@@ -1513,6 +1521,14 @@ function openAjustes(){
   kids.push(seg("Papel y cuadrícula",[
     mkBtn("Ajuste de la hoja…","",function(){openHojas()},"Renglones, cuadros o blanco, cuadrícula de apoyo y tamaño del papel: todo junto en la pantalla de la hoja")
   ]));
+  kids.push(seg("Tamaño de todos los símbolos (se guarda con el plano)",SS_LIST.map(function(v){
+    return mkBtn(tsPct(v),"mini"+(Math.abs(symSs()-v)<.004?" on":""),function(){ssSet(v);openAjustes()},"Todos los símbolos al "+tsPct(v)+" de su tamaño");
+  })));
+  kids.push(seg("Símbolos al acercar o alejar (en este aparato)",[
+    mkBtn("Tamaño fijo","mini"+(sfOn()?" on":""),function(){sfSet(true);render();openAjustes()},"Los símbolos no crecen con el zoom: al acercarte se separan; al alejarte mucho quedan como una marca simple en su punto"),
+    mkBtn("Crecen con el plano","mini"+(!sfOn()?" on":""),function(){sfSet(false);render();openAjustes()},"Los símbolos crecen y se achican junto con el plano, como en el papel")
+  ]));
+  kids.push(h("p",{class:"fine",text:"El de un símbolo o de todos los de un tipo se cambia con el ícono ⤢ de su barra, al tocarlo. Muy lejos los símbolos quedan como una marca en su punto. El PDF sale siempre con el tamaño del plano."}));
   kids.push(seg("Imán de la Medida (en este aparato)",[
     mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),
     mkBtn("Sin imán","mini"+(!imanOn()?" on":""),function(){imanSet(false);openAjustes()},"La punta cae justo donde sueltas")
@@ -1747,9 +1763,9 @@ function drawPlan(g,screen){
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
   gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
   gl=layer("rec");if(gl)drawRecorrido(gl);
-  gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim)}
-  gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){drawSym(q,s,refs)});
-  gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){drawSym(q,s,refs)});
+  gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show,screen);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim,screen)}
+  gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){symDraw(q,s,refs,screen)});
+  gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){symDraw(q,s,refs,screen)});
   if(screen&&!MOSQ)drawLinkMode(g);
   if(screen&&showNums&&!MOSQ)drawNums(g);
   srand(4242);drawLegend(g,refs);
@@ -6147,7 +6163,7 @@ function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
   var vw=r.width/view.k,vh=r.height/view.k;
   svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
-  homeSync();
+  symZoomSync();homeSync();
 }
 /* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
 function viewLost(){
@@ -6235,7 +6251,7 @@ function fitBox(b,pad){
 /* ---------- dibujo en pantalla ---------- */
 function render(){
   if(!gDyn)return;
-  gDyn.textContent="";TXSINK=null;
+  gDyn.textContent="";TXSINK=null;symReset();
   fondoSync();layBadge();homeSync();gridSync();
   mosDraw(gDyn);                       // las otras hojas, una al lado de la de trabajo
   drawPlan(gDyn,true);
@@ -6274,7 +6290,10 @@ function pill(g,x,y,s){
 function selMark(sk,o,multi){
   var k=view.k;
   if(sk==="sym"){
-    el(gOv,"circle",{cx:o.x,cy:o.y,r:Math.max(19,15/k),fill:SELC,"fill-opacity":.14,stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(5/k)+" "+(4/k)});
+    el(gOv,"circle",{cx:o.x,cy:o.y,r:Math.max(symHalf(o)+6/k,13/k),fill:SELC,"fill-opacity":.14,stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(5/k)+" "+(4/k)});
+    /* el punto exacto de la pieza: una cruz fina en su centro, que no cambia con el tamaño del dibujo */
+    var cz=6/k;
+    el(gOv,"path",{d:"M"+(o.x-cz)+" "+o.y+"H"+(o.x+cz)+"M"+o.x+" "+(o.y-cz)+"V"+(o.y+cz),fill:"none",stroke:SELC,"stroke-width":1.4/k,"stroke-linecap":"round"});
   }else if(sk==="txt"){
     var w=textW(o.s,o.sz,!!o.hand),x0=o.an==="middle"?-w/2:(o.an==="end"?-w:0),pd=4;
     var r=el(gOv,"rect",{x:x0-pd,y:-o.sz*.85-pd,width:w+pd*2,height:o.sz*1.15+pd*2,rx:3,fill:SELC,"fill-opacity":.12,stroke:SELC,"stroke-width":1.8/k,"stroke-dasharray":(5/k)+" "+(4/k)});
@@ -6383,10 +6402,11 @@ function objLayer(kind,id){
 }
 function pickObj(p,any){
   var k=view.k,i,o,d,bd,best=null;
-  bd=Math.max(15,19/k);
+  /* cada símbolo se toca dentro de su dibujo (más un margen para el dedo): uno chico deja poner otro muy cerca */
+  bd=1e9;
   for(i=0;i<S.syms.length;i++){
     o=S.syms[i];if(!objOn("sym",o,any))continue;
-    d=dist(p.x,p.y,o.x,o.y);if(d<=bd){bd=d;best={kind:"sym",id:o.id}}
+    d=dist(p.x,p.y,o.x,o.y);if(d<=symHitR(o)&&d<=bd){bd=d;best={kind:"sym",id:o.id}}
   }
   if(best)return best;
   var pad=Math.max(3,6/k);
@@ -6962,6 +6982,7 @@ function renderInspBase(){
     var ahv=symAltura(o);
     inspRefs.alt=mkNum(ahv!=null?lenNumM(ahv):"",function(n){var c=selObj();if(!c)return;if(n>6)toast("La altura va de 0 a "+lenTextM(6));symSetAltura(c,n);commit()},"Altura de la pieza en "+unName(),"len");
     box.appendChild(h("label",{class:"f"},["Altura ("+unAb()+")",inspRefs.alt]));
+    box.appendChild(symSizeToggle());
     if(o.ah!=null)box.appendChild(mkBtn("Altura normal","mini",function(){var c=selObj();if(c){delete c.ah;commit()}},"Volver a la altura de siempre ("+lenTextM(symAlturaDef(o.t)||0)+")"));
     if(o.t==="med")acoInspField(box);
     if(motIs(o.t))motInspFields(box,o);
@@ -6973,6 +6994,7 @@ function renderInspBase(){
     box.appendChild(mkBtn("Duplicar","",dupSel));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
+    if(tszOpen)symSizeInsp(box,o);
   }else if(kind==="win"){
     var vv=winVals(o);
     var ks=h("select",{"aria-label":"Tipo de abertura",class:"tipo"});
@@ -7099,6 +7121,7 @@ function openHelp(){
   d.appendChild(h("div",{class:"box"},[h("h3",{text:"Cómo se usa"}),h("ul",{class:"help"},[
     li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),
     li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso, medidor y, en «Motores y granja», motor monofásico y trifásico, mezcladora de masa, molino de maíz, picadora de zacate y mezcladora de alimento."),
+    li("Tamaño de los símbolos: ","toca un símbolo y el ícono ⤢ de su barra: con «−» y «+», «Su tipo» cambia todos los de ese tipo (todos los tomas, por ejemplo) y «Este» solo ese. En ⋯ › Ajustes cambias el tamaño de todo el plano y eliges «Tamaño fijo»: así no crecen al acercar el zoom, se separan, y al alejar mucho quedan como una marca en su punto. La cruz fina que sale al tocarlo es su punto exacto. El PDF sale con el tamaño del plano."),
     li("Motores y granja: ","elige el motor, ponle sus hp y cómo se alimenta en su tarjeta (1 fase 230 V o 115 V, o 3 fases con variador, convertidor rotativo o estático). En Cargas ves la corriente, el cable, la pastilla, el desconectador y la sobrecarga que pide el NEC. Para una granja o un corral aparte, haz otra hoja con su tablero, tócalo y marca «Edificio aparte» con los metros desde el medidor: sale su alimentador y la demanda del servicio. «Normas y cálculos» en el menú ⋯ explica cada regla."),
     li("Pared y medida: ","elige Pared o Medida y arrastra de un punto a otro."),
     li("Ventanas y puertas: ","toca «Ventana» o «Puerta» abajo y luego una pared. Con la abertura elegida cambias el tipo (ventana, ventana fija, puerta, puerta corrediza o hueco sin puerta), su ancho, su alto y, en las ventanas, el antepecho (del piso al borde de abajo del vidrio). En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro; se dibuja con su arco. Esas medidas son las que descuentan la pintura de cada cara de pared."),
@@ -8737,10 +8760,12 @@ function renderMultiInsp(box){
     var fa=mkNum(igual?lenNumM(h0):"",function(v){if(v>6)toast("La altura va de 0 a "+lenTextM(6));msSyms().forEach(function(s){symSetAltura(s,v)});commit()},"Altura de los símbolos elegidos en "+unName(),"len");
     box.appendChild(h("label",{class:"f"},["Altura ("+unAb()+")",fa]));
   }
+  if(sy.length)box.appendChild(symSizeToggle());
   box.appendChild(adjToggle());
   if(TOOL==="multi")box.appendChild(mkBtn("Todas","",msAll,"Elegir todo lo que no esté bloqueado"));
   box.appendChild(mkBtn("Borrar","red",msDelete,"Borrar todo lo elegido"));
   box.appendChild(mkBtn("Listo","on",msDone));
+  if(sy.length&&tszOpen)symSizeMulti(box,msSyms);
   if(adjOpen)box.appendChild(multiAdjBlock());
 }
 
@@ -8942,9 +8967,14 @@ var SYM_BOX={
   caja:[-10,-10,10,10],med:[-14.5,-11,14.5,11],
   mot1:[-14,-14,14,14],mot3:[-14,-14,14,14],masa:[-15.5,-14,15.5,16.5],moli:[-15.5,-14,15.5,16.5],pica:[-15.5,-14,15.5,16.5],mezc:[-15.5,-14,15.5,16.5]
 };
-function symBox(s){
+function symBoxBase(s){
   if(s.t==="luz"){var r=(+s.r||13)+1;return[-r,-r,r,r]}
   return SYM_BOX[s.t]||SYM_BOX.t120;
+}
+/* la caja de como se ve ahora: con el tamaño del símbolo (y el de pantalla, si es fijo) */
+function symBox(s){
+  var b=symBoxBase(s),k=symKd(s);
+  return k===1?b:[b[0]*k,b[1]*k,b[2]*k,b[3]*k];
 }
 function boxPoly(cx,cy,b,deg){
   var a=(deg||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
@@ -10965,7 +10995,7 @@ function symById(id){for(var i=0;i<S.syms.length;i++)if(S.syms[i].id===id)return
 function drawLinkMode(g){
   if(!alignMode)return;
   var R=recResult(),sid=alignMode.link,lid=alignMode.linkLuz,i;
-  function halo(s,col){el(g,"circle",{cx:s.x,cy:s.y,r:21,fill:"none",stroke:col,"stroke-width":2.6,"stroke-dasharray":"4 4"})}
+  function halo(s,col){el(g,"circle",{cx:s.x,cy:s.y,r:Math.max(symHalf(s)+10/view.k,14/view.k),fill:"none",stroke:col,"stroke-width":2.6,"stroke-dasharray":"4 4"})}
   function hilo(a,b){
     srand(hashStr(a.id+b.id));
     var p=pen(g,lp(a.x,a.y,b.x,b.y,.8,0),SELC,2.2,.9);p.setAttribute("stroke-dasharray","3 6");
@@ -13403,16 +13433,17 @@ function cajaShape(g,k,cx,cy,op,sc){
   var q=pen(g,p.concat([p[0]]),CAJ_COL,1.5,op==null?.85:op);
   q.setAttribute("stroke-dasharray","5 3");
 }
-function drawCajas(g,list){
+function drawCajas(g,list,screen){
   if(!S.par||!S.par.bx)return;
   (list||S.syms).forEach(function(s){
     if(s.on===0)return;
     var k=cajaDe(s.t);if(!k)return;
     srand(hashStr("cj"+s.id));
-    var rot=+s.rot||0,gb=el(g,"g",{"class":"cajab","data-k":k,"data-id":s.id});
+    var rot=+s.rot||0,gb=el(g,"g",{"class":"cajab","data-k":k,"data-id":s.id}),i0=TXSINK?TXSINK.length:0,kd=symCajaXf(gb,s,screen);
     var gg=rot?el(gb,"g",{transform:"rotate("+r1(rot)+" "+s.x+" "+s.y+")"}):gb;
     cajaShape(gg,k,s.x,s.y);
     tx(gb,s.x+(k==="O"?12:(k==="C"?16:11)),s.y+(k==="R"?20:19),CAJ_TXT[k],{size:8.5,fill:CAJ_COL,anchor:"start",jit:.2});
+    if(kd!==1)symSinkScale(i0,s.x,s.y,kd);
   });
 }
 /* cuántas piezas de esta hoja llevan cada caja (para la leyenda) */
@@ -14147,6 +14178,169 @@ function ejDraw(g,d,px,lu){
     t=ejLabel(d);a=d.b;
     if(t&&a){var r=stageRect(),sy=(a.y-view.cy)*view.k+r.height/2;pill(g,a.x,a.y+(sy<86?1:-1)*46*px,t)}
   }
+}
+
+/* ================= TAMAÑO DE LOS SÍMBOLOS =================
+   Cada símbolo tiene un punto (su centro) y un dibujo que se escala alrededor de ese punto: achicarlo, agrandarlo o cambiar
+   el zoom nunca lo mueve. Es lo que hace el CAD con los símbolos «anotativos»: tamaño propio, anclado en su punto de inserción.
+   · Tamaño de todo el plano (Ajustes › Símbolos): todos a la vez (S.par.ss). Se guarda con el plano y sale igual en el PDF.
+   · Tamaño de un tipo (S.par.ty): todos los tomas, todos los interruptores… (los botones «−» y «+» de la barra, en «Su tipo»).
+   · Tamaño de uno solo (ts): botón «Este». El de una pieza manda sobre el de su tipo; «Su tipo» le quita el suyo.
+   · Tamaño fijo al hacer zoom (Ajustes, en este aparato): en pantalla los símbolos y sus letras no crecen con el zoom; al
+     acercarte se separan unos de otros. Al alejarte bajan solo un poco y, cuando quedarían de menos de 7 px, cada uno se vuelve
+     una marca simple en su punto exacto (toma ⌀, interruptor S, luz ⊕…), para saber que ahí va algo.
+   El PDF, la lista y las otras hojas que se ven al lado siempre salen al tamaño del plano, no al fijo de pantalla. */
+var TS_LIST=[.3,.4,.5,.6,.7,.8,.9,1,1.15,1.3,1.5,1.75,2,2.5,3],SS_LIST=[.5,.6,.7,.8,.9,1,1.2,1.5];
+var SFKEY=KEY+"-simfijo",sfV=null;
+var SF_REF=.85,SF_UP=1,SM_PX=7;   // zoom desde el que dejan de crecer (miden .85 de su tamaño normal en pantalla) · cuánto pueden crecer al alejar (1 = nunca más que su tamaño normal) · px de pantalla debajo de los cuales queda la marca
+var SYMW=[],SYMK=0,tsScope="t",tszOpen=false;
+function sfOn(){
+  if(sfV==null){try{sfV=localStorage.getItem(SFKEY)}catch(_){}sfV=sfV==="0"?"0":"1"}
+  return sfV==="1";
+}
+function sfSet(on){sfV=on?"1":"0";try{localStorage.setItem(SFKEY,sfV)}catch(_){}}
+function tsOk(v){return typeof v==="number"&&v>=.3&&v<=3}
+/* el tamaño de todo el plano, el de su tipo (o el suyo propio) y el de pantalla */
+function symSs(){var v=S.par&&S.par.ss;return tsOk(v)?v:1}
+function symTipo(t){var ty=S.par&&S.par.ty,v=ty&&ty[t];return tsOk(v)?v:1}
+function symTy(s){return tsOk(s.ts)?s.ts:symTipo(s.t)}
+function symKn(s){return symTy(s)*symSs()}
+function symKf(){return Math.min(SF_REF/view.k,SF_UP)}
+function symKd(s){return symKn(s)*(sfOn()?symKf():1)}
+function symBoxMax(s){var b=symBoxBase(s);return Math.max(b[2]-b[0],b[3]-b[1])}
+/* medio lado del dibujo como se ve ahora, y hasta dónde llega el toque para elegirlo */
+function symHalf(s){return symBoxMax(s)/2*symKd(s)}
+function symHitR(s){var k=view.k;return Math.max(18/k,symHalf(s)+3/k)}
+function symIsMark(s,kd){return symBoxMax(s)*kd*view.k<SM_PX*Math.min(1,symKn(s))}
+
+/* ---------- dibujo: cada símbolo va en su grupo, escalado alrededor de su punto ---------- */
+function symXf(x,y,f){
+  if(Math.abs(f-1)<.0005)return null;
+  return"matrix("+f.toFixed(4)+",0,0,"+f.toFixed(4)+","+(x*(1-f)).toFixed(2)+","+(y*(1-f)).toFixed(2)+")";
+}
+function symXfSet(e,x,y,f){var t=symXf(x,y,f);if(t)e.setAttribute("transform",t);else e.removeAttribute("transform")}
+function symXfMark(x,y){return"translate("+x+","+y+") scale("+(1/view.k).toFixed(5)+")"}
+/* al exportar, las letras se pintan aparte con su lugar y su tamaño: las de un símbolo escalado se corren igual */
+function symSinkScale(i0,x,y,f){
+  if(!TXSINK)return;
+  for(var i=i0;i<TXSINK.length;i++){var r=TXSINK[i];r.x=x+(r.x-x)*f;r.y=y+(r.y-y)*f;r.size*=f;if(r.halo)r.halo*=f}
+}
+function symReset(){SYMW=[];SYMK=view.k}
+function symDraw(q,s,refs,screen){
+  var kn=symKn(s),live=!!screen&&!MOSQ,f=live&&sfOn()?symKf():1,kd=kn*f,mk=live&&symIsMark(s,kd),
+      w=el(q,"g",{"data-sy":s.id}),i0=TXSINK?TXSINK.length:0;
+  if(mk){w.setAttribute("transform",symXfMark(s.x,s.y));symMark(w,s)}
+  else{
+    symXfSet(w,s.x,s.y,kd);
+    drawSym(w,s,refs);
+    if(kd!==1)symSinkScale(i0,s.x,s.y,kd);
+  }
+  if(live)SYMW.push({e:w,x:s.x,y:s.y,kn:kn,bm:symBoxMax(s),mk:mk,sym:1});
+}
+/* las cajas de cada pieza siguen a su símbolo */
+function symCajaXf(gb,s,screen){
+  var kn=symKn(s),live=!!screen&&!MOSQ,kd=kn*(live&&sfOn()?symKf():1);
+  symXfSet(gb,s.x,s.y,kd);
+  if(live)SYMW.push({e:gb,x:s.x,y:s.y,kn:kn,sym:0});
+  return kd;
+}
+/* la marca de un símbolo muy chico: dibujada en px de pantalla alrededor de su punto */
+function symMarkKind(t){
+  if(t==="sw"||t==="sw2"||t==="sw3")return"s";
+  if(t==="luz"||t==="apl"||t==="lin"||t==="emerg"||t==="ext")return"l";
+  if(t==="t120"||t==="t240"||t==="gfci"||t==="tv"||t==="dat")return"o";
+  if(t==="tab")return"p";
+  return"d";
+}
+function symMark(g,s){
+  var kind=symMarkKind(s.t),op=s.on===0?.5:1;
+  function L(tag,at){var o={fill:"none",stroke:RED,"stroke-width":1.5,"stroke-linecap":"round","stroke-linejoin":"round","stroke-opacity":op},k;for(k in at)o[k]=at[k];return el(g,tag,o)}
+  if(kind==="s")L("path",{d:"M2.4 -3.4C-3.2 -4.2 -3.2 -.6 0 0C3.2 .6 3.2 4.2 -2.4 3.4"});
+  else if(kind==="l"){L("circle",{cx:0,cy:0,r:3.8});L("path",{d:"M-3.8 0H3.8M0 -3.8V3.8"})}
+  else if(kind==="o"){L("circle",{cx:0,cy:0,r:3.8});L("path",{d:"M-2.7 2.7L2.7 -2.7"})}
+  else if(kind==="p"){L("rect",{x:-4.5,y:-3,width:9,height:6});L("path",{d:"M-4.5 3L4.5 -3"})}
+  else L("circle",{cx:0,cy:0,r:2.4,fill:RED,"fill-opacity":op});
+}
+/* al acercar o alejar no se vuelve a dibujar todo: cada grupo solo cambia su escala (y si alguno pasa a marca o deja de serlo, se redibuja) */
+function symZoomSync(){
+  if(!SYMW.length||view.k===SYMK)return;
+  SYMK=view.k;
+  var f=sfOn()?symKf():1,redo=false,i,w,kd,mk;
+  SYMW=SYMW.filter(function(q){return q.e.isConnected});
+  for(i=0;i<SYMW.length;i++){
+    w=SYMW[i];kd=w.kn*f;
+    if(w.sym){
+      mk=w.bm*kd*view.k<SM_PX*Math.min(1,w.kn);
+      if(mk!==w.mk){redo=true;continue}
+      if(mk)w.e.setAttribute("transform",symXfMark(w.x,w.y));else symXfSet(w.e,w.x,w.y,kd);
+    }else symXfSet(w.e,w.x,w.y,kd);
+  }
+  if(redo)schedule();
+}
+
+/* ---------- cambiar el tamaño ---------- */
+function tsNext(v,dir){
+  var i,n=TS_LIST.length;
+  if(dir>0){for(i=0;i<n;i++)if(TS_LIST[i]>v+.004)return TS_LIST[i];return TS_LIST[n-1]}
+  for(i=n-1;i>=0;i--)if(TS_LIST[i]<v-.004)return TS_LIST[i];
+  return TS_LIST[0];
+}
+function tsPct(v){return Math.round(v*100)+" %"}
+/* todos los de un tipo (en todas las hojas): se les quita el tamaño propio y siguen al del tipo */
+function tsSetTipo(t,v){
+  if(!S.par.ty)S.par.ty={};
+  if(Math.abs(v-1)<.004)delete S.par.ty[t];else S.par.ty[t]=Math.round(v*100)/100;
+  if(!Object.keys(S.par.ty).length)delete S.par.ty;
+  allSyms().forEach(function(s){if(s.t===t)delete s.ts});
+}
+/* uno solo: si queda igual al de su tipo, vuelve a seguirlo */
+function tsSetEste(list,v){
+  list.forEach(function(s){
+    if(Math.abs(v-symTipo(s.t))<.004)delete s.ts;else s.ts=Math.round(v*100)/100;
+  });
+}
+function tsQuitar(list){list.forEach(function(s){delete s.ts})}
+function ssSet(v){
+  if(Math.abs(v-1)<.004)delete S.par.ss;else S.par.ss=Math.round(v*100)/100;
+  commit();render();
+}
+/* el botón de la barra que abre o cierra la fila de tamaño: un ícono chico (flechas en diagonal) para no gastar otra fila en el teléfono;
+   se queda como lo dejes, igual que «Ajustar» */
+function symSizeToggle(){
+  var b=mkBtn("","sq szb"+(tszOpen?" on":""),function(){tszOpen=!tszOpen;renderInsp();ensureVisible()},"Tamaño del símbolo: más chico o más grande"),
+      sv=el(b,"svg",{width:18,height:18,viewBox:"0 0 18 18","aria-hidden":"true",focusable:"false"});
+  el(sv,"path",{d:"M3.5 14.5L14.5 3.5M9 3.5H14.5V9M3.5 9V14.5H9",fill:"none",stroke:"currentColor","stroke-width":1.9,"stroke-linecap":"round","stroke-linejoin":"round"});
+  b.title="Tamaño del símbolo";
+  return b;
+}
+/* la fila «Tamaño» de la barra de un símbolo */
+function symSizeInsp(box,o){
+  var own=tsOk(o.ts),sc=(own||tsScope==="e")?"e":"t",v=symTy(o),row=h("div",{class:"tsz"},[h("span",{text:"Tamaño"})]);
+  function put(nv){
+    var c=selObj();if(!c)return;
+    if(sc==="t")tsSetTipo(c.t,nv);else tsSetEste([c],nv);
+    commit();
+  }
+  row.appendChild(mkBtn("−","sq",function(){put(tsNext(v,-1))},"Símbolo más chico"));
+  row.appendChild(h("b",{class:"tszv",text:tsPct(v)}));
+  row.appendChild(mkBtn("+","sq",function(){put(tsNext(v,1))},"Símbolo más grande"));
+  row.appendChild(mkBtn("Este","mini"+(sc==="e"?" on":""),function(){tsScope="e";renderInsp()},"Cambiar el tamaño solo de este símbolo"));
+  row.appendChild(mkBtn("Su tipo","mini"+(sc==="t"?" on":""),function(){
+    tsScope="t";var c=selObj();
+    if(c&&tsOk(c.ts)){tsQuitar([c]);commit()}else renderInsp();
+  },"Cambiar el tamaño de todos los de este tipo (este también)"));
+  box.appendChild(row);
+}
+/* y la de varios símbolos elegidos: cada uno sube o baja un paso desde el suyo */
+function symSizeMulti(box,list){
+  var ss=list();if(!ss.length)return;
+  var v0=symTy(ss[0]),igual=ss.every(function(s){return Math.abs(symTy(s)-v0)<.004});
+  function put(dir){list().forEach(function(s){tsSetEste([s],tsNext(symTy(s),dir))});commit()}
+  var row=h("div",{class:"tsz"},[h("span",{text:"Tamaño"})]);
+  row.appendChild(mkBtn("−","sq",function(){put(-1)},"Símbolos elegidos más chicos"));
+  row.appendChild(h("b",{class:"tszv",text:igual?tsPct(v0):"—"}));
+  row.appendChild(mkBtn("+","sq",function(){put(1)},"Símbolos elegidos más grandes"));
+  box.appendChild(row);
 }
 
 /* ================= ESCALA, ÁNGULO Y COLOR DE LAS COTAS Y MEDIDAS =================
@@ -15420,7 +15614,7 @@ function boot(){
     paper:function(){var g=el(null,"g",{}),ru=0,mg=0,ps;paperLines(g);Array.prototype.forEach.call(g.querySelectorAll("line"),function(l){if(l.getAttribute("stroke")===MARG)mg++;else ru++});ps=g.querySelectorAll("path");return{lines:ru,margin:mg,paths:ps.length,d:ps.length?ps[0].getAttribute("d").length:0,kind:paperKind()}},
     paperSet:function(v){paperSet(v)},
     objs:function(){return JSON.parse(JSON.stringify(objsList()))},objAdd:function(t,x,y){var o=objAdd(t,{x:x,y:y});return o?o.id:null},objArm:objArm,objLabs:obLabs,objSteps:function(id){var o=objsList().filter(function(q){return q.id===id})[0];return o?obSteps(o):0},objHit:function(x,y){return objPick({x:x,y:y},true)},dxf:function(u){return buildDXF(measData(),u||"m")},measSecs:function(){return measSections(measData(),false).map(function(x){return{k:x.k,title:x.title,head:x.head,rows:x.rows}})},
-    magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},afOn:function(){return afOn()},afSet:function(v){afSet(v)},ejOn:function(){return ejOn()},ejSet:function(v){ejSet(v)},
+    magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},sfOn:function(){return sfOn()},sfSet:function(v){sfSet(v);render()},symK:function(id){var s=symById(id);if(!s)return null;var kd=symKd(s);return{ty:symTy(s),kn:symKn(s),kd:kd,half:symHalf(s),hit:symHitR(s),mark:symIsMark(s,kd),box:symBox(s),own:tsOk(s.ts)}},symW:function(){return SYMW.length},symSink:function(id){var s=symById(id);if(!s)return null;var g=el(null,"g",{}),old=TXSINK;TXSINK=[];try{symDraw(g,s,computeRefs(),false);return TXSINK.slice()}finally{TXSINK=old}},afOn:function(){return afOn()},afSet:function(v){afSet(v)},ejOn:function(){return ejOn()},ejSet:function(v){ejSet(v)},
     mosSet:mosSet,mosHit:mosHit,mosPref:mosPref,
     mosInfo:function(){var on=mosOn(),L=on?mosLay():null,gs=document.querySelectorAll("#gDyn > .mosg");return{on:on,pref:mosPref(),eff:mosEff(),win:on?L.w:[S.hojas?S.cur:0],cols:mos.cols,cur:S.hojas?S.cur:0,groups:gs.length,
       tf:Array.prototype.map.call(gs,function(g){return g.getAttribute("transform")}),pos:L?L.pos:null,box:mosBox(),view:{cx:view.cx,cy:view.cy,k:view.k}}},

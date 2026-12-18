@@ -47,6 +47,15 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: tamaño de los símbolos
+
+- Tamaño por símbolo, por tipo y de todo el plano (se guarda con el plano); cambian desde su punto, sin moverse
+- «Tamaño fijo» en pantalla (por aparato): no crecen al acercar, y muy lejos quedan como una marca simple en su punto
+- El toque para elegir un símbolo depende de su tamaño en pantalla, y la cruz fina marca su punto exacto
+- Pendiente: marcas propias para los símbolos que diseñes tú (hoy usan un punto)
+
+---
+
 ## Ya hecho: símbolos, muebles y despiece
 
 - Diseñador de símbolos y muebles con biblioteca, exportar e importar colecciones o símbolos sueltos
@@ -109,6 +118,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - El grueso de pared es uno solo; si el plano real tiene paredes de distinto grueso, las áreas salen con unos pocos por ciento de diferencia
 - La foto de fondo y las marcas de «Capas» viven en el aparato: no viajan en la copia del plano
 - La foto de fondo no sale en el PDF salvo que se pida
+- El tamaño fijo y las marcas solo cambian lo que ves en la pantalla: el PDF, la Lista y las hojas vecinas salen al tamaño del plano
 
 ---
 

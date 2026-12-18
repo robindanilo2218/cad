@@ -16,9 +16,14 @@ var SYM_BOX={
   caja:[-10,-10,10,10],med:[-14.5,-11,14.5,11],
   mot1:[-14,-14,14,14],mot3:[-14,-14,14,14],masa:[-15.5,-14,15.5,16.5],moli:[-15.5,-14,15.5,16.5],pica:[-15.5,-14,15.5,16.5],mezc:[-15.5,-14,15.5,16.5]
 };
-function symBox(s){
+function symBoxBase(s){
   if(s.t==="luz"){var r=(+s.r||13)+1;return[-r,-r,r,r]}
   return SYM_BOX[s.t]||SYM_BOX.t120;
+}
+/* la caja de como se ve ahora: con el tamaño del símbolo (y el de pantalla, si es fijo) */
+function symBox(s){
+  var b=symBoxBase(s),k=symKd(s);
+  return k===1?b:[b[0]*k,b[1]*k,b[2]*k,b[3]*k];
 }
 function boxPoly(cx,cy,b,deg){
   var a=(deg||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);

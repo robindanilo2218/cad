@@ -480,10 +480,12 @@ function renderMultiInsp(box){
     var fa=mkNum(igual?lenNumM(h0):"",function(v){if(v>6)toast("La altura va de 0 a "+lenTextM(6));msSyms().forEach(function(s){symSetAltura(s,v)});commit()},"Altura de los símbolos elegidos en "+unName(),"len");
     box.appendChild(h("label",{class:"f"},["Altura ("+unAb()+")",fa]));
   }
+  if(sy.length)box.appendChild(symSizeToggle());
   box.appendChild(adjToggle());
   if(TOOL==="multi")box.appendChild(mkBtn("Todas","",msAll,"Elegir todo lo que no esté bloqueado"));
   box.appendChild(mkBtn("Borrar","red",msDelete,"Borrar todo lo elegido"));
   box.appendChild(mkBtn("Listo","on",msDone));
+  if(sy.length&&tszOpen)symSizeMulti(box,msSyms);
   if(adjOpen)box.appendChild(multiAdjBlock());
 }
 

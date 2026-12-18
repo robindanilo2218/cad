@@ -187,9 +187,9 @@ function drawPlan(g,screen){
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
   gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
   gl=layer("rec");if(gl)drawRecorrido(gl);
-  gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim)}
-  gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){drawSym(q,s,refs)});
-  gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){drawSym(q,s,refs)});
+  gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show,screen);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim,screen)}
+  gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){symDraw(q,s,refs,screen)});
+  gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){symDraw(q,s,refs,screen)});
   if(screen&&!MOSQ)drawLinkMode(g);
   if(screen&&showNums&&!MOSQ)drawNums(g);
   srand(4242);drawLegend(g,refs);

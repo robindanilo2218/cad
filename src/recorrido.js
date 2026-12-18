@@ -330,7 +330,7 @@ function symById(id){for(var i=0;i<S.syms.length;i++)if(S.syms[i].id===id)return
 function drawLinkMode(g){
   if(!alignMode)return;
   var R=recResult(),sid=alignMode.link,lid=alignMode.linkLuz,i;
-  function halo(s,col){el(g,"circle",{cx:s.x,cy:s.y,r:21,fill:"none",stroke:col,"stroke-width":2.6,"stroke-dasharray":"4 4"})}
+  function halo(s,col){el(g,"circle",{cx:s.x,cy:s.y,r:Math.max(symHalf(s)+10/view.k,14/view.k),fill:"none",stroke:col,"stroke-width":2.6,"stroke-dasharray":"4 4"})}
   function hilo(a,b){
     srand(hashStr(a.id+b.id));
     var p=pen(g,lp(a.x,a.y,b.x,b.y,.8,0),SELC,2.2,.9);p.setAttribute("stroke-dasharray","3 6");

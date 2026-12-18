@@ -216,6 +216,14 @@ function openAjustes(){
   kids.push(seg("Papel y cuadrícula",[
     mkBtn("Ajuste de la hoja…","",function(){openHojas()},"Renglones, cuadros o blanco, cuadrícula de apoyo y tamaño del papel: todo junto en la pantalla de la hoja")
   ]));
+  kids.push(seg("Tamaño de todos los símbolos (se guarda con el plano)",SS_LIST.map(function(v){
+    return mkBtn(tsPct(v),"mini"+(Math.abs(symSs()-v)<.004?" on":""),function(){ssSet(v);openAjustes()},"Todos los símbolos al "+tsPct(v)+" de su tamaño");
+  })));
+  kids.push(seg("Símbolos al acercar o alejar (en este aparato)",[
+    mkBtn("Tamaño fijo","mini"+(sfOn()?" on":""),function(){sfSet(true);render();openAjustes()},"Los símbolos no crecen con el zoom: al acercarte se separan; al alejarte mucho quedan como una marca simple en su punto"),
+    mkBtn("Crecen con el plano","mini"+(!sfOn()?" on":""),function(){sfSet(false);render();openAjustes()},"Los símbolos crecen y se achican junto con el plano, como en el papel")
+  ]));
+  kids.push(h("p",{class:"fine",text:"El de un símbolo o de todos los de un tipo se cambia con el ícono ⤢ de su barra, al tocarlo. Muy lejos los símbolos quedan como una marca en su punto. El PDF sale siempre con el tamaño del plano."}));
   kids.push(seg("Imán de la Medida (en este aparato)",[
     mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),
     mkBtn("Sin imán","mini"+(!imanOn()?" on":""),function(){imanSet(false);openAjustes()},"La punta cae justo donde sueltas")
