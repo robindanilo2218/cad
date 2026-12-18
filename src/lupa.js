@@ -244,6 +244,8 @@ function lupaDraw(d,pl){
       el(g,"circle",{cx:q[i].x,cy:q[i].y,r:3.4*px,fill:"#fff","fill-opacity":.9,stroke:MAGC,"stroke-width":1.7*px});
     }
   }
+  /* las líneas guía y la cruz del eje fijo (a la escala de la lupa) */
+  ejDraw(g,d,px,true);
   /* una pieza que se mueve: lo que falta (o lo que se traslapa) hasta la pared u otra pieza */
   if(pl.mode==="contacto"){
     col=pl.cls==="bad"?RED:(pl.cls==="ok"?MAGC:LU_GAP);
@@ -295,6 +297,7 @@ function lupaTick(e){
     lupaEl.hidden=false;
     var lb=pl.lb,lc=pl.cls;
     if(!lb&&(drag.kind==="newdim"||drag.kind==="dimend")){var q=drag.kind==="newdim"?(drag.b||drag.a):drag.mag;if(q&&q.lb){lb=q.lb;lc="mg"}}
+    if(!lb&&drag.ej){var ejl=ejLabel(drag);if(ejl){lb=ejl;lc="mg"}}
     lupaLabel(lb,lc,cx,cy,D);
     lupaLast={mode:pl.mode,gap:pl.gap==null?null:pl.gap,t:pl.t||"",K:pl.K,x:pl.x,y:pl.y,lb:lb||"",cls:lc||""};
     lupaErr="";

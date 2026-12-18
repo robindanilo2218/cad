@@ -220,6 +220,10 @@ function openAjustes(){
     mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),
     mkBtn("Sin imán","mini"+(!imanOn()?" on":""),function(){imanSet(false);openAjustes()},"La punta cae justo donde sueltas")
   ]));
+  kids.push(seg("Fijar el eje al quedarte quieto dibujando (en este aparato)",[
+    mkBtn("Sí","mini"+(ejOn()?" on":""),function(){ejSet(true);openAjustes()},"Al dibujar una pared o medida, si te quedas quieto un momento y sigues recto, la x o la y se queda fija"),
+    mkBtn("No","mini"+(!ejOn()?" on":""),function(){ejSet(false);openAjustes()},"Sin fijar el eje")
+  ]));
   kids.push(seg("Ángulo al arrastrar con el dedo (en este aparato)",[
     mkBtn("Fijo","mini"+(afOn()?" on":""),function(){afSet(true);openAjustes()},"Al arrastrar la punta de una pared, medida o cota solo cambia el largo; el ángulo se cambia en el menú del objeto"),
     mkBtn("Libre","mini"+(!afOn()?" on":""),function(){afSet(false);openAjustes()},"La punta va adonde sueltas el dedo y el ángulo cambia")

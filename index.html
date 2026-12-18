@@ -1495,6 +1495,10 @@ function openAjustes(){
     mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),
     mkBtn("Sin imán","mini"+(!imanOn()?" on":""),function(){imanSet(false);openAjustes()},"La punta cae justo donde sueltas")
   ]));
+  kids.push(seg("Fijar el eje al quedarte quieto dibujando (en este aparato)",[
+    mkBtn("Sí","mini"+(ejOn()?" on":""),function(){ejSet(true);openAjustes()},"Al dibujar una pared o medida, si te quedas quieto un momento y sigues recto, la x o la y se queda fija"),
+    mkBtn("No","mini"+(!ejOn()?" on":""),function(){ejSet(false);openAjustes()},"Sin fijar el eje")
+  ]));
   kids.push(seg("Ángulo al arrastrar con el dedo (en este aparato)",[
     mkBtn("Fijo","mini"+(afOn()?" on":""),function(){afSet(true);openAjustes()},"Al arrastrar la punta de una pared, medida o cota solo cambia el largo; el ángulo se cambia en el menú del objeto"),
     mkBtn("Libre","mini"+(!afOn()?" on":""),function(){afSet(false);openAjustes()},"La punta va adonde sueltas el dedo y el ángulo cambia")
@@ -6212,6 +6216,7 @@ function renderOverlay(){
   if(drag&&drag.kind==="newpipe")pipeDragMark(drag);
   if(drag&&drag.kind==="pipeend")pipeSnapMark(drag.mag);
   if(drag&&drag.kind==="dimend")magMark(drag.mag,true);
+  if(drag)ejDraw(gOv,drag,1/k,false);
   if(imanHover&&TOOL==="dim"&&!drag)magMark(imanHover,true);
   if(drag&&drag.kind==="marquee"&&drag.b){
     (drag.hot||[]).forEach(function(it){var ho=objOf(it.kind,it.id);if(ho)selMark(it.kind,ho,true)});
@@ -6300,19 +6305,23 @@ function pickObj(p,any){
   return best;
 }
 function snapPt(p,ex){
-  var tol=clamp(12/view.k,4,16),x=snapTo(p.x,5),y=snapTo(p.y,5),best=null,bd=tol,k,n;
+  var tol=clamp(12/view.k,4,16),x=snapTo(p.x,5),y=snapTo(p.y,5),best=null,bd=tol,k,n,gx=null,gy=null,bx=tol*.7,by=bx,dd;
   for(k in S.nodes){if(k===ex)continue;n=S.nodes[k];var d=dist(p.x,p.y,n.x,n.y);if(d<bd){bd=d;best=n}}
   if(best)return{x:best.x,y:best.y,magnet:true};
-  var ax=null,ay=null,tt=tol*.7;
-  for(k in S.nodes){if(k===ex)continue;n=S.nodes[k];if(Math.abs(p.x-n.x)<tt)ax=n.x;if(Math.abs(p.y-n.y)<tt)ay=n.y}
-  if(ax!=null)x=ax;if(ay!=null)y=ay;
-  return{x:x,y:y};
+  for(k in S.nodes){
+    if(k===ex)continue;n=S.nodes[k];
+    dd=Math.abs(p.x-n.x);if(dd<bx){bx=dd;gx=n}
+    dd=Math.abs(p.y-n.y);if(dd<by){by=dd;gy=n}
+  }
+  if(gx)x=gx.x;if(gy)y=gy.y;
+  /* gx, gy: la esquina con la que se alineó la x o la y (de ahí sale la línea guía) */
+  return{x:x,y:y,gx:gx?{x:gx.x,y:gx.y}:null,gy:gy?{x:gy.x,y:gy.y}:null};
 }
 function snapEnd(a,p){
   var q=snapPt(p);
   if(q.magnet)return q;
   var dx=q.x-a.x,dy=q.y-a.y;
-  if(Math.abs(dy)<Math.abs(dx)*.14)q.y=a.y;else if(Math.abs(dx)<Math.abs(dy)*.14)q.x=a.x;
+  if(Math.abs(dy)<Math.abs(dx)*.14){q.y=a.y;q.gy=null}else if(Math.abs(dx)<Math.abs(dy)*.14){q.x=a.x;q.gx=null}
   return q;
 }
 
@@ -6422,7 +6431,7 @@ function onMove(e){
       schedule();break;
     case "node":
       if(drag.lk){afNode(drag,p);schedule();break}             // la punta corre por la línea de la pared: el ángulo no cambia
-      q=snapPt(p,drag.id);restoreGeo(drag.s0);moveNode(drag.id,q.x,q.y);schedule();break;
+      q=snapPt(p,drag.id);drag.mag=q;restoreGeo(drag.s0);moveNode(drag.id,q.x,q.y);schedule();break;
     case "dimend":
       if(drag.lk){q=afEnd(drag.lk.F,drag.lk.u,p,null,o.id,e.pointerType);q.x=Math.round(q.x*100)/100;q.y=Math.round(q.y*100)/100}
       else q=dimPtSnap(p,e.pointerType,o.id);
@@ -6440,8 +6449,8 @@ function onMove(e){
       var pdx=snapTo(p.x-drag.p0.x,5),pdy=snapTo(p.y-drag.p0.y,5);
       o.x1=drag.s.x1+pdx;o.y1=drag.s.y1+pdy;o.x2=drag.s.x2+pdx;o.y2=drag.s.y2+pdy;schedule();break;
     case "newpipe":drag.b=pipeSnap(p,drag.a);renderOverlay();break;
-    case "newwall":drag.b=snapEnd(drag.a,p);renderOverlay();break;
-    case "newdim":drag.b=dimEndSnap(drag.a,p,e.pointerType);renderOverlay();break;
+    case "newwall":q=snapEnd(drag.a,p);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
+    case "newdim":q=dimEndSnap(drag.a,p,e.pointerType);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
     case "multimove":
       var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5);
       if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy,afOn());schedule()}break;
@@ -6454,6 +6463,7 @@ function onUp(){
   fanDisarm();panBusy(false);
   if(drag&&drag.kind==="fan"){drag=null;fanUp();return}
   var d=drag;drag=null;lupaHide();
+  if(d&&d.ej)clearTimeout(d.ej.tm);
   if(!d||!down)return;
   if(d.kind==="hold"){
     /* toque corto sobre una pieza: la elige (si es de un grupo, elige el grupo) */
@@ -6997,6 +7007,7 @@ function openHelp(){
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
+    li("Línea guía y eje fijo: ","al dibujar una pared o medida, cuando la punta queda a la altura de una esquina (en x o en y) sale una línea punteada desde esa esquina: ahí ves a qué punto de la pared cae. Si te quedas quieto un momento sale una cruz y el punto queda fijado; al mover el dedo recto (arriba o abajo, o a los lados) la x o la y no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60% de lo que avanzas. Quieto otra vez, se fija de nuevo. Se apaga con el botón «Eje» de la barra de Pared o Medida, o en Ajustes."),
     li("El ángulo no se mueve con el dedo: ","al arrastrar la punta de una pared, medida o cota solo cambia el largo, sobre su misma línea (con el imán, la punta queda a la altura del punto notable). Las paredes que salen de esa esquina se acomodan sin girar: si es la esquina de un cuarto, el cuarto se hace más ancho o más largo sin torcerse. Mover una pared o varias juntas tampoco gira nada. El ángulo se cambia solo en el menú de la pared o de la medida («Ángulo (°)»). Una pared o medida nueva sí toma el ángulo del dedo. Si prefieres arrastrar a mano libre: ⋯ › Ajustes › «Ángulo al arrastrar con el dedo» › Libre."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
@@ -13182,13 +13193,13 @@ function afDimLine(o,h){
    pared que cae justo sobre la línea, la x o la y de otra esquina, y la cuadrícula de 5. Nunca pasa por F (no se voltea).
    Devuelve {x,y,t,magnet,lb}: t es el largo; lb dice a qué se pegó (si hace falta una etiqueta). */
 function afEnd(F,u,p,exN,exD,pt){
-  var tol=clamp(12/view.k,4,16),t0=(p.x-F.x)*u.x+(p.y-F.y)*u.y,nx=-u.y,ny=u.x,t=null,lb=null,hit=false,i,n,m,d,bd;
+  var tol=clamp(12/view.k,4,16),t0=(p.x-F.x)*u.x+(p.y-F.y)*u.y,nx=-u.y,ny=u.x,t=null,lb=null,hit=false,i,n,m,d,bd,gp=null;
   if(t0<AF_MIN)t0=AF_MIN;
   if(exD!=null&&imanOn()){
     m=magnetPick(p,imanTol(pt),exD);
     if(m){
       d=(m.x-F.x)*u.x+(m.y-F.y)*u.y;
-      if(d>=AF_MIN){t=d;hit=Math.abs((m.x-F.x)*nx+(m.y-F.y)*ny)<=AF_LAT;lb=hit?m.lb:"En línea con: "+m.lb}
+      if(d>=AF_MIN){t=d;hit=Math.abs((m.x-F.x)*nx+(m.y-F.y)*ny)<=AF_LAT;lb=hit?m.lb:"En línea con: "+m.lb;if(!hit)gp=m}
     }
   }
   if(t==null){
@@ -13205,8 +13216,8 @@ function afEnd(F,u,p,exN,exD,pt){
     bd=tol*.7;
     for(i in S.nodes){
       if(i===exN)continue;n=S.nodes[i];
-      if(Math.abs(u.x)>.3){d=(n.x-F.x)/u.x;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.x)<bd){bd=Math.abs(d-t0)*Math.abs(u.x);t=d}}
-      if(Math.abs(u.y)>.3){d=(n.y-F.y)/u.y;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.y)<bd){bd=Math.abs(d-t0)*Math.abs(u.y);t=d}}
+      if(Math.abs(u.x)>.3){d=(n.x-F.x)/u.x;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.x)<bd){bd=Math.abs(d-t0)*Math.abs(u.x);t=d;gp=n}}
+      if(Math.abs(u.y)>.3){d=(n.y-F.y)/u.y;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.y)<bd){bd=Math.abs(d-t0)*Math.abs(u.y);t=d;gp=n}}
     }
   }
   if(t==null){
@@ -13215,7 +13226,8 @@ function afEnd(F,u,p,exN,exD,pt){
     else t=snapTo(t0,5);
     if(t<AF_MIN)t=AF_MIN;
   }
-  return{x:F.x+t*u.x,y:F.y+t*u.y,t:t,magnet:hit,lb:lb};
+  var ex=F.x+t*u.x,ey=F.y+t*u.y;
+  return{x:ex,y:ey,t:t,magnet:hit,lb:lb,gd:gp&&dist(gp.x,gp.y,ex,ey)>.5?{x1:gp.x,y1:gp.y,x2:ex,y2:ey}:null};
 }
 
 /* Que cada pared conserve el ángulo que tenía al empezar el arrastre mientras unos nodos se mueven.
@@ -13286,8 +13298,112 @@ function holdAngles(nodes0,pins,still){
 /* un nodo de la punta que se arrastra de una pared: va a q sobre su línea y las vecinas se acomodan sin girar */
 function afNode(d,p){
   var q=afEnd(d.lk.F,d.lk.u,p,d.id,null,null);
+  d.mag=q;
   restoreGeo(d.s0);
   moveNodes(holdAngles(d.s0.nodes,[[d.id,q.x,q.y]],[d.lk.keep]));
+}
+
+/* ================= EJE FIJO POR PAUSA Y LÍNEAS GUÍA =================
+   Al dibujar una pared o una medida (y al arrastrar la punta de una ya puesta):
+   · Línea guía punteada: cuando la punta queda alineada con la x o la y de una esquina se ve la línea desde esa esquina hasta
+     la punta (así se ve a qué punto de la pared cae la esquina). Con una medida ya puesta, la guía va del punto notable
+     al sitio de su línea donde queda a la altura.
+   · Eje fijo: si te quedas quieto un momento (medio segundo) se fija el punto (sale una cruz). Al mover el dedo en línea
+     recta, hacia arriba o abajo (se queda la x) o hacia los lados (se queda la y), esa coordenada no se mueve aunque el
+     dedo tiemble. Se suelta sola si te desvías de lado más de un 60% de lo que avanzas (y por lo menos ~1 cm). Quieto otra
+     vez, se vuelve a fijar. Se apaga en Ajustes o con el botón «Eje» de la barra de Pared y Medida. */
+var EJKEY=KEY+"-eje",ejV=null,EJ_MS=450,EJ_REST=7,EJ_PICK=10,EJ_BAND=18,EJ_RATIO=.6;
+function ejOn(){
+  if(ejV==null){try{ejV=localStorage.getItem(EJKEY)}catch(_){}ejV=ejV==="0"?"0":"1"}
+  return ejV==="1";
+}
+function ejSet(on){ejV=on?"1":"0";try{localStorage.setItem(EJKEY,ejV)}catch(_){}}
+
+/* el punto (de la pared o medida que se traza) con su eje fijo si lo hay. p = el dedo; q = a dónde iría sin fijar nada */
+function ejMove(d,p,q,e){
+  var st=d.ej||(d.ej={rp:null,tm:0,arm:null,lk:null,q:null,ev:null}),k=view.k,r,f,kk,ex,ey,tr,dv,L;
+  st.ev={clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType};
+  /* si el dedo se movió de verdad, la pausa empieza a contar otra vez */
+  if(!st.rp||dist(p.x,p.y,st.rp.x,st.rp.y)>EJ_REST/k){st.rp={x:p.x,y:p.y};ejTimer(d)}
+  r={x:q.x,y:q.y,lb:q.lb,magnet:q.magnet,gx:q.gx,gy:q.gy,gd:q.gd};
+  if(st.arm&&!st.lk){
+    /* ya está fijado el punto: en cuanto el dedo se va un poco, se elige la línea (el eje que casi no se movió se queda) */
+    ex=p.x-st.arm.fx;ey=p.y-st.arm.fy;
+    if(Math.max(Math.abs(ex),Math.abs(ey))*k>EJ_PICK){
+      f=Math.abs(ey)>Math.abs(ex)?"y":"x";kk=f==="y"?"x":"y";
+      st.lk={f:f,k:kk,v:st.arm.q[kk],fk:st.arm.f[kk],ff:st.arm.f[f]};
+    }else{r={x:st.arm.q.x,y:st.arm.q.y};st.q=r;return r}      // todavía quieto: se queda el punto fijado
+  }
+  L=st.lk;
+  if(L){
+    tr=Math.abs(p[L.f]-L.ff);dv=Math.abs(p[L.k]-L.fk);
+    if(dv*k>EJ_BAND&&dv>EJ_RATIO*tr){st.lk=null;st.arm=null;st.rp={x:p.x,y:p.y};ejTimer(d)}    // te desviaste: se suelta
+    else{
+      if(q.magnet&&Math.abs(q[L.k]-L.v)>.05){      // el punto notable queda al lado: la punta queda a su altura
+        r.gd={x1:q.x,y1:q.y,x2:L.k==="x"?L.v:q.x,y2:L.k==="y"?L.v:q.y};
+        r.lb=q.lb?"En línea con: "+q.lb:null;r.magnet=false;
+      }
+      r[L.k]=L.v;
+      if(L.k==="x")r.gx=null;else r.gy=null;
+    }
+  }
+  st.q=r;
+  return r;
+}
+function ejTimer(d){
+  var st=d.ej;clearTimeout(st.tm);
+  st.tm=setTimeout(function(){ejArm(d)},EJ_MS);
+}
+/* pasó la pausa con el dedo quieto: se fija el punto */
+function ejArm(d){
+  var st=d.ej;
+  if(drag!==d||!st||!st.q||!st.rp)return;
+  st.arm={fx:st.rp.x,fy:st.rp.y,f:{x:st.rp.x,y:st.rp.y},q:{x:st.q.x,y:st.q.y}};
+  st.lk=null;
+  try{if(navigator.vibrate)navigator.vibrate(14)}catch(_){}
+  renderOverlay();
+  if(st.ev)lupaTick(st.ev);
+}
+/* lo que dice la etiqueta mientras hay un eje fijo */
+function ejLabel(d){
+  var st=d&&d.ej;
+  if(!st)return "";
+  if(st.lk)return st.lk.k==="x"?"Vertical fija":"Horizontal fija";
+  return st.arm?"Fijado · mueve recto":"";
+}
+
+/* las líneas guía de lo que se traza: [{x1,y1,x2,y2}] de la esquina (o punto notable) hasta la punta */
+function ejSegs(d){
+  var q=d.kind==="dimend"||d.kind==="node"?d.mag:d.b,s=[];
+  if(!q)return s;
+  if(q.gx)s.push({x1:q.gx.x,y1:q.gx.y,x2:q.x,y2:q.y});
+  if(q.gy)s.push({x1:q.gy.x,y1:q.gy.y,x2:q.x,y2:q.y});
+  if(q.gd)s.push(q.gd);
+  return s;
+}
+function ejLine(g,x1,y1,x2,y2,px,col,w,op){
+  el(g,"line",{"class":"ejg",x1:x1,y1:y1,x2:x2,y2:y2,stroke:col,"stroke-width":w*px,"stroke-opacity":op,"stroke-dasharray":(6*px)+" "+(4*px),"stroke-linecap":"round"});
+}
+/* se dibuja en el plano (px = 1/escala) y en la lupa (px = 1/aumento de la lupa) */
+function ejDraw(g,d,px,lu){
+  var s=ejSegs(d),i,st=d.ej,a,t;
+  for(i=0;i<s.length;i++){
+    ejLine(g,s[i].x1,s[i].y1,s[i].x2,s[i].y2,px,MAGC,1.6,.95);
+    el(g,"circle",{"class":"ejg",cx:s[i].x1,cy:s[i].y1,r:4*px,fill:"none",stroke:MAGC,"stroke-width":1.6*px});
+  }
+  if(!st||(!st.arm&&!st.lk))return;
+  if(st.lk){
+    if(st.lk.k==="x")ejLine(g,st.lk.v,0,st.lk.v,PH,px,SELC,1.8,.95);else ejLine(g,0,st.lk.v,PW,st.lk.v,px,SELC,1.8,.95);
+  }
+  if(st.arm){
+    a=st.arm.q;
+    if(!st.lk){ejLine(g,a.x-34*px,a.y,a.x+34*px,a.y,px,SELC,1.4,.9);ejLine(g,a.x,a.y-34*px,a.x,a.y+34*px,px,SELC,1.4,.9)}
+    el(g,"circle",{"class":"ejg",cx:a.x,cy:a.y,r:6*px,fill:"#fff","fill-opacity":.5,stroke:SELC,"stroke-width":2*px});
+  }
+  if(!lu&&!lupaDiceLb()){
+    t=ejLabel(d);a=d.b;
+    if(t&&a){var r=stageRect(),sy=(a.y-view.cy)*view.k+r.height/2;pill(g,a.x,a.y+(sy<86?1:-1)*46*px,t)}
+  }
 }
 
 /* ================= ESCALA, ÁNGULO Y COLOR DE LAS COTAS Y MEDIDAS =================
@@ -13782,7 +13898,10 @@ function toolInsp(box){
   }
   var bl=mkBtn("Lupa","mini"+(lupaOn()?" on":""),function(){lupaSet(!lupaOn());renderInsp()},"Una lupa arriba del dedo para acomodar con precisión");
   bl.setAttribute("aria-pressed",lupaOn()?"true":"false");box.appendChild(bl);
-  if(dim)box.appendChild(h("div",{class:"fine",text:imanOn()?"Se pega a esquinas, bordes y centros.":"Sin imán: la punta cae donde sueltas."}));
+  var be=mkBtn("Eje","mini"+(ejOn()?" on":""),function(){ejSet(!ejOn());renderInsp()},"Quédate quieto un momento y se fija el punto: al mover recto, la x o la y no se mueve");
+  be.setAttribute("aria-pressed",ejOn()?"true":"false");box.appendChild(be);
+  var ft=(dim?(imanOn()?"Se pega a esquinas, bordes y centros.":"Sin imán: la punta cae donde sueltas."):"")+(ejOn()?(dim?" ":"")+"Quieto un momento: fija el eje.":"");
+  if(ft)box.appendChild(h("div",{class:"fine",text:ft}));
 }
 
 /* ================= LUPA =================
@@ -14031,6 +14150,8 @@ function lupaDraw(d,pl){
       el(g,"circle",{cx:q[i].x,cy:q[i].y,r:3.4*px,fill:"#fff","fill-opacity":.9,stroke:MAGC,"stroke-width":1.7*px});
     }
   }
+  /* las líneas guía y la cruz del eje fijo (a la escala de la lupa) */
+  ejDraw(g,d,px,true);
   /* una pieza que se mueve: lo que falta (o lo que se traslapa) hasta la pared u otra pieza */
   if(pl.mode==="contacto"){
     col=pl.cls==="bad"?RED:(pl.cls==="ok"?MAGC:LU_GAP);
@@ -14082,6 +14203,7 @@ function lupaTick(e){
     lupaEl.hidden=false;
     var lb=pl.lb,lc=pl.cls;
     if(!lb&&(drag.kind==="newdim"||drag.kind==="dimend")){var q=drag.kind==="newdim"?(drag.b||drag.a):drag.mag;if(q&&q.lb){lb=q.lb;lc="mg"}}
+    if(!lb&&drag.ej){var ejl=ejLabel(drag);if(ejl){lb=ejl;lc="mg"}}
     lupaLabel(lb,lc,cx,cy,D);
     lupaLast={mode:pl.mode,gap:pl.gap==null?null:pl.gap,t:pl.t||"",K:pl.K,x:pl.x,y:pl.y,lb:lb||"",cls:lc||""};
     lupaErr="";
@@ -14533,8 +14655,10 @@ function boot(){
     paper:function(){var g=el(null,"g",{}),ru=0,mg=0,ps;paperLines(g);Array.prototype.forEach.call(g.querySelectorAll("line"),function(l){if(l.getAttribute("stroke")===MARG)mg++;else ru++});ps=g.querySelectorAll("path");return{lines:ru,margin:mg,paths:ps.length,d:ps.length?ps[0].getAttribute("d").length:0,kind:paperKind()}},
     paperSet:function(v){paperSet(v)},
     objs:function(){return JSON.parse(JSON.stringify(objsList()))},objAdd:function(t,x,y){var o=objAdd(t,{x:x,y:y});return o?o.id:null},objArm:objArm,objLabs:obLabs,objSteps:function(id){var o=objsList().filter(function(q){return q.id===id})[0];return o?obSteps(o):0},objHit:function(x,y){return objPick({x:x,y:y},true)},dxf:function(u){return buildDXF(measData(),u||"m")},measSecs:function(){return measSections(measData(),false).map(function(x){return{k:x.k,title:x.title,head:x.head,rows:x.rows}})},
-    magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},afOn:function(){return afOn()},afSet:function(v){afSet(v)},lupaOn:function(){return lupaOn()},lupaSet:function(v){lupaSet(v)},
-    lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.childNodes.length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},
+    magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},afOn:function(){return afOn()},afSet:function(v){afSet(v)},ejOn:function(){return ejOn()},ejSet:function(v){ejSet(v)},
+    ej:function(){var d=drag,st=d&&d.ej,q=d?(d.kind==="dimend"||d.kind==="node"?d.mag:d.b):null;return{kind:d?d.kind:null,arm:!!(st&&st.arm),lk:st&&st.lk?{k:st.lk.k,v:st.lk.v}:null,lbl:ejLabel(d),
+      b:q?{x:q.x,y:q.y,lb:q.lb||"",gx:!!q.gx,gy:!!q.gy,gd:!!q.gd}:null}},lupaOn:function(){return lupaOn()},lupaSet:function(v){lupaSet(v)},
+    lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.querySelectorAll(":scope > :not(.ejg)").length:0,gg:lupaG?lupaG.querySelectorAll(".ejg").length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDef(s.t),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},

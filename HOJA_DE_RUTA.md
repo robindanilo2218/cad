@@ -76,6 +76,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Imán y lupa en la Medida; calibrar, ángulo y cotas por dentro o por fuera
 - Lupa v2: dibujo limpio (sin la capa de selección), mirilla chica, puntos del imán cercanos y, al mover piezas, grupos o paredes, el contacto más cercano con su distancia (naranja falta, verde pegada, rojo traslape)
 - Ángulo fijo con el dedo: puntas de pared, medida y cota corren por su línea; las paredes vecinas se acomodan sin girar (mínimos cuadrados sobre las direcciones de antes); mover una pared o varias juntas tampoco gira; el ángulo solo en el menú; ajuste «Fijo / Libre» en Ajustes
+- Eje fijo por pausa + líneas guía: quieto ~0.45 s al dibujar pared o medida fija el punto; al mover recto se conserva la x (o la y) hasta desviarte >60 % de lo avanzado (mín. 18 px); guías punteadas desde la esquina a la que se alinea (también en puntas de medida y de pared ya puestas); botón «Eje» y ajuste en Ajustes. Pendiente (no pedido): guías fijas puestas a mano como objeto propio
 - Altura de cada pieza en la Lista
 - Solo el plano, barras compactas y abanico para ver más plano
 

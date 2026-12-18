@@ -32,13 +32,13 @@ function afDimLine(o,h){
    pared que cae justo sobre la línea, la x o la y de otra esquina, y la cuadrícula de 5. Nunca pasa por F (no se voltea).
    Devuelve {x,y,t,magnet,lb}: t es el largo; lb dice a qué se pegó (si hace falta una etiqueta). */
 function afEnd(F,u,p,exN,exD,pt){
-  var tol=clamp(12/view.k,4,16),t0=(p.x-F.x)*u.x+(p.y-F.y)*u.y,nx=-u.y,ny=u.x,t=null,lb=null,hit=false,i,n,m,d,bd;
+  var tol=clamp(12/view.k,4,16),t0=(p.x-F.x)*u.x+(p.y-F.y)*u.y,nx=-u.y,ny=u.x,t=null,lb=null,hit=false,i,n,m,d,bd,gp=null;
   if(t0<AF_MIN)t0=AF_MIN;
   if(exD!=null&&imanOn()){
     m=magnetPick(p,imanTol(pt),exD);
     if(m){
       d=(m.x-F.x)*u.x+(m.y-F.y)*u.y;
-      if(d>=AF_MIN){t=d;hit=Math.abs((m.x-F.x)*nx+(m.y-F.y)*ny)<=AF_LAT;lb=hit?m.lb:"En línea con: "+m.lb}
+      if(d>=AF_MIN){t=d;hit=Math.abs((m.x-F.x)*nx+(m.y-F.y)*ny)<=AF_LAT;lb=hit?m.lb:"En línea con: "+m.lb;if(!hit)gp=m}
     }
   }
   if(t==null){
@@ -55,8 +55,8 @@ function afEnd(F,u,p,exN,exD,pt){
     bd=tol*.7;
     for(i in S.nodes){
       if(i===exN)continue;n=S.nodes[i];
-      if(Math.abs(u.x)>.3){d=(n.x-F.x)/u.x;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.x)<bd){bd=Math.abs(d-t0)*Math.abs(u.x);t=d}}
-      if(Math.abs(u.y)>.3){d=(n.y-F.y)/u.y;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.y)<bd){bd=Math.abs(d-t0)*Math.abs(u.y);t=d}}
+      if(Math.abs(u.x)>.3){d=(n.x-F.x)/u.x;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.x)<bd){bd=Math.abs(d-t0)*Math.abs(u.x);t=d;gp=n}}
+      if(Math.abs(u.y)>.3){d=(n.y-F.y)/u.y;if(d>=AF_MIN&&Math.abs(d-t0)*Math.abs(u.y)<bd){bd=Math.abs(d-t0)*Math.abs(u.y);t=d;gp=n}}
     }
   }
   if(t==null){
@@ -65,7 +65,8 @@ function afEnd(F,u,p,exN,exD,pt){
     else t=snapTo(t0,5);
     if(t<AF_MIN)t=AF_MIN;
   }
-  return{x:F.x+t*u.x,y:F.y+t*u.y,t:t,magnet:hit,lb:lb};
+  var ex=F.x+t*u.x,ey=F.y+t*u.y;
+  return{x:ex,y:ey,t:t,magnet:hit,lb:lb,gd:gp&&dist(gp.x,gp.y,ex,ey)>.5?{x1:gp.x,y1:gp.y,x2:ex,y2:ey}:null};
 }
 
 /* Que cada pared conserve el ángulo que tenía al empezar el arrastre mientras unos nodos se mueven.
@@ -136,6 +137,7 @@ function holdAngles(nodes0,pins,still){
 /* un nodo de la punta que se arrastra de una pared: va a q sobre su línea y las vecinas se acomodan sin girar */
 function afNode(d,p){
   var q=afEnd(d.lk.F,d.lk.u,p,d.id,null,null);
+  d.mag=q;
   restoreGeo(d.s0);
   moveNodes(holdAngles(d.s0.nodes,[[d.id,q.x,q.y]],[d.lk.keep]));
 }

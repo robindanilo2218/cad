@@ -247,6 +247,7 @@ function renderOverlay(){
   if(drag&&drag.kind==="newpipe")pipeDragMark(drag);
   if(drag&&drag.kind==="pipeend")pipeSnapMark(drag.mag);
   if(drag&&drag.kind==="dimend")magMark(drag.mag,true);
+  if(drag)ejDraw(gOv,drag,1/k,false);
   if(imanHover&&TOOL==="dim"&&!drag)magMark(imanHover,true);
   if(drag&&drag.kind==="marquee"&&drag.b){
     (drag.hot||[]).forEach(function(it){var ho=objOf(it.kind,it.id);if(ho)selMark(it.kind,ho,true)});
@@ -335,19 +336,23 @@ function pickObj(p,any){
   return best;
 }
 function snapPt(p,ex){
-  var tol=clamp(12/view.k,4,16),x=snapTo(p.x,5),y=snapTo(p.y,5),best=null,bd=tol,k,n;
+  var tol=clamp(12/view.k,4,16),x=snapTo(p.x,5),y=snapTo(p.y,5),best=null,bd=tol,k,n,gx=null,gy=null,bx=tol*.7,by=bx,dd;
   for(k in S.nodes){if(k===ex)continue;n=S.nodes[k];var d=dist(p.x,p.y,n.x,n.y);if(d<bd){bd=d;best=n}}
   if(best)return{x:best.x,y:best.y,magnet:true};
-  var ax=null,ay=null,tt=tol*.7;
-  for(k in S.nodes){if(k===ex)continue;n=S.nodes[k];if(Math.abs(p.x-n.x)<tt)ax=n.x;if(Math.abs(p.y-n.y)<tt)ay=n.y}
-  if(ax!=null)x=ax;if(ay!=null)y=ay;
-  return{x:x,y:y};
+  for(k in S.nodes){
+    if(k===ex)continue;n=S.nodes[k];
+    dd=Math.abs(p.x-n.x);if(dd<bx){bx=dd;gx=n}
+    dd=Math.abs(p.y-n.y);if(dd<by){by=dd;gy=n}
+  }
+  if(gx)x=gx.x;if(gy)y=gy.y;
+  /* gx, gy: la esquina con la que se alineó la x o la y (de ahí sale la línea guía) */
+  return{x:x,y:y,gx:gx?{x:gx.x,y:gx.y}:null,gy:gy?{x:gy.x,y:gy.y}:null};
 }
 function snapEnd(a,p){
   var q=snapPt(p);
   if(q.magnet)return q;
   var dx=q.x-a.x,dy=q.y-a.y;
-  if(Math.abs(dy)<Math.abs(dx)*.14)q.y=a.y;else if(Math.abs(dx)<Math.abs(dy)*.14)q.x=a.x;
+  if(Math.abs(dy)<Math.abs(dx)*.14){q.y=a.y;q.gy=null}else if(Math.abs(dx)<Math.abs(dy)*.14){q.x=a.x;q.gx=null}
   return q;
 }
 
@@ -457,7 +462,7 @@ function onMove(e){
       schedule();break;
     case "node":
       if(drag.lk){afNode(drag,p);schedule();break}             // la punta corre por la línea de la pared: el ángulo no cambia
-      q=snapPt(p,drag.id);restoreGeo(drag.s0);moveNode(drag.id,q.x,q.y);schedule();break;
+      q=snapPt(p,drag.id);drag.mag=q;restoreGeo(drag.s0);moveNode(drag.id,q.x,q.y);schedule();break;
     case "dimend":
       if(drag.lk){q=afEnd(drag.lk.F,drag.lk.u,p,null,o.id,e.pointerType);q.x=Math.round(q.x*100)/100;q.y=Math.round(q.y*100)/100}
       else q=dimPtSnap(p,e.pointerType,o.id);
@@ -475,8 +480,8 @@ function onMove(e){
       var pdx=snapTo(p.x-drag.p0.x,5),pdy=snapTo(p.y-drag.p0.y,5);
       o.x1=drag.s.x1+pdx;o.y1=drag.s.y1+pdy;o.x2=drag.s.x2+pdx;o.y2=drag.s.y2+pdy;schedule();break;
     case "newpipe":drag.b=pipeSnap(p,drag.a);renderOverlay();break;
-    case "newwall":drag.b=snapEnd(drag.a,p);renderOverlay();break;
-    case "newdim":drag.b=dimEndSnap(drag.a,p,e.pointerType);renderOverlay();break;
+    case "newwall":q=snapEnd(drag.a,p);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
+    case "newdim":q=dimEndSnap(drag.a,p,e.pointerType);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
     case "multimove":
       var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5);
       if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy,afOn());schedule()}break;
@@ -489,6 +494,7 @@ function onUp(){
   fanDisarm();panBusy(false);
   if(drag&&drag.kind==="fan"){drag=null;fanUp();return}
   var d=drag;drag=null;lupaHide();
+  if(d&&d.ej)clearTimeout(d.ej.tm);
   if(!d||!down)return;
   if(d.kind==="hold"){
     /* toque corto sobre una pieza: la elige (si es de un grupo, elige el grupo) */
@@ -1032,6 +1038,7 @@ function openHelp(){
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
+    li("Línea guía y eje fijo: ","al dibujar una pared o medida, cuando la punta queda a la altura de una esquina (en x o en y) sale una línea punteada desde esa esquina: ahí ves a qué punto de la pared cae. Si te quedas quieto un momento sale una cruz y el punto queda fijado; al mover el dedo recto (arriba o abajo, o a los lados) la x o la y no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60% de lo que avanzas. Quieto otra vez, se fija de nuevo. Se apaga con el botón «Eje» de la barra de Pared o Medida, o en Ajustes."),
     li("El ángulo no se mueve con el dedo: ","al arrastrar la punta de una pared, medida o cota solo cambia el largo, sobre su misma línea (con el imán, la punta queda a la altura del punto notable). Las paredes que salen de esa esquina se acomodan sin girar: si es la esquina de un cuarto, el cuarto se hace más ancho o más largo sin torcerse. Mover una pared o varias juntas tampoco gira nada. El ángulo se cambia solo en el menú de la pared o de la medida («Ángulo (°)»). Una pared o medida nueva sí toma el ángulo del dedo. Si prefieres arrastrar a mano libre: ⋯ › Ajustes › «Ángulo al arrastrar con el dedo» › Libre."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),

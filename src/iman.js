@@ -114,5 +114,8 @@ function toolInsp(box){
   }
   var bl=mkBtn("Lupa","mini"+(lupaOn()?" on":""),function(){lupaSet(!lupaOn());renderInsp()},"Una lupa arriba del dedo para acomodar con precisión");
   bl.setAttribute("aria-pressed",lupaOn()?"true":"false");box.appendChild(bl);
-  if(dim)box.appendChild(h("div",{class:"fine",text:imanOn()?"Se pega a esquinas, bordes y centros.":"Sin imán: la punta cae donde sueltas."}));
+  var be=mkBtn("Eje","mini"+(ejOn()?" on":""),function(){ejSet(!ejOn());renderInsp()},"Quédate quieto un momento y se fija el punto: al mover recto, la x o la y no se mueve");
+  be.setAttribute("aria-pressed",ejOn()?"true":"false");box.appendChild(be);
+  var ft=(dim?(imanOn()?"Se pega a esquinas, bordes y centros.":"Sin imán: la punta cae donde sueltas."):"")+(ejOn()?(dim?" ":"")+"Quieto un momento: fija el eje.":"");
+  if(ft)box.appendChild(h("div",{class:"fine",text:ft}));
 }

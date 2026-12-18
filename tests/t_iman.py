@@ -90,7 +90,7 @@ with sync_playwright() as p:
     e.tool('dim'); pg.wait_for_timeout(150)
     bar = pg.inner_text('#insp')
     ok('con Medida activa sale la barra con «Imán» y «Lupa»', 'Imán' in bar and 'Lupa' in bar, bar)
-    ok('ambos prendidos de entrada', pg.locator('#insp button[aria-pressed="true"]').count() == 2)
+    ok('Imán, Lupa y Eje prendidos de entrada', pg.locator('#insp button[aria-pressed="true"]').count() == 3)
     cx, cy = e.c(x0 + WH + .5, y0 + WH + .5)
     pg.mouse.move(cx, cy); pg.wait_for_timeout(120)
     ov = api("document.getElementById('gOv').innerHTML")

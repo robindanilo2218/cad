@@ -111,6 +111,7 @@ Sitio previsto: **plano.crgm.systems**
 - Calibrar: escribes cuánto mide una pared en la realidad y se estira el dibujo, o solo cambia la escala
 - Ángulo: «Enderezar», «⊥ a la vecina» y desde qué punta gira
 - Ángulo fijo con el dedo: al arrastrar la punta de una pared, medida o cota solo cambia el largo, sobre su misma línea (el imán deja la punta a la altura del punto notable); las paredes que salen de esa esquina se acomodan sin girar (un cuarto se hace más ancho o más largo sin torcerse); mover una pared o varias juntas tampoco gira nada. El ángulo se cambia solo en el menú del objeto. Se puede volver al arrastre libre en Ajustes › «Ángulo al arrastrar con el dedo» › Libre
+- Línea guía y eje fijo al dibujar: al arrastrar una pared o una medida, cuando la punta queda a la altura (x o y) de una esquina o punto notable sale una línea punteada desde ese punto, para ver a qué lugar de la pared cae. Si te quedas quieto unos 0.45 s sale una cruz y el punto queda fijado: al mover el dedo recto (hacia arriba o abajo conserva la x; hacia los lados conserva la y) no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60 % de lo que has avanzado (mínimo 18 px); quieto otra vez, se fija de nuevo. Botón «Eje» en la barra de Pared y Medida, y Ajustes › «Fijar el eje al quedarte quieto dibujando» (Sí por defecto). En la lupa se lee «Vertical fija» / «Horizontal fija»
 - Cotas y medidas: de eje a eje, por fuera o por dentro de las paredes (con «Grueso de pared»), y con su propio color
 
 ---
