@@ -252,7 +252,7 @@ Sitio previsto: **plano.crgm.systems**
 ## Motores y granja
 
 - «Más › Motores y granja»: motor monofásico, motor trifásico, mezcladora de masa, molino de maíz, picadora de zacate y mezcladora de alimento
-- En la barra del motor escoges los hp (½ a 20) y la alimentación: 230 V, 115 V, o trifásico con convertidor de fases (variador, rotativo o estático); «Entrada (A)» es para la placa del convertidor
+- En la barra del motor escoges los hp (de ¼ a 10 en monofásico, de ½ a 20 en trifásico) y la alimentación: 230 V, 115 V, o trifásico con convertidor de fases (variador, rotativo o estático); «Entrada (A)» es para la placa del convertidor
 - El editor sigue siendo monofásico de 120/240 V: el motor trifásico siempre sale de un convertidor, nunca de la acometida
 - Por motor calcula con el NEC: corriente de las tablas 430.248 y 430.250, cable al 125 % (430.22), pastilla al 250 % en monofásico (430.52) o al 125 % de la entrada del convertidor (455.7), sobrecarga, y desconectador a la vista (430.110 y 455.8)
 - Los cables hasta el #1 usan la columna de 60 °C (NEC 110.14) y del 1/0 en adelante la de 75 °C
