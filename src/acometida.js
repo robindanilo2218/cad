@@ -211,7 +211,7 @@ function acoBom(mar){
   var hilo=A.al?"de aluminio":"THHN de cobre",nm=acoNom(A.cab);
   if(Lb>.05){
     out.push({k:acoKey("acoc",A),q:"~"+up10(3*Lb*mar)+" m",d:"Cable "+hilo+" "+nm+" del medidor al tablero (dos fases y neutro)",r:"~"+recM(Lb)+" m × 3 hilos + "+mt+" %"});
-    out.push({k:"acotubo-"+A.ti,q:"~"+Math.ceil(Lb*mar/3),d:"Tubo conduit PVC "+A.dia+" x 3 m (del medidor al tablero)",r:"~"+recM(Lb)+" m + "+mt+" %"});
+    out.push({k:"acotubo-"+A.ti,q:"~"+Math.ceil(Lb*mar/tuboL()-1e-9),d:"Tubo conduit PVC "+A.dia+" x "+tuboLTxt()+" m (del medidor al tablero)",r:"~"+recM(Lb)+" m + "+mt+" %"});
   }
   if(!A.partial)out.push({k:acoKey("acot",A),q:"~"+up10(3*A.ad*mar)+" m",d:"Cable "+(A.al?"de aluminio":"de cobre")+" "+nm+" del transformador al medidor (dos fases y neutro)",r:"~"+recM(A.ad)+" m × 3 hilos + "+mt+" %. La distribuidora suele poner este tramo: confírmalo con ella."});
   /* el alimentador de cada edificio aparte (granja): dos fases, neutro y una tierra aparte, en tubo enterrado */
@@ -220,7 +220,7 @@ function acoBom(mar){
     var id=q.pid,cn=acoNom(q.cab),L=q.Lb,rz="~"+recM(L)+" m + "+mt+" %";
     out.push({k:"gfc-"+id+"-"+q.cab.replace("/","_"),q:"~"+up10(3*L*mar)+" m",d:"Cable "+hilo+" "+cn+" del medidor al tablero de la granja «"+q.nom+"» (dos fases y neutro)",r:rz.replace("m +","m × 3 hilos +")});
     out.push({k:"gft-"+id+"-"+q.egc,q:"~"+up10(L*mar)+" m",d:"Cable de cobre #"+q.egc+" para la tierra de equipos de la granja «"+q.nom+"» (va con las fases)",r:rz});
-    out.push({k:"gfd-"+id+"-"+q.ti,q:"~"+Math.ceil(L*mar/3),d:"Tubo conduit PVC "+q.dia+" x 3 m, enterrado al menos 45 cm (granja «"+q.nom+"»)",r:rz});
+    out.push({k:"gfd-"+id+"-"+q.ti,q:"~"+Math.ceil(L*mar/tuboL()-1e-9),d:"Tubo conduit PVC "+q.dia+" x "+tuboLTxt()+" m, enterrado al menos 45 cm (granja «"+q.nom+"»)",r:rz});
     out.push({k:"gfs-"+id,q:"1",d:"Desconectador principal de "+motSw(q.Ib)+" A a la vista del tablero de la granja «"+q.nom+"»",r:"pastilla de "+q.brk+" A (NEC 225.31)"});
     out.push({k:"gfe-"+id,q:"1",d:"Varilla de cobre 5/8\" x 8' con conector, para la tierra propia del edificio de la granja «"+q.nom+"»",r:"NEC 250.32: el neutro no se une a la tierra en ese edificio"});
   });

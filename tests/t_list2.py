@@ -32,8 +32,8 @@ with sync_playwright() as p:
     # params: change m to 8
     pg.fill('#bom .par >> nth=0 >> input', '8'); pg.press('#bom .par >> nth=0 >> input','Enter'); pg.wait_for_timeout(100)
     tubo = pg.evaluate("document.querySelector('#bom [data-k=tubo] .q').textContent")
-    # 18 salidas * 8 m *1.1 / 3 = 52.8 -> 53
-    ok('tubo recomputed with 8 m', tubo in ('~53','53'), tubo)
+    # 18 salidas * 8 m *1.1 / 2 (tubos de 2 m) = 79.2 -> 80
+    ok('tubo recomputed with 8 m', tubo in ('~80','80'), tubo)
     # notes
     pg.fill('#bom textarea', 'Ojo con la altura de las tomas\nMedir otra vez la cocina'); pg.press('#bom textarea', 'Tab'); pg.wait_for_timeout(80)
     e.shot('t_list2_a')

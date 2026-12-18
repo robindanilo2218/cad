@@ -61,7 +61,7 @@ with sync_playwright() as p:
     ok('placas especiales = 5', rows['plX']['q']=='5', rows.get('plX'))
     m = S['par']['m']; mar = 1+S['par']['mar']/100
     rutas = 30+3
-    ok('tubo uses salidas + baja tensión', rows['tubo']['q']=='~%d' % round(rutas*m*mar/3), rows['tubo'])
+    ok('tubo uses salidas + baja tensión', rows['tubo']['q']=='~%d' % math.ceil(rutas*m*mar/2-1e-9), rows['tubo'])
     up10 = lambda x: math.ceil(x/10-1e-9)*10
     ok('cable #12 (10 tomas + gfci + bomba)', rows['c12']['q']=='~%d m' % up10(12*m*3*mar), rows['c12'])
     ok('cable #14 (3 luces + 3 sw + 8 extras)', rows['c14']['q']=='~%d m' % up10(14*m*3*mar), rows['c14'])

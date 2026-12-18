@@ -29,6 +29,10 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Pendiente: circuitos sin tubo (cable armado o TSJ a la vista) para que la Lista no cuente tubo de más
 - Pendiente: tipo de cable también en la acometida y el alimentador de la granja (hoy son THHN de cobre o aluminio)
 - Cargas por circuito, caída de tensión y diámetro de tubo
+- Largo de cada tubo (2 m) en la Lista, también en acometida y granja
+- Registros en tramos largos (cada 15 m, ajustable): la caja octagonal de una luz cercana sirve de registro; si no hay, caja nueva en la Lista y marca en el plano
+- Pendiente: registros en la acometida y el alimentador enterrado (cajas de concreto cada cierta distancia) y llenado de caja (NEC 314.16) de la luz que sirve de registro
+- Pendiente: elegir a mano el diámetro del tubo de un circuito y compartir un tubo entre varios circuitos
 - Cajas de cada pieza y cajas de registro (octagonal, rectangular, de concreto) con su capa
 
 ---

@@ -283,6 +283,19 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Largo del tubo, diámetro y registros
+
+- Lista › «Tubo y cable» › «Largo de cada tubo»: 2 m es lo normal (se acepta de 0,5 a 12 m, también con coma: 2,5); la Lista cuenta piezas de ese largo, también en la acometida y en el alimentador de la granja
+- El diámetro sale solo, circuito por circuito: según el calibre y cuántos hilos van por el tubo (fase, neutro y tierra; 4 o 5 si hay interruptores de 3 y 4 vías), al 40 % de relleno de la tabla del NEC; en la Lista cada diámetro es una fila aparte
+- Registros: un tramo de tubo (de caja a caja, con sus bajadas) más largo que «Registro cada» (15 m es lo normal; 0 = no calcularlos) necesita una caja donde se pueda jalar el cable
+- Si una luz de techo pasa a 1,5 m o menos del recorrido, y su posición deja los dos pedazos de tubo dentro del límite, su caja octagonal sirve de registro: no suma caja y el tubo suma el desvío de ida y vuelta
+- Si no hay luz cerca, la Lista suma «Caja de registro octagonal 4" con tapa ciega (tramos de tubo largos)»
+- En la Lista, la fila de cajas octagonales dice qué luces sirven de registro (conviene caja honda: revisa el llenado de caja, NEC 314.16)
+- En el plano (Recorrido › Ver en el plano) se marca «registro»: un anillo en la luz o un cuadrito sobre el tubo
+- Se calculan en la Lista (sección «Tubo y cable») y en Recorrido, junto a las alturas; se guardan con el plano y pasan a los planos nuevos
+
+---
+
 ## Cargas por circuito
 
 - Lista › «Cargas»: cada circuito con su carga en VA y amperios contra su pastilla

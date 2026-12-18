@@ -263,7 +263,7 @@ with sync_playwright() as p:
     pg.click('#dlg .acts .bt:has-text("Cerrar")'); pg.wait_for_timeout(80)
 
     # ---- persistencia tras recargar ----
-    pg.reload(); pg.wait_for_timeout(1000)
+    pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_timeout(1000)      # (sin esa espera, Chromium sin cabeza a veces pierde lo último guardado)
     m=mc(pg)
     chk('machote survives a reload', len(m['items'])==1 and m['items'][0]['name']=='cuarto 3.5X4', [x['name'] for x in m['items']])
 

@@ -145,7 +145,7 @@ with sync_playwright() as p:
     ks = [r['k'] for r in rows]
     ok('la lista suma cable y tubo del medidor al tablero y el cable de la calle', ks == ['acoc-6-cu', 'acotubo-%d' % api("window.__plano.aco().ti"), 'acot-6-cu'], ks)
     ok('cable del medidor: 3 hilos × 2 m + 10 % → 10 m (se compra por decenas)', rows[0]['q'] == '~10 m' and 'del medidor al tablero' in rows[0]['d'], rows[0])
-    ok('el tubo: 1 pieza de 3 m, ¾"', rows[1]['q'] == '~1' and '¾"' in rows[1]['d'], rows[1])
+    ok('el tubo: 2 piezas de 2 m (2 m + 10 %), ¾"', rows[1]['q'] == '~2' and 'x 2 m' in rows[1]['d'] and '¾"' in rows[1]['d'], rows[1])
     ok('cable de la calle: 3 × 60 m + 10 % = 198 → 200 m, y dice que lo suele poner la distribuidora', rows[2]['q'] == '~200 m' and 'distribuidora' in rows[2]['r'], rows[2])
     pg.click('#tabList'); pg.wait_for_timeout(200); pg.click('#segMat') if pg.locator('#segMat').count() else None; pg.wait_for_timeout(250)
     t = pg.inner_text('#bom')
@@ -201,7 +201,7 @@ with sync_playwright() as p:
     load(pl)
     ok('lo válido se conserva (12.35 m y aluminio)', e.S()['par'].get('ad') == 12.35 and e.S()['par'].get('am') == 'al')
     va_cargas(); pg.click('#carPage button:has-text("Cobre")'); pg.wait_for_timeout(250); pg.click('#carPage button:has-text("Aluminio")'); pg.wait_for_timeout(300)
-    pg.reload(); pg.wait_for_timeout(700)
+    pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_timeout(700)      # (con menos espera Chromium sin cabeza a veces pierde lo último que se guardó)
     ok('y sigue al recargar la página', e.S()['par'].get('ad') == 12.35 and e.S()['par'].get('am') == 'al', e.S()['par'])
 
     # ---------- sin tablero no se calcula nada

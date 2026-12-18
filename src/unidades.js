@@ -29,6 +29,8 @@ function unInherit(par){
   if(P.un==="ft"||P.un==="in"||P.un==="fi"||P.un==="cm"||P.un==="mm")par.un=P.un;
   if(P.dc===0||P.dc===1||P.dc===2||P.dc===3)par.dc=P.dc;
   if(P.zc)par.zc=1;
+  if(P.tl>=.5&&P.tl<=12&&P.tl!==2)par.tl=P.tl;                                   // el largo de tubo y los registros también pasan al plano nuevo
+  if(P.rg===0||(P.rg>=3&&P.rg<=200&&P.rg!==15))par.rg=P.rg;
   if(unFrOk(P.fr)&&P.fr!==unFrDef(par.un||"m"))par.fr=P.fr;
   return par;
 }

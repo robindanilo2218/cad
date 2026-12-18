@@ -120,8 +120,8 @@ with sync_playwright() as p:
     ok('y el tubo de #6 con 3 conductores es de ¾"', c['dia'] == '¾"' and c['nc'] == 3, c['dia'])
     pg.click('#tabList'); pg.wait_for_timeout(250); pg.click('#segMat'); pg.wait_for_timeout(250)
     bom = pg.inner_text('#bom')
-    ok('la lista de materiales trae tubo de ¾" aparte', 'Tubo conduit PVC ¾" x 3 m' in bom, bom[bom.find('Tubo'):bom.find('Tubo') + 200])
-    ok('y ya no queda tubo de ½" (todo va en ¾")', 'Tubo conduit PVC ½" x 3 m' not in bom)
+    ok('la lista de materiales trae tubo de ¾" aparte', 'Tubo conduit PVC ¾" x 2 m' in bom, bom[bom.find('Tubo'):bom.find('Tubo') + 200])
+    ok('y ya no queda tubo de ½" (todo va en ¾")', 'Tubo conduit PVC ½" x 2 m' not in bom)
     vuelve_plano()
 
     # ---- 5) pastilla de 30 A con cable #12: cable corto
