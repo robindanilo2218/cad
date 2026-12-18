@@ -142,7 +142,7 @@ function ensureShape(st){
   st.wins=arrOf(st.wins).filter(function(v){return v&&okId(v.id)&&wid[v.w]&&okN(v.off)&&okN(v.len)});
   st.wins.forEach(winClean);
   st.syms=arrOf(st.syms).filter(function(s){return s&&okId(s.id)&&SYMNAME[s.t]&&okN(s.x)&&okN(s.y)});
-  st.syms.forEach(function(s){if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah});
+  st.syms.forEach(function(s){motClean(s);if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah});
   st.txts=arrOf(st.txts).filter(function(t){return t&&okId(t.id)&&typeof t.s==="string"&&okN(t.x)&&okN(t.y)});
   st.txts.forEach(function(t){
     if(!okN(t.sz)||t.sz<4||t.sz>200)t.sz=17;

@@ -83,7 +83,7 @@ function drawSym(g,s,refs){
     case "sw":swc(gg,cx,cy,op);break;
     case "tab":panelSym(gg,cx,cy,op);break;
     default:
-      if(SYMX[s.t]){xShape(gg,s.t,cx,cy,op);xLabels(g,s.t,cx,cy,op,1)}
+      if(SYMX[s.t]){xShape(gg,s.t,cx,cy,op);xLabels(g,s.t,cx,cy,op,1);if(SYMX[s.t].mot)motDecor(g,s,cx,cy,op)}
       else outlet(gg,cx,cy,op);
   }
   if(!on)scrib(g,cx,cy);

@@ -5,7 +5,7 @@
    tablero, recorre sus cajas por el camino más corto (árbol de mínima longitud) y el interruptor cuelga de una luz suya. */
 var REC_COL=["#0b8f8c","#d9730d","#7b2cbf","#c2185b","#2e7d32","#1565c0","#8a5a2b","#b8860b"];
 /* altura (m) a la que queda la caja de equipos de pared; las luces de techo no bajan */
-var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6};
+var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6,mot1:.6,mot3:.6,masa:.6,moli:.6,pica:.6,mezc:.6};
 var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","30":"30 A","2p20":"2 polos 20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A","2p50":"2 polos 50 A"};
 var REC_BRKS=["15","20","30","2p20","2p30","2p40","2p50"];   // pastillas que se pueden elegir a mano
 var REC_CABS=["14","12","10","8","6"];                       // calibres THHN que se pueden elegir a mano
@@ -14,7 +14,7 @@ function recKind(t){
   if(t==="tab")return"tab";
   if(t==="sw"||t==="sw2"||t==="sw3")return"int";
   if(t==="t120"||t==="gfci")return"toma";
-  if(t==="t240"||t==="ac"||t==="ducha"||t==="cal"||t==="est"||t==="bomba")return"ded";
+  if(t==="t240"||t==="ac"||t==="ducha"||t==="cal"||t==="est"||t==="bomba"||(SYMX[t]&&SYMX[t].mot))return"ded";
   if(t==="luz"||t==="apl"||t==="ref"||t==="emerg"||t==="lin"||t==="vent"||t==="ext")return"luz";
   return"";
 }
@@ -39,7 +39,7 @@ function recDrop(t,P,porPiso,hov){
   return porPiso?hh:Math.max(0,P.H-hh);
 }
 function recMan(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
-function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm,hh:typeof s.ah==="number"?s.ah:null}}
+function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm,hh:typeof s.ah==="number"?s.ah:null,sy:s}}
 function recRefKey(r){return String(r).replace(/\d+/,function(d){return("0000"+d).slice(-4)})}
 function recRefs(list){
   var a=list.map(function(q){return q.ref}).sort(function(x,y){return recRefKey(x)<recRefKey(y)?-1:1});
@@ -148,6 +148,11 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
   else{
     var t=boxes[0].t,sp=SYMX[t]||{};
     cab=t==="t240"?"10":(sp.cab||"12");brk=t==="t240"?"2p30":(sp.brk||"20");label=SYMNAME[t]||t;
+    /* motores: cable y pastilla salen del NEC (Art. 430 y 455), no de la ficha del tipo */
+    if(boxes.every(function(b){return b.sy&&motIs(b.t)})){
+      var mg=motGrupo(boxes.map(function(b){return b.sy}));
+      cab=mg.cab;brk=mg.brk;if(boxes.length>1)label="Motores";
+    }
   }
   var db=brk,dc=cab;   // lo que saldría solo
   /* cuántos conductores van en el tubo (fase, neutro o fase, tierra y, si hay interruptores de 2 o 3 vías, los retornos) */
@@ -270,7 +275,7 @@ function recSig(){
   var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0)];
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
-    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:""))});
+    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
   });
   return a.join(";");
 }
@@ -394,6 +399,7 @@ function recInfo(o){
     var l=R.luzOf[o.id];
     if(l)s=l.length?"prende "+(l.length>3?l.length+" luces":l.map(function(id){return refs[id]}).join(", ")):"no prende ninguna luz";
   }
+  if(motIs(o.t))s=motResumen(o);
   return[s,cn].filter(Boolean).join(" · ");
 }
 

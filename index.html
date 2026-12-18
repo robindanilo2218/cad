@@ -891,7 +891,7 @@ function ensureShape(st){
   st.wins=arrOf(st.wins).filter(function(v){return v&&okId(v.id)&&wid[v.w]&&okN(v.off)&&okN(v.len)});
   st.wins.forEach(winClean);
   st.syms=arrOf(st.syms).filter(function(s){return s&&okId(s.id)&&SYMNAME[s.t]&&okN(s.x)&&okN(s.y)});
-  st.syms.forEach(function(s){if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah});
+  st.syms.forEach(function(s){motClean(s);if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah});
   st.txts=arrOf(st.txts).filter(function(t){return t&&okId(t.id)&&typeof t.s==="string"&&okN(t.x)&&okN(t.y)});
   st.txts.forEach(function(t){
     if(!okN(t.sz)||t.sz<4||t.sz>200)t.sz=17;
@@ -1643,7 +1643,7 @@ function drawSym(g,s,refs){
     case "sw":swc(gg,cx,cy,op);break;
     case "tab":panelSym(gg,cx,cy,op);break;
     default:
-      if(SYMX[s.t]){xShape(gg,s.t,cx,cy,op);xLabels(g,s.t,cx,cy,op,1)}
+      if(SYMX[s.t]){xShape(gg,s.t,cx,cy,op);xLabels(g,s.t,cx,cy,op,1);if(SYMX[s.t].mot)motDecor(g,s,cx,cy,op)}
       else outlet(gg,cx,cy,op);
   }
   if(!on)scrib(g,cx,cy);
@@ -5822,6 +5822,10 @@ function computeBOM(){
     if(n10)Bq.push({k:"c10",q:"~"+up10(cm("10",n10)*mar)+" m",d:neuC?"Cable THHN #10":(c.t240&&!X.cab["10"])?"Cable THHN #10 (toma 240 V: dos fases y tierra)":"Cable THHN #10 (240 V: dos fases y tierra)",r:""});
     if(n8)Bq.push({k:"c8",q:"~"+up10(cm("8",n8)*mar)+" m",d:neuC?"Cable THHN #8":"Cable THHN #8 (estufa: dos fases y tierra)",r:""});
     if(n6)Bq.push({k:"c6",q:"~"+up10(cm("6",n6)*mar)+" m",d:"Cable THHN #6",r:""});
+    /* calibres más gruesos (motores y equipos grandes): una fila por calibre */
+    if(useR)Object.keys(RR.cab).filter(function(g){return CAL_ALL.indexOf(g)>=0&&["14","12","10","8","6"].indexOf(g)<0&&RR.cab[g]>0}).forEach(function(g){
+      Bq.push({k:"c"+g.replace("/","_"),q:"~"+up10(RR.cab[g]*mar)+" m",d:"Cable THHN "+acoNom(g)+" (motores y equipos grandes)",r:""});
+    });
     if(X.cab.rg6)Bq.push({k:"rg6",q:"~"+up10(X.cab.rg6*m*mar)+" m",d:"Cable coaxial RG6 (tomas de TV)",r:""});
     if(X.cab.utp)Bq.push({k:"utp",q:"~"+up10(X.cab.utp*m*mar)+" m",d:"Cable de red UTP Cat6 (tomas de datos)",r:""});
     if(X.cab.tim)Bq.push({k:"tim",q:"~"+up10(X.cab.tim*m*mar)+" m",d:"Cable de timbre #18, 2 hilos",r:""});
@@ -5840,7 +5844,7 @@ function computeBOM(){
       B15=B20=Bd20=B30=B40=0;
       neuB=RR.circuits.some(function(q){return q.ob});
       RR.circuits.forEach(function(q){
-        if(q.brk==="15")B15++;else if(q.brk==="20")B20++;else if(q.brk==="d20"){if(neuB)B20++;else Bd20++}else if(q.brk==="2p30")B30++;else if(q.brk==="2p40")B40++;else if(Bx[q.brk]!=null)Bx[q.brk]++;
+        if(q.brk==="15")B15++;else if(q.brk==="20")B20++;else if(q.brk==="d20"){if(neuB)B20++;else Bd20++}else if(q.brk==="2p30")B30++;else if(q.brk==="2p40")B40++;else if(Bx[q.brk]!=null)Bx[q.brk]++;else Bx[q.brk]=1;
       });
       RR.circuits.forEach(function(q){
         Cq.push({k:"cir"+q.n,q:q.name,d:q.label+" · pastilla "+REC_BRK[q.brk]+" · cable #"+q.cab,
@@ -5855,6 +5859,8 @@ function computeBOM(){
     if(B30>0)pa(B30,neuB?"2 polos 30 A":"2 polos 30 A (240 V"+(X.brk["2p30"]?" y equipos":"")+")");
     if(B40)pa(B40,neuB?"2 polos 40 A":"2 polos 40 A (estufa)");
     if(Bx["2p50"])pa(Bx["2p50"],"2 polos 50 A");
+    /* las pastillas de motores y equipos grandes (otros tamaños) */
+    Object.keys(Bx).filter(function(k){return k!=="30"&&k!=="2p20"&&k!=="2p50"&&Bx[k]>0}).sort(function(a,b){return parseInt(a.replace(/^2p/,""),10)-parseInt(b.replace(/^2p/,""),10)||(a<b?-1:1)}).forEach(function(k){pa(Bx[k],REC_BRK[k]||k)});
     if(parts.length)sub="sugerido: "+joinY(parts);
   }
   S.extras.forEach(function(e){D.push({k:e.id,q:String(e.qty),d:e.name,r:"",ex:e})});
@@ -5864,6 +5870,8 @@ function computeBOM(){
   if(Cq.length)secs.push({k:"C",title:"C · Tablero "+(c.tab?"("+c.tab+" en el plano)":"(por definir)"),rows:Cq,sub:sub});
   var ACB=acoBom(mar);
   if(ACB.length)secs.push({k:"M",title:"Acometida (del transformador al tablero)",rows:ACB,sub:"Cable de tres hilos (dos fases y neutro) más la tierra. Los metros del medidor al tablero salen del plano."});
+  var MTB=motBom(mar);
+  if(MTB.length)secs.push({k:"I",title:"I · Motores e instalación industrial o de granja",rows:MTB,sub:"Compra cada pieza con la placa del motor en la mano (corriente, volts y fases). La pastilla y el cable de cada motor salen en el tablero (sección C)."});
   var PIP=pipeListRows();
   if(PIP.length)secs.push({k:"T",title:"Tubería de agua y drenaje (del plano)",rows:PIP,sub:"Tubo en piezas de 6 m con "+S.par.mar+" % de desperdicio. Los codos y tees salen de las uniones entre tramos del mismo tipo."});
   var pre=[],post=[];
@@ -6956,6 +6964,8 @@ function renderInspBase(){
     box.appendChild(h("label",{class:"f"},["Altura ("+unAb()+")",inspRefs.alt]));
     if(o.ah!=null)box.appendChild(mkBtn("Altura normal","mini",function(){var c=selObj();if(c){delete c.ah;commit()}},"Volver a la altura de siempre ("+lenTextM(symAlturaDef(o.t)||0)+")"));
     if(o.t==="med")acoInspField(box);
+    if(motIs(o.t))motInspFields(box,o);
+    if(o.t==="tab")tabInspFields(box,o);
     var rk=recKind(o.t);
     if(rk==="int")box.appendChild(mkBtn("Luces que prende","",function(){startLink({link:o.id})},"Elegir qué luces prende este interruptor"));
     else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
@@ -7063,6 +7073,7 @@ function openMenu(){
   item("Diseñar símbolos y muebles…",function(){sdOpenLib()});
   item("Despiece de muebles del plano…",function(){sdOpenPlanDz()});
   item("Cuartos y pintura…",function(){roomsDlg()});
+  item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
   item("Cómo se usa",function(){openHelp()});
   if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
   item("Ver toda la hoja",function(){showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10)});
@@ -7087,7 +7098,8 @@ function openHelp(){
   var li=function(a,b){return h("li",{},[h("b",{text:a}),b])};
   d.appendChild(h("div",{class:"box"},[h("h3",{text:"Cómo se usa"}),h("ul",{class:"help"},[
     li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),
-    li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso y medidor."),
+    li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso, medidor y, en «Motores y granja», motor monofásico y trifásico, mezcladora de masa, molino de maíz, picadora de zacate y mezcladora de alimento."),
+    li("Motores y granja: ","elige el motor, ponle sus hp y cómo se alimenta en su tarjeta (1 fase 230 V o 115 V, o 3 fases con variador, convertidor rotativo o estático). En Cargas ves la corriente, el cable, la pastilla, el desconectador y la sobrecarga que pide el NEC. Para una granja o un corral aparte, haz otra hoja con su tablero, tócalo y marca «Edificio aparte» con los metros desde el medidor: sale su alimentador y la demanda del servicio. «Normas y cálculos» en el menú ⋯ explica cada regla."),
     li("Pared y medida: ","elige Pared o Medida y arrastra de un punto a otro."),
     li("Ventanas y puertas: ","toca «Ventana» o «Puerta» abajo y luego una pared. Con la abertura elegida cambias el tipo (ventana, ventana fija, puerta, puerta corrediza o hueco sin puerta), su ancho, su alto y, en las ventanas, el antepecho (del piso al borde de abajo del vidrio). En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro; se dibuja con su arco. Esas medidas son las que descuentan la pintura de cada cara de pared."),
     li("Cuartos y pintura: ","toca «Cuarto» abajo y luego dentro de un cuarto cerrado: le pones nombre y ves su área, perímetro, volumen, cada cara de pared con lo que hay que pintar (pared menos puertas y ventanas) y el techo. Un cuarto exterior (patio, balcón) no cuenta techo. En el menú, «Cuartos y pintura» junta todos con las manos y lo que rinde un galón. Si eliges con «Varias» todas las paredes de un cuarto, su nombre y los muebles de adentro se mueven, giran y copian con ellas."),
@@ -7256,14 +7268,15 @@ function bindKeys(){
    leg texto de la leyenda · sal si cuenta como salida (tubo y cable) · box caja (R 2x4, C 4x4, O octagonal) ·
    plate lleva placa · cab cable · brk pastilla · bd texto de la lista de materiales ·
    dx figura en AutoCAD (r rectángulo, q cuadrado, c círculo, t triángulo, o toma) con dw×dh · ly capa en AutoCAD. */
-var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","timb","caja","cro","crr","reg","med"];
+var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","timb","caja","cro","crr","reg","med","mot1","mot3","masa","moli","pica","mezc"];
 var XSYM_GROUPS=[
   ["Aire y equipos",["ac","vent","ext","ducha","cal","bomba","est"]],
   ["Interruptores",["sw2","sw3"]],
   ["Tomas",["gfci","tv","dat"]],
   ["Luces",["apl","ref","emerg","lin"]],
   ["Cajas de registro",["cro","crr","caja","reg"]],
-  ["Otros",["timb","med"]]
+  ["Otros",["timb","med"]],
+  ["Motores y granja",["mot1","mot3","masa","moli","pica","mezc"]]
 ];
 var SYMX={
   ac:{n:"Aire acondicionado",s:"AC",p:"AC",a:"un aire acondicionado",leg:"Aire acondicionado",sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para aire acondicionado, 240 V con desconectador (la unidad va aparte)",dx:"r",ly:"EQUIPOS",dw:.42,dh:.22},
@@ -7287,7 +7300,13 @@ var SYMX={
   cro:{n:"Registro octagonal",s:"Reg. oct.",p:"RO",a:"una caja de registro octagonal",leg:"Caja de registro octagonal",sal:0,bd:"Caja de registro octagonal 4\" con tapa ciega",dx:"c",ly:"CAJAS"},
   crr:{n:"Registro rectangular",s:"Reg. rect.",p:"RR",a:"una caja de registro rectangular",leg:"Caja de registro rectangular",sal:0,bd:"Caja de registro rectangular 2x4\" con tapa ciega",dx:"r",ly:"CAJAS",dw:.1,dh:.2},
   reg:{n:"Registro de concreto",s:"Concreto",p:"RC",a:"un registro de concreto en el suelo",leg:"Registro de concreto (en el suelo)",sal:0,bd:"Caja de registro de concreto 30x30 cm con tapa (en el suelo)",dx:"r",ly:"CAJAS",dw:.3,dh:.3},
-  med:{n:"Medidor",s:"Medidor",p:"ME",a:"un medidor",leg:"Medidor de energía",sal:0,bd:"Base de medidor (contador de energía)",dx:"r",ly:"TABLERO",dw:.3,dh:.22}
+  med:{n:"Medidor",s:"Medidor",p:"ME",a:"un medidor",leg:"Medidor de energía",sal:0,bd:"Base de medidor (contador de energía)",dx:"r",ly:"TABLERO",dw:.3,dh:.22},
+  mot1:{n:"Motor monofásico",s:"Motor 1φ",p:"MO",a:"un motor monofásico",leg:"Motor monofásico",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para motor monofásico (caja con flexible hermético; el desconectador va a la vista del motor)",dx:"c",ly:"EQUIPOS"},
+  mot3:{n:"Motor trifásico",s:"Motor 3φ",p:"MT",a:"un motor trifásico (con convertidor de fases)",leg:"Motor trifásico con convertidor de fases",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para motor trifásico con convertidor de fases (caja con flexible hermético)",dx:"c",ly:"EQUIPOS"},
+  masa:{n:"Mezcladora de masa",s:"Masa",p:"MS",a:"una mezcladora de masa",leg:"Mezcladora de masa (motor)",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para mezcladora de masa (motor con desconectador a la vista)",dx:"c",ly:"EQUIPOS"},
+  moli:{n:"Molino de maíz",s:"Molino",p:"MM",a:"un molino de maíz",leg:"Molino de maíz (motor)",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para molino de maíz (motor con desconectador a la vista)",dx:"c",ly:"EQUIPOS"},
+  pica:{n:"Picadora de zacate",s:"Picadora",p:"PZ",a:"una picadora de zacate",leg:"Picadora de zacate (motor)",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para picadora de zacate (motor con desconectador a la vista)",dx:"c",ly:"EQUIPOS"},
+  mezc:{n:"Mezcladora de alimento",s:"Mezcladora",p:"MX",a:"una mezcladora de alimento",leg:"Mezcladora de alimento (motor)",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para mezcladora de alimento (motor con desconectador a la vista)",dx:"c",ly:"EQUIPOS"}
 };
 /* las cajas de registro tienen su propia capa («Cajas»); todo lo demás va en «Símbolos» */
 var LAYBOX={caja:1,cro:1,crr:1,reg:1};
@@ -7361,6 +7380,10 @@ function xShape(g,t,cx,cy,op){
     case "crr":xRect(g,cx,cy,8,13,op);break;
     case "reg":xRect(g,cx,cy,13,13,op);xRect(g,cx,cy,8.5,8.5,op);break;
     case "med":xRect(g,cx,cy,14,10.5,op);break;
+    case "mot1":case "mot3":circ(g,cx,cy,13,RED,1.9,op);break;
+    case "masa":case "moli":case "pica":case "mezc":
+      circ(g,cx,cy,13,RED,1.9,op);ln(g,cx-15.5,cy+15.5,cx+15.5,cy+15.5,RED,2.4,{amp:.2,single:true,over:.5,op:op});
+      break;
     default:outlet(g,cx,cy,op);
   }
 }
@@ -7381,6 +7404,12 @@ function xLabels(g,t,cx,cy,op,k){
     case "crr":xLab(g,cx,cy,"R",12*k,op);break;
     case "reg":xLab(g,cx,cy,"RC",9.5*k,op);break;
     case "med":xLab(g,cx,cy,"kWh",9.5*k,op);break;
+    case "mot1":xLab(g,cx,cy,"M",15*k,op);break;
+    case "mot3":xLab(g,cx,cy-3*k,"M",12.5*k,op);xLab(g,cx,cy+6.5*k,"3~",8.5*k,op);break;
+    case "masa":xLab(g,cx,cy,"MA",11*k,op);break;
+    case "moli":xLab(g,cx,cy,"MM",11*k,op);break;
+    case "pica":xLab(g,cx,cy,"PZ",11*k,op);break;
+    case "mezc":xLab(g,cx,cy,"MX",11*k,op);break;
   }
 }
 /* el dibujo suelto, como código SVG (para botones y para la paleta) */
@@ -8910,7 +8939,8 @@ var SYM_BOX={
   cal:[-12.5,-12.5,12.5,12.5],bomba:[-12.5,-12.5,12.5,12.5],est:[-13,-13,13,13],sw2:[-13,-15,12,15],
   sw3:[-9.5,-15,15,15],tv:[-13,-10,13,10],dat:[-13.5,-12.5,13.5,9.5],apl:[-15.5,-10,15.5,15],
   ref:[-15,-15,15,15],emerg:[-14.5,-11,14.5,10.5],lin:[-18.5,-6,18.5,6],timb:[-10.5,-10,10.5,11.5],
-  caja:[-10,-10,10,10],med:[-14.5,-11,14.5,11]
+  caja:[-10,-10,10,10],med:[-14.5,-11,14.5,11],
+  mot1:[-14,-14,14,14],mot3:[-14,-14,14,14],masa:[-15.5,-14,15.5,16.5],moli:[-15.5,-14,15.5,16.5],pica:[-15.5,-14,15.5,16.5],mezc:[-15.5,-14,15.5,16.5]
 };
 function symBox(s){
   if(s.t==="luz"){var r=(+s.r||13)+1;return[-r,-r,r,r]}
@@ -10610,7 +10640,7 @@ function mosBack(live){
    tablero, recorre sus cajas por el camino más corto (árbol de mínima longitud) y el interruptor cuelga de una luz suya. */
 var REC_COL=["#0b8f8c","#d9730d","#7b2cbf","#c2185b","#2e7d32","#1565c0","#8a5a2b","#b8860b"];
 /* altura (m) a la que queda la caja de equipos de pared; las luces de techo no bajan */
-var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6};
+var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6,mot1:.6,mot3:.6,masa:.6,moli:.6,pica:.6,mezc:.6};
 var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","30":"30 A","2p20":"2 polos 20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A","2p50":"2 polos 50 A"};
 var REC_BRKS=["15","20","30","2p20","2p30","2p40","2p50"];   // pastillas que se pueden elegir a mano
 var REC_CABS=["14","12","10","8","6"];                       // calibres THHN que se pueden elegir a mano
@@ -10619,7 +10649,7 @@ function recKind(t){
   if(t==="tab")return"tab";
   if(t==="sw"||t==="sw2"||t==="sw3")return"int";
   if(t==="t120"||t==="gfci")return"toma";
-  if(t==="t240"||t==="ac"||t==="ducha"||t==="cal"||t==="est"||t==="bomba")return"ded";
+  if(t==="t240"||t==="ac"||t==="ducha"||t==="cal"||t==="est"||t==="bomba"||(SYMX[t]&&SYMX[t].mot))return"ded";
   if(t==="luz"||t==="apl"||t==="ref"||t==="emerg"||t==="lin"||t==="vent"||t==="ext")return"luz";
   return"";
 }
@@ -10644,7 +10674,7 @@ function recDrop(t,P,porPiso,hov){
   return porPiso?hh:Math.max(0,P.H-hh);
 }
 function recMan(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
-function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm,hh:typeof s.ah==="number"?s.ah:null}}
+function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm,hh:typeof s.ah==="number"?s.ah:null,sy:s}}
 function recRefKey(r){return String(r).replace(/\d+/,function(d){return("0000"+d).slice(-4)})}
 function recRefs(list){
   var a=list.map(function(q){return q.ref}).sort(function(x,y){return recRefKey(x)<recRefKey(y)?-1:1});
@@ -10753,6 +10783,11 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
   else{
     var t=boxes[0].t,sp=SYMX[t]||{};
     cab=t==="t240"?"10":(sp.cab||"12");brk=t==="t240"?"2p30":(sp.brk||"20");label=SYMNAME[t]||t;
+    /* motores: cable y pastilla salen del NEC (Art. 430 y 455), no de la ficha del tipo */
+    if(boxes.every(function(b){return b.sy&&motIs(b.t)})){
+      var mg=motGrupo(boxes.map(function(b){return b.sy}));
+      cab=mg.cab;brk=mg.brk;if(boxes.length>1)label="Motores";
+    }
   }
   var db=brk,dc=cab;   // lo que saldría solo
   /* cuántos conductores van en el tubo (fase, neutro o fase, tierra y, si hay interruptores de 2 o 3 vías, los retornos) */
@@ -10875,7 +10910,7 @@ function recSig(){
   var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0)];
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
-    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:""))});
+    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
   });
   return a.join(";");
 }
@@ -10999,6 +11034,7 @@ function recInfo(o){
     var l=R.luzOf[o.id];
     if(l)s=l.length?"prende "+(l.length>3?l.length+" luces":l.map(function(id){return refs[id]}).join(", ")):"no prende ninguna luz";
   }
+  if(motIs(o.t))s=motResumen(o);
   return[s,cn].filter(Boolean).join(" · ");
 }
 
@@ -11684,7 +11720,7 @@ function facilTexto(){
     "- \"puertas\" y \"ventanas\" sueltas (en paredes que no son de un cuarto): {\"x\",\"y\",\"ancho\",\"alto\",\"antepecho\",\"tipo\",\"abre\",\"bisagra\"} con x,y en el centro, sobre la pared. En una puerta \"abre\" es arriba|abajo|izquierda|derecha (hacia dónde gira la hoja) o \"hacia\":\"nombre del cuarto\".",
     "- \"escaleras\": {\"x\",\"y\",\"largo\",\"ancho\",\"escalones\",\"direccion\":\"derecha|izquierda|arriba|abajo\",\"nombre\"}, x,y al centro; largo va en el sentido en que se sube.",
     "- \"muebles\": {\"t\",\"x\",\"y\",\"ancho\",\"largo\",\"giro\",\"nombre\"}, x,y al centro; ancho va en x y largo en y (antes de girar). \"t\": refrigerador, estufa, fregadero, gabinetes, inodoro, lavamanos, ducha, tina, lavadora, secadora, pila, cama matrimonial, cama sencilla, closet, mesa, sofa, escritorio, banca o mueble.",
-    "- \"simbolos\": {\"t\",\"x\",\"y\"}. Tipos de \"t\": luz (luminaria de techo), t120 (toma 120 V), t240 (toma 240 V), sw (interruptor sencillo), tab (tablero), sw2 (interruptor doble), sw3 (interruptor de 3 vías), gfci (toma GFCI), tv, dat (datos), apl (luz de pared), ac (aire acondicionado), vent (ventilador de techo), ext (extractor), ducha, cal (calentador de agua), bomba, est (estufa eléctrica), ref (reflector exterior), emerg (luz de emergencia), lin (luminaria lineal), timb (timbre), caja (caja de paso), med (medidor). Las tomas, los interruptores y el tablero se pegan solos a la pared más cercana.",
+    "- \"simbolos\": {\"t\",\"x\",\"y\"}. Tipos de \"t\": luz (luminaria de techo), t120 (toma 120 V), t240 (toma 240 V), sw (interruptor sencillo), tab (tablero), sw2 (interruptor doble), sw3 (interruptor de 3 vías), gfci (toma GFCI), tv, dat (datos), apl (luz de pared), ac (aire acondicionado), vent (ventilador de techo), ext (extractor), ducha, cal (calentador de agua), bomba, est (estufa eléctrica), ref (reflector exterior), emerg (luz de emergencia), lin (luminaria lineal), timb (timbre), caja (caja de paso), med (medidor), mot1 (motor monofásico), mot3 (motor trifásico con convertidor), masa (mezcladora de masa), moli (molino de maíz), pica (picadora de zacate), mezc (mezcladora de alimento). Las tomas, los interruptores y el tablero se pegan solos a la pared más cercana.",
     "- \"textos\": {\"x\",\"y\",\"s\"} para notas sueltas. \"notas\": lista de textos con lo que supusiste o no se leía bien (salen en la Lista).",
     "- \"cajetin\" (solo si el plano lo trae): {\"obra\",\"ubicacion\",\"dibujo\",\"fecha\",\"rev\"}; si no se leen, no inventes. \"norte\" (solo si trae flecha): grados hacia donde apunta, desde arriba y en sentido del reloj.",
     "- Varios pisos: \"niveles\": [{\"nombre\":\"Planta baja\",\"techo\",\"cuartos\":[…],\"paredes\":[…],\"puertas\":[…],\"ventanas\":[…],\"escaleras\":[…],\"muebles\":[…],\"simbolos\":[…]}, {\"nombre\":\"Planta alta\",…}] con las mismas coordenadas de la casa.",
@@ -12618,6 +12654,8 @@ function calcDia(cab,nc){
   return CAL_TUBOS[CAL_TUBOS.length-1][0];
 }
 function calcVA(t){var v=S.cv&&S.cv[t];return(typeof v==="number"&&v>=0&&v<=100000)?v:(CAL_VA[t]||0)}
+/* la de una pieza del plano: un motor trae la suya (sale de sus hp y fases); lo demás, la que supones por tipo */
+function calcVAs(s){return motIs(s.t)?motCirc(s).va:calcVA(s.t)}
 function calcFmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
 function calcDec(n,d){var k=Math.pow(10,d);return(Math.round(n*k)/k).toFixed(d)}
 /* calibre más fino que aguanta esa pastilla */
@@ -12634,14 +12672,16 @@ function calcCompute(){
   if(!R||!R.ok)return out;
   var by={},refs=computeRefs(),views=hojaViews(),pans={},orden=[];
   views.forEach(function(v){v.syms.forEach(function(s){by[s.id]=s})});
-  function carga(id){var s=by[id];return s&&s.on!==0?calcVA(s.t):0}
+  function carga(id){var s=by[id];return s&&s.on!==0?calcVAs(s):0}
   R.circuits.forEach(function(c){
-    var v=/^2p/.test(c.brk)?240:120,amps=parseInt(String(c.brk).replace(/^(2p|d)/,""),10)||15,va=0,cont=false;
+    var v=/^2p/.test(c.brk)?240:120,amps=parseInt(String(c.brk).replace(/^(2p|d)/,""),10)||15,va=0,cont=false,ms=[];
     c.ids.forEach(function(id){
       var s=by[id];if(!s)return;
       if(CAL_VA[s.t]!=null)out.tipos[s.t]=(out.tipos[s.t]||0)+1;
-      var q=calcVA(s.t);if(q>0){va+=q;if(CAL_CONT[s.t])cont=true}
+      if(s.on!==0&&motIs(s.t))ms.push(s);
+      var q=calcVAs(s);if(q>0){va+=q;if(CAL_CONT[s.t])cont=true}
     });
+    var mot=ms.length&&ms.length===c.ids.length?motGrupo(ms):null;   // un circuito solo de motores se calcula con el Art. 430
     /* el árbol del circuito: de cada caja, de cuál cuelga y cuántos metros; la corriente de un tramo es la de todo lo que queda más allá */
     var kids={},par={},sub={};
     c.segs.forEach(function(sg){if(sg.leaf)return;(kids[sg.a]=kids[sg.a]||[]).push(sg.b);par[sg.b]={a:sg.a,m:sg.m||0}});
@@ -12660,20 +12700,22 @@ function calcCompute(){
     });
     var vd=worst?worst.vd:0,L=worst?worst.L:trunk,vdp=vd/v*100,I=va/v,pct=amps?I/amps*100:0,lim=cont?.8:1;
     var est=I>amps+1e-9?"sobre":(I>amps*lim+1e-9?"alto":"ok"),msgs=[],sug="";
-    var corto=!!(CAL_AMP[c.cab]&&amps>CAL_AMP[c.cab]);
+    /* un motor puede tener pastilla mayor que el cable que aguanta (430.52); ahí lo que cuenta es que el cable aguante el 125 % de su corriente */
+    var corto=mot?(motAmp(c.cab)<mot.cond-1e-9):!!(CAL_AMP[c.cab]&&amps>CAL_AMP[c.cab]);
     if(vdp>CAL_MAXVD){
       /* el cable más fino, de los que hay más gruesos que este, con el que ya no pasa del límite */
-      for(var i=CAL_CALS.indexOf(c.cab)+1;i<CAL_CALS.length&&!sug;i++)if(vdp*CAL_OHM[CAL_CALS[i]]/r1<=CAL_MAXVD+1e-9)sug=CAL_CALS[i];
+      for(var i=CAL_ALL.indexOf(c.cab)+1;i<CAL_ALL.length&&!sug;i++)if(vdp*CAL_OHM[CAL_ALL[i]]/r1<=CAL_MAXVD+1e-9)sug=CAL_ALL[i];
     }
     if(est==="sobre")msgs.push("Pasa de la pastilla: "+calcDec(I,1)+" A en una de "+amps+" A. Pasa piezas a otro circuito.");
     else if(est==="alto")msgs.push("Pasa el 80 % de la pastilla en carga continua ("+Math.round(pct)+" %). Conviene repartir las piezas en dos circuitos.");
-    if(corto)msgs.push("Una pastilla de "+amps+" A pide cable #"+calcCabPara(amps)+" o más grueso (este lleva #"+c.cab+").");
+    if(corto&&mot)msgs.push("El motor pide cable de al menos "+calcDec(mot.cond,1)+" A (el 125 % de su corriente): #"+motCal(mot.cond).cab+" o más grueso (este lleva #"+c.cab+").");
+    else if(corto)msgs.push("Una pastilla de "+amps+" A pide cable #"+calcCabPara(amps)+" o más grueso (este lleva #"+c.cab+").");
     if(vdp>CAL_MAXVD)msgs.push("La caída pasa del "+CAL_MAXVD+" %"+(sug?": con cable #"+sug+" baja a "+calcDec(vdp*CAL_OHM[sug]/r1,1)+" %.":": acerca el tablero o parte el circuito."));
     var lv=(est==="sobre"||corto)?2:((est==="alto"||vdp>CAL_MAXVD)?1:0);
     var st=est==="sobre"?"sobrecargado":corto?"cable corto":est==="alto"?"al límite":vdp>CAL_MAXVD?"mucha caída":"bien";
     var q={n:c.n,name:c.name,label:c.label,panel:c.panel,pid:c.pid,h:c.h,kind:c.kind,brk:c.brk,amps:amps,cab:c.cab,v:v,va:va,I:I,pct:pct,cont:cont,est:est,
       vd:vd,vdp:vdp,L:L,far:worst&&worst.id?(refs[worst.id]||""):"",sug:sug,dia:c.dia,nc:c.nc,tubo:c.tubo,sal:c.sal,fix:c.fix,ids:c.ids,
-      msgs:msgs,lv:lv,st:st,ph:""};
+      msgs:msgs,lv:lv,st:st,ph:"",mot:mot};
     out.circuits.push(q);
     if(lv)out.malos++;
     var P=pans[c.pid];
@@ -12691,8 +12733,12 @@ function calcCompute(){
     P.dif=Math.max(P.A,P.B)>0?Math.abs(P.A-P.B)/Math.max(P.A,P.B)*100:0;
     out.panels.push(P);out.va+=P.va;out.A+=P.A;out.B+=P.B;
   });
-  /* acometida orientativa: los primeros 10 kVA al 100 % y el resto al 40 % (método opcional del NEC para viviendas) */
-  out.dem=out.va<=10000?out.va:10000+(out.va-10000)*.4;
+  /* acometida orientativa: los primeros 10 kVA al 100 % y el resto al 40 % (método opcional del NEC para viviendas);
+     los tableros marcados «edificio aparte» (granja) se suman por las tablas 220.102 y 220.103 */
+  var gr=motGranja(pans,orden,by);
+  out.casaVA=gr.casaVA;out.demCasa=gr.casaVA<=10000?gr.casaVA:10000+(gr.casaVA-10000)*.4;
+  out.gr=gr.list.length?gr:null;
+  out.dem=out.demCasa+(out.gr?out.gr.dem*240:0);
   out.main=CAL_MAIN[CAL_MAIN.length-1];
   for(var j=0;j<CAL_MAIN.length;j++)if(CAL_MAIN[j]>=out.dem/240-1e-9){out.main=CAL_MAIN[j];break}
   out.aco=acoCompute(out,views,refs,pans,orden);
@@ -12713,7 +12759,10 @@ function calcResumen(C,sinAco){
   if(!sinAco&&C.aco){acoLines(C.aco).forEach(function(t){L.push(t)});C.aco.msgs.forEach(function(t){L.push(t)});C.aco.bad.forEach(function(t){L.push(t)})}
   return L;
 }
-function calcLinea2(c){return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A de "+c.amps+" A ("+Math.round(c.pct)+" %) · "+c.v+" V · fase "+c.ph}
+function calcLinea2(c){
+  if(c.mot)return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A en marcha · pastilla de "+c.amps+" A · "+c.v+" V · fase "+c.ph;
+  return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A de "+c.amps+" A ("+Math.round(c.pct)+" %) · "+c.v+" V · fase "+c.ph;
+}
 function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable #"+c.cab+" · tubo "+c.dia+(c.vdTot!=null?" · total "+calcDec(c.vdTot,1)+" % desde el transformador":"")}
 
 /* ---------- pestaña «Cargas» de la Lista ---------- */
@@ -12722,6 +12771,7 @@ function calcCard(c){
   var kids=[h("div",{class:"c1"},[h("b",{text:c.name}),h("span",{class:"cn",text:c.label+(c.fix?" · fijo":"")}),h("span",{class:"st",text:c.st}),b])];
   kids.push(h("div",{class:"c2",text:calcLinea2(c)}));
   kids.push(h("div",{class:"c3",text:calcLinea3(c)}));
+  if(c.mot)motLineas(c.mot).forEach(function(m){kids.push(h("div",{class:"c3",text:m}))});
   c.msgs.forEach(function(m){kids.push(h("div",{class:"c4",text:m}))});
   return h("div",{class:"cc lv"+c.lv,"data-n":String(c.n)},kids);
 }
@@ -12773,9 +12823,12 @@ function renderCargas(){
     "Pastilla: lo continuo (luces, aire, calentadores, bombas) hasta el 80 %; tomas y estufa hasta el 100 %.",
     "Caída: de la pastilla a la caja más lejana, con la corriente que pasa por cada tramo del tubo. Lo recomendado es no pasar del "+CAL_MAXVD+" %.",
     "Tubo: PVC cédula 40 hasta el 40 % de relleno con fase, neutro (o segunda fase) y tierra del mismo calibre.",
+    "Motores: la corriente sale de las tablas 430.248 y 430.250 del NEC; el cable aguanta el 125 %, la pastilla llega hasta el 250 % y, con convertidor de fases, el cable y la pastilla de la red salen del 125 % de la entrada del convertidor (455.6 y 455.7).",
+    "Granja: en el tablero de un edificio aparte, marca «Edificio aparte» y escribe sus metros desde el medidor. Su demanda sale de la tabla 220.102 y la de todos los edificios juntos, de la 220.103; la casa se suma aparte.",
     "Acometida: tú escribes los metros del transformador (o poste) al medidor; del medidor al tablero salen del plano, por los ejes y con la diferencia de altura. El cable aguanta la pastilla principal (NEC 310.16, 75 °C) y no pasa del "+ACO_MAXVD+" % de caída; sumada a la del circuito, la total no debe pasar del "+ACO_TOTVD+" %.",
     "Son cálculos de referencia para armar el machote: el diseño final lo confirma quien lo firma."
   ].forEach(function(t){host.appendChild(h("div",{class:"note",text:"- "+t}))});
+  host.appendChild(mkBtn("Normas y cálculos (NEC, NFPA)…","mini",openNormas,"Ver las normas que aplica el editor"));
 }
 function calcPonVA(t,v){
   if(!S.cv)S.cv={};
@@ -12797,6 +12850,7 @@ function calcItems(){
     }
     P.list.forEach(function(c){
       var l=[c.name+" · "+c.label+" · "+REC_BRK[c.brk]+" · #"+c.cab,calcLinea2(c),calcLinea3(c)];
+      if(c.mot)motLineas(c.mot).forEach(function(m){wrapW(m,14.5,640).forEach(function(x){l.push(x)})});
       c.msgs.forEach(function(m){wrapW(m,14.5,640).forEach(function(x){l.push(x)})});
       it.push({t:"car",lines:l,lv:c.lv,st:c.st});
     });
@@ -12812,6 +12866,9 @@ function calcItems(){
    - Cable: el más fino que aguanta la pastilla principal (NEC 310.16, columna de 75 °C) y no pasa del 2 % de caída de tensión en todo el tramo.
    - Tubo: PVC cédula 40 del medidor al tablero, hasta el 40 % de relleno con dos fases, neutro y tierra del mismo calibre.
    - Caída total: la de la acometida más la del circuito, hasta la toma más lejana; lo recomendado es no pasar del 5 %.
+   - Granja: un tablero marcado «edificio aparte» (S.syms[].gr; su distancia al medidor, gd, en metros) lleva su propio alimentador de 4 hilos desde el
+     medidor, con el calibre que aguanta la demanda de su edificio (tabla 220.102) y no pasa del 2 % de caída; el cable del servicio aguanta la
+     casa más la granja (tabla 220.103). Sin gd, la distancia sale del plano (si el tablero está en la hoja del medidor).
    Son cálculos de referencia: la distribuidora y quien firma el diseño confirman la acometida. */
 /* calibre, Ω/km cobre, Ω/km aluminio, A cobre, A aluminio, pulg² de un conductor THHN (NEC cap. 9 tablas 5 y 8) */
 var ACO_CAL=[
@@ -12845,24 +12902,29 @@ function acoCompute(out,views,refs,pans,orden){
     if(s.on!==0&&s.t==="med")mets.push({id:s.id,ref:refs[s.id]||"",v:v,x:s.x/v.ppm,y:s.y/v.ppm,h:symAltura(s)});
   })});
   A.hasMet=mets.length>0;
-  if(!A.hasMet&&!ad)return A;
-  var I=out.dem/240,tot=out.va>0?out.va:1,k=al?2:1;
+  var farm=!!out.gr;
+  if(!A.hasMet&&!ad&&!farm)return A;
+  var I=out.dem/240,tot=out.casaVA>0?out.casaVA:1,Ic=(out.demCasa||0)/240,k=al?2:1,fo={};
+  if(out.gr)out.gr.list.forEach(function(q){fo[q.pid]=q});
   orden.forEach(function(id){
-    var Q=pans[id],v=null,s=null,m=null,L=0,best=1e18;
+    var Q=pans[id],v=null,s=null,m=null,L=0,best=1e18,F=fo[id]||null,gd=0;
     views.forEach(function(w){if(w.i===Q.h)v=w});
     if(v)v.syms.forEach(function(t){if(t.id===Q.id)s=t});
-    if(s&&A.hasMet){
+    gd=s&&s.gd>0?Number(s.gd):0;
+    if(gd>0)L=gd;                                   // la distancia que escribiste vale más que la del dibujo
+    else if(s&&A.hasMet){
       var q={v:v,x:s.x/v.ppm,y:s.y/v.ppm,h:symAltura(s)};
       mets.forEach(function(mm){var d=acoTramo(mm,q,P);if(d<best){best=d;m=mm}});
       L=best;
     }
-    A.per.push({pid:id,ref:Q.ref,h:Q.h,Lb:L,Ib:I*Q.va/tot,met:m,vdB:0,vd:0});
+    var nom=hojaCount()>1&&hojaViews()[Q.h]?hojaViews()[Q.h].n:Q.ref;
+    A.per.push({pid:id,ref:Q.ref,nom:nom,h:Q.h,Lb:L,Ib:F?F.dem:Ic*Q.va/tot,farm:!!F,gd:gd,todo:F?F.todo:0,total:F?F.total:0,imax:F?F.imax:0,met:m,vdB:0,vd:0});
   });
   if(!A.per.length)return A;
   /* caída (%) del tablero que más pierde con ese calibre */
   function drop(cab){
     var r=acoRow(cab)[k],w=0;
-    A.per.forEach(function(q){var d=2*r/1000*(ad*I+q.Lb*q.Ib)/240*100;if(d>w)w=d});
+    A.per.forEach(function(q){var d=2*r/1000*(ad*I+(q.farm?0:q.Lb*q.Ib))/240*100;if(d>w)w=d});
     return w;
   }
   var need=out.main,first=-1,pick=-1,i,amp;
@@ -12879,10 +12941,26 @@ function acoCompute(out,views,refs,pans,orden){
   A.ti=acoTuboIdx(cab,4);A.dia=ACO_TUBOS[A.ti][0];
   A.vdA=2*r/1000*ad*I/240*100;
   A.vd=0;
-  A.per.forEach(function(q){q.vdB=2*r/1000*q.Lb*q.Ib/240*100;q.vd=A.vdA+q.vdB;if(q.vd>A.vd)A.vd=q.vd});
+  A.per.forEach(function(q){
+    if(q.farm){
+      /* el alimentador de un edificio aparte: su propio calibre, el más fino que aguanta su demanda y no pasa del 2 % de caída en su tramo */
+      var pk=-1,fi;
+      for(fi=0;fi<ACO_CAL.length;fi++){
+        if(ACO_CAL[fi][al?4:3]>=q.Ib-1e-9&&2*ACO_CAL[fi][k]/1000*q.Lb*q.Ib/240*100<=ACO_MAXVD+1e-9){pk=fi;break}
+      }
+      q.fail=pk<0;if(pk<0)pk=ACO_CAL.length-1;
+      q.cab=ACO_CAL[pk][0];q.amp=ACO_CAL[pk][al?4:3];q.vdB=2*ACO_CAL[pk][k]/1000*q.Lb*q.Ib/240*100;
+      q.ti=acoTuboIdx(q.cab,4);q.dia=ACO_TUBOS[q.ti][0];q.brk=motStd(q.Ib);q.egc=motEgc(q.brk);
+      if(q.fail){A.lv=2;A.bad.push("El alimentador de la granja «"+q.nom+"» no baja del "+ACO_MAXVD+" % ni con "+acoNom(q.cab)+" (queda en "+calcDec(q.vdB,1)+" %). Acerca el medidor o pon un punto de distribución más cerca.")}
+      if(!(q.Lb>0))A.msgs.push("Escribe la distancia del medidor al tablero de la granja «"+q.nom+"» (marca el tablero como edificio aparte y pon los metros).");
+    }else q.vdB=2*r/1000*q.Lb*q.Ib/240*100;
+    q.vd=A.vdA+q.vdB;if(!q.farm&&q.vd>A.vd)A.vd=q.vd;   // A.vd: la caída hasta el tablero más lejano de la casa (la de cada granja va aparte)
+  });
+  if(!A.per.some(function(q){return!q.farm}))A.vd=A.vdA;
   if(pick!==first&&!A.fail)A.msgs.push("Por la distancia el cable sube de "+acoNom(ACO_CAL[first][0])+" a "+acoNom(cab)+": con "+acoNom(ACO_CAL[first][0])+" la caída sería "+calcDec(drop(ACO_CAL[first][0]),1)+" %.");
   if(A.fail){A.lv=2;A.bad.push("Ni con "+acoNom(cab)+" baja del "+ACO_MAXVD+" % (queda en "+calcDec(A.vd,1)+" %). Acerca el medidor al transformador o pide a la distribuidora un poste más cerca.")}
   if(!ad)A.msgs.push("Escribe la distancia del transformador (o del poste) al medidor para sumar el tramo de la calle.");
+  if(out.gr){A.gr=out.gr;A.Ic=Ic}
   A.ok=true;
   return A;
 }
@@ -12895,15 +12973,18 @@ function acoTotales(out){
     var q=by[P.id];if(!q)return;
     P.list.forEach(function(c){
       c.vdTot=q.vd+c.vdp;
-      if(!A.worst||c.vdTot>A.worst.v+1e-9)A.worst={v:c.vdTot,name:c.name,acom:q.vd,cir:c.vdp};
+      if(!A.worst||c.vdTot>A.worst.v+1e-9)A.worst={v:c.vdTot,name:c.name,acom:q.vd,cir:c.vdp,farm:!!q.farm};
       if(c.vdTot>ACO_TOTVD+1e-9){
-        c.msgs.push("Con la acometida la caída total llega al "+calcDec(c.vdTot,1)+" % y pasa del "+ACO_TOTVD+" %: sube el cable del circuito o el de la acometida.");
+        c.msgs.push("Con la acometida"+(q.farm?" y el alimentador de la granja":"")+" la caída total llega al "+calcDec(c.vdTot,1)+" % y pasa del "+ACO_TOTVD+" %: sube el cable del circuito o el de la acometida"+(q.farm?" o el del alimentador":"")+".");
         if(c.lv<1){c.lv=1;c.st="mucha caída total";out.malos++}
       }
     });
   });
 }
-function acoFar(A){var f=A.per[0];A.per.forEach(function(q){if(q.Lb>f.Lb)f=q});return f}
+function acoFar(A){
+  var l=A.per.filter(function(q){return!q.farm});if(!l.length)l=A.per;
+  var f=l[0];l.forEach(function(q){if(q.Lb>f.Lb)f=q});return f;
+}
 /* los textos de la acometida (los usan la pantalla de Cargas y el PDF) */
 function acoLines(A){
   var L=[];
@@ -12911,7 +12992,12 @@ function acoLines(A){
   var far=acoFar(A),cab=acoNom(A.cab)+" de "+A.mat+" ("+A.amp+" A)";
   if(A.partial)L.push("Medidor → tablero"+(A.per.length>1?" (el más lejano)":"")+": "+acoM(far.Lb)+" m · cable "+cab+" · tubo "+A.dia+" · caída "+calcDec(far.vdB,1)+" %.");
   else L.push("Acometida: "+acoM(A.ad+far.Lb)+" m ("+acoM(A.ad)+" m del transformador al medidor"+(A.hasMet?" + "+acoM(far.Lb)+" m del medidor al tablero":", sin medidor en el plano")+") · cable "+cab+" · caída "+calcDec(A.vd,1)+" % (lo recomendado es no pasar del "+ACO_MAXVD+" %)"+(A.hasMet?" · tubo "+A.dia+" del medidor al tablero":"")+".");
-  if(A.worst)L.push("Caída total hasta la toma más lejana ("+A.worst.name+"): acometida "+calcDec(A.worst.acom,1)+" % + circuito "+calcDec(A.worst.cir,1)+" % = "+calcDec(A.worst.v,1)+" % (lo recomendado es no pasar del "+ACO_TOTVD+" %).");
+  A.per.forEach(function(q){
+    if(!q.farm)return;
+    L.push("Granja «"+q.nom+"»: "+(q.Lb>0?acoM(q.Lb)+" m desde el medidor":"sin distancia")+" · demanda "+calcDec(q.Ib,0)+" A por la tabla 220.102 ("+calcDec(q.todo,0)+" A si todo corre a la vez) · alimentador de 4 hilos "+acoNom(q.cab)+" de "+A.mat+" ("+q.amp+" A) con tierra #"+q.egc+" · pastilla de "+q.brk+" A · tubo "+q.dia+" · caída "+calcDec(q.vdB,1)+" % (lo recomendado es no pasar del "+ACO_MAXVD+" %) · con la acometida "+calcDec(q.vd,1)+" %.");
+  });
+  if(A.gr)L.push("Servicio: casa "+calcDec(A.Ic,0)+" A + granja "+calcDec(A.gr.dem,0)+" A (tabla 220.103: el edificio mayor al 100 %, el segundo al 75 %, el tercero al 65 %, los demás al 50 %) = "+calcDec(A.I,0)+" A.");
+  if(A.worst)L.push("Caída total hasta la toma más lejana ("+A.worst.name+"): acometida"+(A.worst.farm?" y alimentador de la granja":"")+" "+calcDec(A.worst.acom,1)+" % + circuito "+calcDec(A.worst.cir,1)+" % = "+calcDec(A.worst.v,1)+" % (lo recomendado es no pasar del "+ACO_TOTVD+" %).");
   return L;
 }
 function acoPonMedidor(){$("tabPlan").click();setTool("med")}
@@ -12936,6 +13022,16 @@ function acoCard(host,C){
     mt.appendChild(mkBtn(o[0],"mini"+(acoAl()===o[1]?" on":""),function(){if(o[1])S.par.am="al";else delete S.par.am;commit()},"Cable de "+o[0].toLowerCase()));
   });
   host.appendChild(mt);
+  (A.per||[]).forEach(function(q){if(q.farm)host.appendChild(acoFarmRow(q))});
+  if(C.panels&&C.panels.length>1){
+    var gb=h("div",{class:"acts l",role:"group","aria-label":"Tableros que son un edificio aparte"});
+    gb.appendChild(h("small",{class:"fine avl",text:"Edificio aparte (granja):"}));
+    C.panels.forEach(function(P){
+      var on=!!(A.per||[]).filter(function(q){return q.pid===P.id&&q.farm}).length;
+      gb.appendChild(mkBtn(P.ref,"mini"+(on?" on":""),function(){motSetGr(P.id,P.h,!on)},"Tablero "+P.ref+(on?": quitar la marca de edificio aparte":": marcar como edificio aparte, con su propio alimentador desde el medidor")));
+    });
+    host.appendChild(gb);
+  }
   if(!A.hasMet){
     host.appendChild(h("div",{class:"note",text:"No hay medidor en el plano: se cuenta junto al tablero. Ponlo donde va el medidor principal y se suma el tramo hasta el tablero."}));
     host.appendChild(mkBtn("Poner el medidor en el plano","mini",acoPonMedidor,"Ir al plano con el medidor listo para ponerlo"));
@@ -12944,6 +13040,14 @@ function acoCard(host,C){
   (A.msgs||[]).forEach(function(t){host.appendChild(h("div",{class:"note",text:t}))});
   (A.bad||[]).forEach(function(t){host.appendChild(h("div",{class:"note cmal",text:t}))});
   host.appendChild(h("div",{class:"gap"}));
+}
+/* la distancia del medidor al tablero de un edificio aparte */
+function acoFarmRow(q){
+  var inp=h("input",{type:"text",inputmode:"decimal","aria-label":"Distancia del medidor al tablero "+q.ref+" en metros","data-pid":q.pid});
+  inp.value=q.gd>0?String(q.gd):"";if(!(q.gd>0)&&q.Lb>0)inp.placeholder=acoM(q.Lb);
+  inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();inp.blur()}});
+  inp.addEventListener("change",function(){if(!motSetGd(q.pid,q.h,inp.value))inp.value=q.gd>0?String(q.gd):""});
+  return h("div",{class:"avr"},[h("span",{class:"cvn",text:"Medidor → "+q.ref+" (granja)"}),inp,h("span",{class:"cvu",text:"m"})]);
 }
 /* en la barra del medidor: el mismo dato, a mano */
 function acoInspField(box){
@@ -12964,14 +13068,309 @@ function acoKey(pre,A){return pre+"-"+A.cab.replace("/","_")+"-"+(A.al?"al":"cu"
 function acoBom(mar){
   var C=calcResult(),A=C&&C.ok?C.aco:null,out=[],Lb=0,mt=S.par.mar;
   if(!A||!A.ok)return out;
-  A.per.forEach(function(q){Lb+=q.Lb});
+  A.per.forEach(function(q){if(!q.farm)Lb+=q.Lb});
   var hilo=A.al?"de aluminio":"THHN de cobre",nm=acoNom(A.cab);
   if(Lb>.05){
     out.push({k:acoKey("acoc",A),q:"~"+up10(3*Lb*mar)+" m",d:"Cable "+hilo+" "+nm+" del medidor al tablero (dos fases y neutro)",r:"~"+recM(Lb)+" m × 3 hilos + "+mt+" %"});
     out.push({k:"acotubo-"+A.ti,q:"~"+Math.ceil(Lb*mar/3),d:"Tubo conduit PVC "+A.dia+" x 3 m (del medidor al tablero)",r:"~"+recM(Lb)+" m + "+mt+" %"});
   }
   if(!A.partial)out.push({k:acoKey("acot",A),q:"~"+up10(3*A.ad*mar)+" m",d:"Cable "+(A.al?"de aluminio":"de cobre")+" "+nm+" del transformador al medidor (dos fases y neutro)",r:"~"+recM(A.ad)+" m × 3 hilos + "+mt+" %. La distribuidora suele poner este tramo: confírmalo con ella."});
+  /* el alimentador de cada edificio aparte (granja): dos fases, neutro y una tierra aparte, en tubo enterrado */
+  A.per.forEach(function(q){
+    if(!q.farm||!(q.Lb>0))return;
+    var id=q.pid,cn=acoNom(q.cab),L=q.Lb,rz="~"+recM(L)+" m + "+mt+" %";
+    out.push({k:"gfc-"+id+"-"+q.cab.replace("/","_"),q:"~"+up10(3*L*mar)+" m",d:"Cable "+hilo+" "+cn+" del medidor al tablero de la granja «"+q.nom+"» (dos fases y neutro)",r:rz.replace("m +","m × 3 hilos +")});
+    out.push({k:"gft-"+id+"-"+q.egc,q:"~"+up10(L*mar)+" m",d:"Cable de cobre #"+q.egc+" para la tierra de equipos de la granja «"+q.nom+"» (va con las fases)",r:rz});
+    out.push({k:"gfd-"+id+"-"+q.ti,q:"~"+Math.ceil(L*mar/3),d:"Tubo conduit PVC "+q.dia+" x 3 m, enterrado al menos 45 cm (granja «"+q.nom+"»)",r:rz});
+    out.push({k:"gfs-"+id,q:"1",d:"Desconectador principal de "+motSw(q.Ib)+" A a la vista del tablero de la granja «"+q.nom+"»",r:"pastilla de "+q.brk+" A (NEC 225.31)"});
+    out.push({k:"gfe-"+id,q:"1",d:"Varilla de cobre 5/8\" x 8' con conector, para la tierra propia del edificio de la granja «"+q.nom+"»",r:"NEC 250.32: el neutro no se une a la tierra en ese edificio"});
+  });
   return out;
+}
+
+/* ================= MOTORES Y GRANJA: motores monofásicos y trifásicos (con convertidor de fases), edificios aparte y normas =================
+   Cada motor es un símbolo (mot1, mot3, masa, moli, pica, mezc) y lleva sus datos en la pieza:
+     mh potencia en hp · mf fases (1 o 3) · mv volts (115 o 230, solo monofásicos) · mc convertidor de fases ("vfd" variador, "rot" rotativo,
+     "est" estático) · mi corriente de entrada de la placa del convertidor, en A (opcional).
+   Lo que se calcula (NEC, Art. 430 y 455; son cálculos de referencia: el diseño final lo confirma quien lo firma):
+   - Corriente del motor: tablas 430.248 (monofásicos) y 430.250 (trifásicos), no la de la placa (430.6(A)(1)).
+   - Cable al motor: 125 % de esa corriente (430.22). Pastilla: hasta 250 % (430.52, tiempo inverso; si no cae en un tamaño, el siguiente).
+     Sobrecarga: hasta 125 % (430.32). Desconectador a la vista del motor: mínimo 115 % (430.102 y 430.110).
+   - Un motor trifásico en la red monofásica de 120/240 V va con un convertidor de fases. De la red, el cable aguanta el 125 % de la corriente de
+     entrada del convertidor (455.6; 430.122 si es variador) y la pastilla no pasa del 125 % de esa entrada (455.7). Sin la placa del convertidor,
+     la entrada se calcula: 1.73 × la corriente trifásica × 1.15 (variador), 1.10 (rotativo) o 1.25 (estático).
+   - Varios motores en un circuito (si los juntas a mano): 125 % del mayor más los demás (430.24) y la pastilla del mayor más los demás (430.62).
+   - Granja: un tablero marcado «edificio aparte» se alimenta desde el medidor con su propio alimentador de 4 hilos. Su demanda sale de la
+     tabla 220.102 (en el NEC 2026, 120.102) y la del servicio común, de la 220.103 (120.103): ver acometida.js. */
+var MOT_T1=[[.25,5.8,2.9],[.33,7.2,3.6],[.5,9.8,4.9],[.75,13.8,6.9],[1,16,8],[1.5,20,10],[2,24,12],[3,34,17],[5,56,28],[7.5,80,40],[10,100,50]];   // hp, A a 115 V, A a 230 V
+var MOT_T3=[[.5,2.2],[.75,3.2],[1,4.2],[1.5,6],[2,6.8],[3,9.6],[5,15.2],[7.5,22],[10,28],[15,42],[20,54]];                                           // hp, A a 230 V
+/* lo que trae cada tipo la primera vez que se pone */
+var MOT_TIPOS={mot1:{hp:1,f:1,c:""},mot3:{hp:3,f:3,c:"vfd"},masa:{hp:2,f:3,c:"vfd"},moli:{hp:5,f:3,c:"rot"},pica:{hp:3,f:1,c:""},mezc:{hp:3,f:3,c:"vfd"}};
+/* convertidores: nombre corto, factor de pérdidas sobre 1.73 × I trifásica, nombre largo */
+var MOT_CONV={vfd:["variador",1.15,"Variador de frecuencia (entrada monofásica 240 V, salida trifásica)"],rot:["convertidor rotativo",1.10,"Convertidor de fase rotativo"],est:["convertidor estático",1.25,"Convertidor de fase estático"]};
+var MOT_ALIM=[["1-230","1 fase 230 V"],["1-115","1 fase 115 V"],["vfd","3 fases · variador"],["rot","3 fases · rotativo"],["est","3 fases · estático"]];
+/* tamaños de pastilla normales (NEC 240.6(A)) y de desconectador */
+var MOT_STD=[15,20,25,30,35,40,45,50,60,70,80,90,100,110,125,150,175,200,225,250,300,350,400,450,500,600];
+var MOT_SW=[30,60,100,200,400,600];
+/* calibre, A (cobre THHN, NEC 310.16: columna de 60 °C hasta #1, que es lo que vale para los bornes de circuitos de 100 A o menos (110.14(C)), y de 75 °C
+   de 1/0 para arriba), Ω por km, pulg² THHN */
+var MOT_CAL=[["14",15,10.3,.0097],["12",20,6.5,.0133],["10",30,4.07,.0211],["8",40,2.55,.0366],["6",55,1.611,.0507],["4",70,1.01,.0824],["3",85,.804,.0973],["2",95,.636,.1158],
+  ["1",110,.505,.1562],["1/0",150,.4,.1855],["2/0",175,.317,.2223],["3/0",200,.251,.2679],["4/0",230,.199,.3237]];
+var CAL_ALL=MOT_CAL.map(function(q){return q[0]});
+/* tierra de equipos según la pastilla (NEC tabla 250.122, cobre) */
+var MOT_EGC=[[15,"14"],[20,"12"],[60,"10"],[100,"8"],[200,"6"],[300,"4"],[400,"3"],[500,"2"],[600,"1"],[800,"1/0"]];
+MOT_CAL.forEach(function(q){
+  if(CAL_OHM[q[0]]==null)CAL_OHM[q[0]]=q[2];
+  if(CAL_AREA[q[0]]==null)CAL_AREA[q[0]]=q[3];
+});
+CAL_MAIN.push(300,350,400);
+MOT_STD.forEach(function(n){
+  if(REC_BRK[String(n)]==null)REC_BRK[String(n)]=n+" A";
+  if(REC_BRK["2p"+n]==null)REC_BRK["2p"+n]="2 polos "+n+" A";
+});
+
+function motIs(t){return!!(SYMX[t]&&SYMX[t].mot)}
+/* al abrir un plano: lo que no sea válido en los datos de un motor o de un tablero se quita */
+function motClean(s){
+  if(!motIs(s.t)){delete s.mh;delete s.mf;delete s.mv;delete s.mc;delete s.mi}
+  else{
+    if(s.mf!==1&&s.mf!==3)delete s.mf;
+    if(typeof s.mh!=="number"||!(s.mh>0))delete s.mh;
+    if(s.mv!==115&&s.mv!==230)delete s.mv;
+    if(!MOT_CONV[s.mc])delete s.mc;
+    if(!(typeof s.mi==="number"&&s.mi>0&&s.mi<=1000))delete s.mi;else s.mi=Math.round(s.mi*10)/10;
+    if(s.mh!==undefined)s.mh=motHpFix(s.mh,s.mf===1?1:(s.mf===3?3:(MOT_TIPOS[s.t]||MOT_TIPOS.mot1).f));
+  }
+  if(s.t!=="tab"){delete s.gr;delete s.gd}
+  else{
+    if(s.gr)s.gr=1;else delete s.gr;
+    if(typeof s.gd==="number"&&s.gd>0&&s.gd<=5000)s.gd=Math.round(s.gd*100)/100;else delete s.gd;
+  }
+}
+function motHpTxt(hp){return hp===.25?"¼":hp===.33?"⅓":hp===.5?"½":hp===.75?"¾":hp===1.5?"1½":hp===7.5?"7½":String(hp)}
+function motStd(a){for(var i=0;i<MOT_STD.length;i++)if(MOT_STD[i]>=a-1e-9)return MOT_STD[i];return MOT_STD[MOT_STD.length-1]}
+function motSw(a){for(var i=0;i<MOT_SW.length;i++)if(MOT_SW[i]>=a-1e-9)return MOT_SW[i];return MOT_SW[MOT_SW.length-1]}
+function motEgc(a){for(var i=0;i<MOT_EGC.length;i++)if(MOT_EGC[i][0]>=a-1e-9)return MOT_EGC[i][1];return MOT_EGC[MOT_EGC.length-1][1]}
+/* el calibre más fino (desde #12) que aguanta esos amperes */
+function motCal(a){
+  for(var i=1;i<MOT_CAL.length;i++)if(MOT_CAL[i][1]>=a-1e-9)return{cab:MOT_CAL[i][0],amp:MOT_CAL[i][1],fail:false};
+  var u=MOT_CAL[MOT_CAL.length-1];return{cab:u[0],amp:u[1],fail:true};
+}
+function motAmp(cab){for(var i=0;i<MOT_CAL.length;i++)if(MOT_CAL[i][0]===cab)return MOT_CAL[i][1];return 0}
+/* el hp que sí está en la tabla de esas fases: el mismo, o el más grande que no pase de ahí */
+function motHpFix(hp,f){
+  var T=f===1?MOT_T1:MOT_T3,b=T[0][0],i;
+  for(i=0;i<T.length;i++){if(T[i][0]===hp)return hp;if(T[i][0]<=hp)b=T[i][0]}
+  return b;
+}
+/* los datos del motor de una pieza, con lo que trae su tipo si no se tocó */
+function motOf(s){
+  var d=MOT_TIPOS[s.t]||MOT_TIPOS.mot1,f=(s.mf===1||s.mf===3)?s.mf:d.f;
+  var hp=motHpFix(typeof s.mh==="number"?s.mh:d.hp,f);
+  return{t:s.t,hp:hp,f:f,v:f===3?230:(s.mv===115?115:230),c:f===3?(MOT_CONV[s.mc]?s.mc:(d.c||"vfd")):"",i:(typeof s.mi==="number"&&s.mi>0&&s.mi<=1000)?s.mi:0};
+}
+function motFla(m){
+  var T=m.f===1?MOT_T1:MOT_T3,i;
+  for(i=0;i<T.length;i++)if(T[i][0]===m.hp)return m.f===1?(m.v===115?T[i][1]:T[i][2]):T[i][1];
+  return 0;
+}
+/* todo lo del NEC para un motor */
+function motCirc(s){
+  var m=motOf(s),fla=motFla(m),r={m:m,hp:m.hp,f:m.f,v:m.v,c:m.c,fla:fla,vl:(m.f===1&&m.v===115)?120:240,est:false};
+  if(m.f===3){
+    r.est=!(m.i>0);
+    r.iin=m.i>0?m.i:Math.round(1.73*MOT_CONV[m.c][1]*fla*10)/10;     // lo que toma el convertidor de la red monofásica
+    r.cond=1.25*r.iin;r.bmax=1.25*r.iin;                              // 455.6 y 430.122 · 455.7(A)
+    var cm=motCal(1.25*fla);r.cabM=cm.cab;r.ampM=cm.amp;r.condM=1.25*fla;   // del convertidor al motor (430.22)
+  }else{
+    r.iin=fla;r.cond=1.25*fla;r.bmax=2.5*fla;                         // 430.22 · 430.52
+  }
+  r.bn=motStd(r.bmax);r.brk=(r.vl===120?"":"2p")+r.bn;
+  var cg=motCal(r.cond);r.cab=cg.cab;r.amp=cg.amp;r.fail=cg.fail;
+  r.ol=1.25*fla;                                                      // 430.32(A)(1)
+  r.disc=1.15*r.iin;r.sw=motSw(r.disc);                               // 430.110 · 455.8(C)
+  r.va=r.iin*r.vl;
+  return r;
+}
+/* varios motores en un mismo circuito (a mano): 125 % del mayor más los demás (430.24); pastilla del mayor más los demás (430.62) */
+function motGrupo(ss){
+  var rs=ss.map(motCirc),big=0,rest=0;
+  rs.forEach(function(r,j){if(r.iin>rs[big].iin)big=j});
+  rs.forEach(function(r,j){if(j!==big)rest+=r.iin});
+  var L=rs[big],g={list:rs,n:rs.length,big:L,iin:L.iin+rest,cond:1.25*L.iin+rest,bmax:L.bmax+rest,va:0,vl:rs.some(function(r){return r.vl===240})?240:120};
+  rs.forEach(function(r){g.va+=r.va});
+  g.bn=motStd(g.bmax);g.brk=(g.vl===120?"":"2p")+g.bn;
+  var cg=motCal(g.cond);g.cab=cg.cab;g.amp=cg.amp;g.fail=cg.fail;
+  return g;
+}
+function motFmt(x){return calcDec(x,x<10?1:0)}
+/* los renglones de cada motor para la tarjeta del circuito y el PDF */
+function motLineas(g){
+  var L=[];
+  g.list.forEach(function(r){
+    var m=r.m,hp=motHpTxt(m.hp)+" hp";
+    if(m.f===1){
+      L.push(hp+" monofásico "+m.v+" V: "+motFmt(r.fla)+" A de la tabla 430.248 · cable ≥ 125 % = "+motFmt(r.cond)+" A (#"+r.cab+") · pastilla hasta 250 % = "+r.bn+" A (430.52) · sobrecarga hasta "+motFmt(r.ol)+" A · desconectador a la vista de "+r.sw+" A (≥ "+motFmt(r.disc)+" A).");
+    }else{
+      L.push(hp+" trifásico 230 V con "+MOT_CONV[m.c][0]+": "+motFmt(r.fla)+" A de la tabla 430.250 · entrada del convertidor "+(r.est?"≈ ":"")+motFmt(r.iin)+" A"+(r.est?" (estimada: usa la de su placa)":" (de su placa)")+" · cable de entrada ≥ 125 % = "+motFmt(r.cond)+" A (#"+r.cab+") · pastilla hasta 125 % = "+r.bn+" A (455.7).");
+      L.push("Del "+MOT_CONV[m.c][0]+" al motor: #"+r.cabM+" (≥ "+motFmt(r.condM)+" A, 3 fases y tierra) · "+(m.c==="vfd"?"ajusta la sobrecarga del variador a ≤ "+motFmt(r.ol)+" A":"sobrecarga hasta "+motFmt(r.ol)+" A")+" · desconectador de "+r.sw+" A (≥ "+motFmt(r.disc)+" A, 455.8)."+(m.c==="est"?" El estático suele dar cerca de ⅔ de la potencia del motor: úsalo en cargas livianas.":""));
+    }
+  });
+  if(g.n>1)L.push("Son "+g.n+" motores en un circuito: cable al 125 % del mayor más los demás (430.24) y pastilla del mayor más los demás (430.62).");
+  return L;
+}
+/* una frase para la barra de la pieza */
+function motResumen(o){
+  var r=motCirc(o);
+  return motHpTxt(r.hp)+" hp · "+motFmt(r.iin)+" A · #"+r.cab+" · "+REC_BRK[r.brk];
+}
+/* el letrero de abajo del símbolo en el plano: «3 hp +VFD» */
+function motDecor(g,s,cx,cy,op){
+  var m=motOf(s),t=motHpTxt(m.hp)+" hp"+(m.c?" +"+({vfd:"VFD",rot:"rot.",est:"est."})[m.c]:(m.v===115?" 115 V":""));
+  tx(g,cx,cy+28,t,{size:9.5,fill:RED,op:op==null?.9:op*.9,anchor:"middle",jit:.3});
+}
+
+/* ---------- granja: demanda por edificio (tabla 220.102) y del servicio común (tabla 220.103) ---------- */
+/* total: A a 240 V de todo el edificio; imax: A del motor mayor. 100 % de lo que corre a la vez (no menos del 125 % del motor mayor ni de los primeros
+   60 A), 50 % de los siguientes 60 A de lo demás y 25 % del resto. */
+function motTabla102(total,imax){
+  var row1=Math.max(1.25*imax,Math.min(total,60)),rest=Math.max(0,total-row1);
+  return{row1:row1,rest:rest,dem:row1+.5*Math.min(60,rest)+.25*Math.max(0,rest-60)};
+}
+/* varios edificios en un servicio: el mayor al 100 %, el segundo al 75 %, el tercero al 65 % y los demás al 50 % */
+function motTabla103(list){
+  var a=list.slice().sort(function(x,y){return y-x}),F=[1,.75,.65],t=0;
+  a.forEach(function(x,i){t+=x*(i<3?F[i]:.5)});
+  return t;
+}
+/* los tableros marcados «edificio aparte»: lo que pide cada uno y lo que pide la granja al servicio (pans/orden vienen de calcCompute) */
+function motGranja(pans,orden,by){
+  var lista=[],vaC=0,vaG=0;
+  orden.forEach(function(k){
+    var P=pans[k],s=by[P.id];
+    if(!(s&&s.gr)){vaC+=P.va;return}
+    var tot=P.va/240,im=0;
+    P.list.forEach(function(c){c.ids.forEach(function(id){var q=by[id];if(q&&q.on!==0&&motIs(q.t)){var r=motCirc(q);if(r.iin>im)im=r.iin}})});
+    var t=motTabla102(tot,im);
+    lista.push({pid:P.id,ref:P.ref,h:P.h,total:tot,imax:im,row1:t.row1,dem:t.dem,todo:tot+.25*im});
+    vaG+=P.va;
+  });
+  return{list:lista,casaVA:vaC,farmVA:vaG,dem:lista.length?motTabla103(lista.map(function(q){return q.dem})):0};
+}
+
+/* ---------- en la barra de la pieza ---------- */
+function motAlimDe(m){return m.f===3?m.c:(m.v===115?"1-115":"1-230")}
+function motSetAlim(c,k){
+  if(k==="1-230"||k==="1-115"){c.mf=1;c.mv=k==="1-115"?115:230;delete c.mc;delete c.mi}
+  else if(MOT_CONV[k]){c.mf=3;c.mc=k;delete c.mv}
+  if(typeof c.mh==="number")c.mh=motHpFix(c.mh,c.mf);
+}
+function motInspFields(box,o){
+  var m=motOf(o),sel=h("select",{"aria-label":"Potencia del motor en hp",class:"tipo"});
+  (m.f===1?MOT_T1:MOT_T3).forEach(function(q){var op=h("option",{value:String(q[0]),text:motHpTxt(q[0])+" hp"});if(q[0]===m.hp)op.selected=true;sel.appendChild(op)});
+  sel.addEventListener("change",function(){var c=selObj();if(c){c.mh=parseFloat(sel.value);commit()}});
+  box.appendChild(sel);
+  var fs=h("select",{"aria-label":"Alimentación del motor: fases, volts y convertidor",class:"tipo"});
+  MOT_ALIM.forEach(function(a){var op=h("option",{value:a[0],text:a[1]});if(a[0]===motAlimDe(m))op.selected=true;fs.appendChild(op)});
+  fs.addEventListener("change",function(){var c=selObj();if(c){motSetAlim(c,fs.value);commit()}});
+  box.appendChild(fs);
+  if(m.f===3){
+    var r=motCirc(o),inp=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":"Corriente de entrada de la placa del convertidor, en amperes",placeholder:motFmt(1.73*MOT_CONV[m.c][1]*r.fla)});
+    inp.value=m.i>0?String(m.i):"";inp._last=inp.value;
+    inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();inp.blur()}});
+    inp.addEventListener("change",function(){
+      var v=parseNum(inp.value),c=selObj();if(!c)return;
+      if(String(inp.value).trim()===""||v===0){delete c.mi;commit();return}
+      if(v==null||!(v>0)||v>1000){toast("Escribe los amperes de entrada de la placa del convertidor, de 1 a 1000.");inp.value=inp._last;return}
+      c.mi=Math.round(v*10)/10;commit();
+    });
+    box.appendChild(h("label",{class:"f"},["Entrada (A)",inp]));
+  }
+}
+/* tablero: edificio aparte (granja, bodega, corral) y su distancia al medidor */
+function motNum(v){var n=parseNum(v);return(n==null||!(n>0))?null:Math.round(n*100)/100}
+function tabInspFields(box,o){
+  box.appendChild(mkBtn(o.gr?"Edificio aparte ✓":"Edificio aparte",o.gr?"on":"",function(){var c=selObj();if(!c)return;if(c.gr)delete c.gr;else c.gr=1;commit()},"Tablero de un edificio aparte (granja, bodega, corral) con su propio alimentador desde el medidor"));
+  if(!o.gr)return;
+  var inp=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":"Distancia del medidor a este tablero en metros"});
+  inp.value=o.gd>0?String(o.gd):"";inp._last=inp.value;
+  inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();inp.blur()}});
+  inp.addEventListener("change",function(){
+    var c=selObj();if(!c)return;
+    if(String(inp.value).trim()===""||parseNum(inp.value)===0){delete c.gd;commit();return}
+    var v=motNum(inp.value);
+    if(v==null||v>5000){toast("Escribe los metros del medidor a este tablero, de 1 a 5000.");inp.value=inp._last;return}
+    c.gd=v;commit();
+  });
+  box.appendChild(h("label",{class:"f"},["Desde el medidor (m)",inp]));
+}
+/* el mismo dato desde la pestaña Cargas: la pieza puede estar en otra hoja */
+function motSetGd(pid,hi,txt){
+  var v=hojaViews()[hi],s=null;
+  if(v)v.syms.forEach(function(q){if(q.id===pid)s=q});
+  if(!s)return false;
+  if(String(txt).trim()===""||parseNum(txt)===0){delete s.gd;commit();return true}
+  var n=motNum(txt);
+  if(n==null||n>5000){toast("Escribe los metros del medidor a ese tablero, de 1 a 5000.");return false}
+  s.gd=n;commit();return true;
+}
+
+/* marcar o soltar un tablero como edificio aparte desde la pestaña Cargas */
+function motSetGr(pid,hi,on){
+  var v=hojaViews()[hi],s=null;
+  if(v)v.syms.forEach(function(q){if(q.id===pid)s=q});
+  if(!s)return false;
+  if(on)s.gr=1;else delete s.gr;
+  commit();return true;
+}
+
+/* ---------- Lista de materiales: sección «Motores» ---------- */
+function motBom(mar){
+  var out=[],refs=computeRefs(),nflex=0,rf=[];
+  hojaViews().forEach(function(v){v.syms.forEach(function(s){
+    if(s.on===0||!motIs(s.t))return;
+    var r=motCirc(s),m=r.m,ref=refs[s.id]||"",hp=motHpTxt(m.hp)+" hp";
+    nflex++;rf.push(ref);
+    out.push({k:"mdes-"+s.id,q:"1",d:"Desconectador de "+r.sw+" A a la vista del motor ("+ref+")",r:"mínimo "+motFmt(r.disc)+" A, el 115 % de su corriente (NEC 430.102 y 430.110)"});
+    if(m.f===3){
+      out.push({k:"mcv-"+s.id,q:"1",d:MOT_CONV[m.c][2]+" de "+hp+" para el motor "+ref,r:"entrada "+(r.est?"≈ ":"")+motFmt(r.iin)+" A a 240 V, salida 230 V trifásica; del convertidor al motor cable #"+r.cabM+" (3 fases y tierra)"});
+    }
+    if(!(m.f===3&&m.c==="vfd"))out.push({k:"mol-"+s.id,q:"1",d:"Guardamotor o relé térmico ajustable a "+motFmt(r.ol)+" A ("+ref+")",r:"hasta el 125 % de la corriente de placa (NEC 430.32)"});
+  })});
+  if(nflex)out.push({k:"mflex",q:String(nflex),d:"Tubo flexible hermético (liquidtight) con conectores para conectar cada motor",r:rf.join(", ")});
+  return out;
+}
+
+/* ---------- guía «Normas y cálculos» ---------- */
+function openNormas(){
+  var d=$("dlg");d.textContent="";
+  var li=function(a,b){return h("li",{},[h("b",{text:a}),b])};
+  d.appendChild(h("div",{class:"box"},[h("h3",{text:"Normas y cálculos"}),
+    h("p",{class:"fine",text:"Lo que el editor aplica, con el artículo del NEC (NFPA 70, edición 2023; la de 2026 renumeró el Art. 220 como 120). Son cálculos de referencia para armar el machote."}),
+    h("div",{class:"sec",text:"Lo que calcula"}),
+    h("ul",{class:"help"},[
+      li("Motores (Art. 430): ","la corriente sale de las tablas 430.248 y 430.250, no de la placa. Cable al 125 % (430.22); pastilla hasta el 250 % (430.52); sobrecarga hasta el 125 % (430.32); desconectador a la vista del motor y de al menos el 115 % (430.102 y 430.110)."),
+      li("Convertidor de fases (Art. 455): ","un motor trifásico en la red de 120/240 V monofásica necesita convertidor o variador. El cable de entrada aguanta el 125 % de la entrada del convertidor (455.6; 430.122 en variadores), la pastilla no pasa del 125 % (455.7) y el desconectador es de al menos el 115 % (455.8). Para que el motor arranque bien, la caída hasta el convertidor no debe pasar del 3 %."),
+      li("Granja, demanda (Art. 220 Parte V; 120 en el NEC 2026): ","cada edificio: 100 % de lo que corre a la vez (no menos del 125 % del motor mayor ni de los primeros 60 A), 50 % de los siguientes 60 A y 25 % del resto (tabla 220.102). El servicio común de la granja: el edificio mayor al 100 %, el segundo al 75 %, el tercero al 65 % y los demás al 50 % (tabla 220.103). La casa se suma por su método de vivienda."),
+      li("Edificio aparte (Art. 225, 250.32 y 547): ","alimentador de cuatro hilos (dos fases, neutro y una tierra aparte), con su propia tierra en el edificio y el neutro sin unir a la tierra allí. Desconectador a la vista del edificio y, en granjas con varios edificios, un punto de distribución con desconectador. Caída del alimentador hasta el 2 %."),
+      li("Cable y tubo: ","NEC 310.16 con la columna de 75 °C, tubo PVC cédula 40 al 40 % de relleno y enterrado al menos 45 cm (300.5). Donde el tubo sale del suelo, protégelo (cédula 80 o metálico)."),
+      li("Polvo de grano y forraje: ","molinos, silos y picadoras pueden ser lugar clasificado (NEC Art. 502 con NFPA 499). Ahí el equipo debe ser a prueba de polvo y el tubo va sellado: lo define quien firma el diseño.")
+    ]),
+    h("div",{class:"sec",text:"Normas relacionadas"}),
+    h("ul",{class:"help"},[
+      li("NFPA 79: ","equipos eléctricos de máquinas industriales. Vale desde donde llega el cable al tablero de la máquina; lo trae el fabricante."),
+      li("NFPA 61: ","prevención de incendios y explosiones de polvo en agricultura y alimentos (granos, harinas). Con NFPA 499 ayuda a decidir si el cuarto es un lugar clasificado."),
+      li("NFPA 70E y 70B: ","seguridad eléctrica del trabajador y mantenimiento de la instalación."),
+      li("NFPA 780: ","pararrayos, para silos y galeras al aire libre."),
+      li("NFPA 30, 37 y 110: ","diésel, motores de combustión y planta de emergencia, si hay."),
+      li("NFPA 80: ","puertas cortafuego. Casi nunca aplica: solo si un cuarto se separa con un muro con resistencia al fuego; entonces los pasos de tubo por ese muro se sellan (NEC 300.21)."),
+      li("IEC 60364-7-705, IEC 60204-1, IEEE C2 (NESC): ","instalaciones agrícolas, maquinaria y líneas de la distribuidora, para quien trabaje con normas IEC o de la calle."),
+      li("Guatemala: ","la CNEE fija las Normas Técnicas del Servicio de Distribución y Energuate decide la acometida y el medidor. Confirma con ellos la distancia al poste, el calibre y si el servicio de la granja va aparte.")
+    ]),
+    h("p",{class:"fine",text:"El editor calcula un servicio monofásico de 120/240 V. Un servicio trifásico real, los motores de 460 V y los lugares clasificados quedan fuera: los resuelve quien firma el diseño, y lo revisa la distribuidora o el inspector."}),
+    h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])
+  ]));
+  d.hidden=false;
 }
 
 /* ================= CAJAS: la capa «Cajas» =================

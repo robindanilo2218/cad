@@ -3,14 +3,15 @@
    leg texto de la leyenda · sal si cuenta como salida (tubo y cable) · box caja (R 2x4, C 4x4, O octagonal) ·
    plate lleva placa · cab cable · brk pastilla · bd texto de la lista de materiales ·
    dx figura en AutoCAD (r rectángulo, q cuadrado, c círculo, t triángulo, o toma) con dw×dh · ly capa en AutoCAD. */
-var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","timb","caja","cro","crr","reg","med"];
+var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","timb","caja","cro","crr","reg","med","mot1","mot3","masa","moli","pica","mezc"];
 var XSYM_GROUPS=[
   ["Aire y equipos",["ac","vent","ext","ducha","cal","bomba","est"]],
   ["Interruptores",["sw2","sw3"]],
   ["Tomas",["gfci","tv","dat"]],
   ["Luces",["apl","ref","emerg","lin"]],
   ["Cajas de registro",["cro","crr","caja","reg"]],
-  ["Otros",["timb","med"]]
+  ["Otros",["timb","med"]],
+  ["Motores y granja",["mot1","mot3","masa","moli","pica","mezc"]]
 ];
 var SYMX={
   ac:{n:"Aire acondicionado",s:"AC",p:"AC",a:"un aire acondicionado",leg:"Aire acondicionado",sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para aire acondicionado, 240 V con desconectador (la unidad va aparte)",dx:"r",ly:"EQUIPOS",dw:.42,dh:.22},
@@ -34,7 +35,13 @@ var SYMX={
   cro:{n:"Registro octagonal",s:"Reg. oct.",p:"RO",a:"una caja de registro octagonal",leg:"Caja de registro octagonal",sal:0,bd:"Caja de registro octagonal 4\" con tapa ciega",dx:"c",ly:"CAJAS"},
   crr:{n:"Registro rectangular",s:"Reg. rect.",p:"RR",a:"una caja de registro rectangular",leg:"Caja de registro rectangular",sal:0,bd:"Caja de registro rectangular 2x4\" con tapa ciega",dx:"r",ly:"CAJAS",dw:.1,dh:.2},
   reg:{n:"Registro de concreto",s:"Concreto",p:"RC",a:"un registro de concreto en el suelo",leg:"Registro de concreto (en el suelo)",sal:0,bd:"Caja de registro de concreto 30x30 cm con tapa (en el suelo)",dx:"r",ly:"CAJAS",dw:.3,dh:.3},
-  med:{n:"Medidor",s:"Medidor",p:"ME",a:"un medidor",leg:"Medidor de energía",sal:0,bd:"Base de medidor (contador de energía)",dx:"r",ly:"TABLERO",dw:.3,dh:.22}
+  med:{n:"Medidor",s:"Medidor",p:"ME",a:"un medidor",leg:"Medidor de energía",sal:0,bd:"Base de medidor (contador de energía)",dx:"r",ly:"TABLERO",dw:.3,dh:.22},
+  mot1:{n:"Motor monofásico",s:"Motor 1φ",p:"MO",a:"un motor monofásico",leg:"Motor monofásico",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para motor monofásico (caja con flexible hermético; el desconectador va a la vista del motor)",dx:"c",ly:"EQUIPOS"},
+  mot3:{n:"Motor trifásico",s:"Motor 3φ",p:"MT",a:"un motor trifásico (con convertidor de fases)",leg:"Motor trifásico con convertidor de fases",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para motor trifásico con convertidor de fases (caja con flexible hermético)",dx:"c",ly:"EQUIPOS"},
+  masa:{n:"Mezcladora de masa",s:"Masa",p:"MS",a:"una mezcladora de masa",leg:"Mezcladora de masa (motor)",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para mezcladora de masa (motor con desconectador a la vista)",dx:"c",ly:"EQUIPOS"},
+  moli:{n:"Molino de maíz",s:"Molino",p:"MM",a:"un molino de maíz",leg:"Molino de maíz (motor)",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para molino de maíz (motor con desconectador a la vista)",dx:"c",ly:"EQUIPOS"},
+  pica:{n:"Picadora de zacate",s:"Picadora",p:"PZ",a:"una picadora de zacate",leg:"Picadora de zacate (motor)",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para picadora de zacate (motor con desconectador a la vista)",dx:"c",ly:"EQUIPOS"},
+  mezc:{n:"Mezcladora de alimento",s:"Mezcladora",p:"MX",a:"una mezcladora de alimento",leg:"Mezcladora de alimento (motor)",mot:1,sal:1,box:"C",cab:"10",brk:"2p30",bd:"Salida para mezcladora de alimento (motor con desconectador a la vista)",dx:"c",ly:"EQUIPOS"}
 };
 /* las cajas de registro tienen su propia capa («Cajas»); todo lo demás va en «Símbolos» */
 var LAYBOX={caja:1,cro:1,crr:1,reg:1};
@@ -108,6 +115,10 @@ function xShape(g,t,cx,cy,op){
     case "crr":xRect(g,cx,cy,8,13,op);break;
     case "reg":xRect(g,cx,cy,13,13,op);xRect(g,cx,cy,8.5,8.5,op);break;
     case "med":xRect(g,cx,cy,14,10.5,op);break;
+    case "mot1":case "mot3":circ(g,cx,cy,13,RED,1.9,op);break;
+    case "masa":case "moli":case "pica":case "mezc":
+      circ(g,cx,cy,13,RED,1.9,op);ln(g,cx-15.5,cy+15.5,cx+15.5,cy+15.5,RED,2.4,{amp:.2,single:true,over:.5,op:op});
+      break;
     default:outlet(g,cx,cy,op);
   }
 }
@@ -128,6 +139,12 @@ function xLabels(g,t,cx,cy,op,k){
     case "crr":xLab(g,cx,cy,"R",12*k,op);break;
     case "reg":xLab(g,cx,cy,"RC",9.5*k,op);break;
     case "med":xLab(g,cx,cy,"kWh",9.5*k,op);break;
+    case "mot1":xLab(g,cx,cy,"M",15*k,op);break;
+    case "mot3":xLab(g,cx,cy-3*k,"M",12.5*k,op);xLab(g,cx,cy+6.5*k,"3~",8.5*k,op);break;
+    case "masa":xLab(g,cx,cy,"MA",11*k,op);break;
+    case "moli":xLab(g,cx,cy,"MM",11*k,op);break;
+    case "pica":xLab(g,cx,cy,"PZ",11*k,op);break;
+    case "mezc":xLab(g,cx,cy,"MX",11*k,op);break;
   }
 }
 /* el dibujo suelto, como código SVG (para botones y para la paleta) */

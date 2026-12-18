@@ -38,6 +38,15 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: motores y granja
+
+- Seis símbolos nuevos (motor monofásico y trifásico, mezcladora de masa, molino, picadora, mezcladora de alimento) con hp, alimentación y convertidor de fases
+- Cálculo por motor con el NEC 430 y 455; edificio aparte (granja) con su alimentador y su demanda por las tablas 220.102 y 220.103
+- Lista de materiales sección I y guía «Normas y cálculos» con la NFPA relacionada
+- Pendiente: servicio trifásico, motores de 460 V y lugares clasificados por polvo (NFPA 61 y NEC 502)
+
+---
+
 ## Ya hecho: símbolos, muebles y despiece
 
 - Diseñador de símbolos y muebles con biblioteca, exportar e importar colecciones o símbolos sueltos

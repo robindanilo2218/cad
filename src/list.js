@@ -62,6 +62,10 @@ function computeBOM(){
     if(n10)Bq.push({k:"c10",q:"~"+up10(cm("10",n10)*mar)+" m",d:neuC?"Cable THHN #10":(c.t240&&!X.cab["10"])?"Cable THHN #10 (toma 240 V: dos fases y tierra)":"Cable THHN #10 (240 V: dos fases y tierra)",r:""});
     if(n8)Bq.push({k:"c8",q:"~"+up10(cm("8",n8)*mar)+" m",d:neuC?"Cable THHN #8":"Cable THHN #8 (estufa: dos fases y tierra)",r:""});
     if(n6)Bq.push({k:"c6",q:"~"+up10(cm("6",n6)*mar)+" m",d:"Cable THHN #6",r:""});
+    /* calibres más gruesos (motores y equipos grandes): una fila por calibre */
+    if(useR)Object.keys(RR.cab).filter(function(g){return CAL_ALL.indexOf(g)>=0&&["14","12","10","8","6"].indexOf(g)<0&&RR.cab[g]>0}).forEach(function(g){
+      Bq.push({k:"c"+g.replace("/","_"),q:"~"+up10(RR.cab[g]*mar)+" m",d:"Cable THHN "+acoNom(g)+" (motores y equipos grandes)",r:""});
+    });
     if(X.cab.rg6)Bq.push({k:"rg6",q:"~"+up10(X.cab.rg6*m*mar)+" m",d:"Cable coaxial RG6 (tomas de TV)",r:""});
     if(X.cab.utp)Bq.push({k:"utp",q:"~"+up10(X.cab.utp*m*mar)+" m",d:"Cable de red UTP Cat6 (tomas de datos)",r:""});
     if(X.cab.tim)Bq.push({k:"tim",q:"~"+up10(X.cab.tim*m*mar)+" m",d:"Cable de timbre #18, 2 hilos",r:""});
@@ -80,7 +84,7 @@ function computeBOM(){
       B15=B20=Bd20=B30=B40=0;
       neuB=RR.circuits.some(function(q){return q.ob});
       RR.circuits.forEach(function(q){
-        if(q.brk==="15")B15++;else if(q.brk==="20")B20++;else if(q.brk==="d20"){if(neuB)B20++;else Bd20++}else if(q.brk==="2p30")B30++;else if(q.brk==="2p40")B40++;else if(Bx[q.brk]!=null)Bx[q.brk]++;
+        if(q.brk==="15")B15++;else if(q.brk==="20")B20++;else if(q.brk==="d20"){if(neuB)B20++;else Bd20++}else if(q.brk==="2p30")B30++;else if(q.brk==="2p40")B40++;else if(Bx[q.brk]!=null)Bx[q.brk]++;else Bx[q.brk]=1;
       });
       RR.circuits.forEach(function(q){
         Cq.push({k:"cir"+q.n,q:q.name,d:q.label+" · pastilla "+REC_BRK[q.brk]+" · cable #"+q.cab,
@@ -95,6 +99,8 @@ function computeBOM(){
     if(B30>0)pa(B30,neuB?"2 polos 30 A":"2 polos 30 A (240 V"+(X.brk["2p30"]?" y equipos":"")+")");
     if(B40)pa(B40,neuB?"2 polos 40 A":"2 polos 40 A (estufa)");
     if(Bx["2p50"])pa(Bx["2p50"],"2 polos 50 A");
+    /* las pastillas de motores y equipos grandes (otros tamaños) */
+    Object.keys(Bx).filter(function(k){return k!=="30"&&k!=="2p20"&&k!=="2p50"&&Bx[k]>0}).sort(function(a,b){return parseInt(a.replace(/^2p/,""),10)-parseInt(b.replace(/^2p/,""),10)||(a<b?-1:1)}).forEach(function(k){pa(Bx[k],REC_BRK[k]||k)});
     if(parts.length)sub="sugerido: "+joinY(parts);
   }
   S.extras.forEach(function(e){D.push({k:e.id,q:String(e.qty),d:e.name,r:"",ex:e})});
@@ -104,6 +110,8 @@ function computeBOM(){
   if(Cq.length)secs.push({k:"C",title:"C · Tablero "+(c.tab?"("+c.tab+" en el plano)":"(por definir)"),rows:Cq,sub:sub});
   var ACB=acoBom(mar);
   if(ACB.length)secs.push({k:"M",title:"Acometida (del transformador al tablero)",rows:ACB,sub:"Cable de tres hilos (dos fases y neutro) más la tierra. Los metros del medidor al tablero salen del plano."});
+  var MTB=motBom(mar);
+  if(MTB.length)secs.push({k:"I",title:"I · Motores e instalación industrial o de granja",rows:MTB,sub:"Compra cada pieza con la placa del motor en la mano (corriente, volts y fases). La pastilla y el cable de cada motor salen en el tablero (sección C)."});
   var PIP=pipeListRows();
   if(PIP.length)secs.push({k:"T",title:"Tubería de agua y drenaje (del plano)",rows:PIP,sub:"Tubo en piezas de 6 m con "+S.par.mar+" % de desperdicio. Los codos y tees salen de las uniones entre tramos del mismo tipo."});
   var pre=[],post=[];

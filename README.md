@@ -25,6 +25,7 @@ Sitio previsto: **plano.crgm.systems**
 - Diseñas tus propios símbolos y muebles, y de los muebles sale la lista de piezas para cortar
 - Tubería de agua y drenaje con pendiente, y símbolos de agua y desagüe
 - Acometida: cable, tubo y caída de tensión del transformador al medidor y al tablero
+- Motores y granja: motores monofásicos y trifásicos (con convertidor de fases), molino, picadora, mezcladoras, y una granja aparte con su propio alimentador
 - Medidas en m, cm, mm, pies o pulgadas; imán y lupa para medir con precisión
 
 ---
@@ -245,6 +246,21 @@ Sitio previsto: **plano.crgm.systems**
 - Sin medidor en el plano solo falta ese tramo; sin distancia solo se calcula del medidor al tablero
 - Va a la Lista de materiales (cable por metro y tubo), a «Precios» y al PDF, sección E
 - Son cálculos de referencia: la distribuidora y quien firma el diseño confirman la acometida
+
+---
+
+## Motores y granja
+
+- «Más › Motores y granja»: motor monofásico, motor trifásico, mezcladora de masa, molino de maíz, picadora de zacate y mezcladora de alimento
+- En la barra del motor escoges los hp (½ a 20) y la alimentación: 230 V, 115 V, o trifásico con convertidor de fases (variador, rotativo o estático); «Entrada (A)» es para la placa del convertidor
+- El editor sigue siendo monofásico de 120/240 V: el motor trifásico siempre sale de un convertidor, nunca de la acometida
+- Por motor calcula con el NEC: corriente de las tablas 430.248 y 430.250, cable al 125 % (430.22), pastilla al 250 % en monofásico (430.52) o al 125 % de la entrada del convertidor (455.7), sobrecarga, y desconectador a la vista (430.110 y 455.8)
+- Los cables hasta el #1 usan la columna de 60 °C (NEC 110.14) y del 1/0 en adelante la de 75 °C
+- Tablero › «Edificio aparte»: lo toma como granja, con su distancia desde el medidor (o la del plano) y su propio alimentador: cable, pastilla, tierra y tubo enterrado
+- La demanda de granja usa las tablas 220.102 y 220.103 del NEC 2023 (120.102 y 120.103 en el NEC 2026); la casa se calcula aparte y se suma
+- Lista de materiales, sección I: desconectador, convertidor, guardamotor, tubo flexible hermético, y el alimentador de cada granja con su varilla de tierra
+- Menú ⋯ › «Normas y cálculos (NEC, NFPA)…»: qué artículos se aplican (430, 455, 220, 225, 250, 547), cuáles de la NFPA se relacionan (79, 61, 70E, 70B, 780) y qué queda fuera
+- Son cálculos de referencia: no incluyen motores de 460 V, servicio trifásico ni lugares clasificados por polvo; los confirma quien firma el diseño y la distribuidora
 
 ---
 

@@ -23,6 +23,8 @@ function calcDia(cab,nc){
   return CAL_TUBOS[CAL_TUBOS.length-1][0];
 }
 function calcVA(t){var v=S.cv&&S.cv[t];return(typeof v==="number"&&v>=0&&v<=100000)?v:(CAL_VA[t]||0)}
+/* la de una pieza del plano: un motor trae la suya (sale de sus hp y fases); lo demás, la que supones por tipo */
+function calcVAs(s){return motIs(s.t)?motCirc(s).va:calcVA(s.t)}
 function calcFmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
 function calcDec(n,d){var k=Math.pow(10,d);return(Math.round(n*k)/k).toFixed(d)}
 /* calibre más fino que aguanta esa pastilla */
@@ -39,14 +41,16 @@ function calcCompute(){
   if(!R||!R.ok)return out;
   var by={},refs=computeRefs(),views=hojaViews(),pans={},orden=[];
   views.forEach(function(v){v.syms.forEach(function(s){by[s.id]=s})});
-  function carga(id){var s=by[id];return s&&s.on!==0?calcVA(s.t):0}
+  function carga(id){var s=by[id];return s&&s.on!==0?calcVAs(s):0}
   R.circuits.forEach(function(c){
-    var v=/^2p/.test(c.brk)?240:120,amps=parseInt(String(c.brk).replace(/^(2p|d)/,""),10)||15,va=0,cont=false;
+    var v=/^2p/.test(c.brk)?240:120,amps=parseInt(String(c.brk).replace(/^(2p|d)/,""),10)||15,va=0,cont=false,ms=[];
     c.ids.forEach(function(id){
       var s=by[id];if(!s)return;
       if(CAL_VA[s.t]!=null)out.tipos[s.t]=(out.tipos[s.t]||0)+1;
-      var q=calcVA(s.t);if(q>0){va+=q;if(CAL_CONT[s.t])cont=true}
+      if(s.on!==0&&motIs(s.t))ms.push(s);
+      var q=calcVAs(s);if(q>0){va+=q;if(CAL_CONT[s.t])cont=true}
     });
+    var mot=ms.length&&ms.length===c.ids.length?motGrupo(ms):null;   // un circuito solo de motores se calcula con el Art. 430
     /* el árbol del circuito: de cada caja, de cuál cuelga y cuántos metros; la corriente de un tramo es la de todo lo que queda más allá */
     var kids={},par={},sub={};
     c.segs.forEach(function(sg){if(sg.leaf)return;(kids[sg.a]=kids[sg.a]||[]).push(sg.b);par[sg.b]={a:sg.a,m:sg.m||0}});
@@ -65,20 +69,22 @@ function calcCompute(){
     });
     var vd=worst?worst.vd:0,L=worst?worst.L:trunk,vdp=vd/v*100,I=va/v,pct=amps?I/amps*100:0,lim=cont?.8:1;
     var est=I>amps+1e-9?"sobre":(I>amps*lim+1e-9?"alto":"ok"),msgs=[],sug="";
-    var corto=!!(CAL_AMP[c.cab]&&amps>CAL_AMP[c.cab]);
+    /* un motor puede tener pastilla mayor que el cable que aguanta (430.52); ahí lo que cuenta es que el cable aguante el 125 % de su corriente */
+    var corto=mot?(motAmp(c.cab)<mot.cond-1e-9):!!(CAL_AMP[c.cab]&&amps>CAL_AMP[c.cab]);
     if(vdp>CAL_MAXVD){
       /* el cable más fino, de los que hay más gruesos que este, con el que ya no pasa del límite */
-      for(var i=CAL_CALS.indexOf(c.cab)+1;i<CAL_CALS.length&&!sug;i++)if(vdp*CAL_OHM[CAL_CALS[i]]/r1<=CAL_MAXVD+1e-9)sug=CAL_CALS[i];
+      for(var i=CAL_ALL.indexOf(c.cab)+1;i<CAL_ALL.length&&!sug;i++)if(vdp*CAL_OHM[CAL_ALL[i]]/r1<=CAL_MAXVD+1e-9)sug=CAL_ALL[i];
     }
     if(est==="sobre")msgs.push("Pasa de la pastilla: "+calcDec(I,1)+" A en una de "+amps+" A. Pasa piezas a otro circuito.");
     else if(est==="alto")msgs.push("Pasa el 80 % de la pastilla en carga continua ("+Math.round(pct)+" %). Conviene repartir las piezas en dos circuitos.");
-    if(corto)msgs.push("Una pastilla de "+amps+" A pide cable #"+calcCabPara(amps)+" o más grueso (este lleva #"+c.cab+").");
+    if(corto&&mot)msgs.push("El motor pide cable de al menos "+calcDec(mot.cond,1)+" A (el 125 % de su corriente): #"+motCal(mot.cond).cab+" o más grueso (este lleva #"+c.cab+").");
+    else if(corto)msgs.push("Una pastilla de "+amps+" A pide cable #"+calcCabPara(amps)+" o más grueso (este lleva #"+c.cab+").");
     if(vdp>CAL_MAXVD)msgs.push("La caída pasa del "+CAL_MAXVD+" %"+(sug?": con cable #"+sug+" baja a "+calcDec(vdp*CAL_OHM[sug]/r1,1)+" %.":": acerca el tablero o parte el circuito."));
     var lv=(est==="sobre"||corto)?2:((est==="alto"||vdp>CAL_MAXVD)?1:0);
     var st=est==="sobre"?"sobrecargado":corto?"cable corto":est==="alto"?"al límite":vdp>CAL_MAXVD?"mucha caída":"bien";
     var q={n:c.n,name:c.name,label:c.label,panel:c.panel,pid:c.pid,h:c.h,kind:c.kind,brk:c.brk,amps:amps,cab:c.cab,v:v,va:va,I:I,pct:pct,cont:cont,est:est,
       vd:vd,vdp:vdp,L:L,far:worst&&worst.id?(refs[worst.id]||""):"",sug:sug,dia:c.dia,nc:c.nc,tubo:c.tubo,sal:c.sal,fix:c.fix,ids:c.ids,
-      msgs:msgs,lv:lv,st:st,ph:""};
+      msgs:msgs,lv:lv,st:st,ph:"",mot:mot};
     out.circuits.push(q);
     if(lv)out.malos++;
     var P=pans[c.pid];
@@ -96,8 +102,12 @@ function calcCompute(){
     P.dif=Math.max(P.A,P.B)>0?Math.abs(P.A-P.B)/Math.max(P.A,P.B)*100:0;
     out.panels.push(P);out.va+=P.va;out.A+=P.A;out.B+=P.B;
   });
-  /* acometida orientativa: los primeros 10 kVA al 100 % y el resto al 40 % (método opcional del NEC para viviendas) */
-  out.dem=out.va<=10000?out.va:10000+(out.va-10000)*.4;
+  /* acometida orientativa: los primeros 10 kVA al 100 % y el resto al 40 % (método opcional del NEC para viviendas);
+     los tableros marcados «edificio aparte» (granja) se suman por las tablas 220.102 y 220.103 */
+  var gr=motGranja(pans,orden,by);
+  out.casaVA=gr.casaVA;out.demCasa=gr.casaVA<=10000?gr.casaVA:10000+(gr.casaVA-10000)*.4;
+  out.gr=gr.list.length?gr:null;
+  out.dem=out.demCasa+(out.gr?out.gr.dem*240:0);
   out.main=CAL_MAIN[CAL_MAIN.length-1];
   for(var j=0;j<CAL_MAIN.length;j++)if(CAL_MAIN[j]>=out.dem/240-1e-9){out.main=CAL_MAIN[j];break}
   out.aco=acoCompute(out,views,refs,pans,orden);
@@ -118,7 +128,10 @@ function calcResumen(C,sinAco){
   if(!sinAco&&C.aco){acoLines(C.aco).forEach(function(t){L.push(t)});C.aco.msgs.forEach(function(t){L.push(t)});C.aco.bad.forEach(function(t){L.push(t)})}
   return L;
 }
-function calcLinea2(c){return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A de "+c.amps+" A ("+Math.round(c.pct)+" %) · "+c.v+" V · fase "+c.ph}
+function calcLinea2(c){
+  if(c.mot)return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A en marcha · pastilla de "+c.amps+" A · "+c.v+" V · fase "+c.ph;
+  return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A de "+c.amps+" A ("+Math.round(c.pct)+" %) · "+c.v+" V · fase "+c.ph;
+}
 function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable #"+c.cab+" · tubo "+c.dia+(c.vdTot!=null?" · total "+calcDec(c.vdTot,1)+" % desde el transformador":"")}
 
 /* ---------- pestaña «Cargas» de la Lista ---------- */
@@ -127,6 +140,7 @@ function calcCard(c){
   var kids=[h("div",{class:"c1"},[h("b",{text:c.name}),h("span",{class:"cn",text:c.label+(c.fix?" · fijo":"")}),h("span",{class:"st",text:c.st}),b])];
   kids.push(h("div",{class:"c2",text:calcLinea2(c)}));
   kids.push(h("div",{class:"c3",text:calcLinea3(c)}));
+  if(c.mot)motLineas(c.mot).forEach(function(m){kids.push(h("div",{class:"c3",text:m}))});
   c.msgs.forEach(function(m){kids.push(h("div",{class:"c4",text:m}))});
   return h("div",{class:"cc lv"+c.lv,"data-n":String(c.n)},kids);
 }
@@ -178,9 +192,12 @@ function renderCargas(){
     "Pastilla: lo continuo (luces, aire, calentadores, bombas) hasta el 80 %; tomas y estufa hasta el 100 %.",
     "Caída: de la pastilla a la caja más lejana, con la corriente que pasa por cada tramo del tubo. Lo recomendado es no pasar del "+CAL_MAXVD+" %.",
     "Tubo: PVC cédula 40 hasta el 40 % de relleno con fase, neutro (o segunda fase) y tierra del mismo calibre.",
+    "Motores: la corriente sale de las tablas 430.248 y 430.250 del NEC; el cable aguanta el 125 %, la pastilla llega hasta el 250 % y, con convertidor de fases, el cable y la pastilla de la red salen del 125 % de la entrada del convertidor (455.6 y 455.7).",
+    "Granja: en el tablero de un edificio aparte, marca «Edificio aparte» y escribe sus metros desde el medidor. Su demanda sale de la tabla 220.102 y la de todos los edificios juntos, de la 220.103; la casa se suma aparte.",
     "Acometida: tú escribes los metros del transformador (o poste) al medidor; del medidor al tablero salen del plano, por los ejes y con la diferencia de altura. El cable aguanta la pastilla principal (NEC 310.16, 75 °C) y no pasa del "+ACO_MAXVD+" % de caída; sumada a la del circuito, la total no debe pasar del "+ACO_TOTVD+" %.",
     "Son cálculos de referencia para armar el machote: el diseño final lo confirma quien lo firma."
   ].forEach(function(t){host.appendChild(h("div",{class:"note",text:"- "+t}))});
+  host.appendChild(mkBtn("Normas y cálculos (NEC, NFPA)…","mini",openNormas,"Ver las normas que aplica el editor"));
 }
 function calcPonVA(t,v){
   if(!S.cv)S.cv={};
@@ -202,6 +219,7 @@ function calcItems(){
     }
     P.list.forEach(function(c){
       var l=[c.name+" · "+c.label+" · "+REC_BRK[c.brk]+" · #"+c.cab,calcLinea2(c),calcLinea3(c)];
+      if(c.mot)motLineas(c.mot).forEach(function(m){wrapW(m,14.5,640).forEach(function(x){l.push(x)})});
       c.msgs.forEach(function(m){wrapW(m,14.5,640).forEach(function(x){l.push(x)})});
       it.push({t:"car",lines:l,lv:c.lv,st:c.st});
     });
