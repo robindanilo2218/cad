@@ -147,6 +147,7 @@ function unConvertDims(old){
   hojaViews().forEach(function(v){
     var ppm=v.ppm>0?v.ppm:S.ppm;
     (v.dims||[]).forEach(function(d){
+      if(d.ar)return;          // la nota de una flecha no es un largo
       var m=unTextM(d.s,defU);
       if(m==null)return;
       var g=Math.hypot(d.x2-d.x1,d.y2-d.y1)/ppm;

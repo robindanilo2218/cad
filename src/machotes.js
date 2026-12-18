@@ -257,7 +257,7 @@ function mcPlace(f,o){
   });
   f.syms.forEach(function(s){var c=cl(s);c.id=newId("s");c.x=X(s.x);c.y=Y(s.y);G(s,c);S.syms.push(c);out.push({kind:"sym",id:c.id})});
   f.txts.forEach(function(t){var c=cl(t);c.id=newId("t");c.x=X(t.x);c.y=Y(t.y);c.ch=0;G(t,c);S.txts.push(c);out.push({kind:"txt",id:c.id})});
-  f.dims.forEach(function(d){var c=cl(d);c.id=newId("d");c.x1=X(d.x1);c.y1=Y(d.y1);c.x2=X(d.x2);c.y2=Y(d.y2);if(c.s)c.s=unDimTextNow(c.s);G(d,c);S.dims.push(c);out.push({kind:"dim",id:c.id})});
+  f.dims.forEach(function(d){var c=cl(d);c.id=newId("d");c.x1=X(d.x1);c.y1=Y(d.y1);c.x2=X(d.x2);c.y2=Y(d.y2);if(c.s&&!c.ar)c.s=unDimTextNow(c.s);G(d,c);S.dims.push(c);out.push({kind:"dim",id:c.id})});
   /* los cuartos (con su nombre, techo y rótulo) y sus muebles; no se eligen aparte: van con sus paredes */
   (f.rooms||[]).forEach(function(r){
     var c=cl(r);c.id=newId("r");c.x=X(r.x);c.y=Y(r.y);delete c.g;

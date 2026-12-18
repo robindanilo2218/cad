@@ -51,6 +51,7 @@ function lupaFocus(d){
     case "multimove":return ms?selMid():null;
     case "wallmove":g=wallGeom(d.o);return g?{x:(g.A.x+g.B.x)/2,y:(g.A.y+g.B.y)/2}:null;
     case "dimmove":return{x:(d.o.x1+d.o.x2)/2,y:(d.o.y1+d.o.y2)/2};
+    case "arbend":return arBendPt(d.o);
   }
   return null;
 }

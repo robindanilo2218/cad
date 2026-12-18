@@ -48,11 +48,13 @@ function drawWin(g,v){winDraw(g,v)}
 /* dónde va el número de una medida: por defecto arriba (si es horizontal) o a la izquierda (si es vertical);
    d.lb = "d" lo pone debajo y "r" a la derecha (lo usa la cota de varias piezas, para que quede del lado de afuera) */
 function dimLabelPos(d){
+  if(d.ar)return arLabelPos(d);
   var dx=d.x2-d.x1,dy=d.y2-d.y1,mx=(d.x1+d.x2)/2,my=(d.y1+d.y2)/2,sz=d.sz||16;
   if(Math.abs(dx)>=Math.abs(dy))return d.lb==="d"?{x:mx,y:my+8+sz*.75,an:"middle"}:{x:mx,y:my-8,an:"middle"};
   return d.lb==="r"?{x:mx+8,y:my+5,an:"start"}:{x:mx-8,y:my+5,an:"end"};
 }
 function drawDim(g,d){
+  if(d.ar){drawArrow(g,d);return}
   var C=dimColHex(d);      // las medidas llevan su propio color (morado de entrada) para no confundirlas con las paredes
   ln(g,d.x1,d.y1,d.x2,d.y2,C,1.2,{amp:.3,single:true,over:.6});
   var dx=d.x2-d.x1,dy=d.y2-d.y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
@@ -183,13 +185,15 @@ function drawPlan(g,screen){
   gl=layer("win");if(gl)each(gl,"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
   gl=layer("obj");if(gl)drawObjs(gl);
   if(S.pipes&&S.pipes.length)PIPE_K.forEach(function(P){gl=layer("tub"+P.k);if(gl)drawPipes(gl,P.k)});
-  gl=layer("dim");if(gl)each(gl,"dim",S.dims,function(q,d){srand(hashStr(d.id));drawDim(q,d)});
+  gl=layer("dim");if(gl)each(gl,"dim",S.dims.filter(function(d){return!d.ar}),function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
   gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
   gl=layer("rec");if(gl)drawRecorrido(gl);
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show,screen);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim,screen)}
   gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){symDraw(q,s,refs,screen)});
   gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){symDraw(q,s,refs,screen)});
+  /* las flechas van encima de todo, para señalar cualquier cosa */
+  gl=layer("fle");if(gl&&arAny())each(gl,"fle",S.dims.filter(arIs),function(q,d){srand(hashStr(d.id));drawArrow(q,d)});
   if(screen&&!MOSQ)drawLinkMode(g);
   if(screen&&showNums&&!MOSQ)drawNums(g);
   srand(4242);drawLegend(g,refs);

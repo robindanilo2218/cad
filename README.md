@@ -27,6 +27,7 @@ Sitio previsto: **plano.crgm.systems**
 - Acometida: cable, tubo y caída de tensión del transformador al medidor y al tablero
 - Motores y granja: motores monofásicos y trifásicos (con convertidor de fases), molino, picadora, mezcladoras, y una granja aparte con su propio alimentador
 - Símbolos que se achican o agrandan (cada uno, todos los de un tipo o todo el plano), con tamaño fijo al hacer zoom y una marca simple en su punto cuando alejas mucho
+- Flechas dibujadas a mano (rectas, curvas o en onda), de colores y con una nota, para señalar cosas sobre el plano
 - Medidas en m, cm, mm, pies o pulgadas; imán y lupa para medir con precisión
 
 ---
@@ -106,6 +107,19 @@ Sitio previsto: **plano.crgm.systems**
 - Con «Tamaño fijo» nunca pasan de su tamaño normal al alejar, y muy lejos (menos de 7 px) quedan como una marca en su punto: ⌀ toma, S interruptor, ⊕ luz, cuadro el tablero y un punto los demás
 - El toque que elige un símbolo depende de su tamaño en pantalla: con ellos más chicos caben otros al lado
 - El PDF, la Lista y las hojas vecinas siempre salen al tamaño del plano, no al fijo de la pantalla
+
+---
+
+## Flechas
+
+- Último botón de la barra de abajo: «Flecha». Arrastra de la cola a la punta y queda elegida para ajustarla
+- El rombo naranja del medio dobla la línea: arrástralo y la recta se vuelve curva; si lo dejas casi al centro, vuelve a recta
+- Forma: «Recta», «Curva» u «Onda» (la S). Punta: → al final, ↔ en las dos o — sin punta; «Invertir» cambia el sentido
+- Ocho colores (verde de inicio), grosor «−» y «+», y una nota escrita a mano junto a la cola
+- La flecha nueva sale con el último estilo que usaste (se recuerda en este aparato)
+- Capa propia «Flechas» (aparece en Capas cuando hay flechas): se oculta o se bloquea sin tocar lo demás, y va encima de todo el dibujo
+- Salen en el PDF y en el DXF (capa FLECHAS); no cuentan como medida ni cambian con las unidades
+- Se mueven, copian, agrupan y entran en los machotes como lo demás; «Ajustar el dibujo» las escala con el plano
 
 ---
 

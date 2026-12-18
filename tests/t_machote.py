@@ -269,6 +269,7 @@ with sync_playwright() as p:
 
     # ---- un machote dañado no rompe nada ----
     pg.evaluate("""()=>{const k='plano-editor-v1-machotes';const r=JSON.parse(localStorage.getItem(k));r.items.push({id:'mbad',name:'Roto',at:1,n:0,json:'{}'});localStorage.setItem(k,JSON.stringify(r))}""")
+    pg.wait_for_timeout(1500)   # Chromium a veces pierde lo guardado si se recarga al instante
     pg.reload(); pg.wait_for_timeout(1000)
     open_mac(pg)
     chk('damaged one is listed with a warning', 'dañado' in pg.inner_text('#dlg'), pg.inner_text('#dlg')[-400:])

@@ -40,6 +40,7 @@ function dimStraight(d){return angNorm(Math.round(dimAngOf(d)/90)*90)}
 function dimStep(){return .5*unStepM(unKey(),unDec(),unFr())}
 /* ¿el texto dice lo que mide el dibujo? (con el redondeo de lo que se muestra) */
 function dimSynced(d){
+  if(d.ar)return false;       // la nota de una flecha no es una medida
   var n=dimTextM(d.s);if(n==null)return false;
   return Math.abs(n-dimLenPx(d)/S.ppm)<=dimStep()+.002;
 }

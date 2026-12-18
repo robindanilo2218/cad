@@ -2,7 +2,7 @@
    Bloqueada: se ve tenue y no se puede tocar (así no se selecciona por error).
    Oculta: no se dibuja en pantalla. Ninguna de las dos cambia el plano, la lista ni el PDF.
    Capas propias: cada grupo con nombre también se puede ocultar o bloquear (lo guardado queda en este aparato). */
-var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"]];
+var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"]];
 var LKEY=KEY+"-capas";
 function layerName(k){for(var i=0;i<LAYERS.length;i++)if(LAYERS[i][0]===k)return LAYERS[i][1];return k}
 function loadLayers(){
@@ -33,7 +33,7 @@ function grpFlag(g){
 /* ¿se ve (any) o se puede tocar la pieza, según su grupo? */
 function grpOn(o,any){var r=o&&o.g?grpFlag(o.g):null;return!r||(!r.h&&(any||!r.l))}
 /* ¿se ve y se puede tocar esta pieza de tipo k, por su capa y por su grupo? */
-function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):k,any)&&grpOn(o,any)}
+function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):(k==="dim"&&o.ar?"fle":k),any)&&grpOn(o,any)}
 function grpActive(){
   if(!Object.keys(LAY.grp).length)return[];
   return gAll().filter(function(x){return x.name&&grpFlag(x.g)});
@@ -75,7 +75,10 @@ function layersChanged(){
 }
 function setLayer(k,field,val){LAY[field][k]=val?1:0;layersChanged()}
 /* las capas de tubería salen en el panel (y en los atajos) solo si ya hay tubos de ese tipo, o si quedaron ocultas o bloqueadas */
-function layerListed(k){return k.indexOf("tub")!==0||!!LAY.hide[k]||!!LAY.lock[k]||pipeUsed(k.slice(3))}
+function layerListed(k){
+  if(k==="fle")return arAny()||!!LAY.hide[k]||!!LAY.lock[k];     // «Flechas» sale en el panel cuando hay flechas (o quedó oculta o bloqueada)
+  return k.indexOf("tub")!==0||!!LAY.hide[k]||!!LAY.lock[k]||pipeUsed(k.slice(3));
+}
 function layerPreset(only){
   LAYERS.forEach(function(L){var k=L[0],libre=!only||k===only||(only==="sym"&&k==="box")||!layerListed(k);LAY.lock[k]=libre?0:1;LAY.hide[k]=0});
   if(!only)LAY.grp={};   // «Todo libre» también suelta los grupos

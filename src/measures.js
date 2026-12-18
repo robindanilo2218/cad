@@ -36,7 +36,7 @@ function measData(){
   }
   function X(x){return(x-minX)/ppm}
   function Y(y){return(maxY-y)/ppm}
-  var D={ppm:ppm,ox:minX,oy:maxY,hasWalls:hasWalls,W:(maxX-minX)/ppm,H:(maxY-minY)/ppm,X:X,Y:Y,walls:[],wins:[],syms:[],dims:[],objs:[],pipes:[],sumL:0};
+  var D={ppm:ppm,ox:minX,oy:maxY,hasWalls:hasWalls,W:(maxX-minX)/ppm,H:(maxY-minY)/ppm,X:X,Y:Y,walls:[],wins:[],syms:[],dims:[],arrows:[],objs:[],pipes:[],sumL:0};
   S.walls.forEach(function(w){
     var g=wallGeom(w);if(!g)return;
     var ax=X(g.A.x),ay=Y(g.A.y),bx=X(g.B.x),by=Y(g.B.y);
@@ -71,9 +71,11 @@ function measData(){
   (S.pipes||[]).forEach(function(q){
     D.pipes.push({k:q.k,d:q.d,pd:pipePd(q),x1:X(q.x1),y1:Y(q.y1),x2:X(q.x2),y2:Y(q.y2)});
   });
-  S.dims.forEach(function(d,i){
-    var Ld=dist(d.x1,d.y1,d.x2,d.y2)/ppm,wr=parseMeasText(d.s);
-    D.dims.push({id:d.id,lab:"C"+(i+1),s:d.s||"",written:wr,drawn:Ld,diff:wr==null?null:Ld-wr,x1:X(d.x1),y1:Y(d.y1),x2:X(d.x2),y2:Y(d.y2)});
+  var dn=0;
+  S.dims.forEach(function(d){
+    if(d.ar){D.arrows.push(arExport(d,X,Y));return}      // una flecha no es una medida: no entra en las tablas, solo en el DXF
+    var Ld=dist(d.x1,d.y1,d.x2,d.y2)/ppm,wr=parseMeasText(d.s);dn++;
+    D.dims.push({id:d.id,lab:"C"+dn,s:d.s||"",written:wr,drawn:Ld,diff:wr==null?null:Ld-wr,x1:X(d.x1),y1:Y(d.y1),x2:X(d.x2),y2:Y(d.y2)});
   });
   return D;
 }
@@ -256,7 +258,7 @@ function dxfEsc(s){
   }
   return o;
 }
-var DXFLAY=[["TUB_AGUA_FRIA",5],["TUB_AGUA_CALIENTE",1],["TUB_DRENAJE",30],["TUB_PLUVIAL",3],["TUB_VENTILACION",8],["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
+var DXFLAY=[["TUB_AGUA_FRIA",5],["TUB_AGUA_CALIENTE",1],["TUB_DRENAJE",30],["TUB_PLUVIAL",3],["TUB_VENTILACION",8],["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["FLECHAS",3],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
 function buildDXF(D,unit){
   var f=MU[unit].f,dec={m:4,cm:3,mm:2,ft:4,"in":3}[unit],ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   function F(v){var n=v*f;if(Math.abs(n)<Math.pow(10,-dec-1))n=0;return n.toFixed(dec)}
@@ -369,6 +371,13 @@ function buildDXF(D,unit){
       text("COTAS",(d.x1+d.x2)/2+nx*sx*.09,(d.y1+d.y2)/2+ny*sx*.09,.09,d.s,ang,1);
     }
   });
+  /* flechas del croquis: la curva en tramos, sus puntas y su nota */
+  D.arrows.forEach(function(a){
+    var k;
+    for(k=0;k<a.pts.length-1;k++)line("FLECHAS",a.pts[k][0],a.pts[k][1],a.pts[k+1][0],a.pts[k+1][1]);
+    a.heads.forEach(function(q){line("FLECHAS",q[0],q[1],q[2],q[3])});
+    if(a.s)text("FLECHAS",a.tx,a.ty,.09,a.s,0,a.just);
+  });
   /* origen */
   line("ORIGEN",0,0,.5,0);line("ORIGEN",0,0,0,.5);
   text("ORIGEN",.04,-.14,.08,"0,0",0);text("ORIGEN",.55,-.03,.08,"X",0);text("ORIGEN",-.03,.55,.08,"Y",0);
@@ -410,7 +419,7 @@ function readmeText(Ds,unit){
     "Unidades: "+u+". Al importar elige \""+u.charAt(0).toUpperCase()+u.slice(1)+"\".",
     "Origen (0,0): esquina de abajo a la izquierda de las paredes. X hacia la derecha, Y hacia arriba.",
     "Las paredes vienen como líneas por su eje (el centro de la pared); el grueso lo pones tú al dibujar.",
-    "","Capas: PAREDES_EJE, VENTANAS, PUERTAS, CUARTOS, MUEBLES (gradas y muebles), TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), CAJAS (registros de paso, octagonales, rectangulares y de concreto), TACHADOS, COTAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
+    "","Capas: PAREDES_EJE, VENTANAS, PUERTAS, CUARTOS, MUEBLES (gradas y muebles), TOMAS, LUCES, INTERRUPTORES, TABLERO, EQUIPOS (aire acondicionado, ventilador, ducha…), CAJAS (registros de paso, octagonales, rectangulares y de concreto), TACHADOS, COTAS, FLECHAS, TEXTOS, NUMEROS (P = pared, V = ventana), RECORRIDO y ORIGEN.",
     ].concat(multi?["","Hay un archivo por hoja (nivel): "+Ds.map(function(q){return q.n}).join(", ")+". Todos empiezan en su propio 0,0; si vas a apilarlos, súbelos en Z o muévelos tú."]:[]).concat([
     "","Capa RECORRIDO: el recorrido de tubería (una línea por tramo), solo si estaba a la vista en el plano.",
     "Capas TUB_AGUA_FRIA, TUB_AGUA_CALIENTE, TUB_DRENAJE, TUB_PLUVIAL y TUB_VENTILACION: la tubería de agua y drenaje (una línea por tramo, con el diámetro en pulgadas escrito al lado).",

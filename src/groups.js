@@ -102,7 +102,7 @@ function inRect(p,r){return!!p&&p.x>=r.x0&&p.x<=r.x1&&p.y>=r.y0&&p.y<=r.y1}
 function marqueeItems(a,b){
   var r={x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)},out=[];
   MKINDS.forEach(function(k){
-    if(k!=="sym"&&!layerOn(k,false))return;
+    if(k!=="sym"&&k!=="dim"&&!layerOn(k,false))return;
     (S[OBJCOLL[k]]||[]).forEach(function(o){
       var hit;
       if(!objOn(k,o,false))return;
@@ -131,7 +131,7 @@ function msToggle(hit){
 function msAll(){
   var out=[];
   MKINDS.forEach(function(k){
-    if(k!=="sym"&&!layerOn(k,false))return;
+    if(k!=="sym"&&k!=="dim"&&!layerOn(k,false))return;
     (S[OBJCOLL[k]]||[]).forEach(function(o){if(!objOn(k,o,false))return;out.push({kind:k,id:o.id})});
   });
   selectMulti(out,true);
@@ -581,6 +581,7 @@ function revealPt(x,y){
 function cotaClash(c){
   var horiz=Math.abs(c.x2-c.x1)>=Math.abs(c.y2-c.y1);
   return S.dims.some(function(o){
+    if(o.ar)return false;
     var oh=Math.abs(o.x2-o.x1)>=Math.abs(o.y2-o.y1);if(oh!==horiz)return false;
     var p0=horiz?o.y1:o.x1,p1=horiz?o.y2:o.x2,q=horiz?c.y1:c.x1;
     if(Math.abs(p0-q)>12||Math.abs(p1-q)>12)return false;
@@ -592,6 +593,7 @@ function cotaClash(c){
 function cotaSame(c){
   function near(a,b2){return Math.abs(a-b2)<1.5}
   return S.dims.some(function(o){
+    if(o.ar)return false;
     return(near(o.x1,c.x1)&&near(o.y1,c.y1)&&near(o.x2,c.x2)&&near(o.y2,c.y2))||(near(o.x1,c.x2)&&near(o.y1,c.y2)&&near(o.x2,c.x1)&&near(o.y2,c.y1));
   });
 }

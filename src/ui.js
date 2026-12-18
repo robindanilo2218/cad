@@ -15,10 +15,11 @@ var ICO={
   room:'<path d="M4 6h22v18H4z" fill="#1f2fc2" fill-opacity=".1" stroke="#1f2fc2" stroke-width="2.2"/><path d="M9 15h12M9 19h8" stroke="#1f2fc2" stroke-width="2" stroke-linecap="round"/>',
   wall:'<path d="M3 10h24M3 20h24M3 10v10M27 10v10" stroke="#1f2fc2" stroke-width="2.2" fill="none"/>',
   dim:'<path d="M3 15h24M3 9v12M27 9v12M3 15l5-3M3 15l5 3M27 15l-5-3M27 15l-5 3" stroke="#1f2fc2" stroke-width="2" fill="none"/>',
-  txt:'<text x="15" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2fc2" font-family="Georgia,serif">Aa</text>'
+  txt:'<text x="15" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2fc2" font-family="Georgia,serif">Aa</text>',
+  arrow:'<path d="M4 23C8 13 13 21 17 14C19 11 21 9 24 7" fill="none" stroke="#17a64f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 6.5L24.5 6.5L24.5 14.5" fill="none" stroke="#17a64f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
 };
-var TOOLS=[["select","Mover"],["multi","Varias"],["t120","Toma"],["t240","240 V"],["luz","Luz"],["sw","Interr."],["tab","Tablero"],["ac","AC"],["mas","Más"],null,["win","Ventana"],["door","Puerta"],["wall","Pared"],["room","Cuarto"],["dim","Medida"],["txt","Texto"]];
-var HINTS={t120:"Toca el plano para poner una toma",t240:"Toca el plano para poner una toma 240 V",luz:"Toca el plano para poner una luz",sw:"Toca el plano para poner un interruptor",tab:"Toca el plano para poner el tablero",win:"Toca una pared para poner una ventana",door:"Toca una pared para poner una puerta",room:"Toca dentro de un cuarto cerrado para ponerle nombre y ver su área y su pintura",wall:"Arrastra para dibujar la pared",dim:"Arrastra de un punto a otro para medir",txt:"Toca el plano para escribir una nota"};
+var TOOLS=[["select","Mover"],["multi","Varias"],["t120","Toma"],["t240","240 V"],["luz","Luz"],["sw","Interr."],["tab","Tablero"],["ac","AC"],["mas","Más"],null,["win","Ventana"],["door","Puerta"],["wall","Pared"],["room","Cuarto"],["dim","Medida"],["txt","Texto"],["arrow","Flecha"]];
+var HINTS={t120:"Toca el plano para poner una toma",t240:"Toca el plano para poner una toma 240 V",luz:"Toca el plano para poner una luz",sw:"Toca el plano para poner un interruptor",tab:"Toca el plano para poner el tablero",win:"Toca una pared para poner una ventana",door:"Toca una pared para poner una puerta",room:"Toca dentro de un cuarto cerrado para ponerle nombre y ver su área y su pintura",wall:"Arrastra para dibujar la pared",dim:"Arrastra de un punto a otro para medir",txt:"Toca el plano para escribir una nota",arrow:"Arrastra de donde sale la flecha a donde apunta"};
 
 function buildTools(){
   var nav=$("tools");nav.textContent="";
@@ -30,7 +31,7 @@ function buildTools(){
     nav.appendChild(b);
   });
 }
-var TOOLLAYER={t120:"sym",t240:"sym",luz:"sym",sw:"sym",tab:"sym",win:"win",door:"win",wall:"wall",room:"room",dim:"dim",txt:"txt"};
+var TOOLLAYER={t120:"sym",t240:"sym",luz:"sym",sw:"sym",tab:"sym",win:"win",door:"win",wall:"wall",room:"room",dim:"dim",txt:"txt",arrow:"fle"};
 function setTool(k){
   TOOL=k;cancelAlign();imanHover=null;lupaHide();fanNote(k);
   var tl=TOOLLAYER[k];
@@ -187,7 +188,11 @@ function handlePts(){
   var o=selObj();if(!o)return[];
   if(sel.kind==="wall"){var g=wallGeom(o);return g?[{h:"a",x:g.A.x,y:g.A.y},{h:"b",x:g.B.x,y:g.B.y}]:[]}
   if(sel.kind==="win"){var s=winSpan(o);return s?[{h:"s",x:s.x1,y:s.y1},{h:"e",x:s.x2,y:s.y2}]:[]}
-  if(sel.kind==="dim"||sel.kind==="pipe")return[{h:"1",x:o.x1,y:o.y1},{h:"2",x:o.x2,y:o.y2}];
+  if(sel.kind==="dim"||sel.kind==="pipe"){
+    var hp=[{h:"1",x:o.x1,y:o.y1},{h:"2",x:o.x2,y:o.y2}];
+    if(sel.kind==="dim"&&o.ar){var bp=arBendPt(o);hp.push({h:"c",x:bp.x,y:bp.y,bend:1})}   // la de en medio dobla la flecha
+    return hp;
+  }
   return[];
 }
 function pill(g,x,y,s){
@@ -220,6 +225,8 @@ function selMark(sk,o,multi){
       el(gOv,"line",{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2,stroke:SELC,"stroke-width":WT+9,"stroke-opacity":.3,"stroke-linecap":"butt"});
       if(!multi)pill(gOv,(s.x1+s.x2)/2+s.nx*(WH+16/k),(s.y1+s.y2)/2+s.ny*(WH+16/k),lenText(s.len));
     }
+  }else if(sk==="dim"&&o.ar){
+    arMark(o,multi);
   }else if(sk==="dim"){
     el(gOv,"line",{x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2,stroke:SELC,"stroke-width":6,"stroke-opacity":.3,"stroke-linecap":"round"});
     if(!multi)dimMarks(o);
@@ -243,7 +250,9 @@ function renderOverlay(){
     if(Lm>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lenText(Lm));
   }
   if(drag&&drag.kind==="newdim"){
-    if(drag.b){
+    if(drag.b&&drag.ar){
+      if(dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y)>=4)arPreview(drag.a,drag.b);
+    }else if(drag.b){
       el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":2/k});
       var Ld=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
       if(Ld>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lenText(Ld));
@@ -254,7 +263,7 @@ function renderOverlay(){
   if(drag&&drag.kind==="pipeend")pipeSnapMark(drag.mag);
   if(drag&&drag.kind==="dimend")magMark(drag.mag,true);
   if(drag)ejDraw(gOv,drag,1/k,false);
-  if(imanHover&&TOOL==="dim"&&!drag)magMark(imanHover,true);
+  if(imanHover&&(TOOL==="dim"||TOOL==="arrow")&&!drag)magMark(imanHover,true);
   if(drag&&drag.kind==="marquee"&&drag.b){
     (drag.hot||[]).forEach(function(it){var ho=objOf(it.kind,it.id);if(ho)selMark(it.kind,ho,true)});
     el(gOv,"rect",{x:Math.min(drag.a.x,drag.b.x),y:Math.min(drag.a.y,drag.b.y),width:Math.abs(drag.b.x-drag.a.x),height:Math.abs(drag.b.y-drag.a.y),fill:SELC,"fill-opacity":.1,stroke:SELC,"stroke-width":1.6/k,"stroke-dasharray":(6/k)+" "+(4/k)});
@@ -264,6 +273,7 @@ function renderOverlay(){
   var o=selObj();if(!o)return;
   selMark(sel.kind,o,false);
   handlePts().forEach(function(p){
+    if(p.bend){var br=9/k;el(gOv,"path",{d:"M"+p.x+" "+(p.y-br)+"L"+(p.x+br)+" "+p.y+"L"+p.x+" "+(p.y+br)+"L"+(p.x-br)+" "+p.y+"Z",fill:SELC,stroke:"#fff","stroke-width":2.2/k,"stroke-linejoin":"round"});return}
     el(gOv,"circle",{cx:p.x,cy:p.y,r:10/k,fill:"#fff",stroke:SELC,"stroke-width":2.6/k});
     el(gOv,"circle",{cx:p.x,cy:p.y,r:3/k,fill:SELC});
   });
@@ -295,7 +305,7 @@ function hitTxt(t,p,pad){
 }
 function dimLabelHit(d,p,pad){
   if(!d.s)return false;
-  var q=dimLabelPos(d),sz=d.sz||16,w=textW(d.s,sz,false),x0=q.an==="middle"?q.x-w/2:(q.an==="end"?q.x-w:q.x),y0=q.y;
+  var q=dimLabelPos(d),sz=d.sz||16,w=textW(d.s,sz,!!d.ar),x0=q.an==="middle"?q.x-w/2:(q.an==="end"?q.x-w:q.x),y0=q.y;
   return p.x>=x0-pad&&p.x<=x0+w+pad&&p.y>=y0-sz*.85-pad&&p.y<=y0+sz*.3+pad;
 }
 function pickHandle(p){
@@ -308,6 +318,7 @@ function layerOn(k,any){return!LAY.hide[k]&&(any||!LAY.lock[k])}
 function objLayer(kind,id){
   if(kind==="sym"){var o=symById(id);return o?symLay(o.t):"sym"}
   if(kind==="pipe"){var po=objOf("pipe",id);return pipeLay(po)}
+  if(kind==="dim"){var dd=objOf("dim",id);return dd&&dd.ar?"fle":"dim"}
   return kind;
 }
 function pickObj(p,any){
@@ -326,7 +337,12 @@ function pickObj(p,any){
   var tl=Math.max(8,13/k);
   if(layerOn("dim",any)){
     bd=tl;
-    for(i=0;i<S.dims.length;i++){o=S.dims[i];if(!grpOn(o,any))continue;d=distSeg(p.x,p.y,o.x1,o.y1,o.x2,o.y2).d;if(dimLabelHit(o,p,pad))d=Math.min(d,1);if(d<=bd){bd=d;best={kind:"dim",id:o.id}}}
+    for(i=0;i<S.dims.length;i++){o=S.dims[i];if(o.ar||!grpOn(o,any))continue;d=distSeg(p.x,p.y,o.x1,o.y1,o.x2,o.y2).d;if(dimLabelHit(o,p,pad))d=Math.min(d,1);if(d<=bd){bd=d;best={kind:"dim",id:o.id}}}
+    if(best)return best;
+  }
+  if(layerOn("fle",any)){
+    bd=tl;
+    for(i=0;i<S.dims.length;i++){o=S.dims[i];if(!o.ar||!grpOn(o,any))continue;d=Math.max(0,arDist(o,p)-arW(o)/2);if(dimLabelHit(o,p,pad))d=Math.min(d,1);if(d<=bd){bd=d;best={kind:"dim",id:o.id}}}
     if(best)return best;
   }
   if(S.pipes&&S.pipes.length){best=pipePick(p,any);if(best)return best}
@@ -390,7 +406,8 @@ function onDown(e){
       var o0=selObj();
       if(sel.kind==="wall"){drag={kind:"node",id:hd.h==="a"?o0.a:o0.b,s0:cloneGeo()};if(afOn())drag.lk=afWallLine(o0,hd.h)}
       else if(sel.kind==="win")drag={kind:"winend",o:o0,h:hd.h};
-      else if(sel.kind==="dim"){drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};if(afOn())drag.lk=afDimLine(o0,hd.h)}
+      else if(sel.kind==="dim"&&hd.h==="c")drag={kind:"arbend",o:o0};
+      else if(sel.kind==="dim"){drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};if(afOn()&&!o0.ar)drag.lk=afDimLine(o0,hd.h)}
       else if(sel.kind==="pipe")drag={kind:"pipeend",o:o0,h:hd.h};
       return;
     }
@@ -413,8 +430,9 @@ function onDown(e){
     var mo=pickObj(p);
     if(mo&&msHas(mo))drag=startMultiMove(p,mo);
     else drag={kind:"marquee",a:p,b:null,hit:mo,hot:[]};
-  }else if(TOOL==="wall"||TOOL==="dim"){
-    var a=TOOL==="dim"?dimPtSnap(p,e.pointerType):snapPt(p);drag={kind:TOOL==="wall"?"newwall":"newdim",a:a,b:null};
+  }else if(TOOL==="wall"||TOOL==="dim"||TOOL==="arrow"){
+    var a=TOOL==="wall"?snapPt(p):dimPtSnap(p,e.pointerType);drag={kind:TOOL==="wall"?"newwall":"newdim",a:a,b:null};
+    if(TOOL==="arrow")drag.ar=1;
     renderOverlay();lupaTick(e);
   }else if(isPipeTool()){
     drag={kind:"newpipe",a:pipeSnap(p,null),b:null};renderOverlay();lupaTick(e);
@@ -479,6 +497,7 @@ function onMove(e){
       drag.mag=q;if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}
       if(drag.sync)o.s=dimRelabel(o);      // si el número era el dibujado, sigue a la punta
       schedule();break;
+    case "arbend":arBendTo(o,p);schedule();break;
     case "dimmove":
       var ddx=snapTo(p.x-drag.p0.x,5),ddy=snapTo(p.y-drag.p0.y,5);
       o.x1=drag.s.x1+ddx;o.y1=drag.s.y1+ddy;o.x2=drag.s.x2+ddx;o.y2=drag.s.y2+ddy;schedule();break;
@@ -527,7 +546,7 @@ function onUp(){
     if(moved&&b&&dist(d.a.x,d.a.y,b.x,b.y)>=(d.a.lb&&b.lb?4:12)){
       if(d.kind==="newwall"){addWall(d.a.x,d.a.y,b.x,b.y);commit();toast("Pared agregada ("+lenText(dist(d.a.x,d.a.y,b.x,b.y))+")","Deshacer",undo)}
       else{
-        var dm={id:newId("d"),x1:d.a.x,y1:d.a.y,x2:b.x,y2:b.y,s:lenText(dist(d.a.x,d.a.y,b.x,b.y)),sz:16};
+        var dm=d.ar?arNew(d.a,b):{id:newId("d"),x1:d.a.x,y1:d.a.y,x2:b.x,y2:b.y,s:lenText(dist(d.a.x,d.a.y,b.x,b.y)),sz:16};
         S.dims.push(dm);TOOL="select";setTool("select");commit();selectObj({kind:"dim",id:dm.id});
       }
     }
@@ -851,7 +870,7 @@ function renderInspBase(){
   if(cotaMode){if(renderCotaInsp(box))return;cotaMode=null}
   if(ms||TOOL==="multi"){renderMultiInsp(box);return}
   var o=selObj();
-  if(!o&&(TOOL==="dim"||TOOL==="wall")){sel=null;toolInsp(box);return}
+  if(!o&&(TOOL==="dim"||TOOL==="wall"||TOOL==="arrow")){sel=null;toolInsp(box);return}
   if(!o&&isPipeTool()){sel=null;pipeToolInsp(box);return}
   if(!o){sel=null;box.hidden=true;return}
   box.hidden=false;
@@ -867,7 +886,7 @@ function renderInspBase(){
   else if(kind==="win"){title=winKindName(o)}
   else if(kind==="wall"){title="Pared"}
   else if(kind==="txt"){title="Texto"}
-  else if(kind==="dim"){title="Medida"}
+  else if(kind==="dim"){title=o.ar?"Flecha":"Medida"}
   else if(kind==="obj"){title=obName(o);sub=lenText(o.w)+" × "+lenText(o.h)}
   else if(kind==="pipe"){title="Tubería · "+pipeKind(o.k).n;sub=pipeSub(o)}
   if(o.g&&groupSet({kind:kind,id:o.id}))sub=(sub?sub+" · ":"")+"en un grupo";
@@ -955,7 +974,7 @@ function renderInspBase(){
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
   }else if(kind==="dim"){
-    dimInspector(box,o);
+    if(o.ar)arrowInspector(box,o);else dimInspector(box,o);
   }else if(kind==="obj"){
     objInsp(box,o);
   }else if(kind==="pipe"){
@@ -1034,6 +1053,7 @@ function openHelp(){
     li("Tamaño de los símbolos: ","toca un símbolo y el ícono ⤢ de su barra: con «−» y «+», «Su tipo» cambia todos los de ese tipo (todos los tomas, por ejemplo) y «Este» solo ese. En ⋯ › Ajustes cambias el tamaño de todo el plano y eliges «Tamaño fijo»: así no crecen al acercar el zoom, se separan, y al alejar mucho quedan como una marca en su punto. La cruz fina que sale al tocarlo es su punto exacto. El PDF sale con el tamaño del plano."),
     li("Motores y granja: ","elige el motor, ponle sus hp y cómo se alimenta en su tarjeta (1 fase 230 V o 115 V, o 3 fases con variador, convertidor rotativo o estático). En Cargas ves la corriente, el cable, la pastilla, el desconectador y la sobrecarga que pide el NEC. Para una granja o un corral aparte, haz otra hoja con su tablero, tócalo y marca «Edificio aparte» con los metros desde el medidor: sale su alimentador y la demanda del servicio. «Normas y cálculos» en el menú ⋯ explica cada regla."),
     li("Pared y medida: ","elige Pared o Medida y arrastra de un punto a otro."),
+    li("Flechas: ","elige «Flecha» (al final de la barra de abajo) y arrastra de donde sale a donde apunta. Con la flecha elegida, el rombo del medio la dobla (curva, o onda como la de un marcador), y cambias la punta, el color, el grosor y la nota. Va en su propia capa y sale en el PDF."),
     li("Ventanas y puertas: ","toca «Ventana» o «Puerta» abajo y luego una pared. Con la abertura elegida cambias el tipo (ventana, ventana fija, puerta, puerta corrediza o hueco sin puerta), su ancho, su alto y, en las ventanas, el antepecho (del piso al borde de abajo del vidrio). En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro; se dibuja con su arco. Esas medidas son las que descuentan la pintura de cada cara de pared."),
     li("Cuartos y pintura: ","toca «Cuarto» abajo y luego dentro de un cuarto cerrado: le pones nombre y ves su área, perímetro, volumen, cada cara de pared con lo que hay que pintar (pared menos puertas y ventanas) y el techo. Un cuarto exterior (patio, balcón) no cuenta techo. En el menú, «Cuartos y pintura» junta todos con las manos y lo que rinde un galón. Si eliges con «Varias» todas las paredes de un cuarto, su nombre y los muebles de adentro se mueven, giran y copian con ellas."),
     li("Armar un cuarto: ","menú ⋯ › «Machotes y cuartos» › «Armar un cuarto». Escribe el nombre, el ancho × largo y el alto del techo; elige si las medidas son «Por dentro» (lo que mides con la cinta) o «De eje a eje», y marca «Exterior» si no lleva techo. Con «+ Puerta» o «+ Ventana» sumas cada abertura: la pared (arriba, abajo, izquierda o derecha), desde dónde empieza (vacío = centrada), ancho, alto y antepecho; en las puertas, hacia dónde abre y de qué lado va la bisagra. Se arma todo de una vez, en un lugar libre de la hoja, y si dos aberturas se montan te avisa antes de dibujar."),

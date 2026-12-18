@@ -68,7 +68,7 @@ function magnetPick(p,tol,ex,all){
     cand(s.x,s.y,"Centro de "+(refs[s.id]||"símbolo"),5);
   });
   S.dims.forEach(function(m){
-    if(ex&&m.id===ex)return;
+    if(m.ar||(ex&&m.id===ex))return;
     cand(m.x1,m.y1,"Punta de medida",2);cand(m.x2,m.y2,"Punta de medida",2);
   });
   return best?{x:r1(best.x),y:r1(best.y),magnet:true,lb:best.lb}:null;
@@ -96,7 +96,7 @@ function magMark(q,withLb){
 }
 /* con el ratón (sin tocar nada) la Medida ya muestra a qué se va a pegar */
 function imanHoverMove(e){
-  var on=e.pointerType==="mouse"&&TOOL==="dim"&&!drag&&!fdEdit&&imanOn();
+  var on=e.pointerType==="mouse"&&(TOOL==="dim"||TOOL==="arrow")&&!drag&&!fdEdit&&imanOn();
   if(!on){if(imanHover){imanHover=null;renderOverlay()}return}
   var q=magnetPick(toWorld(e.clientX,e.clientY),imanTol("mouse"));
   if(!q&&!imanHover)return;
@@ -106,8 +106,10 @@ function imanHoverMove(e){
 /* la barra que sale con Medida o Pared elegidas y nada más: prender o apagar el imán y la lupa */
 function toolInsp(box){
   box.hidden=false;box.classList.add("tool");   // la barra deja pasar los toques: se puede medir o dibujar por debajo
-  var dim=TOOL==="dim",ti=h("div",{class:"ti"},[h("span",{text:dim?"Medida":"Pared"}),h("i",{text:dim?"arrastra de punta a punta":"arrastra para dibujarla"})]);
+  var ar=TOOL==="arrow",dim=TOOL==="dim"||ar;
+  var ti=h("div",{class:"ti"},[h("span",{text:ar?"Flecha":(dim?"Medida":"Pared")}),h("i",{text:ar?"arrastra de donde sale a donde apunta":(dim?"arrastra de punta a punta":"arrastra para dibujarla")})]);
   box.appendChild(ti);
+  if(ar)arToolInsp(box);
   if(dim){
     var bi=mkBtn("Imán","mini"+(imanOn()?" on":""),function(){imanSet(!imanOn());renderInsp()},"Que la medida se pegue a esquinas, bordes de puertas y ventanas");
     bi.setAttribute("aria-pressed",imanOn()?"true":"false");box.appendChild(bi);
@@ -117,5 +119,5 @@ function toolInsp(box){
   var be=mkBtn("Eje","mini"+(ejOn()?" on":""),function(){ejSet(!ejOn());renderInsp()},"Quédate quieto un momento y se fija el punto: al mover recto, la x o la y no se mueve");
   be.setAttribute("aria-pressed",ejOn()?"true":"false");box.appendChild(be);
   var ft=(dim?(imanOn()?"Se pega a esquinas, bordes y centros.":"Sin imán: la punta cae donde sueltas."):"")+(ejOn()?(dim?" ":"")+"Quieto un momento: fija el eje.":"");
-  if(ft)box.appendChild(h("div",{class:"fine",text:ft}));
+  if(ft&&!ar)box.appendChild(h("div",{class:"fine",text:ft}));
 }

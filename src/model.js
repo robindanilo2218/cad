@@ -154,6 +154,19 @@ function ensureShape(st){
   st.dims=arrOf(st.dims).filter(function(d){return d&&okId(d.id)&&okN(d.x1)&&okN(d.y1)&&okN(d.x2)&&okN(d.y2)});
   st.dims.forEach(function(d){
     if(typeof d.s!=="string")d.s="";if(!okN(d.sz))d.sz=16;
+    if(d.ar){
+      /* una flecha: forma, cuánto se dobla, puntas, color y grosor; nada de lo de las medidas */
+      d.ar=1;d.s=d.s.slice(0,80);
+      delete d.lb;delete d.col;delete d.st;
+      if(d.sh!=="c"&&d.sh!=="o")delete d.sh;
+      if(d.sh&&okN(d.cv)&&Math.abs(d.cv)>=.001)d.cv=Math.round(clamp(d.cv,-.8,.8)*1000)/1000;else delete d.cv;
+      if(!d.sh)delete d.cv;
+      if(d.hd!==0&&d.hd!==2)delete d.hd;
+      if(!arColRow(d.ac))delete d.ac;
+      if(!(okN(d.w)&&d.w>0&&d.w<=12))delete d.w;else d.w=Math.round(d.w*100)/100;
+      return;
+    }
+    delete d.ar;delete d.sh;delete d.cv;delete d.hd;delete d.ac;delete d.w;
     if(d.lb!=="d"&&d.lb!=="r")delete d.lb;
     if(!dimColRow(d.col))delete d.col;
     if(!(Array.isArray(d.st)&&d.st.length===2&&okN(d.st[0])&&okN(d.st[1])&&Math.abs(d.st[0])<=400&&Math.abs(d.st[1])<=400))delete d.st;

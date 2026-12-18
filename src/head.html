@@ -216,6 +216,11 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #insp .dcols .lb{font-size:13px;color:var(--mut);min-width:48px}
 #insp .dcols .sw{width:28px;height:28px;min-width:28px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 #insp .dcols .sw.on{box-shadow:0 0 0 2.5px var(--text)}
+#insp .dcols.ar{gap:4px}
+#insp .dcols.ar .sw{width:23px;height:23px;min-width:23px;border-width:1.5px}
+#insp .dcols.ar .bt.mini{min-width:32px;padding:0 8px}
+#insp .dcols.ar .bt.sq{min-width:32px;width:32px;padding:0}
+@media(max-width:380px){#insp .dcols.ar{gap:3px}#insp .dcols.ar .sw{width:21px;height:21px;min-width:21px}#insp .dcols.ar .bt.mini{padding:0 6px;font-size:12.5px;min-width:28px}#insp .dcols.ar .bt.sq{min-width:30px;width:30px}}
 #insp [hidden]{display:none!important}
 #lupa,#lupaD{position:fixed;left:0;top:0;z-index:60;border-radius:50%;overflow:hidden;pointer-events:none;box-sizing:border-box;border:3px solid #1f2fc2;background:var(--desk);box-shadow:0 0 0 2px #fff,0 8px 22px rgba(20,30,60,.42);will-change:transform}
 #lupa[hidden],#lupaD[hidden]{display:none}

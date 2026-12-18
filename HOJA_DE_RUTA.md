@@ -56,6 +56,15 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: flechas
+
+- Herramienta «Flecha» a mano alzada: recta, curva u onda, con un rombo para doblarla, ocho colores, grosor, punta en uno o los dos lados y nota junto a la cola
+- Capa propia «Flechas»; salen en el PDF y en el DXF (capa FLECHAS) y no cuentan como medida
+- Cada flecha nueva trae el último estilo usado
+- Pendiente: flechas que se peguen a un símbolo y lo sigan al moverlo
+
+---
+
 ## Ya hecho: símbolos, muebles y despiece
 
 - Diseñador de símbolos y muebles con biblioteca, exportar e importar colecciones o símbolos sueltos
