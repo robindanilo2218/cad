@@ -1052,7 +1052,7 @@ function cleanGroupsIn(st){
   cleanCalcIn(st);
   cleanFondoIn(st);
 }
-/* circuitos fijados a mano: st.cc = {id de la pieza: etiqueta del circuito}, st.cq = {etiqueta: {brk, cab, nm}}.
+/* circuitos fijados a mano: st.cc = {id de la pieza: etiqueta del circuito}, st.cq = {etiqueta: {brk, cab, nm, ct (tipo de cable), cn (nombre si es «otro»), ch (hilos 2 o 4; 3 es lo normal)}}.
    Solo quedan las piezas que existen y las etiquetas que tienen alguna pieza */
 function cleanCircIn(st){
   if(st.cc===undefined&&st.cq===undefined)return;
@@ -1070,6 +1070,11 @@ function cleanCircIn(st){
     if(typeof q.brk==="string"&&REC_BRKS.indexOf(q.brk)>=0){o.brk=q.brk;n++}
     if(typeof q.cab==="string"&&REC_CABS.indexOf(q.cab)>=0){o.cab=q.cab;n++}
     if(typeof q.nm==="string"&&q.nm.trim()){o.nm=q.nm.trim().slice(0,24);n++}
+    if(typeof q.ct==="string"&&ctInfo(q.ct)){
+      o.ct=q.ct;n++;
+      if(q.ct==="otro"){if(typeof q.cn==="string"&&q.cn.trim())o.cn=q.cn.trim().slice(0,30)}
+      else if(CT_HILOS.indexOf(q.ch)>=0&&q.ch!==3)o.ch=q.ch;
+    }
     if(n){cq[t]=o;anyq=true}
   });
   if(any)st.cc=cc;else delete st.cc;
@@ -5871,6 +5876,13 @@ function computeBOM(){
     if(useR)Object.keys(RR.cab).filter(function(g){return CAL_ALL.indexOf(g)>=0&&["14","12","10","8","6"].indexOf(g)<0&&RR.cab[g]>0}).forEach(function(g){
       Bq.push({k:"c"+g.replace("/","_"),q:"~"+up10(RR.cab[g]*mar)+" m",d:"Cable THHN "+acoNom(g)+" (motores y equipos grandes)",r:""});
     });
+    /* cables con forro elegidos en los circuitos (TSJ, encauchetado, multiconductor, armado u otro): un cable por todo el recorrido, aparte del hilo suelto */
+    if(useR)Object.keys(RR.cabT||{}).sort().forEach(function(k){
+      var e=RR.cabT[k],i=ctInfo(e.ct);
+      Bq.push({k:"ct_"+k,q:"~"+up10(e.m*mar)+" m",
+        d:e.ct==="otro"?"Cable "+(e.cn||"otro tipo")+" (calibre #"+e.cab+")":"Cable "+(i?i[2]:e.ct)+" "+e.ch+"x"+ctG(e.cab)+(i&&i[3]?" ("+i[3]+")":""),
+        r:e.cs.join(", ")});
+    });
     if(X.cab.rg6)Bq.push({k:"rg6",q:"~"+up10(X.cab.rg6*m*mar)+" m",d:"Cable coaxial RG6 (tomas de TV)",r:""});
     if(X.cab.utp)Bq.push({k:"utp",q:"~"+up10(X.cab.utp*m*mar)+" m",d:"Cable de red UTP Cat6 (tomas de datos)",r:""});
     if(X.cab.tim)Bq.push({k:"tim",q:"~"+up10(X.cab.tim*m*mar)+" m",d:"Cable de timbre #18, 2 hilos",r:""});
@@ -5892,7 +5904,7 @@ function computeBOM(){
         if(q.brk==="15")B15++;else if(q.brk==="20")B20++;else if(q.brk==="d20"){if(neuB)B20++;else Bd20++}else if(q.brk==="2p30")B30++;else if(q.brk==="2p40")B40++;else if(Bx[q.brk]!=null)Bx[q.brk]++;else Bx[q.brk]=1;
       });
       RR.circuits.forEach(function(q){
-        Cq.push({k:"cir"+q.n,q:q.name,d:q.label+" · pastilla "+REC_BRK[q.brk]+" · cable #"+q.cab,
+        Cq.push({k:"cir"+q.n,q:q.name,d:q.label+" · pastilla "+REC_BRK[q.brk]+" · cable "+ctTxt(q),
           r:q.refs+" · "+q.sal+(q.sal===1?" salida · ":" salidas · ")+recM(q.tubo)+" m de tubo"+(hojaCount()>1?" · "+hojaViews()[q.h].n:"")});
       });
     }
@@ -7212,7 +7224,7 @@ function openHelp(){
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Cada cuarto puede traer su nombre, medidas, techo, sus puertas y ventanas por pared (con ancho, alto, antepecho, hacia dónde abre y bisagra) y dónde va su nombre; también muebles, gradas, símbolos y varios niveles. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende»."),
-    li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos."),
+    li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6), el tipo de cable (hilo suelto, que es lo normal, o un cable con forro: TSJ, encauchetado, multiconductor, armado u otro que escribas, con 2, 3 o 4 hilos) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos: el cable con forro sale en su propia fila, aparte del hilo suelto THHN."),
     li("Cajas: ","la lista de materiales ya cuenta las cajas de cada pieza (octagonal por luz, rectangular 2x4 por toma e interruptor, cuadrada 4x4 por 240 V y equipos). Para verlas en el plano, abre «Capas» y toca «Mostrar» en «Caja de cada pieza»: se dibujan bajo cada símbolo y salen en el PDF y en la leyenda. En «Más» › «Cajas de registro» hay registro octagonal, rectangular, caja de paso y registro de concreto en el suelo; se ponen donde van, viven en la capa «Cajas» (se pueden ocultar o bloquear) y entran a la lista."),
     li("Cargas: ","en la pestaña Lista, toca «Cargas». Con un tablero en el plano, cada circuito muestra su carga en VA y amperios contra su pastilla, la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase en que queda y el diámetro del tubo; abajo, la potencia que se supone por pieza, que puedes cambiar (por ejemplo, un aire de 2 toneladas). Con «Editar» cambias la pastilla, el cable o repartes las piezas. Sale también en el PDF, sección E."),
     li("Precios de referencia: ","en la pestaña Lista, toca «Precios». Escribe dónde cotizas (una tienda) y el precio de cada material; si cambias de tienda puedes comparar, y el total te dice cuánto sale todo en cada una. Los precios se guardan en tu aparato, sirven para todos tus planos y se pasan en «Copia del plano». En el PDF solo salen si activas «Poner los precios en el PDF»."),
@@ -10740,6 +10752,22 @@ var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba
 var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","30":"30 A","2p20":"2 polos 20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A","2p50":"2 polos 50 A"};
 var REC_BRKS=["15","20","30","2p20","2p30","2p40","2p50"];   // pastillas que se pueden elegir a mano
 var REC_CABS=["14","12","10","8","6"];                       // calibres THHN que se pueden elegir a mano
+/* tipo de cable de un circuito (se elige a mano en S.cq[etiqueta].ct). Sin elegir es «hilo suelto»: hilos THHN sueltos por el tubo, tres por circuito.
+   Los demás son un solo cable con forro y sus hilos juntos (2, 3 o 4): se compra por metro y se cuenta una vez por todo el recorrido.
+   [clave, texto del botón, nombre en la lista, para qué] */
+var CT_LIST=[["tsj","TSJ","TSJ","flexible con forro"],["enc","Encauchetado","encauchetado","uso rudo, forro de hule"],
+  ["mul","Multiconductor","multiconductor","forro de PVC"],["mc","Armado MC","armado MC","con armadura metálica"],["otro","Otro…","",""]];
+var CT_HILOS=[2,3,4];
+function ctInfo(k){for(var i=0;i<CT_LIST.length;i++)if(CT_LIST[i][0]===k)return CT_LIST[i];return null}
+function ctG(cab){return acoNom(cab).replace(/^#/,"")}
+/* cómo se dice el cable de un circuito: «#12» (hilo suelto), «TSJ 3x12» o el nombre que escribiste */
+function ctTxt(c){
+  if(!c.ct)return"#"+c.cab;
+  if(c.ct==="otro")return(c.cn||"otro tipo")+" #"+c.cab;
+  var i=ctInfo(c.ct);return(i?i[2]:c.ct)+" "+(c.ch||3)+"x"+ctG(c.cab);
+}
+/* la clave de un cable con forro en la Lista: el mismo tipo, hilos y calibre se suman */
+function ctKey(c){return c.ct+(c.ct==="otro"?"-"+(c.cn||"").toLowerCase().replace(/[^a-z0-9]+/g,"")+"-":"-"+(c.ch||3)+"-")+c.cab.replace("/","_")}
 
 function recKind(t){
   if(t==="tab")return"tab";
@@ -10873,7 +10901,7 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
   todos.forEach(function(q){var dr=recDrop(q.t,P,porPiso&&recKind(q.t)!=="int",q.hh);if(dr>0){drops+=dr;nd++}dm[q.id]=dr});
   var hpn=pn.hh!=null?pn.hh:P.hp,pd=porPiso?hpn:Math.max(0,P.H-hpn);      // la bajada del tablero (su altura puede ser la suya)
   var rz=root.remote?Math.abs(pn.h-h)*(P.H+.25):0;
-  var tubo=m+drops+pd+rz,cab,brk,label,ob=false,oc=false;
+  var tubo=m+drops+pd+rz,cab,brk,label,ob=false,oc=false,ct="",cn="",ch=3;
   if(kind==="luz"){cab="14";brk="15";label="Luces"}
   else if(kind==="toma"){cab="12";brk="20";label="Tomas"}
   else{
@@ -10893,21 +10921,24 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
     if(ov.brk){brk=ov.brk;ob=true}
     if(ov.cab){cab=ov.cab;oc=true}
     if(ov.nm)label=ov.nm;
+    if(ov.ct){ct=ov.ct;cn=ov.cn||"";ch=ov.ch||3}
   }
   var c={name:"C"+n,n:n,kind:kind,h:h,panel:pn.ref,pid:pn.id,label:label,cab:cab,brk:brk,col:REC_COL[(n-1)%REC_COL.length],
     refs:recRefs(todos),sal:todos.length,m:m,drops:drops,nd:nd,pd:pd,rz:rz,tubo:tubo,segs:segs,
     root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
-    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
+    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
     dm:dm,nc:nc,dia:calcDia(cab,nc)};
   todos.forEach(function(q){R.cOf[q.id]=n});
-  R.tubo+=tubo;R.cab[cab]=(R.cab[cab]||0)+tubo*3;R.sal+=c.sal;R.tuboD[c.dia]=(R.tuboD[c.dia]||0)+tubo;
+  R.tubo+=tubo;R.sal+=c.sal;R.tuboD[c.dia]=(R.tuboD[c.dia]||0)+tubo;
+  if(ct){var ck=ctKey(c),en=R.cabT[ck]||(R.cabT[ck]={ct:ct,cn:cn,ch:ch,cab:cab,m:0,cs:[]});en.m+=tubo;en.cs.push(c.name)}   // cable con forro: un cable por el recorrido
+  else R.cab[cab]=(R.cab[cab]||0)+tubo*3;                                                                                    // hilo suelto: tres hilos
   return c;
 }
 
 /* ---------- todo el cálculo (con memoria: solo se rehace si algo cambió) ---------- */
 function recCompute(){
   var P=recPar(),views=hojaViews(),refs=computeRefs();
-  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},cab:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
+  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},cab:{},cabT:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
   var panels=[];
   views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="tab")panels.push(recLoad(s,v,refs))})});
   R.nPan=panels.length;
@@ -10947,7 +10978,7 @@ function recCompute(){
     var sx=0,sy=0;gr.items.forEach(function(it){sx+=it.x;sy+=it.y});
     mp[cerca({h:gr.h,x:sx/gr.items.length,y:sy/gr.items.length}).id].push(gr);
   });
-  function ovDe(tag){var q=CQ[tag]||{};return{tag:tag,brk:q.brk||"",cab:q.cab||"",nm:q.nm||""}}
+  function ovDe(tag){var q=CQ[tag]||{};return{tag:tag,brk:q.brk||"",cab:q.cab||"",nm:q.nm||"",ct:q.ct||"",cn:q.cn||"",ch:q.ch||0}}
   function raiz(pn,h){
     if(pn.h===h)return{x:pn.x,y:pn.y,px:pn.px,py:pn.py,remote:false};
     var pp=views[h].ppm;return{x:pn.x,y:pn.y,px:pn.x*pp,py:pn.y*pp,remote:true};
@@ -11194,12 +11225,13 @@ function openRec(){
           h("b",{text:c.name+" · "+c.label+(R.nPan>1?" · "+c.panel:"")}),
           h("small",{text:c.refs+(hojaCount()>1?" · "+hv.n:"")+(c.fix?" · fijo":"")})
         ]),
-        h("div",{class:"rn"},[REC_BRK[c.brk]+" · #"+c.cab,h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"})]),
+        h("div",{class:"rn"},[REC_BRK[c.brk]+" · "+ctTxt(c),h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"})]),
         mkBtn("Editar","mini",function(){openCirc({first:c.ids[0],back:"rec"})},"Editar el circuito "+c.name+": pastilla, cable y nombre")
       ]));
     });
     var cabs=Object.keys(R.cab).sort(function(a,b){return b-a}).map(function(g){return"#"+g+" "+Math.round(R.cab[g])+" m"});
-    kids.push(h("p",{class:"fine",text:"Total: "+R.circuits.length+(R.circuits.length===1?" circuito":" circuitos")+" · tubo "+Math.round(R.tubo)+" m (con bajadas) · cable "+(cabs.join(" · ")||"—")+" (fase, neutro y tierra)."}));
+    var cabsT=Object.keys(R.cabT||{}).sort().map(function(k){var e=R.cabT[k];return ctTxt(e)+" "+Math.round(e.m)+" m"});
+    kids.push(h("p",{class:"fine",text:"Total: "+R.circuits.length+(R.circuits.length===1?" circuito":" circuitos")+" · tubo "+Math.round(R.tubo)+" m (con bajadas) · cable "+(cabs.join(" · ")||"—")+" (fase, neutro y tierra)."+(cabsT.length?" Con forro: "+cabsT.join(" · ")+".":"")}));
     var av=[];
     if(R.sinSw.length)av.push("Sin interruptor: "+R.sinSw.join(", ")+".");
     if(R.swVacio.length)av.push("No prenden ninguna luz: "+R.swVacio.join(", ")+".");
@@ -12583,7 +12615,7 @@ function openCompartir(){
 
 /* ================= CIRCUITOS A MANO: pasar una pieza a otro circuito y cambiar pastilla, cable y nombre de un circuito =================
    Los circuitos salen solos del recorrido. Cuando cambias algo a mano, ese circuito queda «fijo»: sus piezas se guardan en
-   S.cc (pieza → etiqueta del circuito) y lo que cambiaste en S.cq (etiqueta → pastilla, calibre, nombre).
+   S.cc (pieza → etiqueta del circuito) y lo que cambiaste en S.cq (etiqueta → pastilla, calibre, nombre y tipo de cable).
    Lo demás sigue repartiéndose solo. «Automático» suelta las piezas y el circuito vuelve a salir del cálculo. */
 
 /* qué clase de circuito lleva la pieza: las luces y sus interruptores van juntos */
@@ -12685,6 +12717,39 @@ function openCirc(ctx){
     }
     fila("Pastilla",REC_BRKS,cur.brk==="d20"?"20":cur.brk,cur.db==="d20"?"20":cur.db,cur.ob,function(k){return REC_BRK[k]},"brk");
     fila("Cable",REC_CABS,cur.cab,cur.dc,cur.oc,function(k){return"#"+k},"cab");
+    /* tipo de cable: hilo suelto (lo normal) o un cable con forro (TSJ, encauchetado…); en la Lista sale aparte, con sus metros */
+    kids.push(h("div",{class:"sec",text:"Tipo de cable"}));
+    var acT=h("div",{class:"acts l cpa"});
+    var bT0=mkBtn("Hilo suelto (THHN)",!cur.ct?"on mini":"mini",function(){if(!cur.ct)return;circSet(cur,{ct:"",cn:"",ch:""});reopen()},"Tipo de cable: hilo suelto");
+    bT0.setAttribute("data-v","auto");acT.appendChild(bT0);
+    CT_LIST.forEach(function(t){
+      var bT=mkBtn(t[1],(cur.ct===t[0])?"on mini":"mini",function(){
+        var p={ct:t[0]};if(t[0]==="otro")p.ch="";else p.cn="";
+        circSet(cur,p);reopen();
+      },"Tipo de cable: "+t[1]);
+      bT.setAttribute("data-v",t[0]);acT.appendChild(bT);
+    });
+    kids.push(acT);
+    if(cur.ct==="otro"){
+      var cnIn=h("input",{type:"text","aria-label":"Nombre del cable",placeholder:"Ej.: Sintenax 3x12",maxlength:"30"});cnIn.value=cur.cn;
+      cnIn.addEventListener("change",function(){var v=cnIn.value.trim().slice(0,30);if(v===cur.cn)return;circSet(cur,{cn:v});reopen()});
+      kids.push(h("label",{class:"rf cjl"},["Nombre del cable",cnIn]));
+    }else if(cur.ct){
+      kids.push(h("div",{class:"sec",text:"Hilos en el forro"}));
+      var acH=h("div",{class:"acts l cpa"});
+      CT_HILOS.forEach(function(n){
+        var bH=mkBtn(String(n),cur.ch===n?"on mini":"mini",function(){circSet(cur,{ch:n===3?"":n});reopen()},"Hilos en el forro: "+n);
+        bH.setAttribute("data-v",String(n));acH.appendChild(bH);
+      });
+      kids.push(acH);
+    }
+    var CT_NOTA={"":"Hilo suelto: los hilos THHN van sueltos por el tubo (fase, neutro y tierra) y en la Lista salen por calibre. Un cable con forro sale aparte, con sus metros.",
+      tsj:"TSJ: los hilos van juntos en un forro flexible y se compra por metro. El NEC (400.12) no lo permite como cableado fijo dentro de paredes: úsalo en equipos y conexiones.",
+      enc:"Encauchetado: forro de hule para uso rudo (equipos, motores, exteriores). Se compra por metro; como cable flexible tampoco va como cableado fijo dentro de paredes (NEC 400.12).",
+      mul:"Multiconductor: varios hilos juntos en un forro de PVC; se compra por metro.",
+      mc:"Armado MC: varios hilos con armadura metálica; se compra por metro.",
+      otro:"Escribe el nombre como lo pides en la tienda: sale en la Lista con el calibre del circuito y sus metros."};
+    kids.push(h("p",{class:"fine",text:CT_NOTA[cur.ct||""]}));
     kids.push(h("p",{class:"fine",text:cur.fix
       ?"Este circuito está fijo: lo que le agregues después lo pasas tú. «Automático» lo suelta y vuelve a repartirse solo."
       :"Si cambias algo, el circuito queda fijo: sus piezas ya no cambian de circuito solas."}));
@@ -12809,7 +12874,7 @@ function calcCompute(){
     if(vdp>CAL_MAXVD)msgs.push("La caída pasa del "+CAL_MAXVD+" %"+(sug?": con cable #"+sug+" baja a "+calcDec(vdp*CAL_OHM[sug]/r1,1)+" %.":": acerca el tablero o parte el circuito."));
     var lv=(est==="sobre"||corto)?2:((est==="alto"||vdp>CAL_MAXVD)?1:0);
     var st=est==="sobre"?"sobrecargado":corto?"cable corto":est==="alto"?"al límite":vdp>CAL_MAXVD?"mucha caída":"bien";
-    var q={n:c.n,name:c.name,label:c.label,panel:c.panel,pid:c.pid,h:c.h,kind:c.kind,brk:c.brk,amps:amps,cab:c.cab,v:v,va:va,I:I,pct:pct,cont:cont,est:est,
+    var q={n:c.n,name:c.name,label:c.label,panel:c.panel,pid:c.pid,h:c.h,kind:c.kind,brk:c.brk,amps:amps,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,v:v,va:va,I:I,pct:pct,cont:cont,est:est,
       vd:vd,vdp:vdp,L:L,far:worst&&worst.id?(refs[worst.id]||""):"",sug:sug,dia:c.dia,nc:c.nc,tubo:c.tubo,sal:c.sal,fix:c.fix,ids:c.ids,
       msgs:msgs,lv:lv,st:st,ph:"",mot:mot};
     out.circuits.push(q);
@@ -12859,7 +12924,7 @@ function calcLinea2(c){
   if(c.mot)return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A en marcha · pastilla de "+c.amps+" A · "+c.v+" V · fase "+c.ph;
   return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A de "+c.amps+" A ("+Math.round(c.pct)+" %) · "+c.v+" V · fase "+c.ph;
 }
-function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable #"+c.cab+" · tubo "+c.dia+(c.vdTot!=null?" · total "+calcDec(c.vdTot,1)+" % desde el transformador":"")}
+function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable "+ctTxt(c)+" · tubo "+c.dia+(c.vdTot!=null?" · total "+calcDec(c.vdTot,1)+" % desde el transformador":"")}
 
 /* ---------- pestaña «Cargas» de la Lista ---------- */
 function calcCard(c){
@@ -12945,7 +13010,7 @@ function calcItems(){
       it.push({t:"note",lines:["Tablero "+P.ref+hv]});
     }
     P.list.forEach(function(c){
-      var l=[c.name+" · "+c.label+" · "+REC_BRK[c.brk]+" · #"+c.cab,calcLinea2(c),calcLinea3(c)];
+      var l=[c.name+" · "+c.label+" · "+REC_BRK[c.brk]+" · "+ctTxt(c),calcLinea2(c),calcLinea3(c)];
       if(c.mot)motLineas(c.mot).forEach(function(m){wrapW(m,14.5,640).forEach(function(x){l.push(x)})});
       c.msgs.forEach(function(m){wrapW(m,14.5,640).forEach(function(x){l.push(x)})});
       it.push({t:"car",lines:l,lv:c.lv,st:c.st});
@@ -16146,8 +16211,8 @@ function boot(){
     sheetTexts:function(i){var pp=pdfPages(),sh=sheetFor(i,pp.pages,pp.nH);return{w:sh.w,h:sh.h,total:pp.total,texts:sh.texts.map(function(t){return{x:t.x,y:t.y,s:t.s,size:t.size,anchor:t.anchor,rot:t.rot,hand:t.hand,fill:t.fill}})}},
     cajasPDF:function(){var g=document.createElementNS(NS,"g");drawPlan(g,false);return g.querySelectorAll(".cajab").length},
     calc:function(){return JSON.parse(JSON.stringify(calcResult()))},aco:function(){return JSON.parse(JSON.stringify(calcResult().aco||null))},acoBom:function(){return JSON.parse(JSON.stringify(acoBom(1.1)))},acoLines:function(){return acoLines(calcResult().aco)},acoTramo:acoTramo,calcVA:calcVA,calcItems:function(){return JSON.parse(JSON.stringify(calcItems()))},
-    openCirc:openCirc,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs}}):[]},
-    cOf:function(){return recResult().cOf},cc:function(){return S.cc?JSON.parse(JSON.stringify(S.cc)):null},cq:function(){return S.cq?JSON.parse(JSON.stringify(S.cq)):null},
+    openCirc:openCirc,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs}}):[]},
+    cabT:function(){return JSON.parse(JSON.stringify(recResult().cabT||{}))},cOf:function(){return recResult().cOf},cc:function(){return S.cc?JSON.parse(JSON.stringify(S.cc)):null},cq:function(){return S.cq?JSON.parse(JSON.stringify(S.cq)):null},
     circMove:function(ids,n){var R=recResult();circMove(ids,n==="new"?"new":R.circuits[n-1])},circSet:function(n,p){var R=recResult();circSet(R.circuits[n-1],p)},circAuto:circAuto,
     openCompartir:openCompartir,listaTexto:listaTexto,cp:function(){return{runs:CP.runs,has:!!CP.blob,n:CP.n}},cpReset:function(){cpCancel();CP.blob=null;CP.sig="";CP.p=null},
     openCajetin:openCajetin,cjEscala:cjEscala,cjChoques:function(){var r=cjChoques();return{txt:r.txt.length,sym:r.sym.length,dim:r.dim.length,wall:r.wall.length,n:r.n}},

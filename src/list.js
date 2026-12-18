@@ -66,6 +66,13 @@ function computeBOM(){
     if(useR)Object.keys(RR.cab).filter(function(g){return CAL_ALL.indexOf(g)>=0&&["14","12","10","8","6"].indexOf(g)<0&&RR.cab[g]>0}).forEach(function(g){
       Bq.push({k:"c"+g.replace("/","_"),q:"~"+up10(RR.cab[g]*mar)+" m",d:"Cable THHN "+acoNom(g)+" (motores y equipos grandes)",r:""});
     });
+    /* cables con forro elegidos en los circuitos (TSJ, encauchetado, multiconductor, armado u otro): un cable por todo el recorrido, aparte del hilo suelto */
+    if(useR)Object.keys(RR.cabT||{}).sort().forEach(function(k){
+      var e=RR.cabT[k],i=ctInfo(e.ct);
+      Bq.push({k:"ct_"+k,q:"~"+up10(e.m*mar)+" m",
+        d:e.ct==="otro"?"Cable "+(e.cn||"otro tipo")+" (calibre #"+e.cab+")":"Cable "+(i?i[2]:e.ct)+" "+e.ch+"x"+ctG(e.cab)+(i&&i[3]?" ("+i[3]+")":""),
+        r:e.cs.join(", ")});
+    });
     if(X.cab.rg6)Bq.push({k:"rg6",q:"~"+up10(X.cab.rg6*m*mar)+" m",d:"Cable coaxial RG6 (tomas de TV)",r:""});
     if(X.cab.utp)Bq.push({k:"utp",q:"~"+up10(X.cab.utp*m*mar)+" m",d:"Cable de red UTP Cat6 (tomas de datos)",r:""});
     if(X.cab.tim)Bq.push({k:"tim",q:"~"+up10(X.cab.tim*m*mar)+" m",d:"Cable de timbre #18, 2 hilos",r:""});
@@ -87,7 +94,7 @@ function computeBOM(){
         if(q.brk==="15")B15++;else if(q.brk==="20")B20++;else if(q.brk==="d20"){if(neuB)B20++;else Bd20++}else if(q.brk==="2p30")B30++;else if(q.brk==="2p40")B40++;else if(Bx[q.brk]!=null)Bx[q.brk]++;else Bx[q.brk]=1;
       });
       RR.circuits.forEach(function(q){
-        Cq.push({k:"cir"+q.n,q:q.name,d:q.label+" · pastilla "+REC_BRK[q.brk]+" · cable #"+q.cab,
+        Cq.push({k:"cir"+q.n,q:q.name,d:q.label+" · pastilla "+REC_BRK[q.brk]+" · cable "+ctTxt(q),
           r:q.refs+" · "+q.sal+(q.sal===1?" salida · ":" salidas · ")+recM(q.tubo)+" m de tubo"+(hojaCount()>1?" · "+hojaViews()[q.h].n:"")});
       });
     }

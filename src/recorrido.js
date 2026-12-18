@@ -9,6 +9,22 @@ var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba
 var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","30":"30 A","2p20":"2 polos 20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A","2p50":"2 polos 50 A"};
 var REC_BRKS=["15","20","30","2p20","2p30","2p40","2p50"];   // pastillas que se pueden elegir a mano
 var REC_CABS=["14","12","10","8","6"];                       // calibres THHN que se pueden elegir a mano
+/* tipo de cable de un circuito (se elige a mano en S.cq[etiqueta].ct). Sin elegir es «hilo suelto»: hilos THHN sueltos por el tubo, tres por circuito.
+   Los demás son un solo cable con forro y sus hilos juntos (2, 3 o 4): se compra por metro y se cuenta una vez por todo el recorrido.
+   [clave, texto del botón, nombre en la lista, para qué] */
+var CT_LIST=[["tsj","TSJ","TSJ","flexible con forro"],["enc","Encauchetado","encauchetado","uso rudo, forro de hule"],
+  ["mul","Multiconductor","multiconductor","forro de PVC"],["mc","Armado MC","armado MC","con armadura metálica"],["otro","Otro…","",""]];
+var CT_HILOS=[2,3,4];
+function ctInfo(k){for(var i=0;i<CT_LIST.length;i++)if(CT_LIST[i][0]===k)return CT_LIST[i];return null}
+function ctG(cab){return acoNom(cab).replace(/^#/,"")}
+/* cómo se dice el cable de un circuito: «#12» (hilo suelto), «TSJ 3x12» o el nombre que escribiste */
+function ctTxt(c){
+  if(!c.ct)return"#"+c.cab;
+  if(c.ct==="otro")return(c.cn||"otro tipo")+" #"+c.cab;
+  var i=ctInfo(c.ct);return(i?i[2]:c.ct)+" "+(c.ch||3)+"x"+ctG(c.cab);
+}
+/* la clave de un cable con forro en la Lista: el mismo tipo, hilos y calibre se suman */
+function ctKey(c){return c.ct+(c.ct==="otro"?"-"+(c.cn||"").toLowerCase().replace(/[^a-z0-9]+/g,"")+"-":"-"+(c.ch||3)+"-")+c.cab.replace("/","_")}
 
 function recKind(t){
   if(t==="tab")return"tab";
@@ -142,7 +158,7 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
   todos.forEach(function(q){var dr=recDrop(q.t,P,porPiso&&recKind(q.t)!=="int",q.hh);if(dr>0){drops+=dr;nd++}dm[q.id]=dr});
   var hpn=pn.hh!=null?pn.hh:P.hp,pd=porPiso?hpn:Math.max(0,P.H-hpn);      // la bajada del tablero (su altura puede ser la suya)
   var rz=root.remote?Math.abs(pn.h-h)*(P.H+.25):0;
-  var tubo=m+drops+pd+rz,cab,brk,label,ob=false,oc=false;
+  var tubo=m+drops+pd+rz,cab,brk,label,ob=false,oc=false,ct="",cn="",ch=3;
   if(kind==="luz"){cab="14";brk="15";label="Luces"}
   else if(kind==="toma"){cab="12";brk="20";label="Tomas"}
   else{
@@ -162,21 +178,24 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
     if(ov.brk){brk=ov.brk;ob=true}
     if(ov.cab){cab=ov.cab;oc=true}
     if(ov.nm)label=ov.nm;
+    if(ov.ct){ct=ov.ct;cn=ov.cn||"";ch=ov.ch||3}
   }
   var c={name:"C"+n,n:n,kind:kind,h:h,panel:pn.ref,pid:pn.id,label:label,cab:cab,brk:brk,col:REC_COL[(n-1)%REC_COL.length],
     refs:recRefs(todos),sal:todos.length,m:m,drops:drops,nd:nd,pd:pd,rz:rz,tubo:tubo,segs:segs,
     root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
-    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
+    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
     dm:dm,nc:nc,dia:calcDia(cab,nc)};
   todos.forEach(function(q){R.cOf[q.id]=n});
-  R.tubo+=tubo;R.cab[cab]=(R.cab[cab]||0)+tubo*3;R.sal+=c.sal;R.tuboD[c.dia]=(R.tuboD[c.dia]||0)+tubo;
+  R.tubo+=tubo;R.sal+=c.sal;R.tuboD[c.dia]=(R.tuboD[c.dia]||0)+tubo;
+  if(ct){var ck=ctKey(c),en=R.cabT[ck]||(R.cabT[ck]={ct:ct,cn:cn,ch:ch,cab:cab,m:0,cs:[]});en.m+=tubo;en.cs.push(c.name)}   // cable con forro: un cable por el recorrido
+  else R.cab[cab]=(R.cab[cab]||0)+tubo*3;                                                                                    // hilo suelto: tres hilos
   return c;
 }
 
 /* ---------- todo el cálculo (con memoria: solo se rehace si algo cambió) ---------- */
 function recCompute(){
   var P=recPar(),views=hojaViews(),refs=computeRefs();
-  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},cab:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
+  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},cab:{},cabT:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
   var panels=[];
   views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="tab")panels.push(recLoad(s,v,refs))})});
   R.nPan=panels.length;
@@ -216,7 +235,7 @@ function recCompute(){
     var sx=0,sy=0;gr.items.forEach(function(it){sx+=it.x;sy+=it.y});
     mp[cerca({h:gr.h,x:sx/gr.items.length,y:sy/gr.items.length}).id].push(gr);
   });
-  function ovDe(tag){var q=CQ[tag]||{};return{tag:tag,brk:q.brk||"",cab:q.cab||"",nm:q.nm||""}}
+  function ovDe(tag){var q=CQ[tag]||{};return{tag:tag,brk:q.brk||"",cab:q.cab||"",nm:q.nm||"",ct:q.ct||"",cn:q.cn||"",ch:q.ch||0}}
   function raiz(pn,h){
     if(pn.h===h)return{x:pn.x,y:pn.y,px:pn.px,py:pn.py,remote:false};
     var pp=views[h].ppm;return{x:pn.x,y:pn.y,px:pn.x*pp,py:pn.y*pp,remote:true};
@@ -463,12 +482,13 @@ function openRec(){
           h("b",{text:c.name+" · "+c.label+(R.nPan>1?" · "+c.panel:"")}),
           h("small",{text:c.refs+(hojaCount()>1?" · "+hv.n:"")+(c.fix?" · fijo":"")})
         ]),
-        h("div",{class:"rn"},[REC_BRK[c.brk]+" · #"+c.cab,h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"})]),
+        h("div",{class:"rn"},[REC_BRK[c.brk]+" · "+ctTxt(c),h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"})]),
         mkBtn("Editar","mini",function(){openCirc({first:c.ids[0],back:"rec"})},"Editar el circuito "+c.name+": pastilla, cable y nombre")
       ]));
     });
     var cabs=Object.keys(R.cab).sort(function(a,b){return b-a}).map(function(g){return"#"+g+" "+Math.round(R.cab[g])+" m"});
-    kids.push(h("p",{class:"fine",text:"Total: "+R.circuits.length+(R.circuits.length===1?" circuito":" circuitos")+" · tubo "+Math.round(R.tubo)+" m (con bajadas) · cable "+(cabs.join(" · ")||"—")+" (fase, neutro y tierra)."}));
+    var cabsT=Object.keys(R.cabT||{}).sort().map(function(k){var e=R.cabT[k];return ctTxt(e)+" "+Math.round(e.m)+" m"});
+    kids.push(h("p",{class:"fine",text:"Total: "+R.circuits.length+(R.circuits.length===1?" circuito":" circuitos")+" · tubo "+Math.round(R.tubo)+" m (con bajadas) · cable "+(cabs.join(" · ")||"—")+" (fase, neutro y tierra)."+(cabsT.length?" Con forro: "+cabsT.join(" · ")+".":"")}));
     var av=[];
     if(R.sinSw.length)av.push("Sin interruptor: "+R.sinSw.join(", ")+".");
     if(R.swVacio.length)av.push("No prenden ninguna luz: "+R.swVacio.join(", ")+".");

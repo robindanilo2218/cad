@@ -25,6 +25,9 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 ## Ya hecho: el trabajo eléctrico
 
 - Circuitos a mano: pasar una salida a otro circuito y cambiar pastilla, calibre y nombre
+- Tipo de cable por circuito: hilo suelto (THHN), TSJ, encauchetado, multiconductor, armado MC u otro con nombre; con 2, 3 o 4 hilos en el forro; sale en su propia fila de la Lista con metros y circuitos
+- Pendiente: circuitos sin tubo (cable armado o TSJ a la vista) para que la Lista no cuente tubo de más
+- Pendiente: tipo de cable también en la acometida y el alimentador de la granja (hoy son THHN de cobre o aluminio)
 - Cargas por circuito, caída de tensión y diámetro de tubo
 - Cajas de cada pieza y cajas de registro (octagonal, rectangular, de concreto) con su capa
 

@@ -270,6 +270,19 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Tipo de cable de cada circuito
+
+- En la tarjeta del circuito, «Tipo de cable»: «Hilo suelto (THHN)» (lo normal), «TSJ», «Encauchetado», «Multiconductor», «Armado MC» u «Otro…» con el nombre que escribas
+- Hilo suelto: tres hilos THHN por el tubo; en la Lista salen por calibre («Cable THHN #12 …»)
+- Cable con forro: un solo cable por todo el recorrido; eliges 2, 3 o 4 hilos y en la Lista sale aparte, por ejemplo «Cable TSJ 3x12 (flexible con forro)», con sus metros (más el margen) y los circuitos que lo llevan
+- Varios circuitos con el mismo tipo, hilos y calibre se suman en un solo renglón; los metros de hilo THHN bajan en lo mismo
+- «Otro…» sale con su nombre y el calibre del circuito («Cable Sintenax 3x12 (calibre #12)»)
+- El tipo también se dice en la línea de cada circuito: Recorrido, Cargas, tabla de circuitos de la Lista y PDF
+- Se guarda con el plano; el cálculo de caída y de pastilla sigue usando el calibre del circuito
+- El tubo se cuenta igual que antes, con cualquier tipo de cable
+
+---
+
 ## Cargas por circuito
 
 - Lista › «Cargas»: cada circuito con su carga en VA y amperios contra su pastilla

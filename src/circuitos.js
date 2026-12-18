@@ -1,6 +1,6 @@
 /* ================= CIRCUITOS A MANO: pasar una pieza a otro circuito y cambiar pastilla, cable y nombre de un circuito =================
    Los circuitos salen solos del recorrido. Cuando cambias algo a mano, ese circuito queda «fijo»: sus piezas se guardan en
-   S.cc (pieza → etiqueta del circuito) y lo que cambiaste en S.cq (etiqueta → pastilla, calibre, nombre).
+   S.cc (pieza → etiqueta del circuito) y lo que cambiaste en S.cq (etiqueta → pastilla, calibre, nombre y tipo de cable).
    Lo demás sigue repartiéndose solo. «Automático» suelta las piezas y el circuito vuelve a salir del cálculo. */
 
 /* qué clase de circuito lleva la pieza: las luces y sus interruptores van juntos */
@@ -102,6 +102,39 @@ function openCirc(ctx){
     }
     fila("Pastilla",REC_BRKS,cur.brk==="d20"?"20":cur.brk,cur.db==="d20"?"20":cur.db,cur.ob,function(k){return REC_BRK[k]},"brk");
     fila("Cable",REC_CABS,cur.cab,cur.dc,cur.oc,function(k){return"#"+k},"cab");
+    /* tipo de cable: hilo suelto (lo normal) o un cable con forro (TSJ, encauchetado…); en la Lista sale aparte, con sus metros */
+    kids.push(h("div",{class:"sec",text:"Tipo de cable"}));
+    var acT=h("div",{class:"acts l cpa"});
+    var bT0=mkBtn("Hilo suelto (THHN)",!cur.ct?"on mini":"mini",function(){if(!cur.ct)return;circSet(cur,{ct:"",cn:"",ch:""});reopen()},"Tipo de cable: hilo suelto");
+    bT0.setAttribute("data-v","auto");acT.appendChild(bT0);
+    CT_LIST.forEach(function(t){
+      var bT=mkBtn(t[1],(cur.ct===t[0])?"on mini":"mini",function(){
+        var p={ct:t[0]};if(t[0]==="otro")p.ch="";else p.cn="";
+        circSet(cur,p);reopen();
+      },"Tipo de cable: "+t[1]);
+      bT.setAttribute("data-v",t[0]);acT.appendChild(bT);
+    });
+    kids.push(acT);
+    if(cur.ct==="otro"){
+      var cnIn=h("input",{type:"text","aria-label":"Nombre del cable",placeholder:"Ej.: Sintenax 3x12",maxlength:"30"});cnIn.value=cur.cn;
+      cnIn.addEventListener("change",function(){var v=cnIn.value.trim().slice(0,30);if(v===cur.cn)return;circSet(cur,{cn:v});reopen()});
+      kids.push(h("label",{class:"rf cjl"},["Nombre del cable",cnIn]));
+    }else if(cur.ct){
+      kids.push(h("div",{class:"sec",text:"Hilos en el forro"}));
+      var acH=h("div",{class:"acts l cpa"});
+      CT_HILOS.forEach(function(n){
+        var bH=mkBtn(String(n),cur.ch===n?"on mini":"mini",function(){circSet(cur,{ch:n===3?"":n});reopen()},"Hilos en el forro: "+n);
+        bH.setAttribute("data-v",String(n));acH.appendChild(bH);
+      });
+      kids.push(acH);
+    }
+    var CT_NOTA={"":"Hilo suelto: los hilos THHN van sueltos por el tubo (fase, neutro y tierra) y en la Lista salen por calibre. Un cable con forro sale aparte, con sus metros.",
+      tsj:"TSJ: los hilos van juntos en un forro flexible y se compra por metro. El NEC (400.12) no lo permite como cableado fijo dentro de paredes: úsalo en equipos y conexiones.",
+      enc:"Encauchetado: forro de hule para uso rudo (equipos, motores, exteriores). Se compra por metro; como cable flexible tampoco va como cableado fijo dentro de paredes (NEC 400.12).",
+      mul:"Multiconductor: varios hilos juntos en un forro de PVC; se compra por metro.",
+      mc:"Armado MC: varios hilos con armadura metálica; se compra por metro.",
+      otro:"Escribe el nombre como lo pides en la tienda: sale en la Lista con el calibre del circuito y sus metros."};
+    kids.push(h("p",{class:"fine",text:CT_NOTA[cur.ct||""]}));
     kids.push(h("p",{class:"fine",text:cur.fix
       ?"Este circuito está fijo: lo que le agregues después lo pasas tú. «Automático» lo suelta y vuelve a repartirse solo."
       :"Si cambias algo, el circuito queda fijo: sus piezas ya no cambian de circuito solas."}));

@@ -296,7 +296,7 @@ function cleanGroupsIn(st){
   cleanCalcIn(st);
   cleanFondoIn(st);
 }
-/* circuitos fijados a mano: st.cc = {id de la pieza: etiqueta del circuito}, st.cq = {etiqueta: {brk, cab, nm}}.
+/* circuitos fijados a mano: st.cc = {id de la pieza: etiqueta del circuito}, st.cq = {etiqueta: {brk, cab, nm, ct (tipo de cable), cn (nombre si es «otro»), ch (hilos 2 o 4; 3 es lo normal)}}.
    Solo quedan las piezas que existen y las etiquetas que tienen alguna pieza */
 function cleanCircIn(st){
   if(st.cc===undefined&&st.cq===undefined)return;
@@ -314,6 +314,11 @@ function cleanCircIn(st){
     if(typeof q.brk==="string"&&REC_BRKS.indexOf(q.brk)>=0){o.brk=q.brk;n++}
     if(typeof q.cab==="string"&&REC_CABS.indexOf(q.cab)>=0){o.cab=q.cab;n++}
     if(typeof q.nm==="string"&&q.nm.trim()){o.nm=q.nm.trim().slice(0,24);n++}
+    if(typeof q.ct==="string"&&ctInfo(q.ct)){
+      o.ct=q.ct;n++;
+      if(q.ct==="otro"){if(typeof q.cn==="string"&&q.cn.trim())o.cn=q.cn.trim().slice(0,30)}
+      else if(CT_HILOS.indexOf(q.ch)>=0&&q.ch!==3)o.ch=q.ch;
+    }
     if(n){cq[t]=o;anyq=true}
   });
   if(any)st.cc=cc;else delete st.cc;

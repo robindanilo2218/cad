@@ -82,7 +82,7 @@ function calcCompute(){
     if(vdp>CAL_MAXVD)msgs.push("La caída pasa del "+CAL_MAXVD+" %"+(sug?": con cable #"+sug+" baja a "+calcDec(vdp*CAL_OHM[sug]/r1,1)+" %.":": acerca el tablero o parte el circuito."));
     var lv=(est==="sobre"||corto)?2:((est==="alto"||vdp>CAL_MAXVD)?1:0);
     var st=est==="sobre"?"sobrecargado":corto?"cable corto":est==="alto"?"al límite":vdp>CAL_MAXVD?"mucha caída":"bien";
-    var q={n:c.n,name:c.name,label:c.label,panel:c.panel,pid:c.pid,h:c.h,kind:c.kind,brk:c.brk,amps:amps,cab:c.cab,v:v,va:va,I:I,pct:pct,cont:cont,est:est,
+    var q={n:c.n,name:c.name,label:c.label,panel:c.panel,pid:c.pid,h:c.h,kind:c.kind,brk:c.brk,amps:amps,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,v:v,va:va,I:I,pct:pct,cont:cont,est:est,
       vd:vd,vdp:vdp,L:L,far:worst&&worst.id?(refs[worst.id]||""):"",sug:sug,dia:c.dia,nc:c.nc,tubo:c.tubo,sal:c.sal,fix:c.fix,ids:c.ids,
       msgs:msgs,lv:lv,st:st,ph:"",mot:mot};
     out.circuits.push(q);
@@ -132,7 +132,7 @@ function calcLinea2(c){
   if(c.mot)return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A en marcha · pastilla de "+c.amps+" A · "+c.v+" V · fase "+c.ph;
   return calcFmt(c.va)+" VA · "+calcDec(c.I,1)+" A de "+c.amps+" A ("+Math.round(c.pct)+" %) · "+c.v+" V · fase "+c.ph;
 }
-function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable #"+c.cab+" · tubo "+c.dia+(c.vdTot!=null?" · total "+calcDec(c.vdTot,1)+" % desde el transformador":"")}
+function calcLinea3(c){return"Caída "+calcDec(c.vdp,1)+" %"+(c.far?" hasta "+c.far:"")+" ("+calcDec(c.L,0)+" m) · cable "+ctTxt(c)+" · tubo "+c.dia+(c.vdTot!=null?" · total "+calcDec(c.vdTot,1)+" % desde el transformador":"")}
 
 /* ---------- pestaña «Cargas» de la Lista ---------- */
 function calcCard(c){
@@ -218,7 +218,7 @@ function calcItems(){
       it.push({t:"note",lines:["Tablero "+P.ref+hv]});
     }
     P.list.forEach(function(c){
-      var l=[c.name+" · "+c.label+" · "+REC_BRK[c.brk]+" · #"+c.cab,calcLinea2(c),calcLinea3(c)];
+      var l=[c.name+" · "+c.label+" · "+REC_BRK[c.brk]+" · "+ctTxt(c),calcLinea2(c),calcLinea3(c)];
       if(c.mot)motLineas(c.mot).forEach(function(m){wrapW(m,14.5,640).forEach(function(x){l.push(x)})});
       c.msgs.forEach(function(m){wrapW(m,14.5,640).forEach(function(x){l.push(x)})});
       it.push({t:"car",lines:l,lv:c.lv,st:c.st});
