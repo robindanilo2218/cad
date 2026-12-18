@@ -73,6 +73,16 @@ function fondoSync(){
   fdImgEl.setAttribute("transform",fdTf(f.g));
   fdImgEl.setAttribute("opacity",String(f.g.op));
 }
+/* la foto de una hoja que se ve al lado de la de trabajo (en la de trabajo el papel y la foto van aparte, en gBg): el papel y la foto, como en gBg */
+function fondoPaint(g){
+  var f=fondoAct();
+  if(!(f&&f.im&&f.g.on))return;
+  el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+  var id="fc"+(fdN++),cp=el(el(g,"defs",{}),"clipPath",{id:id});
+  el(cp,"rect",{x:0,y:0,width:PW,height:PH});
+  var cg=el(g,"g",{"clip-path":"url(#"+id+")"});
+  el(cg,"image",{href:f.im.s,x:-f.im.w/2,y:-f.im.h/2,width:f.im.w,height:f.im.h,preserveAspectRatio:"none",transform:fdTf(f.g),opacity:String(f.g.op)});
+}
 /* al exportar (PDF, imprimir): solo si se activó «Sale en el PDF» */
 function fondoDraw(g){
   var f=fondoAct();

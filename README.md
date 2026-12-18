@@ -162,6 +162,7 @@ Sitio previsto: **plano.crgm.systems**
 - Toca la hoja abierta para cambiarle el nombre, copiarla, moverla o borrarla
 - Ahí mismo eliges el papel: carta, doble carta, grande o extra grande, vertical u horizontal
 - Los números (T1, L1…) siguen contando de una hoja a la siguiente
+- Varias hojas a la vez: con dos o más hojas, la tira trae «Ver 1 · 2 · 3 · 4 · Todas» (siempre a la vista, al lado derecho). Las hojas se ven juntas en una sola vista, una al lado de la otra (en fila, en columna o en cuadro, según lo que quepa más grande en tu pantalla), cada una con sus colores. La hoja de trabajo lleva un marco azul y el nombre de cada hoja va arriba de ella. Toca otra hoja para trabajar en ella (es como tocar su pestaña y la pantalla no se mueve); arrastrar sobre otra hoja solo mueve la vista. El zoom y el desplazamiento valen para todas, y el botón de la esquina las vuelve a mostrar todas. Cuántas se ven se recuerda en este aparato
 - La Lista suma todas las hojas; el PDF lleva cada hoja en su tamaño; el DXF trae un archivo por hoja
 
 ---

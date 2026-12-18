@@ -169,6 +169,20 @@ function renderHojas(){
   add.setAttribute("aria-label","Agregar una hoja en blanco, por ejemplo otro nivel");
   add.addEventListener("click",function(){var n=addHoja(false);toast("Hoja «"+n+"» agregada","Deshacer",undo)});
   bar.appendChild(add);
+  if(hv.length>1){
+    /* ver varias hojas a la vez: 1, 2, 3, 4 o todas (solo las que alcanzan) */
+    var vg=h("span",{class:"vg"},[h("span",{class:"vl",text:"Ver"})]),eff=mosEff(),opts=[1,2,3,4].filter(function(n){return n<=hv.length});
+    if(hv.length>4)opts.push(0);
+    opts.forEach(function(n){
+      var on=n===0?mosPref()===0:n===eff,
+          vb=h("button",{type:"button",class:"vc"+(on?" on":""),text:n===0?"Todas":String(n)});
+      vb.setAttribute("aria-label",n===1?"Ver una sola hoja":(n===0?"Ver todas las hojas a la vez":"Ver "+n+" hojas a la vez"));
+      vb.setAttribute("aria-pressed",on?"true":"false");
+      vb.addEventListener("click",function(){mosSet(n)});
+      vg.appendChild(vb);
+    });
+    bar.appendChild(vg);
+  }
   if(onBtn)bar.scrollLeft=Math.max(0,onBtn.offsetLeft-60);
 }
 

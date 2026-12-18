@@ -139,14 +139,20 @@ function boot(){
   onChange=function(user){
     fixSel();
     if(rafId){cancelAnimationFrame(rafId);rafId=0}
+    if(user)mosGen++;                                  // algo cambió: las otras hojas revisan si les toca volver a dibujarse
     /* otra hoja u otro papel: la vista se ajusta a lo nuevo */
-    var sk=curHojaId(S)+"|"+PW+"x"+PH;
+    var sk=curHojaId(S)+"|"+PW+"x"+PH,sw=mosSwapped,nuevo=mosOn()&&mosFix();mosSwapped=false;
     if(sheetKey===""){sheetKey=sk}
     else if(sk!==sheetKey){
       var otra=sheetKey.split("|")[0]!==sk.split("|")[0];
       sheetKey=sk;
-      if(stage&&stage.clientWidth){if(otra)fitBox(planBox());else{clampView();applyView()}}
-    }
+      /* varias hojas a la vez: si la hoja nueva ya se veía, la vista se queda donde estaba; si cambió qué hojas se ven (o se cambió de hoja
+         sin pasar por el corrimiento, como al cargar otro plano), se ajusta a todas */
+      if(stage&&stage.clientWidth){
+        if(mosOn()){if(nuevo||!sw)mosFit(14);else{clampView();applyView()}}
+        else if(otra)fitBox(planBox());else{clampView();applyView()}
+      }
+    }else if(nuevo&&stage&&stage.clientWidth)mosFit(14);   // se agregó o se borró una hoja que cambia cuáles se ven
     render();renderInsp();updateUndo();updateBadge();renderHojas();recUI();
     if(listOn)refreshList();
     if(user){userEdited=true;saveLocal();scheduleDbSave()}
@@ -154,7 +160,7 @@ function boot(){
   var first=true;
   function onSize(){
     if(!stage.clientWidth||!stage.clientHeight)return;
-    if(first){first=false;fitBox(planBox())}
+    if(first){first=false;if(mosOn()){mosFix();mosFit(14);render()}else fitBox(planBox())}
     else{clampView();applyView();renderOverlay()}
   }
   /* ResizeObserver no existe en navegadores viejos: ahí se usa el aviso de cambio de tamaño de la ventana */
@@ -201,6 +207,9 @@ function boot(){
     paperSet:function(v){paperSet(v)},
     objs:function(){return JSON.parse(JSON.stringify(objsList()))},objAdd:function(t,x,y){var o=objAdd(t,{x:x,y:y});return o?o.id:null},objArm:objArm,objLabs:obLabs,objSteps:function(id){var o=objsList().filter(function(q){return q.id===id})[0];return o?obSteps(o):0},objHit:function(x,y){return objPick({x:x,y:y},true)},dxf:function(u){return buildDXF(measData(),u||"m")},measSecs:function(){return measSections(measData(),false).map(function(x){return{k:x.k,title:x.title,head:x.head,rows:x.rows}})},
     magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},afOn:function(){return afOn()},afSet:function(v){afSet(v)},ejOn:function(){return ejOn()},ejSet:function(v){ejSet(v)},
+    mosSet:mosSet,mosHit:mosHit,mosPref:mosPref,
+    mosInfo:function(){var on=mosOn(),L=on?mosLay():null,gs=document.querySelectorAll("#gDyn > .mosg");return{on:on,pref:mosPref(),eff:mosEff(),win:on?L.w:[S.hojas?S.cur:0],cols:mos.cols,cur:S.hojas?S.cur:0,groups:gs.length,
+      tf:Array.prototype.map.call(gs,function(g){return g.getAttribute("transform")}),pos:L?L.pos:null,box:mosBox(),view:{cx:view.cx,cy:view.cy,k:view.k}}},
     ej:function(){var d=drag,st=d&&d.ej,q=d?(d.kind==="dimend"||d.kind==="node"?d.mag:d.b):null;return{kind:d?d.kind:null,arm:!!(st&&st.arm),lk:st&&st.lk?{k:st.lk.k,v:st.lk.v}:null,lbl:ejLabel(d),
       b:q?{x:q.x,y:q.y,lb:q.lb||"",gx:!!q.gx,gy:!!q.gy,gd:!!q.gd}:null}},lupaOn:function(){return lupaOn()},lupaSet:function(v){lupaSet(v)},
     lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.querySelectorAll(":scope > :not(.ejg)").length:0,gg:lupaG?lupaG.querySelectorAll(".ejg").length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},

@@ -10,6 +10,7 @@ var onChange=function(){};
    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
 var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes"];
+var mosVer={},mosNoShift=false,mosSwapped=false;   // vista de varias hojas: versión de cada hoja, «no corras la vista» y «hubo cambio de hoja»
 function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
 function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
 function fixSize(o){
@@ -37,6 +38,7 @@ function allSyms(st){
 /* pasa la hoja j a ser la activa de st: solo cambia arreglos de lugar, no copia nada */
 function swapTo(st,j){
   if(!st.hojas||j===st.cur||j<0||j>=st.hojas.length)return false;
+  if(st===S){if(!mosNoShift)mosShift(j);mosDirty(st.hojas[st.cur].id);mosSwapped=true}   // varias hojas a la vez: la vista sigue a la hoja nueva y la que sale se vuelve a dibujar
   var a=st.hojas[st.cur],b=st.hojas[j];
   HKEYS.forEach(function(k){a[k]=st[k];st[k]=b[k];delete b[k]});
   a.ppm=st.ppm;st.ppm=b.ppm;delete b.ppm;
@@ -441,7 +443,7 @@ var SYMNAME={t120:"Toma 120 V",t240:"Toma 240 V",luz:"Luz",sw:"Interruptor",tab:
 
 /* ---------- historial (deshacer / rehacer) ---------- */
 function snapshot(){return JSON.stringify(S)}
-function resetHistory(){syncSheet();hist=[snapshot()];hi=0;resetObjHist()}
+function resetHistory(){syncSheet();hist=[snapshot()];hi=0;resetObjHist();mosGen++}
 function commit(){
   cleanGroups();syncSheet();
   var j=snapshot();
@@ -460,12 +462,12 @@ function focusHoja(id){
 }
 function undo(){
   if(hi<=0)return false;
-  var from=snapHoja(hist[hi]);hi--;S=JSON.parse(hist[hi]);simRegPlan();focusHoja(from);syncSheet();
+  var from=snapHoja(hist[hi]),live=mosLive();hi--;S=JSON.parse(hist[hi]);mosBack(live);simRegPlan();focusHoja(from);syncSheet();
   observeAll(false);onChange(true);return true;
 }
 function redo(){
   if(hi>=hist.length-1)return false;
-  hi++;S=JSON.parse(hist[hi]);simRegPlan();syncSheet();
+  var live=mosLive();hi++;S=JSON.parse(hist[hi]);var tgt=curHojaId(S);mosBack(live);if(live)focusHoja(tgt);simRegPlan();syncSheet();
   observeAll(false);onChange(true);return true;
 }
 

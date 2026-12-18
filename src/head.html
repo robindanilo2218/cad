@@ -70,6 +70,12 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #hojas .ht .hn{overflow:hidden;text-overflow:ellipsis}
 #hojas .ht .hc{font-size:11px;opacity:.7}
 #hojas .ht.add{border-style:dashed;color:var(--mut)}
+#hojas .vg{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto;padding:0 8px 0 10px;border-left:1px solid var(--line);position:sticky;right:-8px;z-index:2;background:var(--bar)}
+#hojas .vl{font-size:13px;font-weight:600;color:var(--mut);margin-right:2px}
+#hojas .vc{flex:none;height:32px;min-width:34px;padding:0 10px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
+#hojas .vc.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#app.cp #hojas .vc{height:28px;font-size:13.5px;padding:0 9px}
+@media (max-width:520px){#hojas .vg{padding:0 6px 0 7px;gap:3px}#hojas .vc{min-width:30px;padding:0 8px}#hojas .vl{font-size:12.5px}}
 #dlg label.f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0;font-size:14.5px;font-weight:600}
 #dlg label.f input,#dlg label.f select{flex:0 0 52%;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff}
 #dlg .rmt{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0}

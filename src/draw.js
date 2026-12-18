@@ -190,8 +190,8 @@ function drawPlan(g,screen){
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim)}
   gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){drawSym(q,s,refs)});
   gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){drawSym(q,s,refs)});
-  if(screen)drawLinkMode(g);
-  if(screen&&showNums)drawNums(g);
+  if(screen&&!MOSQ)drawLinkMode(g);
+  if(screen&&showNums&&!MOSQ)drawNums(g);
   srand(4242);drawLegend(g,refs);
   drawHojaTag(g);
   drawMarks(g);

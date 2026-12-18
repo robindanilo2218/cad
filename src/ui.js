@@ -63,11 +63,11 @@ function toast(msg,act,fn){
 /* ---------- vista (zoom y desplazamiento) ---------- */
 function stageRect(){return stage.getBoundingClientRect()}
 function toWorld(cx,cy){var r=stageRect();return{x:view.cx+(cx-r.left-r.width/2)/view.k,y:view.cy+(cy-r.top-r.height/2)/view.k}}
-function kLimits(){var r=stageRect();return[Math.min(r.width/(PW+40),r.height/(PH+40))*.85,8]}
+function kLimits(){var r=stageRect(),b=mosBox();return[Math.min(r.width/(b.w+40),r.height/(b.h+40))*.85,8]}
 function clampView(){
-  var r=stageRect(),kl=kLimits();view.k=clamp(view.k,kl[0],kl[1]);
+  var r=stageRect(),kl=kLimits(),b=mosBox();view.k=clamp(view.k,kl[0],kl[1]);
   var hw=r.width/view.k/2,hh=r.height/view.k/2,m=80/view.k;
-  view.cx=clamp(view.cx,m-hw,PW-m+hw);view.cy=clamp(view.cy,m-hh,PH-m+hh);
+  view.cx=clamp(view.cx,b.x0+m-hw,b.x1-m+hw);view.cy=clamp(view.cy,b.y0+m-hh,b.y1-m+hh);
 }
 function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
@@ -78,9 +78,9 @@ function applyView(){
 /* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
 function viewLost(){
   var r=stageRect();if(!r.width||!r.height)return false;
-  var vw=r.width/view.k,vh=r.height/view.k,x0=view.cx-vw/2,y0=view.cy-vh/2;
-  var ox=Math.min(x0+vw,PW)-Math.max(x0,0),oy=Math.min(y0+vh,PH)-Math.max(y0,0);
-  return ox<.5*Math.min(PW,vw)||oy<.5*Math.min(PH,vh);
+  var vw=r.width/view.k,vh=r.height/view.k,x0=view.cx-vw/2,y0=view.cy-vh/2,b=mosBox();
+  var ox=Math.min(x0+vw,b.x1)-Math.max(x0,b.x0),oy=Math.min(y0+vh,b.y1)-Math.max(y0,b.y0);
+  return ox<.5*Math.min(b.w,vw)||oy<.5*Math.min(b.h,vh);
 }
 /* ---------- traer el dibujo a la hoja ----------
    El botón del 0,0 solo mueve la vista. Si parte del dibujo quedó fuera del papel, el mismo botón mueve TODO el dibujo
@@ -127,6 +127,7 @@ function homeTap(){if(dibujoFuera())traerDibujo();else goOrigin()}
 /* botón del punto 0,0: se ve la hoja entera con su esquina 0,0 (arriba a la izquierda) arriba a la izquierda de la pantalla */
 function goOrigin(){
   var r=stageRect();if(!r.width||!r.height)return;
+  if(mosOn()){var c0=mos.cols;mosDirPick();mosFit(10);if(mos.cols!==c0)render();return}   // se vuelve a elegir cómo acomodarlas para esta pantalla      // varias hojas a la vez: se ven todas
   var pad=10;
   view.k=Math.min(r.width/(PW+pad*2),r.height/(PH+pad*2));
   view.cx=r.width/view.k/2-pad;view.cy=r.height/view.k/2-pad;
@@ -162,6 +163,7 @@ function render(){
   if(!gDyn)return;
   gDyn.textContent="";TXSINK=null;
   fondoSync();layBadge();homeSync();gridSync();
+  mosDraw(gDyn);                       // las otras hojas, una al lado de la de trabajo
   drawPlan(gDyn,true);
   renderOverlay();
   syncInsp();
@@ -229,6 +231,7 @@ function renderOverlay(){
   gOv.textContent="";
   var k=view.k;
   el(gOv,"rect",{x:0,y:0,width:PW,height:PH,fill:"none",stroke:"rgba(20,30,50,.38)","stroke-width":1/k});
+  mosMark(k);
   if(fdEdit)fondoOverlay(gOv);
   if(drag&&drag.kind==="newwall"&&drag.b){
     el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
@@ -374,6 +377,9 @@ function onDown(e){
   if(e.pointerType==="mouse"&&(e.button===1||e.button===2)){drag=panDrag(false);if(e.button===2)drag.rc=true;return}
   if(fdEdit){drag=fondoDown(p);return}
   if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
+  /* varias hojas a la vez: sobre otra hoja, arrastrar mueve la vista y tocar la vuelve la hoja de trabajo (como tocar su pestaña) */
+  var mj=mosHit(p);
+  if(mj>=0){drag=panDrag(false);drag.mosTap=mj;return}
   if(TOOL==="select"){
     var hd=pickHandle(p);
     if(hd){
@@ -504,6 +510,7 @@ function onUp(){
     return;
   }
   var moved=down.moved;
+  if(d.kind==="pan"&&d.mosTap!=null&&!moved){goHoja(d.mosTap);return}
   if(d.kind==="pan"&&d.rc&&!moved){fanRight(down);return}   // clic derecho sin arrastrar: abanico
   if(d.kind==="marquee"){
     renderOverlay();
@@ -633,7 +640,7 @@ function bindStage(){
     onDown(e);
   });
   stage.addEventListener("pointermove",function(e){
-    if(!ptrs[e.pointerId]){imanHoverMove(e);return}
+    if(!ptrs[e.pointerId]){mosHover(e);imanHoverMove(e);return}
     ptrs[e.pointerId].x=e.clientX;ptrs[e.pointerId].y=e.clientY;
     if(gest){moveGesture();return}
     onMove(e);
@@ -1039,6 +1046,7 @@ function openHelp(){
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Línea guía y eje fijo: ","al dibujar una pared o medida, cuando la punta queda a la altura de una esquina (en x o en y) sale una línea punteada desde esa esquina: ahí ves a qué punto de la pared cae. Si te quedas quieto un momento sale una cruz y el punto queda fijado; al mover el dedo recto (arriba o abajo, o a los lados) la x o la y no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60% de lo que avanzas. Quieto otra vez, se fija de nuevo. Se apaga con el botón «Eje» de la barra de Pared o Medida, o en Ajustes."),
+    li("Varias hojas a la vez: ","con dos o más hojas, la tira de hojas trae los botones «Ver 1 · 2 · 3 · 4 · Todas». Las hojas se ven juntas en una sola vista, una al lado de la otra (en fila, en columna o en cuadro, según lo que quepa mejor), cada una con sus colores. La hoja de trabajo lleva un marco azul; toca otra para trabajar en ella, igual que tocar su pestaña, y la pantalla no se mueve. Arrastrar sobre otra hoja solo mueve la vista. El zoom y el desplazamiento valen para todas; el botón de la esquina 0,0 las vuelve a mostrar todas."),
     li("El ángulo no se mueve con el dedo: ","al arrastrar la punta de una pared, medida o cota solo cambia el largo, sobre su misma línea (con el imán, la punta queda a la altura del punto notable). Las paredes que salen de esa esquina se acomodan sin girar: si es la esquina de un cuarto, el cuarto se hace más ancho o más largo sin torcerse. Mover una pared o varias juntas tampoco gira nada. El ángulo se cambia solo en el menú de la pared o de la medida («Ángulo (°)»). Una pared o medida nueva sí toma el ángulo del dedo. Si prefieres arrastrar a mano libre: ⋯ › Ajustes › «Ángulo al arrastrar con el dedo» › Libre."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),

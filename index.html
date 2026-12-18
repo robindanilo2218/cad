@@ -75,6 +75,12 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #hojas .ht .hn{overflow:hidden;text-overflow:ellipsis}
 #hojas .ht .hc{font-size:11px;opacity:.7}
 #hojas .ht.add{border-style:dashed;color:var(--mut)}
+#hojas .vg{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto;padding:0 8px 0 10px;border-left:1px solid var(--line);position:sticky;right:-8px;z-index:2;background:var(--bar)}
+#hojas .vl{font-size:13px;font-weight:600;color:var(--mut);margin-right:2px}
+#hojas .vc{flex:none;height:32px;min-width:34px;padding:0 10px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
+#hojas .vc.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#app.cp #hojas .vc{height:28px;font-size:13.5px;padding:0 9px}
+@media (max-width:520px){#hojas .vg{padding:0 6px 0 7px;gap:3px}#hojas .vc{min-width:30px;padding:0 8px}#hojas .vl{font-size:12.5px}}
 #dlg label.f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0;font-size:14.5px;font-weight:600}
 #dlg label.f input,#dlg label.f select{flex:0 0 52%;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff}
 #dlg .rmt{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0}
@@ -749,6 +755,7 @@ var onChange=function(){};
    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
 var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes"];
+var mosVer={},mosNoShift=false,mosSwapped=false;   // vista de varias hojas: versión de cada hoja, «no corras la vista» y «hubo cambio de hoja»
 function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
 function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
 function fixSize(o){
@@ -776,6 +783,7 @@ function allSyms(st){
 /* pasa la hoja j a ser la activa de st: solo cambia arreglos de lugar, no copia nada */
 function swapTo(st,j){
   if(!st.hojas||j===st.cur||j<0||j>=st.hojas.length)return false;
+  if(st===S){if(!mosNoShift)mosShift(j);mosDirty(st.hojas[st.cur].id);mosSwapped=true}   // varias hojas a la vez: la vista sigue a la hoja nueva y la que sale se vuelve a dibujar
   var a=st.hojas[st.cur],b=st.hojas[j];
   HKEYS.forEach(function(k){a[k]=st[k];st[k]=b[k];delete b[k]});
   a.ppm=st.ppm;st.ppm=b.ppm;delete b.ppm;
@@ -1180,7 +1188,7 @@ var SYMNAME={t120:"Toma 120 V",t240:"Toma 240 V",luz:"Luz",sw:"Interruptor",tab:
 
 /* ---------- historial (deshacer / rehacer) ---------- */
 function snapshot(){return JSON.stringify(S)}
-function resetHistory(){syncSheet();hist=[snapshot()];hi=0;resetObjHist()}
+function resetHistory(){syncSheet();hist=[snapshot()];hi=0;resetObjHist();mosGen++}
 function commit(){
   cleanGroups();syncSheet();
   var j=snapshot();
@@ -1199,12 +1207,12 @@ function focusHoja(id){
 }
 function undo(){
   if(hi<=0)return false;
-  var from=snapHoja(hist[hi]);hi--;S=JSON.parse(hist[hi]);simRegPlan();focusHoja(from);syncSheet();
+  var from=snapHoja(hist[hi]),live=mosLive();hi--;S=JSON.parse(hist[hi]);mosBack(live);simRegPlan();focusHoja(from);syncSheet();
   observeAll(false);onChange(true);return true;
 }
 function redo(){
   if(hi>=hist.length-1)return false;
-  hi++;S=JSON.parse(hist[hi]);simRegPlan();syncSheet();
+  var live=mosLive();hi++;S=JSON.parse(hist[hi]);var tgt=curHojaId(S);mosBack(live);if(live)focusHoja(tgt);simRegPlan();syncSheet();
   observeAll(false);onChange(true);return true;
 }
 
@@ -1728,8 +1736,8 @@ function drawPlan(g,screen){
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim)}
   gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){drawSym(q,s,refs)});
   gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){drawSym(q,s,refs)});
-  if(screen)drawLinkMode(g);
-  if(screen&&showNums)drawNums(g);
+  if(screen&&!MOSQ)drawLinkMode(g);
+  if(screen&&showNums&&!MOSQ)drawNums(g);
   srand(4242);drawLegend(g,refs);
   drawHojaTag(g);
   drawMarks(g);
@@ -6032,11 +6040,11 @@ function toast(msg,act,fn){
 /* ---------- vista (zoom y desplazamiento) ---------- */
 function stageRect(){return stage.getBoundingClientRect()}
 function toWorld(cx,cy){var r=stageRect();return{x:view.cx+(cx-r.left-r.width/2)/view.k,y:view.cy+(cy-r.top-r.height/2)/view.k}}
-function kLimits(){var r=stageRect();return[Math.min(r.width/(PW+40),r.height/(PH+40))*.85,8]}
+function kLimits(){var r=stageRect(),b=mosBox();return[Math.min(r.width/(b.w+40),r.height/(b.h+40))*.85,8]}
 function clampView(){
-  var r=stageRect(),kl=kLimits();view.k=clamp(view.k,kl[0],kl[1]);
+  var r=stageRect(),kl=kLimits(),b=mosBox();view.k=clamp(view.k,kl[0],kl[1]);
   var hw=r.width/view.k/2,hh=r.height/view.k/2,m=80/view.k;
-  view.cx=clamp(view.cx,m-hw,PW-m+hw);view.cy=clamp(view.cy,m-hh,PH-m+hh);
+  view.cx=clamp(view.cx,b.x0+m-hw,b.x1-m+hw);view.cy=clamp(view.cy,b.y0+m-hh,b.y1-m+hh);
 }
 function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
@@ -6047,9 +6055,9 @@ function applyView(){
 /* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
 function viewLost(){
   var r=stageRect();if(!r.width||!r.height)return false;
-  var vw=r.width/view.k,vh=r.height/view.k,x0=view.cx-vw/2,y0=view.cy-vh/2;
-  var ox=Math.min(x0+vw,PW)-Math.max(x0,0),oy=Math.min(y0+vh,PH)-Math.max(y0,0);
-  return ox<.5*Math.min(PW,vw)||oy<.5*Math.min(PH,vh);
+  var vw=r.width/view.k,vh=r.height/view.k,x0=view.cx-vw/2,y0=view.cy-vh/2,b=mosBox();
+  var ox=Math.min(x0+vw,b.x1)-Math.max(x0,b.x0),oy=Math.min(y0+vh,b.y1)-Math.max(y0,b.y0);
+  return ox<.5*Math.min(b.w,vw)||oy<.5*Math.min(b.h,vh);
 }
 /* ---------- traer el dibujo a la hoja ----------
    El botón del 0,0 solo mueve la vista. Si parte del dibujo quedó fuera del papel, el mismo botón mueve TODO el dibujo
@@ -6096,6 +6104,7 @@ function homeTap(){if(dibujoFuera())traerDibujo();else goOrigin()}
 /* botón del punto 0,0: se ve la hoja entera con su esquina 0,0 (arriba a la izquierda) arriba a la izquierda de la pantalla */
 function goOrigin(){
   var r=stageRect();if(!r.width||!r.height)return;
+  if(mosOn()){var c0=mos.cols;mosDirPick();mosFit(10);if(mos.cols!==c0)render();return}   // se vuelve a elegir cómo acomodarlas para esta pantalla      // varias hojas a la vez: se ven todas
   var pad=10;
   view.k=Math.min(r.width/(PW+pad*2),r.height/(PH+pad*2));
   view.cx=r.width/view.k/2-pad;view.cy=r.height/view.k/2-pad;
@@ -6131,6 +6140,7 @@ function render(){
   if(!gDyn)return;
   gDyn.textContent="";TXSINK=null;
   fondoSync();layBadge();homeSync();gridSync();
+  mosDraw(gDyn);                       // las otras hojas, una al lado de la de trabajo
   drawPlan(gDyn,true);
   renderOverlay();
   syncInsp();
@@ -6198,6 +6208,7 @@ function renderOverlay(){
   gOv.textContent="";
   var k=view.k;
   el(gOv,"rect",{x:0,y:0,width:PW,height:PH,fill:"none",stroke:"rgba(20,30,50,.38)","stroke-width":1/k});
+  mosMark(k);
   if(fdEdit)fondoOverlay(gOv);
   if(drag&&drag.kind==="newwall"&&drag.b){
     el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
@@ -6343,6 +6354,9 @@ function onDown(e){
   if(e.pointerType==="mouse"&&(e.button===1||e.button===2)){drag=panDrag(false);if(e.button===2)drag.rc=true;return}
   if(fdEdit){drag=fondoDown(p);return}
   if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
+  /* varias hojas a la vez: sobre otra hoja, arrastrar mueve la vista y tocar la vuelve la hoja de trabajo (como tocar su pestaña) */
+  var mj=mosHit(p);
+  if(mj>=0){drag=panDrag(false);drag.mosTap=mj;return}
   if(TOOL==="select"){
     var hd=pickHandle(p);
     if(hd){
@@ -6473,6 +6487,7 @@ function onUp(){
     return;
   }
   var moved=down.moved;
+  if(d.kind==="pan"&&d.mosTap!=null&&!moved){goHoja(d.mosTap);return}
   if(d.kind==="pan"&&d.rc&&!moved){fanRight(down);return}   // clic derecho sin arrastrar: abanico
   if(d.kind==="marquee"){
     renderOverlay();
@@ -6602,7 +6617,7 @@ function bindStage(){
     onDown(e);
   });
   stage.addEventListener("pointermove",function(e){
-    if(!ptrs[e.pointerId]){imanHoverMove(e);return}
+    if(!ptrs[e.pointerId]){mosHover(e);imanHoverMove(e);return}
     ptrs[e.pointerId].x=e.clientX;ptrs[e.pointerId].y=e.clientY;
     if(gest){moveGesture();return}
     onMove(e);
@@ -7008,6 +7023,7 @@ function openHelp(){
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Línea guía y eje fijo: ","al dibujar una pared o medida, cuando la punta queda a la altura de una esquina (en x o en y) sale una línea punteada desde esa esquina: ahí ves a qué punto de la pared cae. Si te quedas quieto un momento sale una cruz y el punto queda fijado; al mover el dedo recto (arriba o abajo, o a los lados) la x o la y no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60% de lo que avanzas. Quieto otra vez, se fija de nuevo. Se apaga con el botón «Eje» de la barra de Pared o Medida, o en Ajustes."),
+    li("Varias hojas a la vez: ","con dos o más hojas, la tira de hojas trae los botones «Ver 1 · 2 · 3 · 4 · Todas». Las hojas se ven juntas en una sola vista, una al lado de la otra (en fila, en columna o en cuadro, según lo que quepa mejor), cada una con sus colores. La hoja de trabajo lleva un marco azul; toca otra para trabajar en ella, igual que tocar su pestaña, y la pantalla no se mueve. Arrastrar sobre otra hoja solo mueve la vista. El zoom y el desplazamiento valen para todas; el botón de la esquina 0,0 las vuelve a mostrar todas."),
     li("El ángulo no se mueve con el dedo: ","al arrastrar la punta de una pared, medida o cota solo cambia el largo, sobre su misma línea (con el imán, la punta queda a la altura del punto notable). Las paredes que salen de esa esquina se acomodan sin girar: si es la esquina de un cuarto, el cuarto se hace más ancho o más largo sin torcerse. Mover una pared o varias juntas tampoco gira nada. El ángulo se cambia solo en el menú de la pared o de la medida («Ángulo (°)»). Una pared o medida nueva sí toma el ángulo del dedo. Si prefieres arrastrar a mano libre: ⋯ › Ajustes › «Ángulo al arrastrar con el dedo» › Libre."),
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
@@ -10215,6 +10231,20 @@ function renderHojas(){
   add.setAttribute("aria-label","Agregar una hoja en blanco, por ejemplo otro nivel");
   add.addEventListener("click",function(){var n=addHoja(false);toast("Hoja «"+n+"» agregada","Deshacer",undo)});
   bar.appendChild(add);
+  if(hv.length>1){
+    /* ver varias hojas a la vez: 1, 2, 3, 4 o todas (solo las que alcanzan) */
+    var vg=h("span",{class:"vg"},[h("span",{class:"vl",text:"Ver"})]),eff=mosEff(),opts=[1,2,3,4].filter(function(n){return n<=hv.length});
+    if(hv.length>4)opts.push(0);
+    opts.forEach(function(n){
+      var on=n===0?mosPref()===0:n===eff,
+          vb=h("button",{type:"button",class:"vc"+(on?" on":""),text:n===0?"Todas":String(n)});
+      vb.setAttribute("aria-label",n===1?"Ver una sola hoja":(n===0?"Ver todas las hojas a la vez":"Ver "+n+" hojas a la vez"));
+      vb.setAttribute("aria-pressed",on?"true":"false");
+      vb.addEventListener("click",function(){mosSet(n)});
+      vg.appendChild(vb);
+    });
+    bar.appendChild(vg);
+  }
   if(onBtn)bar.scrollLeft=Math.max(0,onBtn.offsetLeft-60);
 }
 
@@ -10267,6 +10297,221 @@ function openHojas(note,bad){
     h("div",{class:"acts"},[mkBtn("Agregar hoja en blanco","",function(){var nm=addHoja(false);close();toast("Hoja «"+nm+"» agregada","Deshacer",undo)}),mkBtn("Listo","on",close)])
   ])));
   d.hidden=false;
+}
+
+/* ================= VARIAS HOJAS A LA VEZ (el carrete) =================
+   Con los botones «Ver 1 · 2 · 3 · 4 · Todas» de la tira de hojas se ven varias hojas juntas en una sola vista, acomodadas
+   como mejor quepan (en fila, en columna o en cuadro). La hoja de trabajo es la de ahora: se dibuja y se edita como siempre.
+   Las demás se ven completas a su lado; al tocar una, esa pasa a ser la de trabajo y la vista no se mueve.
+   El zoom y el desplazamiento valen para todas. Cuántas se ven es una preferencia de este aparato.
+   Las medidas de la hoja de trabajo no cambian nunca: las otras hojas se dibujan corridas a su lado. */
+var MOSKEY=KEY+"-hojasver",MOS_GAP=110,MOS_MAX=10,mos={a:-1,cols:0,sig:"",sk:-1,sg:null,gk:-1,gv:"",hov:false},mosCache={},
+    MOSQ=false,                 // «dibujando otra hoja»: sin las ayudas que son solo de la hoja de trabajo
+    mosGen=0;                   // cuenta cada cambio del plano (deshacer, rehacer, cargar…): las otras hojas revisan si les toca volver a dibujarse
+
+/* lo que se pidió: 1, 2, 3, 4 o 0 (todas) */
+function mosPref(){
+  var s=null,v;
+  try{s=localStorage.getItem(MOSKEY)}catch(_){}
+  v=s===null?1:Math.round(Number(s));
+  return v>=0&&v<=4?v:1;
+}
+/* cuántas hojas se ven de verdad (no pueden ser más que las que hay) */
+function mosEff(){
+  var c=hojaCount(),p=mosPref();
+  return Math.max(1,Math.min(p===0?c:p,c,MOS_MAX));
+}
+function mosOn(){return !!S&&!!S.hojas&&S.hojas.length>1&&mosEff()>1}
+function mosDirty(id){mosVer[id]=(mosVer[id]||0)+1}
+
+/* las hojas que se ven: seguidas, y siempre con la de ahora adentro */
+function mosWin(){
+  var c=hojaCount(),n=mosEff(),cur=S.hojas?S.cur:0,a=mos.a,w=[],i;
+  if(n<=1)return[cur];
+  if(!(a>=0)||a+n>c||cur<a||cur>=a+n)a=Math.max(0,Math.min(cur,c-n));
+  mos.a=a;
+  for(i=a;i<a+n;i++)w.push(i);
+  return w;
+}
+/* acomoda las hojas w en una cuadrícula de «cols» columnas: la esquina de arriba a la izquierda de cada una y el tamaño de todo */
+function mosGrid(w,hv,cols){
+  var pos={},rows=Math.ceil(w.length/cols),cw=[],rh=[],cx=[],ry=[],k,c,r,x=0,y=0;
+  for(k=0;k<cols;k++)cw[k]=0;
+  for(k=0;k<rows;k++)rh[k]=0;
+  w.forEach(function(j,n){c=n%cols;r=Math.floor(n/cols);cw[c]=Math.max(cw[c],hv[j].pw);rh[r]=Math.max(rh[r],hv[j].ph)});
+  for(k=0;k<cols;k++){cx[k]=x;x+=cw[k]+MOS_GAP}
+  for(k=0;k<rows;k++){ry[k]=y;y+=rh[k]+MOS_GAP}
+  w.forEach(function(j,n){c=n%cols;r=Math.floor(n/cols);pos[j]={x:cx[c],y:ry[r],w:hv[j].pw,h:hv[j].ph}});
+  return{pos:pos,W:x-MOS_GAP,H:y-MOS_GAP};
+}
+/* dónde queda cada hoja, medido desde la hoja de ahora (que siempre está en 0,0) */
+function mosLay(){
+  var w=mosWin(),hv=hojaViews(),cur=S.hojas?S.cur:0,cols=Math.max(1,Math.min(mos.cols||w.length,w.length)),
+      g=mosGrid(w,hv,cols),ox=g.pos[cur].x,oy=g.pos[cur].y,k,p;
+  for(k=0;k<w.length;k++){p=g.pos[w[k]];p.x-=ox;p.y-=oy}
+  return{w:w,pos:g.pos,cur:cur};
+}
+/* el rectángulo que ocupan todas las hojas que se ven (con una sola hoja, es el papel) */
+function mosBox(){
+  if(!mosOn())return{x0:0,y0:0,x1:PW,y1:PH,w:PW,h:PH};
+  var L=mosLay(),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  L.w.forEach(function(i){var p=L.pos[i];x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x+p.w);y1=Math.max(y1,p.y+p.h)});
+  return{x0:x0,y0:y0,x1:x1,y1:y1,w:x1-x0,h:y1-y0};
+}
+/* cuántas columnas hacen que las hojas se vean más grandes en esta pantalla */
+function mosDirPick(){
+  var w=mosWin(),hv=hojaViews(),r=stageRect(),n=w.length,best=n,bs=-1,c,g,s;
+  if(!r.width||!r.height){mos.cols=window.innerWidth>=window.innerHeight?n:1;return}
+  for(c=n;c>=1;c--){
+    g=mosGrid(w,hv,c);
+    s=Math.min(r.width/(g.W+40),r.height/(g.H+40));
+    if(s>bs*1.0001){bs=s;best=c}
+  }
+  mos.cols=best;
+}
+/* ¿cambió qué hojas se ven? (otra hoja de trabajo fuera del grupo, se agregó o se borró una…): hay que ajustar la vista */
+function mosFix(){
+  if(!mosOn()){mos.sig="";return false}
+  mosWin();
+  var sg=mos.a+"/"+mosEff()+"/"+hojaCount()+"/"+hojaViews().map(function(v){return v.pw+"x"+v.ph}).join(",");   // cuáles se ven y de qué tamaño
+  if(sg===mos.sig)return false;
+  mos.sig=sg;mosDirPick();return true;
+}
+/* ajusta la vista a todas las hojas que se ven, con sitio arriba para sus nombres (que miden lo mismo en pantalla con cualquier zoom) */
+function mosFit(pad){
+  var b=mosBox(),r=stageRect(),k0,t;
+  if(!r.width||!r.height)return;
+  pad=pad==null?14:pad;
+  k0=Math.min(r.width/(b.w+2*pad),r.height/(b.h+2*pad));
+  t=34/k0;
+  fitBox({x0:b.x0,y0:b.y0-t,x1:b.x1,y1:b.y1},pad);
+}
+/* los botones «Ver»: n = 1, 2, 3, 4 o 0 (todas) */
+function mosSet(n){
+  try{localStorage.setItem(MOSKEY,String(n))}catch(_){}
+  mos.a=-1;mos.sig="";mosCache={};
+  if(mosOn()){mosFix();mosFit()}else fitBox(planBox());
+  onChange(false);
+  /* la primera vez que se eligen varias, se explica en una línea cómo se trabaja */
+  if(mosOn()){
+    var vio=null;
+    try{vio=localStorage.getItem(MOSKEY+"-aviso")}catch(_){}
+    if(!vio){
+      try{localStorage.setItem(MOSKEY+"-aviso","1")}catch(_){}
+      toast("Toca otra hoja para trabajar en ella. Arrastrar sobre ella solo mueve la vista.");
+    }
+  }
+}
+
+/* ---------- dibujo de las otras hojas ---------- */
+/* lo que cambia cómo se ven las otras hojas aunque no se toquen: los números de sus símbolos (siguen contando de una hoja a otra) */
+function mosSig(){
+  if(mos.sk===mosGen&&mos.sg)return mos.sg;
+  var refs=computeRefs(),o={};
+  hojaViews().forEach(function(v){o[v.id]=v.syms.map(function(s){return refs[s.id]||""}).join(",")});
+  mos.sk=mosGen;mos.sg=o;
+  return o;
+}
+function mosHash(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h}
+/* lo que no es de una hoja en particular pero cambia cómo se ve cualquiera (papel, cuadrícula, cajetín, símbolos propios, grupos, fotos…): se arma una vez por cambio */
+function mosGlob(){
+  if(mos.gk===mosGen)return mos.gv;
+  var s=JSON.stringify(S,function(k,v){
+    if(this===S&&(k==="hojas"||k==="cur"||k==="seq"||k==="ticks"||k==="extras"||k==="listNotes"||k==="pw"||k==="ph"||k==="ppm"||HKEYS.indexOf(k)>=0))return undefined;
+    return v;
+  });
+  mos.gk=mosGen;mos.gv=mosHash(s)+":"+s.length;
+  return mos.gv;
+}
+/* la hoja j se dibuja como se vería si fuera la de trabajo (capas ocultas, cuadrícula, papel, foto), pero sin lo que solo sirve para editar */
+function mosBuild(j){
+  var g=document.createElementNS(NS,"g");
+  g.setAttribute("class","mosg");g.setAttribute("pointer-events","none");
+  MOSQ=true;
+  try{
+    withPage(j,hojaCount(),function(){
+      var gg=el(g,"g",{});
+      try{fondoPaint(gg);drawPlan(gg,true)}catch(err){}
+    });
+  }finally{MOSQ=false}
+  return g;
+}
+/* huella barata del contenido de una hoja (cuántas piezas de cada clase tiene): atrapa cambios hechos a una hoja que no es la de trabajo */
+function mosFp(v){return HKEYS.map(function(k){var a=v[k];return a?(Array.isArray(a)?a.length:Object.keys(a).length):0}).join(".")}
+function mosEntry(j,hv){
+  var v=hv[j],id=v.id,fa=S.fd&&S.fd[id||"1"],
+      key=[mosVer[id]||0,mosSig()[id]||"",lenText(1234.5),v.n,j,hv.length,v.pw,v.ph,v.ppm,mosFp(v),mosGlob(),JSON.stringify(LAY),
+           fa&&FDI[fa.i]?1:0,S.par&&S.par.rv?mosGen:0].join("|"),c=mosCache[id];
+  if(c&&c.S===S&&c.key===key)return c;
+  c={S:S,key:key,g:mosBuild(j)};
+  mosCache[id]=c;
+  return c;
+}
+/* las otras hojas, ya armadas, corridas a su lugar (va dentro de gDyn, antes de la hoja de ahora) */
+function mosDraw(g){
+  if(!mosOn()){mosCache={};return}
+  var L=mosLay(),hv=hojaViews(),live={};
+  L.w.forEach(function(j){
+    if(j===L.cur)return;
+    var c=mosEntry(j,hv),p=L.pos[j];
+    live[hv[j].id]=1;
+    c.g.setAttribute("transform","translate("+f1(p.x)+","+f1(p.y)+")");
+    g.appendChild(c.g);
+  });
+  Object.keys(mosCache).forEach(function(id){if(!live[id])delete mosCache[id]});
+}
+/* la hoja de trabajo lleva un marco de color y cada hoja su nombre (con el tamaño de la pantalla, no del papel) */
+function mosMark(k){
+  if(!mosOn())return;
+  var L=mosLay(),hv=hojaViews();
+  el(gOv,"rect",{x:0,y:0,width:PW,height:PH,fill:"none",stroke:"#2b44d6","stroke-width":3/k,"stroke-opacity":.9});
+  L.w.forEach(function(j){
+    var p=L.pos[j],on=j===L.cur,room=Math.floor((p.w*k-16)/6.7),nm=hv[j].n,
+        t=nm+(on?" · aquí trabajas":" · toca para trabajar aquí");
+    if(t.length>room)t=nm+(on?" · aquí":"");                       // si no cabe completo, algo más corto
+    if(t.length>room)t=room>1?nm.slice(0,room-1)+"…":"";
+    if(!t)return;
+    var fs=12.5/k,w=(t.length*6.7+16)/k,hh=22/k,x=p.x,y=p.y-hh-5/k;
+    el(gOv,"rect",{x:x,y:y,width:w,height:hh,rx:hh/2,fill:on?"#2b44d6":"#5a6478","fill-opacity":.92});
+    var tx=el(gOv,"text",{x:x+8/k,y:y+hh/2+fs*.36,"font-size":fs},t);
+    tx.style.fontFamily="system-ui,sans-serif";tx.style.fill="#fff";
+  });
+}
+
+/* ---------- tocar otra hoja ---------- */
+/* la hoja que hay bajo el punto p (medido desde la hoja de ahora), si no es la de ahora; si no, -1 */
+function mosHit(p){
+  if(!mosOn())return-1;
+  if(p.x>=0&&p.x<=PW&&p.y>=0&&p.y<=PH)return-1;
+  var L=mosLay(),k,j,q;
+  for(k=0;k<L.w.length;k++){
+    j=L.w[k];if(j===L.cur)continue;
+    q=L.pos[j];
+    if(p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h)return j;
+  }
+  return-1;
+}
+/* con el ratón, sobre otra hoja el cursor es una manita: tocarla la vuelve la hoja de trabajo */
+function mosHover(e){
+  if(e.pointerType!=="mouse"||!mosOn()&&!mos.hov)return;
+  var on=mosHit(toWorld(e.clientX,e.clientY))>=0;
+  if(on!==mos.hov){mos.hov=on;stage.style.cursor=on?"pointer":""}
+}
+/* al pasar a la hoja j sus medidas pasan a ser las de trabajo: la vista se corre lo mismo para que en la pantalla nada se mueva */
+function mosShift(j){
+  if(!mosOn())return;
+  var p=mosLay().pos[j];
+  if(p){view.cx-=p.x;view.cy-=p.y}
+}
+
+/* deshacer y rehacer: la vista sigue en la hoja de trabajo de antes mientras se vuelve el estado; después se pasa (con su corrimiento) a la hoja del cambio */
+function mosLive(){return mosOn()?curHojaId(S):""}
+function mosBack(live){
+  var i=-1,k;
+  if(!live||!S.hojas)return;
+  for(k=0;k<S.hojas.length;k++)if(S.hojas[k].id===live)i=k;
+  if(i<0||i===S.cur)return;
+  mosNoShift=true;swapTo(S,i);mosNoShift=false;
 }
 
 /* ================= RECORRIDO: qué interruptor prende cada luz, circuitos desde el tablero y metros reales de tubo y cable =================
@@ -12770,6 +13015,16 @@ function fondoSync(){
   fdImgEl.setAttribute("transform",fdTf(f.g));
   fdImgEl.setAttribute("opacity",String(f.g.op));
 }
+/* la foto de una hoja que se ve al lado de la de trabajo (en la de trabajo el papel y la foto van aparte, en gBg): el papel y la foto, como en gBg */
+function fondoPaint(g){
+  var f=fondoAct();
+  if(!(f&&f.im&&f.g.on))return;
+  el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+  var id="fc"+(fdN++),cp=el(el(g,"defs",{}),"clipPath",{id:id});
+  el(cp,"rect",{x:0,y:0,width:PW,height:PH});
+  var cg=el(g,"g",{"clip-path":"url(#"+id+")"});
+  el(cg,"image",{href:f.im.s,x:-f.im.w/2,y:-f.im.h/2,width:f.im.w,height:f.im.h,preserveAspectRatio:"none",transform:fdTf(f.g),opacity:String(f.g.op)});
+}
 /* al exportar (PDF, imprimir): solo si se activó «Sale en el PDF» */
 function fondoDraw(g){
   var f=fondoAct();
@@ -14594,14 +14849,20 @@ function boot(){
   onChange=function(user){
     fixSel();
     if(rafId){cancelAnimationFrame(rafId);rafId=0}
+    if(user)mosGen++;                                  // algo cambió: las otras hojas revisan si les toca volver a dibujarse
     /* otra hoja u otro papel: la vista se ajusta a lo nuevo */
-    var sk=curHojaId(S)+"|"+PW+"x"+PH;
+    var sk=curHojaId(S)+"|"+PW+"x"+PH,sw=mosSwapped,nuevo=mosOn()&&mosFix();mosSwapped=false;
     if(sheetKey===""){sheetKey=sk}
     else if(sk!==sheetKey){
       var otra=sheetKey.split("|")[0]!==sk.split("|")[0];
       sheetKey=sk;
-      if(stage&&stage.clientWidth){if(otra)fitBox(planBox());else{clampView();applyView()}}
-    }
+      /* varias hojas a la vez: si la hoja nueva ya se veía, la vista se queda donde estaba; si cambió qué hojas se ven (o se cambió de hoja
+         sin pasar por el corrimiento, como al cargar otro plano), se ajusta a todas */
+      if(stage&&stage.clientWidth){
+        if(mosOn()){if(nuevo||!sw)mosFit(14);else{clampView();applyView()}}
+        else if(otra)fitBox(planBox());else{clampView();applyView()}
+      }
+    }else if(nuevo&&stage&&stage.clientWidth)mosFit(14);   // se agregó o se borró una hoja que cambia cuáles se ven
     render();renderInsp();updateUndo();updateBadge();renderHojas();recUI();
     if(listOn)refreshList();
     if(user){userEdited=true;saveLocal();scheduleDbSave()}
@@ -14609,7 +14870,7 @@ function boot(){
   var first=true;
   function onSize(){
     if(!stage.clientWidth||!stage.clientHeight)return;
-    if(first){first=false;fitBox(planBox())}
+    if(first){first=false;if(mosOn()){mosFix();mosFit(14);render()}else fitBox(planBox())}
     else{clampView();applyView();renderOverlay()}
   }
   /* ResizeObserver no existe en navegadores viejos: ahí se usa el aviso de cambio de tamaño de la ventana */
@@ -14656,6 +14917,9 @@ function boot(){
     paperSet:function(v){paperSet(v)},
     objs:function(){return JSON.parse(JSON.stringify(objsList()))},objAdd:function(t,x,y){var o=objAdd(t,{x:x,y:y});return o?o.id:null},objArm:objArm,objLabs:obLabs,objSteps:function(id){var o=objsList().filter(function(q){return q.id===id})[0];return o?obSteps(o):0},objHit:function(x,y){return objPick({x:x,y:y},true)},dxf:function(u){return buildDXF(measData(),u||"m")},measSecs:function(){return measSections(measData(),false).map(function(x){return{k:x.k,title:x.title,head:x.head,rows:x.rows}})},
     magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},afOn:function(){return afOn()},afSet:function(v){afSet(v)},ejOn:function(){return ejOn()},ejSet:function(v){ejSet(v)},
+    mosSet:mosSet,mosHit:mosHit,mosPref:mosPref,
+    mosInfo:function(){var on=mosOn(),L=on?mosLay():null,gs=document.querySelectorAll("#gDyn > .mosg");return{on:on,pref:mosPref(),eff:mosEff(),win:on?L.w:[S.hojas?S.cur:0],cols:mos.cols,cur:S.hojas?S.cur:0,groups:gs.length,
+      tf:Array.prototype.map.call(gs,function(g){return g.getAttribute("transform")}),pos:L?L.pos:null,box:mosBox(),view:{cx:view.cx,cy:view.cy,k:view.k}}},
     ej:function(){var d=drag,st=d&&d.ej,q=d?(d.kind==="dimend"||d.kind==="node"?d.mag:d.b):null;return{kind:d?d.kind:null,arm:!!(st&&st.arm),lk:st&&st.lk?{k:st.lk.k,v:st.lk.v}:null,lbl:ejLabel(d),
       b:q?{x:q.x,y:q.y,lb:q.lb||"",gx:!!q.gx,gy:!!q.gy,gd:!!q.gd}:null}},lupaOn:function(){return lupaOn()},lupaSet:function(v){lupaSet(v)},
     lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.querySelectorAll(":scope > :not(.ejg)").length:0,gg:lupaG?lupaG.querySelectorAll(".ejg").length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},
