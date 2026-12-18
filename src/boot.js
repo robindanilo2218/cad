@@ -100,7 +100,7 @@ function boot(){
   stage=$("stage");svgEl=$("svg");
   simLoad();
   var st=loadLocal();
-  S=st||initialState();resetHistory();
+  S=st||planoEjemplo();resetHistory();
   vLoadLocal();mcLoadLocal();
   loadLayers();loadMeasPrefs();prLoad();fdLoad();
   gBg=el(svgEl,"g",{id:"gBg"});gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
@@ -168,9 +168,9 @@ function boot(){
   else{window.addEventListener("resize",onSize);setTimeout(onSize,0);setTimeout(onSize,300)}
   try{render();updateUndo();updateBadge();layersUI();renderHojas();recUI()}
   catch(err){
-    /* si lo guardado viniera dañado, se aparta una copia y se arranca con el croquis original */
+    /* si lo guardado viniera dañado, se aparta una copia y se arranca con el plano de ejemplo */
     try{localStorage.setItem(KEY+"-danado",localStorage.getItem(KEY)||"")}catch(_){}
-    S=initialState();resetHistory();sel=null;ms=null;
+    S=planoEjemplo();resetHistory();sel=null;ms=null;
     render();updateUndo();updateBadge();
   }
   initCaps();

@@ -75,6 +75,29 @@ with sync_playwright() as p:
     ok('el menú ⋯ tiene «Solo el plano»', pan()['solo'] == 1)
     api("window.__plano.soloSet(false)"); pg.wait_for_timeout(150)
 
+    # ---------- el botón «Solo plano» a la vista, arriba a la derecha del plano (junto a Recorrido y Capas)
+    sb, rb, lb = box(pg, '#soloBtn'), box(pg, '#recBtn'), box(pg, '#layBtn')
+    ok('hay un botón «Solo plano» a la vista', sb and sb['disp'] != 'none' and api("document.getElementById('soloBtn').textContent") == 'Solo plano', sb)
+    ok('cabe en 390 px junto a Recorrido y Capas, sin encimarse', sb['x'] >= 0 and sb['x'] + sb['w'] <= rb['x'] + 0.5 and rb['x'] + rb['w'] <= lb['x'] + 0.5 and lb['x'] + lb['w'] <= 390.5, (sb, rb, lb))
+    ok('es cómodo de tocar (alto >= 30 px)', sb['h'] >= 30, sb['h'])
+    ok('nada lo tapa', api("([x,y])=>{const el=document.elementFromPoint(x,y);return !!el&&el.id==='soloBtn'}", [sb['x'] + sb['w'] / 2, sb['y'] + sb['h'] / 2]))
+    pg.click('#soloBtn'); pg.wait_for_timeout(250)
+    ok('tocarlo deja solo el plano y pasa a decir «Ver barras»', pan()['solo'] == 1 and box(pg, '#tools')['disp'] == 'none' and box(pg, '#top')['disp'] == 'none'
+       and api("document.getElementById('soloBtn').textContent") == 'Ver barras' and api("document.getElementById('soloBtn').getAttribute('aria-pressed')") == 'true')
+    sb2 = box(pg, '#soloBtn')
+    ok('con las barras escondidas el botón sigue a la vista y nada lo tapa', sb2['disp'] != 'none' and sb2['y'] < 120
+       and api("([x,y])=>{const el=document.elementFromPoint(x,y);return !!el&&el.id==='soloBtn'}", [sb2['x'] + sb2['w'] / 2, sb2['y'] + sb2['h'] / 2]), sb2)
+    e.shot('pan_solo_btn')
+    pg.click('#soloBtn'); pg.wait_for_timeout(250)
+    ok('tocarlo otra vez saca las barras y vuelve a decir «Solo plano»', pan()['solo'] == 0 and box(pg, '#tools')['disp'] != 'none' and box(pg, '#top')['disp'] != 'none'
+       and api("document.getElementById('soloBtn').textContent") == 'Solo plano' and api("document.getElementById('soloBtn').getAttribute('aria-pressed')") == 'false')
+    api("window.__plano.soloSet(true)"); pg.wait_for_timeout(150)
+    ok('si se entra por otro camino (gesto, menú) el botón también cambia a «Ver barras»', api("document.getElementById('soloBtn').textContent") == 'Ver barras')
+    api("window.__plano.soloSet(false)"); pg.wait_for_timeout(150)
+    api("document.getElementById('tabList').click()"); pg.wait_for_timeout(150)
+    ok('en la Lista no estorba (el plano está oculto)', box(pg, '#soloBtn')['disp'] == 'none' or box(pg, '#soloBtn')['w'] == 0 or not api("(()=>{const r=document.getElementById('soloBtn').getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(document.getElementById('viewPlan')).display!=='none'})()"))
+    api("document.getElementById('tabPlan').click()"); pg.wait_for_timeout(150)
+
     # ---------- tarjeta de la pieza recogible
     api("window.__plano.load(%s)" % json.dumps(json.dumps(json.loads(api("JSON.stringify(window.__plano.get().S)")))) ); pg.wait_for_timeout(200)
     S = e.S()
@@ -201,6 +224,8 @@ with sync_playwright() as p:
     pg = e.pg
     pan = lambda: pg.evaluate("window.__plano.pan()")
     ok('en pantalla ancha las barras salen normales', not pan()['cp'] and pan()['solo'] == 0, pan())
+    sbw, rbw = box(pg, '#soloBtn'), box(pg, '#recBtn')
+    ok('en pantalla ancha el botón «Solo plano» también está a la vista, junto a Recorrido', sbw['disp'] != 'none' and sbw['x'] + sbw['w'] <= rbw['x'] + 0.5 and abs(sbw['y'] - rbw['y']) < 1.5, (sbw, rbw))
     pg.evaluate("window.__plano.blank()"); pg.wait_for_timeout(200)
     stg = box(pg, '#stage'); cx = stg['x'] + stg['w'] / 2; cy = stg['y'] + stg['h'] / 2
     pg.mouse.click(cx, cy); pg.wait_for_timeout(120)

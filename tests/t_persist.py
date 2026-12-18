@@ -28,7 +28,7 @@ with sync_playwright() as p:
     pg2 = ctx.new_page(); errs=[]
     pg2.on('pageerror', lambda x: errs.append(str(x)))
     # seed a db doc: take initial state, delete 3 symbols, mark
-    pg2.add_init_script(STUB)
+    pg2.add_init_script(CROQUIS_JS); pg2.add_init_script(STUB)
     pg2.goto(URL); pg2.wait_for_timeout(500)
     S = json.loads(pg2.evaluate("window.__plano.state()"))
     S['syms'] = S['syms'][:10]
@@ -36,7 +36,7 @@ with sync_playwright() as p:
     ctx2 = ctx.browser.new_context(viewport={'width':900,'height':1000})
     pg3 = ctx2.new_page(); errs3=[]
     pg3.on('pageerror', lambda x: errs3.append(str(x)))
-    pg3.add_init_script(STUB + "\nwindow.__dbdocs={'plan/main':"+seed+"};")
+    pg3.add_init_script(CROQUIS_JS); pg3.add_init_script(STUB + "\nwindow.__dbdocs={'plan/main':"+seed+"};")
     pg3.goto(URL); pg3.wait_for_timeout(900)
     n = json.loads(pg3.evaluate("window.__plano.state()"))['syms']
     ok('adopts db state at load', len(n)==10, len(n))

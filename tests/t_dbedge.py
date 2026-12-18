@@ -26,6 +26,7 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={'width':900,'height':1000})
         pg = ctx.new_page(); errs=[]
         pg.on('pageerror', lambda x: errs.append(str(x)))
+        pg.add_init_script(CROQUIS_JS)
         pg.add_init_script(stub)
         if pre_local:
             pg.add_init_script("localStorage.setItem('plano-editor-v1', %s); localStorage.setItem('plano-editor-v1-at','%s');" % (json.dumps(pre_local[0]), pre_local[1]))

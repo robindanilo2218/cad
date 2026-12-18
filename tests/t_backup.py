@@ -31,7 +31,7 @@ with sync_playwright() as p:
     open('out/copia_modificada.json','w').write(json.dumps(env2))
     pg.click('#dlg .bt:has-text("Cerrar")')
     # 3. reset to original
-    pg.click('#bMenu'); pg.click('#menu button:has-text("Volver al croquis")'); pg.click('#menu button:has-text("Toca otra vez")'); pg.wait_for_timeout(100)
+    pg.click('#bMenu'); pg.click('#menu button:has-text("Volver al plano de ejemplo")'); pg.click('#menu button:has-text("Toca otra vez")'); pg.wait_for_timeout(100)
     ok('reset: 18 symbols', len(e.S()['syms'])==18)
     # 4. load modified via file input
     pg.click('#bMenu'); pg.click('#menu button:has-text("Copia del plano")')

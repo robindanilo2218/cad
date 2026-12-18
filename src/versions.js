@@ -1,6 +1,6 @@
 /* ================= VERSIONES GUARDADAS (con nombre) =================
    Cada versión es una copia completa del plano. Se guardan en este aparato y, si hay nube, una por documento.
-   Antes de reemplazar el plano (abrir una versión o una copia, o volver al croquis) se guarda el plano de ahora
+   Antes de reemplazar el plano (abrir una versión o una copia, o volver al plano de ejemplo) se guarda el plano de ahora
    en una casilla automática, para no perder nada. */
 var VKEY=KEY+"-versiones",VMAX=30,VER={items:[],gone:[]},vSyncing=false,vDlgOpen=false,vRedraw=null;
 function vOk(it){

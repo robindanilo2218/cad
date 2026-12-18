@@ -99,6 +99,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #layBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #recBtn{position:absolute;right:92px;top:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(20,30,50,.15)}
 #recBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#pillsL{position:absolute;right:92px;top:8px;display:flex;gap:8px}
+#pillsL #recBtn{position:static}
+#soloBtn{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 2px 8px rgba(20,30,50,.15)}
+#soloBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #dlg .rc{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 #dlg .rc .dot{flex:none;width:12px;height:12px;border-radius:50%}
 #dlg .rc .rt{flex:1;min-width:0;font-size:14.5px}
@@ -388,8 +392,8 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.cp #tools{padding:3px 4px calc(3px + env(safe-area-inset-bottom))}
 #app.cp .tl{width:54px;height:46px;font-size:10.5px}
 #app.cp .tl svg{width:26px;height:26px}
-#app.cp #recBtn,#app.cp #layBtn{height:32px;font-size:13px;padding:0 10px}
-#app.cp #recBtn{right:82px}
+#app.cp #recBtn,#app.cp #layBtn,#app.cp #soloBtn{height:32px;font-size:13px;padding:0 10px}
+#app.cp #pillsL{right:82px;gap:6px}
 #app.cp #zoomBtns{gap:4px;right:6px;bottom:6px}
 #app.cp #insp{padding:6px 7px;gap:5px 6px}
 #app.cp #insp>.bt:not(.mini):not(.sq){height:33px;padding:0 9px;font-size:13.5px}
@@ -403,8 +407,8 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #soloTool[hidden]{display:none}
 #app.solo #insp:not(.top){bottom:calc(40px + env(safe-area-inset-bottom))}
 #app.solo #zoomBtns{bottom:calc(8px + env(safe-area-inset-bottom))}
-#viewPlan #zoomBtns,#viewPlan #recBtn,#viewPlan #layBtn,#viewPlan #hint,#viewPlan #soloBar,#viewPlan #insp{transition:opacity .18s}
-#viewPlan.busy #zoomBtns,#viewPlan.busy #recBtn,#viewPlan.busy #layBtn,#viewPlan.busy #hint,#viewPlan.busy #soloBar{opacity:.15}
+#viewPlan #zoomBtns,#viewPlan #recBtn,#viewPlan #soloBtn,#viewPlan #layBtn,#viewPlan #hint,#viewPlan #soloBar,#viewPlan #insp{transition:opacity .18s}
+#viewPlan.busy #zoomBtns,#viewPlan.busy #recBtn,#viewPlan.busy #soloBtn,#viewPlan.busy #layBtn,#viewPlan.busy #hint,#viewPlan.busy #soloBar{opacity:.15}
 #viewPlan.busy #insp{opacity:.4}
 #insp .xp{flex:none;width:28px;height:28px;margin-right:2px;border:1px solid var(--line);border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0}
 #insp .xp svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -556,7 +560,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
     <nav id="hojas" aria-label="Hojas del plano"></nav>
     <section id="viewPlan">
       <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" role="img" aria-label="Plano eléctrico editable"></svg></div>
-      <button id="recBtn" type="button" aria-label="Recorrido de tubería: circuitos desde el tablero y metros reales de tubo y cable">Recorrido</button>
+      <div id="pillsL"><button id="soloBtn" type="button" aria-pressed="false" aria-label="Solo plano: esconde las barras para ver más plano">Solo plano</button><button id="recBtn" type="button" aria-label="Recorrido de tubería: circuitos desde el tablero y metros reales de tubo y cable">Recorrido</button></div>
       <button id="layBtn" type="button" aria-label="Capas: bloquear u ocultar tipos de piezas">Capas<b hidden></b></button>
       <div id="layers" hidden></div>
       <div id="hint" hidden></div>
@@ -861,6 +865,16 @@ function initialState(){
   var ny=886;notas.forEach(function(par){par.forEach(function(s){Tx(520,ny,s,15,"start",{ch:1});ny+=22});ny+=7});
   Tx(636,1068,"RGM Inc.",42,"start",{hand:1,ch:1,ul:1,jit:.8});
   return st;
+}
+
+/* ---------- plano de ejemplo: lo que se ve la primera vez y lo que vuelve «Volver al plano de ejemplo» (src/ejemplo.js) ---------- */
+function planoEjemplo(){
+  var st=null;
+  /* las pruebas viejas piden el croquis de siempre con window.__planoDefault="croquis" */
+  if(window.__planoDefault!=="croquis"){
+    try{st=ensureShape(JSON.parse(CASA_EJEMPLO))}catch(_){st=null}
+  }
+  return st||initialState();
 }
 
 function okN(v){return typeof v==="number"&&isFinite(v)}
@@ -3083,6 +3097,81 @@ function hidroInit(){
   if(gi>=0)OB_G.splice(gi,0,g);else OB_G.push(g);
 }
 hidroInit();
+
+/* ================= PISCINA Y EXTERIOR =================
+   Dibujos de fábrica para el patio y el terreno: piscinas (rectangular, ovalada y en L), jacuzzi, chapoteadero, carro, parrilla,
+   árbol y rancho o pérgola. Van igual que los de agua y drenaje (hidro.js): son símbolos como los que se diseñan (los mismos datos),
+   así que se pueden editar, exportar y copiar; al ponerlos, el plano guarda su copia y se abre completo en cualquier aparato.
+   No ocupan la biblioteca (SIM_BI): salen en su propio grupo de «Más › Gradas y muebles».
+   Las formas van normalizadas (de -0.5 a 0.5) y se estiran con la pieza; el borde de la piscina es la base de la pieza.
+   El «alto» de una piscina es su profundidad. */
+function extOnda(x,y){   // una ondita de agua: cinco puntas
+  return{t:"poli",p:[[x,y],[x+.04,y-.04],[x+.08,y],[x+.12,y-.04],[x+.16,y]]};
+}
+function extCopa(){      // la copa de un árbol: un contorno redondeado y disparejo, como a mano
+  var p=[],i,a,r;
+  for(i=0;i<40;i++){a=i/40*6.2832;r=.43+.03*Math.sin(a*6+1)+.016*Math.sin(a*11+2);p.push([Math.round(Math.cos(a)*r*1e4)/1e4,Math.round(Math.sin(a)*r*1e4)/1e4])}
+  return p;
+}
+var EXT=[
+  {id:"x-piscina",nombre:"Piscina rectangular",ancho:6,fondo:3,alto:1.5,base:"rect",formas:[
+    {t:"rect",x1:-.455,y1:-.4,x2:.455,y2:.4},
+    {t:"rect",x1:-.455,y1:.06,x2:-.3,y2:.4},{t:"linea",x1:-.405,y1:.06,x2:-.405,y2:.4},{t:"linea",x1:-.35,y1:.06,x2:-.35,y2:.4},
+    extOnda(-.12,-.22),extOnda(.2,-.25),extOnda(-.2,.28),extOnda(.22,.25),
+    {t:"texto",x:.08,y:0,s:"PISCINA",tam:.1}]},
+  {id:"x-piscina-oval",nombre:"Piscina ovalada",ancho:5,fondo:3,alto:1.5,base:"oval",formas:[
+    {t:"elipse",cx:0,cy:0,rx:.44,ry:.43},
+    {t:"linea",x1:-.37,y1:-.2,x2:-.37,y2:.2},{t:"linea",x1:-.32,y1:-.27,x2:-.32,y2:.27},{t:"linea",x1:-.27,y1:-.31,x2:-.27,y2:.31},
+    extOnda(.06,-.25),extOnda(-.08,.27),
+    {t:"texto",x:.1,y:0,s:"PISCINA",tam:.11}]},
+  {id:"x-piscina-l",nombre:"Piscina en L",ancho:7,fondo:4,alto:1.6,base:"none",formas:[
+    {t:"poli",c:1,p:[[-.5,-.5],[.5,-.5],[.5,-.06],[-.08,-.06],[-.08,.5],[-.5,.5]]},
+    {t:"poli",c:1,p:[[-.46,-.455],[.46,-.455],[.46,-.1],[-.125,-.1],[-.125,.455],[-.46,.455]]},
+    {t:"linea",x1:.28,y1:-.455,x2:.28,y2:-.1},{t:"linea",x1:.34,y1:-.455,x2:.34,y2:-.1},{t:"linea",x1:.4,y1:-.455,x2:.4,y2:-.1},
+    extOnda(-.34,-.33),extOnda(-.4,.12),extOnda(-.4,.32),
+    {t:"texto",x:0,y:-.28,s:"PISCINA",tam:.09}]},
+  {id:"x-jacuzzi",nombre:"Jacuzzi",ancho:2,fondo:2,alto:1,base:"oval",formas:[
+    {t:"elipse",cx:0,cy:0,rx:.42,ry:.42},{t:"elipse",cx:0,cy:0,rx:.27,ry:.27},
+    {t:"elipse",cx:.24,cy:.24,rx:.03,ry:.03},{t:"elipse",cx:-.24,cy:.24,rx:.03,ry:.03},
+    {t:"elipse",cx:.24,cy:-.24,rx:.03,ry:.03},{t:"elipse",cx:-.24,cy:-.24,rx:.03,ry:.03},
+    {t:"texto",x:0,y:0,s:"JACUZZI",tam:.1}]},
+  {id:"x-chapoteadero",nombre:"Chapoteadero",ancho:2.4,fondo:1.6,alto:.4,base:"rect",formas:[
+    {t:"rect",x1:-.42,y1:-.36,x2:.42,y2:.36,r:.25},
+    extOnda(-.34,-.2),extOnda(.16,.24),
+    {t:"texto",x:0,y:0,s:"CHAPOTEADERO",tam:.1}]},
+  {id:"x-carro",nombre:"Carro",ancho:4.5,fondo:1.8,alto:1.5,base:"none",rotulo:0,formas:[
+    {t:"rect",x1:-.5,y1:-.5,x2:.5,y2:.5,r:.3},
+    {t:"rect",x1:-.3,y1:-.4,x2:.18,y2:.4,r:.15},
+    {t:"poli",p:[[.3,-.42],[.33,0],[.3,.42]]},{t:"poli",p:[[-.38,-.4],[-.41,0],[-.38,.4]]},
+    {t:"rect",x1:.15,y1:-.6,x2:.24,y2:-.5},{t:"rect",x1:.15,y1:.5,x2:.24,y2:.6}]},
+  {id:"x-parrilla",nombre:"Parrilla",ancho:1,fondo:.6,alto:.9,base:"rect",formas:[
+    {t:"rect",x1:-.4,y1:-.38,x2:.4,y2:.38},
+    {t:"linea",x1:-.28,y1:-.38,x2:-.28,y2:.02},{t:"linea",x1:-.14,y1:-.38,x2:-.14,y2:.02},{t:"linea",x1:0,y1:-.38,x2:0,y2:.02},
+    {t:"linea",x1:.14,y1:-.38,x2:.14,y2:.02},{t:"linea",x1:.28,y1:-.38,x2:.28,y2:.02},
+    {t:"texto",x:0,y:.22,s:"PARRILLA",tam:.17}]},
+  {id:"x-arbol",nombre:"Árbol",ancho:3,fondo:3,alto:5,base:"none",rotulo:0,formas:[
+    {t:"poli",c:1,f:1,p:extCopa()},
+    {t:"elipse",cx:0,cy:0,rx:.035,ry:.035},
+    {t:"linea",x1:0,y1:0,x2:.22,y2:-.13},{t:"linea",x1:0,y1:0,x2:-.2,y2:.16},{t:"linea",x1:0,y1:0,x2:.04,y2:.24}]},
+  {id:"x-rancho",nombre:"Rancho o pérgola",ancho:4,fondo:3,alto:2.6,base:"rect",formas:[
+    {t:"rect",x1:-.44,y1:-.42,x2:.44,y2:.42,d:1},
+    {t:"linea",x1:-.22,y1:-.42,x2:-.22,y2:.42,d:1},{t:"linea",x1:0,y1:-.42,x2:0,y2:.42,d:1},{t:"linea",x1:.22,y1:-.42,x2:.22,y2:.42,d:1},
+    {t:"elipse",cx:-.44,cy:-.42,rx:.022,ry:.022,f:1},{t:"elipse",cx:.44,cy:-.42,rx:.022,ry:.022,f:1},
+    {t:"elipse",cx:-.44,cy:.42,rx:.022,ry:.022,f:1},{t:"elipse",cx:.44,cy:.42,rx:.022,ry:.022,f:1},
+    {t:"texto",x:0,y:0,s:"RANCHO",tam:.12}]}
+];
+/* se registran al abrir, igual que los de agua y drenaje; el grupo queda antes de «Mis símbolos» */
+function extInit(){
+  var ids=[],i,gi=-1,g=["Piscina y exterior",ids];
+  EXT.forEach(function(raw){
+    raw.categoria="Piscina y exterior";
+    var d=simClean(raw);if(!d)return;
+    d.mod=1;simReg(d);SIM_BI[d.id]=1;ids.push(d.id);
+  });
+  for(i=0;i<OB_G.length;i++)if(OB_G[i][0]==="Mis símbolos")gi=i;
+  if(gi>=0)OB_G.splice(gi,0,g);else OB_G.push(g);
+}
+extInit();
 
 /* ================= DESPIECE (el motor) =================
    Un mueble propio puede llevar su despiece: las piezas que se cortan, escritas en fórmulas de sus medidas, para que al
@@ -6986,9 +7075,9 @@ function openMenu(){
     if(!blankArmed){blankArmed=true;b.textContent="Toca otra vez para confirmar";b.style.color="#b3141f";return}
     closeMenu();newBlankPlan();
   },true);
-  item("Volver al croquis original",function(b){
+  item("Volver al plano de ejemplo",function(b){
     if(!resetArmed){resetArmed=true;b.textContent="Toca otra vez para confirmar";b.style.color="#b3141f";return}
-    closeMenu();replacePlan(initialState(),"Plano original restaurado");
+    closeMenu();replacePlan(planoEjemplo(),"Plano de ejemplo restaurado");
   },true);
   m.appendChild(h("div",{class:"st",id:"saveSt",text:saveStatusText()}));
   m.hidden=false;
@@ -7021,7 +7110,7 @@ function openHelp(){
     li("La hoja (papel): ","toca el nombre de la hoja (arriba a la derecha). Ahí están el fondo del papel (renglones, cuadros o blanco), la cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF), el tamaño del papel y agregar, copiar, mover o borrar hojas."),
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
-    li("Más pantalla: ","menú ⋯ › «Solo el plano» (o desliza la barra de herramientas hacia abajo) esconde las barras; para volver, toca la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
+    li("Más pantalla: ","el botón «Solo plano» (arriba a la derecha del plano, junto a «Recorrido» y «Capas»; también en el menú ⋯ o deslizando la barra de herramientas hacia abajo) esconde las barras; para volver, toca «Ver barras» (el mismo botón), la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Línea guía y eje fijo: ","al dibujar una pared o medida, cuando la punta queda a la altura de una esquina (en x o en y) sale una línea punteada desde esa esquina: ahí ves a qué punto de la pared cae. Si te quedas quieto un momento sale una cruz y el punto queda fijado; al mover el dedo recto (arriba o abajo, o a los lados) la x o la y no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60% de lo que avanzas. Quieto otra vez, se fija de nuevo. Se apaga con el botón «Eje» de la barra de Pared o Medida, o en Ajustes."),
     li("Varias hojas a la vez: ","con dos o más hojas, la tira de hojas trae los botones «Ver 1 · 2 · 3 · 4 · Todas». Las hojas se ven juntas en una sola vista, una al lado de la otra (en fila, en columna o en cuadro, según lo que quepa mejor), cada una con sus colores. La hoja de trabajo lleva un marco azul; toca otra para trabajar en ella, igual que tocar su pestaña, y la pantalla no se mueve. Arrastrar sobre otra hoja solo mueve la vista. El zoom y el desplazamiento valen para todas; el botón de la esquina 0,0 las vuelve a mostrar todas."),
     li("El ángulo no se mueve con el dedo: ","al arrastrar la punta de una pared, medida o cota solo cambia el largo, sobre su misma línea (con el imán, la punta queda a la altura del punto notable). Las paredes que salen de esa esquina se acomodan sin girar: si es la esquina de un cuarto, el cuarto se hace más ancho o más largo sin torcerse. Mover una pared o varias juntas tampoco gira nada. El ángulo se cambia solo en el menú de la pared o de la medida («Ángulo (°)»). Una pared o medida nueva sí toma el ángulo del dedo. Si prefieres arrastrar a mano libre: ⋯ › Ajustes › «Ángulo al arrastrar con el dedo» › Libre."),
@@ -7495,7 +7584,7 @@ function buildPrint(){
 
 /* ================= VERSIONES GUARDADAS (con nombre) =================
    Cada versión es una copia completa del plano. Se guardan en este aparato y, si hay nube, una por documento.
-   Antes de reemplazar el plano (abrir una versión o una copia, o volver al croquis) se guarda el plano de ahora
+   Antes de reemplazar el plano (abrir una versión o una copia, o volver al plano de ejemplo) se guarda el plano de ahora
    en una casilla automática, para no perder nada. */
 var VKEY=KEY+"-versiones",VMAX=30,VER={items:[],gone:[]},vSyncing=false,vDlgOpen=false,vRedraw=null;
 function vOk(it){
@@ -14466,9 +14555,10 @@ function lupaTick(e){
 }
 
 /* ================= PANTALLA: más plano y menos barras =================
-   · «Solo plano»: esconde la barra de arriba, las hojas y las herramientas. Se entra deslizando la barra de herramientas
-     hacia abajo (o la de arriba hacia arriba), desde el menú ⋯ o desde el abanico; se sale con la rayita de abajo
-     (tocarla o deslizarla hacia arriba).
+   · «Solo plano»: esconde la barra de arriba, las hojas y las herramientas. Se entra con el botón «Solo plano» (arriba a la
+     derecha del plano, junto a «Recorrido» y «Capas»), deslizando la barra de herramientas hacia abajo (o la de arriba hacia
+     arriba), desde el menú ⋯ o desde el abanico; se sale con ese mismo botón (que pasa a decir «Ver barras») o con la rayita
+     de abajo (tocarla o deslizarla hacia arriba).
    · «Barras compactas»: las mismas barras más bajitas (por defecto en pantallas angostas).
    · La tarjeta de la pieza se puede recoger (la flechita de su título): queda una sola fila con lo más usado.
    · Mientras se arrastra con el dedo, lo que flota sobre el plano se hace casi transparente.
@@ -14499,6 +14589,14 @@ function panSync(){
   var a=$("app");if(!a)return;
   a.classList.toggle("cp",panCompact());
   a.classList.toggle("solo",!!PAN.solo&&!listOn);
+  var sb=$("soloBtn");
+  if(sb){
+    var son=!!PAN.solo&&!listOn;
+    sb.textContent=son?"Ver barras":"Solo plano";
+    sb.classList.toggle("on",son);
+    sb.setAttribute("aria-pressed",son?"true":"false");
+    sb.setAttribute("aria-label",son?"Ver barras: vuelve a mostrar la barra de arriba, las hojas y las herramientas":"Solo plano: esconde las barras para ver más plano");
+  }
   var soloTool=$("soloTool");
   if(soloTool){
     var show=TOOL!=="select";
@@ -14512,7 +14610,7 @@ function soloSet(v){
   PAN.solo=v?1:0;panSave();
   var wasList=listOn;
   panSync();
-  if(v&&!wasList&&PAN.tipSolo<2){PAN.tipSolo++;panSave();toast("Solo el plano. Toca la rayita de abajo, o desliza hacia arriba, para sacar las barras")}
+  if(v&&!wasList&&PAN.tipSolo<2){PAN.tipSolo++;panSave();toast("Solo el plano. Toca «Ver barras» (arriba a la derecha), o la rayita de abajo, para sacar las barras")}
   var m=$("menu");if(m)m.hidden=true;
 }
 /* deslizar una barra hacia fuera de la pantalla: sign 1 = hacia abajo, -1 = hacia arriba */
@@ -14540,6 +14638,8 @@ function panBuild(){
   ex.addEventListener("pointermove",function(e){if(y0!=null&&y0-e.clientY>14){y0=null;soloSet(false)}});
   ex.addEventListener("click",function(){soloSet(false)});
   bar.appendChild(chip);bar.appendChild(ex);vp.appendChild(bar);
+  var sbt=$("soloBtn");
+  if(sbt)sbt.addEventListener("click",function(e){e.stopPropagation();soloSet(!PAN.solo)});
   panSwipe($("tools"),1);panSwipe($("top"),-1);
   window.addEventListener("resize",function(){if(PAN.cp===null)panSync()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&FAN.open){e.preventDefault();fanClose()}});
@@ -14708,6 +14808,11 @@ function fanPick(it){
   }
 }
 
+/* ================= PLANO DE EJEMPLO: la casa de cuatro niveles con su instalación eléctrica =================
+   Lo arma tools/casa_ejemplo.py (no se edita a mano). Es lo que se ve la primera vez que se abre la app y lo que
+   vuelve el menú ⋯ › «Volver al plano de ejemplo». */
+var CASA_EJEMPLO="{\"v\":1,\"seq\":379,\"ppm\":110,\"nodes\":{\"n1\":{\"x\":211.3,\"y\":180.1},\"n2\":{\"x\":570,\"y\":180.1},\"n4\":{\"x\":570,\"y\":461.6},\"n6\":{\"x\":358.7,\"y\":461.6},\"n8\":{\"x\":211.3,\"y\":461.6},\"n11\":{\"x\":928.7,\"y\":180.1},\"n13\":{\"x\":928.7,\"y\":461.6},\"n15\":{\"x\":781.3,\"y\":461.6},\"n18\":{\"x\":358.7,\"y\":745.9},\"n20\":{\"x\":211.3,\"y\":745.9},\"n23\":{\"x\":781.3,\"y\":745.9},\"n26\":{\"x\":928.7,\"y\":745.9},\"n29\":{\"x\":928.7,\"y\":1094.4},\"n31\":{\"x\":211.3,\"y\":1094.4},\"n34\":{\"x\":186.2,\"y\":1094.4},\"n36\":{\"x\":953.8,\"y\":1094.4},\"n38\":{\"x\":953.8,\"y\":1375.9},\"n40\":{\"x\":186.2,\"y\":1375.9}},\"walls\":[{\"id\":\"w3\",\"a\":\"n1\",\"b\":\"n2\"},{\"id\":\"w5\",\"a\":\"n2\",\"b\":\"n4\"},{\"id\":\"w7\",\"a\":\"n4\",\"b\":\"n6\"},{\"id\":\"w9\",\"a\":\"n6\",\"b\":\"n8\"},{\"id\":\"w10\",\"a\":\"n8\",\"b\":\"n1\"},{\"id\":\"w12\",\"a\":\"n2\",\"b\":\"n11\"},{\"id\":\"w14\",\"a\":\"n11\",\"b\":\"n13\"},{\"id\":\"w16\",\"a\":\"n13\",\"b\":\"n15\"},{\"id\":\"w17\",\"a\":\"n15\",\"b\":\"n4\"},{\"id\":\"w19\",\"a\":\"n6\",\"b\":\"n18\"},{\"id\":\"w21\",\"a\":\"n18\",\"b\":\"n20\"},{\"id\":\"w22\",\"a\":\"n20\",\"b\":\"n8\"},{\"id\":\"w24\",\"a\":\"n15\",\"b\":\"n23\"},{\"id\":\"w25\",\"a\":\"n23\",\"b\":\"n18\"},{\"id\":\"w27\",\"a\":\"n13\",\"b\":\"n26\"},{\"id\":\"w28\",\"a\":\"n26\",\"b\":\"n23\"},{\"id\":\"w30\",\"a\":\"n26\",\"b\":\"n29\"},{\"id\":\"w32\",\"a\":\"n29\",\"b\":\"n31\"},{\"id\":\"w33\",\"a\":\"n31\",\"b\":\"n20\"},{\"id\":\"w35\",\"a\":\"n34\",\"b\":\"n31\"},{\"id\":\"w37\",\"a\":\"n29\",\"b\":\"n36\"},{\"id\":\"w39\",\"a\":\"n36\",\"b\":\"n38\"},{\"id\":\"w41\",\"a\":\"n38\",\"b\":\"n40\"},{\"id\":\"w42\",\"a\":\"n40\",\"b\":\"n34\"}],\"wins\":[{\"id\":\"v43\",\"w\":\"w9\",\"off\":6.6,\"len\":134.1,\"k\":\"h\",\"al\":2.04},{\"id\":\"v44\",\"w\":\"w16\",\"off\":6.6,\"len\":134.1,\"k\":\"d\",\"al\":2.04},{\"id\":\"v45\",\"w\":\"w24\",\"off\":124.1,\"len\":153.6,\"k\":\"h\",\"al\":2.04},{\"id\":\"v46\",\"w\":\"w21\",\"off\":6.6,\"len\":134.1,\"k\":\"h\",\"al\":2.04},{\"id\":\"v47\",\"w\":\"w25\",\"off\":325.6,\"len\":88,\"k\":\"d\",\"al\":2.04,\"sd\":-1,\"hg\":1},{\"id\":\"v48\",\"w\":\"w28\",\"off\":6.6,\"len\":134.1,\"k\":\"h\",\"al\":2.04},{\"id\":\"v49\",\"w\":\"w32\",\"off\":620.7,\"len\":88,\"k\":\"d\",\"al\":2.04,\"hg\":1},{\"id\":\"v50\",\"w\":\"w32\",\"off\":234.6,\"len\":100.6,\"al\":2.13,\"an\":0},{\"id\":\"v51\",\"w\":\"w32\",\"off\":127.3,\"len\":100.6,\"al\":2.13,\"an\":0}],\"syms\":[{\"id\":\"s225\",\"t\":\"luz\",\"x\":300,\"y\":335,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s226\",\"t\":\"luz\",\"x\":485,\"y\":335,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s227\",\"t\":\"sw\",\"x\":226,\"y\":436,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s228\",\"t\":\"gfci\",\"x\":228,\"y\":292,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s229\",\"t\":\"t240\",\"x\":418,\"y\":203,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s230\",\"t\":\"t120\",\"x\":553,\"y\":330,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s231\",\"t\":\"lin\",\"x\":640,\"y\":330,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s232\",\"t\":\"lin\",\"x\":870,\"y\":330,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s233\",\"t\":\"sw\",\"x\":640,\"y\":436,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s234\",\"t\":\"t120\",\"x\":912,\"y\":300,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s235\",\"t\":\"luz\",\"x\":285,\"y\":510,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s236\",\"t\":\"luz\",\"x\":285,\"y\":690,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s237\",\"t\":\"sw3\",\"x\":330,\"y\":492,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s238\",\"t\":\"sw3\",\"x\":330,\"y\":722,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s239\",\"t\":\"t120\",\"x\":228,\"y\":640,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s240\",\"t\":\"luz\",\"x\":410,\"y\":575,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s241\",\"t\":\"luz\",\"x\":735,\"y\":575,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s242\",\"t\":\"luz\",\"x\":570,\"y\":708,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s243\",\"t\":\"sw\",\"x\":374,\"y\":580,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s244\",\"t\":\"t120\",\"x\":386,\"y\":483,\"on\":1,\"tg\":[14,6,\"start\"]},{\"id\":\"s245\",\"t\":\"luz\",\"x\":855,\"y\":510,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s246\",\"t\":\"luz\",\"x\":855,\"y\":690,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s247\",\"t\":\"sw3\",\"x\":798,\"y\":488,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s248\",\"t\":\"sw3\",\"x\":896,\"y\":722,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s249\",\"t\":\"t120\",\"x\":913,\"y\":655,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s250\",\"t\":\"luz\",\"x\":500,\"y\":850,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s251\",\"t\":\"luz\",\"x\":640,\"y\":850,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s252\",\"t\":\"luz\",\"x\":545,\"y\":960,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s253\",\"t\":\"luz\",\"x\":330,\"y\":930,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s254\",\"t\":\"luz\",\"x\":860,\"y\":950,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s255\",\"t\":\"sw\",\"x\":461,\"y\":770,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s256\",\"t\":\"sw\",\"x\":320,\"y\":1072,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s257\",\"t\":\"sw\",\"x\":915,\"y\":778,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s258\",\"t\":\"gfci\",\"x\":520,\"y\":758,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s259\",\"t\":\"t240\",\"x\":581,\"y\":758,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s260\",\"t\":\"gfci\",\"x\":658,\"y\":758,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s261\",\"t\":\"gfci\",\"x\":745,\"y\":758,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s262\",\"t\":\"t120\",\"x\":808,\"y\":948,\"on\":1,\"tg\":[14,8,\"start\"]},{\"id\":\"s263\",\"t\":\"t120\",\"x\":228,\"y\":795,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s264\",\"t\":\"t120\",\"x\":915,\"y\":880,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s265\",\"t\":\"t120\",\"x\":915,\"y\":1040,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s266\",\"t\":\"t120\",\"x\":850,\"y\":1074,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s267\",\"t\":\"ac\",\"x\":228,\"y\":850,\"on\":1,\"tg\":[14,-13,\"start\"],\"rot\":90},{\"id\":\"s268\",\"t\":\"tab\",\"x\":228,\"y\":930,\"on\":1,\"tg\":[14,-13,\"start\"],\"rot\":90},{\"id\":\"s269\",\"t\":\"tv\",\"x\":385,\"y\":1074,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s270\",\"t\":\"dat\",\"x\":425,\"y\":1074,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s271\",\"t\":\"med\",\"x\":240,\"y\":1356,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s272\",\"t\":\"timb\",\"x\":310,\"y\":1356,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s273\",\"t\":\"ref\",\"x\":340,\"y\":1114,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s274\",\"t\":\"ref\",\"x\":870,\"y\":1114,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s275\",\"t\":\"ref\",\"x\":610,\"y\":1355,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s276\",\"t\":\"gfci\",\"x\":203,\"y\":1240,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s277\",\"t\":\"bomba\",\"x\":930,\"y\":1335,\"on\":1,\"tg\":[-14,-13,\"end\"]}],\"txts\":[{\"id\":\"t78\",\"x\":108,\"y\":78,\"s\":\"Planta baja\",\"sz\":46,\"an\":\"start\",\"col\":\"ink\",\"hand\":1,\"rot\":0,\"ch\":1,\"ul\":1,\"jit\":0.4},{\"id\":\"t79\",\"x\":108,\"y\":114,\"s\":\"Casa RdGregorio · plano de ejemplo con instalación eléctrica · medidas en pies y pulgadas\",\"sz\":15.5,\"an\":\"start\",\"col\":\"ink\",\"hand\":0,\"rot\":0,\"ch\":1,\"ul\":0,\"jit\":0.7}],\"dims\":[{\"id\":\"d76\",\"x1\":186.2,\"y1\":154.1,\"x2\":953.8,\"y2\":154.1,\"s\":\"22' 10.8\\\"\",\"sz\":16},{\"id\":\"d77\",\"x1\":160.2,\"y1\":180.1,\"x2\":160.2,\"y2\":1375.9,\"s\":\"35' 8\\\"\",\"sz\":16}],\"rooms\":[{\"id\":\"r52\",\"n\":\"Lavandería\",\"x\":390.7,\"y\":261.8},{\"id\":\"r53\",\"n\":\"Bodega\",\"x\":749.3,\"y\":261.8},{\"id\":\"r54\",\"n\":\"Pasillo izq.\",\"x\":285,\"y\":544.1},{\"id\":\"r55\",\"n\":\"Bodega y gradas\",\"x\":570,\"y\":544.1,\"ld\":[0,24.7]},{\"id\":\"r56\",\"n\":\"Pasillo der.\",\"x\":855,\"y\":544.1},{\"id\":\"r57\",\"n\":\"Cocina/Sala/Comedor\",\"x\":570,\"y\":854.1},{\"id\":\"r58\",\"n\":\"Patio\",\"x\":570,\"y\":1176.2,\"ex\":1}],\"objs\":[{\"id\":\"o59\",\"t\":\"gra\",\"x\":567.5,\"y\":672.5,\"w\":389.3,\"h\":133.4,\"n\":\"Gradas\",\"ns\":13,\"fl\":1},{\"id\":\"o60\",\"t\":\"lav\",\"x\":262.9,\"y\":225.1,\"w\":89.9,\"h\":76.7},{\"id\":\"o61\",\"t\":\"sec\",\"x\":352.2,\"y\":225.1,\"w\":88.7,\"h\":76.7},{\"id\":\"o62\",\"t\":\"gab\",\"x\":465,\"y\":416.1,\"w\":196.4,\"h\":64.7,\"n\":\"Gabinetes\"},{\"id\":\"o63\",\"t\":\"gab\",\"x\":750.2,\"y\":218.8,\"w\":343.5,\"h\":64.1,\"n\":\"Estantes\"},{\"id\":\"o64\",\"t\":\"gab\",\"x\":717.6,\"y\":414.6,\"w\":131.7,\"h\":61.8,\"n\":\"Estantes\"},{\"id\":\"o65\",\"t\":\"ref\",\"x\":413.8,\"y\":503.1,\"w\":81.3,\"h\":57.3,\"n\":\"Congelador\"},{\"id\":\"o66\",\"t\":\"gab\",\"x\":609.9,\"y\":501.2,\"w\":296,\"h\":64.7,\"n\":\"Estantes\"},{\"id\":\"o67\",\"t\":\"fre\",\"x\":508.6,\"y\":785.1,\"w\":83,\"h\":65.8},{\"id\":\"o68\",\"t\":\"est\",\"x\":581.6,\"y\":785.1,\"w\":63,\"h\":65.8},{\"id\":\"o69\",\"t\":\"gab\",\"x\":654.6,\"y\":785.1,\"w\":83,\"h\":65.8,\"n\":\"Gabinetes\"},{\"id\":\"o70\",\"t\":\"gab\",\"x\":744.7,\"y\":799.4,\"w\":97.3,\"h\":94.5,\"n\":\"Esquina\"},{\"id\":\"o71\",\"t\":\"gab\",\"x\":763.4,\"y\":873.8,\"w\":65.8,\"h\":48.7,\"n\":\"Gabinetes\"},{\"id\":\"o72\",\"t\":\"ref\",\"x\":751.9,\"y\":948.8,\"w\":88.7,\"h\":99,\"n\":\"Refri 2 puertas\"},{\"id\":\"o73\",\"t\":\"mesa\",\"x\":545.5,\"y\":981.7,\"w\":74.4,\"h\":73.3,\"n\":\"Mesa\"},{\"id\":\"o74\",\"t\":\"banca\",\"x\":473.4,\"y\":1008.3,\"w\":50.4,\"h\":140.3,\"n\":\"Banca\"},{\"id\":\"o75\",\"t\":\"banca\",\"x\":544.4,\"y\":1048.4,\"w\":91.6,\"h\":37.2,\"n\":\"Banca\"}],\"extras\":[],\"ticks\":{},\"par\":{\"m\":6,\"mar\":10,\"un\":\"fi\",\"gw\":12.1,\"ht\":2.438,\"hs\":1.2,\"hc\":0.4,\"hp\":1.5,\"nl\":10,\"nt\":4,\"pt\":\"t\",\"rc\":1,\"rv\":0,\"cg\":1,\"bx\":0,\"ad\":20},\"listNotes\":\"\",\"pw\":1100,\"ph\":1700,\"hojas\":[{\"id\":\"h220\",\"n\":\"Planta baja\"},{\"id\":\"h221\",\"n\":\"Segundo piso\",\"nodes\":{\"n80\":{\"x\":211.3,\"y\":180.1},\"n81\":{\"x\":928.7,\"y\":180.1},\"n83\":{\"x\":928.7,\"y\":528.6},\"n85\":{\"x\":778.9,\"y\":528.6},\"n87\":{\"x\":361,\"y\":528.6},\"n89\":{\"x\":211.3,\"y\":528.6},\"n92\":{\"x\":361,\"y\":811.5},\"n94\":{\"x\":211.3,\"y\":811.5},\"n97\":{\"x\":778.9,\"y\":811.5},\"n100\":{\"x\":928.7,\"y\":811.5},\"n103\":{\"x\":928.7,\"y\":1160.1},\"n105\":{\"x\":211.3,\"y\":1160.1}},\"walls\":[{\"id\":\"w82\",\"a\":\"n80\",\"b\":\"n81\"},{\"id\":\"w84\",\"a\":\"n81\",\"b\":\"n83\"},{\"id\":\"w86\",\"a\":\"n83\",\"b\":\"n85\"},{\"id\":\"w88\",\"a\":\"n85\",\"b\":\"n87\"},{\"id\":\"w90\",\"a\":\"n87\",\"b\":\"n89\"},{\"id\":\"w91\",\"a\":\"n89\",\"b\":\"n80\"},{\"id\":\"w93\",\"a\":\"n87\",\"b\":\"n92\"},{\"id\":\"w95\",\"a\":\"n92\",\"b\":\"n94\"},{\"id\":\"w96\",\"a\":\"n94\",\"b\":\"n89\"},{\"id\":\"w98\",\"a\":\"n85\",\"b\":\"n97\"},{\"id\":\"w99\",\"a\":\"n97\",\"b\":\"n92\"},{\"id\":\"w101\",\"a\":\"n83\",\"b\":\"n100\"},{\"id\":\"w102\",\"a\":\"n100\",\"b\":\"n97\"},{\"id\":\"w104\",\"a\":\"n100\",\"b\":\"n103\"},{\"id\":\"w106\",\"a\":\"n103\",\"b\":\"n105\"},{\"id\":\"w107\",\"a\":\"n105\",\"b\":\"n94\"}],\"wins\":[{\"id\":\"v108\",\"w\":\"w90\",\"off\":9,\"len\":134.1,\"k\":\"d\",\"al\":2.04,\"hg\":1},{\"id\":\"v109\",\"w\":\"w86\",\"off\":7.8,\"len\":134.1,\"k\":\"h\",\"al\":2.04},{\"id\":\"v110\",\"w\":\"w93\",\"off\":6.6,\"len\":269.6,\"k\":\"h\",\"al\":2.04},{\"id\":\"v111\",\"w\":\"w95\",\"off\":9,\"len\":134.1,\"k\":\"d\",\"al\":2.04,\"sd\":-1,\"hg\":1},{\"id\":\"v112\",\"w\":\"w102\",\"off\":7.8,\"len\":134.1,\"k\":\"h\",\"al\":2.04}],\"syms\":[{\"id\":\"s278\",\"t\":\"luz\",\"x\":400,\"y\":270,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s279\",\"t\":\"luz\",\"x\":740,\"y\":270,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s280\",\"t\":\"luz\",\"x\":400,\"y\":440,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s281\",\"t\":\"luz\",\"x\":740,\"y\":440,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s282\",\"t\":\"vent\",\"x\":570,\"y\":262,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s283\",\"t\":\"ac\",\"x\":570,\"y\":197,\"on\":1,\"tg\":[14,8,\"start\"]},{\"id\":\"s284\",\"t\":\"sw\",\"x\":372,\"y\":509,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s285\",\"t\":\"sw\",\"x\":772,\"y\":509,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s286\",\"t\":\"t120\",\"x\":228,\"y\":260,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s287\",\"t\":\"t120\",\"x\":228,\"y\":350,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s288\",\"t\":\"t120\",\"x\":913,\"y\":260,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s289\",\"t\":\"t120\",\"x\":913,\"y\":350,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s290\",\"t\":\"t120\",\"x\":330,\"y\":197,\"on\":1,\"tg\":[14,8,\"start\"]},{\"id\":\"s291\",\"t\":\"dat\",\"x\":700,\"y\":197,\"on\":1,\"tg\":[14,8,\"start\"]},{\"id\":\"s292\",\"t\":\"t120\",\"x\":810,\"y\":197,\"on\":1,\"tg\":[14,8,\"start\"]},{\"id\":\"s293\",\"t\":\"luz\",\"x\":285,\"y\":580,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s294\",\"t\":\"luz\",\"x\":285,\"y\":745,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s295\",\"t\":\"sw3\",\"x\":231,\"y\":553,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s296\",\"t\":\"sw3\",\"x\":231,\"y\":790,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s297\",\"t\":\"luz\",\"x\":570,\"y\":652,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s298\",\"t\":\"luz\",\"x\":430,\"y\":750,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s299\",\"t\":\"luz\",\"x\":710,\"y\":750,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s300\",\"t\":\"sw\",\"x\":400,\"y\":792,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s301\",\"t\":\"t120\",\"x\":600,\"y\":792,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s302\",\"t\":\"luz\",\"x\":854,\"y\":580,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s303\",\"t\":\"luz\",\"x\":854,\"y\":745,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s304\",\"t\":\"sw3\",\"x\":796,\"y\":553,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s305\",\"t\":\"sw3\",\"x\":796,\"y\":790,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s306\",\"t\":\"t120\",\"x\":913,\"y\":712,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s307\",\"t\":\"luz\",\"x\":400,\"y\":900,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s308\",\"t\":\"luz\",\"x\":740,\"y\":900,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s309\",\"t\":\"luz\",\"x\":400,\"y\":1070,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s310\",\"t\":\"luz\",\"x\":740,\"y\":1070,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s311\",\"t\":\"vent\",\"x\":570,\"y\":1070,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s312\",\"t\":\"ac\",\"x\":570,\"y\":1143,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s313\",\"t\":\"sw\",\"x\":370,\"y\":832,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s314\",\"t\":\"sw\",\"x\":772,\"y\":832,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s315\",\"t\":\"t120\",\"x\":228,\"y\":1000,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s316\",\"t\":\"t120\",\"x\":228,\"y\":1080,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s317\",\"t\":\"t120\",\"x\":913,\"y\":1000,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s318\",\"t\":\"t120\",\"x\":913,\"y\":1080,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s319\",\"t\":\"t120\",\"x\":330,\"y\":1143,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s320\",\"t\":\"dat\",\"x\":700,\"y\":1143,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s321\",\"t\":\"t120\",\"x\":810,\"y\":1143,\"on\":1,\"tg\":[14,-13,\"start\"]}],\"txts\":[{\"id\":\"t121\",\"x\":108,\"y\":78,\"s\":\"Segundo piso\",\"sz\":46,\"an\":\"start\",\"col\":\"ink\",\"hand\":1,\"rot\":0,\"ch\":1,\"ul\":1,\"jit\":0.4},{\"id\":\"t122\",\"x\":108,\"y\":114,\"s\":\"Casa RdGregorio · plano de ejemplo con instalación eléctrica · medidas en pies y pulgadas\",\"sz\":15.5,\"an\":\"start\",\"col\":\"ink\",\"hand\":0,\"rot\":0,\"ch\":1,\"ul\":0,\"jit\":0.7}],\"dims\":[{\"id\":\"d119\",\"x1\":211.3,\"y1\":154.1,\"x2\":928.7,\"y2\":154.1,\"s\":\"21' 4.8\\\"\",\"sz\":16},{\"id\":\"d120\",\"x1\":185.3,\"y1\":180.1,\"x2\":185.3,\"y2\":1160.1,\"s\":\"29' 2.8\\\"\",\"sz\":16}],\"rooms\":[{\"id\":\"r113\",\"n\":\"Vestíbulo norte\",\"x\":570,\"y\":288.3},{\"id\":\"r114\",\"n\":\"Pasillo izq.\",\"x\":286.2,\"y\":610.8},{\"id\":\"r115\",\"n\":\"Escalera\",\"x\":570,\"y\":610.8,\"ld\":[0,125.6]},{\"id\":\"r116\",\"n\":\"Pasillo der.\",\"x\":853.8,\"y\":610.8},{\"id\":\"r117\",\"n\":\"Vestíbulo sur\",\"x\":570,\"y\":919.8}],\"objs\":[{\"id\":\"o118\",\"t\":\"gra\",\"x\":569.7,\"y\":602.3,\"w\":404,\"h\":134.1,\"n\":\"Gradas\",\"ns\":15}],\"ppm\":110,\"pw\":1100,\"ph\":1700},{\"id\":\"h222\",\"n\":\"Tercer piso\",\"nodes\":{\"n123\":{\"x\":211.3,\"y\":180.1},\"n124\":{\"x\":570,\"y\":180.1},\"n126\":{\"x\":570,\"y\":463.7},\"n128\":{\"x\":361,\"y\":463.7},\"n130\":{\"x\":211.3,\"y\":463.7},\"n133\":{\"x\":928.7,\"y\":180.1},\"n135\":{\"x\":928.7,\"y\":463.7},\"n137\":{\"x\":778.9,\"y\":463.7},\"n140\":{\"x\":361,\"y\":611.1},\"n142\":{\"x\":361,\"y\":759.9},\"n144\":{\"x\":211.3,\"y\":759.9},\"n147\":{\"x\":778.9,\"y\":611.1},\"n150\":{\"x\":778.9,\"y\":759.9},\"n153\":{\"x\":928.7,\"y\":759.9},\"n156\":{\"x\":928.7,\"y\":1108.4},\"n158\":{\"x\":535.7,\"y\":1108.4},\"n160\":{\"x\":211.3,\"y\":1108.4},\"n163\":{\"x\":535.7,\"y\":1255.8},\"n165\":{\"x\":211.3,\"y\":1255.8},\"n168\":{\"x\":928.7,\"y\":1389.9},\"n170\":{\"x\":535.7,\"y\":1389.9}},\"walls\":[{\"id\":\"w125\",\"a\":\"n123\",\"b\":\"n124\"},{\"id\":\"w127\",\"a\":\"n124\",\"b\":\"n126\"},{\"id\":\"w129\",\"a\":\"n126\",\"b\":\"n128\"},{\"id\":\"w131\",\"a\":\"n128\",\"b\":\"n130\"},{\"id\":\"w132\",\"a\":\"n130\",\"b\":\"n123\"},{\"id\":\"w134\",\"a\":\"n124\",\"b\":\"n133\"},{\"id\":\"w136\",\"a\":\"n133\",\"b\":\"n135\"},{\"id\":\"w138\",\"a\":\"n135\",\"b\":\"n137\"},{\"id\":\"w139\",\"a\":\"n137\",\"b\":\"n126\"},{\"id\":\"w141\",\"a\":\"n128\",\"b\":\"n140\"},{\"id\":\"w143\",\"a\":\"n140\",\"b\":\"n142\"},{\"id\":\"w145\",\"a\":\"n142\",\"b\":\"n144\"},{\"id\":\"w146\",\"a\":\"n144\",\"b\":\"n130\"},{\"id\":\"w148\",\"a\":\"n137\",\"b\":\"n147\"},{\"id\":\"w149\",\"a\":\"n147\",\"b\":\"n140\"},{\"id\":\"w151\",\"a\":\"n147\",\"b\":\"n150\"},{\"id\":\"w152\",\"a\":\"n150\",\"b\":\"n142\"},{\"id\":\"w154\",\"a\":\"n135\",\"b\":\"n153\"},{\"id\":\"w155\",\"a\":\"n153\",\"b\":\"n150\"},{\"id\":\"w157\",\"a\":\"n153\",\"b\":\"n156\"},{\"id\":\"w159\",\"a\":\"n156\",\"b\":\"n158\"},{\"id\":\"w161\",\"a\":\"n158\",\"b\":\"n160\"},{\"id\":\"w162\",\"a\":\"n160\",\"b\":\"n144\"},{\"id\":\"w164\",\"a\":\"n158\",\"b\":\"n163\"},{\"id\":\"w166\",\"a\":\"n163\",\"b\":\"n165\"},{\"id\":\"w167\",\"a\":\"n165\",\"b\":\"n160\"},{\"id\":\"w169\",\"a\":\"n156\",\"b\":\"n168\"},{\"id\":\"w171\",\"a\":\"n168\",\"b\":\"n170\"},{\"id\":\"w172\",\"a\":\"n170\",\"b\":\"n163\"}],\"wins\":[{\"id\":\"v173\",\"w\":\"w131\",\"off\":7.8,\"len\":134.1,\"k\":\"h\",\"al\":2.04},{\"id\":\"v174\",\"w\":\"w132\",\"off\":7.7,\"len\":268.2,\"k\":\"f\",\"al\":0.61,\"an\":1.52},{\"id\":\"v175\",\"w\":\"w138\",\"off\":6.6,\"len\":134.1,\"k\":\"d\",\"al\":2.04},{\"id\":\"v176\",\"w\":\"w146\",\"off\":7.9,\"len\":268.2,\"k\":\"f\",\"al\":0.46,\"an\":1.68},{\"id\":\"v177\",\"w\":\"w148\",\"off\":6.6,\"len\":134.1,\"k\":\"h\",\"al\":2.04},{\"id\":\"v178\",\"w\":\"w143\",\"off\":6.6,\"len\":135.5,\"k\":\"h\",\"al\":2.04},{\"id\":\"v179\",\"w\":\"w145\",\"off\":7.8,\"len\":134.1,\"k\":\"h\",\"al\":2.04},{\"id\":\"v180\",\"w\":\"w155\",\"off\":6.6,\"len\":134.1,\"k\":\"d\",\"al\":2.13,\"sd\":-1},{\"id\":\"v181\",\"w\":\"w162\",\"off\":29,\"len\":201.2,\"al\":1.2,\"an\":0.91},{\"id\":\"v182\",\"w\":\"w161\",\"off\":47.9,\"len\":268.2,\"k\":\"c\",\"al\":2.04},{\"id\":\"v183\",\"w\":\"w159\",\"off\":6.6,\"len\":88,\"k\":\"d\",\"al\":2.13}],\"syms\":[{\"id\":\"s322\",\"t\":\"luz\",\"x\":320,\"y\":300,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s323\",\"t\":\"ext\",\"x\":315,\"y\":385,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s324\",\"t\":\"sw\",\"x\":340,\"y\":488,\"on\":1,\"tg\":[-14,8,\"end\"]},{\"id\":\"s325\",\"t\":\"gfci\",\"x\":358,\"y\":196,\"on\":1,\"tg\":[-6,24,\"end\"]},{\"id\":\"s326\",\"t\":\"ducha\",\"x\":546,\"y\":372,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s327\",\"t\":\"luz\",\"x\":650,\"y\":300,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s328\",\"t\":\"luz\",\"x\":850,\"y\":300,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s329\",\"t\":\"ac\",\"x\":749,\"y\":197,\"on\":1,\"tg\":[14,8,\"start\"]},{\"id\":\"s330\",\"t\":\"sw\",\"x\":775,\"y\":444,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s331\",\"t\":\"t120\",\"x\":913,\"y\":250,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s332\",\"t\":\"dat\",\"x\":913,\"y\":325,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s333\",\"t\":\"t120\",\"x\":913,\"y\":400,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s334\",\"t\":\"t120\",\"x\":587,\"y\":400,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s335\",\"t\":\"luz\",\"x\":270,\"y\":545,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s336\",\"t\":\"luz\",\"x\":285,\"y\":700,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s337\",\"t\":\"sw\",\"x\":338,\"y\":545,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s338\",\"t\":\"t120\",\"x\":228,\"y\":650,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s339\",\"t\":\"luz\",\"x\":430,\"y\":575,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s340\",\"t\":\"luz\",\"x\":710,\"y\":575,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s341\",\"t\":\"luz\",\"x\":854,\"y\":520,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s342\",\"t\":\"luz\",\"x\":854,\"y\":700,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s343\",\"t\":\"sw\",\"x\":796,\"y\":640,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s344\",\"t\":\"t120\",\"x\":913,\"y\":665,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s345\",\"t\":\"luz\",\"x\":450,\"y\":712,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s346\",\"t\":\"luz\",\"x\":690,\"y\":712,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s347\",\"t\":\"sw\",\"x\":388,\"y\":740,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s348\",\"t\":\"t120\",\"x\":640,\"y\":742,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s349\",\"t\":\"luz\",\"x\":330,\"y\":900,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s350\",\"t\":\"luz\",\"x\":810,\"y\":900,\"on\":1,\"tg\":[14,-13,\"start\"],\"r\":13},{\"id\":\"s351\",\"t\":\"vent\",\"x\":570,\"y\":1035,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s352\",\"t\":\"sw3\",\"x\":372,\"y\":780,\"on\":1,\"tg\":[14,8,\"start\"]},{\"id\":\"s353\",\"t\":\"sw3\",\"x\":768,\"y\":780,\"on\":1,\"tg\":[-14,8,\"end\"]},{\"id\":\"s354\",\"t\":\"t120\",\"x\":448,\"y\":782,\"on\":1,\"tg\":[14,8,\"start\"]},{\"id\":\"s355\",\"t\":\"t120\",\"x\":692,\"y\":782,\"on\":1,\"tg\":[-14,8,\"end\"]},{\"id\":\"s356\",\"t\":\"ac\",\"x\":913,\"y\":900,\"on\":1,\"tg\":[-14,-13,\"end\"],\"rot\":90},{\"id\":\"s357\",\"t\":\"t120\",\"x\":228,\"y\":800,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s358\",\"t\":\"tv\",\"x\":575,\"y\":1089,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s359\",\"t\":\"dat\",\"x\":615,\"y\":1089,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s360\",\"t\":\"t120\",\"x\":700,\"y\":1088,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s361\",\"t\":\"sw\",\"x\":498,\"y\":1088,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s362\",\"t\":\"sw\",\"x\":826,\"y\":1088,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s363\",\"t\":\"apl\",\"x\":374,\"y\":1235,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s364\",\"t\":\"apl\",\"x\":732,\"y\":1366,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s365\",\"t\":\"gfci\",\"x\":228,\"y\":1130,\"on\":1,\"tg\":[14,22,\"start\"]},{\"id\":\"s366\",\"t\":\"gfci\",\"x\":553,\"y\":1300,\"on\":1,\"tg\":[14,-13,\"start\"]}],\"txts\":[{\"id\":\"t205\",\"x\":108,\"y\":78,\"s\":\"Tercer piso\",\"sz\":46,\"an\":\"start\",\"col\":\"ink\",\"hand\":1,\"rot\":0,\"ch\":1,\"ul\":1,\"jit\":0.4},{\"id\":\"t206\",\"x\":108,\"y\":114,\"s\":\"Casa RdGregorio · plano de ejemplo con instalación eléctrica · medidas en pies y pulgadas\",\"sz\":15.5,\"an\":\"start\",\"col\":\"ink\",\"hand\":0,\"rot\":0,\"ch\":1,\"ul\":0,\"jit\":0.7}],\"dims\":[{\"id\":\"d203\",\"x1\":211.3,\"y1\":154.1,\"x2\":928.7,\"y2\":154.1,\"s\":\"21' 4.8\\\"\",\"sz\":16},{\"id\":\"d204\",\"x1\":185.3,\"y1\":180.1,\"x2\":185.3,\"y2\":1389.9,\"s\":\"36' 1\\\"\",\"sz\":16}],\"rooms\":[{\"id\":\"r184\",\"n\":\"Baño\",\"x\":390.7,\"y\":262.4,\"ht\":2.273},{\"id\":\"r185\",\"n\":\"Estudio\",\"x\":749.3,\"y\":262.4,\"ht\":2.273},{\"id\":\"r186\",\"n\":\"Pasillo izq.\",\"x\":286.2,\"y\":549.5,\"ht\":2.273},{\"id\":\"r187\",\"n\":\"Escalera\",\"x\":570,\"y\":507.9,\"ht\":2.273},{\"id\":\"r188\",\"n\":\"Clóset\",\"x\":570,\"y\":655.7,\"ht\":2.273,\"ld\":[-17.9,62.6]},{\"id\":\"r189\",\"n\":\"Pasillo der.\",\"x\":853.8,\"y\":549.5,\"ht\":2.273},{\"id\":\"r190\",\"n\":\"Dormitorio\",\"x\":570,\"y\":868.1,\"ht\":2.273},{\"id\":\"r191\",\"n\":\"Balcón izq.\",\"x\":373.5,\"y\":1152.6,\"ht\":2.273,\"ex\":1},{\"id\":\"r192\",\"n\":\"Balcón der.\",\"x\":732.2,\"y\":1190.2,\"ht\":2.273,\"ex\":1}],\"objs\":[{\"id\":\"o193\",\"t\":\"gra\",\"x\":568.8,\"y\":537.4,\"w\":402.3,\"h\":134.1,\"n\":\"Gradas\",\"ns\":15},{\"id\":\"o194\",\"t\":\"gab\",\"x\":298.6,\"y\":209.5,\"w\":154,\"h\":44.1,\"n\":\"Lavamanos\"},{\"id\":\"o195\",\"t\":\"lava\",\"x\":246.5,\"y\":401.9,\"w\":65.8,\"h\":49.8,\"rot\":-90},{\"id\":\"o196\",\"t\":\"tina\",\"x\":477,\"y\":267.6,\"w\":159.2,\"h\":160.3,\"rot\":180},{\"id\":\"o197\",\"t\":\"duch\",\"x\":507.6,\"y\":406.2,\"w\":97.9,\"h\":95.1},{\"id\":\"o198\",\"t\":\"inod\",\"x\":380.2,\"y\":430,\"w\":40.1,\"h\":53.2,\"rot\":180},{\"id\":\"o199\",\"t\":\"arm\",\"x\":434.6,\"y\":634.2,\"w\":133.4,\"h\":31.5,\"n\":\"Closet\"},{\"id\":\"o200\",\"t\":\"arm\",\"x\":568.6,\"y\":640,\"w\":134.5,\"h\":42.9,\"n\":\"Closet\"},{\"id\":\"o201\",\"t\":\"arm\",\"x\":744.3,\"y\":710.1,\"w\":48.7,\"h\":80.2,\"n\":\"Closet\"},{\"id\":\"o202\",\"t\":\"cama\",\"x\":569.5,\"y\":878.4,\"w\":213,\"h\":223.3}],\"ppm\":110,\"pw\":1100,\"ph\":1700},{\"id\":\"h223\",\"n\":\"Sótano\",\"nodes\":{\"n207\":{\"x\":211.3,\"y\":180.1},\"n208\":{\"x\":928.7,\"y\":180.1},\"n210\":{\"x\":928.7,\"y\":528.6},\"n212\":{\"x\":211.3,\"y\":528.6}},\"walls\":[{\"id\":\"w209\",\"a\":\"n207\",\"b\":\"n208\"},{\"id\":\"w211\",\"a\":\"n208\",\"b\":\"n210\"},{\"id\":\"w213\",\"a\":\"n210\",\"b\":\"n212\"},{\"id\":\"w214\",\"a\":\"n212\",\"b\":\"n207\"}],\"wins\":[],\"syms\":[{\"id\":\"s367\",\"t\":\"lin\",\"x\":330,\"y\":270,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s368\",\"t\":\"lin\",\"x\":570,\"y\":270,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s369\",\"t\":\"lin\",\"x\":810,\"y\":270,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s370\",\"t\":\"lin\",\"x\":330,\"y\":440,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s371\",\"t\":\"lin\",\"x\":570,\"y\":440,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s372\",\"t\":\"lin\",\"x\":810,\"y\":440,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s373\",\"t\":\"sw\",\"x\":228,\"y\":350,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s374\",\"t\":\"gfci\",\"x\":400,\"y\":197,\"on\":1,\"tg\":[14,22,\"start\"]},{\"id\":\"s375\",\"t\":\"gfci\",\"x\":740,\"y\":197,\"on\":1,\"tg\":[14,22,\"start\"]},{\"id\":\"s376\",\"t\":\"gfci\",\"x\":400,\"y\":510,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s377\",\"t\":\"gfci\",\"x\":740,\"y\":510,\"on\":1,\"tg\":[14,-13,\"start\"]},{\"id\":\"s378\",\"t\":\"t120\",\"x\":913,\"y\":440,\"on\":1,\"tg\":[-14,-13,\"end\"]},{\"id\":\"s379\",\"t\":\"bomba\",\"x\":885,\"y\":330,\"on\":1,\"tg\":[-14,-13,\"end\"]}],\"txts\":[{\"id\":\"t218\",\"x\":108,\"y\":78,\"s\":\"Sótano\",\"sz\":46,\"an\":\"start\",\"col\":\"ink\",\"hand\":1,\"rot\":0,\"ch\":1,\"ul\":1,\"jit\":0.4},{\"id\":\"t219\",\"x\":108,\"y\":114,\"s\":\"Casa RdGregorio · plano de ejemplo con instalación eléctrica · medidas en pies y pulgadas\",\"sz\":15.5,\"an\":\"start\",\"col\":\"ink\",\"hand\":0,\"rot\":0,\"ch\":1,\"ul\":0,\"jit\":0.7}],\"dims\":[{\"id\":\"d216\",\"x1\":211.3,\"y1\":154.1,\"x2\":928.7,\"y2\":154.1,\"s\":\"21' 4.8\\\"\",\"sz\":16},{\"id\":\"d217\",\"x1\":185.3,\"y1\":180.1,\"x2\":185.3,\"y2\":528.6,\"s\":\"10' 4.8\\\"\",\"sz\":16}],\"rooms\":[{\"id\":\"r215\",\"n\":\"Sótano / taller\",\"x\":570,\"y\":288.3}],\"ppm\":110,\"pw\":1100,\"ph\":1700}],\"cur\":0,\"cj\":{\"ob\":\"Casa RdGregorio\",\"ub\":\"Izabal, Guatemala\",\"vc\":1,\"ve\":1,\"va\":1},\"links\":{\"s227\":[\"s225\",\"s226\"],\"s233\":[\"s231\",\"s232\"],\"s237\":[\"s235\",\"s236\"],\"s243\":[\"s240\",\"s241\",\"s242\"],\"s247\":[\"s245\",\"s246\"],\"s255\":[\"s250\",\"s251\",\"s252\"],\"s256\":[\"s253\",\"s273\",\"s275\"],\"s257\":[\"s254\",\"s274\"],\"s284\":[\"s278\",\"s280\",\"s282\"],\"s285\":[\"s279\",\"s281\"],\"s295\":[\"s293\",\"s294\"],\"s300\":[\"s297\",\"s298\",\"s299\"],\"s304\":[\"s302\",\"s303\"],\"s313\":[\"s307\",\"s309\",\"s311\"],\"s314\":[\"s308\",\"s310\"],\"s324\":[\"s322\",\"s323\"],\"s330\":[\"s327\",\"s328\"],\"s337\":[\"s335\",\"s336\"],\"s343\":[\"s339\",\"s340\",\"s341\",\"s342\"],\"s347\":[\"s345\",\"s346\"],\"s352\":[\"s349\",\"s350\",\"s351\"],\"s361\":[\"s363\"],\"s362\":[\"s364\"],\"s373\":[\"s367\",\"s368\",\"s369\",\"s370\",\"s371\",\"s372\"]}}";
+
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){return dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo")}
@@ -14810,7 +14915,7 @@ function boot(){
   stage=$("stage");svgEl=$("svg");
   simLoad();
   var st=loadLocal();
-  S=st||initialState();resetHistory();
+  S=st||planoEjemplo();resetHistory();
   vLoadLocal();mcLoadLocal();
   loadLayers();loadMeasPrefs();prLoad();fdLoad();
   gBg=el(svgEl,"g",{id:"gBg"});gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
@@ -14878,9 +14983,9 @@ function boot(){
   else{window.addEventListener("resize",onSize);setTimeout(onSize,0);setTimeout(onSize,300)}
   try{render();updateUndo();updateBadge();layersUI();renderHojas();recUI()}
   catch(err){
-    /* si lo guardado viniera dañado, se aparta una copia y se arranca con el croquis original */
+    /* si lo guardado viniera dañado, se aparta una copia y se arranca con el plano de ejemplo */
     try{localStorage.setItem(KEY+"-danado",localStorage.getItem(KEY)||"")}catch(_){}
-    S=initialState();resetHistory();sel=null;ms=null;
+    S=planoEjemplo();resetHistory();sel=null;ms=null;
     render();updateUndo();updateBadge();
   }
   initCaps();

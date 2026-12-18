@@ -94,6 +94,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #layBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #recBtn{position:absolute;right:92px;top:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(20,30,50,.15)}
 #recBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#pillsL{position:absolute;right:92px;top:8px;display:flex;gap:8px}
+#pillsL #recBtn{position:static}
+#soloBtn{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 2px 8px rgba(20,30,50,.15)}
+#soloBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #dlg .rc{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 #dlg .rc .dot{flex:none;width:12px;height:12px;border-radius:50%}
 #dlg .rc .rt{flex:1;min-width:0;font-size:14.5px}
@@ -383,8 +387,8 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.cp #tools{padding:3px 4px calc(3px + env(safe-area-inset-bottom))}
 #app.cp .tl{width:54px;height:46px;font-size:10.5px}
 #app.cp .tl svg{width:26px;height:26px}
-#app.cp #recBtn,#app.cp #layBtn{height:32px;font-size:13px;padding:0 10px}
-#app.cp #recBtn{right:82px}
+#app.cp #recBtn,#app.cp #layBtn,#app.cp #soloBtn{height:32px;font-size:13px;padding:0 10px}
+#app.cp #pillsL{right:82px;gap:6px}
 #app.cp #zoomBtns{gap:4px;right:6px;bottom:6px}
 #app.cp #insp{padding:6px 7px;gap:5px 6px}
 #app.cp #insp>.bt:not(.mini):not(.sq){height:33px;padding:0 9px;font-size:13.5px}
@@ -398,8 +402,8 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #soloTool[hidden]{display:none}
 #app.solo #insp:not(.top){bottom:calc(40px + env(safe-area-inset-bottom))}
 #app.solo #zoomBtns{bottom:calc(8px + env(safe-area-inset-bottom))}
-#viewPlan #zoomBtns,#viewPlan #recBtn,#viewPlan #layBtn,#viewPlan #hint,#viewPlan #soloBar,#viewPlan #insp{transition:opacity .18s}
-#viewPlan.busy #zoomBtns,#viewPlan.busy #recBtn,#viewPlan.busy #layBtn,#viewPlan.busy #hint,#viewPlan.busy #soloBar{opacity:.15}
+#viewPlan #zoomBtns,#viewPlan #recBtn,#viewPlan #soloBtn,#viewPlan #layBtn,#viewPlan #hint,#viewPlan #soloBar,#viewPlan #insp{transition:opacity .18s}
+#viewPlan.busy #zoomBtns,#viewPlan.busy #recBtn,#viewPlan.busy #soloBtn,#viewPlan.busy #layBtn,#viewPlan.busy #hint,#viewPlan.busy #soloBar{opacity:.15}
 #viewPlan.busy #insp{opacity:.4}
 #insp .xp{flex:none;width:28px;height:28px;margin-right:2px;border:1px solid var(--line);border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0}
 #insp .xp svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -551,7 +555,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
     <nav id="hojas" aria-label="Hojas del plano"></nav>
     <section id="viewPlan">
       <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" role="img" aria-label="Plano eléctrico editable"></svg></div>
-      <button id="recBtn" type="button" aria-label="Recorrido de tubería: circuitos desde el tablero y metros reales de tubo y cable">Recorrido</button>
+      <div id="pillsL"><button id="soloBtn" type="button" aria-pressed="false" aria-label="Solo plano: esconde las barras para ver más plano">Solo plano</button><button id="recBtn" type="button" aria-label="Recorrido de tubería: circuitos desde el tablero y metros reales de tubo y cable">Recorrido</button></div>
       <button id="layBtn" type="button" aria-label="Capas: bloquear u ocultar tipos de piezas">Capas<b hidden></b></button>
       <div id="layers" hidden></div>
       <div id="hint" hidden></div>

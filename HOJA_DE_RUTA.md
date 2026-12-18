@@ -79,7 +79,9 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Eje fijo por pausa + líneas guía: quieto ~0.45 s al dibujar pared o medida fija el punto; al mover recto se conserva la x (o la y) hasta desviarte >60 % de lo avanzado (mín. 18 px); guías punteadas desde la esquina a la que se alinea (también en puntas de medida y de pared ya puestas); botón «Eje» y ajuste en Ajustes. Pendiente (no pedido): guías fijas puestas a mano como objeto propio
 - Varias hojas a la vez (carrete): botones «Ver 1 · 2 · 3 · 4 · Todas» en la tira de hojas (pegados al borde derecho); las hojas se acomodan en fila, columna o cuadro según lo que quepa más grande; la hoja de trabajo no cambia de medidas (las otras se dibujan corridas a su lado, guardadas ya armadas) y lleva marco azul; tocar otra la activa sin mover la pantalla, arrastrar sobre ella mueve la vista; zoom y límites valen para todo el conjunto; las otras hojas respetan capas ocultas, papel, cuadrícula y fotos de fondo
 - Altura de cada pieza en la Lista
-- Solo el plano, barras compactas y abanico para ver más plano
+- Solo el plano, barras compactas y abanico para ver más plano; botón «Solo plano» / «Ver barras» a la vista, arriba a la derecha del plano
+- Piscina y exterior: piscina rectangular, ovalada y en L, jacuzzi, chapoteadero, carro, parrilla, árbol y rancho, como dibujos de fábrica con borde, escalones y olas
+- Casa de cuatro niveles como plano de arranque, con luminarias, tomas, 240 V, GFCI, tablero, medidor y circuitos; menú ⋯ › «Volver al plano de ejemplo» (pide confirmar, guarda respaldo y se puede deshacer); lo ya guardado no se pisa; el croquis viejo sigue disponible como archivo .json
 
 ---
 

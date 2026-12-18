@@ -118,6 +118,16 @@ function initialState(){
   return st;
 }
 
+/* ---------- plano de ejemplo: lo que se ve la primera vez y lo que vuelve «Volver al plano de ejemplo» (src/ejemplo.js) ---------- */
+function planoEjemplo(){
+  var st=null;
+  /* las pruebas viejas piden el croquis de siempre con window.__planoDefault="croquis" */
+  if(window.__planoDefault!=="croquis"){
+    try{st=ensureShape(JSON.parse(CASA_EJEMPLO))}catch(_){st=null}
+  }
+  return st||initialState();
+}
+
 function okN(v){return typeof v==="number"&&isFinite(v)}
 function okId(v){return typeof v==="string"&&v.length>0&&v.length<40}
 function arrOf(a){return Array.isArray(a)?a:[]}

@@ -1,7 +1,8 @@
 /* ================= PANTALLA: más plano y menos barras =================
-   · «Solo plano»: esconde la barra de arriba, las hojas y las herramientas. Se entra deslizando la barra de herramientas
-     hacia abajo (o la de arriba hacia arriba), desde el menú ⋯ o desde el abanico; se sale con la rayita de abajo
-     (tocarla o deslizarla hacia arriba).
+   · «Solo plano»: esconde la barra de arriba, las hojas y las herramientas. Se entra con el botón «Solo plano» (arriba a la
+     derecha del plano, junto a «Recorrido» y «Capas»), deslizando la barra de herramientas hacia abajo (o la de arriba hacia
+     arriba), desde el menú ⋯ o desde el abanico; se sale con ese mismo botón (que pasa a decir «Ver barras») o con la rayita
+     de abajo (tocarla o deslizarla hacia arriba).
    · «Barras compactas»: las mismas barras más bajitas (por defecto en pantallas angostas).
    · La tarjeta de la pieza se puede recoger (la flechita de su título): queda una sola fila con lo más usado.
    · Mientras se arrastra con el dedo, lo que flota sobre el plano se hace casi transparente.
@@ -32,6 +33,14 @@ function panSync(){
   var a=$("app");if(!a)return;
   a.classList.toggle("cp",panCompact());
   a.classList.toggle("solo",!!PAN.solo&&!listOn);
+  var sb=$("soloBtn");
+  if(sb){
+    var son=!!PAN.solo&&!listOn;
+    sb.textContent=son?"Ver barras":"Solo plano";
+    sb.classList.toggle("on",son);
+    sb.setAttribute("aria-pressed",son?"true":"false");
+    sb.setAttribute("aria-label",son?"Ver barras: vuelve a mostrar la barra de arriba, las hojas y las herramientas":"Solo plano: esconde las barras para ver más plano");
+  }
   var soloTool=$("soloTool");
   if(soloTool){
     var show=TOOL!=="select";
@@ -45,7 +54,7 @@ function soloSet(v){
   PAN.solo=v?1:0;panSave();
   var wasList=listOn;
   panSync();
-  if(v&&!wasList&&PAN.tipSolo<2){PAN.tipSolo++;panSave();toast("Solo el plano. Toca la rayita de abajo, o desliza hacia arriba, para sacar las barras")}
+  if(v&&!wasList&&PAN.tipSolo<2){PAN.tipSolo++;panSave();toast("Solo el plano. Toca «Ver barras» (arriba a la derecha), o la rayita de abajo, para sacar las barras")}
   var m=$("menu");if(m)m.hidden=true;
 }
 /* deslizar una barra hacia fuera de la pantalla: sign 1 = hacia abajo, -1 = hacia arriba */
@@ -73,6 +82,8 @@ function panBuild(){
   ex.addEventListener("pointermove",function(e){if(y0!=null&&y0-e.clientY>14){y0=null;soloSet(false)}});
   ex.addEventListener("click",function(){soloSet(false)});
   bar.appendChild(chip);bar.appendChild(ex);vp.appendChild(bar);
+  var sbt=$("soloBtn");
+  if(sbt)sbt.addEventListener("click",function(e){e.stopPropagation();soloSet(!PAN.solo)});
   panSwipe($("tools"),1);panSwipe($("top"),-1);
   window.addEventListener("resize",function(){if(PAN.cp===null)panSync()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&FAN.open){e.preventDefault();fanClose()}});

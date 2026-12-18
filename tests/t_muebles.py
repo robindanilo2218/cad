@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.click('#tools [data-tool="mas"]'); pg.wait_for_timeout(250)
     t = pg.inner_text('#dlg')
     ok('«Más» ofrece Gradas y muebles', 'Gradas y muebles' in t and 'Refrigerador' in t and 'Inodoro' in t and 'Cama matrimonial' in t, t[:120])
-    ok('hay un botón por cada pieza (20) y además los 16 símbolos de agua y drenaje', pg.locator('#dlg button[data-obj]:not([data-obj^="h-"])').count() == 20 and pg.locator('#dlg button[data-obj^="h-"]').count() == 16, (pg.locator('#dlg button[data-obj]:not([data-obj^="h-"])').count(), pg.locator('#dlg button[data-obj^="h-"]').count()))
+    ok('hay un botón por cada pieza (20) y además los 16 símbolos de agua y drenaje', pg.locator('#dlg button[data-obj]:not([data-obj^="h-"]):not([data-obj^="x-"])').count() == 20 and pg.locator('#dlg button[data-obj^="h-"]').count() == 16, (pg.locator('#dlg button[data-obj]:not([data-obj^="h-"])').count(), pg.locator('#dlg button[data-obj^="h-"]').count()))
     ok('cada botón trae su dibujito', all(pg.locator('#dlg button[data-obj] svg').nth(i).locator('polygon').count() == 1 for i in range(20)))
     e.shot('muebles_paleta')
     pg.locator('#dlg button[data-obj="gra"]').click(); pg.wait_for_timeout(250)

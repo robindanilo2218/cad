@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg.click('#bMenu'); pg.click('#menu button:has-text("Copia del plano")'); pg.wait_for_timeout(100)
     ok('backup dialog visible', pg.is_visible('#dlg') and pg.is_visible('#dlg .bt:has-text("Guardar archivo")'))
     pg.click('#dlg .bt:has-text("Cerrar")'); pg.wait_for_timeout(50)
-    pg.click('#bMenu'); pg.click('#menu button:has-text("Volver al croquis")'); pg.wait_for_timeout(60)
+    pg.click('#bMenu'); pg.click('#menu button:has-text("Volver al plano de ejemplo")'); pg.wait_for_timeout(60)
     ok('reset needs confirm', len(e.S()['wins'])>=5 and pg.is_visible('#menu'))
     pg.click('#menu button:has-text("Toca otra vez")'); pg.wait_for_timeout(120)
     S = e.S(); ok('reset restored original', len(S['wins'])==5 and len(S['syms'])==18 and abs(S['ppm']-75)<0.01, (len(S['wins']), len(S['syms']), S['ppm']))

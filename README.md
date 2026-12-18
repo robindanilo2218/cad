@@ -10,7 +10,9 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Qué hace
 
+- La primera vez que abres la app sale una casa de ejemplo de cuatro niveles, con luminarias, tomas, 240 V, tableros, medidor y recorrido ya armados, para ver cómo queda un plano terminado. Para volver a ella, menú ⋯ › «Volver al plano de ejemplo»; el aparato que ya tiene un plano guardado lo conserva
 - Pones tomas, luces, interruptores, tablero, AC y más símbolos sobre el plano
+- Dibujos de patio y terreno: piscina rectangular, ovalada y en L, jacuzzi, chapoteadero, carro, parrilla, árbol y rancho («Más › Gradas y muebles › Piscina y exterior»)
 - Mueves paredes y ventanas, y cambias medidas escribiéndolas
 - Calcula el recorrido de la tubería desde el tablero, con metros reales de tubo y cable
 - Varias hojas (niveles) y papel grande
@@ -118,7 +120,7 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Más plano en la pantalla
 
-- «Solo el plano» esconde las barras; se vuelve con la rayita de abajo
+- «Solo plano» (botón arriba a la derecha del plano, junto a «Recorrido» y «Capas») esconde las barras; el mismo botón, que pasa a decir «Ver barras», o la rayita de abajo las devuelve
 - Mantén presionado un punto vacío: se abre un abanico con Atrás, Mover, tus herramientas más usadas y Solo plano
 - Barras compactas (Ajustes) y tarjeta de la pieza que se recoge con su flechita
 - Son preferencias de este aparato: no viajan con el plano
@@ -436,6 +438,18 @@ python3 build.py --artifact
 Deja `out/artifact.html`: la misma página sin manifest ni service worker.
 
 El orden de los módulos está en `build.py`.
+
+---
+
+## Plano de ejemplo
+
+El plano que sale al abrir por primera vez (la casa de cuatro niveles) se arma con un script y queda dentro de la página como `src/ejemplo.js`:
+
+```
+python3 tools/casa_ejemplo.py
+```
+
+Parte de `tools/casa_base.json` (paredes, puertas, ventanas, cuartos y muebles de los cuatro niveles), le pone la instalación eléctrica y escribe `src/ejemplo.js` y `out/casa_ejemplo.json`. Después hay que volver a correr `python3 build.py`. Las pruebas viejas piden el croquis chico con `window.__planoDefault="croquis"` (ya lo hace `tests/common.py`).
 
 ---
 

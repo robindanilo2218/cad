@@ -75,9 +75,9 @@ with sync_playwright() as p:
     pg.locator('#dlg .vi:has-text("original") .bt.red').click(); pg.wait_for_timeout(250)
     chk('deleted', pg.locator('#dlg .vi:has-text("original")').count()==0)
     chk('deleted from cloud', len([k for k in cloud_keys(pg) if k!='versiones/auto'])==1, cloud_keys(pg))
-    # volver al croquis original también guarda respaldo
+    # volver al plano de ejemplo también guarda respaldo
     pg.click('#dlg .acts .bt:has-text("Cerrar")'); pg.wait_for_timeout(80)
-    pg.click('#bMenu'); pg.click('#menu button:has-text("Volver al croquis original")'); pg.wait_for_timeout(60)
+    pg.click('#bMenu'); pg.click('#menu button:has-text("Volver al plano de ejemplo")'); pg.wait_for_timeout(60)
     pg.click('#menu button:has-text("Toca otra vez")'); pg.wait_for_timeout(250)
     au=[x for x in vers(pg)['items'] if x['id']=='auto']
     chk('reset saved auto backup', len(au)==1 and len(json.loads(au[0]['json'])['syms'])==n0-1)

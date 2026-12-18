@@ -44,12 +44,16 @@ STUB = """
 })();
 """
 
+# la app arranca con la casa de ejemplo; las pruebas que cuentan con el croquis de siempre lo piden con esta bandera
+CROQUIS_JS = 'window.__planoDefault="croquis";'
+
 class Ed:
-    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844):
+    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True):
         self.b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         kw = dict(viewport={'width':w,'height':h}, device_scale_factor=2)
         if mobile: kw.update(has_touch=True, is_mobile=True)
         self.ctx = self.b.new_context(**kw)
+        if croquis: self.ctx.add_init_script(CROQUIS_JS)      # en todo el contexto: también para las páginas que la prueba abra aparte
         self.pg = self.ctx.new_page()
         self.errs = []
         self.pg.on('console', lambda m: self.errs.append((m.type, m.text)) if m.type in ('error',) else None)
