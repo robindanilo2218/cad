@@ -53,7 +53,7 @@ function symDraw(q,s,refs,screen){
     drawSym(w,s,refs);
     if(kd!==1)symSinkScale(i0,s.x,s.y,kd);
   }
-  if(live)SYMW.push({e:w,x:s.x,y:s.y,kn:kn,bm:symBoxMax(s),mk:mk,sym:1});
+  if(live)SYMW.push({e:w,x:s.x,y:s.y,kn:kn,bm:symBoxMax(s),mk:mk,sym:1,id:s.id});
 }
 /* las cajas de cada pieza siguen a su símbolo */
 function symCajaXf(gb,s,screen){

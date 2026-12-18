@@ -199,6 +199,7 @@ function drawPlan(g,screen){
   srand(4242);drawLegend(g,refs);
   drawHojaTag(g);
   drawMarks(g);
+  if(screen&&!MOSQ)snHost(g,refs);      // al final: las burbujas de los símbolos que no caben van encima de todo
 }
 /* con varias hojas, cada una lleva su nombre arriba a la derecha (se arma sola con el nombre de la hoja) */
 function drawHojaTag(g){

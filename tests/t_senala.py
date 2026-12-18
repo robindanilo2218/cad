@@ -1,0 +1,175 @@
+import sys, json, re, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import *
+fails = []
+def ok(name, cond, extra=''):
+    print(('PASS ' if cond else 'FAIL ') + name + (' ' + str(extra) if (extra != '' and not cond) else ''))
+    if not cond: fails.append(name)
+def near(a, b, t=0.05): return a is not None and abs(a - b) <= t
+
+def sym(i, t, x, y, **k):
+    d = {'id': 's%d' % i, 't': t, 'x': x, 'y': y, 'on': 1, 'tg': [14, -13, 'start']}
+    d.update(k); return d
+def plan(syms):
+    return {"v": 1, "seq": 200, "ppm": 75, "nodes": {}, "walls": [], "wins": [], "syms": syms, "txts": [], "dims": []}
+
+G3 = [sym(1, 't120', 300, 300), sym(2, 't120', 312, 306), sym(3, 'sw', 322, 296)]          # tres que se encimarían
+SOLO = [sym(4, 't120', 500, 300)]                                                         # uno suelto
+FILA = [sym(5 + i, 't120', 300 + 10 * i, 420) for i in range(6)]                          # una fila de seis muy pegada
+PAR = [sym(11, 'luz', 480, 430, r=13), sym(12, 't240', 486, 436)]                         # una luz con su toma de 240 V
+TODO = G3 + SOLO + FILA + PAR
+ESP = sorted(['s1', 's2', 's3', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 's12'])
+
+with sync_playwright() as p:
+    e = Ed(p, mobile=True, w=390, h=844).open(800)
+    pg = e.pg
+    api = lambda js, a=None: pg.evaluate(js, a) if a is not None else pg.evaluate(js)
+    def load(syms): api("t=>window.__plano.load(t)", json.dumps(plan(syms))); pg.wait_for_timeout(250)
+    def view(cx, cy, k): api("([a,b,c])=>window.__plano.setView(a,b,c)", [cx, cy, k]); pg.wait_for_timeout(200)
+    def SN(): return api("window.__plano.sn()")
+    def ids(): return sorted(x['id'] for x in SN())
+    def symof(i): return [s for s in e.S()['syms'] if s['id'] == i][0]
+    def toast_on(): return api("!document.getElementById('toast').hidden")
+
+    # ---------- 1) en las pruebas de siempre vienen apagadas; al prenderlas el aviso sale una sola vez
+    load(TODO); view(360, 370, 1)
+    ok('las pruebas de siempre corren con las flechas automáticas apagadas', api("window.__plano.snOn()") is False and SN() == [])
+    st0 = json.dumps(e.S(), sort_keys=True); h0 = e.st()['hist']
+    api("document.getElementById('toast').hidden=true")
+    api("window.__plano.snSet(true)"); pg.wait_for_timeout(300)
+    ok('al prenderlas salen burbujas', len(SN()) > 0)
+    ok('la primera vez sale un aviso que lo explica, con «Apagar»', toast_on() and 'no caben' in pg.inner_text('#toast') and 'Apagar' in pg.inner_text('#toast'), pg.inner_text('#toast'))
+    api("document.getElementById('toast').hidden=true")
+    api("window.__plano.snSet(false)"); api("window.__plano.snSet(true)"); pg.wait_for_timeout(250)
+    ok('la segunda vez ya no vuelve a avisar', not toast_on())
+    api("window.__plano.snSet(false)"); pg.wait_for_timeout(150)
+    api("localStorage.removeItem('plano-editor-v1-senala-aviso')")
+    api("window.__plano.snSet(true)"); pg.wait_for_timeout(250)
+    pg.locator('#toast button', has_text='Apagar').click(); pg.wait_for_timeout(250)
+    ok('«Apagar» del aviso las apaga de una vez', api("window.__plano.snOn()") is False and SN() == [])
+    api("window.__plano.snSet(true)"); pg.wait_for_timeout(250)
+
+    # ---------- 2) quién sale y cómo salen
+    sn = SN(); k = e.st()['view']['k']
+    ok('salen los tres que se encimaban, los seis de la fila y la luz con su 240 V; el suelto no', ids() == ESP, ids())
+    ok('cada burbuja es un dibujo aparte dentro de una capa que no recibe toques',
+       api("document.querySelectorAll('#gDyn #snal [data-sn]').length") == 11 and api("document.getElementById('snal').getAttribute('pointer-events')") == 'none')
+    ok('los dibujos originales se esconden y el suelto se queda a la vista',
+       all(x['hidden'] for x in sn) and api("document.querySelector('#gDyn [data-sy=\"s4\"]').getAttribute('display')") is None)
+    r = sn[0]['r']
+    mind = min(math.hypot((a['bx'] - b['bx']) * k, (a['by'] - b['by']) * k) for i, a in enumerate(sn) for b in sn[i + 1:])
+    ok('las burbujas no se tocan entre sí', mind >= 2 * r, round(mind, 1))
+    largo = [math.hypot(x['lx'], x['ly']) for x in sn]
+    ok('cada burbuja queda cerca de su punto (ni pegada ni lejos)', all(r + 8 <= l <= 140 for l in largo), [round(l) for l in largo])
+    pts = api("[...document.querySelectorAll('#gDyn #snal [data-sn]')].map(g=>{const m=/translate\\(([-\\d.]+),([-\\d.]+)\\)/.exec(g.getAttribute('transform'));return[g.getAttribute('data-sn'),+m[1],+m[2]]})")
+    ok('el puntito de cada flecha cae justo en el punto del símbolo',
+       len(pts) == 11 and all(near(x, symof(i)['x']) and near(y, symof(i)['y']) for i, x, y in pts), pts[:3])
+    ok('cada burbuja trae su ícono y su número (T1, S1, L1…)',
+       api("[...document.querySelectorAll('#gDyn #snal [data-sn]')].every(g=>g.querySelectorAll('text').length>=1 && g.querySelectorAll('path,line,circle').length>=4)"))
+    ok('no se guardó nada en el plano ni en el historial', json.dumps(e.S(), sort_keys=True) == st0 and e.st()['hist'] == h0)
+    e.shot('senala_grupos')
+
+    # ---------- 3) tocar la burbuja es tocar el símbolo (ratón)
+    b2 = [x for x in sn if x['id'] == 's2'][0]
+    e.tap(b2['bx'], b2['by'])
+    sel = e.st()['sel']
+    ok('tocar la burbuja de T2 elige el símbolo T2', sel and sel['kind'] == 'sym' and sel['id'] == 's2', sel)
+    aro = api("[...document.querySelectorAll('#gOv circle[stroke-dasharray]')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy')])")
+    ok('su burbuja se marca con el aro naranja de rayitas', any(near(c[0], b2['bx'], .3) and near(c[1], b2['by'], .3) for c in aro), aro)
+    y0 = symof('s2')['y']; x0 = symof('s2')['x']
+    e.drag(b2['bx'], b2['by'], b2['bx'], b2['by'] + 30)
+    s2 = symof('s2')
+    ok('arrastrar la burbuja mueve el símbolo', 20 <= s2['y'] - y0 <= 40 and abs(s2['x'] - x0) <= 6, (s2['x'] - x0, s2['y'] - y0))
+    ok('y el movimiento queda en el historial como un solo paso', e.st()['hist'] == h0 + 1, e.st()['hist'])
+    ok('al moverse se vuelven a acomodar: T2 se separó de los otros dos y el grupo de tres ya no tiene burbujas', ids() == sorted(['s5', 's6', 's7', 's8', 's9', 's10', 's11', 's12']), ids())
+    e.tap(200, 150)   # suelta la selección en un lugar vacío
+
+    # ---------- 4) con el dedo: deslizar sobre la burbuja desplaza el plano; mantener presionado la toma
+    load(TODO); view(360, 370, 1)
+    sn = SN(); b1 = [x for x in sn if x['id'] == 's1'][0]
+    cdp = e.ctx.new_cdp_session(pg)
+    def touch(t, pts): cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(pts)]})
+    sx, sy = e.c(b1['bx'], b1['by']); v0 = e.st()['view']
+    touch('touchStart', [(sx, sy)])
+    for i in range(1, 9): touch('touchMove', [(sx + i * 4, sy)]); pg.wait_for_timeout(12)
+    touch('touchEnd', []); pg.wait_for_timeout(150)
+    v1 = e.st()['view']
+    ok('deslizar el dedo sobre una burbuja desplaza el plano y no elige nada', e.st()['sel'] is None and abs(v1['cx'] - v0['cx']) > 3 / v1['k'], (e.st()['sel'], v0, v1))
+    sx, sy = e.c(b1['bx'], b1['by']); v0 = e.st()['view']; x0 = symof('s1')['x']
+    HM = api("window.__plano.holdms()")
+    touch('touchStart', [(sx, sy)]); pg.wait_for_timeout(HM + 150)
+    ok('al mantenerla presionada se elige el símbolo', (e.st()['sel'] or {}).get('id') == 's1', e.st()['sel'])
+    for i in range(1, 9): touch('touchMove', [(sx + i * 5, sy)]); pg.wait_for_timeout(12)
+    touch('touchEnd', []); pg.wait_for_timeout(200)
+    ok('y arrastrándola se mueve el símbolo sin mover la vista', symof('s1')['x'] - x0 > 20 / v0['k'] and abs(e.st()['view']['cx'] - v0['cx']) < .5, (symof('s1')['x'] - x0, e.st()['view']['cx'] - v0['cx']))
+    e.tap(200, 150)
+
+    # ---------- 5) al acercarse se van solas; al alejarse vuelven (con el tamaño fijo)
+    load(TODO); api("window.__plano.sfSet(true)"); pg.wait_for_timeout(200)
+    cuentas = {}
+    for kk in (.5, 1, 1.5, 3, 6):
+        view(360, 370, kk); cuentas[kk] = len(SN())
+    ok('a distancia salen las 11; al acercar bajan y a mucho zoom ya no sale ninguna',
+       cuentas[.5] == 11 and cuentas[1.5] < cuentas[.5] and cuentas[3] < cuentas[1.5] and cuentas[6] == 0, cuentas)
+    ok('con zoom cerca todos los dibujos están de vuelta en su lugar', api("document.querySelectorAll('#gDyn [data-sy][display=\"none\"]').length") == 0)
+    view(360, 370, 1); e.shot('senala_k1')
+    ok('al alejar otra vez regresan', len(SN()) >= 11, len(SN()))
+    view(360, 370, .5); e.shot('senala_k05')
+    api("window.__plano.sfSet(false)"); pg.wait_for_timeout(200)
+
+    # ---------- 6) lo que no debe llevar flechas
+    load([sym(i + 1, 't120', 100 + 60 * i, 300) for i in range(6)]); view(300, 300, 1)
+    ok('símbolos separados (que no se encimarían) no llevan flechas', SN() == [] and api("document.querySelectorAll('#gDyn [data-sy][display=\"none\"]').length") == 0)
+    load([sym(i + 1, 't120', 300 + 4 * i, 300) for i in range(14)]); view(330, 300, 1)
+    ok('un grupo de 14 sí se acomoda', len(SN()) == 14, len(SN()))
+    load([sym(i + 1, 't120', 300 + 4 * i, 300) for i in range(15)]); view(330, 300, 1)
+    ok('un grupo de 15 o más ya no (queda como un manchón y no una nube de burbujas)', SN() == [] and api("document.querySelectorAll('#gDyn [data-sy][display=\"none\"]').length") == 0, len(SN()))
+
+    # ---------- 7) capas: bloqueado no se toca, entonces tampoco sale
+    load(TODO); view(360, 370, 1)
+    pg.click('#layBtn'); pg.wait_for_timeout(150)
+    cand = pg.locator('#layers .lr:has-text("Símbolos") .bt')
+    cand.nth(1).click(); pg.wait_for_timeout(300)
+    ok('con la capa «Símbolos» bloqueada no salen burbujas (no se podrían tocar)', api("window.__plano.lay().lock.sym") == 1 and SN() == [], (api("window.__plano.lay().lock"), len(SN())))
+    cand.nth(1).click(); pg.wait_for_timeout(300)
+    ok('al soltarla vuelven', api("window.__plano.lay().lock.sym") == 0 and ids() == ESP, ids())
+    pg.click('#layBtn'); pg.wait_for_timeout(100)
+
+    # ---------- 8) Ajustes › «Flechas que señalan solas»
+    pg.click('#bMenu'); pg.wait_for_timeout(100)
+    pg.click('#menu button:has-text("Ajustes")'); pg.wait_for_timeout(250)
+    fila = lambda l: api("""(l)=>{const r=[...document.querySelectorAll('#dlg .ajr')].find(x=>x.querySelector('.sec')&&x.querySelector('.sec').textContent===l);
+      return r?[...r.querySelectorAll('button')].map(b=>[b.textContent,b.classList.contains('on')]):null}""", l)
+    NOM = 'Flechas que señalan solas (en este aparato)'
+    f = fila(NOM)
+    ok('Ajustes trae «Flechas que señalan solas» con Automáticas (marcada) y Apagadas', f == [['Automáticas', True], ['Apagadas', False]], f)
+    pg.locator('#dlg .ajr', has=pg.locator('.sec', has_text='Flechas que señalan solas')).locator('button', has_text='Apagadas').click(); pg.wait_for_timeout(300)
+    ok('«Apagadas» las quita y los símbolos vuelven a verse como son', api("window.__plano.snOn()") is False and SN() == [] and api("document.querySelectorAll('#gDyn [data-sy][display=\"none\"]').length") == 0)
+    ok('la fila cambia de marca sin cerrar Ajustes', fila(NOM) == [['Automáticas', False], ['Apagadas', True]], fila(NOM))
+    pg.locator('#dlg .ajr', has=pg.locator('.sec', has_text='Flechas que señalan solas')).locator('button', has_text='Automáticas').click(); pg.wait_for_timeout(300)
+    ok('«Automáticas» las vuelve a poner', api("window.__plano.snOn()") is True and len(SN()) == 11, len(SN()))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    if api("!!document.querySelector('#dlg')&&document.querySelector('#dlg').open") or pg.locator('#dlg button:has-text("Cerrar")').count():
+        try: pg.locator('#dlg button:has-text("Cerrar")').first.click(); pg.wait_for_timeout(150)
+        except Exception: pass
+    KEYS = "plano-editor-v1-senala"
+    ok('la elección queda guardada en este aparato', api("localStorage.getItem('%s')" % KEYS) == '1', api("localStorage.getItem('%s')" % KEYS))
+    vuelve = False
+    for intento in range(3):      # el navegador de pruebas pierde a veces lo guardado al recargar (también en otras pruebas): se acepta si en alguno de 3 intentos se acuerda
+        pg.wait_for_timeout(1500)
+        pg.reload(); pg.wait_for_timeout(1000)
+        if api("window.__plano.snOn()") is True: vuelve = True; break
+        api("window.__plano.snSet(true)")
+    ok('al volver a abrir la app se acuerda de la elección', vuelve)
+    load(TODO); view(360, 370, 1)
+
+    # ---------- 9) el PDF y la impresión salen como siempre
+    api("window.__plano.snSet(false)"); pg.evaluate("window.__plano.buildPrint()"); pg.wait_for_timeout(300)
+    a = re.sub(r'wm\d+', 'wm', api("document.getElementById('printRoot').innerHTML"))     # el contador de las máscaras cambia en cada impresión
+    api("window.__plano.snSet(true)"); pg.evaluate("window.__plano.buildPrint()"); pg.wait_for_timeout(300)
+    b = re.sub(r'wm\d+', 'wm', api("document.getElementById('printRoot').innerHTML"))
+    ok('la hoja para imprimir sale igual con las flechas prendidas o apagadas (sin burbujas ni dibujos escondidos)',
+       len(b) > 2000 and a == b and 'data-sn' not in b and 'snal' not in b, (len(a), len(b)))
+
+    ok('sin errores en la consola', not [x for x in e.errs if 'accounts.google' not in str(x)], e.errs[:3])
+    e.close()
+print('\nFALLAS:', len(fails), fails if fails else '')

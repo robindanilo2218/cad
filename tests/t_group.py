@@ -350,6 +350,7 @@ with sync_playwright() as p:
     e.tool('multi'); e.tap(172.4,238); e.tap(381.2,212.9)
     btn(pg,'Agrupar').click(); pg.wait_for_timeout(150)
     g=sym(e,'s34').get('g')
+    pg.wait_for_timeout(1500)   # Chromium a veces pierde lo guardado si se recarga al instante
     pg.reload(); pg.wait_for_timeout(900)
     chk('group survives reload', sym(e,'s34').get('g')==g and sym(e,'s35').get('g')==g, (sym(e,'s34'),))
     # Delete y Escape

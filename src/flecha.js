@@ -127,7 +127,7 @@ function arTip(G,end){
   return{x:end?G.B.x:G.A.x,y:end?G.B.y:G.A.y,fx:fx/fl,fy:fy/fl};
 }
 function drawArrow(g,d){
-  var G=arGeom(d),C=arColHex(d),w=arW(d),hd=arHd(d),i;
+  var G=arGeom(d),C=d.hex||arColHex(d),w=arW(d),hd=arHd(d),i;       // d.hex: solo las flechas que salen solas (no se guarda)
   if(G){
     var base=arPts(G,Math.max(10,Math.min(64,Math.round(G.L/6)))),n=base.length-1,amp=Math.min(1.1,.3+w*.14);
     var p1=rr(0,6.3),p2=rr(0,6.3),dr=rr(-1,1)*amp*.6,pts=[],pts2=[],t,q,o,o2;

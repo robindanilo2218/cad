@@ -28,6 +28,7 @@ Sitio previsto: **plano.crgm.systems**
 - Motores y granja: motores monofásicos y trifásicos (con convertidor de fases), molino, picadora, mezcladoras, y una granja aparte con su propio alimentador
 - Símbolos que se achican o agrandan (cada uno, todos los de un tipo o todo el plano), con tamaño fijo al hacer zoom y una marca simple en su punto cuando alejas mucho
 - Flechas dibujadas a mano (rectas, curvas o en onda), de colores y con una nota, para señalar cosas sobre el plano
+- Flechas que señalan solas: cuando varios símbolos no caben en la vista, cada uno sale en una burbuja con una flecha a su punto exacto
 - Medidas en m, cm, mm, pies o pulgadas; imán y lupa para medir con precisión
 
 ---
@@ -120,6 +121,20 @@ Sitio previsto: **plano.crgm.systems**
 - Capa propia «Flechas» (aparece en Capas cuando hay flechas): se oculta o se bloquea sin tocar lo demás, y va encima de todo el dibujo
 - Salen en el PDF y en el DXF (capa FLECHAS); no cuentan como medida ni cambian con las unidades
 - Se mueven, copian, agrupan y entran en los machotes como lo demás; «Ajustar el dibujo» las escala con el plano
+
+---
+
+## Flechas que señalan solas
+
+- Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), cada uno sale en una burbuja con su ícono y su número (T1, L3…), y una flecha verde marca su punto exacto con un puntito
+- Acércate y los dibujos se separan: las burbujas se van solas y cada símbolo vuelve a su lugar. Alejas y regresan
+- Tocar la burbuja es tocar el símbolo: se elige (con un aro naranja de rayitas), se mueve arrastrándola y en el celular vale «mantener presionado» como siempre
+- Se acomodan sin tocarse entre sí, sin cruzar otra flecha y hacia afuera del grupo; son más chicas cuando los símbolos se ven chicos
+- Grupos de 2 a 14 símbolos que se encimen; un manchón de más de 14 se queda como está, y los que ya son una marca (muy lejos) no llevan flecha
+- Solo de pantalla: no se guardan en el plano, no cuentan como pieza y el PDF, la Lista y las hojas salen como siempre
+- Respetan las capas: un símbolo oculto o bloqueado no sale en burbuja
+- La primera vez sale un aviso con «Apagar». Ajustes › «Flechas que señalan solas» (en este aparato): «Automáticas» o «Apagadas»
+- La herramienta «Flecha» de la barra de abajo sigue igual: esas las dibujas tú y sí se guardan
 
 ---
 

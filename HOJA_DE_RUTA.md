@@ -65,6 +65,16 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: flechas que señalan solas
+
+- Cuando varios símbolos se encimarían en la vista, cada uno sale en una burbuja con ícono y número y una flecha a su punto exacto; al acercar se van solas y al alejar regresan
+- Se acomodan por zoom (sin importar el desplazamiento): sin encimar burbujas, símbolos ni flechas; tocar o arrastrar la burbuja es tocar el símbolo; respetan capas y bloqueos
+- Solo de pantalla (no se guardan ni salen en el PDF); Ajustes › «Flechas que señalan solas» y un aviso la primera vez
+- Pendiente: que también salgan en el PDF cuando varios símbolos no caben en la hoja impresa
+- Pendiente: grupos de más de 14 símbolos (hoy quedan como están)
+
+---
+
 ## Ya hecho: símbolos, muebles y despiece
 
 - Diseñador de símbolos y muebles con biblioteca, exportar e importar colecciones o símbolos sueltos

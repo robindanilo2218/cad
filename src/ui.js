@@ -74,7 +74,7 @@ function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
   var vw=r.width/view.k,vh=r.height/view.k;
   svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
-  symZoomSync();homeSync();
+  symZoomSync();snSync();homeSync();
 }
 /* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
 function viewLost(){
@@ -207,6 +207,7 @@ function selMark(sk,o,multi){
   if(sk==="sym"){
     el(gOv,"circle",{cx:o.x,cy:o.y,r:Math.max(symHalf(o)+6/k,13/k),fill:SELC,"fill-opacity":.14,stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(5/k)+" "+(4/k)});
     /* el punto exacto de la pieza: una cruz fina en su centro, que no cambia con el tamaño del dibujo */
+    snMark(o);
     var cz=6/k;
     el(gOv,"path",{d:"M"+(o.x-cz)+" "+o.y+"H"+(o.x+cz)+"M"+o.x+" "+(o.y-cz)+"V"+(o.y+cz),fill:"none",stroke:SELC,"stroke-width":1.4/k,"stroke-linecap":"round"});
   }else if(sk==="txt"){
@@ -322,7 +323,8 @@ function objLayer(kind,id){
   return kind;
 }
 function pickObj(p,any){
-  var k=view.k,i,o,d,bd,best=null;
+  var k=view.k,i,o,d,bd,best=snHit(p,any);   // la burbuja de un símbolo que no cabía es el símbolo
+  if(best)return best;
   /* cada símbolo se toca dentro de su dibujo (más un margen para el dedo): uno chico deja poner otro muy cerca */
   bd=1e9;
   for(i=0;i<S.syms.length;i++){
@@ -1054,6 +1056,7 @@ function openHelp(){
     li("Motores y granja: ","elige el motor, ponle sus hp y cómo se alimenta en su tarjeta (1 fase 230 V o 115 V, o 3 fases con variador, convertidor rotativo o estático). En Cargas ves la corriente, el cable, la pastilla, el desconectador y la sobrecarga que pide el NEC. Para una granja o un corral aparte, haz otra hoja con su tablero, tócalo y marca «Edificio aparte» con los metros desde el medidor: sale su alimentador y la demanda del servicio. «Normas y cálculos» en el menú ⋯ explica cada regla."),
     li("Pared y medida: ","elige Pared o Medida y arrastra de un punto a otro."),
     li("Flechas: ","elige «Flecha» (al final de la barra de abajo) y arrastra de donde sale a donde apunta. Con la flecha elegida, el rombo del medio la dobla (curva, o onda como la de un marcador), y cambias la punta, el color, el grosor y la nota. Va en su propia capa y sale en el PDF."),
+    li("Flechas que señalan solas: ","cuando varios símbolos no caben en la vista (se encimarían), cada uno sale en una burbuja con su ícono y su número y una flecha verde a su punto exacto. Acércate y se van solas; tocar la burbuja es tocar el símbolo (elegirlo o moverlo). En ⋯ › Ajustes › «Flechas que señalan solas» las pones en «Automáticas» o «Apagadas». No salen en el PDF."),
     li("Ventanas y puertas: ","toca «Ventana» o «Puerta» abajo y luego una pared. Con la abertura elegida cambias el tipo (ventana, ventana fija, puerta, puerta corrediza o hueco sin puerta), su ancho, su alto y, en las ventanas, el antepecho (del piso al borde de abajo del vidrio). En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro; se dibuja con su arco. Esas medidas son las que descuentan la pintura de cada cara de pared."),
     li("Cuartos y pintura: ","toca «Cuarto» abajo y luego dentro de un cuarto cerrado: le pones nombre y ves su área, perímetro, volumen, cada cara de pared con lo que hay que pintar (pared menos puertas y ventanas) y el techo. Un cuarto exterior (patio, balcón) no cuenta techo. En el menú, «Cuartos y pintura» junta todos con las manos y lo que rinde un galón. Si eliges con «Varias» todas las paredes de un cuarto, su nombre y los muebles de adentro se mueven, giran y copian con ellas."),
     li("Armar un cuarto: ","menú ⋯ › «Machotes y cuartos» › «Armar un cuarto». Escribe el nombre, el ancho × largo y el alto del techo; elige si las medidas son «Por dentro» (lo que mides con la cinta) o «De eje a eje», y marca «Exterior» si no lleva techo. Con «+ Puerta» o «+ Ventana» sumas cada abertura: la pared (arriba, abajo, izquierda o derecha), desde dónde empieza (vacío = centrada), ancho, alto y antepecho; en las puertas, hacia dónde abre y de qué lado va la bisagra. Se arma todo de una vez, en un lugar libre de la hoja, y si dos aberturas se montan te avisa antes de dibujar."),
