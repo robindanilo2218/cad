@@ -76,6 +76,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 - Cuando varios símbolos se encimarían en la vista, se separan un poco: cada uno sale aparte, suelto y sin círculo, con su número y una flecha larga y recta con una Z suavizada hacia las 3/4 partes (o rayo o recta) a su punto exacto; al acercar se van solas y al alejar regresan
 - Se acomodan por zoom (sin importar el desplazamiento): sin encimar símbolos ni flechas, sin pisar paredes ni textos; tocar o arrastrar el símbolo separado es tocarlo de verdad; respetan capas y bloqueos
+- El tablero y el medidor se dibujan pegados a la pared (por adentro del cuarto, girados con ella), nunca encima, con cualquier zoom
 - Solo de pantalla (no se guardan ni salen en el PDF); Ajustes › «Flechas que señalan solas» y «Forma de esa flecha», y un aviso la primera vez
 - Pendiente: que también salgan en el PDF cuando varios símbolos no caben en la hoja impresa
 - Montones de más de 14 símbolos juntos: cada uno queda como una marca simple en su punto

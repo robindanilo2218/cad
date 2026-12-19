@@ -6,6 +6,7 @@
    · Es solo de pantalla: no se guarda en el plano, no cuenta como pieza y el PDF sale como siempre.
    · Tocar o arrastrar el símbolo separado es como tocar o arrastrar el símbolo; sigue las mismas capas y bloqueos.
    · Ajustes › «Flechas que señalan solas» (en este aparato): Automáticas o Apagadas, y su forma: Z suave, Rayo o Recta.
+      · El tablero y el medidor se dibujan siempre pegados a la pared (por adentro del cuarto, girados con ella) en lugar de encima, con el zoom que sea.
    Si en un mismo montón se tocan más de 14 (una fila larga de tomas pegados), no caben tantos: cada uno se queda como una
    marca simple en su punto exacto (la misma de «muy lejos»: toma ⌀, interruptor S, luz ⊕…) y al acercarte vuelven a su lugar.
    Cómo se acomodan: se buscan los símbolos cuyos dibujos se tocan (con la vista de ahora: el tamaño fijo, el zoom y el tamaño de cada
@@ -67,6 +68,28 @@ function snFace(faces,x,y){
   var best=null,i;
   for(i=0;i<faces.length;i++)if((!best||faces[i].area<best.area)&&rmIn(faces[i].pts,x,y))best=faces[i];
   return best;
+}
+
+/* el tablero y el medidor se dibujan siempre pegados a la pared, por el lado de adentro del cuarto, sin pisarla con el zoom que sea
+   (con el tamaño fijo, su dibujo crece al alejar y quedaría encima de la pared). Es solo de pantalla: el punto exacto no cambia. */
+var FL_T={tab:1,med:1};
+function snFlush(s,k,faces){
+  var kd=symKd(s),b=symBoxBase(s),hx=(b[2]-b[0])/2*kd,hy=(b[3]-b[1])/2*kd,best=null,i,w,g,t,qx,qy,d;
+  if(hy>hx){t=hx;hx=hy;hy=t}
+  for(i=0;i<S.walls.length;i++){
+    w=S.walls[i];g=wallGeom(w);if(!g||g.L<8)continue;
+    t=clamp((s.x-g.A.x)*g.ux+(s.y-g.A.y)*g.uy,0,g.L);qx=g.A.x+g.ux*t;qy=g.A.y+g.uy*t;d=Math.hypot(s.x-qx,s.y-qy);
+    if(!best||d<best.d)best={g:g,qx:qx,qy:qy,d:d};
+  }
+  if(!best||best.d>=PW_FACE+hx)return null;                  // lejos de toda pared: se queda donde está
+  var g0=best.g,sd=(s.x-best.qx)*g0.nx+(s.y-best.qy)*g0.ny,off=PW_FACE+hy+1.5/k,sg;
+  if(Math.abs(sd)>.6)sg=sd>0?1:-1;
+  else{                                                      // justo sobre la pared: por el lado donde haya cuarto
+    var fa=snFace(faces,best.qx+g0.nx*off,best.qy+g0.ny*off),fb=snFace(faces,best.qx-g0.nx*off,best.qy-g0.ny*off);
+    sg=(fa&&(!fb||fa.area<=fb.area))?1:(fb?-1:1);
+  }
+  var cx=best.qx+g0.nx*sg*off,cy=best.qy+g0.ny*sg*off,rot=Math.atan2(g0.uy,g0.ux)*180/Math.PI;
+  return{cx:cx,cy:cy,rot:rot,nx:g0.nx*sg,ny:g0.ny*sg,hx:hx*k,hy:hy*k};
 }
 
 /* un grupo de símbolos que se tocan: a cada uno, el lugar de su burbuja (px respecto a su punto exacto).
@@ -146,8 +169,22 @@ function snLayout(){
     var f=snFoot(s);
     its.push({id:s.id,s:s,w:w,cx:f.cx,cy:f.cy,hx:f.hx,hy:f.hy,px:s.x*k,py:s.y*k,ok:objOn("sym",s,false)});
   });
+  /* los que van pegados a la pared (tablero, medidor) no se juntan con los demás: se quedan flush y los otros los esquivan */
+  var fls=[],flObs=[];
+  if(layerOn("wall",true)){
+    var fcs=null;
+    its=its.filter(function(m){
+      if(!FL_T[m.s.t]||!m.ok||m.s.on===0)return true;
+      if(!fcs)fcs=rmFaces();
+      var q=snFlush(m.s,k,fcs);if(!q)return true;
+      var a=q.rot*Math.PI/180,ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a));
+      fls.push({id:m.id,s:m.s,w:m.w,r:Math.max(q.hx,q.hy),hs:Math.max(q.hx,q.hy),lx:(q.cx-m.s.x)*k,ly:(q.cy-m.s.y)*k,bx:q.cx,by:q.cy,flush:1,rot:q.rot,nx:q.nx,ny:q.ny,fhy:q.hy});
+      flObs.push({cx:q.cx*k,cy:q.cy*k,hx:ca*q.hx+sa*q.hy,hy:sa*q.hx+ca*q.hy});
+      return false;
+    });
+  }
   var P=its.filter(function(m){return m.ok});
-  if(P.length<2)return[];
+  if(P.length<2)return fls;
   /* quién toca a quién: una rejilla del tamaño del dibujo más grande, y se juntan los que se tocan (también de uno a otro) */
   var cell=48,grid={},par=[];
   P.forEach(function(m){cell=Math.max(cell,2*Math.max(m.hx,m.hy)+4)});
@@ -170,7 +207,7 @@ function snLayout(){
     if(c.length>=2&&c.length<=SN_MAX)groups.push(c);
     else if(c.length>SN_MAX)c.forEach(function(m){SNBIG.push(m)});   // un montón: no caben tantas burbujas, cada uno queda como una marca en su punto
   });
-  if(!groups.length)return[];
+  if(!groups.length)return fls;
   /* los más cerca del centro de la vista primero: si hubiera demasiados, se quedan los que se ven */
   var vx=view.cx*k,vy=view.cy*k;
   groups.forEach(function(c){var x=0,y=0;c.forEach(function(m){x+=m.px;y+=m.py});c.d=Math.hypot(x/c.length-vx,y/c.length-vy)});
@@ -181,12 +218,12 @@ function snLayout(){
   sel.forEach(function(c){c.forEach(function(m){hs.push(Math.max(m.hx,m.hy))})});
   hs.sort(function(a,b){return a-b});
   var R=clamp(hs[hs.length>>1]+2,9,SN_R);      // lo que ocupa el símbolo suelto (con ellos del mismo tamaño en todo zoom): más chico si los símbolos son chicos
-  var av=snAvoid(k),ctx={bub:[],arr:[],pts:[],R:R,gi:0,walls:av.walls,txb:av.txb,wh:av.wh,obs:its.filter(function(m){return!inG[m.id]})},out=[];
+  var av=snAvoid(k),ctx={bub:[],arr:[],pts:[],R:R,gi:0,walls:av.walls,txb:av.txb,wh:av.wh,obs:its.filter(function(m){return!inG[m.id]}).concat(flObs)},out=[];
   sel.forEach(function(c){c.forEach(function(m){ctx.pts.push(m);m.face=snFace(av.faces,m.s.x,m.s.y)})});
   sel.forEach(function(c){snPlace(c,ctx).forEach(function(m){out.push(m)})});
-  return out.map(function(m){
+  return fls.concat(out.map(function(m){
     return{id:m.id,s:m.s,w:m.w,r:R,hs:Math.max(m.hx,m.hy),lx:m.res.lx,ly:m.res.ly,bx:m.s.x+m.res.lx/k,by:m.s.y+m.res.ly/k};
-  });
+  }));
 }
 
 /* ---------- dibujo: todo en px de pantalla alrededor del punto exacto del símbolo ---------- */
@@ -225,6 +262,17 @@ function snDraw(){
   SNL.forEach(function(it){
     var s=it.s,id=s.id,R=it.r,sc=R/SN_R,g1=el(SNG,"g",{transform:"translate("+f1(s.x)+","+f1(s.y)+") scale("+u+")","data-sn":id});
     srand(hashStr("sn"+id));
+    if(it.flush){                                                                      // pegado a la pared: su dibujo, derecho con la pared, sin flecha
+      var gf=el(g1,"g",{transform:"translate("+f1(it.lx)+","+f1(it.ly)+") rotate("+f1(it.rot)+")","data-fl":1}),cf={},qf;
+      for(qf in s)cf[qf]=s[qf];cf.x=0;cf.y=0;cf.rot=0;var rff={};rff[id]="";
+      drawSym(el(gf,"g",{transform:"scale("+(symKd(s)*view.k).toFixed(4)+")"}),cf,rff);
+      var rtf=SNREFS[id];
+      if(rtf){
+        var tx0=it.lx+it.nx*(it.fhy+9),ty0=it.ly+it.ny*(it.fhy+9);
+        tx(g1,tx0,ty0+(it.ny>.3?8:(it.ny<-.3?-1:4)),rtf,{size:11.5,fill:RED,anchor:it.nx>.5?"start":(it.nx<-.5?"end":"middle"),halo:2.4,jit:.3});
+      }
+      return;
+    }
     var L=Math.hypot(it.lx,it.ly)||1,ux=-it.lx/L,uy=-it.ly/L,dr=3.1*(.75+.25*sc),rs=Math.max(it.hs,4)+1.5;   // del símbolo hacia el punto
     var lw=SN_W*(.7+.3*sc);
     it.ld=snLead(it.lx+ux*rs,it.ly+uy*rs,-ux*(dr+2.6),-uy*(dr+2.6),fm,clamp(7+lw*3.4,9,30));
@@ -255,7 +303,7 @@ function snBuild(refs){
   });
   SNBIG.forEach(function(m){m.w.e.setAttribute("display","none");SNH.push(m.w.e)});   // el dibujo se esconde y en su punto queda la marca
   if(SNL.length||SNBIG.length)snDraw();
-  if(SNL.length)snAviso()
+  if(SNL.some(function(it){return!it.flush}))snAviso()
 }
 function snHost(g,refs){SNG=el(g,"g",{id:"snal","pointer-events":"none"});snBuild(refs)}
 function snSync(){if(view.k!==SNK&&SNG&&SNG.isConnected)snBuild(null)}

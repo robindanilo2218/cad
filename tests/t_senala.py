@@ -284,6 +284,32 @@ with sync_playwright() as p:
     libre = all(abs(b['bx'] - 192) > hx + b['r'] / 1.6 - 2 or abs(b['by'] - (133 - 4.8)) > 9.6 + b['r'] / 1.6 - 2 for b in sn3)
     mov = [(round(b['bx']), round(b['by'])) for b in sn3] != [(round(b['bx']), round(b['by'])) for b in sn1]
     ok('las burbujas no tapan un texto que estaba en su camino (la de ahí se mueve)', len(sn3) == 3 and libre and mov, ([(round(b['bx']), round(b['by'])) for b in sn1], [(round(b['bx']), round(b['by'])) for b in sn3]))
+    # ---------- el tablero va pegado a la pared (por adentro del cuarto), nunca encima, con el zoom que sea
+    pwf = api("window.__plano.pwFace()")
+    def tablero(tx_, ty_, k, extra=None):
+        syms = [sym(1, 'tab', tx_, ty_)] + (extra or [])
+        return cuartoSN(cuarto(syms, 100, 100, 400, 350), tx_, ty_, k)
+    for kz in (.6, 1.6, 4):
+        snt = tablero(100, 225, kz)
+        b = [x for x in snt if x['id'] == 's1']
+        hy = None
+        if b:
+            bx_ = api("window.__plano.symK('s1')")['box']; hy = (bx_[3] - bx_[1]) / 2
+        ok('tablero sobre la pared (zoom %s): sale pegado, por adentro del cuarto, sin pisarla' % kz,
+           len(b) == 1 and b[0]['fl'] == 1 and b[0]['bx'] > 100 and abs(b[0]['bx'] - 100) >= min(hy, (bx_[2] - bx_[0]) / 2) + pwf - .01, [(round(x['bx'], 1), round(x['by'], 1), x['fl']) for x in snt])
+        ok('   y se gira con la pared (pared vertical: 90°) y su punto exacto no cambia', len(b) == 1 and abs(abs(b[0]['rot']) - 90) < .5 and near(symof('s1')['x'], 100) and near(symof('s1')['y'], 225), (b[0]['rot'] if b else None, symof('s1')['x']))
+        ok('   y el dibujo de siempre se esconde', len(b) == 1 and b[0]['hidden'])
+    sn_o = tablero(100, 225, 1.6)
+    api("window.__plano.setView(100,225,1.6)")
+    snt = tablero(94, 225, 1.6)
+    ok('un tablero que estaba por fuera de la pared se queda por fuera (pegado a su cara de afuera)', len(snt) == 1 and snt[0]['bx'] < 100, [(round(x['bx'], 1), x['fl']) for x in snt])
+    snt = tablero(250, 225, 1.6)
+    ok('un tablero lejos de toda pared se queda donde está (sin flecha ni cambio)', snt == [], snt)
+    snt = tablero(250, 100, 1.6)
+    ok('sobre la pared de arriba: pegado hacia adentro y acostado (0° o 180°)', len(snt) == 1 and snt[0]['by'] > 100 and min(abs(snt[0]['rot']), abs(abs(snt[0]['rot']) - 180)) < .5, [(round(x['bx'], 1), round(x['by'], 1), round(x['rot'])) for x in snt])
+    api("window.__plano.snSet(false)"); view(250, 100, 1.6)
+    ok('con las flechas apagadas no cambia nada: el tablero se ve donde está', SN() == [])
+    api("window.__plano.snSet(true)")
     api("window.__plano.snSet(false)")
 
     ok('sin errores en la consola', not [x for x in e.errs if 'accounts.google' not in str(x)], e.errs[:3])

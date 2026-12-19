@@ -236,7 +236,7 @@ function openAjustes(){
     mkBtn("Rayo","mini"+(snF()==="r"?" on":""),function(){snFSet("r");render();openAjustes()},"Una flecha larga y recta con la Z en zigzag, como un rayo"),
     mkBtn("Recta","mini"+(snF()==="l"?" on":""),function(){snFSet("l");render();openAjustes()},"Una flecha larga y delgada, derecha")
   ]));
-  kids.push(h("p",{class:"fine",text:"Cuando varios símbolos no caben en la vista (se encimarían), cada uno sale aparte, suelto y sin círculo, con una flecha larga y delgada que marca su punto exacto. Al acercarte vuelven a su lugar. Tocar el símbolo separado es tocarlo de verdad. En el PDF no salen."}));
+  kids.push(h("p",{class:"fine",text:"Cuando varios símbolos no caben en la vista (se encimarían), cada uno sale aparte, suelto y sin círculo, con una flecha larga y delgada que marca su punto exacto. Al acercarte vuelven a su lugar. Tocar el símbolo separado es tocarlo de verdad. El tablero y el medidor se dibujan pegados a la pared, por adentro, nunca encima. En el PDF no salen."}));
   kids.push(seg("Imán de la Medida (en este aparato)",[
     mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),
     mkBtn("Sin imán","mini"+(!imanOn()?" on":""),function(){imanSet(false);openAjustes()},"La punta cae justo donde sueltas")

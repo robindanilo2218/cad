@@ -135,6 +135,7 @@ Sitio previsto: **plano.crgm.systems**
 - Grupos de 2 a 14 símbolos que se encimen; un montón de más de 14 queda como una marca en el punto de cada uno, y los que ya son una marca (con «Crecen con el plano», muy lejos) no llevan flecha
 - Solo de pantalla: no se guardan en el plano, no cuentan como pieza y el PDF, la Lista y las hojas salen como siempre
 - Respetan las capas: un símbolo oculto o bloqueado no sale aparte
+- El tablero y el medidor se dibujan siempre pegados a la pared, por el lado de adentro del cuarto y girados con ella, nunca encima de ella, con el zoom que sea (su punto exacto no cambia)
 - La primera vez sale un aviso con «Apagar». Ajustes › «Flechas que señalan solas» (en este aparato): «Automáticas» o «Apagadas»; y «Forma de esa flecha»: «Z suave» (lo normal), «Rayo» o «Recta»
 - La herramienta «Flecha» de la barra de abajo sigue igual: esas las dibujas tú y sí se guardan
 
