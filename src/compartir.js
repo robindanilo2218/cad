@@ -79,7 +79,7 @@ function listaTexto(){
 
 /* la copia del plano como archivo: .json si el menú lo acepta, si no .txt (es el mismo texto y se abre igual) */
 function cpCopiaFile(){
-  var txt=planEnvelope(),nm=cpName("Plano electrico "+stamp(),"json"),out=null;
+  var txt=planEnvelope(),nm=copiaNombre("json"),out=null;
   [["application/json",nm],["text/plain",nm.replace(/\.json$/,".txt")]].forEach(function(c){
     if(out)return;
     try{var f=new File([txt],c[1],{type:c[0]});if(cpFiles([f]))out=f}catch(_){}
@@ -202,7 +202,7 @@ function openCompartir(){
     }else{
       var okf=!!copia;
       var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
-      if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(cpName("Plano electrico "+stamp(),"json"),planEnvelope(),"Copia guardada.")});bgc.id="cpSave";acts.appendChild(bgc)}
+      if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(copiaNombre("json"),planEnvelope(),"Copia guardada.")});bgc.id="cpSave";acts.appendChild(bgc)}
       if(!okf)st="Este navegador no abre el menú de compartir archivos"+(DL?": guarda la copia y mándala desde tus archivos.":". Usa «Copia del plano (.json)» del menú y copia el texto.");
     }
     if(st)body.appendChild(h("p",{class:"cpst",id:"cpSt",text:st}));

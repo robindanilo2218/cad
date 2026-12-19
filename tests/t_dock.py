@@ -77,8 +77,9 @@ with sync_playwright() as p:
     labs = D()['strip']
     api("c=>window.__plano.dockLevel(2,c)", 'eng'); pg.wait_for_timeout(150)
     labs = [re.sub(r'^\|', '', x) for x in D()['strip']]
-    ok('el engranaje trae acercar, alejar, ver todo, origen, cuadrícula, tamaño fijo, capas, solo plano, hojas, cajetín, foto, compartir, ajustes y ayuda',
-       all(any(w in l for l in labs) for w in ['Acercar', 'Alejar', 'Ver todo', 'Origen', 'Cuadrícula', 'Tam. fijo', 'Capas', 'Solo plano', 'Hojas', 'Cajetín', 'Foto', 'Ajustes', 'Cómo se usa']), labs)
+    ok('el engranaje trae acercar, alejar, ver todo, origen, cuadrícula, tamaño fijo, solo plano, hojas, cajetín, foto, ajustes y ayuda',
+       all(any(w in l for l in labs) for w in ['Acercar', 'Alejar', 'Ver todo', 'Origen', 'Cuadrícula', 'Tam. fijo', 'Solo plano', 'Hojas', 'Cajetín', 'Foto', 'Ajustes', 'Cómo se usa']), labs)
+    ok('«Capas» ya no está en el engranaje: vive solo arriba, junto a Hojas', not any('Capas' in l for l in labs), labs)
     ok('y los seis de la columna de antes salen primero, en el mismo orden de siempre (zoom, ver todo, 0,0, cuadrícula, candado)', [l.split('|')[0] for l in labs][:6] == ['Acercar', 'Alejar', 'Ver todo', 'Origen 0,0', 'Cuadrícula', 'Tam. fijo'], labs)
     ok('el engranaje ya no repite compartir, PDF ni versiones: eso está en «Guardar y abrir»', not any(w in l for l in labs for w in ['Compartir', 'PDF', 'Versiones']), labs)
     h_strip = R('#dockStrip')['h']
@@ -89,6 +90,8 @@ with sync_playwright() as p:
     api("window.__plano.dockLevel(2,'ele')"); pg.wait_for_timeout(200)
     r = R('#dockStrip .db[data-tool=t120]'); pg.mouse.click((r['l'] + r['r']) / 2, (r['t'] + r['b']) / 2); pg.wait_for_timeout(250)
     ok('tocar «Toma» en la tira arma la herramienta y la tira se queda abierta', tool() == 't120' and D()['lv'] == 2 and api("document.querySelector('#dockStrip .db[data-tool=t120]').classList.contains('on')"), (tool(), D()))
+    ic = api("(()=>{const s=document.querySelector('#dock .dc[data-cat=ele] svg');return {p:s.querySelectorAll('path').length,r:s.querySelectorAll('rect,circle').length,l:document.querySelector('#dock .dc[data-cat=ele]').getAttribute('aria-label')}})()")
+    ok('el icono de eléctrico es el «$» del interruptor (una curva en S con su barra; ya no el tablero con caja)', ic['p'] == 2 and ic['r'] == 0 and ic['l'].startswith('Eléctrico'), ic)
     ok('el icono de eléctrico lleva la marca de herramienta en uso', api("document.querySelector('#dock .dc[data-cat=ele]').classList.contains('cur')"))
     n0 = len(e.S()['syms']); e.tap(330, 380); e.tap(340, 400)
     ok('con la herramienta en uso, tocar el plano pone símbolos y la tira no baja', len(e.S()['syms']) == n0 + 2 and D()['lv'] == 2 and tool() == 't120', (n0, len(e.S()['syms']), D()))
@@ -128,7 +131,7 @@ with sync_playwright() as p:
 
     # ---------- arriba: atrás, adelante, hojas, lista y guardar y abrir ----------
     load(); pg.wait_for_timeout(200)
-    ok('arriba sale la píldora con atrás, adelante, hojas, lista y «Guardar y abrir» (sin el menú largo ⋯); la barra de siempre se esconde', api("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtH,dtL,dtA' and R('#top')['d'] == 'none')
+    ok('arriba sale la píldora con atrás, adelante, hojas, capas, lista y «Guardar y abrir» (sin el menú largo ⋯); la barra de siempre se esconde', api("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtH,dtC,dtL,dtA' and R('#top')['d'] == 'none')
     ok('«Atrás» y «Adelante» arrancan apagados, como en la barra de siempre', api("document.getElementById('dtU').disabled") is True and api("document.getElementById('dtR').disabled") is True)
     api("window.__plano.dockLevel(0)"); pg.wait_for_timeout(300)
     ok('arriba la píldora también está opaca mientras la de abajo lo está', R('#dockT')['o'] < .6, R('#dockT'))
@@ -145,6 +148,33 @@ with sync_playwright() as p:
     ok('«Lista» abre la lista, con la barra de arriba de siempre y sin barra mínima', R('#viewList')['d'] != 'none' and R('#top')['d'] != 'none' and R('#dockWrap')['d'] == 'none', (R('#top'), R('#dockWrap')))
     pg.click('#tabPlan'); pg.wait_for_timeout(300)
     ok('«Plano» vuelve al plano con la barra mínima', R('#top')['d'] == 'none' and R('#dockWrap')['d'] == 'flex')
+
+    # ---------- arriba: «Capas» junto a Hojas ----------
+    rh, rc, rl, rp = R('#dtH'), R('#dtC'), R('#dtL'), R('#dockT')
+    ok('«Capas» está arriba, entre Hojas y Lista, y cabe en la pantalla', rh['r'] <= rc['l'] + 4 and rc['r'] <= rl['l'] + 4 and rp['r'] <= 390 and rc['w'] >= 36, (rh, rc, rl, rp))
+    ok('el botón dice «Capas» y no trae cifra mientras no haya capas ocultas ni bloqueadas', 'Capas' in api("document.getElementById('dtC').getAttribute('aria-label')") and api("document.querySelector('#dtC b').hidden") is True and R('#dtC b')['d'] == 'none', R('#dtC b'))
+    t = R('#dtC'); pg.mouse.click((t['l'] + t['r']) / 2, (t['t'] + t['b']) / 2); pg.wait_for_timeout(250)
+    lay = R('#layers')
+    ok('tocar «Capas» abre el panel de capas, debajo de la píldora, y el botón queda marcado', lay['d'] != 'none' and lay['t'] >= R('#dockT')['b'] - .5 and api("document.getElementById('dtC').classList.contains('on')"), lay)
+    ok('el panel abierto no se cierra solo (el toque del botón no lo cierra y lo vuelve a abrir)', api("!document.getElementById('layers').hidden"))
+    t = R('#dtC'); pg.mouse.click((t['l'] + t['r']) / 2, (t['t'] + t['b']) / 2); pg.wait_for_timeout(250)
+    ok('tocar «Capas» otra vez lo cierra y el botón se desmarca', api("document.getElementById('layers').hidden") and not api("document.getElementById('dtC').classList.contains('on')"))
+    t = R('#dtC'); pg.mouse.click((t['l'] + t['r']) / 2, (t['t'] + t['b']) / 2); pg.wait_for_timeout(250)
+    pg.click('#layers .lr >> nth=0 >> button >> nth=0'); pg.wait_for_timeout(250)
+    cb = api("(()=>{const b=document.querySelector('#dtC b');return {h:b.hidden,t:b.textContent,lb:document.querySelector('#layBtn b').textContent}})()")
+    ok('al ocultar una capa, el botón de arriba muestra la cifra 1 (la misma que la barra de siempre)', cb['h'] is False and cb['t'] == '1' and cb['lb'] == '1', cb)
+    api("window.__plano.dockLevel(0)")
+    tr = R('#dockT'); swipe(tr['l'] + 8, (tr['t'] + tr['b']) / 2, 60)
+    ok('al abrir las hojas, el panel de capas se cierra (los dos ocupan el mismo lugar)', D()['top'] == 1 and api("document.getElementById('layers').hidden") and R('#hojas')['d'] == 'flex', D())
+    t = R('#dtC'); pg.mouse.click((t['l'] + t['r']) / 2, (t['t'] + t['b']) / 2); pg.wait_for_timeout(250)
+    ok('y al abrir las capas, la barra de hojas se esconde', D()['top'] == 0 and R('#hojas')['d'] == 'none' and api("!document.getElementById('layers').hidden"), D())
+    pg.mouse.click(30, 420); pg.wait_for_timeout(250)      # un toque en el plano, fuera del panel (que ocupa el lado derecho)
+    ok('tocar el plano cierra el panel y la cifra se queda', api("document.getElementById('layers').hidden") and api("document.querySelector('#dtC b').textContent") == '1' and not api("document.getElementById('dtC').classList.contains('on')"))
+    t = R('#dtC'); pg.mouse.click((t['l'] + t['r']) / 2, (t['t'] + t['b']) / 2); pg.wait_for_timeout(250)
+    pg.click('#layers .bt:has-text("Todo libre")'); pg.wait_for_timeout(250)
+    ok('«Todo libre» quita la cifra', api("document.querySelector('#dtC b').hidden") is True)
+    e.shot('dock_capas_arriba')
+    pg.mouse.click(30, 420); pg.wait_for_timeout(250)
     tr = R('#dockT'); swipe(tr['l'] + 8, (tr['t'] + tr['b']) / 2, 60)
     hj = R('#hojas')
     ok('deslizar hacia abajo la píldora de arriba saca las hojas debajo de ella', D()['top'] == 1 and hj['d'] == 'flex' and hj['t'] >= R('#dockT')['b'] - .5, (D(), hj))

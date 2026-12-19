@@ -42,7 +42,7 @@ var DKI={
 };
 var DKCAT=[
   {k:"ele",n:"Eléctrico",a:"Eléctrico: tomas, luces, interruptores, tablero, motores y cálculos",
-   ic:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><rect x="9.5" y="6" width="5" height="8" rx="1.5"/>'},
+   ic:'<path d="M17 8.4C16.8 6.2 14.8 4.8 12 4.8S7 6.2 7 8.2c0 4.8 10 2.7 10 7.6 0 2.1-2.1 3.5-5 3.5s-4.9-1.3-5.1-3.7"/><path d="M12 2.4v19.2"/>'},   /* el «$» del interruptor, como en los planos eléctricos (igual que el símbolo del plano) */
   {k:"civ",n:"Obra civil",a:"Obra civil: paredes, cuartos, ventanas, puertas, gradas y registros de cemento",
    ic:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>'},
   {k:"plo",n:"Plomería",a:"Plomería: agua, drenajes, ventilación y aparatos",
@@ -64,6 +64,11 @@ function dkHojaN(){return S&&S.hojas?(S.cur||0)+1:1}
 function dkHojaIc(n){
   var t=n>9?"9+":String(n),g=t.length>1;
   return DKI.hoj+'<text x="12.5" y="'+(g?17.2:18.1)+'" text-anchor="middle" font-size="'+(g?8.4:10.6)+'" font-weight="800" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" fill="currentColor" stroke="none">'+t+'</text>';
+}
+/* el botón «Capas» de arriba: marcado mientras el panel está abierto; la cifra de capas ocultas o bloqueadas la pone layBadge() */
+function dkCapas(){
+  var b=$("dtC"),p=$("layers");if(!b)return;
+  b.classList.toggle("on",!!p&&!p.hidden);
 }
 function dkHoja(){
   var b=$("dtH");if(!b)return;
@@ -132,7 +137,6 @@ function dkData(cat){
        dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()}),
        dkA("Cuadrícula",dkDom("zGrid"),function(){$("zGrid").click()},{keep:1,on:function(){return $("zGrid").classList.contains("on")}}),
        dkA("Tam. fijo",dkDom("zLock"),function(){lockToggle()},{keep:1,on:function(){return sfOn()}}),
-       dkA("Capas",DKI.cap,function(){var b=$("layBtn");if(b)b.click()}),
        dkA("Solo plano",DKI.solo,function(){soloSet(true)})],
       [dkA("Hojas",dkHojaIc(dkHojaN()),function(){openHojas()}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
@@ -225,7 +229,7 @@ function dockBuild(){
   chip.addEventListener("click",function(){setTool("select")});
   wrap.appendChild(chip);wrap.appendChild(strip);wrap.appendChild(dock);vp.appendChild(wrap);
   /* arriba: Atrás, Adelante, Hojas, Lista y menú */
-  var tp=h("div",{id:"dockT",role:"toolbar","aria-label":"Atrás, adelante, hojas, lista, guardar y abrir"});
+  var tp=h("div",{id:"dockT",role:"toolbar","aria-label":"Atrás, adelante, hojas, capas, lista, guardar y abrir"});
   function tb(id,label,ic,fn){
     var b=h("button",{type:"button",class:"dt",id:id,"aria-label":label});b.innerHTML=ic;
     b.addEventListener("click",fn);tp.appendChild(b);return b;
@@ -233,10 +237,16 @@ function dockBuild(){
   tb("dtU","Atrás: deshace lo último",dkSvg(dkDom("bUndo")),function(){$("bUndo").click()});
   tb("dtR","Adelante: vuelve a poner lo que deshiciste",dkSvg(dkDom("bRedo")),function(){$("bRedo").click()});
   tb("dtH","Hojas del plano",dkSvg(dkHojaIc(dkHojaN())),function(){dkTop(!DK.top)});
+  tb("dtC","Capas: ocultar o bloquear tipos de piezas",dkSvg(DKI.cap)+'<b hidden></b>',function(ev){
+    ev.stopPropagation();           // igual que el botón «Capas» de siempre: el toque no debe cerrar el panel que abre
+    dkTop(false);toggleLayers();
+  });
   var tl=tb("dtL","Lista de materiales",dkSvg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')+'<b>0</b>',function(){showTab("list")});
   tb("dtA","Guardar y abrir: versiones, archivo, abrir, PDF, imprimir y compartir",dkSvg(DKI.sav),function(){openArchivo()});
   vp.appendChild(tp);
   DKEL={wrap:wrap,strip:strip,dock:dock,chip:chip,top:tp};
+  layBadge();                      // la cifra de capas ocultas o bloqueadas ya sale en el botón de arriba
+  if(window.MutationObserver)try{var lp=$("layers");if(lp)new MutationObserver(dkCapas).observe(lp,{attributes:true,attributeFilter:["hidden"]})}catch(_){}
   dkGest(dock,function(dir,t){
     var cb=dkClosest(t,"dc"),c=cb?cb.getAttribute("data-cat"):"";
     if(dir==="up"){
@@ -274,7 +284,9 @@ function dockBuild(){
 /* ¿hay una herramienta en uso o algo elegido? */
 function dkWorking(){return TOOL!=="select"||!!ms||!!(sel&&selObj())||!!cotaMode||!!alignMode}
 function dkTop(v){
-  DK.top=v?1:0;dockSync();
+  DK.top=v?1:0;
+  if(v)closeLayers();
+  dockSync();
 }
 function dockLevel(lv,cat){
   if(!DKEL)return;
@@ -314,6 +326,7 @@ function dockSync(){
   if(r)$("dtR").disabled=r.disabled;
   if(bd)$("dtL").querySelector("b").textContent=bd.textContent;
   $("dtH").classList.toggle("on",on&&!!DK.top);
+  dkCapas();
   if(vp)vp.style.setProperty("--dkh",(on?DKEL.wrap.offsetHeight:0)+"px");
 }
 /* el aviso de cómo se usa, las primeras veces */

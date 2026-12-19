@@ -1,4 +1,4 @@
-import sys, json, zipfile, io; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import sys, json, zipfile, io, re; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from common import *
 
 fails=[]
@@ -22,7 +22,7 @@ with sync_playwright() as p:
         pg.click('#dlg .bt:has-text("Guardar archivo")')
     d = dl.value
     data = open(d.path(), 'rb').read()
-    chk('JSON download has a good name', d.suggested_filename.startswith('Plano electrico ') and d.suggested_filename.endswith('.json'), d.suggested_filename)
+    chk('JSON download has a good name', re.fullmatch(r'plano_electrico_\d{12}\.json', d.suggested_filename) is not None, d.suggested_filename)
     j = json.loads(data.decode('utf-8'))
     chk('JSON is a plan copy', j.get('tipo')=='plano-electrico' and isinstance(j.get('plano'), dict) and len(j['plano'].get('syms', []))>0, list(j.keys()))
     pg.wait_for_timeout(300)

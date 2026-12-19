@@ -1,4 +1,4 @@
-import sys, json, os, tempfile; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import sys, json, os, re, tempfile; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from common import *
 def ok(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ')+name+(' '+str(extra) if extra!='' else ''))
@@ -17,7 +17,7 @@ with sync_playwright() as p:
     e.shot('t_backup_dlg')
     pg.click('#dlg .bt:has-text("Guardar archivo")'); pg.wait_for_timeout(300)
     sv = pg.evaluate("window.__saved")
-    ok('file saved via downloads', len(sv)==1 and sv[0]['filename'].endswith('.json') and sv[0]['filename'].startswith('Plano electrico '), sv[0]['filename'] if sv else None)
+    ok('file saved via downloads', len(sv)==1 and sv[0]['filename'].endswith('.json') and re.fullmatch(r'plano_electrico_\d{12}\.json', sv[0]['filename']) is not None, sv[0]['filename'] if sv else None)
     env = json.loads(bytes(sv[0]['bytes']).decode('utf-8') if isinstance(sv[0]['bytes'], list) else sv[0]['bytes'])
     ok('envelope fields', env['tipo']=='plano-electrico' and env['version']==1 and env['resumen']['salidas']==16 and len(env['plano']['syms'])==18, env['resumen'])
     open('out/copia_original.json','w').write(json.dumps(env))

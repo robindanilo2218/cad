@@ -132,7 +132,8 @@ function boot(){
   }
   document.addEventListener("pointerdown",function(e){
     var lp=$("layers");
-    if(lp&&!lp.hidden&&!lp.contains(e.target)&&!$("layBtn").contains(e.target))lp.hidden=true;
+    var tc=$("dtC");
+    if(lp&&!lp.hidden&&!lp.contains(e.target)&&!$("layBtn").contains(e.target)&&!(tc&&tc.contains(e.target)))lp.hidden=true;
     var m=$("menu");if(m.hidden)return;
     if(!m.contains(e.target)&&!$("bMenu").contains(e.target))m.hidden=true;
   },true);
@@ -174,6 +175,7 @@ function boot(){
     S=planoEjemplo();resetHistory();sel=null;ms=null;
     render();updateUndo();updateBadge();
   }
+  atInit();   // el botón atrás del teléfono cierra de a una lo que esté abierto
   initCaps();
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
@@ -268,6 +270,7 @@ function boot(){
     selone:function(kind,id){selectObj({kind:kind,id:id})},
     holdms:function(){return HOLD_MS},
     rec:function(){return JSON.parse(JSON.stringify(recResult()))},
+    atClose:atClose,at:function(){return{on:AT.on,has:AT.has,ios:AT.ios}},
     openRec:openRec,
     facil:function(t){var r=planDesdeTexto(t);return r.st?{ok:1,plano:JSON.stringify(r.st),avisos:r.avisos,resumen:r.resumen}:{ok:0,err:r.err,errores:r.errores}},
     facilTexto:facilTexto,

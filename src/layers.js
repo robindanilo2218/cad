@@ -65,6 +65,8 @@ function layBadge(){
   var b=$("layBtn");if(!b)return;
   var n=layerCount(),bd=b.querySelector("b");
   b.classList.toggle("on",n>0);bd.textContent=n?String(n):"";bd.hidden=!n;
+  var tc=$("dtC"),tb2=tc&&tc.querySelector("b");   // el mismo número en el botón de arriba (barra mínima)
+  if(tb2){tb2.textContent=n?String(n):"";tb2.hidden=!n}
 }
 function layersChanged(){
   saveLayers();

@@ -5,10 +5,20 @@
    · Guardar: una versión con nombre, el archivo .json (o su texto), el PDF (vista previa e imprimir) y compartir.
    · Abrir: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo (plano en blanco o de ejemplo).
    Usa lo que ya había (versiones, copia, vista previa, compartir): aquí solo se juntan. */
-var AR={tab:"g"};
+var AR={tab:"g",inp:null};
+/* el nombre del proyecto es el «Obra» del cajetín: el mismo dato en los dos lados. Se guarda al terminar de escribir (o al guardar el archivo) */
+function arObra(v){
+  v=String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,60);
+  if(v===((S.cj&&S.cj.ob)||""))return;
+  if(!S.cj)S.cj={};
+  S.cj.ob=v;
+  var l=cjClean(S.cj);if(l)S.cj=l;else delete S.cj;
+  commit();
+}
 function arMsg(t,bad){var m=$("arMsg");if(!m)return;m.textContent=t||"";m.className="msg"+(bad?" bad":"")}
 /* copia del plano como texto (portapapeles; si no deja, se muestra para copiarlo a mano) */
 function arCopy(box){
+  if(AR.inp)arObra(AR.inp.value);
   var txt=planEnvelope(),ok1="Texto copiado. Pégalo en una nota o mándatelo por mensaje.";
   function fb(){
     box.value=txt;box.hidden=false;box.focus();box.select();
@@ -21,7 +31,8 @@ function arCopy(box){
 }
 function arSaveFile(){
   if(!DL){arMsg("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
-  DL.save({filename:"Plano electrico "+stamp()+".json",data:planEnvelope()}).then(function(){arMsg("Copia guardada.")},function(err){
+  if(AR.inp)arObra(AR.inp.value);
+  DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){arMsg("Copia guardada.")},function(err){
     var c=err&&err.code;if(c==="declined")return;
     arMsg(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
   });
@@ -51,11 +62,26 @@ function arPaintG(box){
   }
   inp.addEventListener("input",syncBtn);
   inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();doSave()}});
+  var obra=h("input",{type:"text",maxlength:"60",placeholder:"Por ejemplo: Casa Pérez","aria-label":"Nombre del proyecto",class:"arobra",autocomplete:"off"}),
+      prev=h("p",{class:"fine arnm"});
+  obra.value=(S.cj&&S.cj.ob)||"";AR.inp=obra;
+  function nm(){
+    prev.textContent="";
+    prev.appendChild(document.createTextNode("Se guarda como: "));
+    prev.appendChild(document.createElement("br"));
+    prev.appendChild(h("b",{class:"arfn",text:copiaNombre("json",obra.value)}));
+  }
+  obra.addEventListener("input",nm);
+  obra.addEventListener("change",function(){arObra(obra.value);nm()});
+  obra.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();obra.blur()}});
+  nm();
   box.appendChild(h("div",{class:"sec",text:"Una versión con nombre"}));
   box.appendChild(h("p",{class:"fine",text:"Guarda el plano tal como está (por ejemplo «original» y «con cambios») para volver a abrirlo cuando quieras. Se guarda en este aparato"+(dbReady?" y en la nube":"")+"."}));
   box.appendChild(h("div",{class:"vrow"},[inp,bSave]));
   box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
   box.appendChild(h("p",{class:"fine",text:"Para pasarlo a otro teléfono, guardarlo en tus archivos o dárselo a la IA."}));
+  box.appendChild(h("label",{class:"arlb"},["Nombre del proyecto (es la «Obra» del cajetín)",obra]));
+  box.appendChild(prev);
   box.appendChild(h("div",{class:"acts l"},(DL||!dlAsked)?[mkBtn("Guardar archivo","on",arSaveFile),mkBtn("Copiar texto","",function(){arCopy(out)})]:[mkBtn("Copiar texto","on",function(){arCopy(out)})]));
   box.appendChild(out);
   box.appendChild(h("div",{class:"sec",text:"PDF, imprimir y mandar"}));

@@ -57,7 +57,7 @@ with sync_playwright() as p:
     api("""(()=>{window.__cpLog=[];const t=document.getElementById('dlg');new MutationObserver(()=>{const s=document.getElementById('cpSt'),b=document.getElementById('cpShare');window.__cpLog.push({st:s?s.textContent:null,dis:b?b.disabled:null})}).observe(t,{childList:true,subtree:true,attributes:true})})()""")
     pg.click('#bMenu'); pg.wait_for_timeout(120)
     items = pg.eval_on_selector_all('#menu button', 'els=>els.map(x=>x.textContent)')
-    ok('«Compartir…» es lo primero del menú', items and items[0] == 'Compartir…', items[:3])
+    ok('«Guardar y abrir…» y «Compartir…» van al principio del menú', items and items[:2] == ['Guardar y abrir…', 'Compartir…'], items[:3])
     pg.click('#menu button:has-text("Compartir")'); pg.wait_for_timeout(150)
     ok('se abre el cuadro', pg.is_visible('#dlg') and 'Compartir' in pg.inner_text('#dlg h3'))
     opts = pg.eval_on_selector_all('#dlg .cpo', 'els=>els.map(x=>[x.dataset.o,x.getAttribute("aria-checked"),x.getAttribute("role")])')
@@ -181,7 +181,7 @@ with sync_playwright() as p:
     pg.click('#cpShare'); pg.wait_for_timeout(300)
     sh = api("window.__shares")
     f = sh[0]['files'][0] if sh and sh[0]['files'] else {}
-    ok('manda un .json con la fecha y la obra', re.fullmatch(r'Plano electrico \d{4}-\d\d-\d\d - Casa Pérez\.json', f.get('name', '')) is not None and f.get('type') == 'application/json', f.get('name'))
+    ok('manda un .json con el proyecto y la fecha y hora', re.fullmatch(r'plano_electrico_casa_perez_\d{12}\.json', f.get('name', '')) is not None and f.get('type') == 'application/json', f.get('name'))
     env = json.loads(f.get('text', '{}') or '{}')
     ok('adentro va el plano completo', env.get('tipo') == 'plano-electrico' and 'plano' in env and env['plano'].get('cj', {}).get('ob') == 'Casa Pérez')
     api("window.__rejectJson=true")
