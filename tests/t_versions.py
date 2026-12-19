@@ -92,6 +92,10 @@ with sync_playwright() as p:
     pg.fill('#dlg .vname','solo local'); pg.click('#dlg .vrow .bt'); pg.wait_for_timeout(200)
     chk('saved without cloud', len(vers(pg)['items'])==1 and vers(pg)['items'][0]['cloud']==0)
     planjson=pg.evaluate("window.__plano.state()")
+    # (se cierra la primera pestaña: la nube es del plano 1, y una segunda pestaña abierta a la vez sería el plano 2, sin nube)
+    import time
+    pg.wait_for_timeout(1500)           # (headless: lo último guardado tarda en llegar al disco; si se cierra la única pestaña antes, se pierde)
+    pg.close(); time.sleep(0.6)         # y se le da un momento al navegador para soltar la casilla 1
     # segunda página, mismo contexto (mismo localStorage), con nube que ya tiene una versión
     ed.ctx.add_init_script("window.__dbdocs={'versiones/vcloud1':%s};" % json.dumps({'v':1,'id':'vcloud1','name':'desde la nube','at':1700000000000,'n':5,'json':planjson,'auto':0}))
     ed.ctx.add_init_script(STUB)

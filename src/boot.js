@@ -1,11 +1,14 @@
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
-function saveStatusText(){return dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo")}
+function saveStatusText(){
+  var t=dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo");
+  return SLOT>1?"Plano "+SLOT+" (pestaña aparte) · "+t.charAt(0).toLowerCase()+t.slice(1):t;
+}
 function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText()}
-function saveLocal(at){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+"-at",String(at||Date.now()))}catch(_){}}
-function localAt(){try{return Number(localStorage.getItem(KEY+"-at"))||0}catch(_){return 0}}
+function saveLocal(at){try{localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()))}catch(_){}}
+function localAt(){try{return Number(localStorage.getItem(PKEY+"-at"))||0}catch(_){return 0}}
 function loadLocal(){
-  try{var j=localStorage.getItem(KEY);if(j){var st=ensureShape(JSON.parse(j));if(st)return st}}catch(_){}
+  try{var j=localStorage.getItem(PKEY);if(j){var st=ensureShape(JSON.parse(j));if(st)return st}}catch(_){}
   return null;
 }
 function scheduleDbSave(force){
@@ -70,7 +73,8 @@ function initCaps(){
   if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){DL=webDownloads();dlAsked=true;SITE=true;return}
   dbState="wait";
   var to=setTimeout(function(){if(dbState==="wait"){dbState="local";setSaveSt()}},10000);
-  Promise.resolve().then(function(){return claude.use("db")}).then(function(db){
+  if(SLOT>1){clearTimeout(to);dbState="local";setSaveSt()}      // la nube guarda un solo plano: es el de la primera pestaña
+  else Promise.resolve().then(function(){return claude.use("db")}).then(function(db){
     if(!db){clearTimeout(to);dbState="local";setSaveSt();return}
     DB=db;
     var done=false,unsub=null;
@@ -100,7 +104,7 @@ function boot(){
   stage=$("stage");svgEl=$("svg");
   simLoad();
   var st=loadLocal();
-  S=st||planoEjemplo();resetHistory();
+  S=st||(SLOT>1?slotBlank():planoEjemplo());resetHistory();      // una pestaña que no es la primera empieza con su plano en blanco
   vLoadLocal();mcLoadLocal();
   loadLayers();loadMeasPrefs();prLoad();fdLoad();
   gBg=el(svgEl,"g",{id:"gBg"});gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
@@ -155,7 +159,7 @@ function boot(){
         else if(otra)fitBox(planBox());else{clampView();applyView()}
       }
     }else if(nuevo&&stage&&stage.clientWidth)mosFit(14);   // se agregó o se borró una hoja que cambia cuáles se ven
-    render();renderInsp();updateUndo();updateBadge();renderHojas();recUI();
+    render();renderInsp();updateUndo();updateBadge();renderHojas();recUI();slotTitle();
     if(listOn)refreshList();
     if(user){userEdited=true;saveLocal();scheduleDbSave()}
   };
@@ -171,18 +175,20 @@ function boot(){
   try{render();updateUndo();updateBadge();layersUI();renderHojas();recUI()}
   catch(err){
     /* si lo guardado viniera dañado, se aparta una copia y se arranca con el plano de ejemplo */
-    try{localStorage.setItem(KEY+"-danado",localStorage.getItem(KEY)||"")}catch(_){}
-    S=planoEjemplo();resetHistory();sel=null;ms=null;
+    try{localStorage.setItem(PKEY+"-danado",localStorage.getItem(PKEY)||"")}catch(_){}
+    S=SLOT>1?slotBlank():planoEjemplo();resetHistory();sel=null;ms=null;
     render();updateUndo();updateBadge();
   }
   atInit();   // el botón atrás del teléfono cierra de a una lo que esté abierto
   initCaps();
+  slotTitle();slotSyncBind();setTimeout(slotAviso,500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
   }
   if(!st)setHint(COARSE?"Un dedo desplaza el plano. Para mover una pieza, mantenla presionada un momento":"Toca un símbolo para moverlo",6500);
   window.__plano={
     state:function(){return JSON.stringify(S)},
+    slot:function(){return{n:SLOT,key:PKEY,shared:SLOT_SHARED}},
     fuera:function(){return dibujoFuera()},traer:traerDibujo,
     unidad:function(){return{un:unKey(),dc:unDec(),zc:unZeros(),ab:unAb()}},
     lenText:function(u){return lenText(u)},
@@ -295,4 +301,4 @@ function boot(){
   };
   window.__booted=true;
 }
-boot();
+slotPick(boot);      // primero se elige la casilla de esta pestaña (cuál plano le toca) y luego arranca

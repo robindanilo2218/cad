@@ -129,6 +129,7 @@ function arPaintA(box){
   vDlgOpen=true;vRedraw=draw;
   box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
   box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
+  var otros=h("div",{});box.appendChild(otros);slotLista(otros);        // otros planos de este aparato (una pestaña por plano), si los hay
   box.appendChild(h("div",{class:"sec",text:"Versiones guardadas"}));
   box.appendChild(list);draw();
   var det=h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]);
@@ -154,9 +155,14 @@ function openArchivo(tab){
     if(AR.tab==="g")arPaintG(body);else arPaintA(body);
     body.appendChild(h("p",{class:"msg",id:"arMsg"}));
   }
+  /* cada pestaña del navegador trabaja con su plano: se dice cuál es este y qué otros hay guardados en el aparato */
+  var pest=h("p",{class:"fine"});
+  pest.hidden=SLOT<2;
+  if(SLOT>1)pest.textContent=SLOT_SHARED?"Ojo: ya hay "+SLOT_MAX+" planos abiertos, así que este comparte el plano "+SLOT+" con otra pestaña.":"Este es el plano "+SLOT+": esta pestaña trabaja aparte de las demás. Los otros planos de este aparato están en «Abrir».";
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Guardar y abrir"}),
     h("p",{class:"fine",text:"Tu plano ya se guarda solo, en este aparato"+(dbReady?" y en la nube":"")+". Aquí sacas una copia, guardas una versión, abres otra o lo mandas."}),
+    pest,
     seg,body,
     h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])
   ]));

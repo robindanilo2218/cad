@@ -439,6 +439,18 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Dos planos a la vez: una pestaña, un plano
+
+- Abre la página en otra pestaña (o ventana) del navegador y esa pestaña trabaja su propio plano, guardado aparte: lo que hagas en una no cambia la otra
+- La primera pestaña es el plano 1 (el de siempre); las demás empiezan en blanco como plano 2, 3 y 4 (hasta cuatro a la vez), con la unidad y los decimales del plano 1
+- El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador: «Casa Pérez · Editor de plano eléctrico (2)»
+- Cerrar una pestaña no borra su plano: queda guardado y la próxima pestaña que se abra lo toma; recargar devuelve cada pestaña a su plano
+- Guardar y abrir › Abrir › «Otros planos de este aparato»: ves los demás, pasas esta pestaña a uno con «Abrir aquí» o borras los que no quieras (el plano 1 no se borra)
+- Las versiones, los machotes y los precios son de todos los planos y las pestañas se avisan entre sí; la nube guarda solo el plano 1
+- En un navegador sin «Web Locks» (muy viejo) todo sigue como antes: un solo plano para todas las pestañas
+
+---
+
 ## Qué sigue
 
 - La hoja de ruta está en HOJA_DE_RUTA.md: lo que ya se hizo y lo anotado para después (la nube)

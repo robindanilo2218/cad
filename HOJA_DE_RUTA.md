@@ -139,6 +139,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Recorrido por pieza: en la tarjeta de cada pieza con circuito (y en la del tablero), «Ver:» dibuja en el plano solo su trayecto del tablero hasta ella con los metros, solo su circuito o todos los recorridos (con las barras completas, dentro del cuadro «Circuito»); es solo para mirar (no cambia el plano ni sale en el PDF)
 - Solo el plano, barras compactas y abanico para ver más plano; botón «Solo plano» / «Ver barras» a la vista, arriba a la derecha del plano
 - Piscina y exterior: piscina rectangular, ovalada y en L, jacuzzi, chapoteadero, carro, parrilla, árbol y rancho, como dibujos de fábrica con borde, escalones y olas
+- Una pestaña, un plano: cada pestaña del navegador trabaja su propio plano (hasta cuatro a la vez, cada uno guardado aparte, sin pisarse); la primera es el plano 1 de siempre y las demás empiezan en blanco con la unidad del 1; la casilla se reserva con Web Locks y se libera al cerrar la pestaña; el nombre del proyecto sale en el título de la pestaña; «Guardar y abrir › Abrir › Otros planos de este aparato» para pasar a otro o borrarlo; versiones, machotes y precios compartidos con aviso entre pestañas (`src/pestanas.js`)
 - Casa de cuatro niveles como plano de arranque, con luminarias, tomas, 240 V, GFCI, tablero, medidor y circuitos; menú ⋯ › «Volver al plano de ejemplo» (pide confirmar, guarda respaldo y se puede deshacer); lo ya guardado no se pisa; el croquis viejo sigue disponible como archivo .json
 
 ---
@@ -153,7 +154,6 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Siguiente: lo que pediste
 
-- Una pestaña, un plano: que cada pestaña del navegador guarde su propio plano sin pisar la otra
 - Terreno: linderos con medidas y la distancia del 0,0 a su esquina
 - Techo a una o dos aguas en el cálculo de bajadas (altura en el primer borde y al centro)
 - Tubo siguiendo las paredes en vez de cruzar por el medio de la habitación
@@ -168,6 +168,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - La foto de fondo y las marcas de «Capas» viven en el aparato: no viajan en la copia del plano
 - La foto de fondo no sale en el PDF salvo que se pida
 - El tamaño fijo y las marcas solo cambian lo que ves en la pantalla: el PDF, la Lista y las hojas vecinas salen al tamaño del plano
+- Cada pestaña del navegador es un plano (hasta 4); la nube guarda solo el plano 1, y los planos de las demás casillas viven en el aparato (ocupan espacio hasta que los borres en «Guardar y abrir › Abrir»); si dos ventanas tienen la misma casilla (navegador sin Web Locks) se vuelven a pisar como antes
 - Con la escala chica (1:200 o menos) el grueso de las paredes y el tamaño de los símbolos y textos son los mismos en el papel, así que se ven más grandes frente al dibujo; y las medidas se redondean a unos milímetros (conviene mostrar 1 decimal)
 
 ---

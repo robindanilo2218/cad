@@ -72,6 +72,8 @@ with sync_playwright() as p:
     if CHROME: kw['executable_path'] = CHROME
     b = p.chromium.launch(**kw)
     ctx = b.new_context(viewport={'width': 390, 'height': 740}, has_touch=True, is_mobile=True)
+    # barra de siempre (el menú ⋯ a la vista): esta prueba abre el menú «Instalar en este aparato»
+    ctx.add_init_script('try{var pk="plano-editor-v1-pantalla",po=JSON.parse(localStorage.getItem(pk)||"{}");if(po.dock==null){po.dock=0;localStorage.setItem(pk,JSON.stringify(po))}}catch(e){}')
     pg = ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -193,6 +195,7 @@ with sync_playwright() as p:
     b2 = p.chromium.launch(**kw)
     c2 = b2.new_context(viewport={'width': 390, 'height': 740}, has_touch=True, is_mobile=True,
                         user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1')
+    c2.add_init_script('try{var pk="plano-editor-v1-pantalla",po=JSON.parse(localStorage.getItem(pk)||"{}");if(po.dock==null){po.dock=0;localStorage.setItem(pk,JSON.stringify(po))}}catch(e){}')
     p2 = c2.new_page(); errs_file = []
     p2.on('pageerror', lambda e: errs_file.append(str(e)))
     p2.on('console', lambda m: errs_file.append(m.text) if m.type == 'error' else None)
