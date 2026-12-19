@@ -226,6 +226,7 @@ Sitio previsto: **plano.crgm.systems**
 
 - La tira de arriba del plano tiene una hoja por nivel: toca una para verla y «+ Nivel» para agregar otra
 - Toca la hoja abierta para cambiarle el nombre, copiarla, moverla o borrarla
+- Arriba de esa ventana está «Imprimir y PDF»: «Vista previa e imprimir…», «Guardar PDF» y «Compartir…» (las mismas ventanas de «Guardar y abrir»)
 - Ahí mismo eliges el papel: carta, doble carta, grande o extra grande, vertical u horizontal
 - Y la escala de esa hoja: 1:20, 1:50, 1:100, 1:200 o 1:500 (en pies y pulgadas, 1/4" = 1' y las demás de arquitectura), otra que escribas (de 1:10 a 1:1000) o «Meter todo en la hoja», que escoge la escala redonda más grande en la que todo cabe, centrado y debajo del título
 - Cambiar la escala achica o agranda el dibujo: las medidas no cambian, solo cuánto papel ocupan; sirve para mostrar todo un terreno en la misma hoja

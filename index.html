@@ -10781,9 +10781,16 @@ function openHojas(note,bad){
   }
   escIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();escCustom()}});
   var msg=h("p",{class:"msg"+(bad?" bad":""),text:note||""});
+  /* imprimir y PDF: se busca aquí, junto al papel y la escala (las mismas ventanas que en «Guardar y abrir» y en el menú) */
+  var pr=[mkBtn("Vista previa e imprimir…","on",function(){openVista()},"Ver las hojas como saldrán en el papel, con zoom fijo, y mandarlas a la impresora")];
+  if(DL||!dlAsked)pr.push(mkBtn("Guardar PDF","",function(){close();exportPDF()},"Guardar el plano y la lista, todas las hojas, en un archivo PDF"));
+  pr.push(mkBtn("Compartir…","",function(){openCompartir()},"Mandar el PDF o la copia del plano por WhatsApp, correo o lo que tengas"));
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Hojas del plano"}),
     h("p",{text:"Cada hoja es un nivel (planta baja, segundo piso, azotea…) o una vista aparte. La Lista y el PDF suman todas las hojas."}),
+    h("div",{class:"sec",text:"Imprimir y PDF"}),
+    h("div",{class:"acts l"},pr),
+    h("p",{class:"fine",text:"La vista previa muestra cada hoja con el papel y la escala de abajo, con zoom fijo (100 % = tamaño real) para imprimir."}),
     h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
     h("div",{class:"vrow"},[nameIn]),
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
