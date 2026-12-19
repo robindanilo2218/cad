@@ -184,6 +184,7 @@ function renderHojas(){
     bar.appendChild(vg);
   }
   if(onBtn)bar.scrollLeft=Math.max(0,onBtn.offsetLeft-60);
+  dkHoja();                  // el icono de la barra mínima lleva el número de la hoja
 }
 
 /* ---------- pantalla «Hojas y tamaño del papel» ---------- */

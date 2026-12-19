@@ -128,6 +128,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Vista previa de impresión con zoom fijo (25–300 %, 100 % = papel real), hoja por hoja, papel, escala 1:NN, tamaño de símbolos en el papel y botones Guardar PDF / Compartir / Imprimir
 - Muebles con despiece: selector «Con despiece» (plantillas y mis muebles, con sus piezas antes de poner), «Clonar y editar» en el mueble puesto y en la biblioteca, despiece corto en la ficha de Mis símbolos, «Diseñar» y «Despiece plano» en la tira Muebles
 - Barra mínima sin columna de botones a la derecha: zoom, ver todo, 0,0, cuadrícula y tamaño fijo pasan a la tira del engranaje; solo se asoma «Volver a la hoja» cuando te sales
+- Icono de «Hojas»: una hoja con esquina doblada y el número de la hoja actual (antes eran dos hojas encimadas y se confundía con «copiar»)
 - Tarjeta de la pieza por páginas en la barra mínima: pestañas Pieza / Medidas / Mover / Estilo / Altura / Recorrido, deslizar a los lados, Duplicar y Borrar en el encabezado; «Recorrido» con circuito, tablero, metros de tubo hasta la pieza y «Ver el recorrido»
 - Solo el plano, barras compactas y abanico para ver más plano; botón «Solo plano» / «Ver barras» a la vista, arriba a la derecha del plano
 - Piscina y exterior: piscina rectangular, ovalada y en L, jacuzzi, chapoteadero, carro, parrilla, árbol y rancho, como dibujos de fábrica con borde, escalones y olas

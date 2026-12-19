@@ -34,7 +34,7 @@ var DKI={
   fil:'<path d="M3 9h4v6H3zM10 9h4v6h-4zM17 9h4v6h-4z"/>',
   dis:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
   me:'<path d="M3 9h18v6H3z"/><path d="M7 9v3M11 9v2M15 9v3M19 9v2"/>',
-  hoj:'<path d="M8 4h9a1 1 0 0 1 1 1v12"/><rect x="5" y="7" width="11" height="13" rx="1.5"/>',
+  hoj:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
   cap2:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'
 };
 var DKCAT=[
@@ -56,6 +56,18 @@ function dkGearPath(){
   return'<path d="'+p+'Z"/><circle cx="12" cy="12" r="3"/>';
 }
 function dkSvg(inner,cls){return'<svg class="'+(cls||"st")+'" viewBox="0 0 24 24" aria-hidden="true">'+inner+'</svg>'}
+/* el icono de Hojas: una hoja de papel con su esquina doblada y el número de la hoja donde estás (como «hoja 1 de 4» en la vista previa) */
+function dkHojaN(){return S&&S.hojas?(S.cur||0)+1:1}
+function dkHojaIc(n){
+  var t=n>9?"9+":String(n),g=t.length>1;
+  return DKI.hoj+'<text x="12.5" y="'+(g?17.2:18.1)+'" text-anchor="middle" font-size="'+(g?8.4:10.6)+'" font-weight="800" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" fill="currentColor" stroke="none">'+t+'</text>';
+}
+function dkHoja(){
+  var b=$("dtH");if(!b)return;
+  var n=dkHojaN(),s=b.querySelector("svg"),tt=S&&S.hojas?S.hojas.length:1;
+  if(s&&s.getAttribute("data-n")!==String(n)){s.innerHTML=dkHojaIc(n);s.setAttribute("data-n",String(n))}
+  b.setAttribute("aria-label","Hojas del plano: estás en la hoja "+n+" de "+tt);
+}
 function dkDom(id){var e=$(id),s=e&&e.querySelector("svg");return s?s.innerHTML:""}
 function dkClosest(e,cls){while(e&&e.nodeType===1){if(e.classList&&e.classList.contains(cls))return e;e=e.parentNode}return null}
 function dockOn(){
@@ -119,7 +131,7 @@ function dkData(cat){
        dkA("Tam. fijo",dkDom("zLock"),function(){lockToggle()},{keep:1,on:function(){return sfOn()}}),
        dkA("Capas",DKI.cap,function(){var b=$("layBtn");if(b)b.click()}),
        dkA("Solo plano",DKI.solo,function(){soloSet(true)})],
-      [dkA("Hojas",DKI.hoj,function(){openHojas()}),
+      [dkA("Hojas",dkHojaIc(dkHojaN()),function(){openHojas()}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
        dkA("Foto fondo",DKI.fot,function(){openFondo()})],
       [dkA("Compartir",DKI.sha,function(){openCompartir()}),
@@ -220,7 +232,7 @@ function dockBuild(){
   }
   tb("dtU","Atrás: deshace lo último",dkSvg(dkDom("bUndo")),function(){$("bUndo").click()});
   tb("dtR","Adelante: vuelve a poner lo que deshiciste",dkSvg(dkDom("bRedo")),function(){$("bRedo").click()});
-  tb("dtH","Hojas del plano",dkSvg(DKI.hoj),function(){dkTop(!DK.top)});
+  tb("dtH","Hojas del plano",dkSvg(dkHojaIc(dkHojaN())),function(){dkTop(!DK.top)});
   var tl=tb("dtL","Lista de materiales",dkSvg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')+'<b>0</b>',function(){showTab("list")});
   tb("dtM","Más opciones",dkSvg('<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'),function(){$("bMenu").click()});
   vp.appendChild(tp);
