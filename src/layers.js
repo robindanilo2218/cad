@@ -1,8 +1,10 @@
 /* ================= CAPAS: bloquear u ocultar tipos de piezas mientras se edita =================
    Bloqueada: se ve tenue y no se puede tocar (así no se selecciona por error).
    Oculta: no se dibuja en pantalla. Ninguna de las dos cambia el plano, la lista ni el PDF.
-   Capas propias: cada grupo con nombre también se puede ocultar o bloquear (lo guardado queda en este aparato). */
-var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"],["ter","Terreno"]];
+   Capas propias: cada grupo con nombre también se puede ocultar o bloquear (lo guardado queda en este aparato).
+   «Título» es el título, el subtítulo, las notas y la firma de la hoja (los textos de la hoja); «Textos» son los demás. «Solo el plano» bloquea
+   el título y los cuartos de un toque, y «Mover el plano» (las cuatro flechas) mueve todo lo que no esté bloqueado ni oculto. */
+var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["tit","Título"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"],["ter","Terreno"]];
 var LKEY=KEY+"-capas";
 function layerName(k){for(var i=0;i<LAYERS.length;i++)if(LAYERS[i][0]===k)return LAYERS[i][1];return k}
 function loadLayers(){
@@ -33,7 +35,7 @@ function grpFlag(g){
 /* ¿se ve (any) o se puede tocar la pieza, según su grupo? */
 function grpOn(o,any){var r=o&&o.g?grpFlag(o.g):null;return!r||(!r.h&&(any||!r.l))}
 /* ¿se ve y se puede tocar esta pieza de tipo k, por su capa y por su grupo? */
-function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):(k==="dim"&&o.ar?"fle":k),any)&&grpOn(o,any)}
+function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):(k==="dim"&&o.ar?"fle":(k==="txt"&&o.ch?"tit":k)),any)&&grpOn(o,any)}
 function grpActive(){
   if(!Object.keys(LAY.grp).length)return[];
   return gAll().filter(function(x){return x.name&&grpFlag(x.g)});
@@ -83,7 +85,10 @@ function layerListed(k){
   return k.indexOf("tub")!==0||!!LAY.hide[k]||!!LAY.lock[k]||pipeUsed(k.slice(3));
 }
 function layerPreset(only){
-  LAYERS.forEach(function(L){var k=L[0],libre=!only||k===only||(only==="sym"&&k==="box")||!layerListed(k);LAY.lock[k]=libre?0:1;LAY.hide[k]=0});
+  LAYERS.forEach(function(L){
+    var k=L[0],libre=only==="plano"?(k!=="tit"&&k!=="room"):(!only||k===only||(only==="sym"&&k==="box")||(only==="txt"&&k==="tit")||!layerListed(k));   // «plano»: solo el título y los cuartos quedan bloqueados
+    LAY.lock[k]=libre?0:1;LAY.hide[k]=0;
+  });
   if(!only)LAY.grp={};   // «Todo libre» también suelta los grupos
   layersChanged();
 }
@@ -112,11 +117,22 @@ function layersUI(){
     mkBtn(S.par.bx?"Visibles":"Mostrar","mini"+(S.par.bx?" on":""),cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4")
   ]));
   pn.appendChild(h("div",{class:"lp"},[
+    mkBtn("Solo el plano","mini",function(){layerPreset("plano")},"Bloquear el título y los cuartos para tocar o mover solo el plano"),
     mkBtn("Solo símbolos","mini",function(){layerPreset("sym")}),
     mkBtn("Solo textos","mini",function(){layerPreset("txt")}),
     mkBtn("Todo libre","mini",function(){layerPreset(null)})
   ]));
-  pn.appendChild(h("p",{class:"fine",text:"Bloqueada: se ve tenue y no se puede tocar. Ocultar y bloquear son solo para trabajar: el PDF y la lista salen completos."}));
+  /* mover el plano: las cuatro flechas mueven lo que no esté bloqueado ni oculto (cuánto, escrito, en la unidad pequeña del plano) */
+  var ai=h("input",{type:"text",inputmode:"decimal",class:"num sm","aria-label":"Cuánto mover el plano, en "+unSmallName()});
+  ai.value=adjAmt;
+  ai.addEventListener("input",function(){adjAmt=ai.value});
+  ai.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ai.blur()}});
+  var mvr=[ai,h("span",{class:"un",text:unSmall()})];
+  [["l","←","izquierda"],["r","→","derecha"],["u","↑","arriba"],["d","↓","abajo"]].forEach(function(d){
+    var b=mkBtn(d[1],"sq ar",function(){moveUnlocked(d[0])},"Mover el plano hacia "+d[2]);b.setAttribute("data-d",d[0]);mvr.push(b);
+  });
+  pn.appendChild(h("div",{class:"lr lm"},[h("span",{class:"lt",text:"Mover el plano"})].concat(mvr)));
+  pn.appendChild(h("p",{class:"fine",text:"Bloqueada: se ve tenue y no se puede tocar. Ocultar y bloquear son solo para trabajar: el PDF y la lista salen completos. «Mover el plano» mueve todo lo que no esté bloqueado ni oculto (con «Solo el plano» se quedan quietos el título y los cuartos); la foto de fondo se queda."}));
   layFit();
 }
 /* el panel nunca queda debajo de la tarjeta de la pieza elegida: si no cabe, se desplaza por dentro */
@@ -146,4 +162,25 @@ function toggleLayers(){
   var pn=$("layers");
   pn.hidden=!pn.hidden;
   if(!pn.hidden){closeMenu();layersUI()}
+}
+
+/* ---------- mover el plano: todo lo que no esté bloqueado ni oculto, en las cuatro direcciones ----------
+   Paredes (las ventanas y puertas van con su pared), símbolos, textos (el título de la hoja solo si su capa está libre), medidas y flechas, cuartos,
+   muebles, tubería de agua y terreno. Lo bloqueado se queda. La foto de fondo no se mueve (así se puede acomodar el dibujo sobre ella). */
+function moveUnlocked(d){
+  var cm=parseCm(adjAmt);
+  if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
+  var u=cm*S.ppm/100,v=dirVec(d),dx=r1(v[0]*u),dy=r1(v[1]*u),n=0;
+  if(!dx&&!dy){toast("Esa distancia es muy chica para el plano");return}
+  function mv(o,a,b){o[a]=r1(o[a]+dx);o[b]=r1(o[b]+dy);n++}
+  if(layerOn("wall",false))Object.keys(S.nodes).forEach(function(k){mv(S.nodes[k],"x","y")});
+  S.syms.forEach(function(s){if(objOn("sym",s,false))mv(s,"x","y")});
+  S.txts.forEach(function(t){if(objOn("txt",t,false))mv(t,"x","y")});
+  S.dims.forEach(function(q){if(objOn("dim",q,false)){mv(q,"x1","y1");q.x2=r1(q.x2+dx);q.y2=r1(q.y2+dy)}});
+  rooms().forEach(function(r){if(objOn("room",r,false))mv(r,"x","y")});
+  objsList().forEach(function(o){if(objOn("obj",o,false))mv(o,"x","y")});
+  (S.pipes||[]).forEach(function(q){if(layerOn(pipeLay(q),false)){mv(q,"x1","y1");q.x2=r1(q.x2+dx);q.y2=r1(q.y2+dy)}});
+  if(terrAny()&&layerOn("ter",false)){terrShift(dx,dy);n++}
+  if(!n){toast("Todo está bloqueado u oculto: no hay nada que mover. Revisa «Capas»");return}
+  if(commit())toast("Plano movido hacia "+(d==="l"?"la izquierda":d==="r"?"la derecha":d==="u"?"arriba":"abajo"),"Deshacer",undo);
 }

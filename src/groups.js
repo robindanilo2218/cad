@@ -102,7 +102,7 @@ function inRect(p,r){return!!p&&p.x>=r.x0&&p.x<=r.x1&&p.y>=r.y0&&p.y<=r.y1}
 function marqueeItems(a,b){
   var r={x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)},out=[];
   MKINDS.forEach(function(k){
-    if(k!=="sym"&&k!=="dim"&&!layerOn(k,false))return;
+    if(k!=="sym"&&k!=="dim"&&k!=="txt"&&!layerOn(k,false))return;      // símbolos, medidas y textos se miran pieza por pieza (el título de la hoja tiene su capa)
     (S[OBJCOLL[k]]||[]).forEach(function(o){
       var hit;
       if(!objOn(k,o,false))return;
@@ -131,7 +131,7 @@ function msToggle(hit){
 function msAll(){
   var out=[];
   MKINDS.forEach(function(k){
-    if(k!=="sym"&&k!=="dim"&&!layerOn(k,false))return;
+    if(k!=="sym"&&k!=="dim"&&k!=="txt"&&!layerOn(k,false))return;      // símbolos, medidas y textos se miran pieza por pieza (el título de la hoja tiene su capa)
     (S[OBJCOLL[k]]||[]).forEach(function(o){if(!objOn(k,o,false))return;out.push({kind:k,id:o.id})});
   });
   selectMulti(out,true);

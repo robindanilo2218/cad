@@ -157,6 +157,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #layers .ln{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #layers .lsec{font-size:12px;font-weight:700;color:var(--mut);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
 #layers .lp{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+#layers .lm{flex-wrap:wrap;gap:4px}
+#layers .lm .lt{flex:1 1 100%;font-size:14px;font-weight:600}
+#layers .lm input.num{width:56px;height:34px;padding:0 4px;text-align:center;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:15px;color:var(--text)}
+#layers .lm .un{font-size:13px;color:var(--mut);margin-right:4px}
 #layers .fine{font-size:12px;color:var(--mut);margin:2px 0 0;line-height:1.35}
 #insp{position:absolute;left:8px;right:56px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px rgba(20,30,50,.22)}
 #insp[hidden],#hint[hidden],#dlg textarea[hidden],#toast[hidden],#menu[hidden],#dlg[hidden],#viewList[hidden],#viewPlan[hidden],#tools[hidden]{display:none}
@@ -1973,7 +1977,8 @@ function drawPlan(g,screen){
   gl=layer("dim");if(gl)each(gl,"dim",S.dims.filter(function(d){return!d.ar}),function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
   if(terrAny()){gl=layer("ter");if(gl)drawTerrLabels(gl)}
-  gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
+  gl=layer("txt");if(gl)each(gl,"txt",S.txts.filter(function(t){return!t.ch}),function(q,t){drawText(q,t)});
+  gl=layer("tit");if(gl)each(gl,"tit",S.txts.filter(function(t){return t.ch}),function(q,t){drawText(q,t)});      // el título, subtítulo, notas y firma de la hoja
   gl=layer("rec");if(gl)drawRecorrido(gl,screen);
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show,screen);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim,screen)}
   gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){symDraw(q,s,refs,screen)});
@@ -6688,6 +6693,7 @@ function objLayer(kind,id){
   if(kind==="sym"){var o=symById(id);return o?symLay(o.t):"sym"}
   if(kind==="pipe"){var po=objOf("pipe",id);return pipeLay(po)}
   if(kind==="dim"){var dd=objOf("dim",id);return dd&&dd.ar?"fle":"dim"}
+  if(kind==="txt"){var tx=objOf("txt",id);return tx&&tx.ch?"tit":"txt"}
   return kind;
 }
 function pickObj(p,any){
@@ -6701,9 +6707,7 @@ function pickObj(p,any){
   }
   if(best)return best;
   var pad=Math.max(3,6/k);
-  if(layerOn("txt",any)){
-    for(i=S.txts.length-1;i>=0;i--)if(grpOn(S.txts[i],any)&&hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};
-  }
+  for(i=S.txts.length-1;i>=0;i--)if(objOn("txt",S.txts[i],any)&&hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};   // el título de la hoja tiene su capa («Título»)
   var tl=Math.max(8,13/k);
   if(layerOn("dim",any)){
     bd=tl;
@@ -8141,8 +8145,10 @@ function openVersions(){
 /* ================= CAPAS: bloquear u ocultar tipos de piezas mientras se edita =================
    Bloqueada: se ve tenue y no se puede tocar (así no se selecciona por error).
    Oculta: no se dibuja en pantalla. Ninguna de las dos cambia el plano, la lista ni el PDF.
-   Capas propias: cada grupo con nombre también se puede ocultar o bloquear (lo guardado queda en este aparato). */
-var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"],["ter","Terreno"]];
+   Capas propias: cada grupo con nombre también se puede ocultar o bloquear (lo guardado queda en este aparato).
+   «Título» es el título, el subtítulo, las notas y la firma de la hoja (los textos de la hoja); «Textos» son los demás. «Solo el plano» bloquea
+   el título y los cuartos de un toque, y «Mover el plano» (las cuatro flechas) mueve todo lo que no esté bloqueado ni oculto. */
+var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["tit","Título"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"],["ter","Terreno"]];
 var LKEY=KEY+"-capas";
 function layerName(k){for(var i=0;i<LAYERS.length;i++)if(LAYERS[i][0]===k)return LAYERS[i][1];return k}
 function loadLayers(){
@@ -8173,7 +8179,7 @@ function grpFlag(g){
 /* ¿se ve (any) o se puede tocar la pieza, según su grupo? */
 function grpOn(o,any){var r=o&&o.g?grpFlag(o.g):null;return!r||(!r.h&&(any||!r.l))}
 /* ¿se ve y se puede tocar esta pieza de tipo k, por su capa y por su grupo? */
-function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):(k==="dim"&&o.ar?"fle":k),any)&&grpOn(o,any)}
+function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):(k==="dim"&&o.ar?"fle":(k==="txt"&&o.ch?"tit":k)),any)&&grpOn(o,any)}
 function grpActive(){
   if(!Object.keys(LAY.grp).length)return[];
   return gAll().filter(function(x){return x.name&&grpFlag(x.g)});
@@ -8223,7 +8229,10 @@ function layerListed(k){
   return k.indexOf("tub")!==0||!!LAY.hide[k]||!!LAY.lock[k]||pipeUsed(k.slice(3));
 }
 function layerPreset(only){
-  LAYERS.forEach(function(L){var k=L[0],libre=!only||k===only||(only==="sym"&&k==="box")||!layerListed(k);LAY.lock[k]=libre?0:1;LAY.hide[k]=0});
+  LAYERS.forEach(function(L){
+    var k=L[0],libre=only==="plano"?(k!=="tit"&&k!=="room"):(!only||k===only||(only==="sym"&&k==="box")||(only==="txt"&&k==="tit")||!layerListed(k));   // «plano»: solo el título y los cuartos quedan bloqueados
+    LAY.lock[k]=libre?0:1;LAY.hide[k]=0;
+  });
   if(!only)LAY.grp={};   // «Todo libre» también suelta los grupos
   layersChanged();
 }
@@ -8252,11 +8261,22 @@ function layersUI(){
     mkBtn(S.par.bx?"Visibles":"Mostrar","mini"+(S.par.bx?" on":""),cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4")
   ]));
   pn.appendChild(h("div",{class:"lp"},[
+    mkBtn("Solo el plano","mini",function(){layerPreset("plano")},"Bloquear el título y los cuartos para tocar o mover solo el plano"),
     mkBtn("Solo símbolos","mini",function(){layerPreset("sym")}),
     mkBtn("Solo textos","mini",function(){layerPreset("txt")}),
     mkBtn("Todo libre","mini",function(){layerPreset(null)})
   ]));
-  pn.appendChild(h("p",{class:"fine",text:"Bloqueada: se ve tenue y no se puede tocar. Ocultar y bloquear son solo para trabajar: el PDF y la lista salen completos."}));
+  /* mover el plano: las cuatro flechas mueven lo que no esté bloqueado ni oculto (cuánto, escrito, en la unidad pequeña del plano) */
+  var ai=h("input",{type:"text",inputmode:"decimal",class:"num sm","aria-label":"Cuánto mover el plano, en "+unSmallName()});
+  ai.value=adjAmt;
+  ai.addEventListener("input",function(){adjAmt=ai.value});
+  ai.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ai.blur()}});
+  var mvr=[ai,h("span",{class:"un",text:unSmall()})];
+  [["l","←","izquierda"],["r","→","derecha"],["u","↑","arriba"],["d","↓","abajo"]].forEach(function(d){
+    var b=mkBtn(d[1],"sq ar",function(){moveUnlocked(d[0])},"Mover el plano hacia "+d[2]);b.setAttribute("data-d",d[0]);mvr.push(b);
+  });
+  pn.appendChild(h("div",{class:"lr lm"},[h("span",{class:"lt",text:"Mover el plano"})].concat(mvr)));
+  pn.appendChild(h("p",{class:"fine",text:"Bloqueada: se ve tenue y no se puede tocar. Ocultar y bloquear son solo para trabajar: el PDF y la lista salen completos. «Mover el plano» mueve todo lo que no esté bloqueado ni oculto (con «Solo el plano» se quedan quietos el título y los cuartos); la foto de fondo se queda."}));
   layFit();
 }
 /* el panel nunca queda debajo de la tarjeta de la pieza elegida: si no cabe, se desplaza por dentro */
@@ -8286,6 +8306,27 @@ function toggleLayers(){
   var pn=$("layers");
   pn.hidden=!pn.hidden;
   if(!pn.hidden){closeMenu();layersUI()}
+}
+
+/* ---------- mover el plano: todo lo que no esté bloqueado ni oculto, en las cuatro direcciones ----------
+   Paredes (las ventanas y puertas van con su pared), símbolos, textos (el título de la hoja solo si su capa está libre), medidas y flechas, cuartos,
+   muebles, tubería de agua y terreno. Lo bloqueado se queda. La foto de fondo no se mueve (así se puede acomodar el dibujo sobre ella). */
+function moveUnlocked(d){
+  var cm=parseCm(adjAmt);
+  if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
+  var u=cm*S.ppm/100,v=dirVec(d),dx=r1(v[0]*u),dy=r1(v[1]*u),n=0;
+  if(!dx&&!dy){toast("Esa distancia es muy chica para el plano");return}
+  function mv(o,a,b){o[a]=r1(o[a]+dx);o[b]=r1(o[b]+dy);n++}
+  if(layerOn("wall",false))Object.keys(S.nodes).forEach(function(k){mv(S.nodes[k],"x","y")});
+  S.syms.forEach(function(s){if(objOn("sym",s,false))mv(s,"x","y")});
+  S.txts.forEach(function(t){if(objOn("txt",t,false))mv(t,"x","y")});
+  S.dims.forEach(function(q){if(objOn("dim",q,false)){mv(q,"x1","y1");q.x2=r1(q.x2+dx);q.y2=r1(q.y2+dy)}});
+  rooms().forEach(function(r){if(objOn("room",r,false))mv(r,"x","y")});
+  objsList().forEach(function(o){if(objOn("obj",o,false))mv(o,"x","y")});
+  (S.pipes||[]).forEach(function(q){if(layerOn(pipeLay(q),false)){mv(q,"x1","y1");q.x2=r1(q.x2+dx);q.y2=r1(q.y2+dy)}});
+  if(terrAny()&&layerOn("ter",false)){terrShift(dx,dy);n++}
+  if(!n){toast("Todo está bloqueado u oculto: no hay nada que mover. Revisa «Capas»");return}
+  if(commit())toast("Plano movido hacia "+(d==="l"?"la izquierda":d==="r"?"la derecha":d==="u"?"arriba":"abajo"),"Deshacer",undo);
 }
 
 /* ================= TUBERÍA: agua fría y caliente, drenaje, pluvial y ventilación =================
@@ -8724,7 +8765,7 @@ function inRect(p,r){return!!p&&p.x>=r.x0&&p.x<=r.x1&&p.y>=r.y0&&p.y<=r.y1}
 function marqueeItems(a,b){
   var r={x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)},out=[];
   MKINDS.forEach(function(k){
-    if(k!=="sym"&&k!=="dim"&&!layerOn(k,false))return;
+    if(k!=="sym"&&k!=="dim"&&k!=="txt"&&!layerOn(k,false))return;      // símbolos, medidas y textos se miran pieza por pieza (el título de la hoja tiene su capa)
     (S[OBJCOLL[k]]||[]).forEach(function(o){
       var hit;
       if(!objOn(k,o,false))return;
@@ -8753,7 +8794,7 @@ function msToggle(hit){
 function msAll(){
   var out=[];
   MKINDS.forEach(function(k){
-    if(k!=="sym"&&k!=="dim"&&!layerOn(k,false))return;
+    if(k!=="sym"&&k!=="dim"&&k!=="txt"&&!layerOn(k,false))return;      // símbolos, medidas y textos se miran pieza por pieza (el título de la hoja tiene su capa)
     (S[OBJCOLL[k]]||[]).forEach(function(o){if(!objOn(k,o,false))return;out.push({kind:k,id:o.id})});
   });
   selectMulti(out,true);

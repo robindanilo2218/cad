@@ -332,6 +332,7 @@ function objLayer(kind,id){
   if(kind==="sym"){var o=symById(id);return o?symLay(o.t):"sym"}
   if(kind==="pipe"){var po=objOf("pipe",id);return pipeLay(po)}
   if(kind==="dim"){var dd=objOf("dim",id);return dd&&dd.ar?"fle":"dim"}
+  if(kind==="txt"){var tx=objOf("txt",id);return tx&&tx.ch?"tit":"txt"}
   return kind;
 }
 function pickObj(p,any){
@@ -345,9 +346,7 @@ function pickObj(p,any){
   }
   if(best)return best;
   var pad=Math.max(3,6/k);
-  if(layerOn("txt",any)){
-    for(i=S.txts.length-1;i>=0;i--)if(grpOn(S.txts[i],any)&&hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};
-  }
+  for(i=S.txts.length-1;i>=0;i--)if(objOn("txt",S.txts[i],any)&&hitTxt(S.txts[i],p,pad))return{kind:"txt",id:S.txts[i].id};   // el título de la hoja tiene su capa («Título»)
   var tl=Math.max(8,13/k);
   if(layerOn("dim",any)){
     bd=tl;

@@ -61,12 +61,12 @@ with sync_playwright() as p:
     ok('y la rectangular', 'Caja de registro rectangular 2x4" con tapa ciega' in t1)
     ok('y 2 registros de concreto en el suelo', re.search(r'2\s+Caja de registro de concreto 30x30 cm con tapa \(en el suelo\)', t1) is not None, t1[t1.find('concreto') - 30:t1.find('concreto') + 80])
     ok('sin duplicar las cajas de las piezas (siguen 26 y 9)', re.search(r'26\s+Caja rectangular 2x4', t1) is not None and re.search(r'9\s+Caja octagonal 4', t1) is not None)
-    ok('los registros no cuentan como salidas (tubo y cable no cambian)', 'registro' not in t1[t1.find('B ·'):t1.find('C ·')].lower() if 'B ·' in t1 else True)
+    ok('los registros no cuentan como salidas (tubo y cable no cambian)', 'caja de registro' not in t1[t1.find('B ·'):t1.find('C ·')].lower() if 'B ·' in t1 else True)      # (la fila «Registro cada … m» de los ajustes sí está)
 
     # ---- 4) la capa «Cajas»
     abre_capas()
     rows = pg.eval_on_selector_all('#layers .ln', 'els=>els.map(x=>x.textContent)')
-    ok('el panel trae la capa Cajas', rows == ['Símbolos', 'Cajas', 'Recorrido', 'Textos', 'Medidas', 'Ventanas', 'Paredes', 'Cuartos', 'Muebles', 'Números P y V', 'Caja de cada pieza'], rows)
+    ok('el panel trae la capa Cajas', rows == ['Símbolos', 'Cajas', 'Recorrido', 'Título', 'Textos', 'Medidas', 'Ventanas', 'Paredes', 'Cuartos', 'Muebles', 'Números P y V', 'Caja de cada pieza'], rows)
     e.shot('cajas_capas')
     reg = [s for s in e.S()['syms'] if s['id'] == 'zrg'][0]
     ok('el registro se puede tocar', (pick(reg['x'], reg['y']) or {}).get('id') == 'zrg')

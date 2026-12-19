@@ -226,12 +226,23 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Capas y capas propias
 
-- «Capas» (arriba a la derecha del plano) oculta o bloquea símbolos, cajas, recorrido, textos, medidas, ventanas o paredes mientras editas
+- «Capas» (arriba a la derecha del plano) oculta o bloquea símbolos, cajas, recorrido, título, textos, medidas, ventanas, paredes, cuartos o muebles mientras editas
 - Bloqueada: se ve tenue y no se puede tocar. Oculta: no se dibuja
 - Cada grupo con nombre sale en «Mis grupos» con sus propios botones Ocultar y Bloquear, como una capa más
 - «Todo libre» suelta todo; el número del botón dice cuántas capas están activas
 - Es solo para trabajar: el PDF y la lista salen completos
 - Las marcas se guardan en este aparato
+
+---
+
+## Solo el plano: bloquear el título y moverlo
+
+- «Título» es una capa aparte: el título, el subtítulo, las notas y la firma de la hoja. «Textos» son los demás textos
+- «Solo el plano» (en Capas) bloquea el título y los cuartos de un toque: ya no se eligen con un toque ni entran en «Varias › Todas»
+- «Mover el plano»: escribe cuánto y toca ← → ↑ ↓; se mueve todo lo que no esté bloqueado ni oculto
+- Con «Solo el plano» se quedan quietos el título y los cuartos; con «Todo libre» se mueve todo
+- Mueve paredes (con sus puertas y ventanas), símbolos, textos, medidas, flechas, muebles, tubería y terreno; la foto de fondo se queda
+- Deshacer lo devuelve todo de una vez
 
 ---
 
