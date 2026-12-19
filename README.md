@@ -174,6 +174,8 @@ Sitio previsto: **plano.crgm.systems**
 - Engranaje: solo plano, capas, cuadrícula, tamaño fijo, ver todo, origen 0,0, hojas, cajetín, foto de fondo, compartir, PDF, versiones, ajustes y ayuda
 - Arriba, otra píldora opaca con Atrás, Adelante, Hojas (también deslizándola hacia abajo), Lista y el menú ⋯
 - La tarjeta de la pieza queda arriba de la barra, sin encimarse
+- Con la barra mínima, la tarjeta de una pieza enseña una página a la vez, con pestañitas (Pieza, Medidas o Tamaño, Mover, Estilo, Altura, Recorrido) y se cambia deslizando a los lados; Duplicar, Borrar, Atrás y Adelante quedan en el encabezado
+- «Recorrido» de un símbolo de circuito: circuito, tablero, metros de tubo hasta esa pieza, pastilla, cable y tubo, y «Ver el recorrido», que encuadra todo el trayecto sin que lo tapen la tarjeta ni la barra (y prende la capa Recorrido si estaba oculta)
 - «Solo plano» (botón arriba a la derecha del plano, junto a «Recorrido» y «Capas») esconde las barras; el mismo botón, que pasa a decir «Ver barras», o la rayita de abajo las devuelve
 - Mantén presionado un punto vacío: se abre un abanico con Atrás, Mover, tus herramientas más usadas y Solo plano
 - Barras compactas (Ajustes) y tarjeta de la pieza que se recoge con su flechita

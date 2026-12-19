@@ -101,7 +101,14 @@ function panBusy(on){
 }
 
 /* ---------- la tarjeta de la pieza: se recoge con la flechita ---------- */
-function renderInsp(){renderInspBase();panInsp()}
+function renderInsp(){
+  var tj=tjWant(),a0=adjOpen,t0=tszOpen,box=$("insp");
+  if(box)box.classList.remove("tj");
+  if(tj){adjOpen=true;tszOpen=true}         // en la tarjeta por páginas, «Mover» y «Tamaño» siempre están armados (cada uno en su página)
+  try{renderInspBase()}finally{adjOpen=a0;tszOpen=t0}
+  panInsp();
+  if(tj)tjBuild();
+}
 function panInsp(){
   var box=$("insp");if(!box)return;
   var ti=null,i;

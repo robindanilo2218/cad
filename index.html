@@ -463,6 +463,28 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.dk:not(.solo) #viewPlan #insp:not(.top){bottom:calc(var(--dkh,0px) + 16px + env(safe-area-inset-bottom))}
 #viewPlan #dockWrap,#viewPlan #dockT{transition:opacity .18s}
 #viewPlan.busy #dockWrap,#viewPlan.busy #dockT{opacity:.15}
+/* tarjeta de la pieza por páginas */
+#insp.tj{gap:5px 6px;padding:6px 8px}
+#insp.tj .ti .hb{gap:3px}
+#insp.tj .ti span{flex:0 1 auto;min-width:34px}
+#insp.tj .ti i{flex:1 1 0}
+#insp .tjr{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center}
+#insp .tjr .tjr1{flex:1 1 100%;display:flex;gap:6px;align-items:baseline;font-size:13px}
+#insp .tjr .tjr1 b{color:var(--acc)}
+#insp .tjr .tjr2{flex:1 1 150px;font-size:12px;color:var(--mut);line-height:1.3}
+#insp.tj .ti .hb .bt{flex:none;height:30px;min-width:32px;padding:0 6px;font-size:12.5px}
+#insp.tj .ti .hb .bt.ic{width:32px;padding:0;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+#insp.tj .ti .hb .bt.ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#insp.tj .ti .hb .bt.red{color:#b3141f;border-color:#e7b9bd}
+#insp.tj.min .ti .hb{display:flex}
+#insp .tjt{flex:1 1 100%;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#insp .tjt::-webkit-scrollbar{display:none}
+#insp .tjt .tjb1{flex:none;height:26px;padding:0 8px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--text);font-size:12px;font-weight:600}
+#insp .tjt .tjb1.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#insp .tjb{flex:1 1 100%;min-width:0;touch-action:pan-y}
+#insp .tjp{display:none;flex-wrap:wrap;gap:6px 8px;align-items:center}
+#insp .tjp.on{display:flex}
+#insp .tjp .adjw{border-top:0;padding-top:0}
 #insp .xp{flex:none;width:28px;height:28px;margin-right:2px;border:1px solid var(--line);border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0}
 #insp .xp svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #insp.min>*:not(.ti):not(.keep){display:none!important}
@@ -7289,6 +7311,7 @@ function openHelp(){
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Barra mínima (celular): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico, Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). Hacia abajo la baja y otra vez la esconde. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas, Lista y el menú. Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
+    li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba: Pieza (tipo, nombre y datos), Medidas (o Tamaño en los símbolos), Mover (mover con medidas, a la pared, alinear y girar), Estilo (colores y formas), Altura y Recorrido. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Más pantalla: ","el botón «Solo plano» (arriba a la derecha del plano, junto a «Recorrido» y «Capas»; también en el menú ⋯ o deslizando la barra de herramientas hacia abajo) esconde las barras; para volver, toca «Ver barras» (el mismo botón), la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Línea guía y eje fijo: ","al dibujar una pared o medida, cuando la punta queda a la altura de una esquina (en x o en y) sale una línea punteada desde esa esquina: ahí ves a qué punto de la pared cae. Si te quedas quieto un momento sale una cruz y el punto queda fijado; al mover el dedo recto (arriba o abajo, o a los lados) la x o la y no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60% de lo que avanzas. Quieto otra vez, se fija de nuevo. Se apaga con el botón «Eje» de la barra de Pared o Medida, o en Ajustes."),
     li("Varias hojas a la vez: ","con dos o más hojas, la tira de hojas trae los botones «Ver 1 · 2 · 3 · 4 · Todas». Las hojas se ven juntas en una sola vista, una al lado de la otra (en fila, en columna o en cuadro, según lo que quepa mejor), cada una con sus colores. La hoja de trabajo lleva un marco azul; toca otra para trabajar en ella, igual que tocar su pestaña, y la pantalla no se mueve. Arrastrar sobre otra hoja solo mueve la vista. El zoom y el desplazamiento valen para todas; el botón de la esquina 0,0 las vuelve a mostrar todas."),
@@ -16173,7 +16196,14 @@ function panBusy(on){
 }
 
 /* ---------- la tarjeta de la pieza: se recoge con la flechita ---------- */
-function renderInsp(){renderInspBase();panInsp()}
+function renderInsp(){
+  var tj=tjWant(),a0=adjOpen,t0=tszOpen,box=$("insp");
+  if(box)box.classList.remove("tj");
+  if(tj){adjOpen=true;tszOpen=true}         // en la tarjeta por páginas, «Mover» y «Tamaño» siempre están armados (cada uno en su página)
+  try{renderInspBase()}finally{adjOpen=a0;tszOpen=t0}
+  panInsp();
+  if(tj)tjBuild();
+}
 function panInsp(){
   var box=$("insp");if(!box)return;
   var ti=null,i;
@@ -16635,6 +16665,156 @@ function dockTip(force){
   if(!force&&PAN.tipD>=2)return;
   if(!force){PAN.tipD=(PAN.tipD||0)+1;panSave()}
   toast("Abajo: desliza hacia arriba sobre un icono para ver sus opciones, y hacia abajo para esconderlas");
+}
+
+/* ================= TARJETA DE LA PIEZA, POR PÁGINAS (barra mínima del celular) =================
+   Con la barra mínima, la tarjeta de una pieza elegida enseña una página a la vez, con pestañitas arriba (y se cambia de página
+   deslizando el dedo a los lados): Pieza (tipo, nombre, datos), Medidas (o Tamaño en los símbolos), Mover (mover con medidas, a la pared,
+   alinear y girar), Estilo (colores, letra, formas de flecha), Altura y Recorrido (circuito, interruptor y luces). Duplicar y Borrar
+   quedan en el encabezado, con Atrás y Adelante de esa pieza. Lo de siempre (todo junto) sigue en las pantallas con las barras completas.
+   Es solo otra forma de acomodar los mismos controles: se arma al terminar de armar la tarjeta, moviendo los mismos botones y campos. */
+var TJ={pg:{}};
+var TJ_PG=[["p","Pieza"],["m","Medidas"],["v","Mover"],["c","Estilo"],["h","Altura"],["r","Recorrido"]];
+function tjWant(){return dockOn()&&TOOL==="select"&&!ms&&!cotaMode&&!alignMode&&!!selObj()}
+/* a qué página va cada pedazo de la tarjeta */
+function tjPage(c){
+  var t=(c.textContent||"").replace(/\s+/g," ").trim(),cl=" "+(c.className||"")+" ",tn=c.tagName;
+  if(cl.indexOf(" adjw ")>=0)return"v";
+  if(cl.indexOf(" tsz ")>=0)return"m";
+  if(cl.indexOf(" dcols ")>=0)return"c";
+  if(cl.indexOf(" acts ")>=0)return"m";
+  if(tn==="SELECT"||tn==="INPUT")return"p";
+  if(tn==="LABEL"){
+    if(/^(Altura|Antepecho)/.test(t))return"h";
+    if(/^(Entrada|Desde el medidor|Transformador)/.test(t))return"p";
+    return"m";
+  }
+  if(tn==="BUTTON"){
+    if(/^Altura normal/.test(t))return"h";
+    if(/^(Luces que prende|Su interruptor|Circuito|Edificio aparte)/.test(t))return"r";
+    if(/Girar/.test(t))return"v";
+    if(/^(Enderezar|Calibrar|Medir|Ajustar el dibujo|Escalones solos|Gira desde)/.test(t))return"m";
+    if(/^(A−|A\+|Azul|Rojo)$/.test(t))return"c";
+  }
+  return"p";
+}
+function tjIcon(k){
+  return dkSvg(k==="dup"?'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'
+                        :'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>');
+}
+/* el recorrido de esta pieza: su circuito, el tablero, los metros de tubo desde el tablero hasta ella y por dónde pasa */
+function tjRuta(o){
+  var R=circKind(o.t)&&o.on!==0?recResult():null;
+  if(!R||!R.ok||!R.cOf[o.id])return null;
+  var c=R.circuits[R.cOf[o.id]-1];if(!c)return null;
+  var m=0,id=o.id,g=0,sg;
+  while(id&&g++<300){            // sube de caja en caja hasta el tablero (su id es "")
+    sg=null;c.segs.forEach(function(q){if(!sg&&q.b===id)sg=q});
+    if(!sg)break;
+    m+=sg.m;id=sg.a;
+  }
+  m+=(c.dm&&c.dm[o.id])||0;m+=c.pd||0;   // la bajada de la pieza y la del tablero
+  return{c:c,m:m};
+}
+/* encuadra todo el recorrido del circuito arriba de la tarjeta y la barra, y prende la capa Recorrido si estaba oculta */
+function tjVer(c){
+  var pts=[],x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  c.segs.forEach(function(q){q.pts.forEach(function(p){pts.push(p)})});
+  if(!c.root.remote)pts.push([c.root.px,c.root.py]);
+  if(!pts.length)return;
+  pts.forEach(function(p){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])});
+  if(LAY.hide.rec){LAY.hide.rec=0;layersChanged();toast("Capa «Recorrido» activada para ver el trayecto")}
+  /* lo libre de la pantalla: sin la píldora de arriba, sin la tarjeta (esté abajo o arriba), sin la barra ni los botones de zoom */
+  var r=stageRect(),mid=r.top+r.height/2,top=r.top+6,bot=r.bottom-6,lf=r.left+6,rt=r.right-62,pad=30;
+  function shown(e){return e&&!e.hidden&&getComputedStyle(e).display!=="none"}
+  var tp=$("dockT"),wr=$("dockWrap"),bx=$("insp"),q;
+  if(shown(tp)){q=tp.getBoundingClientRect();if(q.top<mid)top=Math.max(top,q.bottom+4)}
+  if(shown(wr)){q=wr.getBoundingClientRect();if(q.top>mid)bot=Math.min(bot,q.top-4)}
+  if(shown(bx)){q=bx.getBoundingClientRect();if(q.top+q.height/2>mid)bot=Math.min(bot,q.top-4);else top=Math.max(top,q.bottom+4)}
+  var vw=Math.max(120,rt-lf),vh=Math.max(120,bot-top),w=Math.max(x1-x0,40),hh=Math.max(y1-y0,40);
+  view.k=Math.min(vw/(w+pad*2),vh/(hh+pad*2));
+  /* el centro del trayecto cae al centro de esa franja libre */
+  view.cx=(x0+x1)/2-((lf+rt)/2-(r.left+r.width/2))/view.k;
+  view.cy=(y0+y1)/2-((top+bot)/2-mid)/view.k;
+  clampView();applyView();renderOverlay();
+}
+function tjRutaBox(o){
+  var q=tjRuta(o);if(!q)return null;
+  var c=q.c,box=h("div",{class:"tjr"});
+  box.appendChild(h("div",{class:"tjr1"},[h("b",{text:c.name}),h("span",{text:c.label+" · tablero "+c.panel})]));
+  box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(q.m)+" de tubo hasta aquí · "+(REC_BRK[c.brk]||c.brk)+" · "+ctTxt(c)+(c.dia?" · tubo "+c.dia:"")+" · "+c.sal+(c.sal===1?" salida":" salidas")}));
+  box.appendChild(mkBtn("Ver el recorrido","",function(){var s=selObj();var z=s?tjRuta(s):null;if(z)tjVer(z.c)},"Encuadrar todo el trayecto de este circuito, del tablero a sus salidas"));
+  return box;
+}
+function tjBuild(){
+  var box=$("insp");if(!box||box.hidden||!sel)return;
+  var kids=[].slice.call(box.children),ti=null,pages={},late=[],cur,i,c,t,hb=null;
+  for(i=0;i<kids.length;i++)if(kids[i].classList.contains("ti")){ti=kids[i];break}
+  if(!ti)return;
+  hb=ti.querySelector(".hb");
+  if(!hb){hb=h("span",{class:"hb"});ti.appendChild(hb)}
+  /* Atrás y Adelante de la pieza, solo con su flecha */
+  [].forEach.call(hb.querySelectorAll(".bt"),function(b){
+    var tx=b.textContent;
+    if(/Atrás/.test(tx)){b.textContent="↶";b.classList.add("ic")}
+    else if(/Adelante/.test(tx)){b.textContent="↷";b.classList.add("ic")}
+    else if(/^Cota/.test(tx))late.push(b);                              // «Cota» va con las medidas, al final
+  });
+  kids.forEach(function(k){
+    if(k===ti||k.classList.contains("xp"))return;
+    t=(k.textContent||"").replace(/\s+/g," ").trim();
+    if(k.tagName==="BUTTON"){
+      if(t==="Duplicar"||t==="Borrar"){
+        k.innerHTML=tjIcon(t==="Borrar"?"del":"dup");k.classList.add("ic");
+        if(!k.getAttribute("aria-label"))k.setAttribute("aria-label",t==="Borrar"?"Borrar esta pieza":"Duplicar esta pieza");
+        hb.appendChild(k);return;
+      }
+      if(/^Ajustar [▾▴]/.test(t)||k.classList.contains("szb")){box.removeChild(k);return}
+    }
+    if(k.classList.contains("ti")){box.removeChild(k);return}           // las notas largas: en la ayuda
+    var pk=tjPage(k);(pages[pk]||(pages[pk]=[])).push(k);box.removeChild(k);
+  });
+  late.forEach(function(b){(pages.m||(pages.m=[])).push(b)});
+  if(sel.kind==="sym"){var ro=selObj(),rb=ro?tjRutaBox(ro):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
+  var keys=TJ_PG.filter(function(q){return pages[q[0]]&&pages[q[0]].length}),kind=sel.kind;
+  if(!keys.length){box.classList.add("tj");return}
+  cur=TJ.pg[kind];if(!keys.some(function(q){return q[0]===cur}))cur=keys[0][0];
+  var tabs=h("div",{class:"tjt",role:"tablist","aria-label":"Páginas de la tarjeta de la pieza"}),body=h("div",{class:"tjb"}),els={},btns={};
+  function show(k,fromSwipe){
+    cur=k;TJ.pg[kind]=k;
+    keys.forEach(function(q){els[q[0]].classList.toggle("on",q[0]===k);btns[q[0]].classList.toggle("on",q[0]===k);btns[q[0]].setAttribute("aria-selected",q[0]===k?"true":"false")});
+    if(btns[k]&&btns[k].scrollIntoView&&fromSwipe)try{btns[k].scrollIntoView({inline:"nearest",block:"nearest"})}catch(_){}
+    ensureVisible();
+  }
+  keys.forEach(function(q){
+    var nm=(q[0]==="m"&&kind==="sym")?"Tamaño":q[1];
+    var b=h("button",{type:"button",class:"tjb1",role:"tab","data-pg":q[0],text:nm});
+    b.addEventListener("click",function(){show(q[0])});
+    tabs.appendChild(b);btns[q[0]]=b;
+    var d=h("div",{class:"tjp","data-pg":q[0]});
+    pages[q[0]].forEach(function(n){d.appendChild(n)});
+    body.appendChild(d);els[q[0]]=d;
+  });
+  if(keys.length>1)box.appendChild(tabs);
+  box.appendChild(body);
+  box.classList.add("tj");
+  show(cur);
+  /* deslizar a los lados cambia de página */
+  var p0=null;
+  body.addEventListener("pointerdown",function(e){
+    var tn=e.target&&e.target.tagName;
+    p0=(tn==="INPUT"||tn==="SELECT"||tn==="TEXTAREA")?null:{x:e.clientX,y:e.clientY,id:e.pointerId};
+  });
+  body.addEventListener("pointerup",function(e){
+    if(!p0||e.pointerId!==p0.id){p0=null;return}
+    var dx=e.clientX-p0.x,dy=e.clientY-p0.y;p0=null;
+    if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.7&&keys.length>1){
+      var ix=0;keys.forEach(function(q,n){if(q[0]===cur)ix=n});
+      ix=clamp(ix+(dx<0?1:-1),0,keys.length-1);
+      show(keys[ix][0],true);
+    }
+  });
+  body.addEventListener("pointercancel",function(){p0=null});
 }
 
 /* ================= PLANO DE EJEMPLO: la casa de cuatro niveles con su instalación eléctrica =================
