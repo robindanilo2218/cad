@@ -259,6 +259,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg .vrow{display:flex;gap:8px;align-items:center}
 #dlg .vrow input{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff}
 #dlg .vrow .bt{height:40px;flex:none}
+#dlg .vrow .esl{flex:none;font-size:14px;font-weight:700;color:var(--mut)}
 #dlg .vi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 #dlg input.arobra{display:block;width:100%;box-sizing:border-box;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff}
 #dlg label.arlb{display:block;margin-top:8px;font-size:13px;font-weight:700;color:var(--mut)}
@@ -6409,15 +6410,17 @@ function dibujoFuera(){
   if(hh>PH-mt-mb||b.y0<mt)dy=mt-b.y0;else if(b.y1>PH-mb)dy=PH-mb-b.y1;
   return{dx:r1(dx),dy:r1(dy),fits:w<=PW-2*mx&&hh<=PH-mt-mb,box:b};
 }
-function moveAll(dx,dy){
-  Object.keys(S.nodes).forEach(function(k){var n=S.nodes[k];n.x=r1(n.x+dx);n.y=r1(n.y+dy)});
-  S.syms.forEach(function(s){s.x=r1(s.x+dx);s.y=r1(s.y+dy)});
-  S.txts.forEach(function(t){if(t.ch)return;t.x=r1(t.x+dx);t.y=r1(t.y+dy)});   // los textos de la hoja (título, notas, firma) se quedan donde están
-  S.dims.forEach(function(d){d.x1=r1(d.x1+dx);d.y1=r1(d.y1+dy);d.x2=r1(d.x2+dx);d.y2=r1(d.y2+dy)});
-  rooms().forEach(function(r){r.x=r1(r.x+dx);r.y=r1(r.y+dy)});
-  objsList().forEach(function(o){o.x=r1(o.x+dx);o.y=r1(o.y+dy)});
-  (S.pipes||[]).forEach(function(q){q.x1=r1(q.x1+dx);q.y1=r1(q.y1+dy);q.x2=r1(q.x2+dx);q.y2=r1(q.y2+dy)});
-  var f=fondoAct();if(f&&f.g){f.g.x=r1(f.g.x+dx);f.g.y=r1(f.g.y+dy)}   // la foto de fondo se va con el dibujo, para seguir alineada
+/* fine: sin redondear a 0,1 px (lo usa el cambio de escala de la hoja, para no perder precisión) */
+function moveAll(dx,dy,fine){
+  var R=fine?function(v){return Math.round(v*1000)/1000}:r1;
+  Object.keys(S.nodes).forEach(function(k){var n=S.nodes[k];n.x=R(n.x+dx);n.y=R(n.y+dy)});
+  S.syms.forEach(function(s){s.x=R(s.x+dx);s.y=R(s.y+dy)});
+  S.txts.forEach(function(t){if(t.ch)return;t.x=R(t.x+dx);t.y=R(t.y+dy)});   // los textos de la hoja (título, notas, firma) se quedan donde están
+  S.dims.forEach(function(d){d.x1=R(d.x1+dx);d.y1=R(d.y1+dy);d.x2=R(d.x2+dx);d.y2=R(d.y2+dy)});
+  rooms().forEach(function(r){r.x=R(r.x+dx);r.y=R(r.y+dy)});
+  objsList().forEach(function(o){o.x=R(o.x+dx);o.y=R(o.y+dy)});
+  (S.pipes||[]).forEach(function(q){q.x1=R(q.x1+dx);q.y1=R(q.y1+dy);q.x2=R(q.x2+dx);q.y2=R(q.y2+dy)});
+  var f=fondoAct();if(f&&f.g){f.g.x=R(f.g.x+dx);f.g.y=R(f.g.y+dy)}   // la foto de fondo se va con el dibujo, para seguir alineada
 }
 function traerDibujo(){
   var m=dibujoFuera();
@@ -6453,15 +6456,16 @@ function zoomAt(f,sx,sy){
   view.k=k2;view.cx=w0.x-px/k2;view.cy=w0.y-py/k2;
   clampView();applyView();renderOverlay();
 }
-function planBox(){
+/* lo que ocupa lo dibujado. Con f, cx y cy: lo que ocuparía si se escalara f veces desde ese punto (lo que no escala, como el grueso de pared, no cambia) */
+function planBox(f,cx,cy){
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  function add(x,y,m){m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
+  function add(x,y,m){if(f){x=cx+(x-cx)*f;y=cy+(y-cy)*f}m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
   Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});
   S.syms.forEach(function(s){add(s.x,s.y,16)});
   S.dims.forEach(function(d){add(d.x1,d.y1,34);add(d.x2,d.y2,34)});   // 34: lo que ocupa el número de la medida
   S.txts.forEach(function(t){if(!t.ch)add(t.x,t.y,t.sz)});
   (S.pipes||[]).forEach(function(q){add(q.x1,q.y1,8);add(q.x2,q.y2,8)});
-  if(x0>x1)return{x0:80,y0:120,x1:800,y1:780};
+  if(x0>x1)return{x0:80,y0:120,x1:800,y1:780,vacio:true};
   return{x0:x0,y0:y0,x1:x1,y1:y1};
 }
 function fitBox(b,pad){
@@ -7390,7 +7394,7 @@ function openHelp(){
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
     li("Ajustar: ","con una pieza elegida, toca «Ajustar». Ahí escribes cuántos cm moverla (flechas), la llevas hasta la pared de ese lado (flecha con barra), la alineas con otra pieza (misma fila o misma columna) o la giras con los grados que escribas."),
     li("Atrás y Adelante: ","los botones de arriba deshacen y rehacen lo último que hiciste en todo el plano. Los de la tarjeta de una pieza solo mueven esa pieza hacia sus posiciones anteriores, sin tocar lo demás (se reinician al reabrir el editor)."),
-    li("La hoja (papel): ","toca el nombre de la hoja (arriba a la derecha). Ahí están el fondo del papel (renglones, cuadros o blanco), la cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF), el tamaño del papel y agregar, copiar, mover o borrar hojas."),
+    li("La hoja (papel): ","toca el nombre de la hoja (arriba a la derecha). Ahí están el fondo del papel (renglones, cuadros o blanco), la cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF), la escala de la hoja (1:20, 1:50, 1:100… o «Meter todo en la hoja»: el dibujo se achica o se agranda y las medidas no cambian, para mostrar todo un terreno), el tamaño del papel y agregar, copiar, mover o borrar hojas."),
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Barra mínima (celular): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
@@ -7410,7 +7414,7 @@ function openHelp(){
     li("Símbolos y muebles propios: ","menú ⋯ › «Diseñar símbolos y muebles…». Con «＋ Nuevo» dibujas un símbolo (formas sobre una cuadrícula, con lupa) o un mueble con sus medidas reales, lo guardas en tu biblioteca y sale en «Más» para ponerlo en el plano; «Exportar» e «Importar» pasan un símbolo o toda la colección en un archivo .json. Un mueble puede llevar despiece: cada pieza con su medida, material y canto, y los herrajes (bisagras, correderas…). «Despiece de los muebles del plano» saca la lista de piezas para cortar, numeradas, por mueble o todo junto, y el CSV para Excel; «Ver cómo se cortan» dibuja cada lámina con las piezas, el canto, los sobrantes y los cortes de sierra, y «Para el optimizador» copia la lista en milímetros para teclearla en un optimizador de cortes en línea. «Guía de estándares» trae las medidas, cantos y reglas de armado más usadas. En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 15 módulos ya armados (gabinetes, torre de horno, ropero, cajonera, escritorio, mueble de TV, de baño…), con botones de ancho y «Fila de módulos…» para poner varios pegados de una vez."),
     li("Tubería de agua y drenaje: ","en «Más» (se llama «Tubo» mientras la usas) elige agua fría, agua caliente, drenaje (WC y aguas grises), drenaje pluvial o ventilación, escoge el diámetro y arrastra de punta a punta. Se pega a las puntas de otros tubos, a las esquinas y a los símbolos de agua (cisterna, caja de registro, bajante…); si empiezas en medio de otro tubo del mismo tipo, sale una derivación. Los drenajes llevan pendiente (1 a 4 %) y una flecha hacia donde corre el agua. Toca un tubo para cambiar su tipo, diámetro o largo, invertirlo, duplicarlo o borrarlo. Cada tipo se oculta por separado en «Capas», y en la lista salen los metros, codos y tees; también en el PDF y en el DXF. «Metros de tubería…» resume todo por diámetro."),
     li("Acometida y cargas: ","en la Lista, pestaña «Cargas», están la carga de cada circuito, su caída de tensión y la acometida. Pon el símbolo «Medidor» (en «Más») donde va el medidor principal; escribe en «Cargas» (o en la barra del medidor) cuántos metros hay del transformador de la calle al medidor y si el cable es de cobre o aluminio. Sale el cable que aguanta la pastilla principal sin pasar del 2 % de caída, el tubo del medidor al tablero y la caída total hasta la toma más lejana (lo recomendado es no pasar del 5 %). También va al PDF y a la lista de materiales."),
-    li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla o elegir el tamaño del papel (carta, doble carta, grande…). La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
+    li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla, elegir su escala o el tamaño del papel (carta, doble carta, grande…); cada hoja tiene su propia escala. La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Cada cuarto puede traer su nombre, medidas, techo, sus puertas y ventanas por pared (con ancho, alto, antepecho, hacia dónde abre y bisagra) y dónde va su nombre; también muebles, gradas, símbolos y varios niveles. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende». Para ver solo el trayecto de una pieza, tócala y en la pestaña «Recorrido» (con las barras completas, en «Circuito») elige «Esta pieza» (del tablero hasta ella, con los metros), «Su circuito» o «Todos» los recorridos; un tablero trae «Sus circuitos»."),
@@ -10715,6 +10719,26 @@ function openHojas(note,bad){
       pick(z.w,z.h),pick(z.h,z.w)
     ]);
   });
+  /* escala de esta hoja: el dibujo se achica o se agranda con ella y las medidas no cambian */
+  function escDone(r){
+    if(!r.ok){openHojas(r.msg,true);return}
+    close();
+    if(r.same){toast("La hoja ya está a "+escTxt());return}
+    goOrigin();
+    if(r.vac)toast("Escala de esta hoja: "+escTxt());
+    else toast("Escala "+escTxt()+": "+(r.N?"todo cabe en la hoja":"el dibujo se "+(r.f<1?"achicó":"agrandó"))+" y las medidas son las mismas"+(r.grow?" (agrandé el papel)":""),"Deshacer",undo);
+  }
+  var escChips=escOpts().map(function(o){
+    return mkBtn(o[0],"mini"+(Math.abs(escN()-o[1])<o[1]*.01?" on":""),function(){escDone(escApply(o[1]))},"Escala "+o[0]);
+  });
+  var escIn=h("input",{type:"text",inputmode:"numeric","aria-label":"Otra escala: 1 a cuánto"});
+  escIn.placeholder=String(Math.round(escN()));
+  function escCustom(){
+    var n=parseNum(String(escIn.value).replace(/^\s*1\s*[:\/]\s*/,""));
+    if(n==null||n<ESC_MIN||n>ESC_MAX){openHojas("Escribe un número entre "+ESC_MIN+" y "+ESC_MAX+": por ejemplo 250 para 1:250.",true);return}
+    escDone(escApply(Math.round(n)));
+  }
+  escIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();escCustom()}});
   var msg=h("p",{class:"msg"+(bad?" bad":""),text:note||""});
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Hojas del plano"}),
@@ -10724,6 +10748,11 @@ function openHojas(note,bad){
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
     h("div",{class:"sec",text:"Papel de esta hoja"})].concat(paperKids(function(){openHojas()}),[
     h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."}),
+    h("div",{class:"sec",text:"Escala de esta hoja"}),
+    h("p",{class:"fine",text:"Ahora: "+escTxt()+". Al cambiarla, el dibujo se achica o se agranda con ella y las medidas no cambian: sirve para meter todo el terreno en la hoja."}),
+    h("div",{class:"acts l"},escChips),
+    h("div",{class:"vrow"},[h("span",{class:"esl",text:"Otra  1 :"}),escIn,mkBtn("Poner","",escCustom,"Poner la escala escrita")]),
+    h("div",{class:"acts l"},[mkBtn("Meter todo en la hoja","",function(){escDone(escFit())},"Escoge la escala redonda más grande con la que todo lo dibujado cabe en la hoja")]),
     h("div",{class:"sec",text:"Tamaño del papel"}),
     h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
     h("div",{class:"szs"},rows),
@@ -15570,26 +15599,28 @@ function dimMarks(d){
 }
 
 /* ---------- estirar el dibujo (o solo cambiar la escala) ---------- */
-/* crece o se encoge todo lo dibujado f veces, alrededor del punto (cx,cy), que no se mueve */
-function escalarDibujo(f,cx,cy){
-  function X(x){return r1(cx+(x-cx)*f)}
-  function Y(y){return r1(cy+(y-cy)*f)}
+/* crece o se encoge todo lo dibujado f veces, alrededor del punto (cx,cy), que no se mueve.
+   keep: los números escritos en las medidas no se tocan (para cambiar la escala del papel: la escala cambia igual que el dibujo y las medidas siguen siendo las mismas) */
+function escalarDibujo(f,cx,cy,keep){
+  var R=keep?function(v){return Math.round(v*1000)/1000}:r1;     // al cambiar la escala del papel no se pierde precisión: ir y volver deja todo como estaba
+  function X(x){return R(cx+(x-cx)*f)}
+  function Y(y){return R(cy+(y-cy)*f)}
   var was=S.dims.map(dimSynced);
   Object.keys(S.nodes).forEach(function(k){var n=S.nodes[k];n.x=X(n.x);n.y=Y(n.y)});
   S.syms.forEach(function(s){s.x=X(s.x);s.y=Y(s.y)});
   S.txts.forEach(function(t){if(t.ch)return;t.x=X(t.x);t.y=Y(t.y)});     // los textos de la hoja se quedan
   S.dims.forEach(function(d,i){
     d.x1=X(d.x1);d.y1=Y(d.y1);d.x2=X(d.x2);d.y2=Y(d.y2);
-    if(d.st&&d.st.length===2)d.st=[r1(d.st[0]*f),r1(d.st[1]*f)];
-    if(was[i])d.s=dimRelabel(d);
+    if(d.st&&d.st.length===2)d.st=[R(d.st[0]*f),R(d.st[1]*f)];
+    if(was[i]&&!keep)d.s=dimRelabel(d);
   });
-  S.wins.forEach(function(v){v.off=r1(v.off*f);v.len=r1(v.len*f)});
+  S.wins.forEach(function(v){v.off=R(v.off*f);v.len=R(v.len*f)});
   rooms().forEach(function(r){r.x=X(r.x);r.y=Y(r.y)});
-  objsList().forEach(function(o){o.x=X(o.x);o.y=Y(o.y);o.w=r1(o.w*f);o.h=r1(o.h*f)});
+  objsList().forEach(function(o){o.x=X(o.x);o.y=Y(o.y);o.w=R(o.w*f);o.h=R(o.h*f)});
   (S.pipes||[]).forEach(function(q){q.x1=X(q.x1);q.y1=Y(q.y1);q.x2=X(q.x2);q.y2=Y(q.y2)});
   var F=fondoAct();
-  if(F&&F.g){F.g.x=r1(cx+(F.g.x-cx)*f);F.g.y=r1(cy+(F.g.y-cy)*f);F.g.k=Math.round(clamp(F.g.k*f,.005,30)*10000)/10000}
-  normWins();
+  if(F&&F.g){F.g.x=R(cx+(F.g.x-cx)*f);F.g.y=R(cy+(F.g.y-cy)*f);F.g.k=Math.round(clamp(F.g.k*f,.005,30)*10000)/10000}
+  if(!keep)normWins();      // con keep, paredes y ventanas escalan juntas: siguen siendo válidas y no se redondea nada
 }
 /* el papel de ahora, o el más chico (de los de «Hojas y tamaño del papel») que alcance para w × hh, o null si ni el más grande */
 function papelPara(w,hh){
@@ -15652,6 +15683,68 @@ function ajustarMedida(Lref,nM,cx,cy,soloEscala){
   toast(why||("Escala cambiada: ahora mide "+lenTextM(nM)+" y cambiaron los números de todo el plano"),"Deshacer",undo);
   return true;
 }
+/* ---------- escala de la hoja (1:N) ----------
+   100 px del papel son 1 pulgada, así que 1 m del plano a escala 1:N mide 3937 / N px (la escala de siempre, 75 px por metro, es 1:52).
+   Cada hoja tiene la suya. Cambiarla achica o agranda el dibujo junto con la escala: las medidas no cambian, solo cuánto papel ocupan. */
+var ESC_PX=3937,ESC_MIN=10,ESC_MAX=1000;
+function escN(){return S.ppm>0?ESC_PX/S.ppm:0}
+function escTxt(){var n=escN();return n?"1:"+Math.round(n):"—"}
+/* las escalas redondas que se ofrecen: en metros 1:20 a 1:500; en pies y pulgadas las de arquitectura (1/4" = 1' es 1:48) */
+function escOpts(){
+  var k=unKey();
+  if(k==="ft"||k==="fi"||k==="in")return[["1/2\" = 1'",24],["1/4\" = 1'",48],["1/8\" = 1'",96],["1\" = 20'",240],["1\" = 50'",600]];
+  return[["1:20",20],["1:50",50],["1:100",100],["1:200",200],["1:500",500]];
+}
+/* las que usa «Meter todo en la hoja», de la más grande a la más chica */
+function escStd(){
+  var k=unKey();
+  if(k==="ft"||k==="fi"||k==="in")return[12,24,48,96,120,240,480,600,1000];
+  return[10,20,25,50,75,100,125,150,200,250,300,400,500,750,1000];
+}
+/* el espacio libre de la hoja para el dibujo: sin los márgenes, sin el título de arriba y sin las marcas del cajetín de abajo */
+function escLibre(){
+  var top=CAL_MT,bot=PH-CAL_MB,z=cjZona(S.cj);
+  S.txts.forEach(function(t){if(t.ch&&t.y<PH*.25)top=Math.max(top,Math.ceil(t.y+20))});
+  if(z)bot=Math.min(bot,z.y0-8);
+  return{x0:CAL_MX,y0:top,x1:PW-CAL_MX,y1:bot};
+}
+/* pone la hoja a escala 1:N. El dibujo se achica o se agranda con ella, pegado a su esquina de arriba a la izquierda.
+   fit: además lo acomoda en el espacio libre (centrado a lo ancho, debajo del título).
+   Si al agrandar ya no cabe, el papel crece al más chico que alcance; si ni el más grande alcanza, no se cambia nada. */
+function escApply(N,fit){
+  if(!(N>=ESC_MIN&&N<=ESC_MAX))return{ok:false,msg:"Escribe una escala entre 1:"+ESC_MIN+" y 1:"+ESC_MAX+"."};
+  var ppm0=S.ppm,ppm2=ESC_PX/N,f=ppm2/ppm0,b=planBox(),vac=!!b.vacio;
+  if(Math.abs(f-1)<2e-4&&!fit)return{ok:true,same:true};
+  var snap=calGeoSnap(),grow=false,dx=0,dy=0;
+  if(!vac)escalarDibujo(f,b.x0,b.y0,true);
+  S.ppm=ppm2;
+  if(!vac){
+    var nb=planBox(),w=nb.x1-nb.x0,hh=nb.y1-nb.y0,pap=papelPara(w+2*CAL_MX,hh+CAL_MT+CAL_MB);
+    if(!pap){calGeoBack(snap);S.ppm=ppm0;return{ok:false,msg:"A 1:"+N+" el dibujo no cabe ni en el papel más grande. Prueba con una escala más chica."}}
+    if(pap.w!==PW||pap.h!==PH){sheetApply(pap.w,pap.h);grow=true}
+    if(fit){var L=escLibre();dx=L.x0+Math.max(0,(L.x1-L.x0-w)/2)-nb.x0;dy=L.y0-nb.y0}
+    else{
+      if(nb.x0<CAL_MX||nb.x1>PW-CAL_MX)dx=CAL_MX-nb.x0;
+      if(nb.y0<CAL_MT||nb.y1>PH-CAL_MB)dy=CAL_MT-nb.y0;
+    }
+    if(dx||dy)moveAll(dx,dy,true);
+  }
+  commit();
+  return{ok:true,f:f,grow:grow,vac:vac};
+}
+/* la escala más grande de las redondas con la que todo lo dibujado cabe en la hoja */
+function escFit(){
+  var b=planBox();
+  if(b.vacio)return{ok:false,msg:"Todavía no hay nada dibujado en esta hoja."};
+  var L=escLibre(),std=escStd(),pick=0,i,nb;
+  for(i=0;i<std.length;i++){
+    nb=planBox((ESC_PX/std[i])/S.ppm,b.x0,b.y0);
+    if(nb.x1-nb.x0<=L.x1-L.x0&&nb.y1-nb.y0<=L.y1-L.y0){pick=std[i];break}
+  }
+  if(!pick)return{ok:false,msg:"El dibujo no cabe en esta hoja ni a 1:"+std[std.length-1]+". Agranda el papel y vuelve a probar."};
+  var r=escApply(pick,true);r.N=pick;return r;
+}
+
 /* «Calibrar» de una pared */
 var CALKEY=KEY+"-calmodo",calibMd=null;
 function calibModo(){

@@ -85,26 +85,28 @@ function dimMarks(d){
 }
 
 /* ---------- estirar el dibujo (o solo cambiar la escala) ---------- */
-/* crece o se encoge todo lo dibujado f veces, alrededor del punto (cx,cy), que no se mueve */
-function escalarDibujo(f,cx,cy){
-  function X(x){return r1(cx+(x-cx)*f)}
-  function Y(y){return r1(cy+(y-cy)*f)}
+/* crece o se encoge todo lo dibujado f veces, alrededor del punto (cx,cy), que no se mueve.
+   keep: los números escritos en las medidas no se tocan (para cambiar la escala del papel: la escala cambia igual que el dibujo y las medidas siguen siendo las mismas) */
+function escalarDibujo(f,cx,cy,keep){
+  var R=keep?function(v){return Math.round(v*1000)/1000}:r1;     // al cambiar la escala del papel no se pierde precisión: ir y volver deja todo como estaba
+  function X(x){return R(cx+(x-cx)*f)}
+  function Y(y){return R(cy+(y-cy)*f)}
   var was=S.dims.map(dimSynced);
   Object.keys(S.nodes).forEach(function(k){var n=S.nodes[k];n.x=X(n.x);n.y=Y(n.y)});
   S.syms.forEach(function(s){s.x=X(s.x);s.y=Y(s.y)});
   S.txts.forEach(function(t){if(t.ch)return;t.x=X(t.x);t.y=Y(t.y)});     // los textos de la hoja se quedan
   S.dims.forEach(function(d,i){
     d.x1=X(d.x1);d.y1=Y(d.y1);d.x2=X(d.x2);d.y2=Y(d.y2);
-    if(d.st&&d.st.length===2)d.st=[r1(d.st[0]*f),r1(d.st[1]*f)];
-    if(was[i])d.s=dimRelabel(d);
+    if(d.st&&d.st.length===2)d.st=[R(d.st[0]*f),R(d.st[1]*f)];
+    if(was[i]&&!keep)d.s=dimRelabel(d);
   });
-  S.wins.forEach(function(v){v.off=r1(v.off*f);v.len=r1(v.len*f)});
+  S.wins.forEach(function(v){v.off=R(v.off*f);v.len=R(v.len*f)});
   rooms().forEach(function(r){r.x=X(r.x);r.y=Y(r.y)});
-  objsList().forEach(function(o){o.x=X(o.x);o.y=Y(o.y);o.w=r1(o.w*f);o.h=r1(o.h*f)});
+  objsList().forEach(function(o){o.x=X(o.x);o.y=Y(o.y);o.w=R(o.w*f);o.h=R(o.h*f)});
   (S.pipes||[]).forEach(function(q){q.x1=X(q.x1);q.y1=Y(q.y1);q.x2=X(q.x2);q.y2=Y(q.y2)});
   var F=fondoAct();
-  if(F&&F.g){F.g.x=r1(cx+(F.g.x-cx)*f);F.g.y=r1(cy+(F.g.y-cy)*f);F.g.k=Math.round(clamp(F.g.k*f,.005,30)*10000)/10000}
-  normWins();
+  if(F&&F.g){F.g.x=R(cx+(F.g.x-cx)*f);F.g.y=R(cy+(F.g.y-cy)*f);F.g.k=Math.round(clamp(F.g.k*f,.005,30)*10000)/10000}
+  if(!keep)normWins();      // con keep, paredes y ventanas escalan juntas: siguen siendo válidas y no se redondea nada
 }
 /* el papel de ahora, o el más chico (de los de «Hojas y tamaño del papel») que alcance para w × hh, o null si ni el más grande */
 function papelPara(w,hh){
@@ -167,6 +169,68 @@ function ajustarMedida(Lref,nM,cx,cy,soloEscala){
   toast(why||("Escala cambiada: ahora mide "+lenTextM(nM)+" y cambiaron los números de todo el plano"),"Deshacer",undo);
   return true;
 }
+/* ---------- escala de la hoja (1:N) ----------
+   100 px del papel son 1 pulgada, así que 1 m del plano a escala 1:N mide 3937 / N px (la escala de siempre, 75 px por metro, es 1:52).
+   Cada hoja tiene la suya. Cambiarla achica o agranda el dibujo junto con la escala: las medidas no cambian, solo cuánto papel ocupan. */
+var ESC_PX=3937,ESC_MIN=10,ESC_MAX=1000;
+function escN(){return S.ppm>0?ESC_PX/S.ppm:0}
+function escTxt(){var n=escN();return n?"1:"+Math.round(n):"—"}
+/* las escalas redondas que se ofrecen: en metros 1:20 a 1:500; en pies y pulgadas las de arquitectura (1/4" = 1' es 1:48) */
+function escOpts(){
+  var k=unKey();
+  if(k==="ft"||k==="fi"||k==="in")return[["1/2\" = 1'",24],["1/4\" = 1'",48],["1/8\" = 1'",96],["1\" = 20'",240],["1\" = 50'",600]];
+  return[["1:20",20],["1:50",50],["1:100",100],["1:200",200],["1:500",500]];
+}
+/* las que usa «Meter todo en la hoja», de la más grande a la más chica */
+function escStd(){
+  var k=unKey();
+  if(k==="ft"||k==="fi"||k==="in")return[12,24,48,96,120,240,480,600,1000];
+  return[10,20,25,50,75,100,125,150,200,250,300,400,500,750,1000];
+}
+/* el espacio libre de la hoja para el dibujo: sin los márgenes, sin el título de arriba y sin las marcas del cajetín de abajo */
+function escLibre(){
+  var top=CAL_MT,bot=PH-CAL_MB,z=cjZona(S.cj);
+  S.txts.forEach(function(t){if(t.ch&&t.y<PH*.25)top=Math.max(top,Math.ceil(t.y+20))});
+  if(z)bot=Math.min(bot,z.y0-8);
+  return{x0:CAL_MX,y0:top,x1:PW-CAL_MX,y1:bot};
+}
+/* pone la hoja a escala 1:N. El dibujo se achica o se agranda con ella, pegado a su esquina de arriba a la izquierda.
+   fit: además lo acomoda en el espacio libre (centrado a lo ancho, debajo del título).
+   Si al agrandar ya no cabe, el papel crece al más chico que alcance; si ni el más grande alcanza, no se cambia nada. */
+function escApply(N,fit){
+  if(!(N>=ESC_MIN&&N<=ESC_MAX))return{ok:false,msg:"Escribe una escala entre 1:"+ESC_MIN+" y 1:"+ESC_MAX+"."};
+  var ppm0=S.ppm,ppm2=ESC_PX/N,f=ppm2/ppm0,b=planBox(),vac=!!b.vacio;
+  if(Math.abs(f-1)<2e-4&&!fit)return{ok:true,same:true};
+  var snap=calGeoSnap(),grow=false,dx=0,dy=0;
+  if(!vac)escalarDibujo(f,b.x0,b.y0,true);
+  S.ppm=ppm2;
+  if(!vac){
+    var nb=planBox(),w=nb.x1-nb.x0,hh=nb.y1-nb.y0,pap=papelPara(w+2*CAL_MX,hh+CAL_MT+CAL_MB);
+    if(!pap){calGeoBack(snap);S.ppm=ppm0;return{ok:false,msg:"A 1:"+N+" el dibujo no cabe ni en el papel más grande. Prueba con una escala más chica."}}
+    if(pap.w!==PW||pap.h!==PH){sheetApply(pap.w,pap.h);grow=true}
+    if(fit){var L=escLibre();dx=L.x0+Math.max(0,(L.x1-L.x0-w)/2)-nb.x0;dy=L.y0-nb.y0}
+    else{
+      if(nb.x0<CAL_MX||nb.x1>PW-CAL_MX)dx=CAL_MX-nb.x0;
+      if(nb.y0<CAL_MT||nb.y1>PH-CAL_MB)dy=CAL_MT-nb.y0;
+    }
+    if(dx||dy)moveAll(dx,dy,true);
+  }
+  commit();
+  return{ok:true,f:f,grow:grow,vac:vac};
+}
+/* la escala más grande de las redondas con la que todo lo dibujado cabe en la hoja */
+function escFit(){
+  var b=planBox();
+  if(b.vacio)return{ok:false,msg:"Todavía no hay nada dibujado en esta hoja."};
+  var L=escLibre(),std=escStd(),pick=0,i,nb;
+  for(i=0;i<std.length;i++){
+    nb=planBox((ESC_PX/std[i])/S.ppm,b.x0,b.y0);
+    if(nb.x1-nb.x0<=L.x1-L.x0&&nb.y1-nb.y0<=L.y1-L.y0){pick=std[i];break}
+  }
+  if(!pick)return{ok:false,msg:"El dibujo no cabe en esta hoja ni a 1:"+std[std.length-1]+". Agranda el papel y vuelve a probar."};
+  var r=escApply(pick,true);r.N=pick;return r;
+}
+
 /* «Calibrar» de una pared */
 var CALKEY=KEY+"-calmodo",calibMd=null;
 function calibModo(){

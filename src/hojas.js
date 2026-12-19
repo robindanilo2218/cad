@@ -220,6 +220,26 @@ function openHojas(note,bad){
       pick(z.w,z.h),pick(z.h,z.w)
     ]);
   });
+  /* escala de esta hoja: el dibujo se achica o se agranda con ella y las medidas no cambian */
+  function escDone(r){
+    if(!r.ok){openHojas(r.msg,true);return}
+    close();
+    if(r.same){toast("La hoja ya está a "+escTxt());return}
+    goOrigin();
+    if(r.vac)toast("Escala de esta hoja: "+escTxt());
+    else toast("Escala "+escTxt()+": "+(r.N?"todo cabe en la hoja":"el dibujo se "+(r.f<1?"achicó":"agrandó"))+" y las medidas son las mismas"+(r.grow?" (agrandé el papel)":""),"Deshacer",undo);
+  }
+  var escChips=escOpts().map(function(o){
+    return mkBtn(o[0],"mini"+(Math.abs(escN()-o[1])<o[1]*.01?" on":""),function(){escDone(escApply(o[1]))},"Escala "+o[0]);
+  });
+  var escIn=h("input",{type:"text",inputmode:"numeric","aria-label":"Otra escala: 1 a cuánto"});
+  escIn.placeholder=String(Math.round(escN()));
+  function escCustom(){
+    var n=parseNum(String(escIn.value).replace(/^\s*1\s*[:\/]\s*/,""));
+    if(n==null||n<ESC_MIN||n>ESC_MAX){openHojas("Escribe un número entre "+ESC_MIN+" y "+ESC_MAX+": por ejemplo 250 para 1:250.",true);return}
+    escDone(escApply(Math.round(n)));
+  }
+  escIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();escCustom()}});
   var msg=h("p",{class:"msg"+(bad?" bad":""),text:note||""});
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Hojas del plano"}),
@@ -229,6 +249,11 @@ function openHojas(note,bad){
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
     h("div",{class:"sec",text:"Papel de esta hoja"})].concat(paperKids(function(){openHojas()}),[
     h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."}),
+    h("div",{class:"sec",text:"Escala de esta hoja"}),
+    h("p",{class:"fine",text:"Ahora: "+escTxt()+". Al cambiarla, el dibujo se achica o se agranda con ella y las medidas no cambian: sirve para meter todo el terreno en la hoja."}),
+    h("div",{class:"acts l"},escChips),
+    h("div",{class:"vrow"},[h("span",{class:"esl",text:"Otra  1 :"}),escIn,mkBtn("Poner","",escCustom,"Poner la escala escrita")]),
+    h("div",{class:"acts l"},[mkBtn("Meter todo en la hoja","",function(){escDone(escFit())},"Escoge la escala redonda más grande con la que todo lo dibujado cabe en la hoja")]),
     h("div",{class:"sec",text:"Tamaño del papel"}),
     h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
     h("div",{class:"szs"},rows),

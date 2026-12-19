@@ -127,6 +127,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Altura de cada pieza en la Lista
 - Barra mínima para el celular: píldora opaca con engranaje y cinco categorías (Eléctrico, Obra civil, Plomería, Muebles, Dibujo) que se deslizan; cada categoría abre su tira con todo lo suyo; píldora de arriba con Atrás, Adelante, Hojas, Capas, Lista y «Guardar y abrir»; Ajustes › Pantalla (Sola / Mínima / Completa)
 - Vista previa de impresión con zoom fijo (25–300 %, 100 % = papel real), hoja por hoja, papel, escala 1:NN, tamaño de símbolos en el papel y botones Guardar PDF / Compartir / Imprimir
+- Escala de la hoja (1:20 a 1:500, otra escrita de 1:10 a 1:1000, o «Meter todo en la hoja»): el dibujo se achica o se agranda y las medidas no cambian; cada hoja tiene la suya
 - Muebles con despiece: selector «Con despiece» (plantillas y mis muebles, con sus piezas antes de poner), «Clonar y editar» en el mueble puesto y en la biblioteca, despiece corto en la ficha de Mis símbolos, «Diseñar» y «Despiece plano» en la tira Muebles
 - Barra mínima sin columna de botones a la derecha: zoom, ver todo, 0,0, cuadrícula y tamaño fijo pasan a la tira del engranaje; solo se asoma «Volver a la hoja» cuando te sales
 - «Guardar y abrir»: una ventana con pestañas Guardar (versión con nombre, archivo .json o texto, vista previa e imprimir, Compartir) y Abrir (archivo, versiones, pegar texto, plano en blanco o de ejemplo); reemplaza el menú largo ⋯ en la barra mínima
@@ -152,7 +153,6 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Siguiente: lo que pediste
 
-- Una escala para la hoja: achicar o agrandar el dibujo en la misma hoja sin cambiar las medidas
 - Una pestaña, un plano: que cada pestaña del navegador guarde su propio plano sin pisar la otra
 - Terreno: linderos con medidas y la distancia del 0,0 a su esquina
 - Techo a una o dos aguas en el cálculo de bajadas (altura en el primer borde y al centro)
@@ -168,6 +168,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - La foto de fondo y las marcas de «Capas» viven en el aparato: no viajan en la copia del plano
 - La foto de fondo no sale en el PDF salvo que se pida
 - El tamaño fijo y las marcas solo cambian lo que ves en la pantalla: el PDF, la Lista y las hojas vecinas salen al tamaño del plano
+- Con la escala chica (1:200 o menos) el grueso de las paredes y el tamaño de los símbolos y textos son los mismos en el papel, así que se ven más grandes frente al dibujo; y las medidas se redondean a unos milímetros (conviene mostrar 1 decimal)
 
 ---
 

@@ -227,6 +227,9 @@ Sitio previsto: **plano.crgm.systems**
 - La tira de arriba del plano tiene una hoja por nivel: toca una para verla y «+ Nivel» para agregar otra
 - Toca la hoja abierta para cambiarle el nombre, copiarla, moverla o borrarla
 - Ahí mismo eliges el papel: carta, doble carta, grande o extra grande, vertical u horizontal
+- Y la escala de esa hoja: 1:20, 1:50, 1:100, 1:200 o 1:500 (en pies y pulgadas, 1/4" = 1' y las demás de arquitectura), otra que escribas (de 1:10 a 1:1000) o «Meter todo en la hoja», que escoge la escala redonda más grande en la que todo cabe, centrado y debajo del título
+- Cambiar la escala achica o agranda el dibujo: las medidas no cambian, solo cuánto papel ocupan; sirve para mostrar todo un terreno en la misma hoja
+- Cada hoja tiene su escala (la casa a 1:50 y el terreno a 1:250); al agrandar más de lo que cabe, el papel crece; «Deshacer» lo devuelve todo
 - Los números (T1, L1…) siguen contando de una hoja a la siguiente
 - Varias hojas a la vez: con dos o más hojas, la tira trae «Ver 1 · 2 · 3 · 4 · Todas» (siempre a la vista, al lado derecho). Las hojas se ven juntas en una sola vista, una al lado de la otra (en fila, en columna o en cuadro, según lo que quepa más grande en tu pantalla), cada una con sus colores. La hoja de trabajo lleva un marco azul y el nombre de cada hoja va arriba de ella. Toca otra hoja para trabajar en ella (es como tocar su pestaña y la pantalla no se mueve); arrastrar sobre otra hoja solo mueve la vista. El zoom y el desplazamiento valen para todas, y el botón de la esquina las vuelve a mostrar todas. Cuántas se ven se recuerda en este aparato
 - La Lista suma todas las hojas; el PDF lleva cada hoja en su tamaño; el DXF trae un archivo por hoja
