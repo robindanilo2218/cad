@@ -28,7 +28,7 @@ Sitio previsto: **plano.crgm.systems**
 - Motores y granja: motores monofásicos y trifásicos (con convertidor de fases), molino, picadora, mezcladoras, y una granja aparte con su propio alimentador
 - Símbolos que se achican o agrandan (cada uno, todos los de un tipo o todo el plano), con tamaño fijo al hacer zoom y una marca simple en su punto cuando alejas mucho
 - Flechas dibujadas a mano (rectas, curvas o en onda), de colores y con una nota, para señalar cosas sobre el plano
-- Flechas que señalan solas: cuando varios símbolos no caben en la vista, cada uno sale aparte, suelto y sin círculo, con una flecha larga en S alargada (o rayo) a su punto exacto
+- Flechas que señalan solas: cuando varios símbolos no caben en la vista, cada uno sale aparte, suelto y sin círculo, con una flecha larga y recta, con una Z suavizada hacia las 3/4 partes (o en rayo), a su punto exacto
 - Medidas en m, cm, mm, pies o pulgadas; imán y lupa para medir con precisión
 
 ---
@@ -128,14 +128,14 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Flechas que señalan solas
 
-- Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), se separan un poco de su punto: cada uno sale aparte, suelto y sin círculo, con su número (T1, L3…), y una flecha larga y delgada, gris oscuro, con forma de S alargada, marca su punto exacto con un puntito
+- Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), se separan un poco de su punto: cada uno sale aparte, suelto y sin círculo, con su número (T1, L3…), y una flecha larga y delgada, gris oscuro, recta y con una Z suavizada (una S) hacia las tres cuartas partes, marca su punto exacto con un puntito
 - Acércate y los dibujos se separan: las flechas se van solas y cada símbolo vuelve a su lugar. Alejas y regresan
 - Tocar el símbolo separado es tocarlo de verdad: se elige (con un aro naranja de rayitas), se mueve arrastrándola y en el celular vale «mantener presionado» como siempre
 - Se acomodan sin tocarse entre sí, sin pisar paredes ni textos, sin cruzar otra flecha, adentro de su cuarto si caben y hacia afuera del grupo; el símbolo conserva el tamaño que tiene en el plano
 - Grupos de 2 a 14 símbolos que se encimen; un montón de más de 14 queda como una marca en el punto de cada uno, y los que ya son una marca (con «Crecen con el plano», muy lejos) no llevan flecha
 - Solo de pantalla: no se guardan en el plano, no cuentan como pieza y el PDF, la Lista y las hojas salen como siempre
 - Respetan las capas: un símbolo oculto o bloqueado no sale aparte
-- La primera vez sale un aviso con «Apagar». Ajustes › «Flechas que señalan solas» (en este aparato): «Automáticas» o «Apagadas»; y «Forma de esa flecha»: «S alargada» (lo normal), «Rayo» o «Recta»
+- La primera vez sale un aviso con «Apagar». Ajustes › «Flechas que señalan solas» (en este aparato): «Automáticas» o «Apagadas»; y «Forma de esa flecha»: «Z suave» (lo normal), «Rayo» o «Recta»
 - La herramienta «Flecha» de la barra de abajo sigue igual: esas las dibujas tú y sí se guardan
 
 ---

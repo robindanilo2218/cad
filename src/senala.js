@@ -1,10 +1,11 @@
 /* ================= FLECHAS QUE SEÑALAN SOLAS =================
    Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), cada uno sale aparte, suelto y sin círculo, y una flecha
-   larga y delgada, en forma de S alargada (o de rayo, o recta; se elige en Ajustes), señala su punto exacto, marcado con un puntito.
+   larga y delgada, recta y con una Z suavizada (una S) a las tres cuartas partes del camino (o con la Z en rayo, o toda recta;
+   se elige en Ajustes), señala su punto exacto, marcado con un puntito.
    Al acercarte los dibujos se separan y las flechas se van solas.
    · Es solo de pantalla: no se guarda en el plano, no cuenta como pieza y el PDF sale como siempre.
    · Tocar o arrastrar el símbolo separado es como tocar o arrastrar el símbolo; sigue las mismas capas y bloqueos.
-   · Ajustes › «Flechas que señalan solas» (en este aparato): Automáticas o Apagadas, y su forma: S alargada, Rayo o Recta.
+   · Ajustes › «Flechas que señalan solas» (en este aparato): Automáticas o Apagadas, y su forma: Z suave, Rayo o Recta.
    Si en un mismo montón se tocan más de 14 (una fila larga de tomas pegados), no caben tantos: cada uno se queda como una
    marca simple en su punto exacto (la misma de «muy lejos»: toma ⌀, interruptor S, luz ⊕…) y al acercarte vuelven a su lugar.
    Cómo se acomodan: se buscan los símbolos cuyos dibujos se tocan (con la vista de ahora: el tamaño fijo, el zoom y el tamaño de cada
@@ -19,7 +20,7 @@ function snOn(){
   return snV==="1";
 }
 function snSet(on){snV=on?"1":"0";try{localStorage.setItem(SNKEY,snV)}catch(_){}}
-/* la forma de la flecha: «s» = S alargada (lo normal), «r» = rayo, «l» = recta */
+/* la forma de la flecha: «s» = Z suavizada (lo normal), «r» = rayo, «l» = recta */
 var SNFKEY=KEY+"-senala-forma",snFV=null;
 function snF(){
   if(snFV==null){try{snFV=localStorage.getItem(SNFKEY)}catch(_){}snFV=(snFV==="r"||snFV==="l")?snFV:"s"}
@@ -81,10 +82,10 @@ function snPlace(cl,ctx){
   /* primero los de afuera, que tienen clara su salida; los de adentro buscan lo que quede */
   var ord=cl.slice().sort(function(a,b){return b.dc-a.dc||a.px-b.px||a.py-b.py||(a.id<b.id?-1:1)});
   var R=ctx.R,sc=R/SN_R,
-      RINGS=[[36,48,62,80],[104,130,160]].map(function(a){return a.map(function(v){return R+v*(.8+.2*sc)})}),
+      RINGS=[[66,78,92,110],[38,50,134,160,190]].map(function(a){return a.map(function(v){return R+v*(.8+.2*sc)})}),
       NA=16,kk=view.k,gi=ctx.gi++,pass,di,ai,q,r,c,th,d,bx,by,i,ex,ey,dd,dw;
   /* lo que queda cerca del grupo: solo eso cuenta */
-  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,M=RINGS[1][2]+R+10;
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,M=RINGS[1][RINGS[1].length-1]+R+10;
   cl.forEach(function(m){x0=Math.min(x0,m.px);x1=Math.max(x1,m.px);y0=Math.min(y0,m.py);y1=Math.max(y1,m.py)});
   x0-=M;y0-=M;x1+=M;y1+=M;
   var wl=ctx.walls.filter(function(q){return Math.max(q.x1,q.x2)>=x0&&Math.min(q.x1,q.x2)<=x1&&Math.max(q.y1,q.y2)>=y0&&Math.min(q.y1,q.y2)<=y1}),
@@ -189,25 +190,34 @@ function snLayout(){
 }
 
 /* ---------- dibujo: todo en px de pantalla alrededor del punto exacto del símbolo ---------- */
-/* el tallo de la flecha, de (x1,y1) a (x2,y2): S alargada (una onda con una joroba a cada lado), rayo (dos tramos y un salto al medio) o recta */
-function snLead(x1,y1,x2,y2,fm){
-  var dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,pts=[],i,t,h,a;
-  if(fm==="l"||L<14)pts=[[x1,y1],[x2,y2]];
-  else if(fm==="r"){
-    h=clamp(L*.17,4,10);
-    pts=[[x1,y1],[x1+ux*L*.38+nx*h,y1+uy*L*.38+ny*h],[x1+ux*L*.62-nx*h,y1+uy*L*.62-ny*h],[x2,y2]];
-  }else{
-    h=clamp(L*.17,4,10);                                     // sale de lado, hace su S y llega casi derecho a su punto
-    for(i=0;i<=24;i++){t=i/24;a=h*Math.sin(2*Math.PI*t)*(1-Math.pow(t,4));pts.push([x1+dx*t+nx*a,y1+dy*t+ny*a])}
+/* el tallo de la flecha, de (x1,y1) a (x2,y2): recta con una Z suavizada (una S) a las 3/4 partes del tallo, la misma Z con filos (rayo) o toda recta */
+function snLead(x1,y1,x2,y2,fm,hl){
+  var dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,pts=[],i,u,Wh,c,h,
+      P=function(s,o){return[x1+ux*s+nx*o,y1+uy*s+ny*o]};
+  hl=hl||9;
+  if(fm==="l"||L<26)fm="l";
+  if(fm==="l")pts=[[x1,y1],[x2,y2]];
+  else{
+    var hh=Math.min(hl,L*.4),Ls=L-hh;                        // lo que mide el tallo sin la punta
+    Wh=Math.min(clamp(L*.2,7,13),(Ls-4)/2);                  // media onda: la Z mide entre 14 y 26 px de largo
+    c=Math.min(Ls*.74,Ls-Wh);                                // va a las 3/4 partes del tallo y acaba donde empieza la punta
+    if(fm==="r"){                                            // rayo: la misma Z, pero con filos
+      h=Wh*.85;
+      pts=[P(0,0),P(c-Wh,0),P(c-Wh*.38,h),P(c+Wh*.38,-h),P(c+Wh,0),P(L,0)];
+    }else{                                                   // Z suavizada (una S): una sola onda que se funde con lo recto de los dos lados
+      h=Wh;pts=[P(0,0)];
+      for(i=0;i<=20;i++){u=-1+i/10;pts.push(P(c+Wh*u,h*Math.sin(Math.PI*u)*Math.pow(Math.cos(Math.PI*u/2),2)))}
+      pts.push(P(L,0));
+    }
   }
   var p=pts[pts.length-1],q=pts[pts.length-2],fx=p[0]-q[0],fy=p[1]-q[1],fl=Math.hypot(fx,fy)||1;
-  return{fm:(L<14?"l":fm),pts:pts,fx:fx/fl,fy:fy/fl,L:L};
+  return{fm:fm,pts:pts,fx:fx/fl,fy:fy/fl,L:L,hl:Math.min(hl,L*.4)};
 }
 function snLeadDraw(g,ld,w){
-  var P=ld.pts,e=P[P.length-1],hl=Math.min(clamp(7+w*3.4,9,30),ld.L*.4);
+  var P=ld.pts,e=P[P.length-1];
   if(ld.fm==="r")el(g,"path",{d:"M"+P.map(function(p){return f1(p[0])+" "+f1(p[1])}).join("L"),fill:"none",stroke:SN_COL,"stroke-width":w,"stroke-linecap":"round","stroke-linejoin":"miter","stroke-miterlimit":3,"stroke-opacity":.93});
   else pen(g,P,SN_COL,w,.93);
-  arHead(g,e[0],e[1],ld.fx,ld.fy,hl,SN_COL,w);
+  arHead(g,e[0],e[1],ld.fx,ld.fy,ld.hl,SN_COL,w);
 }
 function snDraw(){
   var u=(1/view.k).toFixed(5),fm=snF();
@@ -216,8 +226,9 @@ function snDraw(){
     var s=it.s,id=s.id,R=it.r,sc=R/SN_R,g1=el(SNG,"g",{transform:"translate("+f1(s.x)+","+f1(s.y)+") scale("+u+")","data-sn":id});
     srand(hashStr("sn"+id));
     var L=Math.hypot(it.lx,it.ly)||1,ux=-it.lx/L,uy=-it.ly/L,dr=3.1*(.75+.25*sc),rs=Math.max(it.hs,4)+1.5;   // del símbolo hacia el punto
-    it.ld=snLead(it.lx+ux*rs,it.ly+uy*rs,-ux*(dr+2.6),-uy*(dr+2.6),fm);
-    snLeadDraw(g1,it.ld,SN_W*(.7+.3*sc));
+    var lw=SN_W*(.7+.3*sc);
+    it.ld=snLead(it.lx+ux*rs,it.ly+uy*rs,-ux*(dr+2.6),-uy*(dr+2.6),fm,clamp(7+lw*3.4,9,30));
+    snLeadDraw(g1,it.ld,lw);
     el(g1,"circle",{cx:0,cy:0,r:dr,fill:SN_COL,stroke:PAPER,"stroke-width":1.2});    // el punto exacto
     var gb=el(g1,"g",{transform:"translate("+f1(it.lx)+","+f1(it.ly)+")"});
     var c={},q;for(q in s)c[q]=s[q];c.x=0;c.y=0;c.rot=0;                              // el símbolo suelto, derecho y sin círculo, del tamaño que tiene en el plano

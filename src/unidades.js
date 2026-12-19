@@ -232,8 +232,8 @@ function openAjustes(){
     mkBtn("Apagadas","mini"+(!snOn()?" on":""),function(){snSet(false);render();openAjustes()},"Los símbolos se quedan donde están, aunque se encimen")
   ]));
   kids.push(seg("Forma de esa flecha (en este aparato)",[
-    mkBtn("S alargada","mini"+(snF()==="s"?" on":""),function(){snFSet("s");render();openAjustes()},"Una flecha larga y delgada con forma de S estirada"),
-    mkBtn("Rayo","mini"+(snF()==="r"?" on":""),function(){snFSet("r");render();openAjustes()},"Una flecha larga y delgada en zigzag, como un rayo"),
+    mkBtn("Z suave","mini"+(snF()==="s"?" on":""),function(){snFSet("s");render();openAjustes()},"Una flecha larga y recta con una Z suavizada (una S) a las tres cuartas partes"),
+    mkBtn("Rayo","mini"+(snF()==="r"?" on":""),function(){snFSet("r");render();openAjustes()},"Una flecha larga y recta con la Z en zigzag, como un rayo"),
     mkBtn("Recta","mini"+(snF()==="l"?" on":""),function(){snFSet("l");render();openAjustes()},"Una flecha larga y delgada, derecha")
   ]));
   kids.push(h("p",{class:"fine",text:"Cuando varios símbolos no caben en la vista (se encimarían), cada uno sale aparte, suelto y sin círculo, con una flecha larga y delgada que marca su punto exacto. Al acercarte vuelven a su lugar. Tocar el símbolo separado es tocarlo de verdad. En el PDF no salen."}));
