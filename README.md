@@ -175,6 +175,7 @@ Sitio previsto: **plano.crgm.systems**
 - Arriba, otra píldora opaca con Atrás, Adelante, Hojas (también deslizándola hacia abajo), Lista y el menú ⋯
 - La tarjeta de la pieza queda arriba de la barra, sin encimarse
 - Con la barra mínima, la tarjeta de una pieza enseña una página a la vez, con pestañitas (Pieza, Medidas o Tamaño, Mover, Estilo, Altura, Recorrido) y se cambia deslizando a los lados; Duplicar, Borrar, Atrás y Adelante quedan en el encabezado
+- Muebles con despiece: en la categoría Muebles de la barra mínima, «Con despiece» enseña los muebles de fábrica (plantillas) y los tuyos con su lista de cortes corta (material, cantidad, pieza y largo × ancho) antes de ponerlos; ahí mismo se pone en el plano, se clona y se edita. «Clonar y editar» también está en el mueble ya puesto (este mueble pasa a usar la copia) y en Mis símbolos, donde la ficha de cada mueble trae su despiece. «Diseñar» abre el diseñador en blanco
 - «Recorrido» de un símbolo de circuito: circuito, tablero, metros de tubo hasta esa pieza, pastilla, cable y tubo, y «Ver el recorrido», que encuadra todo el trayecto sin que lo tapen la tarjeta ni la barra (y prende la capa Recorrido si estaba oculta)
 - «Solo plano» (botón arriba a la derecha del plano, junto a «Recorrido» y «Capas») esconde las barras; el mismo botón, que pasa a decir «Ver barras», o la rayita de abajo las devuelve
 - Mantén presionado un punto vacío: se abre un abanico con Atrás, Mover, tus herramientas más usadas y Solo plano

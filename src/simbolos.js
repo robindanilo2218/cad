@@ -323,6 +323,7 @@ function simInsp(box,o){
     box.appendChild(mkBtn("Despiece","",function(){var c=selObj();if(c)sdOpenInst(c.id)},"Lista de cortes de este mueble"));
   }
   box.appendChild(mkBtn("Editar símbolo","",function(){var c=selObj();if(c){SDG.stack=[];sdEditId(c.t)}},"Abrir este símbolo en el diseñador"));
+  box.appendChild(mkBtn("Clonar y editar","",function(){var c=selObj();if(c)simCloneEdit(c)},"Hacer una copia de este símbolo para esta pieza y abrirla en el diseñador, sin tocar el original"));
   if(!simFind(o.t))box.appendChild(mkBtn("Guardar en mis símbolos","",function(){
     var c=simClean(JSON.parse(JSON.stringify(UD[o.t])));
     if(c){simPut(c);toast("Guardado en tus símbolos")}

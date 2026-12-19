@@ -221,6 +221,7 @@ function sdLibView(root){
       ac.appendChild(mkBtn("Poner en el plano","on",function(){sdPlace(sel.id)}));
       ac.appendChild(mkBtn("Editar","",function(){sdEditId(sel.id)}));
       ac.appendChild(mkBtn("Duplicar","",function(){var c=simDup(sel.id);if(c){sdLibSel=c.id;draw();sdSay("Copia creada.")}}));
+      if(sel.despiece)ac.appendChild(mkBtn("Clonar y editar","",function(){var c=simDup(sel.id);if(c){sdLibSel=c.id;sdEditId(c.id)}},"Hacer una copia y abrirla para cambiarla sin tocar el original"));
       ac.appendChild(mkBtn("Exportar","",function(){
         sdOutSheet("Exportar «"+sel.nombre+"»",simJsonOne(sel),simFileName(sel.nombre,".json"),"Un solo símbolo, listo para importarlo en otro teléfono o pasárselo a alguien.");
       }));
@@ -230,6 +231,7 @@ function sdLibView(root){
       });
       ac.appendChild(bd);
       pan.appendChild(ac);
+      if(sel.despiece){var dt=h("details",{class:"sdtpl"});dt.setAttribute("open","");dt.appendChild(h("summary",{text:"Despiece de este mueble"}));dt.appendChild(mpMini(sel));pan.appendChild(dt)}
       if(inPlan&&simNewer(sel.id))pan.appendChild(h("p",{class:"fine",text:"Tiene cambios que el plano todavía no usa: al editarlo y guardarlo, el plano se actualiza."}));
       body.appendChild(pan);
     }

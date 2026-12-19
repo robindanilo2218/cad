@@ -31,6 +31,7 @@ var DKI={
   dz:'<path d="M4 4h16v6H4zM4 12h7v8H4zM13 12h7v8h-7z"/>',
   lib:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   fil:'<path d="M3 9h4v6H3zM10 9h4v6h-4zM17 9h4v6h-4z"/>',
+  dis:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
   me:'<path d="M3 9h18v6H3z"/><path d="M7 9v3M11 9v2M15 9v3M19 9v2"/>',
   hoj:'<path d="M8 4h9a1 1 0 0 1 1 1v12"/><rect x="5" y="7" width="11" height="13" rx="1.5"/>',
   cap2:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'
@@ -97,8 +98,10 @@ function dkData(cat){
     ];
     case"mue":return[
       ["cama","camas","arm","mesa","sofa","escr","banca","ref","est","gab","sec","mue"].map(dkO),
-      [dkA("Despiece",DKI.dz,function(){sdOpenPlanDz()}),
+      [dkA("Con despiece",DKI.dz,function(){mpOpen()}),
+       dkA("Diseñar",DKI.dis,function(){mpOpenNew()}),
        dkA("Mis muebles",DKI.lib,function(){sdOpenLib()}),
+       dkA("Despiece plano",DKI.dz,function(){sdOpenPlanDz()}),
        dkA("Fila",DKI.fil,function(){openFila()})]
     ];
     case"dib":return[

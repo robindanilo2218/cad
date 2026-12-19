@@ -532,6 +532,15 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #sdg .sdcard .sdth{width:60px;height:60px;display:block}
 #sdg .sdcard .n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.25}
 #sdg .sdcard small{font-size:11px;color:var(--mut);line-height:1.2}
+#sdg .dzm{margin:6px 0 2px}
+#sdg .dzm .dzs{margin:0 0 4px;font-size:12px;color:var(--mut)}
+#sdg .dzm .dzm1{margin:6px 0;border-top:1px solid var(--line);padding-top:4px}
+#sdg .dzm .dzm1>b{display:block;font-size:12.5px;margin-bottom:2px}
+#sdg .dzm .dzr{display:flex;gap:6px;align-items:baseline;font-size:13px;line-height:1.5}
+#sdg .dzm .dzr .q{flex:none;min-width:34px;text-align:right;font-weight:700;color:var(--acc)}
+#sdg .dzm .dzr .n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sdg .dzm .dzr .s{flex:none;color:var(--mut);font-variant-numeric:tabular-nums}
+#sdg .sdsel.mps{padding:10px}
 #sdg .sdcard .bd{position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:8px;background:#e3f3ea;color:#14532d;font-size:10px;font-style:normal;font-weight:700}
 #sdg div.sdsel{margin:10px 0;padding:10px 12px;border:1.5px solid var(--acc);border-radius:12px;background:#fff}
 #sdg div.sdsel b{display:block;font-size:15px}
@@ -3171,6 +3180,7 @@ function simInsp(box,o){
     box.appendChild(mkBtn("Despiece","",function(){var c=selObj();if(c)sdOpenInst(c.id)},"Lista de cortes de este mueble"));
   }
   box.appendChild(mkBtn("Editar símbolo","",function(){var c=selObj();if(c){SDG.stack=[];sdEditId(c.t)}},"Abrir este símbolo en el diseñador"));
+  box.appendChild(mkBtn("Clonar y editar","",function(){var c=selObj();if(c)simCloneEdit(c)},"Hacer una copia de este símbolo para esta pieza y abrirla en el diseñador, sin tocar el original"));
   if(!simFind(o.t))box.appendChild(mkBtn("Guardar en mis símbolos","",function(){
     var c=simClean(JSON.parse(JSON.stringify(UD[o.t])));
     if(c){simPut(c);toast("Guardado en tus símbolos")}
@@ -4405,6 +4415,7 @@ function sdLibView(root){
       ac.appendChild(mkBtn("Poner en el plano","on",function(){sdPlace(sel.id)}));
       ac.appendChild(mkBtn("Editar","",function(){sdEditId(sel.id)}));
       ac.appendChild(mkBtn("Duplicar","",function(){var c=simDup(sel.id);if(c){sdLibSel=c.id;draw();sdSay("Copia creada.")}}));
+      if(sel.despiece)ac.appendChild(mkBtn("Clonar y editar","",function(){var c=simDup(sel.id);if(c){sdLibSel=c.id;sdEditId(c.id)}},"Hacer una copia y abrirla para cambiarla sin tocar el original"));
       ac.appendChild(mkBtn("Exportar","",function(){
         sdOutSheet("Exportar «"+sel.nombre+"»",simJsonOne(sel),simFileName(sel.nombre,".json"),"Un solo símbolo, listo para importarlo en otro teléfono o pasárselo a alguien.");
       }));
@@ -4414,6 +4425,7 @@ function sdLibView(root){
       });
       ac.appendChild(bd);
       pan.appendChild(ac);
+      if(sel.despiece){var dt=h("details",{class:"sdtpl"});dt.setAttribute("open","");dt.appendChild(h("summary",{text:"Despiece de este mueble"}));dt.appendChild(mpMini(sel));pan.appendChild(dt)}
       if(inPlan&&simNewer(sel.id))pan.appendChild(h("p",{class:"fine",text:"Tiene cambios que el plano todavía no usa: al editarlo y guardarlo, el plano se actualiza."}));
       body.appendChild(pan);
     }
@@ -7312,6 +7324,7 @@ function openHelp(){
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Barra mínima (celular): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico, Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). Hacia abajo la baja y otra vez la esconde. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas, Lista y el menú. Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba: Pieza (tipo, nombre y datos), Medidas (o Tamaño en los símbolos), Mover (mover con medidas, a la pared, alinear y girar), Estilo (colores y formas), Altura y Recorrido. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
+    li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
     li("Más pantalla: ","el botón «Solo plano» (arriba a la derecha del plano, junto a «Recorrido» y «Capas»; también en el menú ⋯ o deslizando la barra de herramientas hacia abajo) esconde las barras; para volver, toca «Ver barras» (el mismo botón), la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Línea guía y eje fijo: ","al dibujar una pared o medida, cuando la punta queda a la altura de una esquina (en x o en y) sale una línea punteada desde esa esquina: ahí ves a qué punto de la pared cae. Si te quedas quieto un momento sale una cruz y el punto queda fijado; al mover el dedo recto (arriba o abajo, o a los lados) la x o la y no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60% de lo que avanzas. Quieto otra vez, se fija de nuevo. Se apaga con el botón «Eje» de la barra de Pared o Medida, o en Ajustes."),
     li("Varias hojas a la vez: ","con dos o más hojas, la tira de hojas trae los botones «Ver 1 · 2 · 3 · 4 · Todas». Las hojas se ven juntas en una sola vista, una al lado de la otra (en fila, en columna o en cuadro, según lo que quepa mejor), cada una con sus colores. La hoja de trabajo lleva un marco azul; toca otra para trabajar en ella, igual que tocar su pestaña, y la pantalla no se mueve. Arrastrar sobre otra hoja solo mueve la vista. El zoom y el desplazamiento valen para todas; el botón de la esquina 0,0 las vuelve a mostrar todas."),
@@ -16392,6 +16405,7 @@ var DKI={
   dz:'<path d="M4 4h16v6H4zM4 12h7v8H4zM13 12h7v8h-7z"/>',
   lib:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   fil:'<path d="M3 9h4v6H3zM10 9h4v6h-4zM17 9h4v6h-4z"/>',
+  dis:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
   me:'<path d="M3 9h18v6H3z"/><path d="M7 9v3M11 9v2M15 9v3M19 9v2"/>',
   hoj:'<path d="M8 4h9a1 1 0 0 1 1 1v12"/><rect x="5" y="7" width="11" height="13" rx="1.5"/>',
   cap2:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'
@@ -16458,8 +16472,10 @@ function dkData(cat){
     ];
     case"mue":return[
       ["cama","camas","arm","mesa","sofa","escr","banca","ref","est","gab","sec","mue"].map(dkO),
-      [dkA("Despiece",DKI.dz,function(){sdOpenPlanDz()}),
+      [dkA("Con despiece",DKI.dz,function(){mpOpen()}),
+       dkA("Diseñar",DKI.dis,function(){mpOpenNew()}),
        dkA("Mis muebles",DKI.lib,function(){sdOpenLib()}),
+       dkA("Despiece plano",DKI.dz,function(){sdOpenPlanDz()}),
        dkA("Fila",DKI.fil,function(){openFila()})]
     ];
     case"dib":return[
@@ -16815,6 +16831,126 @@ function tjBuild(){
     }
   });
   body.addEventListener("pointercancel",function(){p0=null});
+}
+
+/* ================= MUEBLES CON DESPIECE: ver las piezas antes de poner el mueble, clonarlo y editarlo =================
+   «Con despiece» (categoría Muebles de la barra mínima, y también en Mis símbolos) enseña los muebles de fábrica (plantillas) y los tuyos
+   con su lista de cortes corta: material, cantidad, pieza y largo × ancho. Desde ahí se pone en el plano, se clona para editarlo sin tocar
+   el original o se edita. En un mueble ya puesto, «Clonar y editar» hace lo mismo: este mueble pasa a usar la copia y se abre para cambiarla. */
+var MPK={sel:"",col:"all",tpl:{},made:{}};   // lo elegido ("lib:id" o "tpl:id"), el filtro, las plantillas ya vistas (para que guarden siempre el mismo id) y las ya copiadas a la biblioteca
+
+/* el despiece de un símbolo con sus medidas de fábrica, en tabla corta */
+function mpRes(d){return dzRun(d.despiece,Math.round(d.ancho*10000)/10,Math.round(d.fondo*10000)/10,Math.round((d.alto||0)*10000)/10,null)}
+function mpCount(d){
+  if(!d||!d.despiece)return 0;
+  var n=0;mpRes(d).rows.forEach(function(r){n+=r.q});return n;
+}
+function mpMini(d){
+  var box=h("div",{class:"dzm"});
+  if(!d||!d.despiece){box.appendChild(h("p",{class:"fine",text:"Este símbolo no tiene despiece."}));return box}
+  var res=mpRes(d),by={},ord=[],tot=0;
+  res.rows.forEach(function(r){
+    var k=r.m+"|"+r.e;
+    if(!by[k]){by[k]={t:(r.mt&&r.mt.n?r.mt.n:"Sin material")+(r.e?" · "+dzFmt(r.e)+" "+dzUnit():""),rows:[]};ord.push(k)}
+    by[k].rows.push(r);tot+=r.q;
+  });
+  box.appendChild(h("p",{class:"dzs",text:tot+(tot===1?" pieza":" piezas")+(ord.length>1?" · "+ord.length+" materiales":"")+" · largo × ancho en "+dzUnit()}));
+  res.errs.slice(0,2).forEach(function(e){box.appendChild(h("p",{class:"sdinfo bad",text:e}))});
+  ord.forEach(function(k){
+    var g=by[k],sec=h("div",{class:"dzm1"});
+    sec.appendChild(h("b",{text:g.t}));
+    g.rows.forEach(function(r){
+      sec.appendChild(h("div",{class:"dzr"},[h("span",{class:"q",text:r.q+" ×"}),h("span",{class:"n",text:r.n}),h("span",{class:"s",text:dzFmt(r.l)+" × "+dzFmt(r.a)})]));
+    });
+    box.appendChild(sec);
+  });
+  if(res.hw.length){
+    var hs=h("div",{class:"dzm1"});
+    hs.appendChild(h("b",{text:"Herrajes"}));
+    res.hw.forEach(function(x){hs.appendChild(h("div",{class:"dzr"},[h("span",{class:"q",text:x.q+" "+x.u}),h("span",{class:"n",text:x.n}),h("span",{class:"s",text:""})]))});
+    box.appendChild(hs);
+  }
+  return box;
+}
+
+/* los muebles que se pueden elegir: los de mi biblioteca con despiece y las plantillas que todavía no copié */
+function mpItems(){
+  var out=[];
+  SIM.items.forEach(function(d){if(d.despiece)out.push({k:"lib:"+d.id,d:d,lib:true,n:d.nombre})});
+  SIM_TPL.forEach(function(t){
+    var m=MPK.made[t.id];
+    if(m&&simFind(m))return;                          // ya tienes tu copia: sale en tus muebles
+    if(!MPK.tpl[t.id])MPK.tpl[t.id]=simTemplate(t.id);
+    if(MPK.tpl[t.id])out.push({k:"tpl:"+t.id,d:MPK.tpl[t.id],lib:false,n:t.n,tpl:t.id});
+  });
+  return out;
+}
+/* guarda en mi biblioteca el mueble elegido (si era plantilla) y devuelve su símbolo */
+function mpKeep(it){
+  if(it.lib)return simFind(it.d.id)||it.d;
+  var c=simClean(JSON.parse(JSON.stringify(it.d)));if(!c)return null;
+  var d=simPut(c,true);MPK.made[it.tpl]=d.id;MPK.sel="lib:"+d.id;return d;
+}
+function mpPick(root){
+  var body=h("div",{class:"sdb"});
+  root.appendChild(sdHead("Muebles con despiece",{back:sdExit,backTxt:"✕",backLabel:"Cerrar"}));
+  root.appendChild(body);
+  function draw(){
+    body.textContent="";
+    var all=mpItems(),list=all.filter(function(x){return MPK.col==="all"||(MPK.col==="lib"?x.lib:!x.lib)}),sel=null;
+    all.forEach(function(x){if(x.k===MPK.sel)sel=x});
+    if(!sel)MPK.sel="";
+    body.appendChild(h("p",{class:"sdi",text:"Toca un mueble para ver sus piezas antes de ponerlo en el plano. Las piezas se ajustan al ancho, fondo y alto que tenga."}));
+    var acts=h("div",{class:"sdrow"});
+    acts.appendChild(mkBtn("＋ Diseñar uno nuevo","on",function(){sdNew()},"Dibujar un mueble nuevo desde cero"));
+    acts.appendChild(mkBtn("Mis símbolos","",function(){sdGo(sdLibView)},"Abrir toda tu biblioteca de símbolos"));
+    acts.appendChild(mkBtn("Despiece del plano","",function(){sdGo(dzPlanView)},"Lista de cortes de los muebles que ya están en el plano"));
+    body.appendChild(acts);
+    var chips=h("div",{class:"sdchips"});
+    [["all","Todos"],["lib","Mis muebles"],["tpl","Plantillas"]].forEach(function(c){
+      var b=h("button",{type:"button",class:"sdchip"+(MPK.col===c[0]?" on":""),text:c[1]});
+      b.addEventListener("click",function(){MPK.col=c[0];draw()});chips.appendChild(b);
+    });
+    body.appendChild(chips);
+    if(sel){
+      var d=sel.d,pan=h("div",{class:"sdsel mps"}),ac=h("div",{class:"sdrow"});
+      pan.appendChild(h("b",{text:d.nombre}));
+      pan.appendChild(h("small",{text:sdSizeTxt(d)+(d.alto?" × "+dzFmt(d.alto*1000):"")+" "+dzUnit()+" · "+(sel.lib?"tuyo":"plantilla")}));
+      pan.appendChild(mpMini(d));
+      ac.appendChild(mkBtn("Poner en el plano","on",function(){var x=mpKeep(sel);if(x)sdPlace(x.id)}));
+      if(sel.lib){
+        ac.appendChild(mkBtn("Clonar y editar","",function(){var c=simDup(sel.d.id);if(c){MPK.sel="lib:"+c.id;sdEditId(c.id)}},"Hacer una copia de este mueble y abrirla para cambiarla sin tocar el original"));
+        ac.appendChild(mkBtn("Editar","",function(){sdEditId(sel.d.id)},"Cambiar este mueble (se actualiza en el plano)"));
+      }else{
+        ac.appendChild(mkBtn("Editar una copia","",function(){var c=simTemplate(sel.tpl);if(c)sdGo(function(r2){return sdEditView(r2,c,true)})},"Abrir una copia de esta plantilla para cambiarla; se guarda en Mis muebles cuando le des Guardar"));
+      }
+      pan.appendChild(ac);
+      body.appendChild(pan);
+    }
+    if(!list.length){body.appendChild(h("p",{class:"sdi",text:MPK.col==="lib"?"Todavía no tienes muebles con despiece. Elige una plantilla y ponla o edita una copia, o diseña uno nuevo.":"No hay muebles aquí."}));return}
+    var grid=h("div",{class:"sdgrid"});
+    list.forEach(function(x){
+      var b=h("button",{type:"button",class:"sdcard"+(MPK.sel===x.k?" on":""),"aria-label":x.d.nombre});
+      b.appendChild(simThumbSvg(x.d));
+      b.appendChild(h("span",{class:"n",text:x.d.nombre}));
+      b.appendChild(h("small",{text:sdSizeTxt(x.d)}));
+      b.appendChild(h("i",{class:"bd",text:mpCount(x.d)+" pzas"}));
+      b.addEventListener("click",function(){MPK.sel=(MPK.sel===x.k)?"":x.k;draw();body.scrollTop=0});
+      grid.appendChild(b);
+    });
+    body.appendChild(grid);
+  }
+  draw();
+}
+function mpOpen(){SDG.stack=[];sdGo(mpPick)}
+function mpOpenNew(){SDG.stack=[];sdNew()}
+
+/* un mueble ya puesto: se clona su símbolo, este mueble pasa a usar la copia y se abre para editarla */
+function simCloneEdit(o){
+  var d=simDup(o.t);if(!d)return false;
+  o.t=d.id;simPlan(d.id);commit();
+  SDG.stack=[];sdEditId(d.id);
+  return true;
 }
 
 /* ================= PLANO DE EJEMPLO: la casa de cuatro niveles con su instalación eléctrica =================
