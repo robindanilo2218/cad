@@ -9,19 +9,19 @@
    · Abanico: mantener presionado medio segundo un punto vacío (dedo o lápiz) abre un círculo de opciones alrededor del dedo:
      Atrás, Mover, las 4 herramientas que más se usan y Solo plano. Se puede soltar encima de una (deslizando sin levantar el
      dedo) o levantar el dedo y tocar la que se quiera. Las herramientas de poner (toma, luz…) ponen la pieza justo ahí. */
-var PANK=KEY+"-pantalla",PAN={solo:0,cp:null,min:0,fan:[],tip:0,tipSolo:0},panBusyOn=false;
+var PANK=KEY+"-pantalla",PAN={solo:0,cp:null,min:0,fan:[],tip:0,tipSolo:0,dock:null,tipD:0},panBusyOn=false;
 function panLoad(){
   try{
     var o=JSON.parse(localStorage.getItem(PANK)||"{}");
     if(o&&typeof o==="object"){
       PAN.solo=o.solo?1:0;PAN.cp=(o.cp===0||o.cp===1)?o.cp:null;PAN.min=o.min?1:0;
-      PAN.tip=o.tip?1:0;PAN.tipSolo=Math.min(2,+o.tipSolo||0);
+      PAN.tip=o.tip?1:0;PAN.tipSolo=Math.min(2,+o.tipSolo||0);PAN.dock=(o.dock===0||o.dock===1)?o.dock:null;PAN.tipD=Math.min(2,+o.tipD||0);
       if(Array.isArray(o.fan))PAN.fan=o.fan.filter(fanOk).slice(0,6);
     }
   }catch(_){}
 }
 function panSave(){
-  try{localStorage.setItem(PANK,JSON.stringify({solo:PAN.solo,cp:PAN.cp,min:PAN.min,fan:PAN.fan,tip:PAN.tip,tipSolo:PAN.tipSolo}))}catch(_){}
+  try{localStorage.setItem(PANK,JSON.stringify({solo:PAN.solo,cp:PAN.cp,min:PAN.min,fan:PAN.fan,tip:PAN.tip,tipSolo:PAN.tipSolo,dock:PAN.dock,tipD:PAN.tipD}))}catch(_){}
 }
 function panCompact(){
   if(PAN.cp!==null)return !!PAN.cp;
@@ -33,6 +33,7 @@ function panSync(){
   var a=$("app");if(!a)return;
   a.classList.toggle("cp",panCompact());
   a.classList.toggle("solo",!!PAN.solo&&!listOn);
+  a.classList.toggle("ls",!!listOn);
   var sb=$("soloBtn");
   if(sb){
     var son=!!PAN.solo&&!listOn;
@@ -48,13 +49,15 @@ function panSync(){
     if(show)soloTool.textContent=fanName(TOOL)+" ✕";
     soloTool.setAttribute("aria-label","Dejar de usar "+fanName(TOOL)+" y volver a Mover");
   }
+  dockSync();
 }
 function soloSet(v){
   v=!!v;if(!!PAN.solo===v)return;
   PAN.solo=v?1:0;panSave();
   var wasList=listOn;
+  if(dockOn()){DK.lv=v?0:1;DK.top=0}
   panSync();
-  if(v&&!wasList&&PAN.tipSolo<2){PAN.tipSolo++;panSave();toast("Solo el plano. Toca «Ver barras» (arriba a la derecha), o la rayita de abajo, para sacar las barras")}
+  if(v&&!wasList&&PAN.tipSolo<2){PAN.tipSolo++;panSave();toast(dockOn()?"Solo el plano. Desliza hacia arriba la rayita de abajo para sacar las barras":"Solo el plano. Toca «Ver barras» (arriba a la derecha), o la rayita de abajo, para sacar las barras")}
   var m=$("menu");if(m)m.hidden=true;
 }
 /* deslizar una barra hacia fuera de la pantalla: sign 1 = hacia abajo, -1 = hacia arriba */
@@ -65,7 +68,7 @@ function panSwipe(elm,sign){
   elm.addEventListener("pointermove",function(e){
     if(!p0||e.pointerId!==p0.id)return;
     var dy=(e.clientY-p0.y)*sign,dx=Math.abs(e.clientX-p0.x);
-    if(dy>34&&dy>dx*1.6){p0=null;soloSet(true)}
+    if(dy>34&&dy>dx*1.6){p0=null;if(!dockOn())soloSet(true)}
   });
   var end=function(){p0=null};
   elm.addEventListener("pointerup",end);elm.addEventListener("pointercancel",end);
@@ -86,8 +89,10 @@ function panBuild(){
   if(sbt)sbt.addEventListener("click",function(e){e.stopPropagation();soloSet(!PAN.solo)});
   panSwipe($("tools"),1);panSwipe($("top"),-1);
   window.addEventListener("resize",function(){if(PAN.cp===null)panSync()});
+  dockBuild();
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&FAN.open){e.preventDefault();fanClose()}});
   panSync();
+  if(dockOn()){DK.lv=0;setTimeout(function(){dockTip(false)},1200)}
 }
 /* mientras se arrastra, lo que flota sobre el plano se hace casi transparente */
 function panBusy(on){

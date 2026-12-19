@@ -167,6 +167,13 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Más plano en la pantalla
 
+- Barra mínima (celular, pantallas de hasta 600 px; en Ajustes › Pantalla: Sola / Mínima / Completa): abajo queda una píldora opaca con un engranaje y cinco iconos: Eléctrico (un interruptor), Obra civil (ladrillos), Plomería (una gota), Muebles (un sofá) y Dibujo (un lápiz)
+- Un deslizamiento hacia arriba sobre la píldora la muestra fuerte; deslizar hacia arriba sobre un icono saca arriba su tira, con todo lo de esa categoría y nada de otra (tocar un icono hace lo mismo)
+- Hacia abajo baja todo; otra vez hacia abajo la esconde (queda la rayita de «Solo plano», que la saca)
+- Tocar el plano baja la barra, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo; con la tira cerrada y una herramienta en uso, un punto en su icono y una etiqueta «Toma ✕» la sueltan
+- Engranaje: solo plano, capas, cuadrícula, tamaño fijo, ver todo, origen 0,0, hojas, cajetín, foto de fondo, compartir, PDF, versiones, ajustes y ayuda
+- Arriba, otra píldora opaca con Atrás, Adelante, Hojas (también deslizándola hacia abajo), Lista y el menú ⋯
+- La tarjeta de la pieza queda arriba de la barra, sin encimarse
 - «Solo plano» (botón arriba a la derecha del plano, junto a «Recorrido» y «Capas») esconde las barras; el mismo botón, que pasa a decir «Ver barras», o la rayita de abajo las devuelve
 - Mantén presionado un punto vacío: se abre un abanico con Atrás, Mover, tus herramientas más usadas y Solo plano
 - Barras compactas (Ajustes) y tarjeta de la pieza que se recoge con su flechita

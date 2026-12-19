@@ -224,6 +224,7 @@ function fondoEditar(cal){
   sel=null;ms=null;
   $("tools").hidden=true;$("insp").hidden=true;
   fondoBarra();
+  dockSync();
   fitBox({x0:0,y0:0,x1:PW,y1:PH},10);
   schedule();
 }
@@ -232,6 +233,7 @@ function fondoSalir(quiet){
   fdEdit=false;fdCal=null;
   if(fdBar)fdBar.hidden=true;
   $("tools").hidden=listOn;
+  dockSync();
   if(!quiet){renderOverlay();schedule()}
 }
 /* botones que repiten mientras se mantienen apretados */

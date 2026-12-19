@@ -257,6 +257,11 @@ function openAjustes(){
     mkBtn("Compactas","mini"+(panCompact()?" on":""),function(){panCompactSet(true);openAjustes()},"Barras más delgadas: se ve más plano"),
     mkBtn("Normales","mini"+(!panCompact()?" on":""),function(){panCompactSet(false);openAjustes()},"Barras con botones más grandes")
   ]));
+  kids.push(seg("Pantalla (en este aparato)",[
+    mkBtn("Sola","mini"+(PAN.dock===null?" on":""),function(){dockSet(null);openAjustes()},"Barra mínima en el celular y barras completas en pantallas anchas"),
+    mkBtn("Mínima","mini"+(PAN.dock===1?" on":""),function(){dockSet(true);openAjustes()},"Un engranaje y cinco iconos abajo que se deslizan: se ve casi todo el plano"),
+    mkBtn("Completa","mini"+(PAN.dock===0?" on":""),function(){dockSet(false);openAjustes()},"La barra de arriba y las herramientas de abajo de siempre")
+  ]));
   kids.push(seg("Solo el plano (en este aparato)",[
     mkBtn("Esconder las barras","mini"+(PAN.solo?" on":""),function(){soloSet(true);cerrar()},"Dejar solo el plano; para volver, toca la rayita de abajo o desliza hacia arriba"),
     mkBtn("Con barras","mini"+(!PAN.solo?" on":""),function(){soloSet(false);openAjustes()},"Mostrar las barras")

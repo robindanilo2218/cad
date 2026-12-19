@@ -196,7 +196,7 @@ function boot(){
     arGeom:function(id){var d=objOf("dim",id),G=d&&arGeom(d);return G?{L:G.L,sh:G.sh,cv:G.cv,P1:G.P1,P2:G.P2}:null},
     symw:function(){return SYMW.map(function(w){return{id:w.id,mk:w.mk,sym:w.sym,d:w.e.getAttribute("display"),t:(w.e.getAttribute("transform")||"").slice(0,24)}})},
     snOn:function(){return snOn()},snSet:function(v){snSet(v);render()},snForma:function(){return snF()},snFormaSet:function(v){snFSet(v);render()},snLead:function(id){for(var i=0;i<SNL.length;i++)if(SNL[i].id===id&&SNL[i].ld)return{fm:SNL[i].ld.fm,pts:SNL[i].ld.pts,L:SNL[i].ld.L,hs:SNL[i].hs};return null},
-    pwFace:function(){return PW_FACE},sn:function(){return SNL.map(function(it){return{id:it.id,px:it.s.x,py:it.s.y,bx:it.bx,by:it.by,lx:it.lx,ly:it.ly,r:it.r,hs:it.hs,fl:it.flush?1:0,rot:it.rot,hidden:it.w.e.getAttribute("display")==="none"}})},
+    pwFace:function(){return PW_FACE},dock:function(){return{on:dockOn(),lv:DK.lv,cat:DK.cat,top:DK.top,mode:PAN.dock,strip:DKEL?[].map.call(DKEL.strip.querySelectorAll(".db"),function(b){return(b.getAttribute("data-tool")||"")+"|"+b.textContent}):[]}},dockSet:function(v){dockSet(v)},dockLevel:function(l,c){dockLevel(l,c)},sn:function(){return SNL.map(function(it){return{id:it.id,px:it.s.x,py:it.s.y,bx:it.bx,by:it.by,lx:it.lx,ly:it.ly,r:it.r,hs:it.hs,fl:it.flush?1:0,rot:it.rot,hidden:it.w.e.getAttribute("display")==="none"}})},
     dimAng:function(id){var d=objOf("dim",id);return d?dimAngOf(d):null},
     setDimAng:function(id,deg,piv){var d=objOf("dim",id);if(!d)return false;if(piv)angPivot=piv;var r=setDimAngle(d,deg);if(r)commit();return r},
     setDimLen:function(id,m,piv){var d=objOf("dim",id);if(!d)return false;if(piv)angPivot=piv;var r=setDimLen(d,m);if(r)commit();return r},

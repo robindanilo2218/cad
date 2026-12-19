@@ -45,7 +45,7 @@ STUB = """
 """
 
 # la app arranca con la casa de ejemplo; las pruebas que cuentan con el croquis de siempre lo piden con esta bandera
-CROQUIS_JS = 'window.__planoDefault="croquis";try{if(localStorage.getItem("plano-editor-v1-simfijo")===null)localStorage.setItem("plano-editor-v1-simfijo","0");if(localStorage.getItem("plano-editor-v1-senala")===null)localStorage.setItem("plano-editor-v1-senala","0");if(localStorage.getItem("plano-editor-v1-ssdef")===null)localStorage.setItem("plano-editor-v1-ssdef","1")}catch(e){}'
+CROQUIS_JS = 'window.__planoDefault="croquis";try{if(localStorage.getItem("plano-editor-v1-simfijo")===null)localStorage.setItem("plano-editor-v1-simfijo","0");if(localStorage.getItem("plano-editor-v1-senala")===null)localStorage.setItem("plano-editor-v1-senala","0");if(localStorage.getItem("plano-editor-v1-ssdef")===null)localStorage.setItem("plano-editor-v1-ssdef","1");var pk="plano-editor-v1-pantalla",po=JSON.parse(localStorage.getItem(pk)||"{}");if(po.dock==null){po.dock=0;localStorage.setItem(pk,JSON.stringify(po))}}catch(e){}'
 
 class Ed:
     def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True):

@@ -1,0 +1,307 @@
+/* ================= BARRA MÍNIMA (celular): un engranaje y cinco categorías que se deslizan =================
+   Abajo del plano queda una píldora chiquita y opaca con seis iconos: Eléctrico (un interruptor), Obra civil (ladrillos),
+   Plomería (una gota), Muebles (un sofá), Dibujo (un lápiz) y, aparte, el engranaje (ver, hojas, compartir, ajustes).
+   · Nivel 0: opaca. Nivel 1: se deslizó una vez hacia arriba y se ve fuerte. Nivel 2: se deslizó hacia arriba sobre uno de los
+     iconos (o se tocó): arriba de la píldora sale su tira, con todo lo de esa categoría y nada de otra.
+   · Hacia abajo baja todo; otra vez hacia abajo la esconde (queda la rayita de «Solo plano», que la saca de nuevo).
+   · Tocar el plano la baja sola, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo.
+   · Arriba: otra píldora opaca con Atrás, Adelante, Hojas, Lista y el menú ⋯ (las hojas salen deslizando hacia abajo).
+   Cada cosa sale en un solo lugar. Los botones de siempre (barra de arriba y herramientas de abajo) quedan para las pantallas anchas
+   y se pueden volver a poner en Ajustes › Pantalla. */
+var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
+var DKI={
+  rec:'<path d="M4 19c3-9 7 3 10-6s4-6 6-8"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="5" r="1.4"/>',
+  car:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  nor:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  cua:'<path d="M4 4h16v16H4z"/><path d="M4 11h9v9"/><path d="M13 4v3"/>',
+  mac:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
+  ia:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z"/>',
+  pap:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h6M9 16.5h6"/>',
+  grp:'<path d="M3 7h9v9H3z"/><path d="M12 9h9v9h-9z"/>',
+  cad:'<path d="M3 8v8M21 8v8M3 12h18"/><path d="M6 9.5L3 12l3 2.5M18 9.5L21 12l-3 2.5"/>',
+  cap:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  solo:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9h16M4 15h16"/>',
+  sha:'<path d="M12 4v11M8 8l4-4 4 4M5 13v6h14v-6"/>',
+  pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 15.5h6M9 19h3"/>',
+  ver:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  aju:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  caj:'<path d="M4 4h16v16H4z"/><path d="M4 15h16M12 15v5"/>',
+  fot:'<path d="M4 5h16v14H4z"/><path d="M4 15l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.2"/>',
+  ayu:'<circle cx="12" cy="12" r="8"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 2M12 16.6v.2"/>',
+  dz:'<path d="M4 4h16v6H4zM4 12h7v8H4zM13 12h7v8h-7z"/>',
+  lib:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  fil:'<path d="M3 9h4v6H3zM10 9h4v6h-4zM17 9h4v6h-4z"/>',
+  me:'<path d="M3 9h18v6H3z"/><path d="M7 9v3M11 9v2M15 9v3M19 9v2"/>',
+  hoj:'<path d="M8 4h9a1 1 0 0 1 1 1v12"/><rect x="5" y="7" width="11" height="13" rx="1.5"/>',
+  cap2:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'
+};
+var DKCAT=[
+  {k:"ele",n:"Eléctrico",a:"Eléctrico: tomas, luces, interruptores, tablero, motores y cálculos",
+   ic:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><rect x="9.5" y="6" width="5" height="8" rx="1.5"/>'},
+  {k:"civ",n:"Obra civil",a:"Obra civil: paredes, cuartos, ventanas, puertas, gradas y registros de cemento",
+   ic:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>'},
+  {k:"plo",n:"Plomería",a:"Plomería: agua, drenajes, ventilación y aparatos",
+   ic:'<path d="M12 3.5c3.4 4.2 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.1-5.8 5.5-10z"/><path d="M9.3 14.2a2.8 2.8 0 0 0 2 2.4"/>'},
+  {k:"mue",n:"Muebles",a:"Muebles: ponerlos, diseñarlos y ver su despiece",
+   ic:'<path d="M6 11V8.5A2.5 2.5 0 0 1 8.5 6h7A2.5 2.5 0 0 1 18 8.5V11"/><path d="M3 13a2 2 0 0 1 3-1.7M21 13a2 2 0 0 0-3-1.7"/><path d="M3 13v5h18v-5"/><path d="M6 15h12M5.5 18v2M18.5 18v2"/>'},
+  {k:"dib",n:"Dibujo",a:"Dibujo: mover, elegir varias, grupos, medidas, texto y flechas",
+   ic:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>'},
+  {k:"eng",n:"Pantalla",a:"Engranaje: ver el plano, hojas, compartir y ajustes",ic:""}
+];
+function dkGearPath(){
+  var n=8,ro=10,ri=7.5,p="",i,P=function(r,a){return(12+r*Math.cos(a)).toFixed(2)+" "+(12+r*Math.sin(a)).toFixed(2)},s=2*Math.PI/n;
+  for(i=0;i<n;i++)p+=(i?"L":"M")+P(ri,(i-.24)*s)+"L"+P(ro,(i-.13)*s)+"L"+P(ro,(i+.13)*s)+"L"+P(ri,(i+.24)*s);
+  return'<path d="'+p+'Z"/><circle cx="12" cy="12" r="3"/>';
+}
+function dkSvg(inner,cls){return'<svg class="'+(cls||"st")+'" viewBox="0 0 24 24" aria-hidden="true">'+inner+'</svg>'}
+function dkDom(id){var e=$(id),s=e&&e.querySelector("svg");return s?s.innerHTML:""}
+function dkClosest(e,cls){while(e&&e.nodeType===1){if(e.classList&&e.classList.contains(cls))return e;e=e.parentNode}return null}
+function dockOn(){
+  if(PAN.dock===0||PAN.dock===1)return!!PAN.dock;
+  return!!(window.matchMedia&&window.matchMedia("(max-width:600px)").matches);
+}
+/* null = sola (según lo ancha que sea la pantalla); 1 = mínima; 0 = completa */
+function dockSet(v){
+  PAN.dock=(v===null||v===undefined)?null:(v?1:0);panSave();
+  DK.lv=dockOn()?1:0;DK.top=0;panSync();
+  if(dockOn())dockTip(true);
+}
+
+/* ---------- lo que sale en cada tira ---------- */
+function dkT(k){return{kind:"t",k:k}}
+function dkP(k){return{kind:"p",k:k}}
+function dkO(t){return{kind:"o",k:t}}
+function dkA(n,ic,fn,o){o=o||{};return{kind:"a",n:n,ic:ic,fn:fn,keep:!!o.keep,on:o.on||null}}
+var DKOB={gra:"Gradas",cama:"Cama",camas:"Individual",arm:"Closet",mesa:"Mesa",sofa:"Sofá",escr:"Escritorio",banca:"Banca",ref:"Refri",est:"Estufa",gab:"Gabinete",sec:"Secadora",mue:"Mueble",inod:"Inodoro",lava:"Lavamanos",duch:"Ducha",tina:"Tina",fre:"Fregadero",lav:"Lavadora",pila:"Pila"};
+function dkData(cat){
+  function ex(k){return!!(ICO[k]||SYMX[k])}
+  switch(cat){
+    case"ele":return[
+      ["t120","t240","luz","sw","tab","ac","sw2","sw3","gfci","tv","dat","apl","emerg","vent","ext","ducha","cal","bomba","est","timb","med"].filter(ex).map(dkT).concat([dkT("mas")]),
+      ["mot1","mot3","masa","moli","pica","mezc"].filter(ex).map(dkT),
+      [dkA("Recorrido",DKI.rec,function(){openRec()}),
+       dkA("Cargas",DKI.car,function(){showTab("list");setListMode("car")}),
+       dkA("Normas",DKI.nor,function(){openNormas()})]
+    ];
+    case"civ":return[
+      ["wall","room","win","door"].map(dkT).concat([dkO("gra")]),
+      ["cro","crr","caja","reg"].filter(ex).map(dkT),
+      [dkA("Cuartos",DKI.cua,function(){roomsDlg()}),
+       dkA("Machotes",DKI.mac,function(){openMachotes()}),
+       dkA("Machote IA",DKI.ia,function(){openFacil()})]
+    ];
+    case"plo":return[
+      PIPE_K.map(function(q){return dkP(q.k)}),
+      ["inod","lava","duch","tina","fre","lav","pila"].map(dkO),
+      [dkA("Metros",DKI.me,function(){openPipes()})]
+    ];
+    case"mue":return[
+      ["cama","camas","arm","mesa","sofa","escr","banca","ref","est","gab","sec","mue"].map(dkO),
+      [dkA("Despiece",DKI.dz,function(){sdOpenPlanDz()}),
+       dkA("Mis muebles",DKI.lib,function(){sdOpenLib()}),
+       dkA("Fila",DKI.fil,function(){openFila()})]
+    ];
+    case"dib":return[
+      ["select","multi"].map(dkT).concat([dkA("Grupos",DKI.grp,function(){openGrupos()})]),
+      ["dim","txt","arrow"].map(dkT),
+      [dkA("Para CAD",DKI.cad,function(){showTab("list");setListMode("meas")})]
+    ];
+    default:return[
+      [dkA("Solo plano",DKI.solo,function(){soloSet(true)}),
+       dkA("Capas",DKI.cap,function(){var b=$("layBtn");if(b)b.click()}),
+       dkA("Cuadrícula",dkDom("zGrid"),function(){$("zGrid").click()},{keep:1,on:function(){return $("zGrid").classList.contains("on")}}),
+       dkA("Tam. fijo",dkDom("zLock"),function(){lockToggle()},{keep:1,on:function(){return sfOn()}}),
+       dkA("Ver todo",dkDom("zFit"),function(){$("zFit").click()}),
+       dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()})],
+      [dkA("Hojas",DKI.hoj,function(){openHojas()}),
+       dkA("Cajetín",DKI.caj,function(){openCajetin()}),
+       dkA("Foto fondo",DKI.fot,function(){openFondo()})],
+      [dkA("Compartir",DKI.sha,function(){openCompartir()})]
+        .concat((DL||!dlAsked)?[dkA("Guardar PDF",DKI.pdf,function(){exportPDF()})]:[])
+        .concat([dkA("Versiones",DKI.ver,function(){openVersions()})]),
+      [dkA("Ajustes",DKI.aju,function(){unAviso="";openAjustes()}),
+       dkA("Cómo se usa",DKI.ayu,function(){openHelp()})]
+    ];
+  }
+}
+function dkToolId(it){return it.kind==="t"?it.k:(it.kind==="p"?"pipe:"+it.k:(it.kind==="o"?"o:"+it.k:""))}
+function dkPipeIcon(P){
+  var da=P.dash?P.dash.split(" ").map(function(x){return Math.max(1.4,+x*.55)}).join(" "):"";
+  return'<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 21c4-11 8 7 12-4s8-8 12-9" fill="none" stroke="'+P.c+'" stroke-width="3.2" stroke-linecap="round"'+(da?' stroke-dasharray="'+da+'"':"")+'/></svg>';
+}
+function dkBtn(it){
+  var b=h("button",{type:"button",class:"db"}),nm,ic,id=dkToolId(it),P;
+  if(it.kind==="t"){nm=it.k==="mas"?"Más":fanName(it.k);ic=fanIcon(it.k)}
+  else if(it.kind==="p"){P=pipeKind(it.k);nm=P.s;ic=dkPipeIcon(P)}
+  else if(it.kind==="o"){nm=DKOB[it.k]||obT(it.k).n;ic=""}
+  else{nm=it.n;ic=dkSvg(it.ic)}
+  b.innerHTML=ic+"<span></span>";
+  b.lastChild.textContent=nm;
+  if(it.kind==="o"){var th=objThumb(it.k);th.setAttribute("class","ob");b.insertBefore(th,b.firstChild)}
+  b.setAttribute("aria-label",it.kind==="a"?nm:(it.kind==="p"?"Tubería: "+P.lw:(it.kind==="o"?nm:(it.k==="mas"?"Más símbolos":fanName(it.k)))));
+  if(id)b.setAttribute("data-tool",id);
+  if(it.on)b._on=it.on;
+  b.addEventListener("click",function(){
+    if(it.kind==="a"){
+      it.fn();
+      if(it.keep)dockSync();else dockLevel(0);
+      return;
+    }
+    if(it.kind==="t"&&it.k==="mas"){openPalette();dockLevel(0);return}
+    if(TOOL===id&&id!=="select"){setTool("select");return}
+    if(it.kind==="p")pipeArm(it.k);
+    else if(it.kind==="o")objArm(it.k);
+    else setTool(it.k);
+  });
+  return b;
+}
+function dkRenderStrip(cat){
+  var st=DKEL.strip,C=null,i;
+  for(i=0;i<DKCAT.length;i++)if(DKCAT[i].k===cat)C=DKCAT[i];
+  st.textContent="";if(!C)return;
+  st.setAttribute("aria-label",C.a);st.setAttribute("data-cat",C.k);
+  st.appendChild(h("span",{class:"dkt",text:C.n}));
+  dkData(cat).forEach(function(sec,n){
+    if(!sec.length)return;
+    if(n)st.appendChild(h("i",{class:"dsep"}));
+    sec.forEach(function(it){st.appendChild(dkBtn(it))});
+  });
+  st.scrollLeft=0;
+}
+
+/* ---------- construir ---------- */
+function dkGest(elm,fn){
+  elm.addEventListener("pointerdown",function(e){
+    DK.noClick=0;
+    var p0={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.target};
+    function off(){window.removeEventListener("pointermove",mv,true);window.removeEventListener("pointerup",off,true);window.removeEventListener("pointercancel",off,true)}
+    function mv(ev){
+      if(ev.pointerId!==p0.id)return;
+      var dy=ev.clientY-p0.y,dx=Math.abs(ev.clientX-p0.x);
+      if(Math.abs(dy)>24&&Math.abs(dy)>dx*1.3){
+        off();DK.noClick=Date.now()+450;
+        try{if(navigator.vibrate)navigator.vibrate(8)}catch(_){}
+        fn(dy<0?"up":"down",p0.t);
+      }
+    }
+    window.addEventListener("pointermove",mv,true);window.addEventListener("pointerup",off,true);window.addEventListener("pointercancel",off,true);
+  });
+}
+function dkNoClick(elm){
+  elm.addEventListener("click",function(ev){if(Date.now()<DK.noClick){ev.stopPropagation();ev.preventDefault()}},true);
+}
+function dockBuild(){
+  var vp=$("viewPlan");if(!vp||$("dockWrap"))return;
+  var wrap=h("div",{id:"dockWrap"}),strip=h("div",{id:"dockStrip",role:"toolbar"}),chip=h("button",{type:"button",id:"dockChip"}),
+      dock=h("div",{id:"dock",role:"toolbar","aria-label":"Herramientas por categoría: desliza hacia arriba sobre un icono para ver sus opciones"});
+  DKCAT.forEach(function(c){
+    if(c.k==="eng")dock.appendChild(h("i",{class:"dsep"}));
+    var b=h("button",{type:"button",class:"dc","data-cat":c.k,"aria-label":c.a});
+    b.innerHTML=dkSvg(c.k==="eng"?dkGearPath():c.ic);
+    b.addEventListener("click",function(){
+      if(DK.lv===2&&DK.cat===c.k)dockLevel(1);else dockLevel(2,c.k);
+    });
+    dock.appendChild(b);
+    dkData(c.k).forEach(function(sec){sec.forEach(function(it){var id=dkToolId(it);if(id&&!DKMAP[id])DKMAP[id]=c.k})});
+  });
+  chip.addEventListener("click",function(){setTool("select")});
+  wrap.appendChild(chip);wrap.appendChild(strip);wrap.appendChild(dock);vp.appendChild(wrap);
+  /* arriba: Atrás, Adelante, Hojas, Lista y menú */
+  var tp=h("div",{id:"dockT",role:"toolbar","aria-label":"Atrás, adelante, hojas, lista y menú"});
+  function tb(id,label,ic,fn){
+    var b=h("button",{type:"button",class:"dt",id:id,"aria-label":label});b.innerHTML=ic;
+    b.addEventListener("click",fn);tp.appendChild(b);return b;
+  }
+  tb("dtU","Atrás: deshace lo último",dkSvg(dkDom("bUndo")),function(){$("bUndo").click()});
+  tb("dtR","Adelante: vuelve a poner lo que deshiciste",dkSvg(dkDom("bRedo")),function(){$("bRedo").click()});
+  tb("dtH","Hojas del plano",dkSvg(DKI.hoj),function(){dkTop(!DK.top)});
+  var tl=tb("dtL","Lista de materiales",dkSvg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')+'<b>0</b>',function(){showTab("list")});
+  tb("dtM","Más opciones",dkSvg('<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'),function(){$("bMenu").click()});
+  vp.appendChild(tp);
+  DKEL={wrap:wrap,strip:strip,dock:dock,chip:chip,top:tp};
+  dkGest(dock,function(dir,t){
+    var cb=dkClosest(t,"dc"),c=cb?cb.getAttribute("data-cat"):"";
+    if(dir==="up"){
+      if(c)dockLevel(2,c);
+      else if(DK.lv===0)dockLevel(1);
+      else dockLevel(2,DK.last);
+    }else{
+      if(DK.lv>0)dockLevel(0);else soloSet(true);
+    }
+  });
+  dkGest(strip,function(dir){if(dir==="down")dockLevel(0)});
+  dkGest(tp,function(dir){dkTop(dir==="down")});
+  dkNoClick(dock);dkNoClick(strip);dkNoClick(tp);
+  /* tocar el plano baja todo, salvo que se esté trabajando con una herramienta o con una pieza */
+  vp.addEventListener("pointerdown",function(e){
+    if(!DKEL||!dockOn())return;
+    var st=$("stage");if(!st||!st.contains(e.target))return;
+    if(DK.top)dkTop(false);
+    DK.pd=dkWorking()?1:0;       // ¿ya se estaba trabajando con algo al tocar?
+  },true);
+  window.addEventListener("pointerup",function(){
+    if(DK.pd==null)return;
+    var was=DK.pd;DK.pd=null;
+    setTimeout(function(){
+      if(!DKEL||!dockOn()||DK.lv===0)return;
+      if(was||dkWorking())return;      // con una herramienta en uso o una pieza elegida (antes o después del toque), la barra se queda
+      dockLevel(0);
+    },0);
+  },true);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&DKEL&&dockOn()&&(DK.lv>0||DK.top)&&$("dlg").hidden){DK.top=0;dockLevel(0)}
+  });
+  window.addEventListener("resize",function(){if(PAN.dock===null)panSync();else dockSync()});
+}
+/* ¿hay una herramienta en uso o algo elegido? */
+function dkWorking(){return TOOL!=="select"||!!ms||!!(sel&&selObj())||!!cotaMode||!!alignMode}
+function dkTop(v){
+  DK.top=v?1:0;dockSync();
+}
+function dockLevel(lv,cat){
+  if(!DKEL)return;
+  if(lv===2){DK.cat=cat||DK.last||"ele";DK.last=DK.cat;dkRenderStrip(DK.cat)}
+  DK.lv=lv;dockSync();
+}
+function dockSync(){
+  if(!DKEL)return;
+  var app=$("app"),vp=$("viewPlan"),dk=dockOn(),on=dk&&!listOn&&!PAN.solo&&!fdEdit,open=on&&DK.lv===2,i,bs,b,t,ow;
+  DKEL.wrap.hidden=!on;DKEL.top.hidden=!on;
+  if(app){app.classList.toggle("dkt",on&&!!DK.top);app.classList.toggle("dk",dk)}
+  DKEL.dock.setAttribute("data-lv",String(DK.lv));
+  DKEL.strip.classList.toggle("on",open);
+  ow=TOOL!=="select"?(DKMAP[TOOL]||""):"";
+  bs=DKEL.dock.querySelectorAll(".dc");
+  for(i=0;i<bs.length;i++){
+    t=bs[i].getAttribute("data-cat");
+    bs[i].classList.toggle("cur",open&&t===DK.cat);
+    bs[i].classList.toggle("arm",!!ow&&t===ow);
+  }
+  if(open){
+    bs=DKEL.strip.querySelectorAll(".db");
+    for(i=0;i<bs.length;i++){
+      b=bs[i];t=b.getAttribute("data-tool");
+      b.classList.toggle("on",b._on?!!b._on():(!!t&&t===TOOL));
+    }
+  }
+  /* la herramienta en uso, para soltarla con un toque cuando la tira está cerrada */
+  var arm=TOOL!=="select";
+  if(arm)DKEL.chip.textContent=fanName(TOOL)+" ✕";
+  DKEL.chip.classList.toggle("on",on&&arm&&!open);
+  DKEL.chip.setAttribute("aria-label","Dejar de usar "+(arm?fanName(TOOL):"")+" y volver a Mover");
+  /* arriba */
+  DKEL.top.classList.toggle("dim",DK.lv===0&&!DK.top);
+  var u=$("bUndo"),r=$("bRedo"),bd=$("badge");
+  if(u)$("dtU").disabled=u.disabled;
+  if(r)$("dtR").disabled=r.disabled;
+  if(bd)$("dtL").querySelector("b").textContent=bd.textContent;
+  $("dtH").classList.toggle("on",on&&!!DK.top);
+  if(vp)vp.style.setProperty("--dkh",(on?DKEL.wrap.offsetHeight:0)+"px");
+}
+/* el aviso de cómo se usa, las primeras veces */
+function dockTip(force){
+  if(!dockOn()||listOn||PAN.solo)return;
+  if(!force&&PAN.tipD>=2)return;
+  if(!force){PAN.tipD=(PAN.tipD||0)+1;panSave()}
+  toast("Abajo: desliza hacia arriba sobre un icono para ver sus opciones, y hacia abajo para esconderlas");
+}
