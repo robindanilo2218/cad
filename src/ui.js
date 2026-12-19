@@ -415,7 +415,7 @@ function onDown(e){
   if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
   /* varias hojas a la vez: sobre otra hoja, arrastrar mueve la vista y tocar la vuelve la hoja de trabajo (como tocar su pestaña) */
   var mj=mosHit(p);
-  if(mj>=0){drag=panDrag(false);drag.mosTap=mj;return}
+  if(mj!==-1){drag=panDrag(false);drag.mosTap=mj;return}
   if(TOOL==="select"){
     var hd=pickHandle(p);
     if(hd){
@@ -552,7 +552,7 @@ function onUp(){
     return;
   }
   var moved=down.moved;
-  if(d.kind==="pan"&&d.mosTap!=null&&!moved){goHoja(d.mosTap);return}
+  if(d.kind==="pan"&&d.mosTap!=null&&!moved){if(typeof d.mosTap==="string")mosxTap(d.mosTap);else goHoja(d.mosTap);return}
   if(d.kind==="pan"&&d.rc&&!moved){fanRight(down);return}   // clic derecho sin arrastrar: abanico
   if(d.kind==="marquee"){
     renderOverlay();

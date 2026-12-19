@@ -158,6 +158,7 @@ function setSheet(w,h){
 function renderHojas(){
   var bar=$("hojas");if(!bar)return;
   bar.textContent="";
+  bar.appendChild(slotChipEl());                 // de qué plano son estas hojas (y cuántos planos hay)
   var hv=hojaViews(),onBtn=null;
   hv.forEach(function(v){
     var b=h("button",{type:"button",class:"ht"+(v.act?" on":"")},[h("span",{class:"hn",text:v.n})]);
@@ -170,6 +171,22 @@ function renderHojas(){
   add.setAttribute("aria-label","Agregar una hoja en blanco, por ejemplo otro nivel");
   add.addEventListener("click",function(){var n=addHoja(false);toast("Hoja «"+n+"» agregada","Deshacer",undo)});
   bar.appendChild(add);
+  /* hojas de otros planos que se ven al lado de estas (solo para mirar) y el botón para fijar más */
+  mosxTiles().forEach(function(t){
+    var nm=h("button",{type:"button",class:"hn",text:mosxName(t)}),x=h("button",{type:"button",class:"hx",text:"✕"}),
+        c=h("span",{class:"ht ext"},[nm,x]);
+    nm.setAttribute("aria-label","Hoja «"+t.v.n+"» del plano "+t.n+", solo para ver al lado");
+    x.setAttribute("aria-label","Quitar de la vista la hoja «"+t.v.n+"» del plano "+t.n);
+    nm.addEventListener("click",function(){mosxTap(t.key)});
+    x.addEventListener("click",function(){mosxToggle(t.n,t.id)});
+    bar.appendChild(c);
+  });
+  if(slotCuenta()>1){
+    var ot=h("button",{type:"button",class:"ht oa",text:"+ Otro plano"});
+    ot.setAttribute("aria-label","Ver al lado una hoja de otro plano de este aparato");
+    ot.addEventListener("click",openPlanos);
+    bar.appendChild(ot);
+  }
   if(hv.length>1){
     /* ver varias hojas a la vez: 1, 2, 3, 4 o todas (solo las que alcanzan) */
     var vg=h("span",{class:"vg"},[h("span",{class:"vl",text:"Ver"})]),eff=mosEff(),opts=[1,2,3,4].filter(function(n){return n<=hv.length});
@@ -184,8 +201,15 @@ function renderHojas(){
     });
     bar.appendChild(vg);
   }
-  if(onBtn)bar.scrollLeft=Math.max(0,onBtn.offsetLeft-60);
+  hojasVer();
   dkHoja();                  // el icono de la barra mínima lleva el número de la hoja
+}
+/* desplaza la tira para que la hoja de ahora se vea. En pantalla ancha la ficha del plano se queda fija a la izquierda y la hoja se deja
+   a su lado; en el celular la ficha se desplaza con la tira (no hay lugar para dejarla fija). Con la tira escondida no se puede
+   desplazar: la barra mínima lo vuelve a llamar al abrirla */
+function hojasVer(){
+  var bar=$("hojas"),on=bar&&bar.querySelector(".ht.on"),pc=bar&&bar.querySelector(".pc"),w=pc&&window.getComputedStyle(pc).position==="sticky"?pc.offsetWidth:0;
+  if(on)bar.scrollLeft=Math.max(0,on.getBoundingClientRect().left-bar.getBoundingClientRect().left+bar.scrollLeft-w-(w?44:60));
 }
 
 /* ---------- pantalla «Hojas y tamaño del papel» ---------- */

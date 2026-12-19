@@ -96,7 +96,7 @@ with sync_playwright() as p:
     ok('…y la pestaña 1 sigue con el suyo', title(p1) == 'Casa Uno B · Editor de plano eléctrico', title(p1))
     p2.click('#dlg .arseg button[data-t=a]'); p2.wait_for_timeout(500)
     txt = p2.evaluate("(document.getElementById('dlg').innerText)||''")
-    ok('Abrir (2): lista el plano 1 con su nombre y «Abierto en otra pestaña»', 'Otros planos de este aparato' in txt and 'Plano 1 · Casa Uno B' in txt and 'Abierto en otra pestaña' in txt, txt[:500])
+    ok('Abrir (2): lista el plano 1 con su nombre y «Abierto en otra pestaña»', 'Planos en este aparato (2)' in txt and 'Plano 1 · Casa Uno B' in txt and 'Abierto en otra pestaña' in txt, txt[:500])
     ok('Abrir (2): el plano abierto en otra pestaña no ofrece «Abrir aquí» ni «Borrar», sí «Traer aquí» y su copia', p2.locator('#dlg .vi:has-text("Plano 1") button:has-text("Abrir aquí")').count() == 0 and p2.locator('#dlg .vi:has-text("Plano 1") button:has-text("Borrar")').count() == 0 and p2.locator('#dlg .vi:has-text("Plano 1") button:has-text("Traer aquí")').count() == 1 and p2.locator('#dlg .vi:has-text("Plano 1") button:has-text("Copia")').count() == 1)
     p2.evaluate("document.getElementById('dlg').hidden=true")
     abrir(p1)

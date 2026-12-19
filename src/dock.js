@@ -77,6 +77,23 @@ function dkHoja(){
   if(s&&s.getAttribute("data-n")!==String(n)){s.innerHTML=dkHojaIc(n);s.setAttribute("data-n",String(n))}
   b.setAttribute("aria-label","Hojas del plano: estás en la hoja "+n+" de "+tt);
 }
+/* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja el 2, 3 o 4 (con un solo plano la barra es la de siempre); abre «Mis planos» */
+function dkPlan(){
+  var tp=DKEL&&DKEL.top,b=$("dtP");if(!tp)return;
+  var n=slotCuenta(),show=(n>1||SLOT>1)&&window.innerWidth>=350,ob=(S&&S.cj&&S.cj.ob)||"",g;
+  if(!show){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
+  if(!b){
+    b=h("button",{type:"button",class:"dt",id:"dtP"});
+    b.innerHTML='<span class="pt"></span><b></b>';
+    b.addEventListener("click",function(){dkTop(false);openPlanos()});
+    tp.insertBefore(b,$("dtC"));
+  }
+  g=b.querySelector("b");
+  b.querySelector(".pt").textContent="Plano "+SLOT;
+  g.textContent=String(n);g.hidden=n<2;
+  b.classList.toggle("cnt",n>1);
+  b.setAttribute("aria-label","Estás en el plano "+SLOT+(ob?" ("+ob+")":"")+(n>1?". Hay "+n+" planos en este aparato":"")+". Toca para ver tus planos");
+}
 function dkDom(id){var e=$(id),s=e&&e.querySelector("svg");return s?s.innerHTML:""}
 function dkClosest(e,cls){while(e&&e.nodeType===1){if(e.classList&&e.classList.contains(cls))return e;e=e.parentNode}return null}
 function dockOn(){
@@ -289,6 +306,7 @@ function dkTop(v){
   DK.top=v?1:0;
   if(v)closeLayers();
   dockSync();
+  if(v)hojasVer();           // recién abierta la tira se puede desplazar hasta la hoja de ahora
 }
 function dockLevel(lv,cat){
   if(!DKEL)return;
@@ -328,7 +346,7 @@ function dockSync(){
   if(r)$("dtR").disabled=r.disabled;
   if(bd)$("dtL").querySelector("b").textContent=bd.textContent;
   $("dtH").classList.toggle("on",on&&!!DK.top);
-  dkCapas();
+  dkCapas();dkPlan();
   if(vp)vp.style.setProperty("--dkh",(on?DKEL.wrap.offsetHeight:0)+"px");
 }
 /* el aviso de cómo se usa, las primeras veces */

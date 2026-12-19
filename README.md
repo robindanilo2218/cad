@@ -471,12 +471,35 @@ Sitio previsto: **plano.crgm.systems**
 - La primera pestaña es el plano 1 (el de siempre); las demás empiezan en blanco como plano 2, 3 y 4 (hasta cuatro a la vez), con la unidad y los decimales del plano 1
 - El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador: «Casa Pérez · Editor de plano eléctrico (2)»
 - Cerrar una pestaña no borra su plano: queda guardado y la próxima pestaña que se abra lo toma; recargar devuelve cada pestaña a su plano
-- Guardar y abrir › Abrir › «Otros planos de este aparato»: ves los demás (nombre, paredes, símbolos, hojas y cuándo se guardó), pasas esta pestaña a uno con «Abrir aquí», sacas su copia (.json) o borras los que no quieras (el plano 1 no se borra)
+- Guardar y abrir › Abrir › «Planos en este aparato»: ves los demás (nombre, paredes, símbolos, hojas y cuándo se guardó), pasas esta pestaña a uno con «Abrir aquí», sacas su copia (.json) o borras los que no quieras (el plano 1 no se borra)
 - Una pestaña nueva que abre en blanco pregunta cuál plano guardado abrir; si el de antes dice «Abierto en otra pestaña» y no la ves (una ventana vieja que la app dejó dormida), «Traer aquí» (dos toques) lo pasa a esta y la otra deja de guardarlo y lo avisa
 - «Copia (.json)» saca el archivo de cualquier plano guardado en el aparato, esté abierto o no; también de una copia apartada cuando un plano guardado no se pudo abrir
 - En la casilla 1, si otra casilla tiene un plano guardado después, avisa una sola vez (hasta que ese plano cambie)
 - Las versiones, los machotes y los precios son de todos los planos y las pestañas se avisan entre sí; la nube guarda solo el plano 1
 - En un navegador sin «Web Locks» (muy viejo) todo sigue como antes: un solo plano para todas las pestañas
+
+---
+
+## Mis planos: de qué plano son las hojas
+
+- Arriba, al empezar la tira de hojas, una ficha verde dice «Plano 2 · Casa Pérez» y, si hay más de un plano en el aparato, cuántos son (②): siempre sabes de qué plano son las hojas que ves
+- Tocarla abre «Mis planos»: la lista de los planos de este aparato, con el de ahora marcado «Este plano · el que estás viendo ahora»
+- En la barra mínima del celular sale, entre Hojas y Capas, un botón «Plano 2» con la misma cuenta (solo si hay más de un plano o esta pestaña trabaja el 2, 3 o 4)
+- Guardar y abrir › Abrir muestra la misma lista cuando hay otros planos
+- Con un solo plano la ficha dice «Plano 1 · nombre» sin cuenta, y «Mis planos» explica cómo tener otro
+- En pantalla ancha la ficha se queda fija a la izquierda de la tira; en el celular se desplaza con ella para no quitarle lugar a las hojas
+
+---
+
+## Hojas de otro plano, al lado
+
+- En «Mis planos», cada otro plano trae «Ver al lado:» con un botón por hoja: al tocarlo, esa hoja se dibuja junto a las de este plano en la vista de 2, 3 o más hojas (hasta 6 hojas de otros planos)
+- Es para mirar o comparar: marco punteado verde y la etiqueta «Plano 1 · Planta baja · solo para ver»; tocarla avisa y no cambia nada
+- Se actualiza sola cuando esa pestaña guarda, sin mover tu vista
+- Se quita con la ✕ de su ficha en la tira de hojas, o apagando su botón en «Mis planos»; «+ Otro plano» abre la lista
+- Para editar esa hoja hay que abrir su plano («Abrir aquí» o «Traer aquí»)
+- No entra en el PDF ni en la impresión, y no toca el plano, el historial ni la nube
+- Cada pestaña recuerda sus hojas fijadas, solo en este aparato
 
 ---
 

@@ -129,7 +129,7 @@ function arPaintA(box){
   vDlgOpen=true;vRedraw=draw;
   box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
   box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
-  var otros=h("div",{});box.appendChild(otros);slotLista(otros);        // otros planos de este aparato (una pestaña por plano), si los hay
+  var otros=h("div",{});box.appendChild(otros);slotLista(otros,{todos:true,ver:true});        // los planos de este aparato (una pestaña por plano), con el de ahora marcado
   box.appendChild(h("div",{class:"sec",text:"Versiones guardadas"}));
   box.appendChild(list);draw();
   var det=h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]);

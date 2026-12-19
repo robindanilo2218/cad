@@ -65,17 +65,24 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #hojas{flex:none;display:flex;gap:6px;align-items:center;padding:5px 8px;background:var(--bar);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 #hojas::-webkit-scrollbar{display:none}
 #hojas[hidden]{display:none}
-#hojas .ht{flex:none;display:flex;align-items:center;gap:5px;height:32px;max-width:200px;padding:0 13px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
+#hojas .ht,#hojas .pc{flex:none;display:flex;align-items:center;gap:5px;height:32px;max-width:200px;padding:0 13px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
 #hojas .ht.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
-#hojas .ht .hn{overflow:hidden;text-overflow:ellipsis}
+#hojas .ht .hn,#hojas .pc .hn{overflow:hidden;text-overflow:ellipsis}
 #hojas .ht .hc{font-size:11px;opacity:.7}
-#hojas .ht.add{border-style:dashed;color:var(--mut)}
+#hojas .ht.add,#hojas .ht.oa{border-style:dashed;color:var(--mut)}
 #hojas .vg{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto;padding:0 8px 0 10px;border-left:1px solid var(--line);position:sticky;right:-8px;z-index:2;background:var(--bar)}
 #hojas .vl{font-size:13px;font-weight:600;color:var(--mut);margin-right:2px}
 #hojas .vc{flex:none;height:32px;min-width:34px;padding:0 10px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
 #hojas .vc.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #app.cp #hojas .vc{height:28px;font-size:13.5px;padding:0 9px}
 @media (max-width:520px){#hojas .vg{padding:0 6px 0 7px;gap:3px}#hojas .vc{min-width:30px;padding:0 8px}#hojas .vl{font-size:12.5px}}
+/* de qué plano son las hojas (botón al principio de la tira) y las hojas de otros planos que se ven al lado */
+#hojas .pc{max-width:150px;border-color:#0f766e;background:#ecfdf5;color:#0f766e;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (min-width:760px){#hojas .pc{position:sticky;left:0;z-index:2;max-width:230px}}   /* en pantalla ancha se queda fija a la izquierda; en el celular la tira ya está apretada */
+#hojas .pc .pn{flex:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#0f766e;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#hojas .ht.ext{gap:0;padding:0 3px 0 4px;border-style:dashed;border-color:#0f766e;color:#0f766e;background:#fff}
+#hojas .ht.ext button{height:30px;padding:0 7px;border:0;background:none;color:inherit;font:inherit;display:flex;align-items:center;white-space:nowrap;max-width:170px}
+#hojas .ht.ext .hx{padding:0 8px;font-size:12px;opacity:.75}
 #dlg label.f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0;font-size:14.5px;font-weight:600}
 #dlg label.f input,#dlg label.f select{flex:0 0 52%;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff}
 #dlg .rmt{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0}
@@ -279,6 +286,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg details.ardet summary{font-weight:700;font-size:14px;padding:6px 0;cursor:pointer}
 #dlg .vi b{display:block;font-size:15px;overflow-wrap:anywhere}
 #dlg .vi small{display:block;margin-top:2px;color:var(--mut);font-size:12.5px}
+#dlg .vi.este{border-color:#0f766e;background:#f0fdfa}
+#dlg .vi small.ok{color:#0f766e;font-weight:600}
+#dlg .vlado{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+#dlg .vlado .vl{font-size:12.5px;color:var(--mut)}
 #dlg .vi .acts{margin-top:8px}
 #dlg .mcroom{display:flex;align-items:flex-end;gap:8px}
 #dlg .mcroom label{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut)}
@@ -413,7 +424,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.cp .ib.sm{width:34px;height:34px}
 #app.cp .tab{height:36px;font-size:14.5px}
 #app.cp #hojas{padding:3px 8px}
-#app.cp #hojas .ht{height:28px;font-size:13.5px;padding:0 11px}
+#app.cp #hojas .ht,#app.cp #hojas .pc{height:28px;font-size:13.5px;padding:0 11px}
 #app.cp #tools{padding:3px 4px calc(3px + env(safe-area-inset-bottom))}
 #app.cp .tl{width:54px;height:46px;font-size:10.5px}
 #app.cp .tl svg{width:26px;height:26px}
@@ -475,6 +486,10 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #dockT .dt.on{background:#e6ebff;color:var(--acc)}
 #dockT .dt b[hidden]{display:none}
 #dockT .dt b{position:absolute;right:0;top:0;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--acc);color:#fff;font-size:10.5px;display:flex;align-items:center;justify-content:center}
+#dockT .dt[hidden]{display:none}
+#dockT #dtP{width:auto;min-width:40px;padding:0 8px;border-radius:18px;font-size:12.5px;font-weight:700;color:#0f766e;white-space:nowrap}
+#dockT #dtP.cnt{padding-right:19px}
+#dockT #dtP b{background:#0f766e}
 #app.dk:not(.ls) #top,#app.dk #tools,#app.dk #pillsL,#app.dk #layBtn{display:none}
 #app.dk:not(.ls) #hojas{display:none}
 #app.dk:not(.ls).dkt #hojas{display:flex;position:absolute;left:8px;right:8px;top:54px;z-index:6;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(20,30,50,.28)}

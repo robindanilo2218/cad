@@ -70,17 +70,24 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #hojas{flex:none;display:flex;gap:6px;align-items:center;padding:5px 8px;background:var(--bar);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 #hojas::-webkit-scrollbar{display:none}
 #hojas[hidden]{display:none}
-#hojas .ht{flex:none;display:flex;align-items:center;gap:5px;height:32px;max-width:200px;padding:0 13px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
+#hojas .ht,#hojas .pc{flex:none;display:flex;align-items:center;gap:5px;height:32px;max-width:200px;padding:0 13px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
 #hojas .ht.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
-#hojas .ht .hn{overflow:hidden;text-overflow:ellipsis}
+#hojas .ht .hn,#hojas .pc .hn{overflow:hidden;text-overflow:ellipsis}
 #hojas .ht .hc{font-size:11px;opacity:.7}
-#hojas .ht.add{border-style:dashed;color:var(--mut)}
+#hojas .ht.add,#hojas .ht.oa{border-style:dashed;color:var(--mut)}
 #hojas .vg{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto;padding:0 8px 0 10px;border-left:1px solid var(--line);position:sticky;right:-8px;z-index:2;background:var(--bar)}
 #hojas .vl{font-size:13px;font-weight:600;color:var(--mut);margin-right:2px}
 #hojas .vc{flex:none;height:32px;min-width:34px;padding:0 10px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
 #hojas .vc.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #app.cp #hojas .vc{height:28px;font-size:13.5px;padding:0 9px}
 @media (max-width:520px){#hojas .vg{padding:0 6px 0 7px;gap:3px}#hojas .vc{min-width:30px;padding:0 8px}#hojas .vl{font-size:12.5px}}
+/* de qué plano son las hojas (botón al principio de la tira) y las hojas de otros planos que se ven al lado */
+#hojas .pc{max-width:150px;border-color:#0f766e;background:#ecfdf5;color:#0f766e;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (min-width:760px){#hojas .pc{position:sticky;left:0;z-index:2;max-width:230px}}   /* en pantalla ancha se queda fija a la izquierda; en el celular la tira ya está apretada */
+#hojas .pc .pn{flex:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#0f766e;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#hojas .ht.ext{gap:0;padding:0 3px 0 4px;border-style:dashed;border-color:#0f766e;color:#0f766e;background:#fff}
+#hojas .ht.ext button{height:30px;padding:0 7px;border:0;background:none;color:inherit;font:inherit;display:flex;align-items:center;white-space:nowrap;max-width:170px}
+#hojas .ht.ext .hx{padding:0 8px;font-size:12px;opacity:.75}
 #dlg label.f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0;font-size:14.5px;font-weight:600}
 #dlg label.f input,#dlg label.f select{flex:0 0 52%;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font-size:16px;color:var(--text);background:#fff}
 #dlg .rmt{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0}
@@ -284,6 +291,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg details.ardet summary{font-weight:700;font-size:14px;padding:6px 0;cursor:pointer}
 #dlg .vi b{display:block;font-size:15px;overflow-wrap:anywhere}
 #dlg .vi small{display:block;margin-top:2px;color:var(--mut);font-size:12.5px}
+#dlg .vi.este{border-color:#0f766e;background:#f0fdfa}
+#dlg .vi small.ok{color:#0f766e;font-weight:600}
+#dlg .vlado{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+#dlg .vlado .vl{font-size:12.5px;color:var(--mut)}
 #dlg .vi .acts{margin-top:8px}
 #dlg .mcroom{display:flex;align-items:flex-end;gap:8px}
 #dlg .mcroom label{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut)}
@@ -418,7 +429,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.cp .ib.sm{width:34px;height:34px}
 #app.cp .tab{height:36px;font-size:14.5px}
 #app.cp #hojas{padding:3px 8px}
-#app.cp #hojas .ht{height:28px;font-size:13.5px;padding:0 11px}
+#app.cp #hojas .ht,#app.cp #hojas .pc{height:28px;font-size:13.5px;padding:0 11px}
 #app.cp #tools{padding:3px 4px calc(3px + env(safe-area-inset-bottom))}
 #app.cp .tl{width:54px;height:46px;font-size:10.5px}
 #app.cp .tl svg{width:26px;height:26px}
@@ -480,6 +491,10 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #dockT .dt.on{background:#e6ebff;color:var(--acc)}
 #dockT .dt b[hidden]{display:none}
 #dockT .dt b{position:absolute;right:0;top:0;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--acc);color:#fff;font-size:10.5px;display:flex;align-items:center;justify-content:center}
+#dockT .dt[hidden]{display:none}
+#dockT #dtP{width:auto;min-width:40px;padding:0 8px;border-radius:18px;font-size:12.5px;font-weight:700;color:#0f766e;white-space:nowrap}
+#dockT #dtP.cnt{padding-right:19px}
+#dockT #dtP b{background:#0f766e}
 #app.dk:not(.ls) #top,#app.dk #tools,#app.dk #pillsL,#app.dk #layBtn{display:none}
 #app.dk:not(.ls) #hojas{display:none}
 #app.dk:not(.ls).dkt #hojas{display:flex;position:absolute;left:8px;right:8px;top:54px;z-index:6;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(20,30,50,.28)}
@@ -6756,7 +6771,7 @@ function onDown(e){
   if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
   /* varias hojas a la vez: sobre otra hoja, arrastrar mueve la vista y tocar la vuelve la hoja de trabajo (como tocar su pestaña) */
   var mj=mosHit(p);
-  if(mj>=0){drag=panDrag(false);drag.mosTap=mj;return}
+  if(mj!==-1){drag=panDrag(false);drag.mosTap=mj;return}
   if(TOOL==="select"){
     var hd=pickHandle(p);
     if(hd){
@@ -6893,7 +6908,7 @@ function onUp(){
     return;
   }
   var moved=down.moved;
-  if(d.kind==="pan"&&d.mosTap!=null&&!moved){goHoja(d.mosTap);return}
+  if(d.kind==="pan"&&d.mosTap!=null&&!moved){if(typeof d.mosTap==="string")mosxTap(d.mosTap);else goHoja(d.mosTap);return}
   if(d.kind==="pan"&&d.rc&&!moved){fanRight(down);return}   // clic derecho sin arrastrar: abanico
   if(d.kind==="marquee"){
     renderOverlay();
@@ -10715,6 +10730,7 @@ function setSheet(w,h){
 function renderHojas(){
   var bar=$("hojas");if(!bar)return;
   bar.textContent="";
+  bar.appendChild(slotChipEl());                 // de qué plano son estas hojas (y cuántos planos hay)
   var hv=hojaViews(),onBtn=null;
   hv.forEach(function(v){
     var b=h("button",{type:"button",class:"ht"+(v.act?" on":"")},[h("span",{class:"hn",text:v.n})]);
@@ -10727,6 +10743,22 @@ function renderHojas(){
   add.setAttribute("aria-label","Agregar una hoja en blanco, por ejemplo otro nivel");
   add.addEventListener("click",function(){var n=addHoja(false);toast("Hoja «"+n+"» agregada","Deshacer",undo)});
   bar.appendChild(add);
+  /* hojas de otros planos que se ven al lado de estas (solo para mirar) y el botón para fijar más */
+  mosxTiles().forEach(function(t){
+    var nm=h("button",{type:"button",class:"hn",text:mosxName(t)}),x=h("button",{type:"button",class:"hx",text:"✕"}),
+        c=h("span",{class:"ht ext"},[nm,x]);
+    nm.setAttribute("aria-label","Hoja «"+t.v.n+"» del plano "+t.n+", solo para ver al lado");
+    x.setAttribute("aria-label","Quitar de la vista la hoja «"+t.v.n+"» del plano "+t.n);
+    nm.addEventListener("click",function(){mosxTap(t.key)});
+    x.addEventListener("click",function(){mosxToggle(t.n,t.id)});
+    bar.appendChild(c);
+  });
+  if(slotCuenta()>1){
+    var ot=h("button",{type:"button",class:"ht oa",text:"+ Otro plano"});
+    ot.setAttribute("aria-label","Ver al lado una hoja de otro plano de este aparato");
+    ot.addEventListener("click",openPlanos);
+    bar.appendChild(ot);
+  }
   if(hv.length>1){
     /* ver varias hojas a la vez: 1, 2, 3, 4 o todas (solo las que alcanzan) */
     var vg=h("span",{class:"vg"},[h("span",{class:"vl",text:"Ver"})]),eff=mosEff(),opts=[1,2,3,4].filter(function(n){return n<=hv.length});
@@ -10741,8 +10773,15 @@ function renderHojas(){
     });
     bar.appendChild(vg);
   }
-  if(onBtn)bar.scrollLeft=Math.max(0,onBtn.offsetLeft-60);
+  hojasVer();
   dkHoja();                  // el icono de la barra mínima lleva el número de la hoja
+}
+/* desplaza la tira para que la hoja de ahora se vea. En pantalla ancha la ficha del plano se queda fija a la izquierda y la hoja se deja
+   a su lado; en el celular la ficha se desplaza con la tira (no hay lugar para dejarla fija). Con la tira escondida no se puede
+   desplazar: la barra mínima lo vuelve a llamar al abrirla */
+function hojasVer(){
+  var bar=$("hojas"),on=bar&&bar.querySelector(".ht.on"),pc=bar&&bar.querySelector(".pc"),w=pc&&window.getComputedStyle(pc).position==="sticky"?pc.offsetWidth:0;
+  if(on)bar.scrollLeft=Math.max(0,on.getBoundingClientRect().left-bar.getBoundingClientRect().left+bar.scrollLeft-w-(w?44:60));
 }
 
 /* ---------- pantalla «Hojas y tamaño del papel» ---------- */
@@ -10833,7 +10872,10 @@ function openHojas(note,bad){
    como mejor quepan (en fila, en columna o en cuadro). La hoja de trabajo es la de ahora: se dibuja y se edita como siempre.
    Las demás se ven completas a su lado; al tocar una, esa pasa a ser la de trabajo y la vista no se mueve.
    El zoom y el desplazamiento valen para todas. Cuántas se ven es una preferencia de este aparato.
-   Las medidas de la hoja de trabajo no cambian nunca: las otras hojas se dibujan corridas a su lado. */
+   Las medidas de la hoja de trabajo no cambian nunca: las otras hojas se dibujan corridas a su lado.
+   Además se pueden fijar hojas de OTROS planos guardados en este aparato (una pestaña cada uno, ver pestanas.js): se ven junto a las de este
+   plano, solo para mirar. Se leen de lo que esa pestaña guardó y se vuelven a dibujar solas cuando guarda. Cada una es una «ficha» con nombre
+   «x<casilla>.<hoja>» (las hojas de este plano son números). */
 var MOSKEY=KEY+"-hojasver",MOS_GAP=110,MOS_MAX=10,mos={a:-1,cols:0,sig:"",sk:-1,sg:null,gk:-1,gv:"",hov:false},mosCache={},
     MOSQ=false,                 // «dibujando otra hoja»: sin las ayudas que son solo de la hoja de trabajo
     mosGen=0;                   // cuenta cada cambio del plano (deshacer, rehacer, cargar…): las otras hojas revisan si les toca volver a dibujarse
@@ -10850,7 +10892,7 @@ function mosEff(){
   var c=hojaCount(),p=mosPref();
   return Math.max(1,Math.min(p===0?c:p,c,MOS_MAX));
 }
-function mosOn(){return !!S&&!!S.hojas&&S.hojas.length>1&&mosEff()>1}
+function mosOn(){return !!S&&((!!S.hojas&&S.hojas.length>1&&mosEff()>1)||mosxTiles().length>0)}
 function mosDirty(id){mosVer[id]=(mosVer[id]||0)+1}
 
 /* las hojas que se ven: seguidas, y siempre con la de ahora adentro */
@@ -10875,7 +10917,7 @@ function mosGrid(w,hv,cols){
 }
 /* dónde queda cada hoja, medido desde la hoja de ahora (que siempre está en 0,0) */
 function mosLay(){
-  var w=mosWin(),hv=hojaViews(),cur=S.hojas?S.cur:0,cols=Math.max(1,Math.min(mos.cols||w.length,w.length)),
+  var w=mosTiles(),hv=mosHV(),cur=S.hojas?S.cur:0,cols=Math.max(1,Math.min(mos.cols||w.length,w.length)),
       g=mosGrid(w,hv,cols),ox=g.pos[cur].x,oy=g.pos[cur].y,k,p;
   for(k=0;k<w.length;k++){p=g.pos[w[k]];p.x-=ox;p.y-=oy}
   return{w:w,pos:g.pos,cur:cur};
@@ -10889,7 +10931,7 @@ function mosBox(){
 }
 /* cuántas columnas hacen que las hojas se vean más grandes en esta pantalla */
 function mosDirPick(){
-  var w=mosWin(),hv=hojaViews(),r=stageRect(),n=w.length,best=n,bs=-1,c,g,s;
+  var w=mosTiles(),hv=mosHV(),r=stageRect(),n=w.length,best=n,bs=-1,c,g,s;
   if(!r.width||!r.height){mos.cols=window.innerWidth>=window.innerHeight?n:1;return}
   for(c=n;c>=1;c--){
     g=mosGrid(w,hv,c);
@@ -10902,7 +10944,7 @@ function mosDirPick(){
 function mosFix(){
   if(!mosOn()){mos.sig="";return false}
   mosWin();
-  var sg=mos.a+"/"+mosEff()+"/"+hojaCount()+"/"+hojaViews().map(function(v){return v.pw+"x"+v.ph}).join(",");   // cuáles se ven y de qué tamaño
+  var sg=mos.a+"/"+mosEff()+"/"+hojaCount()+"/"+hojaViews().map(function(v){return v.pw+"x"+v.ph}).join(",")+"/"+mosxSig();   // cuáles se ven y de qué tamaño
   if(sg===mos.sig)return false;
   mos.sig=sg;mosDirPick();return true;
 }
@@ -10982,8 +11024,9 @@ function mosDraw(g){
   var L=mosLay(),hv=hojaViews(),live={};
   L.w.forEach(function(j){
     if(j===L.cur)return;
-    var c=mosEntry(j,hv),p=L.pos[j];
-    live[hv[j].id]=1;
+    var x=typeof j==="string",c=x?mosxEntry(j):mosEntry(j,hv),p=L.pos[j];
+    if(!c)return;
+    live[x?j:hv[j].id]=1;
     c.g.setAttribute("transform","translate("+f1(p.x)+","+f1(p.y)+")");
     g.appendChild(c.g);
   });
@@ -10992,16 +11035,17 @@ function mosDraw(g){
 /* la hoja de trabajo lleva un marco de color y cada hoja su nombre (con el tamaño de la pantalla, no del papel) */
 function mosMark(k){
   if(!mosOn())return;
-  var L=mosLay(),hv=hojaViews();
+  var L=mosLay(),hv=mosHV();
   el(gOv,"rect",{x:0,y:0,width:PW,height:PH,fill:"none",stroke:"#2b44d6","stroke-width":3/k,"stroke-opacity":.9});
   L.w.forEach(function(j){
-    var p=L.pos[j],on=j===L.cur,room=Math.floor((p.w*k-16)/6.7),nm=hv[j].n,
-        t=nm+(on?" · aquí trabajas":" · toca para trabajar aquí");
-    if(t.length>room)t=nm+(on?" · aquí":"");                       // si no cabe completo, algo más corto
+    var p=L.pos[j],on=j===L.cur,ex=typeof j==="string",room=Math.floor((p.w*k-16)/6.7),nm=hv[j].n,
+        t=nm+(ex?" · solo para ver":(on?" · aquí trabajas":" · toca para trabajar aquí"));
+    if(t.length>room)t=nm+(ex?"":(on?" · aquí":""));               // si no cabe completo, algo más corto
     if(t.length>room)t=room>1?nm.slice(0,room-1)+"…":"";
     if(!t)return;
     var fs=12.5/k,w=(t.length*6.7+16)/k,hh=22/k,x=p.x,y=p.y-hh-5/k;
-    el(gOv,"rect",{x:x,y:y,width:w,height:hh,rx:hh/2,fill:on?"#2b44d6":"#5a6478","fill-opacity":.92});
+    if(ex)el(gOv,"rect",{x:p.x,y:p.y,width:p.w,height:p.h,fill:"none",stroke:"#0f766e","stroke-width":2/k,"stroke-dasharray":(8/k)+" "+(6/k),"stroke-opacity":.8});
+    el(gOv,"rect",{x:x,y:y,width:w,height:hh,rx:hh/2,fill:on?"#2b44d6":(ex?"#0f766e":"#5a6478"),"fill-opacity":.92});
     var tx=el(gOv,"text",{x:x+8/k,y:y+hh/2+fs*.36,"font-size":fs},t);
     tx.style.fontFamily="system-ui,sans-serif";tx.style.fill="#fff";
   });
@@ -11023,7 +11067,7 @@ function mosHit(p){
 /* con el ratón, sobre otra hoja el cursor es una manita: tocarla la vuelve la hoja de trabajo */
 function mosHover(e){
   if(e.pointerType!=="mouse"||!mosOn()&&!mos.hov)return;
-  var on=mosHit(toWorld(e.clientX,e.clientY))>=0;
+  var on=mosHit(toWorld(e.clientX,e.clientY))!==-1;
   if(on!==mos.hov){mos.hov=on;stage.style.cursor=on?"pointer":""}
 }
 /* al pasar a la hoja j sus medidas pasan a ser las de trabajo: la vista se corre lo mismo para que en la pantalla nada se mueva */
@@ -11041,6 +11085,122 @@ function mosBack(live){
   for(k=0;k<S.hojas.length;k++)if(S.hojas[k].id===live)i=k;
   if(i<0||i===S.cur)return;
   mosNoShift=true;swapTo(S,i);mosNoShift=false;
+}
+
+/* ---------- hojas de otros planos, al lado (solo para ver) ----------
+   Lo fijado se guarda en este aparato por plano (la casilla de esta pestaña): [{n: casilla del otro plano, id: su hoja}].
+   Cada una se lee de lo que esa pestaña guardó (con el mismo acomodo que al abrir un plano) y se dibuja como las otras hojas.
+   Cuando esa pestaña guarda, el aviso «storage» (ver slotSyncBind) la marca para volver a leerla y dibujarla. */
+var MOSX_SFX="-ladoa",MOSX_MAX=6,mosx={list:null,plans:{},tiles:null,tm:0};
+function mosxKey(){return PKEY+MOSX_SFX}
+function mosxList(){
+  if(mosx.list)return mosx.list;
+  var a=[],s=null,seen={};
+  try{s=JSON.parse(localStorage.getItem(mosxKey())||"[]")}catch(_){s=null}
+  if(Array.isArray(s))s.forEach(function(q){
+    if(!q||typeof q!=="object")return;
+    var n=Math.round(Number(q.n)),id=typeof q.id==="string"?q.id.slice(0,40):null,k=n+"."+id;
+    if(n>=1&&n<=SLOT_MAX&&n!==SLOT&&id!==null&&!seen[k]&&a.length<MOSX_MAX){seen[k]=1;a.push({n:n,id:id})}
+  });
+  mosx.list=a;
+  return a;
+}
+function mosxSave(a){
+  mosx.list=a;mosx.tiles=null;
+  try{if(a.length)localStorage.setItem(mosxKey(),JSON.stringify(a));else localStorage.removeItem(mosxKey())}catch(_){}
+}
+function mosxHas(n,id){return mosxList().some(function(q){return q.n===n&&q.id===id})}
+/* el plano de la casilla n tal como lo dejó su pestaña: {st, ver, ob} o null si no hay (o no se puede abrir). Se vuelve a leer solo si cambió */
+function mosxPlan(n){
+  var c=mosx.plans[n],raw=null,st=null;
+  if(c&&!c.stale)return c.st?c:null;
+  try{raw=localStorage.getItem(slotKeyOf(n))}catch(_){}
+  if(c&&raw===c.raw){c.stale=false;return c.st?c:null}
+  if(raw){
+    try{st=ensureShape(JSON.parse(raw))}catch(_){st=null}
+    try{simRegPlan()}catch(_){}                 // al acomodarlo se registran los símbolos propios de ese plano: se vuelve a lo que dice este
+  }
+  c=mosx.plans[n]={raw:raw,st:st,ver:(c?c.ver:0)+1,stale:false,ob:(st&&st.cj&&typeof st.cj.ob==="string")?st.cj.ob:""};
+  return st?c:null;
+}
+/* las hojas fijadas que de verdad existen ahora: [{key, n, id, j, pl, v}] (las que ya no existen se sueltan) */
+function mosxTiles(){
+  if(mosx.tiles)return mosx.tiles;
+  var out=[],kept=[];
+  mosxList().forEach(function(q){
+    var pl=mosxPlan(q.n),vs,j=-1,i;
+    if(pl){vs=hojaViews(pl.st);for(i=0;i<vs.length;i++)if(vs[i].id===q.id)j=i}
+    if(j<0)return;
+    kept.push(q);
+    out.push({key:"x"+q.n+"."+q.id,n:q.n,id:q.id,j:j,pl:pl,v:vs[j]});
+  });
+  if(kept.length!==mosxList().length){
+    mosx.list=kept;
+    try{if(kept.length)localStorage.setItem(mosxKey(),JSON.stringify(kept));else localStorage.removeItem(mosxKey())}catch(_){}
+  }
+  mosx.tiles=out;
+  return out;
+}
+function mosxTile(key){var t=null;mosxTiles().forEach(function(q){if(q.key===key)t=q});return t}
+function mosxName(t){return"Plano "+t.n+" · "+t.v.n}
+/* las hojas de este plano con las fijadas de otros agregadas (con su nombre de ficha), para acomodarlas todas juntas */
+function mosHV(){
+  var hv=hojaViews();
+  mosxTiles().forEach(function(t){hv[t.key]={i:-1,id:t.key,n:mosxName(t),act:false,pw:t.v.pw,ph:t.v.ph,ppm:t.v.ppm,ext:true}});
+  return hv;
+}
+function mosTiles(){return mosWin().concat(mosxTiles().map(function(t){return t.key}))}
+function mosxSig(){return mosxTiles().map(function(t){return t.key+":"+t.v.pw+"x"+t.v.ph}).join(",")}
+/* se dibuja como se vería si fuera la hoja de trabajo de su plano, sin lo que solo sirve para editar */
+function mosxBuild(t){
+  var g=document.createElementNS(NS,"g"),prev=S;
+  g.setAttribute("class","mosg mosx");g.setAttribute("pointer-events","none");
+  MOSQ=true;
+  try{
+    S=viewHoja(t.j,t.pl.st);syncSheet();
+    var gg=el(g,"g",{});
+    try{fondoPaint(gg);drawPlan(gg,true)}catch(err){}
+  }finally{S=prev;MOSQ=false;syncSheet();try{simRegPlan()}catch(_){}}
+  return g;
+}
+function mosxEntry(key){
+  var t=mosxTile(key),c=mosCache[key],k;
+  if(!t)return null;
+  k=[t.pl.ver,t.j,t.v.pw,t.v.ph,t.v.ppm,JSON.stringify(LAY)].join("|");
+  if(c&&c.key===k)return c;
+  c={key:k,g:mosxBuild(t)};
+  mosCache[key]=c;
+  return c;
+}
+/* se fijó o se soltó una hoja: la vista se ajusta a las que se ven */
+function mosxChanged(){
+  mos.sig="";
+  if(mosOn()){mosFix();mosFit()}else fitBox(planBox());
+  onChange(false);
+}
+/* fija o suelta la hoja id del plano n. Devuelve true si quedó fijada, false si se soltó, null si ya hay demasiadas */
+function mosxToggle(n,id){
+  var a=mosxList().slice(),i,on=false;
+  for(i=a.length-1;i>=0;i--)if(a[i].n===n&&a[i].id===id){a.splice(i,1);on=true}
+  if(!on){if(a.length>=MOSX_MAX)return null;a.push({n:n,id:id})}
+  mosxSave(a);mosxChanged();
+  return!on;
+}
+/* otra pestaña guardó el plano n (o se borró): si de ese plano hay hojas fijadas aquí, se vuelven a leer y dibujar */
+function mosxStale(n){
+  var c=mosx.plans[n];
+  if(c)c.stale=true;
+  if(!mosxList().some(function(q){return q.n===n}))return false;
+  mosx.tiles=null;
+  clearTimeout(mosx.tm);
+  mosx.tm=setTimeout(function(){onChange(false)},350);
+  return true;
+}
+/* tocar una hoja de otro plano: solo se mira; para editarla hay que abrir ese plano */
+function mosxTap(key){
+  var t=mosxTile(key);
+  if(!t)return;
+  toast("«"+t.v.n+"» es del plano "+t.n+(t.pl.ob?" ("+t.pl.ob+")":"")+": aquí solo se ve. Para editarla, abre ese plano.","Planos",openPlanos);
 }
 
 /* ================= RECORRIDO: qué interruptor prende cada luz, circuitos desde el tablero y metros reales de tubo y cable =================
@@ -16801,6 +16961,23 @@ function dkHoja(){
   if(s&&s.getAttribute("data-n")!==String(n)){s.innerHTML=dkHojaIc(n);s.setAttribute("data-n",String(n))}
   b.setAttribute("aria-label","Hojas del plano: estás en la hoja "+n+" de "+tt);
 }
+/* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja el 2, 3 o 4 (con un solo plano la barra es la de siempre); abre «Mis planos» */
+function dkPlan(){
+  var tp=DKEL&&DKEL.top,b=$("dtP");if(!tp)return;
+  var n=slotCuenta(),show=(n>1||SLOT>1)&&window.innerWidth>=350,ob=(S&&S.cj&&S.cj.ob)||"",g;
+  if(!show){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
+  if(!b){
+    b=h("button",{type:"button",class:"dt",id:"dtP"});
+    b.innerHTML='<span class="pt"></span><b></b>';
+    b.addEventListener("click",function(){dkTop(false);openPlanos()});
+    tp.insertBefore(b,$("dtC"));
+  }
+  g=b.querySelector("b");
+  b.querySelector(".pt").textContent="Plano "+SLOT;
+  g.textContent=String(n);g.hidden=n<2;
+  b.classList.toggle("cnt",n>1);
+  b.setAttribute("aria-label","Estás en el plano "+SLOT+(ob?" ("+ob+")":"")+(n>1?". Hay "+n+" planos en este aparato":"")+". Toca para ver tus planos");
+}
 function dkDom(id){var e=$(id),s=e&&e.querySelector("svg");return s?s.innerHTML:""}
 function dkClosest(e,cls){while(e&&e.nodeType===1){if(e.classList&&e.classList.contains(cls))return e;e=e.parentNode}return null}
 function dockOn(){
@@ -17013,6 +17190,7 @@ function dkTop(v){
   DK.top=v?1:0;
   if(v)closeLayers();
   dockSync();
+  if(v)hojasVer();           // recién abierta la tira se puede desplazar hasta la hoja de ahora
 }
 function dockLevel(lv,cat){
   if(!DKEL)return;
@@ -17052,7 +17230,7 @@ function dockSync(){
   if(r)$("dtR").disabled=r.disabled;
   if(bd)$("dtL").querySelector("b").textContent=bd.textContent;
   $("dtH").classList.toggle("on",on&&!!DK.top);
-  dkCapas();
+  dkCapas();dkPlan();
   if(vp)vp.style.setProperty("--dkh",(on?DKEL.wrap.offsetHeight:0)+"px");
 }
 /* el aviso de cómo se usa, las primeras veces */
@@ -17642,7 +17820,7 @@ function arPaintA(box){
   vDlgOpen=true;vRedraw=draw;
   box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
   box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
-  var otros=h("div",{});box.appendChild(otros);slotLista(otros);        // otros planos de este aparato (una pestaña por plano), si los hay
+  var otros=h("div",{});box.appendChild(otros);slotLista(otros,{todos:true,ver:true});        // los planos de este aparato (una pestaña por plano), con el de ahora marcado
   box.appendChild(h("div",{class:"sec",text:"Versiones guardadas"}));
   box.appendChild(list);draw();
   var det=h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]);
@@ -17776,7 +17954,10 @@ var CASA_EJEMPLO="{\"v\":1,\"seq\":379,\"ppm\":110,\"nodes\":{\"n1\":{\"x\":211.
    Para que el plano de antes no se pierda de vista:
      · al abrir en blanco (o con un plano guardado más reciente en otra casilla) se pregunta cuál abrir;
      · «Traer aquí» toma un plano aunque figure «abierto en otra pestaña»: esa pestaña deja de guardarlo y lo avisa;
-     · «Copia (.json)» saca el archivo de cualquier plano guardado en el aparato, esté abierto o no. */
+     · «Copia (.json)» saca el archivo de cualquier plano guardado en el aparato, esté abierto o no.
+   Para ver cuántos planos hay y de cuál son las hojas que tienes enfrente: la tira de hojas empieza con «Plano N · nombre» (con la cuenta de planos),
+   la barra mínima lleva el mismo botón, y los dos abren «Mis planos» (todos los planos de este aparato, el de ahora marcado).
+   Desde ahí, de cualquier otro plano se pueden fijar hojas para verlas al lado de las de este, solo para mirar (ver mosaico.js). */
 var SLOT_LOCK="plano-editor-casilla-",SLOT_SS="plano-editor-casilla",SLOT_VISTO="plano-editor-casilla-visto";
 function slotKeyOf(n){return n>1?KEY+"-p"+n:KEY}
 /* ¿esta pestaña puede quedarse con la casilla n? cb(true, soltar) sí · cb(false) ya la tiene otra pestaña · cb(null) el navegador no deja usar casillas.
@@ -17835,6 +18016,24 @@ function slotBlank(){
 function slotTitle(){
   var ob=(S&&S.cj&&S.cj.ob)||"",t=(ob?ob+" · ":"")+"Editor de plano eléctrico"+(SLOT>1?" ("+SLOT+")":"");
   if(document.title!==t)document.title=t;
+  dkPlan();                       // el botón «Plano 1» de la barra mínima
+}
+/* cuántos planos hay en este aparato: el de esta pestaña y los guardados en otras casillas (se cuentan las llaves, sin leer los planos) */
+function slotCuenta(){
+  var c=1,i,k,n,have={};
+  try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k)have[k]=1}}catch(_){}
+  for(n=1;n<=SLOT_MAX;n++)if(n!==SLOT&&have[slotKeyOf(n)])c++;
+  return c;
+}
+/* la ficha «Plano 1 · nombre» al principio de la tira de hojas: de qué plano son las hojas y cuántos planos hay. Abre «Mis planos» */
+function slotChipEl(){
+  var ob=(S&&S.cj&&S.cj.ob)||"",n=slotCuenta(),
+      b=h("span",{class:"pc",id:"planChip",role:"button",tabindex:"0"},[h("span",{class:"hn",text:"Plano "+SLOT+(ob?" · "+ob:"")})]);
+  if(n>1)b.appendChild(h("b",{class:"pn",text:String(n)}));
+  b.setAttribute("aria-label","Estas hojas son del plano "+SLOT+(ob?", "+ob:"")+(n>1?". Hay "+n+" planos en este aparato":"")+". Toca para ver tus planos");
+  b.addEventListener("click",openPlanos);
+  b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlanos()}});
+  return b;
 }
 /* cuánto hay dibujado en un plano guardado (las hojas de más cuentan también): paredes, símbolos, muebles, hojas */
 function slotResumen(st){
@@ -17845,9 +18044,16 @@ function slotResumen(st){
   r.con=r.pg+r.sy+r.ob;
   return r;
 }
+/* las hojas de un plano guardado: [{id, n}] (un plano de una sola hoja no lleva lista: es «Nivel 1») */
+function slotHojasDe(st){
+  if(!Array.isArray(st.hojas)||!st.hojas.length)return[{id:"",n:"Nivel 1"}];
+  return st.hojas.filter(function(x){return x&&typeof x==="object"}).map(function(x,i){
+    return{id:typeof x.id==="string"?x.id:"",n:(typeof x.n==="string"&&x.n.trim())?x.n.trim().slice(0,40):"Nivel "+(i+1)};
+  });
+}
 /* los planos guardados en este aparato de otras casillas, y las copias apartadas por no poder abrirse (de todas):
-   [{n, ob, at, abierto, pg, sy, hj, con}] y [{n, danado:true}] */
-function slotOtros(cb){
+   [{n, ob, at, abierto, pg, sy, hj, con, ho}] y [{n, danado:true}]. Con conEste, primero va el de esta pestaña ({este:true}) */
+function slotOtros(cb,conEste){
   var out=[],mal=[],n,j,st,r,k;
   for(n=1;n<=SLOT_MAX;n++){
     k=slotKeyOf(n);
@@ -17859,16 +18065,21 @@ function slotOtros(cb){
       st=JSON.parse(j);
       if(!st||!Array.isArray(st.walls))continue;
       r=slotResumen(st);
-      out.push({n:n,ob:(st.cj&&typeof st.cj.ob==="string")?st.cj.ob:"",at:Number(localStorage.getItem(k+"-at"))||0,abierto:false,pg:r.pg,sy:r.sy,hj:r.hj,con:r.con});
+      out.push({n:n,ob:(st.cj&&typeof st.cj.ob==="string")?st.cj.ob:"",at:Number(localStorage.getItem(k+"-at"))||0,abierto:false,pg:r.pg,sy:r.sy,hj:r.hj,con:r.con,ho:slotHojasDe(st)});
     }catch(_){}
   }
+  function todo(){
+    var l=out.concat(mal);
+    if(conEste){r=slotResumen(S);l.unshift({n:SLOT,este:true,ob:(S.cj&&typeof S.cj.ob==="string")?S.cj.ob:"",at:localAt(),abierto:true,pg:r.pg,sy:r.sy,hj:r.hj,con:r.con})}
+    return l;
+  }
   var L=navigator.locks;
-  if(!out.length||!(L&&typeof L.query==="function")){cb(out.concat(mal));return}
+  if(!out.length||!(L&&typeof L.query==="function")){cb(todo());return}
   L.query().then(function(q){
     var held={};((q&&q.held)||[]).forEach(function(x){if(x&&typeof x.name==="string"&&x.name.indexOf(SLOT_LOCK)===0)held[x.name.slice(SLOT_LOCK.length)]=1});
     out.forEach(function(o){o.abierto=!!held[o.n]});
-    cb(out.concat(mal));
-  },function(){cb(out.concat(mal))});
+    cb(todo());
+  },function(){cb(todo())});
 }
 /* ¿está libre la casilla n? cb(true|false|null). Si está libre, cb corre mientras la tiene esta pestaña y después la suelta (no se queda con ella) */
 function slotLibre(n,cb){
@@ -17912,6 +18123,7 @@ function slotBorrar(n,cb){
       var k=slotKeyOf(n);
       localStorage.removeItem(k);localStorage.removeItem(k+"-at");localStorage.removeItem(k+"-danado");
     }catch(_){cb(false);return}
+    mosxStale(n);renderHojas();dkPlan();
     cb(true);
   });
 }
@@ -17971,9 +18183,31 @@ function slotFila(o,box,opts){
     return c;
   }
   det.push(o.pg===1?"1 pared":o.pg+" paredes");det.push(o.sy===1?"1 símbolo":o.sy+" símbolos");if(o.hj>1)det.push(o.hj+" hojas");
+  if(o.este){
+    c=h("div",{class:"vi este"},[h("b",{text:"Plano "+o.n+(o.ob?" · "+o.ob:"")}),
+      h("small",{class:"ok",text:"Este plano · el que estás viendo ahora"}),
+      h("small",{text:det.join(" · ")}),acts]);
+    acts.appendChild(mkBtn("Copia (.json)","",function(){slotCopiaTexto(planEnvelope(),copiaNombre("json"),c)}));
+    return c;
+  }
   c=h("div",{class:"vi"},[h("b",{text:"Plano "+o.n+(o.ob?" · "+o.ob:"")}),
     h("small",{text:o.abierto?"Abierto en otra pestaña"+(o.at?" · último cambio "+vWhen(o.at):""):"Guardado"+(o.at?" "+vWhen(o.at):"")}),
     h("small",{text:det.join(" · ")}),acts]);
+  /* «Ver al lado»: sus hojas se ven junto a las de este plano (solo para mirar) */
+  if(opts.ver&&o.ho&&o.ho.length){
+    var vr=h("div",{class:"vlado"},[h("span",{class:"vl",text:"Ver al lado:"})]);
+    o.ho.forEach(function(q){
+      var on0=mosxHas(o.n,q.id),b=mkBtn(q.n,"mini"+(on0?" on":""),function(){
+        var r=mosxToggle(o.n,q.id);
+        if(r===null){slotDecir("Ya hay "+MOSX_MAX+" hojas de otros planos al lado. Quita alguna.",true);return}
+        b.className="bt mini"+(r?" on":"");b.setAttribute("aria-pressed",r?"true":"false");
+        slotDecir(r?"«"+q.n+"» del plano "+o.n+" se ve al lado de las hojas de este plano.":"Quité «"+q.n+"» de la vista.");
+      },"Ver al lado la hoja "+q.n+" del plano "+o.n);
+      b.setAttribute("aria-pressed",on0?"true":"false");
+      vr.appendChild(b);
+    });
+    c.insertBefore(vr,acts);
+  }
   if(!o.abierto)acts.appendChild(mkBtn("Abrir aquí","on",function(){slotIr(o.n)}));
   else acts.appendChild(confirmar("Traer aquí","Toca otra vez para traerlo",function(){slotIr(o.n,true)},"on"));
   acts.appendChild(mkBtn("Copia (.json)","",function(){slotCopia(o,c)}));
@@ -17982,20 +18216,37 @@ function slotFila(o,box,opts){
   },"red"));
   return c;
 }
-/* los demás planos guardados en este aparato (de otras casillas), para pasar a uno, traerlo, sacar su copia o borrarlo.
-   opts: {solo:[casillas que se muestran], sinBorrar:true, titulo:"…"} */
+/* los planos guardados en este aparato, para pasar a uno, traerlo, sacar su copia, borrarlo o ver sus hojas al lado.
+   opts: {solo:[casillas que se muestran], sinBorrar:true, titulo:"…", todos:true (incluye el de esta pestaña, con la cuenta), siempre:true (se muestra aunque no haya otros planos), ver:true («Ver al lado»)} */
 function slotLista(box,opts){
   opts=opts||{};
   var hayLocks=!!(navigator.locks&&typeof navigator.locks.request==="function");
   slotOtros(function(l){
     box.textContent="";
-    l=l.filter(function(o){return o.danado?!opts.solo:(hayLocks&&(!opts.solo||opts.solo.indexOf(o.n)>=0))});
-    if(!l.length)return;
-    box.appendChild(h("div",{class:"sec",text:opts.titulo||"Otros planos de este aparato"}));
+    l=l.filter(function(o){return o.este?!!opts.todos:(o.danado?!opts.solo:(hayLocks&&(!opts.solo||opts.solo.indexOf(o.n)>=0)))});
+    /* con un solo plano no hay nada que listar (el de esta pestaña se ve en «Mis planos», que lo muestra siempre) */
+    if(!l.some(function(o){return!o.este})&&!opts.siempre)return;
+    var np=l.filter(function(o){return!o.danado}).length;
+    box.appendChild(h("div",{class:"sec",text:(opts.titulo||(opts.todos?"Planos en este aparato":"Otros planos de este aparato"))+(opts.todos?" ("+np+")":"")}));
     l.forEach(function(o){box.appendChild(slotFila(o,box,opts))});
-    if(l.some(function(o){return!o.danado}))
-      box.appendChild(h("p",{class:"fine",text:"Cada pestaña del navegador trabaja su propio plano. «Abrir aquí» pasa esta pestaña a ese plano; el de ahora queda guardado como otro plano de la lista. Si dice «Abierto en otra pestaña» y no la ves, puede ser una pestaña vieja: «Traer aquí» lo pasa a esta y la otra deja de guardarlo."}));
-  });
+    if(l.some(function(o){return!o.danado&&!o.este}))
+      box.appendChild(h("p",{class:"fine",text:"Cada pestaña del navegador trabaja su propio plano. «Abrir aquí» pasa esta pestaña a ese plano; el de ahora queda guardado como otro plano de la lista. Si dice «Abierto en otra pestaña» y no la ves, puede ser una pestaña vieja: «Traer aquí» lo pasa a esta y la otra deja de guardarlo."+(opts.ver?" Con «Ver al lado» una hoja de otro plano se ve junto a las de este, solo para mirar: no se edita desde aquí.":"")}));
+    else if(opts.todos)
+      box.appendChild(h("p",{class:"fine",text:"Para trabajar con dos planos a la vez, abre el editor en otra pestaña del navegador: esa pestaña empieza otro plano y aquí lo verás."}));
+  },!!opts.todos);
+}
+/* «Mis planos»: todos los planos de este aparato (este y los de otras pestañas) y qué se puede hacer con cada uno */
+function openPlanos(){
+  var d=$("dlg");d.textContent="";
+  var list=h("div",{id:"planosList"}),msg=h("p",{class:"msg",id:"arMsg"});
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:"Mis planos"}),
+    h("p",{text:"Cada pestaña del navegador trabaja un plano. Aquí están todos los que hay en este aparato."}),
+    list,msg,
+    h("div",{class:"acts"},[mkBtn("Guardar y abrir…","",function(){openArchivo("a")}),mkBtn("Listo","on",function(){d.hidden=true})])
+  ]));
+  slotLista(list,{todos:true,ver:true,siempre:true});
+  d.hidden=false;
 }
 /* ventana al abrir: «blanco» (esta pestaña quedó en un plano vacío y hay planos guardados) o «nuevo» (en otra casilla hay uno guardado después del de ahora) */
 function slotPregunta(l,modo){
@@ -18042,6 +18293,10 @@ function slotSyncBind(){
       if(k===VKEY){vLoadLocal();if(vDlgOpen&&vRedraw)vRedraw()}
       else if(k===MCKEY){mcLoadLocal();if(mcOpen&&mcRedraw)mcRedraw()}
       else if(k===PRKEY){prLoad();if(listOn)refreshList()}
+      else{
+        /* otro plano guardó (o apareció o se borró): sus hojas fijadas aquí se vuelven a leer y la cuenta de planos se pone al día */
+        var n;for(n=1;n<=SLOT_MAX;n++)if(n!==SLOT&&k===slotKeyOf(n)){mosxStale(n);renderHojas();dkPlan()}
+      }
     }catch(_){}
   });
 }
@@ -19014,7 +19269,8 @@ function boot(){
     magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},sfOn:function(){return sfOn()},ssDef:function(){return ssDef()},ssDefReset:function(){ssdV=null},sfSet:function(v){sfSet(v);render()},symK:function(id){var s=symById(id);if(!s)return null;var kd=symKd(s);return{ty:symTy(s),kn:symKn(s),kd:kd,half:symHalf(s),hit:symHitR(s),mark:symIsMark(s,kd),box:symBox(s),own:tsOk(s.ts)}},symW:function(){return SYMW.length},symSink:function(id){var s=symById(id);if(!s)return null;var g=el(null,"g",{}),old=TXSINK;TXSINK=[];try{symDraw(g,s,computeRefs(),false);return TXSINK.slice()}finally{TXSINK=old}},afOn:function(){return afOn()},afSet:function(v){afSet(v)},ejOn:function(){return ejOn()},ejSet:function(v){ejSet(v)},
     mosSet:mosSet,mosHit:mosHit,mosPref:mosPref,
     mosInfo:function(){var on=mosOn(),L=on?mosLay():null,gs=document.querySelectorAll("#gDyn > .mosg");return{on:on,pref:mosPref(),eff:mosEff(),win:on?L.w:[S.hojas?S.cur:0],cols:mos.cols,cur:S.hojas?S.cur:0,groups:gs.length,
-      tf:Array.prototype.map.call(gs,function(g){return g.getAttribute("transform")}),pos:L?L.pos:null,box:mosBox(),view:{cx:view.cx,cy:view.cy,k:view.k}}},
+      tf:Array.prototype.map.call(gs,function(g){return g.getAttribute("transform")}),pos:L?L.pos:null,box:mosBox(),view:{cx:view.cx,cy:view.cy,k:view.k},
+      ext:mosxTiles().map(function(t){return{key:t.key,n:t.n,id:t.id,nm:t.v.n,pw:t.v.pw,ph:t.v.ph}}),extList:mosxList().slice()}},
     ej:function(){var d=drag,st=d&&d.ej,q=d?(d.kind==="dimend"||d.kind==="node"?d.mag:d.b):null;return{kind:d?d.kind:null,arm:!!(st&&st.arm),lk:st&&st.lk?{k:st.lk.k,v:st.lk.v}:null,lbl:ejLabel(d),
       b:q?{x:q.x,y:q.y,lb:q.lb||"",gx:!!q.gx,gy:!!q.gy,gd:!!q.gd}:null}},lupaOn:function(){return lupaOn()},lupaSet:function(v){lupaSet(v)},
     lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.querySelectorAll(":scope > :not(.ejg)").length:0,gg:lupaG?lupaG.querySelectorAll(".ejg").length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},
