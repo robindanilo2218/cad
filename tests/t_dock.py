@@ -34,8 +34,11 @@ with sync_playwright() as p:
     d = D()
     ok('en un celular (390 px) y en «Sola», sale la barra mínima y se esconden las barras de siempre', d['on'] is True and d['mode'] is None and R('#tools')['d'] == 'none' and R('#top')['d'] == 'none' and R('#dockWrap')['d'] == 'flex', d)
     ok('la píldora de abajo tiene cinco categorías y el engranaje', api("[].map.call(document.querySelectorAll('#dock .dc'),b=>b.dataset.cat).join()") == 'ele,civ,plo,mue,dib,eng')
-    dr = R('#dock'); zr = R('#zoomBtns')
-    ok('la píldora no tapa los botones de zoom ni se sale de la pantalla', dr['r'] < zr['l'] and dr['l'] >= 0 and dr['b'] <= 844, (dr, zr))
+    dr = R('#dock')
+    ok('la píldora no se sale de la pantalla', dr['l'] >= 0 and dr['r'] <= 390 and dr['b'] <= 844, dr)
+    zv = api("[].map.call(document.querySelectorAll('#zoomBtns .ib'),b=>b.id+':'+getComputedStyle(b).display)")
+    ok('con la barra mínima no se ve ningún botón de la columna de la derecha (zoom, 0,0, cuadrícula, candado)', len(zv) == 6 and all(x.endswith(':none') for x in zv), zv)
+    ok('y las barras de abajo usan todo el ancho (sin dejar lugar a esos botones)', R('#dockWrap')['r'] >= 390 - 9, R('#dockWrap'))
 
     # ---------- niveles: opaca, fuerte, con tira ----------
     api("window.__plano.dockLevel(0)"); pg.wait_for_timeout(350)
@@ -74,8 +77,9 @@ with sync_playwright() as p:
     labs = D()['strip']
     api("c=>window.__plano.dockLevel(2,c)", 'eng'); pg.wait_for_timeout(150)
     labs = [re.sub(r'^\|', '', x) for x in D()['strip']]
-    ok('el engranaje trae solo plano, capas, cuadrícula, tamaño fijo, ver todo, origen, hojas, cajetín, foto, compartir, ajustes y ayuda',
-       all(any(w in l for l in labs) for w in ['Solo plano', 'Capas', 'Cuadrícula', 'Tam. fijo', 'Ver todo', 'Origen', 'Hojas', 'Cajetín', 'Foto', 'Compartir', 'Ajustes', 'Cómo se usa']), labs)
+    ok('el engranaje trae acercar, alejar, ver todo, origen, cuadrícula, tamaño fijo, capas, solo plano, hojas, cajetín, foto, compartir, ajustes y ayuda',
+       all(any(w in l for l in labs) for w in ['Acercar', 'Alejar', 'Ver todo', 'Origen', 'Cuadrícula', 'Tam. fijo', 'Capas', 'Solo plano', 'Hojas', 'Cajetín', 'Foto', 'Compartir', 'Ajustes', 'Cómo se usa']), labs)
+    ok('y los seis de la columna de antes salen primero, en el mismo orden de siempre (zoom, ver todo, 0,0, cuadrícula, candado)', [l.split('|')[0] for l in labs][:6] == ['Acercar', 'Alejar', 'Ver todo', 'Origen 0,0', 'Cuadrícula', 'Tam. fijo'], labs)
     h_strip = R('#dockStrip')['h']
     ok('la tira del engranaje no se hace alta por su rótulo', h_strip < 90, h_strip)
 
@@ -158,9 +162,34 @@ with sync_playwright() as p:
     g1 = api("document.getElementById('zGrid').classList.contains('on')")
     ok('«Cuadrícula» se prende y se apaga desde el engranaje y la tira se queda abierta con su marca', g0 != g1 and D()['lv'] == 2 and api("[].find.call(document.querySelectorAll('#dockStrip .db'),b=>b.querySelector('span').textContent==='Cuadrícula').classList.contains('on')") == g1, (g0, g1, D()))
     stripclick('Cuadrícula')
+    k0 = api("window.__plano.get().view.k")
+    stripclick('Acercar')
+    k1 = api("window.__plano.get().view.k")
+    ok('«Acercar» del engranaje acerca el plano y la tira se queda abierta', k1 > k0 * 1.2 and D()['lv'] == 2 and D()['cat'] == 'eng', (k0, k1, D()))
+    stripclick('Alejar')
+    k2 = api("window.__plano.get().view.k")
+    ok('«Alejar» lo aleja otra vez, también con la tira abierta', abs(k2 - k0) < k0 * .02 and D()['lv'] == 2, (k0, k2, D()))
+    stripclick('Ver todo')
+    ok('«Ver todo» lo ve entero y baja la tira', D()['lv'] == 0, D())
+    api("window.__plano.dockLevel(2,'eng')"); pg.wait_for_timeout(200)
     stripclick('Solo plano')
     ok('«Solo plano» del engranaje esconde la barra mínima y deja la rayita', api("document.getElementById('app').classList.contains('solo')") and R('#dockWrap')['d'] == 'none', R('#dockWrap'))
     ex = R('#soloExit'); pg.mouse.click((ex['l'] + ex['r']) / 2, (ex['t'] + ex['b']) / 2); pg.wait_for_timeout(300)
+
+    # ---------- hoja perdida: «Volver a la hoja» se asoma solo ----------
+    ok('con la hoja a la vista, el botón 0,0 de la derecha no se ve', R('#zHome')['d'] == 'none', R('#zHome'))
+    api("window.__plano.setView(-1500,-1500,.5)"); pg.wait_for_timeout(250)
+    zh = R('#zHome'); st_ = R('#stage')
+    ok('si te sales de la hoja se asoma solo «Volver a la hoja», a la derecha y a media altura', 'lost' in (api("document.getElementById('zHome').className") or '') and zh['d'] == 'flex' and zh['r'] > 390 - 14 and abs((zh['t'] + zh['b']) / 2 - (st_['t'] + st_['b']) / 2) < 30, (zh, st_))
+    ok('los otros cinco botones siguen escondidos', api("[].filter.call(document.querySelectorAll('#zoomBtns .ib'),b=>getComputedStyle(b).display!=='none').map(b=>b.id).join()") == 'zHome')
+    ok('no pisa la píldora de abajo ni la de arriba', zh['b'] < R('#dockWrap')['t'] and zh['t'] > R('#dockT')['b'], (zh, R('#dockWrap'), R('#dockT')))
+    pg.mouse.click((zh['l'] + zh['r']) / 2, (zh['t'] + zh['b']) / 2); pg.wait_for_timeout(300)
+    ok('al tocarlo vuelve a la hoja y el botón se esconde otra vez', R('#zHome')['d'] == 'none' and 'lost' not in (api("document.getElementById('zHome').className") or ''), R('#zHome'))
+    load(); view(360, 300, 1.2)
+    api("window.__plano.selone('sym','s1')"); pg.wait_for_timeout(300)
+    ic = R('#insp')
+    ok('la tarjeta de una pieza usa todo el ancho (ya no deja lugar a la columna de la derecha)', ic is not None and ic['d'] != 'none' and ic['r'] >= 390 - 9 and ic['l'] <= 9, ic)
+    api("window.__plano.selone('sym','s1')"); e.tap(60, 120); pg.wait_for_timeout(250)
 
     # ---------- Ajustes › Pantalla ----------
     api("window.__plano.dockLevel(2,'eng')"); pg.wait_for_timeout(200)
@@ -169,6 +198,7 @@ with sync_playwright() as p:
     ok('Ajustes trae la fila «Pantalla» con Sola, Mínima y Completa', row == ['Sola', 'Mínima', 'Completa'], row)
     pg.evaluate("[].find.call(document.querySelectorAll('#dlg button'),b=>b.textContent==='Completa').click()"); pg.wait_for_timeout(300)
     ok('«Completa» vuelve a poner las barras de siempre', D()['on'] is False and D()['mode'] == 0 and R('#tools')['d'] != 'none' and R('#top')['d'] != 'none' and R('#dockWrap')['d'] == 'none', D())
+    ok('con «Completa» vuelven los seis botones de la derecha', api("[].every.call(document.querySelectorAll('#zoomBtns .ib'),b=>getComputedStyle(b).display!=='none')"))
     ok('y se acuerda en este aparato', api("JSON.parse(localStorage.getItem('plano-editor-v1-pantalla')).dock") == 0)
     pg.evaluate("[].find.call(document.querySelectorAll('#dlg button'),b=>b.textContent==='Mínima').click()"); pg.wait_for_timeout(300)
     ok('«Mínima» la saca aunque la pantalla fuera ancha', D()['on'] is True and D()['mode'] == 1 and api("JSON.parse(localStorage.getItem('plano-editor-v1-pantalla')).dock") == 1)

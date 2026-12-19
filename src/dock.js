@@ -1,12 +1,13 @@
 /* ================= BARRA MÍNIMA (celular): un engranaje y cinco categorías que se deslizan =================
    Abajo del plano queda una píldora chiquita y opaca con seis iconos: Eléctrico (un interruptor), Obra civil (ladrillos),
-   Plomería (una gota), Muebles (un sofá), Dibujo (un lápiz) y, aparte, el engranaje (ver, hojas, compartir, ajustes).
+   Plomería (una gota), Muebles (un sofá), Dibujo (un lápiz) y, aparte, el engranaje (zoom, ver todo, 0,0, cuadrícula, tamaño fijo, capas, hojas, compartir, ajustes).
    · Nivel 0: opaca. Nivel 1: se deslizó una vez hacia arriba y se ve fuerte. Nivel 2: se deslizó hacia arriba sobre uno de los
      iconos (o se tocó): arriba de la píldora sale su tira, con todo lo de esa categoría y nada de otra.
    · Hacia abajo baja todo; otra vez hacia abajo la esconde (queda la rayita de «Solo plano», que la saca de nuevo).
    · Tocar el plano la baja sola, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo.
    · Arriba: otra píldora opaca con Atrás, Adelante, Hojas, Lista y el menú ⋯ (las hojas salen deslizando hacia abajo).
-   Cada cosa sale en un solo lugar. Los botones de siempre (barra de arriba y herramientas de abajo) quedan para las pantallas anchas
+   Cada cosa sale en un solo lugar: la columna de botones de la derecha (zoom, 0,0, cuadrícula, candado) no se ve aquí, está en el engranaje;
+   solo se asoma el 0,0 cuando te sales de la hoja. Los botones de siempre (barra de arriba y herramientas de abajo) quedan para las pantallas anchas
    y se pueden volver a poner en Ajustes › Pantalla. */
 var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
@@ -110,12 +111,14 @@ function dkData(cat){
       [dkA("Para CAD",DKI.cad,function(){showTab("list");setListMode("meas")})]
     ];
     default:return[
-      [dkA("Solo plano",DKI.solo,function(){soloSet(true)}),
-       dkA("Capas",DKI.cap,function(){var b=$("layBtn");if(b)b.click()}),
+      [dkA("Acercar",dkDom("zIn"),function(){$("zIn").click()},{keep:1}),
+       dkA("Alejar",dkDom("zOut"),function(){$("zOut").click()},{keep:1}),
+       dkA("Ver todo",dkDom("zFit"),function(){$("zFit").click()}),
+       dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()}),
        dkA("Cuadrícula",dkDom("zGrid"),function(){$("zGrid").click()},{keep:1,on:function(){return $("zGrid").classList.contains("on")}}),
        dkA("Tam. fijo",dkDom("zLock"),function(){lockToggle()},{keep:1,on:function(){return sfOn()}}),
-       dkA("Ver todo",dkDom("zFit"),function(){$("zFit").click()}),
-       dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()})],
+       dkA("Capas",DKI.cap,function(){var b=$("layBtn");if(b)b.click()}),
+       dkA("Solo plano",DKI.solo,function(){soloSet(true)})],
       [dkA("Hojas",DKI.hoj,function(){openHojas()}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
        dkA("Foto fondo",DKI.fot,function(){openFondo()})],
@@ -270,7 +273,7 @@ function dockSync(){
   if(!DKEL)return;
   var app=$("app"),vp=$("viewPlan"),dk=dockOn(),on=dk&&!listOn&&!PAN.solo&&!fdEdit,open=on&&DK.lv===2,i,bs,b,t,ow;
   DKEL.wrap.hidden=!on;DKEL.top.hidden=!on;
-  if(app){app.classList.toggle("dkt",on&&!!DK.top);app.classList.toggle("dk",dk)}
+  if(app){app.classList.toggle("dkt",on&&!!DK.top);app.classList.toggle("dk",dk);app.classList.toggle("dkz",dk&&!fdEdit)}
   DKEL.dock.setAttribute("data-lv",String(DK.lv));
   DKEL.strip.classList.toggle("on",open);
   ow=TOOL!=="select"?(DKMAP[TOOL]||""):"";

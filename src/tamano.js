@@ -4,7 +4,7 @@
    · Tamaño de todo el plano: todos a la vez (S.par.ss), con «Todos» en la fila del ícono ⤢ de la barra (lo normal) o en Ajustes ›
      Símbolos. Se guarda con el plano y sale igual en el PDF. Si el plano no trae uno, vale el normal del aparato: 50 % en el
      celular, 70 % en una laptop de 15″ o tableta y 100 % en un monitor grande.
-   · El candado (a la derecha, junto al zoom) fija el tamaño (lo normal) o lo suelta para que crezcan con el plano.
+   · El candado (a la derecha, junto al zoom; con la barra mínima, «Tam. fijo» del engranaje) fija el tamaño (lo normal) o lo suelta para que crezcan con el plano.
    · Tamaño de un tipo (S.par.ty): todos los tomas, todos los interruptores… (los botones «−» y «+» de la barra, en «Su tipo»).
    · Tamaño de uno solo (ts): botón «Este». El de una pieza manda sobre el de su tipo; «Su tipo» le quita el suyo.
    · Tamaño fijo al hacer zoom (Ajustes, en este aparato, lo normal): en pantalla los símbolos y sus letras miden siempre lo que

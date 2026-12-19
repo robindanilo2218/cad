@@ -420,7 +420,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #viewPlan.busy #insp{opacity:.4}
 /* ---------- barra mínima: píldora de abajo con categorías y píldora de arriba ---------- */
 #dockWrap,#dockT{display:none}
-#app.dk #dockWrap{position:absolute;left:8px;right:56px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#app.dk #dockWrap{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 #app.dk #dockWrap:not([hidden]){display:flex}
 #app.dk #dockWrap>*{pointer-events:auto}
 #dock{display:flex;align-items:center;gap:2px;max-width:100%;padding:4px 6px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:27px;box-shadow:0 3px 12px rgba(20,30,50,.24);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .2s}
@@ -461,6 +461,11 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.dk:not(.ls) #hojas{display:none}
 #app.dk:not(.ls).dkt #hojas{display:flex;position:absolute;left:8px;right:8px;top:54px;z-index:6;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(20,30,50,.28)}
 #app.dk:not(.solo) #viewPlan #insp:not(.top){bottom:calc(var(--dkh,0px) + 16px + env(safe-area-inset-bottom))}
+/* sin la columna de la derecha: zoom, 0,0, cuadrícula y candado viven en el engranaje; solo se asoma el 0,0 cuando te saliste de la hoja */
+#app.dkz #zoomBtns{top:50%;bottom:auto;transform:translateY(-50%)}
+#app.dkz #zoomBtns .ib{display:none}
+#app.dkz #zoomBtns #zHome.lost{display:flex}
+#app.dkz #insp{right:8px}
 #viewPlan #dockWrap,#viewPlan #dockT{transition:opacity .18s}
 #viewPlan.busy #dockWrap,#viewPlan.busy #dockT{opacity:.15}
 /* tarjeta de la pieza por páginas */
@@ -7332,7 +7337,7 @@ function openHelp(){
     li("Compartir: ","menú ⋯ › «Compartir». Elige qué mandar: el PDF (plano y lista), la lista de materiales como texto, o la copia del plano para abrirla en otro teléfono. Toca «Compartir» y el teléfono abre su menú (WhatsApp, correo, Mensajes…). El PDF se arma al abrir el cuadro; cuando dice «Listo para mandar» ya puedes tocar. Si tu navegador no abre ese menú, usa «Guardar archivo» o «Copiar texto»; «WhatsApp» abre WhatsApp con la lista ya escrita. El PDF lleva el texto de verdad bajo el dibujo: se puede buscar y copiar."),
     li("Cajetín y hoja: ","menú ⋯ › «Cajetín y hoja». Escribe la obra, la ubicación, quién dibujó y la fecha («Hoy» la pone sola). Puedes poner también la escala gráfica (una regla en metros que sigue la escala de la hoja), la flecha de norte y el aviso de «estimación» para que nadie lo tome por plano final. Salen abajo a la derecha de cada hoja y en el PDF; la obra y la fecha también salen arriba en la Lista."),
     li("Foto de fondo: ","menú ⋯ › «Foto de fondo». Elige la foto de tu boceto (o un PDF escaneado) y queda detrás del plano para calcarla encima. Con un dedo la mueves, con dos la agrandas; abajo le bajas la opacidad, la giras un poco y, con «Calibrar», tocas dos puntos de la foto y escribes cuánto miden en la realidad para dejarla a escala. Se guarda solo en este aparato y no sale en el PDF salvo que pongas «Sale en el PDF»."),
-    li("Volver al 0,0: ","el primer botón de abajo a la derecha (un punto con dos flechas) te lleva a la esquina 0,0 de la hoja y muestra la hoja entera. Si te sales de la hoja se pone azul y dice «Volver a la hoja». «Ver todo el plano» (el de las cuatro esquinas) te lleva a donde está lo dibujado."),
+    li("Volver al 0,0: ","el primer botón de abajo a la derecha (un punto con dos flechas) te lleva a la esquina 0,0 de la hoja y muestra la hoja entera; con la barra mínima está en el engranaje, «Origen 0,0». Si te sales de la hoja se pone azul y dice «Volver a la hoja» (con la barra mínima aparece solo, a la derecha). «Ver todo el plano» (el de las cuatro esquinas) te lleva a donde está lo dibujado."),
     li("Elegir varias: ","toca «Varias», luego toca piezas (símbolos, textos, medidas, paredes) para sumarlas o quitarlas, o arrastra un recuadro para tomar todo lo de adentro. «Todas» elige todo. Con varias elegidas puedes moverlas, girarlas, alinearlas, copiarlas o borrarlas juntas."),
     li("Agrupar: ","con 2 o más elegidas, toca «Agrupar»; desde ahí, al tocar una pieza se elige todo el grupo y se mueve junto. «Nombre» le pone nombre (por ejemplo «Cocina»). Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez. Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo». «Desagrupar» suelta todo. En el menú ⋯ › «Grupos» están todos con su nombre, para elegirlos."),
     li("Girar: ","con una pieza elegida, toca «Girar» (cada toque gira 90°). Para otro ángulo, usa «Ajustar»."),
@@ -7341,7 +7346,7 @@ function openHelp(){
     li("La hoja (papel): ","toca el nombre de la hoja (arriba a la derecha). Ahí están el fondo del papel (renglones, cuadros o blanco), la cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF), el tamaño del papel y agregar, copiar, mover o borrar hojas."),
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
-    li("Barra mínima (celular): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico, Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). Hacia abajo la baja y otra vez la esconde. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas, Lista y el menú. Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
+    li("Barra mínima (celular): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico, Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas, Lista y el menú. Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba: Pieza (tipo, nombre y datos), Medidas (o Tamaño en los símbolos), Mover (mover con medidas, a la pared, alinear y girar), Estilo (colores y formas), Altura y Recorrido. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, engranaje › «PDF e imprimir»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
     li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
@@ -14542,7 +14547,7 @@ function ejDraw(g,d,px,lu){
    · Tamaño de todo el plano: todos a la vez (S.par.ss), con «Todos» en la fila del ícono ⤢ de la barra (lo normal) o en Ajustes ›
      Símbolos. Se guarda con el plano y sale igual en el PDF. Si el plano no trae uno, vale el normal del aparato: 50 % en el
      celular, 70 % en una laptop de 15″ o tableta y 100 % en un monitor grande.
-   · El candado (a la derecha, junto al zoom) fija el tamaño (lo normal) o lo suelta para que crezcan con el plano.
+   · El candado (a la derecha, junto al zoom; con la barra mínima, «Tam. fijo» del engranaje) fija el tamaño (lo normal) o lo suelta para que crezcan con el plano.
    · Tamaño de un tipo (S.par.ty): todos los tomas, todos los interruptores… (los botones «−» y «+» de la barra, en «Su tipo»).
    · Tamaño de uno solo (ts): botón «Este». El de una pieza manda sobre el de su tipo; «Su tipo» le quita el suyo.
    · Tamaño fijo al hacer zoom (Ajustes, en este aparato, lo normal): en pantalla los símbolos y sus letras miden siempre lo que
@@ -16394,13 +16399,14 @@ function fanPick(it){
 
 /* ================= BARRA MÍNIMA (celular): un engranaje y cinco categorías que se deslizan =================
    Abajo del plano queda una píldora chiquita y opaca con seis iconos: Eléctrico (un interruptor), Obra civil (ladrillos),
-   Plomería (una gota), Muebles (un sofá), Dibujo (un lápiz) y, aparte, el engranaje (ver, hojas, compartir, ajustes).
+   Plomería (una gota), Muebles (un sofá), Dibujo (un lápiz) y, aparte, el engranaje (zoom, ver todo, 0,0, cuadrícula, tamaño fijo, capas, hojas, compartir, ajustes).
    · Nivel 0: opaca. Nivel 1: se deslizó una vez hacia arriba y se ve fuerte. Nivel 2: se deslizó hacia arriba sobre uno de los
      iconos (o se tocó): arriba de la píldora sale su tira, con todo lo de esa categoría y nada de otra.
    · Hacia abajo baja todo; otra vez hacia abajo la esconde (queda la rayita de «Solo plano», que la saca de nuevo).
    · Tocar el plano la baja sola, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo.
    · Arriba: otra píldora opaca con Atrás, Adelante, Hojas, Lista y el menú ⋯ (las hojas salen deslizando hacia abajo).
-   Cada cosa sale en un solo lugar. Los botones de siempre (barra de arriba y herramientas de abajo) quedan para las pantallas anchas
+   Cada cosa sale en un solo lugar: la columna de botones de la derecha (zoom, 0,0, cuadrícula, candado) no se ve aquí, está en el engranaje;
+   solo se asoma el 0,0 cuando te sales de la hoja. Los botones de siempre (barra de arriba y herramientas de abajo) quedan para las pantallas anchas
    y se pueden volver a poner en Ajustes › Pantalla. */
 var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
@@ -16504,12 +16510,14 @@ function dkData(cat){
       [dkA("Para CAD",DKI.cad,function(){showTab("list");setListMode("meas")})]
     ];
     default:return[
-      [dkA("Solo plano",DKI.solo,function(){soloSet(true)}),
-       dkA("Capas",DKI.cap,function(){var b=$("layBtn");if(b)b.click()}),
+      [dkA("Acercar",dkDom("zIn"),function(){$("zIn").click()},{keep:1}),
+       dkA("Alejar",dkDom("zOut"),function(){$("zOut").click()},{keep:1}),
+       dkA("Ver todo",dkDom("zFit"),function(){$("zFit").click()}),
+       dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()}),
        dkA("Cuadrícula",dkDom("zGrid"),function(){$("zGrid").click()},{keep:1,on:function(){return $("zGrid").classList.contains("on")}}),
        dkA("Tam. fijo",dkDom("zLock"),function(){lockToggle()},{keep:1,on:function(){return sfOn()}}),
-       dkA("Ver todo",dkDom("zFit"),function(){$("zFit").click()}),
-       dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()})],
+       dkA("Capas",DKI.cap,function(){var b=$("layBtn");if(b)b.click()}),
+       dkA("Solo plano",DKI.solo,function(){soloSet(true)})],
       [dkA("Hojas",DKI.hoj,function(){openHojas()}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
        dkA("Foto fondo",DKI.fot,function(){openFondo()})],
@@ -16664,7 +16672,7 @@ function dockSync(){
   if(!DKEL)return;
   var app=$("app"),vp=$("viewPlan"),dk=dockOn(),on=dk&&!listOn&&!PAN.solo&&!fdEdit,open=on&&DK.lv===2,i,bs,b,t,ow;
   DKEL.wrap.hidden=!on;DKEL.top.hidden=!on;
-  if(app){app.classList.toggle("dkt",on&&!!DK.top);app.classList.toggle("dk",dk)}
+  if(app){app.classList.toggle("dkt",on&&!!DK.top);app.classList.toggle("dk",dk);app.classList.toggle("dkz",dk&&!fdEdit)}
   DKEL.dock.setAttribute("data-lv",String(DK.lv));
   DKEL.strip.classList.toggle("on",open);
   ow=TOOL!=="select"?(DKMAP[TOOL]||""):"";
@@ -16761,7 +16769,7 @@ function tjVer(c){
   pts.forEach(function(p){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])});
   if(LAY.hide.rec){LAY.hide.rec=0;layersChanged();toast("Capa «Recorrido» activada para ver el trayecto")}
   /* lo libre de la pantalla: sin la píldora de arriba, sin la tarjeta (esté abajo o arriba), sin la barra ni los botones de zoom */
-  var r=stageRect(),mid=r.top+r.height/2,top=r.top+6,bot=r.bottom-6,lf=r.left+6,rt=r.right-62,pad=30;
+  var r=stageRect(),mid=r.top+r.height/2,top=r.top+6,bot=r.bottom-6,lf=r.left+6,rt=r.right-(dockOn()?8:62),pad=30;
   function shown(e){return e&&!e.hidden&&getComputedStyle(e).display!=="none"}
   var tp=$("dockT"),wr=$("dockWrap"),bx=$("insp"),q;
   if(shown(tp)){q=tp.getBoundingClientRect();if(q.top<mid)top=Math.max(top,q.bottom+4)}

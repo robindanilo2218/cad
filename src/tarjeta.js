@@ -56,7 +56,7 @@ function tjVer(c){
   pts.forEach(function(p){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])});
   if(LAY.hide.rec){LAY.hide.rec=0;layersChanged();toast("Capa «Recorrido» activada para ver el trayecto")}
   /* lo libre de la pantalla: sin la píldora de arriba, sin la tarjeta (esté abajo o arriba), sin la barra ni los botones de zoom */
-  var r=stageRect(),mid=r.top+r.height/2,top=r.top+6,bot=r.bottom-6,lf=r.left+6,rt=r.right-62,pad=30;
+  var r=stageRect(),mid=r.top+r.height/2,top=r.top+6,bot=r.bottom-6,lf=r.left+6,rt=r.right-(dockOn()?8:62),pad=30;
   function shown(e){return e&&!e.hidden&&getComputedStyle(e).display!=="none"}
   var tp=$("dockT"),wr=$("dockWrap"),bx=$("insp"),q;
   if(shown(tp)){q=tp.getBoundingClientRect();if(q.top<mid)top=Math.max(top,q.bottom+4)}

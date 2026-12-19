@@ -415,7 +415,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #viewPlan.busy #insp{opacity:.4}
 /* ---------- barra mínima: píldora de abajo con categorías y píldora de arriba ---------- */
 #dockWrap,#dockT{display:none}
-#app.dk #dockWrap{position:absolute;left:8px;right:56px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#app.dk #dockWrap{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 #app.dk #dockWrap:not([hidden]){display:flex}
 #app.dk #dockWrap>*{pointer-events:auto}
 #dock{display:flex;align-items:center;gap:2px;max-width:100%;padding:4px 6px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:27px;box-shadow:0 3px 12px rgba(20,30,50,.24);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .2s}
@@ -456,6 +456,11 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.dk:not(.ls) #hojas{display:none}
 #app.dk:not(.ls).dkt #hojas{display:flex;position:absolute;left:8px;right:8px;top:54px;z-index:6;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(20,30,50,.28)}
 #app.dk:not(.solo) #viewPlan #insp:not(.top){bottom:calc(var(--dkh,0px) + 16px + env(safe-area-inset-bottom))}
+/* sin la columna de la derecha: zoom, 0,0, cuadrícula y candado viven en el engranaje; solo se asoma el 0,0 cuando te saliste de la hoja */
+#app.dkz #zoomBtns{top:50%;bottom:auto;transform:translateY(-50%)}
+#app.dkz #zoomBtns .ib{display:none}
+#app.dkz #zoomBtns #zHome.lost{display:flex}
+#app.dkz #insp{right:8px}
 #viewPlan #dockWrap,#viewPlan #dockT{transition:opacity .18s}
 #viewPlan.busy #dockWrap,#viewPlan.busy #dockT{opacity:.15}
 /* tarjeta de la pieza por páginas */

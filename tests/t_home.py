@@ -17,7 +17,7 @@ def run(mobile, w, h, tag):
         # los cuatro botones no se pisan entre sí
         bx = pg.evaluate("[...document.querySelectorAll('#zoomBtns button')].map(b=>{const r=b.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})")
         pisan = any(not (a[2]<=c[0] or c[2]<=a[0] or a[3]<=c[1] or c[3]<=a[1]) for i,a in enumerate(bx) for c in bx[i+1:])
-        ok(tag+' 5 botones de zoom sin pisarse', len(bx)==5 and not pisan, bx)
+        ok(tag+' 6 botones de zoom (0,0, acercar, ver todo, cuadrícula, candado y alejar) sin pisarse', len(bx)==6 and not pisan, bx)
         # salirse de la hoja
         pg.evaluate("window.__plano.setView(-1500, -1500, 0.5)"); pg.wait_for_timeout(120)
         v = e.st()['view']

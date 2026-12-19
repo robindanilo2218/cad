@@ -107,7 +107,7 @@ Sitio previsto: **plano.crgm.systems**
 - Ajustes › «Símbolos al acercar o alejar» (en este aparato): «Tamaño fijo», lo normal, mide siempre lo que elegiste, con cualquier zoom (al acercar se separan; al alejar, solo los que se estorban se separan un poco de su punto y salen con una flecha corta); «Crecen con el plano» es como en el papel: crecen y se achican con el plano
 - Al 100 % el tamaño es más o menos el del objeto: con 3 m de ancho a la vista un toma mide unos 14 cm, un interruptor 8 × 20 cm y una luz 18 cm (en el celular, al 50 %, la mitad); con «Tamaño fijo» miden lo mismo en pantalla con cualquier zoom, y los que se estorban se separan de su punto con una flecha larga (ver «Flechas que señalan solas»)
 - Si hay más de 14 juntos (una fila larga de tomas) cada uno queda como una marca en su punto: ⌀ toma, S interruptor, ⊕ luz, cuadro el tablero y un punto los demás; con «Crecen con el plano», muy lejos (menos de 7 px) también
-- El candado de la derecha (junto al zoom) fija el tamaño de los símbolos o los suelta para que crezcan con el plano, sin entrar a Ajustes
+- El candado de la derecha (junto al zoom) fija el tamaño de los símbolos o los suelta para que crezcan con el plano, sin entrar a Ajustes; con la barra mínima está en el engranaje («Tam. fijo»)
 - El toque que elige un símbolo depende de su tamaño en pantalla: con ellos más chicos caben otros al lado
 - El PDF, la Lista y las hojas vecinas siempre salen al tamaño del plano, no al fijo de la pantalla
 
@@ -174,6 +174,7 @@ Sitio previsto: **plano.crgm.systems**
 - Engranaje: solo plano, capas, cuadrícula, tamaño fijo, ver todo, origen 0,0, hojas, cajetín, foto de fondo, compartir, PDF, versiones, ajustes y ayuda
 - Arriba, otra píldora opaca con Atrás, Adelante, Hojas (también deslizándola hacia abajo), Lista y el menú ⋯
 - La tarjeta de la pieza queda arriba de la barra, sin encimarse
+- Sin columna de botones a la derecha en la barra mínima: Acercar, Alejar, Ver todo, Origen 0,0, Cuadrícula y Tam. fijo están en la tira del engranaje (la tira se queda abierta al acercar, alejar, cuadrícula y tamaño fijo); solo se asoma «Volver a la hoja» cuando te sales de la hoja, y las tarjetas y la píldora usan todo el ancho
 - Con la barra mínima, la tarjeta de una pieza enseña una página a la vez, con pestañitas (Pieza, Medidas o Tamaño, Mover, Estilo, Altura, Recorrido) y se cambia deslizando a los lados; Duplicar, Borrar, Atrás y Adelante quedan en el encabezado
 - Vista previa de impresión (menú ⋯ › «Vista previa e imprimir…», y engranaje › «PDF e imprimir»): cada hoja como saldrá en el papel, con zoom fijo (25 a 300 %; 100 % es el tamaño real del papel; «Ajustar» la mete entera en la pantalla), hoja por hoja (planos y lista de materiales), con el papel y su medida, la escala real del dibujo (1:NN) y el tamaño de los símbolos en el papel (− y + cambian el de todo el plano viendo el resultado, y dice cuánto mide un toma en mm). Abajo, siempre a la vista: Guardar PDF, Compartir e Imprimir (arma las hojas en vector y abre la impresión del aparato)
 - Muebles con despiece: en la categoría Muebles de la barra mínima, «Con despiece» enseña los muebles de fábrica (plantillas) y los tuyos con su lista de cortes corta (material, cantidad, pieza y largo × ancho) antes de ponerlos; ahí mismo se pone en el plano, se clona y se edita. «Clonar y editar» también está en el mueble ya puesto (este mueble pasa a usar la copia) y en Mis símbolos, donde la ficha de cada mueble trae su despiece. «Diseñar» abre el diseñador en blanco
@@ -407,6 +408,7 @@ Sitio previsto: **plano.crgm.systems**
 
 - El primer botón de abajo a la derecha (un punto con dos flechas) te lleva a la esquina 0,0 y muestra la hoja entera
 - Si te sales de la hoja se pone azul y dice «Volver a la hoja»
+- Con la barra mínima del celular ese botón está en el engranaje («Origen 0,0») y «Volver a la hoja» aparece solo, a la derecha, cuando te sales
 - «Ver todo el plano» (el de las cuatro esquinas) te lleva a donde está lo dibujado
 
 ---
