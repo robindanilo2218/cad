@@ -471,7 +471,10 @@ Sitio previsto: **plano.crgm.systems**
 - La primera pestaña es el plano 1 (el de siempre); las demás empiezan en blanco como plano 2, 3 y 4 (hasta cuatro a la vez), con la unidad y los decimales del plano 1
 - El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador: «Casa Pérez · Editor de plano eléctrico (2)»
 - Cerrar una pestaña no borra su plano: queda guardado y la próxima pestaña que se abra lo toma; recargar devuelve cada pestaña a su plano
-- Guardar y abrir › Abrir › «Otros planos de este aparato»: ves los demás, pasas esta pestaña a uno con «Abrir aquí» o borras los que no quieras (el plano 1 no se borra)
+- Guardar y abrir › Abrir › «Otros planos de este aparato»: ves los demás (nombre, paredes, símbolos, hojas y cuándo se guardó), pasas esta pestaña a uno con «Abrir aquí», sacas su copia (.json) o borras los que no quieras (el plano 1 no se borra)
+- Una pestaña nueva que abre en blanco pregunta cuál plano guardado abrir; si el de antes dice «Abierto en otra pestaña» y no la ves (una ventana vieja que la app dejó dormida), «Traer aquí» (dos toques) lo pasa a esta y la otra deja de guardarlo y lo avisa
+- «Copia (.json)» saca el archivo de cualquier plano guardado en el aparato, esté abierto o no; también de una copia apartada cuando un plano guardado no se pudo abrir
+- En la casilla 1, si otra casilla tiene un plano guardado después, avisa una sola vez (hasta que ese plano cambie)
 - Las versiones, los machotes y los precios son de todos los planos y las pestañas se avisan entre sí; la nube guarda solo el plano 1
 - En un navegador sin «Web Locks» (muy viejo) todo sigue como antes: un solo plano para todas las pestañas
 

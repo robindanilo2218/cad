@@ -5,7 +5,9 @@ function saveStatusText(){
   return SLOT>1?"Plano "+SLOT+" (pestaña aparte) · "+t.charAt(0).toLowerCase()+t.slice(1):t;
 }
 function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText()}
-function saveLocal(at){try{localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()))}catch(_){}}
+function saveLocal(at){
+  if(SLOT_LOST){if($("dlg").hidden)slotPerdida();return}          // otra pestaña tomó este plano: esta ya no lo guarda (ver pestanas.js)
+  try{localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()))}catch(_){}}
 function localAt(){try{return Number(localStorage.getItem(PKEY+"-at"))||0}catch(_){return 0}}
 function loadLocal(){
   try{var j=localStorage.getItem(PKEY);if(j){var st=ensureShape(JSON.parse(j));if(st)return st}}catch(_){}
@@ -16,7 +18,7 @@ function scheduleDbSave(force){
   clearTimeout(dbTimer);dbTimer=setTimeout(dbSave,900);
 }
 function dbSave(){
-  if(!DB)return;
+  if(!DB||SLOT_LOST)return;
   if(dbBusy){dbAgain=true;return}
   dbBusy=true;
   DB.doc("plan/main").set({v:1,at:Date.now(),json:JSON.stringify(S)}).then(function(){dbState="cloud";setSaveSt()},function(){dbState="local";setSaveSt()}).then(function(){dbBusy=false;if(dbAgain){dbAgain=false;dbSave()}});
@@ -104,6 +106,7 @@ function boot(){
   stage=$("stage");svgEl=$("svg");
   simLoad();
   var st=loadLocal();
+  SLOT_NUEVO=!st&&SLOT>1;                                          // una casilla sin plano guardado: empieza en blanco
   S=st||(SLOT>1?slotBlank():planoEjemplo());resetHistory();      // una pestaña que no es la primera empieza con su plano en blanco
   vLoadLocal();mcLoadLocal();
   loadLayers();loadMeasPrefs();prLoad();fdLoad();
@@ -181,14 +184,14 @@ function boot(){
   }
   atInit();   // el botón atrás del teléfono cierra de a una lo que esté abierto
   initCaps();
-  slotTitle();slotSyncBind();setTimeout(slotAviso,500);
+  slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
   }
   if(!st)setHint(COARSE?"Un dedo desplaza el plano. Para mover una pieza, mantenla presionada un momento":"Toca un símbolo para moverlo",6500);
   window.__plano={
     state:function(){return JSON.stringify(S)},
-    slot:function(){return{n:SLOT,key:PKEY,shared:SLOT_SHARED}},
+    slot:function(){return{n:SLOT,key:PKEY,shared:SLOT_SHARED}},slotLost:function(){return SLOT_LOST},
     fuera:function(){return dibujoFuera()},traer:traerDibujo,
     unidad:function(){return{un:unKey(),dc:unDec(),zc:unZeros(),ab:unAb()}},
     lenText:function(u){return lenText(u)},

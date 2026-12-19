@@ -1,7 +1,7 @@
 /* ================= MODELO: estado, geometría, operaciones, historial ================= */
 var S=null;                 // estado del plano (todo lo que se guarda)
 var KEY="plano-editor-v1";
-var PKEY=KEY,SLOT=1,SLOT_SHARED=false,SLOT_MAX=4;   // dónde se guarda el plano de esta pestaña: la primera usa KEY; las demás, KEY-p2, -p3, -p4 (ver pestanas.js)
+var PKEY=KEY,SLOT=1,SLOT_SHARED=false,SLOT_MAX=4,SLOT_LOST=false,SLOT_NUEVO=false;   // dónde se guarda el plano de esta pestaña: la primera usa KEY; las demás, KEY-p2, -p3, -p4 (ver pestanas.js)
 var hist=[],hi=0;
 var onChange=function(){};
 
