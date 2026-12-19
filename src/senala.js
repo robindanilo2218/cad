@@ -1,14 +1,16 @@
 /* ================= FLECHAS QUE SEÑALAN SOLAS =================
-   Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), cada uno sale aparte en una burbuja con su ícono y una
-   flecha de marcador señala su punto exacto, marcado con un puntito. Al acercarte los dibujos se separan y las flechas se van solas.
+   Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), cada uno sale aparte, suelto y sin círculo, y una flecha
+   larga y delgada, en forma de S alargada (o de rayo, o recta; se elige en Ajustes), señala su punto exacto, marcado con un puntito.
+   Al acercarte los dibujos se separan y las flechas se van solas.
    · Es solo de pantalla: no se guarda en el plano, no cuenta como pieza y el PDF sale como siempre.
-   · Tocar o arrastrar la burbuja es como tocar o arrastrar el símbolo; la burbuja sigue las mismas capas y bloqueos.
-   · Ajustes › «Flechas que señalan solas» (en este aparato): Automáticas o Apagadas.
-   Si en un mismo montón se tocan más de 14 (una fila larga de tomas pegados), no caben tantas burbujas: cada uno se queda como una
+   · Tocar o arrastrar el símbolo separado es como tocar o arrastrar el símbolo; sigue las mismas capas y bloqueos.
+   · Ajustes › «Flechas que señalan solas» (en este aparato): Automáticas o Apagadas, y su forma: S alargada, Rayo o Recta.
+   Si en un mismo montón se tocan más de 14 (una fila larga de tomas pegados), no caben tantos: cada uno se queda como una
    marca simple en su punto exacto (la misma de «muy lejos»: toma ⌀, interruptor S, luz ⊕…) y al acercarte vuelven a su lugar.
    Cómo se acomodan: se buscan los símbolos cuyos dibujos se tocan (con la vista de ahora: el tamaño fijo, el zoom y el tamaño de cada
-   uno), se juntan los que se tocan entre sí y a cada uno de un grupo se le busca un lugar libre a su alrededor: sin encimar otra
-   burbuja ni otro símbolo y sin cruzar otra flecha; con un lugar cercano y hacia afuera del grupo. */
+   uno), se juntan los que se tocan entre sí y a cada uno de un grupo se le busca un lugar libre a su alrededor, a una flecha de
+   distancia: adentro de su cuarto y sin pisar paredes, textos, otros símbolos ni cruzar otra flecha; si no cabe, afuera pero siempre en
+   un hueco vacío; y en orden: direcciones parejas, hacia afuera del grupo y alineados con los del mismo grupo. */
 var SNKEY=KEY+"-senala",snV=null;
 var SN_R=17,SN_RMIN=10,SN_W=1.3,SN_MAX=14,SN_TOT=140,SN_OV=.92,SN_COL="#3a3f47";   // radio de la burbuja (px; baja con los símbolos chicos de lejos) · grosor de la flecha (px) · grupo más grande que se acomoda · burbujas en total · cuánto deben tocarse para juntarse
 var SNL=[],SNMAP={},SNK=0,SNG=null,SNH=[],SNREFS={},SNBIG=[];
@@ -17,6 +19,13 @@ function snOn(){
   return snV==="1";
 }
 function snSet(on){snV=on?"1":"0";try{localStorage.setItem(SNKEY,snV)}catch(_){}}
+/* la forma de la flecha: «s» = S alargada (lo normal), «r» = rayo, «l» = recta */
+var SNFKEY=KEY+"-senala-forma",snFV=null;
+function snF(){
+  if(snFV==null){try{snFV=localStorage.getItem(SNFKEY)}catch(_){}snFV=(snFV==="r"||snFV==="l")?snFV:"s"}
+  return snFV;
+}
+function snFSet(v){snFV=(v==="r"||v==="l")?v:"s";try{localStorage.setItem(SNFKEY,snFV)}catch(_){}}
 
 /* lo que ocupa el dibujo de un símbolo ahora, en px de pantalla (del origen del plano): su centro y sus medios lados */
 function snFoot(s){
@@ -71,8 +80,8 @@ function snPlace(cl,ctx){
   });
   /* primero los de afuera, que tienen clara su salida; los de adentro buscan lo que quede */
   var ord=cl.slice().sort(function(a,b){return b.dc-a.dc||a.px-b.px||a.py-b.py||(a.id<b.id?-1:1)});
-  var R=ctx.R,sc=R/SN_R,f=.55+.45*sc,
-      RINGS=[[20,31,45,64],[88,116,148]].map(function(a){return a.map(function(v){return R+v*f})}),
+  var R=ctx.R,sc=R/SN_R,
+      RINGS=[[36,48,62,80],[104,130,160]].map(function(a){return a.map(function(v){return R+v*(.8+.2*sc)})}),
       NA=16,kk=view.k,gi=ctx.gi++,pass,di,ai,q,r,c,th,d,bx,by,i,ex,ey,dd,dw;
   /* lo que queda cerca del grupo: solo eso cuenta */
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,M=RINGS[1][2]+R+10;
@@ -88,7 +97,7 @@ function snPlace(cl,ctx){
       c=d*.35+12*(1-Math.cos(th-m.a))+(ai%4===0?0:(ai%2===0?1.5:4));
       for(i=0;i<ctx.bub.length;i++){
         q=ctx.bub[i];r=Math.hypot(bx-q.x,by-q.y);
-        if(r<2*R+5)c+=1000+(2*R+5-r)*30;
+        if(r<2*R+9)c+=1000+(2*R+9-r)*30;
         if(distSeg(q.x,q.y,bx,by,m.px,m.py).d<R+2)c+=400;
         if(q.g===gi&&(Math.abs(bx-q.x)<1.5||Math.abs(by-q.y)<1.5))c-=5;   // en fila o en columna con las del mismo grupo
       }
@@ -170,33 +179,50 @@ function snLayout(){
   var hs=[];
   sel.forEach(function(c){c.forEach(function(m){hs.push(Math.max(m.hx,m.hy))})});
   hs.sort(function(a,b){return a-b});
-  var R=clamp(hs[hs.length>>1]*1.25+3,SN_RMIN,SN_R);      // la burbuja es poco más grande que el símbolo (con ellos del mismo tamaño en todo zoom): burbujas chicas si los símbolos son chicos
+  var R=clamp(hs[hs.length>>1]+2,9,SN_R);      // lo que ocupa el símbolo suelto (con ellos del mismo tamaño en todo zoom): más chico si los símbolos son chicos
   var av=snAvoid(k),ctx={bub:[],arr:[],pts:[],R:R,gi:0,walls:av.walls,txb:av.txb,wh:av.wh,obs:its.filter(function(m){return!inG[m.id]})},out=[];
   sel.forEach(function(c){c.forEach(function(m){ctx.pts.push(m);m.face=snFace(av.faces,m.s.x,m.s.y)})});
   sel.forEach(function(c){snPlace(c,ctx).forEach(function(m){out.push(m)})});
   return out.map(function(m){
-    return{id:m.id,s:m.s,w:m.w,r:R,lx:m.res.lx,ly:m.res.ly,bx:m.s.x+m.res.lx/k,by:m.s.y+m.res.ly/k};
+    return{id:m.id,s:m.s,w:m.w,r:R,hs:Math.max(m.hx,m.hy),lx:m.res.lx,ly:m.res.ly,bx:m.s.x+m.res.lx/k,by:m.s.y+m.res.ly/k};
   });
 }
 
 /* ---------- dibujo: todo en px de pantalla alrededor del punto exacto del símbolo ---------- */
+/* el tallo de la flecha, de (x1,y1) a (x2,y2): S alargada (una onda con una joroba a cada lado), rayo (dos tramos y un salto al medio) o recta */
+function snLead(x1,y1,x2,y2,fm){
+  var dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,pts=[],i,t,h,a;
+  if(fm==="l"||L<14)pts=[[x1,y1],[x2,y2]];
+  else if(fm==="r"){
+    h=clamp(L*.17,4,10);
+    pts=[[x1,y1],[x1+ux*L*.38+nx*h,y1+uy*L*.38+ny*h],[x1+ux*L*.62-nx*h,y1+uy*L*.62-ny*h],[x2,y2]];
+  }else{
+    h=clamp(L*.17,4,10);                                     // sale de lado, hace su S y llega casi derecho a su punto
+    for(i=0;i<=24;i++){t=i/24;a=h*Math.sin(2*Math.PI*t)*(1-Math.pow(t,4));pts.push([x1+dx*t+nx*a,y1+dy*t+ny*a])}
+  }
+  var p=pts[pts.length-1],q=pts[pts.length-2],fx=p[0]-q[0],fy=p[1]-q[1],fl=Math.hypot(fx,fy)||1;
+  return{fm:(L<14?"l":fm),pts:pts,fx:fx/fl,fy:fy/fl,L:L};
+}
+function snLeadDraw(g,ld,w){
+  var P=ld.pts,e=P[P.length-1],hl=Math.min(clamp(7+w*3.4,9,30),ld.L*.4);
+  if(ld.fm==="r")el(g,"path",{d:"M"+P.map(function(p){return f1(p[0])+" "+f1(p[1])}).join("L"),fill:"none",stroke:SN_COL,"stroke-width":w,"stroke-linecap":"round","stroke-linejoin":"miter","stroke-miterlimit":3,"stroke-opacity":.93});
+  else pen(g,P,SN_COL,w,.93);
+  arHead(g,e[0],e[1],ld.fx,ld.fy,hl,SN_COL,w);
+}
 function snDraw(){
-  var u=(1/view.k).toFixed(5);
+  var u=(1/view.k).toFixed(5),fm=snF();
   SNBIG.forEach(function(m){symMark(el(SNG,"g",{transform:symXfMark(m.s.x,m.s.y),"data-snm":m.id}),m.s)});
-  if(SNL.length)el(el(el(SNG,"defs",{}),"clipPath",{id:"snclip"}),"circle",{cx:0,cy:0,r:SNL[0].r-2});   // el recorte redondo de los íconos
-  SNL.forEach(function(it,i){
+  SNL.forEach(function(it){
     var s=it.s,id=s.id,R=it.r,sc=R/SN_R,g1=el(SNG,"g",{transform:"translate("+f1(s.x)+","+f1(s.y)+") scale("+u+")","data-sn":id});
     srand(hashStr("sn"+id));
-    var L=Math.hypot(it.lx,it.ly)||1,ux=-it.lx/L,uy=-it.ly/L,dr=3.1*(.75+.25*sc);   // de la burbuja hacia el punto
-    drawArrow(g1,{id:"sn"+id,ar:1,sh:"c",cv:(i%2?-1:1)*.13,w:SN_W*(.7+.3*sc),hd:1,hex:SN_COL,
-      x1:it.lx+ux*(R+1.5),y1:it.ly+uy*(R+1.5),x2:-ux*(dr+2.8),y2:-uy*(dr+2.8)});
+    var L=Math.hypot(it.lx,it.ly)||1,ux=-it.lx/L,uy=-it.ly/L,dr=3.1*(.75+.25*sc),rs=Math.max(it.hs,4)+1.5;   // del símbolo hacia el punto
+    it.ld=snLead(it.lx+ux*rs,it.ly+uy*rs,-ux*(dr+2.6),-uy*(dr+2.6),fm);
+    snLeadDraw(g1,it.ld,SN_W*(.7+.3*sc));
     el(g1,"circle",{cx:0,cy:0,r:dr,fill:SN_COL,stroke:PAPER,"stroke-width":1.2});    // el punto exacto
     var gb=el(g1,"g",{transform:"translate("+f1(it.lx)+","+f1(it.ly)+")"});
-    el(gb,"circle",{cx:0,cy:0,r:R,fill:PAPER,"fill-opacity":.97});
-    circ(gb,0,0,R-.5,SN_COL,1.3*(.75+.25*sc),.95);
-    var c={},q;for(q in s)c[q]=s[q];c.x=0;c.y=0;c.rot=0;                              // el ícono, derecho y al centro de la burbuja
-    var fs=Math.min(1.2,(2*R-10*sc)/Math.max(10,symBoxMax(s))),rf={};rf[id]="";
-    drawSym(el(el(gb,"g",{"clip-path":"url(#snclip)"}),"g",{transform:"scale("+fs.toFixed(3)+")"}),c,rf);
+    var c={},q;for(q in s)c[q]=s[q];c.x=0;c.y=0;c.rot=0;                              // el símbolo suelto, derecho y sin círculo, del tamaño que tiene en el plano
+    var rf={};rf[id]="";
+    drawSym(el(gb,"g",{transform:"scale("+(symKd(s)*view.k).toFixed(4)+")"}),c,rf);
     var rt=SNREFS[id];                                                                 // su número (T1, L3…), del lado de afuera
     if(rt){
       var ox=it.lx/L*(R+4),oy=it.ly/L*(R+4);

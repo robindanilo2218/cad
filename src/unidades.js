@@ -231,7 +231,12 @@ function openAjustes(){
     mkBtn("Automáticas","mini"+(snOn()?" on":""),function(){snSet(true);render();openAjustes()},"Cuando varios símbolos no caben en la vista, salen aparte con una flecha a su punto exacto"),
     mkBtn("Apagadas","mini"+(!snOn()?" on":""),function(){snSet(false);render();openAjustes()},"Los símbolos se quedan donde están, aunque se encimen")
   ]));
-  kids.push(h("p",{class:"fine",text:"Cuando varios símbolos no caben en la vista (se encimarían), cada uno sale en una burbuja con una flecha que marca su punto exacto. Al acercarte vuelven a su lugar. Tocar la burbuja es tocar el símbolo. En el PDF no salen."}));
+  kids.push(seg("Forma de esa flecha (en este aparato)",[
+    mkBtn("S alargada","mini"+(snF()==="s"?" on":""),function(){snFSet("s");render();openAjustes()},"Una flecha larga y delgada con forma de S estirada"),
+    mkBtn("Rayo","mini"+(snF()==="r"?" on":""),function(){snFSet("r");render();openAjustes()},"Una flecha larga y delgada en zigzag, como un rayo"),
+    mkBtn("Recta","mini"+(snF()==="l"?" on":""),function(){snFSet("l");render();openAjustes()},"Una flecha larga y delgada, derecha")
+  ]));
+  kids.push(h("p",{class:"fine",text:"Cuando varios símbolos no caben en la vista (se encimarían), cada uno sale aparte, suelto y sin círculo, con una flecha larga y delgada que marca su punto exacto. Al acercarte vuelven a su lugar. Tocar el símbolo separado es tocarlo de verdad. En el PDF no salen."}));
   kids.push(seg("Imán de la Medida (en este aparato)",[
     mkBtn("Con imán","mini"+(imanOn()?" on":""),function(){imanSet(true);openAjustes()},"La medida se pega a esquinas, bordes de puertas y ventanas"),
     mkBtn("Sin imán","mini"+(!imanOn()?" on":""),function(){imanSet(false);openAjustes()},"La punta cae justo donde sueltas")

@@ -28,7 +28,7 @@ Sitio previsto: **plano.crgm.systems**
 - Motores y granja: motores monofásicos y trifásicos (con convertidor de fases), molino, picadora, mezcladoras, y una granja aparte con su propio alimentador
 - Símbolos que se achican o agrandan (cada uno, todos los de un tipo o todo el plano), con tamaño fijo al hacer zoom y una marca simple en su punto cuando alejas mucho
 - Flechas dibujadas a mano (rectas, curvas o en onda), de colores y con una nota, para señalar cosas sobre el plano
-- Flechas que señalan solas: cuando varios símbolos no caben en la vista, cada uno sale en una burbuja con una flecha a su punto exacto
+- Flechas que señalan solas: cuando varios símbolos no caben en la vista, cada uno sale aparte, suelto y sin círculo, con una flecha larga en S alargada (o rayo) a su punto exacto
 - Medidas en m, cm, mm, pies o pulgadas; imán y lupa para medir con precisión
 
 ---
@@ -105,7 +105,7 @@ Sitio previsto: **plano.crgm.systems**
 - El tamaño de todos se guarda con el plano. Lo normal es 50 % en el celular (pantalla de menos de 600 px), 70 % en una laptop de 15″ o tableta (menos de 1000 px) y 100 % en un monitor grande; también se cambia en ⋯ › Ajustes › «Tamaño de todos los símbolos» (de 50 % a 150 %)
 - El símbolo crece o se achica desde su punto: su posición no cambia, y la cruz fina que sale al tocarlo marca ese punto exacto
 - Ajustes › «Símbolos al acercar o alejar» (en este aparato): «Tamaño fijo», lo normal, mide siempre lo que elegiste, con cualquier zoom (al acercar se separan; al alejar, solo los que se estorban se separan un poco de su punto y salen con una flecha corta); «Crecen con el plano» es como en el papel: crecen y se achican con el plano
-- Al 100 % el tamaño es más o menos el del objeto: con 3 m de ancho a la vista un toma mide unos 14 cm, un interruptor 8 × 20 cm y una luz 18 cm (en el celular, al 50 %, la mitad); con «Tamaño fijo» miden lo mismo en pantalla con cualquier zoom, y los que se estorban se separan un poco de su punto con una flecha corta (ver «Flechas que señalan solas»)
+- Al 100 % el tamaño es más o menos el del objeto: con 3 m de ancho a la vista un toma mide unos 14 cm, un interruptor 8 × 20 cm y una luz 18 cm (en el celular, al 50 %, la mitad); con «Tamaño fijo» miden lo mismo en pantalla con cualquier zoom, y los que se estorban se separan de su punto con una flecha larga (ver «Flechas que señalan solas»)
 - Si hay más de 14 juntos (una fila larga de tomas) cada uno queda como una marca en su punto: ⌀ toma, S interruptor, ⊕ luz, cuadro el tablero y un punto los demás; con «Crecen con el plano», muy lejos (menos de 7 px) también
 - El candado de la derecha (junto al zoom) fija el tamaño de los símbolos o los suelta para que crezcan con el plano, sin entrar a Ajustes
 - El toque que elige un símbolo depende de su tamaño en pantalla: con ellos más chicos caben otros al lado
@@ -128,14 +128,14 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Flechas que señalan solas
 
-- Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), se separan un poco de su punto: cada uno sale en una burbuja con su ícono y su número (T1, L3…), y una flecha delgada, gris oscuro y corta, marca su punto exacto con un puntito
-- Acércate y los dibujos se separan: las burbujas se van solas y cada símbolo vuelve a su lugar. Alejas y regresan
-- Tocar la burbuja es tocar el símbolo: se elige (con un aro naranja de rayitas), se mueve arrastrándola y en el celular vale «mantener presionado» como siempre
-- Se acomodan sin tocarse entre sí, sin cruzar otra flecha y hacia afuera del grupo; son más chicas cuando los símbolos se ven chicos
+- Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), se separan un poco de su punto: cada uno sale aparte, suelto y sin círculo, con su número (T1, L3…), y una flecha larga y delgada, gris oscuro, con forma de S alargada, marca su punto exacto con un puntito
+- Acércate y los dibujos se separan: las flechas se van solas y cada símbolo vuelve a su lugar. Alejas y regresan
+- Tocar el símbolo separado es tocarlo de verdad: se elige (con un aro naranja de rayitas), se mueve arrastrándola y en el celular vale «mantener presionado» como siempre
+- Se acomodan sin tocarse entre sí, sin pisar paredes ni textos, sin cruzar otra flecha, adentro de su cuarto si caben y hacia afuera del grupo; el símbolo conserva el tamaño que tiene en el plano
 - Grupos de 2 a 14 símbolos que se encimen; un montón de más de 14 queda como una marca en el punto de cada uno, y los que ya son una marca (con «Crecen con el plano», muy lejos) no llevan flecha
 - Solo de pantalla: no se guardan en el plano, no cuentan como pieza y el PDF, la Lista y las hojas salen como siempre
-- Respetan las capas: un símbolo oculto o bloqueado no sale en burbuja
-- La primera vez sale un aviso con «Apagar». Ajustes › «Flechas que señalan solas» (en este aparato): «Automáticas» o «Apagadas»
+- Respetan las capas: un símbolo oculto o bloqueado no sale aparte
+- La primera vez sale un aviso con «Apagar». Ajustes › «Flechas que señalan solas» (en este aparato): «Automáticas» o «Apagadas»; y «Forma de esa flecha»: «S alargada» (lo normal), «Rayo» o «Recta»
 - La herramienta «Flecha» de la barra de abajo sigue igual: esas las dibujas tú y sí se guardan
 
 ---

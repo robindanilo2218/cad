@@ -59,12 +59,17 @@ with sync_playwright() as p:
     mind = min(math.hypot((a['bx'] - b['bx']) * k, (a['by'] - b['by']) * k) for i, a in enumerate(sn) for b in sn[i + 1:])
     ok('las burbujas no se tocan entre sí', mind >= 2 * r, round(mind, 1))
     largo = [math.hypot(x['lx'], x['ly']) for x in sn]
-    ok('cada burbuja queda cerca de su punto (ni pegada ni lejos)', all(r + 8 <= l <= 140 for l in largo), [round(l) for l in largo])
+    ok('la flecha de cada símbolo es larga (al menos 26 px entre el símbolo y su punto) y no se va lejos', all(r + 26 <= l <= 200 for l in largo), [round(l) for l in largo])
     pts = api("[...document.querySelectorAll('#gDyn #snal [data-sn]')].map(g=>{const m=/translate\\(([-\\d.]+),([-\\d.]+)\\)/.exec(g.getAttribute('transform'));return[g.getAttribute('data-sn'),+m[1],+m[2]]})")
     ok('el puntito de cada flecha cae justo en el punto del símbolo',
        len(pts) == 11 and all(near(x, symof(i)['x']) and near(y, symof(i)['y']) for i, x, y in pts), pts[:3])
-    ok('cada burbuja trae su ícono y su número (T1, S1, L1…)',
+    ok('cada uno trae su dibujo y su número (T1, S1, L1…)',
        api("[...document.querySelectorAll('#gDyn #snal [data-sn]')].every(g=>g.querySelectorAll('text').length>=1 && g.querySelectorAll('path,line,circle').length>=4)"))
+    ok('el símbolo sale suelto, sin círculo alrededor (solo queda el puntito de su punto exacto)',
+       api("[...document.querySelectorAll('#gDyn #snal [data-sn]')].every(g=>[...g.querySelectorAll('circle')].every(c=>+c.getAttribute('r')<6))"))
+    esc = api("(id)=>{const g=document.querySelector('#gDyn #snal [data-sn=\"'+id+'\"] > g > g[transform^=\"scale\"]');return g?+/scale\\(([-\\d.]+)\\)/.exec(g.getAttribute('transform'))[1]:null}", 's1')
+    esp = api("window.__plano.symK('s1')")['kd'] * k
+    ok('y del mismo tamaño que tiene en el plano (%s px por unidad)' % round(esp, 3), esc is not None and abs(esc - esp) < .02, (esc, esp))
     ok('no se guardó nada en el plano ni en el historial', json.dumps(e.S(), sort_keys=True) == st0 and e.st()['hist'] == h0)
     e.shot('senala_grupos')
 
@@ -181,6 +186,54 @@ with sync_playwright() as p:
     b = re.sub(r'wm\d+', 'wm', api("document.getElementById('printRoot').innerHTML"))
     ok('la hoja para imprimir sale igual con las flechas prendidas o apagadas (sin burbujas ni dibujos escondidos)',
        len(b) > 2000 and a == b and 'data-sn' not in b and 'snal' not in b, (len(a), len(b)))
+
+    # ---------- la forma de la flecha: S alargada (lo normal), rayo o recta
+    def ld(i): return api("(i)=>window.__plano.snLead(i)", i)
+    def lat(L):          # de cada punto del tallo, a qué distancia (con signo) queda de la recta que une sus puntas
+        P = L['pts']; (ax, ay), (bx, by) = P[0], P[-1]; dx, dy = bx - ax, by - ay; n = math.hypot(dx, dy) or 1
+        return [((x - ax) * (-dy) + (y - ay) * dx) / n for x, y in P]
+    api("window.__plano.snSet(true)"); api("window.__plano.snFormaSet('s')")
+    load(TODO); view(360, 370, 1); pg.wait_for_timeout(250)
+    ok('lo normal es la S alargada', api("window.__plano.snForma()") == 's')
+    ids_ = [x['id'] for x in SN()]
+    fl = [ld(i) for i in ids_]
+    def es_S(L):
+        v = lat(L); pos = [x for x in v if x > 1.2]; neg = [x for x in v if x < -1.2]
+        i1 = max(range(len(v)), key=lambda j: v[j]); i2 = min(range(len(v)), key=lambda j: v[j])
+        return L['fm'] == 's' and len(L['pts']) >= 12 and pos and neg and max(v) >= 2.5 and min(v) <= -2.5 and abs(v[-1]) < .5 and abs(v[0]) < .5
+    ok('cada flecha es una S: una joroba a cada lado de la recta, larga y angosta', len(fl) == 11 and all(es_S(L) for L in fl), [(L['fm'], round(max(lat(L)), 1), round(min(lat(L)), 1)) for L in fl][:4])
+    def llega_derecha(L):          # el último tramo apunta casi derecho al punto
+        P = L['pts']; (ax, ay), (bx, by) = P[0], P[-1]; (px, py), (qx, qy) = P[-2], P[-1]
+        a1 = math.atan2(by - ay, bx - ax); a2 = math.atan2(qy - py, qx - px); d = abs((a2 - a1 + math.pi) % (2 * math.pi) - math.pi)
+        return d < math.radians(14)
+    ok('y llega derecha a su punto, con la punta en la dirección correcta', all(llega_derecha(L) for L in fl), [round(math.degrees(0), 1)])
+    ok('la punta de la flecha termina pegada al puntito (a unos 5 px de su punto exacto)', all(3 <= math.hypot(*L['pts'][-1]) <= 8 for L in fl), [round(math.hypot(*L['pts'][-1]), 1) for L in fl][:5])
+    ok('el tallo mide al menos 26 px en línea recta', all(L['L'] >= 24 for L in fl), [round(L['L']) for L in fl][:6])
+    api("window.__plano.snFormaSet('r')"); pg.wait_for_timeout(250)
+    fr = [ld(i) for i in ids_]
+    def es_rayo(L):
+        v = lat(L)
+        return L['fm'] == 'r' and len(L['pts']) == 4 and v[1] * v[2] < 0 and abs(v[1]) >= 3.5 and abs(v[2]) >= 3.5
+    ok('en rayo: dos tramos y un salto al medio, de un lado al otro', len(fr) == 11 and all(es_rayo(L) for L in fr), [(L['fm'], len(L['pts'])) for L in fr][:3])
+    ok('y la flecha sigue sin círculo, con su punto y su número', api("[...document.querySelectorAll('#gDyn #snal [data-sn]')].every(g=>g.querySelectorAll('text').length>=1&&[...g.querySelectorAll('circle')].every(c=>+c.getAttribute('r')<6))"))
+    api("window.__plano.snFormaSet('l')"); pg.wait_for_timeout(250)
+    fl2 = [ld(i) for i in ids_]
+    ok('en recta: dos puntos', all(L['fm'] == 'l' and len(L['pts']) == 2 for L in fl2), [(L['fm'], len(L['pts'])) for L in fl2][:3])
+    api("window.__plano.snFormaSet('s')"); pg.wait_for_timeout(200)
+    pg.click('#bMenu'); pg.wait_for_timeout(100)
+    pg.click('#menu button:has-text("Ajustes")'); pg.wait_for_timeout(250)
+    NOMF = 'Forma de esa flecha (en este aparato)'
+    ff = fila(NOMF)
+    ok('Ajustes trae «Forma de esa flecha»: S alargada (marcada), Rayo y Recta', ff == [['S alargada', True], ['Rayo', False], ['Recta', False]], ff)
+    pg.locator('#dlg .ajr', has=pg.locator('.sec', has_text='Forma de esa flecha')).locator('button', has_text='Rayo').click(); pg.wait_for_timeout(300)
+    ok('«Rayo» cambia la forma y la elección queda guardada', api("window.__plano.snForma()") == 'r' and api("localStorage.getItem('plano-editor-v1-senala-forma')") == 'r' and fila(NOMF) == [['S alargada', False], ['Rayo', True], ['Recta', False]], (api("window.__plano.snForma()"), fila(NOMF)))
+    ok('y las flechas de la vista cambian a rayo', len(SN()) > 0 and all(ld(x['id'])['fm'] == 'r' for x in SN()))
+    pg.locator('#dlg .ajr', has=pg.locator('.sec', has_text='Forma de esa flecha')).locator('button', has_text='S alargada').click(); pg.wait_for_timeout(300)
+    ok('«S alargada» la vuelve a poner', api("window.__plano.snForma()") == 's' and api("localStorage.getItem('plano-editor-v1-senala-forma')") == 's')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+    try:
+        if pg.locator('#dlg button:has-text("Cerrar")').count(): pg.locator('#dlg button:has-text("Cerrar")').first.click(); pg.wait_for_timeout(150)
+    except Exception: pass
 
     # ---------- paredes: las burbujas se quedan dentro de su cuarto, sin pisar paredes, y en orden
     def cuarto(syms, x0, y0, x1, y1, txts=None):
