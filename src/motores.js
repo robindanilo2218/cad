@@ -200,6 +200,7 @@ function motInspFields(box,o){
 /* tablero: edificio aparte (granja, bodega, corral) y su distancia al medidor */
 function motNum(v){var n=parseNum(v);return(n==null||!(n>0))?null:Math.round(n*100)/100}
 function tabInspFields(box,o){
+  tabFitBlock(box,o);
   box.appendChild(mkBtn(o.gr?"Edificio aparte ✓":"Edificio aparte",o.gr?"on":"",function(){var c=selObj();if(!c)return;if(c.gr)delete c.gr;else c.gr=1;commit()},"Tablero de un edificio aparte (granja, bodega, corral) con su propio alimentador desde el medidor"));
   if(!o.gr)return;
   var inp=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":"Distancia del medidor a este tablero en metros"});
@@ -263,6 +264,7 @@ function openNormas(){
       li("Convertidor de fases (Art. 455): ","un motor trifásico en la red de 120/240 V monofásica necesita convertidor o variador. El cable de entrada aguanta el 125 % de la entrada del convertidor (455.6; 430.122 en variadores), la pastilla no pasa del 125 % (455.7) y el desconectador es de al menos el 115 % (455.8). Para que el motor arranque bien, la caída hasta el convertidor no debe pasar del 3 %."),
       li("Granja, demanda (Art. 220 Parte V; 120 en el NEC 2026): ","cada edificio: 100 % de lo que corre a la vez (no menos del 125 % del motor mayor ni de los primeros 60 A), 50 % de los siguientes 60 A y 25 % del resto (tabla 220.102). El servicio común de la granja: el edificio mayor al 100 %, el segundo al 75 %, el tercero al 65 % y los demás al 50 % (tabla 220.103). La casa se suma por su método de vivienda."),
       li("Edificio aparte (Art. 225, 250.32 y 547): ","alimentador de cuatro hilos (dos fases, neutro y una tierra aparte), con su propia tierra en el edificio y el neutro sin unir a la tierra allí. Desconectador a la vista del edificio y, en granjas con varios edificios, un punto de distribución con desconectador. Caída del alimentador hasta el 2 %."),
+      li("Tablero, ¿cabe? (NEC 110.26(A) y 240.24(A)): ","delante del tablero queda libre un espacio de trabajo de 0.9 m de fondo (3 ft) por el ancho del tablero o 0.76 m (30 in), el que sea mayor, y de 2.0 m (6 ft 7 in) de altura o la del tablero; el interruptor más alto va a 2.0 m (6 ft 7 in) o menos del piso. Son las medidas para equipo de hasta 150 V a tierra, como un centro de carga de 120/240 V. Tampoco va en un baño ni en un clóset de ropa (240.24(D) y (E)): eso no lo revisa el editor."),
       li("Cable y tubo: ","NEC 310.16 con la columna de 75 °C, tubo PVC cédula 40 al 40 % de relleno y enterrado al menos 45 cm (300.5). Donde el tubo sale del suelo, protégelo (cédula 80 o metálico)."),
       li("Polvo de grano y forraje: ","molinos, silos y picadoras pueden ser lugar clasificado (NEC Art. 502 con NFPA 499). Ahí el equipo debe ser a prueba de polvo y el tubo va sellado: lo define quien firma el diseño.")
     ]),

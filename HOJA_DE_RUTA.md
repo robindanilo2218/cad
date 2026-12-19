@@ -35,6 +35,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Pendiente: registros en la acometida y el alimentador enterrado (cajas de concreto cada cierta distancia) y llenado de caja (NEC 314.16) de la luz que sirve de registro
 - Pendiente: elegir a mano el diámetro del tubo de un circuito y compartir un tubo entre varios circuitos
 - Cajas de cada pieza y cajas de registro (octagonal, rectangular, de concreto) con su capa
+- ¿Cabe el tablero?: ancho × alto × fondo de la caja (página «Cabe» o botón «¿Cabe?»); revisa el hueco libre de la pared (esquinas, paredes que llegan, puertas y ventanas a su altura), el techo, el interruptor más alto a 2.0 m (NEC 240.24(A)) y el espacio de trabajo de 0.9 × 0.76 m al frente (NEC 110.26(A)); «Acomodar», marca verde o roja en el plano y sección «Tableros» en las medidas para dibujar
+- Pendiente: que el tablero no pueda quedar dentro de un baño ni de un clóset de ropa (NEC 240.24(D) y (E)) y medidas típicas de cajas para elegir de una lista
 
 ---
 

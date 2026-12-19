@@ -62,7 +62,7 @@ function measData(){
       var q=distSeg(s.x,s.y,g.A.x,g.A.y,g.B.x,g.B.y);
       if(!best||q.d<best.d)best={d:q.d,w:w.id};
     });
-    D.syms.push({id:s.id,lab:refs[s.id],t:s.t,on:s.on!==0,rot:+s.rot||0,x:X(s.x),y:Y(s.y),wall:best?wl[best.w]:"",dist:best?best.d/ppm:null,alt:symAltura(s)});
+    D.syms.push({id:s.id,lab:refs[s.id],t:s.t,on:s.on!==0,rot:+s.rot||0,x:X(s.x),y:Y(s.y),wall:best?wl[best.w]:"",dist:best?best.d/ppm:null,alt:symAltura(s),tw:s.tw,th:s.th,td:s.td});
   });
   var ol=obLabs();
   objsList().forEach(function(o){
@@ -104,6 +104,10 @@ function measSections(D,flat){
   sec.push({k:"syms",title:"Símbolos ("+D.syms.length+")",
     head:["Ref.","X","Y","Pared","Dist.","Altura"],al:"lrrlrr",
     rows:D.syms.map(function(s){return[s.lab,mf(s.x),mf(s.y),s.wall||"—",s.dist==null?"—":mf(s.dist),s.alt==null?"—":mf(s.alt)]})});
+  var tbs=D.syms.filter(function(s){return s.tw||s.th||s.td});
+  if(tbs.length)sec.push({k:"tabs",title:"Tableros ("+tbs.length+")",
+    head:["Ref.","Ancho","Alto","Fondo","Altura"],al:"lrrrr",
+    rows:tbs.map(function(s){return[s.lab,s.tw?mf(s.tw):"—",s.th?mf(s.th):"—",s.td?mf(s.td):"—",s.alt==null?"—":mf(s.alt)]})});
   sec.push({k:"dims",title:"Cotas del croquis ("+D.dims.length+")",
     head:["Cota","Escrita","Dibujada","Dif."],al:"lrrr",
     rows:D.dims.map(function(d){

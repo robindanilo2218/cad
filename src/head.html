@@ -181,6 +181,18 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #insp select.tipo{max-width:132px;text-overflow:ellipsis}
 #insp input[type=text],#insp select{height:36px;min-width:0;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px;color:var(--text)}
 #insp input.num{width:74px;text-align:center}
+#insp .tabfit{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;min-width:0}
+#insp .tfi{display:flex;flex-wrap:wrap;gap:6px 10px}
+#insp .tfi label.f{flex-direction:column;align-items:flex-start;gap:2px}
+#insp .tfi input.num{width:80px}
+#insp .tfs{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
+#insp .tfs.ok,#insp .tfr.ok b{color:#1d7a3a}
+#insp .tfs.no,#insp .tfr.no b{color:#b3141f}
+#insp .tfs.aw,#insp .tfr.aw b{color:#9a6a00}
+#insp .tfs.in,#insp .tfr.in b{color:var(--mut)}
+#insp .tfr{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.3;color:var(--text)}
+#insp .tfr b{flex:none;width:16px;text-align:center}
+#insp .tfa{display:flex;flex-wrap:wrap;gap:6px}
 #insp input.wide{flex:1 1 140px;width:100%}
 .bt.filebtn{display:inline-flex;align-items:center;cursor:pointer}
 .bt.filebtn input{display:none}

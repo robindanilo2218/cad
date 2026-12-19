@@ -98,6 +98,19 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## ¿Cabe el tablero?
+
+- Elige el tablero y escribe el ancho, el alto y el fondo de su caja (página «Cabe» de la tarjeta, o el botón «¿Cabe?» en las barras completas); se guardan en metros y no cambian con la escala de la hoja
+- Pared: el hueco libre entre esquinas, paredes que llegan, puertas y ventanas a la altura del tablero, contra su ancho; dice cuánto sobra a cada lado, y si no cabe, a qué otro hueco de la pared sí cabe
+- Arriba: que quepa bajo el techo y sin hundirse en el piso, y que el interruptor más alto (≈ 10 cm abajo del borde de la caja) quede a 2.0 m o menos (NEC 240.24(A))
+- Al frente: el espacio de trabajo libre de 0.9 × 0.76 m, o del ancho del tablero si es mayor (NEC 110.26(A)); estorban paredes, muebles y gradas, y se prueba corrido a cada lado
+- En pies y pulgadas usa los de la norma: 3 ft, 30 in y 6 ft 7 in
+- «Acomodar» lo corre por la pared hasta donde quepa, o le cambia la altura
+- En el plano, el tablero elegido muestra lo que ocupa en la pared (verde si cabe, rojo si no) y el espacio de trabajo con línea punteada
+- Sale en «Medidas para dibujar» (sección Tableros: ancho, alto, fondo y altura)
+
+---
+
 ## Tamaño de los símbolos
 
 - Toca un símbolo y el ícono ⤢ de su barra (junto a la altura): «−» y «+» lo achican o agrandan, de 30 % a 300 %

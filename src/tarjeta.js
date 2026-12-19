@@ -5,12 +5,13 @@
    quedan en el encabezado, con Atrás y Adelante de esa pieza. Lo de siempre (todo junto) sigue en las pantallas con las barras completas.
    Es solo otra forma de acomodar los mismos controles: se arma al terminar de armar la tarjeta, moviendo los mismos botones y campos. */
 var TJ={pg:{}};
-var TJ_PG=[["p","Pieza"],["m","Medidas"],["v","Mover"],["c","Estilo"],["h","Altura"],["r","Recorrido"]];
+var TJ_PG=[["p","Pieza"],["m","Medidas"],["v","Mover"],["c","Estilo"],["h","Altura"],["k","Cabe"],["r","Recorrido"]];
 function tjWant(){return dockOn()&&TOOL==="select"&&!ms&&!cotaMode&&!alignMode&&!!selObj()}
 /* a qué página va cada pedazo de la tarjeta */
 function tjPage(c){
   var t=(c.textContent||"").replace(/\s+/g," ").trim(),cl=" "+(c.className||"")+" ",tn=c.tagName;
   if(cl.indexOf(" adjw ")>=0)return"v";
+  if(cl.indexOf(" tabfit ")>=0)return"k";
   if(cl.indexOf(" tsz ")>=0)return"m";
   if(cl.indexOf(" dcols ")>=0)return"c";
   if(cl.indexOf(" acts ")>=0)return"m";
