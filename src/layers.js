@@ -2,7 +2,7 @@
    Bloqueada: se ve tenue y no se puede tocar (así no se selecciona por error).
    Oculta: no se dibuja en pantalla. Ninguna de las dos cambia el plano, la lista ni el PDF.
    Capas propias: cada grupo con nombre también se puede ocultar o bloquear (lo guardado queda en este aparato). */
-var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"]];
+var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"],["ter","Terreno"]];
 var LKEY=KEY+"-capas";
 function layerName(k){for(var i=0;i<LAYERS.length;i++)if(LAYERS[i][0]===k)return LAYERS[i][1];return k}
 function loadLayers(){
@@ -78,6 +78,7 @@ function layersChanged(){
 function setLayer(k,field,val){LAY[field][k]=val?1:0;layersChanged()}
 /* las capas de tubería salen en el panel (y en los atajos) solo si ya hay tubos de ese tipo, o si quedaron ocultas o bloqueadas */
 function layerListed(k){
+  if(k==="ter")return terrAny()||!!LAY.hide[k]||!!LAY.lock[k];     // «Terreno» sale en el panel cuando hay terreno (o quedó oculta o bloqueada)
   if(k==="fle")return arAny()||!!LAY.hide[k]||!!LAY.lock[k];     // «Flechas» sale en el panel cuando hay flechas (o quedó oculta o bloqueada)
   return k.indexOf("tub")!==0||!!LAY.hide[k]||!!LAY.lock[k]||pipeUsed(k.slice(3));
 }

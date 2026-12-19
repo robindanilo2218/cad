@@ -89,7 +89,7 @@ function viewLost(){
 function dibujoFuera(){
   if(!S||!S.nodes)return null;
   if(!Object.keys(S.nodes).length&&!S.syms.length&&!S.txts.length&&!S.dims.length&&!(S.pipes&&S.pipes.length))return null;
-  var b=planBox(),T=1.5,mx=36,mt=44,mb=36;
+  var b=planBox(0,0,0,true),T=1.5,mx=36,mt=44,mb=36;      // el terreno no cuenta: puede salirse del papel
   if(b.x0>=-T&&b.y0>=-T&&b.x1<=PW+T&&b.y1<=PH+T)return null;
   var w=b.x1-b.x0,hh=b.y1-b.y0,dx=0,dy=0;
   if(w>PW-2*mx||b.x0<mx)dx=mx-b.x0;else if(b.x1>PW-mx)dx=PW-mx-b.x1;
@@ -106,6 +106,7 @@ function moveAll(dx,dy,fine){
   rooms().forEach(function(r){r.x=R(r.x+dx);r.y=R(r.y+dy)});
   objsList().forEach(function(o){o.x=R(o.x+dx);o.y=R(o.y+dy)});
   (S.pipes||[]).forEach(function(q){q.x1=R(q.x1+dx);q.y1=R(q.y1+dy);q.x2=R(q.x2+dx);q.y2=R(q.y2+dy)});
+  terrShift(dx,dy);
   var f=fondoAct();if(f&&f.g){f.g.x=R(f.g.x+dx);f.g.y=R(f.g.y+dy)}   // la foto de fondo se va con el dibujo, para seguir alineada
 }
 function traerDibujo(){
@@ -143,7 +144,7 @@ function zoomAt(f,sx,sy){
   clampView();applyView();renderOverlay();
 }
 /* lo que ocupa lo dibujado. Con f, cx y cy: lo que ocuparía si se escalara f veces desde ese punto (lo que no escala, como el grueso de pared, no cambia) */
-function planBox(f,cx,cy){
+function planBox(f,cx,cy,sinTerr){
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   function add(x,y,m){if(f){x=cx+(x-cx)*f;y=cy+(y-cy)*f}m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
   Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});
@@ -151,6 +152,7 @@ function planBox(f,cx,cy){
   S.dims.forEach(function(d){add(d.x1,d.y1,34);add(d.x2,d.y2,34)});   // 34: lo que ocupa el número de la medida
   S.txts.forEach(function(t){if(!t.ch)add(t.x,t.y,t.sz)});
   (S.pipes||[]).forEach(function(q){add(q.x1,q.y1,8);add(q.x2,q.y2,8)});
+  if(!sinTerr)terrBoxAdd(add);
   if(x0>x1)return{x0:80,y0:120,x1:800,y1:780,vacio:true};
   return{x0:x0,y0:y0,x1:x1,y1:y1};
 }
@@ -175,7 +177,7 @@ function render(){
 function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render()})}
 function selObj(){
   if(!sel)return null;
-  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs,pipe:S.pipes}[sel.kind];
+  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs,pipe:S.pipes,ter:S.terr}[sel.kind];
   return a?byId(a,sel.id):null;
 }
 function selMid(){
@@ -185,10 +187,12 @@ function selMid(){
   if(sel.kind==="wall"){var g=wallGeom(o);return g&&{x:(g.A.x+g.B.x)/2,y:(g.A.y+g.B.y)/2}}
   if(sel.kind==="win"){var s=winSpan(o);return s&&{x:(s.x1+s.x2)/2,y:(s.y1+s.y2)/2}}
   if(sel.kind==="dim"||sel.kind==="pipe")return{x:(o.x1+o.x2)/2,y:(o.y1+o.y2)/2};
+  if(sel.kind==="ter"){var tc=terrCentro(o.pts);return{x:tc.x,y:tc.y}}
   return null;
 }
 function handlePts(){
   var o=selObj();if(!o)return[];
+  if(sel.kind==="ter")return terrHandles(o);
   if(sel.kind==="wall"){var g=wallGeom(o);return g?[{h:"a",x:g.A.x,y:g.A.y},{h:"b",x:g.B.x,y:g.B.y}]:[]}
   if(sel.kind==="win"){var s=winSpan(o);return s?[{h:"s",x:s.x1,y:s.y1},{h:"e",x:s.x2,y:s.y2}]:[]}
   if(sel.kind==="dim"||sel.kind==="pipe"){
@@ -238,6 +242,8 @@ function selMark(sk,o,multi){
     objMark(o,multi);
   }else if(sk==="pipe"){
     pipeMark(o,multi);
+  }else if(sk==="ter"){
+    terrMark(o);
   }
 }
 function renderOverlay(){
@@ -265,6 +271,7 @@ function renderOverlay(){
   }
   if(drag&&drag.kind==="newpipe")pipeDragMark(drag);
   if(drag&&drag.kind==="pipeend")pipeSnapMark(drag.mag);
+  if(drag&&drag.kind==="tvert")terrDragMark(drag);
   if(drag&&drag.kind==="dimend")magMark(drag.mag,true);
   if(drag)ejDraw(gOv,drag,1/k,false);
   if(imanHover&&(TOOL==="dim"||TOOL==="arrow")&&!drag)magMark(imanHover,true);
@@ -277,6 +284,7 @@ function renderOverlay(){
   var o=selObj();if(!o)return;
   selMark(sel.kind,o,false);
   handlePts().forEach(function(p){
+    if(p.mid){terrPlusMark(p);return}
     if(p.bend){var br=9/k;el(gOv,"path",{d:"M"+p.x+" "+(p.y-br)+"L"+(p.x+br)+" "+p.y+"L"+p.x+" "+(p.y+br)+"L"+(p.x-br)+" "+p.y+"Z",fill:SELC,stroke:"#fff","stroke-width":2.2/k,"stroke-linejoin":"round"});return}
     el(gOv,"circle",{cx:p.x,cy:p.y,r:10/k,fill:"#fff",stroke:SELC,"stroke-width":2.6/k});
     el(gOv,"circle",{cx:p.x,cy:p.y,r:3/k,fill:SELC});
@@ -361,6 +369,7 @@ function pickObj(p,any){
     for(i=0;i<S.walls.length;i++){if(!grpOn(S.walls[i],any))continue;var g=wallGeom(S.walls[i]);if(!g)continue;d=distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d;if(d<=bd){bd=d;best={kind:"wall",id:S.walls[i].id}}}
   }
   if(!best)best=objPick(p,any);
+  if(!best)best=terrPick(p,any);       // el terreno, lo último: no estorba a nada de lo que lleva encima
   return best;
 }
 function snapPt(p,ex){
@@ -391,6 +400,7 @@ function startMove(kind,obj,p){
   if(kind==="wall"){var g=wallGeom(obj);return{kind:"wallmove",o:obj,g:g,A0:{x:g.A.x,y:g.A.y},B0:{x:g.B.x,y:g.B.y},p0:p,s0:cloneGeo()}}
   if(kind==="dim")return{kind:"dimmove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
   if(kind==="pipe")return{kind:"pipemove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
+  if(kind==="ter")return terrMoveStart(obj,p);
   return{kind:"pan"};
 }
 function cloneGeo(){return JSON.parse(JSON.stringify({nodes:S.nodes,wins:S.wins}))}
@@ -414,6 +424,7 @@ function onDown(e){
       else if(sel.kind==="dim"&&hd.h==="c")drag={kind:"arbend",o:o0};
       else if(sel.kind==="dim"){drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};if(afOn()&&!o0.ar)drag.lk=afDimLine(o0,hd.h)}
       else if(sel.kind==="pipe")drag={kind:"pipeend",o:o0,h:hd.h};
+      else if(sel.kind==="ter")drag=terrHandleDown(o0,hd);
       return;
     }
     var o=pickObj(p);
@@ -513,6 +524,8 @@ function onMove(e){
     case "pipemove":
       var pdx=snapTo(p.x-drag.p0.x,5),pdy=snapTo(p.y-drag.p0.y,5);
       o.x1=drag.s.x1+pdx;o.y1=drag.s.y1+pdy;o.x2=drag.s.x2+pdx;o.y2=drag.s.y2+pdy;schedule();break;
+    case "tvert":terrDragVert(drag,p);schedule();break;
+    case "tmove":terrDragMove(drag,p);schedule();break;
     case "newpipe":drag.b=pipeSnap(p,drag.a);renderOverlay();break;
     case "newwall":q=snapEnd(drag.a,p);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
     case "newdim":q=dimEndSnap(drag.a,p,e.pointerType);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
@@ -696,6 +709,7 @@ function deleteSel(){
     case "obj":objDel(o);break;
     case "wall":deleteWall(o.id);break;
     case "pipe":pipeDel(o);break;
+    case "ter":S.terr=S.terr.filter(function(x){return x!==o});if(!S.terr.length)delete S.terr;break;
   }
   sel=null;commit();
 }
@@ -894,6 +908,7 @@ function renderInspBase(){
   else if(kind==="dim"){title=o.ar?"Flecha":"Medida"}
   else if(kind==="obj"){title=obName(o);sub=lenText(o.w)+" × "+lenText(o.h)}
   else if(kind==="pipe"){title="Tubería · "+pipeKind(o.k).n;sub=pipeSub(o)}
+  else if(kind==="ter"){title=o.n||"Terreno";sub=terrSub(o)}
   if(o.g&&groupSet({kind:kind,id:o.id}))sub=(sub?sub+" · ":"")+"en un grupo";
   ti.appendChild(h("span",{text:title}));if(sub)ti.appendChild(h("i",{text:sub}));
   var oc=objCan(kind,o.id),hb=h("span",{class:"hb"});
@@ -984,8 +999,10 @@ function renderInspBase(){
     objInsp(box,o);
   }else if(kind==="pipe"){
     pipeInsp(box,o);
+  }else if(kind==="ter"){
+    terrInsp(box,o);
   }
-  if(adjOpen&&!calib&&kind!=="pipe")box.appendChild(adjBlock(kind,o));
+  if(adjOpen&&!calib&&kind!=="pipe"&&kind!=="ter")box.appendChild(adjBlock(kind,o));
 }
 /* actualiza los números de la barra mientras se arrastra (sin reconstruirla) */
 function syncInsp(){
@@ -1031,6 +1048,7 @@ function openMenu(){
   item("Diseñar símbolos y muebles…",function(){sdOpenLib()});
   item("Despiece de muebles del plano…",function(){sdOpenPlanDz()});
   item("Cuartos y pintura…",function(){roomsDlg()});
+  item("Terreno (linderos)…",function(){openTerreno()});
   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
   item("Cómo se usa",function(){openHelp()});
   if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
@@ -1100,6 +1118,7 @@ function openHelp(){
     li("Símbolos y muebles propios: ","menú ⋯ › «Diseñar símbolos y muebles…». Con «＋ Nuevo» dibujas un símbolo (formas sobre una cuadrícula, con lupa) o un mueble con sus medidas reales, lo guardas en tu biblioteca y sale en «Más» para ponerlo en el plano; «Exportar» e «Importar» pasan un símbolo o toda la colección en un archivo .json. Un mueble puede llevar despiece: cada pieza con su medida, material y canto, y los herrajes (bisagras, correderas…). «Despiece de los muebles del plano» saca la lista de piezas para cortar, numeradas, por mueble o todo junto, y el CSV para Excel; «Ver cómo se cortan» dibuja cada lámina con las piezas, el canto, los sobrantes y los cortes de sierra, y «Para el optimizador» copia la lista en milímetros para teclearla en un optimizador de cortes en línea. «Guía de estándares» trae las medidas, cantos y reglas de armado más usadas. En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 15 módulos ya armados (gabinetes, torre de horno, ropero, cajonera, escritorio, mueble de TV, de baño…), con botones de ancho y «Fila de módulos…» para poner varios pegados de una vez."),
     li("Tubería de agua y drenaje: ","en «Más» (se llama «Tubo» mientras la usas) elige agua fría, agua caliente, drenaje (WC y aguas grises), drenaje pluvial o ventilación, escoge el diámetro y arrastra de punta a punta. Se pega a las puntas de otros tubos, a las esquinas y a los símbolos de agua (cisterna, caja de registro, bajante…); si empiezas en medio de otro tubo del mismo tipo, sale una derivación. Los drenajes llevan pendiente (1 a 4 %) y una flecha hacia donde corre el agua. Toca un tubo para cambiar su tipo, diámetro o largo, invertirlo, duplicarlo o borrarlo. Cada tipo se oculta por separado en «Capas», y en la lista salen los metros, codos y tees; también en el PDF y en el DXF. «Metros de tubería…» resume todo por diámetro."),
     li("Acometida y cargas: ","en la Lista, pestaña «Cargas», están la carga de cada circuito, su caída de tensión y la acometida. Pon el símbolo «Medidor» (en «Más») donde va el medidor principal; escribe en «Cargas» (o en la barra del medidor) cuántos metros hay del transformador de la calle al medidor y si el cable es de cobre o aluminio. Sale el cable que aguanta la pastilla principal sin pasar del 2 % de caída, el tubo del medidor al tablero y la caída total hasta la toma más lejana (lo recomendado es no pasar del 5 %). También va al PDF y a la lista de materiales."),
+    li("Terreno (linderos): ","Obra civil › «Terreno» (o menú ⋯ › «Terreno (linderos)…»). Escribe el frente y el fondo y se dibuja el lote con línea de punto y raya, el largo de cada lado, su nombre y el área (con las varas² si usas metros). Tócalo por su línea o su nombre para arrastrar las esquinas, o el «+» del medio de un lado para agregar una esquina. En «Esquinas y lados…» escribes a cuánto está cada esquina del 0,0 de la hoja (con signo menos si queda antes del papel) y el largo y el ángulo de cada lado. Puede ser más grande que la hoja: lo que sale del papel se ve con una hoja más grande o a otra escala, y «Que quepa todo» pone la hoja a la escala redonda más grande en la que entran el terreno y el dibujo (las medidas no cambian). Tiene su capa «Terreno», sale en el PDF, en Medidas para CAD y en el DXF (capa TERRENO)."),
     li("Dos planos a la vez: ","abre la página en otra pestaña (o ventana) del navegador y esa pestaña trabaja su propio plano, guardado aparte: lo que hagas en una no cambia la otra. La primera pestaña es el plano 1; las demás empiezan en blanco (plano 2, 3 y 4) y se acuerdan de lo suyo al cerrarlas. El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador. Las versiones, los machotes y los precios sí son comunes a todos los planos. La nube guarda solo el plano 1."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla, elegir su escala o el tamaño del papel (carta, doble carta, grande…); cada hoja tiene su propia escala. La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Cada cuarto puede traer su nombre, medidas, techo, sus puertas y ventanas por pared (con ancho, alto, antepecho, hacia dónde abre y bisagra) y dónde va su nombre; también muebles, gradas, símbolos y varios niveles. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),

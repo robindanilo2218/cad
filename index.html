@@ -885,7 +885,7 @@ var onChange=function(){};
    (ppm) y el tamaño de su papel (pw × ph; si no está, 850 × 1100 = carta vertical). Las demás hojas viven completas en
    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
-var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes"];
+var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr"];
 var mosVer={},mosNoShift=false,mosSwapped=false;   // vista de varias hojas: versión de cada hoja, «no corras la vista» y «hubo cambio de hoja»
 function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
 function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
@@ -899,7 +899,7 @@ function curHojaId(st){st=st||S;return st.hojas&&st.hojas[st.cur]?st.hojas[st.cu
 function hojaViews(st){
   st=st||S;
   var sw=function(o){return o.pw>0?o.pw:850},sh=function(o){return o.ph>0?o.ph:1100};
-  if(!st.hojas)return[{i:0,id:"",n:"Nivel 1",act:true,pw:sw(st),ph:sh(st),ppm:st.ppm,nodes:st.nodes,walls:st.walls,wins:st.wins,syms:st.syms,txts:st.txts,dims:st.dims,rooms:st.rooms,objs:st.objs,pipes:st.pipes}];
+  if(!st.hojas)return[{i:0,id:"",n:"Nivel 1",act:true,pw:sw(st),ph:sh(st),ppm:st.ppm,nodes:st.nodes,walls:st.walls,wins:st.wins,syms:st.syms,txts:st.txts,dims:st.dims,rooms:st.rooms,objs:st.objs,pipes:st.pipes,terr:st.terr}];
   return st.hojas.map(function(hj,i){
     var a=i===st.cur,src=a?st:hj,o={i:i,id:hj.id,n:hj.n,act:a,pw:sw(src),ph:sh(src),ppm:src.ppm};
     HKEYS.forEach(function(k){o[k]=src[k]});
@@ -1082,6 +1082,18 @@ function ensureShape(st){
     st.pipes.forEach(pipeClean);
     if(!st.pipes.length)delete st.pipes;
   }
+  /* terreno (linderos): tres esquinas o más con sus dos números; sin terreno no queda el campo */
+  if(st.terr!==undefined){
+    st.terr=arrOf(st.terr).filter(function(t){return t&&okId(t.id)&&Array.isArray(t.pts)}).slice(0,TERR_MAX);
+    st.terr.forEach(function(t){
+      t.pts=t.pts.slice(0,TERR_PTS).filter(function(q){return Array.isArray(q)&&okN(q[0])&&okN(q[1])&&Math.abs(q[0])<1e6&&Math.abs(q[1])<1e6}).map(function(q){return[q[0],q[1]]});
+      t.n=(typeof t.n==="string"&&t.n.trim())?t.n.trim().slice(0,40):"Terreno";
+      if(t.sd!==0)delete t.sd;
+      if(t.ar!==0)delete t.ar;
+    });
+    st.terr=st.terr.filter(function(t){return t.pts.length>=3});
+    if(!st.terr.length)delete st.terr;
+  }
   st.extras=arrOf(st.extras).filter(function(e){return e&&okId(e.id)&&typeof e.name==="string"});
   st.extras.forEach(function(e){if(!okN(e.qty)||e.qty<1)e.qty=1;e.qty=Math.round(e.qty)});
   if(!st.ticks||typeof st.ticks!=="object"||Array.isArray(st.ticks))st.ticks={};
@@ -1142,7 +1154,7 @@ function ensureShape(st){
         hj.n=(typeof hj.n==="string"?hj.n.trim():"").slice(0,40)||("Nivel "+(i+1));
         if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
         var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
-          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes};
+          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr};
         ensureShape(t);
         HKEYS.forEach(function(k){hj[k]=t[k]});
         hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);
@@ -1391,7 +1403,7 @@ function redo(){
    Cada pieza guarda la lista de estados por los que ha pasado. Atrás y Adelante la llevan a otro
    de esos estados sin tocar lo demás; el historial general sigue funcionando aparte. */
 var OH={};
-var OBJCOLL={sym:"syms",win:"wins",wall:"walls",txt:"txts",dim:"dims",obj:"objs",pipe:"pipes"};
+var OBJCOLL={sym:"syms",win:"wins",wall:"walls",txt:"txts",dim:"dims",obj:"objs",pipe:"pipes",ter:"terr"};
 function canon(v){
   if(v===null||typeof v!=="object")return JSON.stringify(v);
   if(Array.isArray(v))return"["+v.map(canon).join(",")+"]";
@@ -1898,6 +1910,7 @@ function drawPlan(g,screen){
   drawGrid(g,screen);
   var refs=computeRefs();
   var glr=layer("room");if(glr)drawRoomsTint(glr,screen);
+  if(terrAny()){var glt=layer("ter");if(glt)drawTerr(glt)}          // el terreno va debajo de todo
   /* en pantalla las capas ocultas no se dibujan y las bloqueadas se ven tenues; al exportar sale todo completo */
   function layer(k){
     if(!screen)return g;
@@ -1932,6 +1945,7 @@ function drawPlan(g,screen){
   if(S.pipes&&S.pipes.length)PIPE_K.forEach(function(P){gl=layer("tub"+P.k);if(gl)drawPipes(gl,P.k)});
   gl=layer("dim");if(gl)each(gl,"dim",S.dims.filter(function(d){return!d.ar}),function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
+  if(terrAny()){gl=layer("ter");if(gl)drawTerrLabels(gl)}
   gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
   gl=layer("rec");if(gl)drawRecorrido(gl,screen);
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show,screen);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim,screen)}
@@ -6404,7 +6418,7 @@ function viewLost(){
 function dibujoFuera(){
   if(!S||!S.nodes)return null;
   if(!Object.keys(S.nodes).length&&!S.syms.length&&!S.txts.length&&!S.dims.length&&!(S.pipes&&S.pipes.length))return null;
-  var b=planBox(),T=1.5,mx=36,mt=44,mb=36;
+  var b=planBox(0,0,0,true),T=1.5,mx=36,mt=44,mb=36;      // el terreno no cuenta: puede salirse del papel
   if(b.x0>=-T&&b.y0>=-T&&b.x1<=PW+T&&b.y1<=PH+T)return null;
   var w=b.x1-b.x0,hh=b.y1-b.y0,dx=0,dy=0;
   if(w>PW-2*mx||b.x0<mx)dx=mx-b.x0;else if(b.x1>PW-mx)dx=PW-mx-b.x1;
@@ -6421,6 +6435,7 @@ function moveAll(dx,dy,fine){
   rooms().forEach(function(r){r.x=R(r.x+dx);r.y=R(r.y+dy)});
   objsList().forEach(function(o){o.x=R(o.x+dx);o.y=R(o.y+dy)});
   (S.pipes||[]).forEach(function(q){q.x1=R(q.x1+dx);q.y1=R(q.y1+dy);q.x2=R(q.x2+dx);q.y2=R(q.y2+dy)});
+  terrShift(dx,dy);
   var f=fondoAct();if(f&&f.g){f.g.x=R(f.g.x+dx);f.g.y=R(f.g.y+dy)}   // la foto de fondo se va con el dibujo, para seguir alineada
 }
 function traerDibujo(){
@@ -6458,7 +6473,7 @@ function zoomAt(f,sx,sy){
   clampView();applyView();renderOverlay();
 }
 /* lo que ocupa lo dibujado. Con f, cx y cy: lo que ocuparía si se escalara f veces desde ese punto (lo que no escala, como el grueso de pared, no cambia) */
-function planBox(f,cx,cy){
+function planBox(f,cx,cy,sinTerr){
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   function add(x,y,m){if(f){x=cx+(x-cx)*f;y=cy+(y-cy)*f}m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
   Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});
@@ -6466,6 +6481,7 @@ function planBox(f,cx,cy){
   S.dims.forEach(function(d){add(d.x1,d.y1,34);add(d.x2,d.y2,34)});   // 34: lo que ocupa el número de la medida
   S.txts.forEach(function(t){if(!t.ch)add(t.x,t.y,t.sz)});
   (S.pipes||[]).forEach(function(q){add(q.x1,q.y1,8);add(q.x2,q.y2,8)});
+  if(!sinTerr)terrBoxAdd(add);
   if(x0>x1)return{x0:80,y0:120,x1:800,y1:780,vacio:true};
   return{x0:x0,y0:y0,x1:x1,y1:y1};
 }
@@ -6490,7 +6506,7 @@ function render(){
 function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render()})}
 function selObj(){
   if(!sel)return null;
-  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs,pipe:S.pipes}[sel.kind];
+  var a={sym:S.syms,win:S.wins,wall:S.walls,txt:S.txts,dim:S.dims,obj:S.objs,pipe:S.pipes,ter:S.terr}[sel.kind];
   return a?byId(a,sel.id):null;
 }
 function selMid(){
@@ -6500,10 +6516,12 @@ function selMid(){
   if(sel.kind==="wall"){var g=wallGeom(o);return g&&{x:(g.A.x+g.B.x)/2,y:(g.A.y+g.B.y)/2}}
   if(sel.kind==="win"){var s=winSpan(o);return s&&{x:(s.x1+s.x2)/2,y:(s.y1+s.y2)/2}}
   if(sel.kind==="dim"||sel.kind==="pipe")return{x:(o.x1+o.x2)/2,y:(o.y1+o.y2)/2};
+  if(sel.kind==="ter"){var tc=terrCentro(o.pts);return{x:tc.x,y:tc.y}}
   return null;
 }
 function handlePts(){
   var o=selObj();if(!o)return[];
+  if(sel.kind==="ter")return terrHandles(o);
   if(sel.kind==="wall"){var g=wallGeom(o);return g?[{h:"a",x:g.A.x,y:g.A.y},{h:"b",x:g.B.x,y:g.B.y}]:[]}
   if(sel.kind==="win"){var s=winSpan(o);return s?[{h:"s",x:s.x1,y:s.y1},{h:"e",x:s.x2,y:s.y2}]:[]}
   if(sel.kind==="dim"||sel.kind==="pipe"){
@@ -6553,6 +6571,8 @@ function selMark(sk,o,multi){
     objMark(o,multi);
   }else if(sk==="pipe"){
     pipeMark(o,multi);
+  }else if(sk==="ter"){
+    terrMark(o);
   }
 }
 function renderOverlay(){
@@ -6580,6 +6600,7 @@ function renderOverlay(){
   }
   if(drag&&drag.kind==="newpipe")pipeDragMark(drag);
   if(drag&&drag.kind==="pipeend")pipeSnapMark(drag.mag);
+  if(drag&&drag.kind==="tvert")terrDragMark(drag);
   if(drag&&drag.kind==="dimend")magMark(drag.mag,true);
   if(drag)ejDraw(gOv,drag,1/k,false);
   if(imanHover&&(TOOL==="dim"||TOOL==="arrow")&&!drag)magMark(imanHover,true);
@@ -6592,6 +6613,7 @@ function renderOverlay(){
   var o=selObj();if(!o)return;
   selMark(sel.kind,o,false);
   handlePts().forEach(function(p){
+    if(p.mid){terrPlusMark(p);return}
     if(p.bend){var br=9/k;el(gOv,"path",{d:"M"+p.x+" "+(p.y-br)+"L"+(p.x+br)+" "+p.y+"L"+p.x+" "+(p.y+br)+"L"+(p.x-br)+" "+p.y+"Z",fill:SELC,stroke:"#fff","stroke-width":2.2/k,"stroke-linejoin":"round"});return}
     el(gOv,"circle",{cx:p.x,cy:p.y,r:10/k,fill:"#fff",stroke:SELC,"stroke-width":2.6/k});
     el(gOv,"circle",{cx:p.x,cy:p.y,r:3/k,fill:SELC});
@@ -6676,6 +6698,7 @@ function pickObj(p,any){
     for(i=0;i<S.walls.length;i++){if(!grpOn(S.walls[i],any))continue;var g=wallGeom(S.walls[i]);if(!g)continue;d=distSeg(p.x,p.y,g.A.x,g.A.y,g.B.x,g.B.y).d;if(d<=bd){bd=d;best={kind:"wall",id:S.walls[i].id}}}
   }
   if(!best)best=objPick(p,any);
+  if(!best)best=terrPick(p,any);       // el terreno, lo último: no estorba a nada de lo que lleva encima
   return best;
 }
 function snapPt(p,ex){
@@ -6706,6 +6729,7 @@ function startMove(kind,obj,p){
   if(kind==="wall"){var g=wallGeom(obj);return{kind:"wallmove",o:obj,g:g,A0:{x:g.A.x,y:g.A.y},B0:{x:g.B.x,y:g.B.y},p0:p,s0:cloneGeo()}}
   if(kind==="dim")return{kind:"dimmove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
   if(kind==="pipe")return{kind:"pipemove",o:obj,p0:p,s:{x1:obj.x1,y1:obj.y1,x2:obj.x2,y2:obj.y2}};
+  if(kind==="ter")return terrMoveStart(obj,p);
   return{kind:"pan"};
 }
 function cloneGeo(){return JSON.parse(JSON.stringify({nodes:S.nodes,wins:S.wins}))}
@@ -6729,6 +6753,7 @@ function onDown(e){
       else if(sel.kind==="dim"&&hd.h==="c")drag={kind:"arbend",o:o0};
       else if(sel.kind==="dim"){drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};if(afOn()&&!o0.ar)drag.lk=afDimLine(o0,hd.h)}
       else if(sel.kind==="pipe")drag={kind:"pipeend",o:o0,h:hd.h};
+      else if(sel.kind==="ter")drag=terrHandleDown(o0,hd);
       return;
     }
     var o=pickObj(p);
@@ -6828,6 +6853,8 @@ function onMove(e){
     case "pipemove":
       var pdx=snapTo(p.x-drag.p0.x,5),pdy=snapTo(p.y-drag.p0.y,5);
       o.x1=drag.s.x1+pdx;o.y1=drag.s.y1+pdy;o.x2=drag.s.x2+pdx;o.y2=drag.s.y2+pdy;schedule();break;
+    case "tvert":terrDragVert(drag,p);schedule();break;
+    case "tmove":terrDragMove(drag,p);schedule();break;
     case "newpipe":drag.b=pipeSnap(p,drag.a);renderOverlay();break;
     case "newwall":q=snapEnd(drag.a,p);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
     case "newdim":q=dimEndSnap(drag.a,p,e.pointerType);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
@@ -7011,6 +7038,7 @@ function deleteSel(){
     case "obj":objDel(o);break;
     case "wall":deleteWall(o.id);break;
     case "pipe":pipeDel(o);break;
+    case "ter":S.terr=S.terr.filter(function(x){return x!==o});if(!S.terr.length)delete S.terr;break;
   }
   sel=null;commit();
 }
@@ -7209,6 +7237,7 @@ function renderInspBase(){
   else if(kind==="dim"){title=o.ar?"Flecha":"Medida"}
   else if(kind==="obj"){title=obName(o);sub=lenText(o.w)+" × "+lenText(o.h)}
   else if(kind==="pipe"){title="Tubería · "+pipeKind(o.k).n;sub=pipeSub(o)}
+  else if(kind==="ter"){title=o.n||"Terreno";sub=terrSub(o)}
   if(o.g&&groupSet({kind:kind,id:o.id}))sub=(sub?sub+" · ":"")+"en un grupo";
   ti.appendChild(h("span",{text:title}));if(sub)ti.appendChild(h("i",{text:sub}));
   var oc=objCan(kind,o.id),hb=h("span",{class:"hb"});
@@ -7299,8 +7328,10 @@ function renderInspBase(){
     objInsp(box,o);
   }else if(kind==="pipe"){
     pipeInsp(box,o);
+  }else if(kind==="ter"){
+    terrInsp(box,o);
   }
-  if(adjOpen&&!calib&&kind!=="pipe")box.appendChild(adjBlock(kind,o));
+  if(adjOpen&&!calib&&kind!=="pipe"&&kind!=="ter")box.appendChild(adjBlock(kind,o));
 }
 /* actualiza los números de la barra mientras se arrastra (sin reconstruirla) */
 function syncInsp(){
@@ -7346,6 +7377,7 @@ function openMenu(){
   item("Diseñar símbolos y muebles…",function(){sdOpenLib()});
   item("Despiece de muebles del plano…",function(){sdOpenPlanDz()});
   item("Cuartos y pintura…",function(){roomsDlg()});
+  item("Terreno (linderos)…",function(){openTerreno()});
   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
   item("Cómo se usa",function(){openHelp()});
   if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
@@ -7415,6 +7447,7 @@ function openHelp(){
     li("Símbolos y muebles propios: ","menú ⋯ › «Diseñar símbolos y muebles…». Con «＋ Nuevo» dibujas un símbolo (formas sobre una cuadrícula, con lupa) o un mueble con sus medidas reales, lo guardas en tu biblioteca y sale en «Más» para ponerlo en el plano; «Exportar» e «Importar» pasan un símbolo o toda la colección en un archivo .json. Un mueble puede llevar despiece: cada pieza con su medida, material y canto, y los herrajes (bisagras, correderas…). «Despiece de los muebles del plano» saca la lista de piezas para cortar, numeradas, por mueble o todo junto, y el CSV para Excel; «Ver cómo se cortan» dibuja cada lámina con las piezas, el canto, los sobrantes y los cortes de sierra, y «Para el optimizador» copia la lista en milímetros para teclearla en un optimizador de cortes en línea. «Guía de estándares» trae las medidas, cantos y reglas de armado más usadas. En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 15 módulos ya armados (gabinetes, torre de horno, ropero, cajonera, escritorio, mueble de TV, de baño…), con botones de ancho y «Fila de módulos…» para poner varios pegados de una vez."),
     li("Tubería de agua y drenaje: ","en «Más» (se llama «Tubo» mientras la usas) elige agua fría, agua caliente, drenaje (WC y aguas grises), drenaje pluvial o ventilación, escoge el diámetro y arrastra de punta a punta. Se pega a las puntas de otros tubos, a las esquinas y a los símbolos de agua (cisterna, caja de registro, bajante…); si empiezas en medio de otro tubo del mismo tipo, sale una derivación. Los drenajes llevan pendiente (1 a 4 %) y una flecha hacia donde corre el agua. Toca un tubo para cambiar su tipo, diámetro o largo, invertirlo, duplicarlo o borrarlo. Cada tipo se oculta por separado en «Capas», y en la lista salen los metros, codos y tees; también en el PDF y en el DXF. «Metros de tubería…» resume todo por diámetro."),
     li("Acometida y cargas: ","en la Lista, pestaña «Cargas», están la carga de cada circuito, su caída de tensión y la acometida. Pon el símbolo «Medidor» (en «Más») donde va el medidor principal; escribe en «Cargas» (o en la barra del medidor) cuántos metros hay del transformador de la calle al medidor y si el cable es de cobre o aluminio. Sale el cable que aguanta la pastilla principal sin pasar del 2 % de caída, el tubo del medidor al tablero y la caída total hasta la toma más lejana (lo recomendado es no pasar del 5 %). También va al PDF y a la lista de materiales."),
+    li("Terreno (linderos): ","Obra civil › «Terreno» (o menú ⋯ › «Terreno (linderos)…»). Escribe el frente y el fondo y se dibuja el lote con línea de punto y raya, el largo de cada lado, su nombre y el área (con las varas² si usas metros). Tócalo por su línea o su nombre para arrastrar las esquinas, o el «+» del medio de un lado para agregar una esquina. En «Esquinas y lados…» escribes a cuánto está cada esquina del 0,0 de la hoja (con signo menos si queda antes del papel) y el largo y el ángulo de cada lado. Puede ser más grande que la hoja: lo que sale del papel se ve con una hoja más grande o a otra escala, y «Que quepa todo» pone la hoja a la escala redonda más grande en la que entran el terreno y el dibujo (las medidas no cambian). Tiene su capa «Terreno», sale en el PDF, en Medidas para CAD y en el DXF (capa TERRENO)."),
     li("Dos planos a la vez: ","abre la página en otra pestaña (o ventana) del navegador y esa pestaña trabaja su propio plano, guardado aparte: lo que hagas en una no cambia la otra. La primera pestaña es el plano 1; las demás empiezan en blanco (plano 2, 3 y 4) y se acuerdan de lo suyo al cerrarlas. El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador. Las versiones, los machotes y los precios sí son comunes a todos los planos. La nube guarda solo el plano 1."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla, elegir su escala o el tamaño del papel (carta, doble carta, grande…); cada hoja tiene su propia escala. La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Cada cuarto puede traer su nombre, medidas, techo, sus puertas y ventanas por pared (con ancho, alto, antepecho, hacia dónde abre y bisagra) y dónde va su nombre; también muebles, gradas, símbolos y varios niveles. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
@@ -8080,7 +8113,7 @@ function openVersions(){
    Bloqueada: se ve tenue y no se puede tocar (así no se selecciona por error).
    Oculta: no se dibuja en pantalla. Ninguna de las dos cambia el plano, la lista ni el PDF.
    Capas propias: cada grupo con nombre también se puede ocultar o bloquear (lo guardado queda en este aparato). */
-var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"]];
+var LAYERS=[["sym","Símbolos"],["box","Cajas"],["rec","Recorrido"],["txt","Textos"],["dim","Medidas"],["fle","Flechas"],["win","Ventanas"],["wall","Paredes"],["room","Cuartos"],["obj","Muebles"],["ter","Terreno"]];
 var LKEY=KEY+"-capas";
 function layerName(k){for(var i=0;i<LAYERS.length;i++)if(LAYERS[i][0]===k)return LAYERS[i][1];return k}
 function loadLayers(){
@@ -8156,6 +8189,7 @@ function layersChanged(){
 function setLayer(k,field,val){LAY[field][k]=val?1:0;layersChanged()}
 /* las capas de tubería salen en el panel (y en los atajos) solo si ya hay tubos de ese tipo, o si quedaron ocultas o bloqueadas */
 function layerListed(k){
+  if(k==="ter")return terrAny()||!!LAY.hide[k]||!!LAY.lock[k];     // «Terreno» sale en el panel cuando hay terreno (o quedó oculta o bloqueada)
   if(k==="fle")return arAny()||!!LAY.hide[k]||!!LAY.lock[k];     // «Flechas» sale en el panel cuando hay flechas (o quedó oculta o bloqueada)
   return k.indexOf("tub")!==0||!!LAY.hide[k]||!!LAY.lock[k]||pipeUsed(k.slice(3));
 }
@@ -9436,7 +9470,7 @@ function measData(){
   var ppm=S.ppm,wl=wallLabs(),vl=winLabs(),refs=computeRefs(),pts=[];
   S.walls.forEach(function(w){var g=wallGeom(w);if(g)pts.push([g.A.x,g.A.y],[g.B.x,g.B.y])});
   var hasWalls=pts.length>0;
-  if(!hasWalls){S.syms.forEach(function(s){pts.push([s.x,s.y])});S.dims.forEach(function(d){pts.push([d.x1,d.y1],[d.x2,d.y2])});(S.pipes||[]).forEach(function(q){pts.push([q.x1,q.y1],[q.x2,q.y2])})}
+  if(!hasWalls){S.syms.forEach(function(s){pts.push([s.x,s.y])});S.dims.forEach(function(d){pts.push([d.x1,d.y1],[d.x2,d.y2])});(S.pipes||[]).forEach(function(q){pts.push([q.x1,q.y1],[q.x2,q.y2])});terrList().forEach(function(t){if(terrOk(t))t.pts.forEach(function(q){pts.push([q[0],q[1]])})})}
   var minX=0,maxX=0,minY=0,maxY=0;
   if(pts.length){
     minX=1e9;maxX=-1e9;minY=1e9;maxY=-1e9;
@@ -9476,6 +9510,7 @@ function measData(){
   objsList().forEach(function(o){
     D.objs.push({id:o.id,lab:ol[o.id],t:o.t,name:obName(o),x:X(o.x),y:Y(o.y),w:o.w/ppm,h:o.h/ppm,rot:+o.rot||0,ns:o.t==="gra"?obSteps(o):0,fl:!!o.fl});
   });
+  D.terr=terrMeas(D);
   (S.pipes||[]).forEach(function(q){
     D.pipes.push({k:q.k,d:q.d,pd:pipePd(q),x1:X(q.x1),y1:Y(q.y1),x2:X(q.x2),y2:Y(q.y2)});
   });
@@ -9506,6 +9541,7 @@ function measSections(D,flat){
     head:["Pieza","Tipo","Pared","Desde","Ancho","Alto","Antep.","Resto"],al:"lllrrrrr",
     rows:D.wins.map(function(v){return[v.lab,winKindName({k:v.k}),v.wall,mf(v.desde),mf(v.ancho),mf(v.al),(v.k==="v"||v.k==="f")?mf(v.an):"—",mf(v.resto)]})});
   var rsec=rmSection(flat);if(rsec)sec.push(rsec);
+  terrSecs(D,flat).forEach(function(q){sec.push(q)});
   var osec=obSection(D);if(osec)sec.push(osec);
   sec.push({k:"syms",title:"Símbolos ("+D.syms.length+")",
     head:["Ref.","X","Y","Pared","Dist.","Altura"],al:"lrrlrr",
@@ -9666,7 +9702,7 @@ function dxfEsc(s){
   }
   return o;
 }
-var DXFLAY=[["TUB_AGUA_FRIA",5],["TUB_AGUA_CALIENTE",1],["TUB_DRENAJE",30],["TUB_PLUVIAL",3],["TUB_VENTILACION",8],["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["FLECHAS",3],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
+var DXFLAY=[["TUB_AGUA_FRIA",5],["TUB_AGUA_CALIENTE",1],["TUB_DRENAJE",30],["TUB_PLUVIAL",3],["TUB_VENTILACION",8],["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["TERRENO",30],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["FLECHAS",3],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
 function buildDXF(D,unit){
   var f=MU[unit].f,dec={m:4,cm:3,mm:2,ft:4,"in":3}[unit],ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   function F(v){var n=v*f;if(Math.abs(n)<Math.pow(10,-dec-1))n=0;return n.toFixed(dec)}
@@ -9726,6 +9762,8 @@ function buildDXF(D,unit){
   obDxf(D,line,text);
   /* tubería de agua y drenaje: una línea por tramo en la capa de su tipo, con el diámetro junto */
   pipesDxf(D,line,text);
+  /* terreno: los linderos con el largo de cada lado y el nombre con el área */
+  terrDxf(D,line,text,unit);
   /* símbolos: figura simple a tamaño real + su etiqueta (T1, L1, S1…) */
   var LY={t120:"TOMAS",t240:"TOMAS",luz:"LUCES",sw:"INTERRUPTORES",tab:"TABLERO"};
   D.syms.forEach(function(s){
@@ -10532,7 +10570,7 @@ function blankContent(){
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
 function cloneContent(){
-  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes}));
+  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr}));
   var nm={},wm={},nodes={};
   Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
   c.nodes=nodes;
@@ -10546,6 +10584,7 @@ function cloneContent(){
   if(c.rooms)c.rooms.forEach(function(o){o.id=newId("r")});
   if(c.objs)c.objs.forEach(function(o){o.id=newId("o")});
   if(c.pipes)c.pipes.forEach(function(o){o.id=newId("p")});
+  if(c.terr)c.terr.forEach(function(o){o.id=newId("l")});
   var gm={};
   [c.syms,c.txts,c.dims,c.walls,c.wins].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
   Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}});
@@ -15620,6 +15659,7 @@ function escalarDibujo(f,cx,cy,keep){
   rooms().forEach(function(r){r.x=X(r.x);r.y=Y(r.y)});
   objsList().forEach(function(o){o.x=X(o.x);o.y=Y(o.y);o.w=R(o.w*f);o.h=R(o.h*f)});
   (S.pipes||[]).forEach(function(q){q.x1=X(q.x1);q.y1=Y(q.y1);q.x2=X(q.x2);q.y2=Y(q.y2)});
+  terrScale(X,Y);
   var F=fondoAct();
   if(F&&F.g){F.g.x=R(cx+(F.g.x-cx)*f);F.g.y=R(cy+(F.g.y-cy)*f);F.g.k=Math.round(clamp(F.g.k*f,.005,30)*10000)/10000}
   if(!keep)normWins();      // con keep, paredes y ventanas escalan juntas: siguen siendo válidas y no se redondea nada
@@ -15638,13 +15678,14 @@ function papelPara(w,hh){
   return null;
 }
 var CAL_MX=36,CAL_MT=44,CAL_MB=36;    // los mismos márgenes que usa «Traer el dibujo a la hoja»
-function calGeoSnap(){return JSON.stringify({nodes:S.nodes,syms:S.syms,txts:S.txts,dims:S.dims,wins:S.wins,rooms:S.rooms,objs:S.objs,pipes:S.pipes,fd:S.fd,pw:S.pw,ph:S.ph})}
+function calGeoSnap(){return JSON.stringify({nodes:S.nodes,syms:S.syms,txts:S.txts,dims:S.dims,wins:S.wins,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,fd:S.fd,pw:S.pw,ph:S.ph})}
 function calGeoBack(j){
   var o=JSON.parse(j);
   S.nodes=o.nodes;S.syms=o.syms;S.txts=o.txts;S.dims=o.dims;S.wins=o.wins;
   if(o.rooms)S.rooms=o.rooms;else delete S.rooms;
   if(o.objs)S.objs=o.objs;else delete S.objs;
   if(o.pipes)S.pipes=o.pipes;else delete S.pipes;
+  if(o.terr)S.terr=o.terr;else delete S.terr;
   if(o.fd)S.fd=o.fd;else delete S.fd;
   if(o.pw){S.pw=o.pw;S.ph=o.ph}else{delete S.pw;delete S.ph}
   syncSheet();
@@ -15707,6 +15748,7 @@ function escStd(){
 function escLibre(){
   var top=CAL_MT,bot=PH-CAL_MB,z=cjZona(S.cj);
   S.txts.forEach(function(t){if(t.ch&&t.y<PH*.25)top=Math.max(top,Math.ceil(t.y+20))});
+  if(terrAny())bot=Math.min(bot,PH-LEG_H-24);      // con terreno el dibujo ocupa casi toda la hoja: que no quede encima de la leyenda y las notas de abajo
   if(z)bot=Math.min(bot,z.y0-8);
   return{x0:CAL_MX,y0:top,x1:PW-CAL_MX,y1:bot};
 }
@@ -16683,6 +16725,7 @@ var DKI={
   ver:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   aju:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   caj:'<path d="M4 4h16v16H4z"/><path d="M4 15h16M12 15v5"/>',
+  ter:'<path d="M3.5 8.5L11 4l9.5 3.5-1.5 11L6 20z"/><path d="M9.5 14.5v-3l2.5-2 2.5 2v3z"/>',
   fot:'<path d="M4 5h16v14H4z"/><path d="M4 15l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.2"/>',
   ayu:'<circle cx="12" cy="12" r="8"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 2M12 16.6v.2"/>',
   dz:'<path d="M4 4h16v6H4zM4 12h7v8H4zM13 12h7v8h-7z"/>',
@@ -16764,6 +16807,7 @@ function dkData(cat){
       ["wall","room","win","door"].map(dkT).concat([dkO("gra")]),
       ["cro","crr","caja","reg"].filter(ex).map(dkT),
       [dkA("Cuartos",DKI.cua,function(){roomsDlg()}),
+       dkA("Terreno",DKI.ter,function(){openTerreno()}),
        dkA("Machotes",DKI.mac,function(){openMachotes()}),
        dkA("Machote IA",DKI.ia,function(){openFacil()})]
     ];
@@ -16955,7 +16999,7 @@ function dockSync(){
   if(app){app.classList.toggle("dkt",on&&!!DK.top);app.classList.toggle("dk",dk);app.classList.toggle("dkz",dk&&!fdEdit)}
   DKEL.dock.setAttribute("data-lv",String(DK.lv));
   DKEL.strip.classList.toggle("on",open);
-  ow=TOOL!=="select"?(DKMAP[TOOL]||""):"";
+  ow=DKMAP[TOOL]||"";                 // también en «Mover» (está en Dibujo): el icono de la categoría de la herramienta en uso siempre lleva el punto
   bs=DKEL.dock.querySelectorAll(".dc");
   for(i=0;i<bs.length;i++){
     t=bs[i].getAttribute("data-cat");
@@ -17849,6 +17893,433 @@ function slotSyncBind(){
   });
 }
 
+/* ================= TERRENO: los linderos del lote, con sus medidas y a cuánto queda del 0,0 =================
+   S.terr = [{id, n (nombre), pts:[[x,y],…] (px de la hoja, como todo lo demás), sd:0 (sin el largo de los lados), ar:0 (sin nombre ni área)}].
+   Cada hoja tiene el suyo. Se dibuja debajo de todo (línea de punto y raya, el largo de cada lado, el nombre y el área) en la capa «Terreno».
+   Se elige tocando su línea o su nombre: ahí las esquinas se arrastran (y el «+» del medio de cada lado agrega una esquina nueva)
+   o se escriben en la ventana «Terreno», que además da el largo y el ángulo de cada lado.
+   Puede ser más grande que el papel: lo que sale de la hoja se ve en una hoja más grande o a otra escala, y «Que quepa todo» pone la hoja
+   a la escala redonda más grande en la que entran el terreno y el dibujo. Por eso el terreno no cuenta para «traer el dibujo a la hoja»
+   ni para decidir si el dibujo cabe en un papel más chico. */
+var TERR_MAX=4,TERR_PTS=60,TERR_COL="#8a5a1e",TERR_VARA=.836;   // la vara (1 vara = 0.836 m) es como se mide el terreno en Guatemala
+function terrList(){return S.terr||[]}
+function terrAny(){return terrList().length>0}
+function terrOk(t){return!!(t&&t.pts&&t.pts.length>=3)}
+function terrR(v){return Math.round(v*1000)/1000}
+/* área con signo (px²): positiva si las esquinas van en el sentido del reloj en pantalla */
+function terrArea(p){var a=0,i,n=p.length,u,v;for(i=0;i<n;i++){u=p[i];v=p[(i+1)%n];a+=u[0]*v[1]-v[0]*u[1]}return a/2}
+function terrPerPx(p){var n=p.length,s=0,i,u,v;for(i=0;i<n;i++){u=p[i];v=p[(i+1)%n];s+=dist(u[0],u[1],v[0],v[1])}return s}
+function terrM2(t){return Math.abs(terrArea(t.pts))/(S.ppm*S.ppm)}
+function terrSub(t){return rmA(terrM2(t))+" "+rmAU()+" · perímetro "+lenText(terrPerPx(t.pts))}
+function terrPath(p){return"M"+p.map(function(q){return f1(q[0])+" "+f1(q[1])}).join("L")+"Z"}
+function terrBox(t){
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  t.pts.forEach(function(q){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])});
+  return{x0:x0,y0:y0,x1:x1,y1:y1};
+}
+/* lo que ocupa el terreno para «lo dibujado» (con lo que sobresalen los números de los lados) */
+function terrBoxAdd(add){terrList().forEach(function(t){if(terrOk(t))t.pts.forEach(function(q){add(q[0],q[1],26)})})}
+/* se mueve junto con todo el dibujo */
+function terrShift(dx,dy){terrList().forEach(function(t){t.pts=t.pts.map(function(q){return[terrR(q[0]+dx),terrR(q[1]+dy)]})})}
+function terrScale(X,Y){terrList().forEach(function(t){t.pts=t.pts.map(function(q){return[terrR(X(q[0])),terrR(Y(q[1]))]})})}
+
+/* el punto de adentro donde va el nombre: el centro de gravedad; si cae fuera (terreno en L o en U), el medio del tramo más ancho de esa altura */
+function terrCentro(p){
+  var n=p.length,a=terrArea(p),cx=0,cy=0,i,u,v,c,xs=[],bw=0,bx=0,dentro=0;
+  if(Math.abs(a)>1e-6){
+    for(i=0;i<n;i++){u=p[i];v=p[(i+1)%n];c=u[0]*v[1]-v[0]*u[1];cx+=(u[0]+v[0])*c;cy+=(u[1]+v[1])*c}
+    cx/=6*a;cy/=6*a;
+  }else{cx=p[0][0];cy=p[0][1]}
+  for(i=0;i<n;i++){u=p[i];v=p[(i+1)%n];if((u[1]<=cy&&v[1]>cy)||(v[1]<=cy&&u[1]>cy))xs.push(u[0]+(cy-u[1])/(v[1]-u[1])*(v[0]-u[0]))}
+  xs.sort(function(m,k){return m-k});
+  xs.forEach(function(x){if(x<cx)dentro++});
+  for(i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>bw){bw=xs[i+1]-xs[i];bx=(xs[i]+xs[i+1])/2}
+  return{x:(dentro%2===1||bw<=0)?cx:bx,y:cy,w:bw};
+}
+/* ¿el punto está adentro del terreno? (regla par-impar) */
+function terrIn(p,x,y){
+  var n=p.length,i,j,r=false;
+  for(i=0,j=n-1;i<n;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;
+  return r;
+}
+/* dónde y de qué tamaño se escribe el nombre: en el centro del terreno, pero si ahí hay dibujo (la casa casi siempre
+   queda en el medio) se corre al hueco libre más cercano de adentro del terreno, para no escribir encima de las paredes */
+function terrNom(t){
+  var p=t.pts,c=terrCentro(p),nm=t.n||"Terreno",sz=clamp(Math.sqrt(Math.abs(terrArea(p)))*.06,13,24),w=textW(nm,sz,true),r,b,hw,top,bot,xs,ys,x0,x1,y0,y1,gx,gy,k,x,y,d,bd=1e18,bx,by;
+  if(c.w>0&&w>c.w*.9){sz=Math.max(10,sz*c.w*.9/w);w=textW(nm,sz,true)}
+  r={x:c.x,y:c.y,sz:sz,w:w};
+  b=planBox(0,0,0,true);
+  if(b.vacio)return r;
+  hw=Math.max(w,textW(rmA(terrM2(t))+" "+rmAU(),Math.max(10,sz*.62),false),60)/2+6;top=-sz-4;bot=sz*1.5;
+  function libre(x,y){
+    if(x+hw>b.x0-8&&x-hw<b.x1+8&&y+bot>b.y0-8&&y+top<b.y1+8)return false;          // pisa lo dibujado
+    return terrIn(p,x,y)&&terrIn(p,x-hw,y+top)&&terrIn(p,x+hw,y+top)&&terrIn(p,x-hw,y+bot)&&terrIn(p,x+hw,y+bot);
+  }
+  if(libre(c.x,c.y))return r;
+  xs=p.map(function(q){return q[0]});ys=p.map(function(q){return q[1]});
+  x0=Math.min.apply(null,xs);x1=Math.max.apply(null,xs);y0=Math.min.apply(null,ys);y1=Math.max.apply(null,ys);
+  for(gx=0;gx<=24;gx++)for(gy=0;gy<=24;gy++){
+    x=x0+(x1-x0)*gx/24;y=y0+(y1-y0)*gy/24;
+    if(!libre(x,y))continue;
+    d=(x-c.x)*(x-c.x)+(y-c.y)*(y-c.y);
+    if(d<bd){bd=d;bx=x;by=y}
+  }
+  if(bd<1e18){r.x=bx;r.y=by}
+  return r;
+}
+
+/* ---------- dibujo ---------- */
+/* la línea del lindero con un cuadrito en cada esquina: va debajo de las paredes */
+function drawTerr(g){
+  terrList().forEach(function(t){
+    if(!terrOk(t))return;
+    var d=terrPath(t.pts);
+    el(g,"path",{d:d,fill:TERR_COL,"fill-opacity":.05,stroke:"none"});
+    el(g,"path",{d:d,fill:"none",stroke:TERR_COL,"stroke-width":2.2,"stroke-dasharray":"18 5 3 5","stroke-linejoin":"round"});
+    t.pts.forEach(function(q){el(g,"rect",{x:f1(q[0]-3.2),y:f1(q[1]-3.2),width:6.4,height:6.4,fill:TERR_COL})});
+  });
+}
+/* el largo de cada lado (por fuera, derecho con el lado), el nombre y el área: van encima, con un borde del color del papel */
+function drawTerrLabels(g){
+  terrList().forEach(function(t){
+    if(!terrOk(t))return;
+    var p=t.pts,n=p.length,s=terrArea(p)>0?1:-1,i,sz=12.5,A,B,dx,dy,L,nx,ny,ang,r,up,off;
+    srand(hashStr(t.id));
+    if(t.sd!==0)for(i=0;i<n;i++){
+      A=p[i];B=p[(i+1)%n];dx=B[0]-A[0];dy=B[1]-A[1];L=Math.hypot(dx,dy);
+      if(L<34)continue;                                     // un lado muy corto no lleva número: se leería encima de los vecinos
+      nx=s*dy/L;ny=-s*dx/L;                                 // hacia afuera del terreno
+      ang=Math.atan2(dy,dx)*180/Math.PI;if(ang>90)ang-=180;else if(ang<=-90)ang+=180;
+      r=ang*Math.PI/180;up=Math.sin(r)*nx-Math.cos(r)*ny;   // ¿el «arriba» del texto mira hacia afuera?
+      off=up>0?7:7+sz*.78;
+      tx(g,(A[0]+B[0])/2+nx*off,(A[1]+B[1])/2+ny*off,lenText(L),{size:sz,anchor:"middle",fill:TERR_COL,rot:ang,jit:0,halo:2.5});
+    }
+    if(t.ar!==0){
+      var c=terrNom(t);
+      tx(g,c.x,c.y-2,t.n||"Terreno",{size:c.sz,cls:"hand",anchor:"middle",fill:TERR_COL,jit:.3,halo:3});
+      tx(g,c.x,c.y+c.sz*.75,rmA(terrM2(t))+" "+rmAU(),{size:Math.max(10,c.sz*.62),anchor:"middle",fill:TERR_COL,jit:.2,halo:3});
+    }
+  });
+}
+
+/* ---------- elegirlo, esquinas y arrastres ---------- */
+/* tocar su línea o su nombre; lo último que se prueba, para no estorbar a lo que está encima */
+function terrPick(p,any){
+  if(!terrAny()||!layerOn("ter",any))return null;
+  var tol=Math.max(7,12/view.k),i,j,t,q,n,d,best=null,bd=tol,c,hw;
+  for(i=0;i<S.terr.length;i++){
+    t=S.terr[i];if(!terrOk(t))continue;
+    n=t.pts.length;
+    for(j=0;j<n;j++){q=t.pts[(j+1)%n];d=distSeg(p.x,p.y,t.pts[j][0],t.pts[j][1],q[0],q[1]).d;if(d<=bd){bd=d;best={kind:"ter",id:t.id}}}
+    if(!best&&t.ar!==0){
+      c=terrNom(t);hw=Math.max(c.w,60)/2+6;
+      if(Math.abs(p.x-c.x)<=hw&&p.y>=c.y-c.sz-4&&p.y<=c.y+c.sz*1.5)best={kind:"ter",id:t.id};
+    }
+  }
+  return best;
+}
+/* las esquinas (círculos) y, en el medio de cada lado que se ve largo, un «+» para agregar una esquina */
+function terrHandles(t){
+  var out=[],p=t.pts,n=p.length,i,q,k=view.k;
+  for(i=0;i<n;i++)out.push({h:"v"+i,x:p[i][0],y:p[i][1]});
+  if(n<TERR_PTS)for(i=0;i<n;i++){
+    q=p[(i+1)%n];
+    if(dist(p[i][0],p[i][1],q[0],q[1])*k>=46)out.push({h:"m"+i,x:(p[i][0]+q[0])/2,y:(p[i][1]+q[1])/2,mid:1});
+  }
+  return out;
+}
+function terrMark(t){
+  if(!terrOk(t))return;
+  el(gOv,"path",{d:terrPath(t.pts),fill:SELC,"fill-opacity":.06,stroke:SELC,"stroke-width":7,"stroke-opacity":.25,"stroke-linejoin":"round"});
+}
+/* el «+» del medio de un lado: chico y hueco, para no confundirlo con una esquina */
+function terrPlusMark(p){
+  var k=view.k,r=7.5/k,z=r*.55;
+  el(gOv,"circle",{cx:p.x,cy:p.y,r:r,fill:"#fff","fill-opacity":.9,stroke:SELC,"stroke-width":1.8/k,"stroke-opacity":.85});
+  el(gOv,"path",{d:"M"+(p.x-z)+" "+p.y+"H"+(p.x+z)+"M"+p.x+" "+(p.y-z)+"V"+(p.y+z),fill:"none",stroke:SELC,"stroke-width":1.8/k,"stroke-linecap":"round"});
+}
+/* al arrastrar una esquina: el largo de los dos lados que le llegan */
+function terrDragMark(dr){
+  var t=dr.o,i=dr.i,n=t.pts.length,k=view.k;
+  if(!terrOk(t)||i==null||(dr.ins!=null&&!dr.done))return;
+  [(i+n-1)%n,i].forEach(function(j){
+    var a=t.pts[j],b=t.pts[(j+1)%n];
+    pill(gOv,(a[0]+b[0])/2,(a[1]+b[1])/2-18/k,lenText(dist(a[0],a[1],b[0],b[1])));
+  });
+}
+/* tocar una esquina la mueve; tocar un «+» agrega una esquina en el medio y la mueve (se agrega recién al empezar a arrastrar) */
+function terrHandleDown(t,hd){
+  var i=parseInt(hd.h.slice(1),10);
+  return hd.h.charAt(0)==="m"?{kind:"tvert",o:t,ins:i,i:i+1}:{kind:"tvert",o:t,i:i};
+}
+function terrMoveStart(t,p){return{kind:"tmove",o:t,p0:p,s:t.pts.map(function(q){return[q[0],q[1]]})}}
+function terrDragVert(dr,p){
+  var t=dr.o,n,i,q,tol=clamp(10/view.k,2,12),x,y;
+  if(dr.ins!=null&&!dr.done){t.pts.splice(dr.ins+1,0,[p.x,p.y]);dr.i=dr.ins+1;dr.done=1}
+  i=dr.i;n=t.pts.length;
+  q=snapPt(p);x=q.x;y=q.y;                                  // con el imán de las esquinas de pared y la cuadrícula de siempre
+  if(!q.magnet)[t.pts[(i+n-1)%n],t.pts[(i+1)%n]].forEach(function(w){   // y alineada con las esquinas vecinas del terreno: así quedan a escuadra
+    if(Math.abs(p.x-w[0])<tol)x=w[0];
+    if(Math.abs(p.y-w[1])<tol)y=w[1];
+  });
+  t.pts[i]=[terrR(x),terrR(y)];
+}
+function terrDragMove(dr,p){
+  var dx=snapTo(p.x-dr.p0.x,5),dy=snapTo(p.y-dr.p0.y,5);
+  dr.o.pts=dr.s.map(function(q){return[terrR(q[0]+dx),terrR(q[1]+dy)]});
+}
+
+/* ---------- la tarjeta del terreno elegido ---------- */
+function terrInsp(box,t){
+  box.appendChild(mkBtn("Esquinas y lados…","on",function(){openTerreno(t.id)},"Escribir a cuánto está cada esquina del 0,0 y el largo y el ángulo de cada lado"));
+  box.appendChild(mkBtn("Que quepa todo","",terrFit,"Poner la hoja a la escala en la que entran el terreno y el dibujo"));
+  box.appendChild(mkBtn("Borrar","red",deleteSel));
+}
+/* la hoja a la escala redonda más grande en la que entran el terreno y todo lo dibujado */
+function terrFit(){
+  var r=escFit();
+  if(!r.ok){toast(r.msg);return}
+  $("dlg").hidden=true;
+  goOrigin();
+  toast("Escala "+escTxt()+": todo cabe en la hoja y las medidas son las mismas"+(r.grow?" (agrandé el papel)":""),"Deshacer",undo);
+}
+function terrBorrar(t){
+  S.terr=S.terr.filter(function(x){return x!==t});
+  if(!S.terr.length)delete S.terr;
+  if(sel&&sel.kind==="ter")sel=null;
+  commit();
+}
+
+/* ---------- la ventana «Terreno» ---------- */
+/* un largo que puede llevar signo menos (a la izquierda o arriba del papel): «-3», «−2.5 m», «12' 6"» */
+function terrParse(txt){
+  var s=String(txt==null?"":txt).trim().replace(/^[−–]/,"-"),neg=false,m;
+  if(s.charAt(0)==="-"){neg=true;s=s.slice(1)}else if(s.charAt(0)==="+")s=s.slice(1);
+  m=parseLen(s);
+  return m==null?null:(neg?-m:m);
+}
+/* campo de largo: cb recibe px. signed: puede ser negativo (la esquina queda antes del 0,0) */
+function terrCampo(label,px,cb,signed){
+  var i=h("input",{type:"text",inputmode:(signed||unTecladoTexto())?"text":"decimal","aria-label":label,autocomplete:"off"});
+  i.value=fmtM(px);i._last=i.value;
+  i.addEventListener("change",function(){
+    var m=terrParse(i.value);
+    if(m==null||(!signed&&!(m>0))){toast("Escribe una medida, por ejemplo "+unEjemplo());i.value=i._last;return}
+    cb(m*S.ppm);
+  });
+  i.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();i.blur()}});
+  return h("label",{class:"rf"},[label,i]);
+}
+function terrCampoAng(label,deg,cb){
+  var i=h("input",{type:"text",inputmode:"decimal","aria-label":label,autocomplete:"off"});
+  i.value=angTxt(deg);i._last=i.value;
+  i.addEventListener("change",function(){var a=parseAng(i.value);if(a==null){i.value=i._last;return}cb(a)});
+  i.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();i.blur()}});
+  return h("label",{class:"rf"},[label,i]);
+}
+/* el lado i pasa a medir L (px) con ese ángulo: se mueve la esquina donde termina, la otra se queda */
+function terrLado(t,i,L,ang){
+  var n=t.pts.length,a=t.pts[i],j=(i+1)%n,r=ang*Math.PI/180,sn=Math.sin(r),cs=Math.cos(r);
+  if(Math.abs(sn)<1e-9)sn=0;if(Math.abs(cs)<1e-9)cs=0;
+  t.pts[j]=[terrR(a[0]+sn*L),terrR(a[1]-cs*L)];
+}
+/* si son cuatro esquinas a escuadra (un rectángulo derecho), sus medidas; si no, null */
+function terrRect(t){
+  var p=t.pts,i,seen={},tol=.06,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx,cy;
+  if(p.length!==4)return null;
+  p.forEach(function(q){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])});
+  if(x1-x0<1||y1-y0<1)return null;
+  for(i=0;i<4;i++){
+    cx=Math.abs(p[i][0]-x0)<tol?0:(Math.abs(p[i][0]-x1)<tol?1:-1);
+    cy=Math.abs(p[i][1]-y0)<tol?0:(Math.abs(p[i][1]-y1)<tol?1:-1);
+    if(cx<0||cy<0)return null;
+    seen[cx+","+cy]=1;
+  }
+  return Object.keys(seen).length===4?{x0:x0,y0:y0,w:x1-x0,h:y1-y0}:null;
+}
+function terrResizeRect(t,rc,w,hh){
+  t.pts=t.pts.map(function(q){return[terrR(Math.abs(q[0]-rc.x0)<.06?rc.x0:rc.x0+w),terrR(Math.abs(q[1]-rc.y0)<.06?rc.y0:rc.y0+hh)]});
+}
+/* crea el terreno rectangular (w × hh en px): centrado en lo ya dibujado o, si no hay nada, en la esquina de arriba a la izquierda del espacio libre */
+function terrCrear(w,hh){
+  var b=planBox(),x0,y0,L;
+  if(b.vacio){L=escLibre();x0=L.x0;y0=L.y0}
+  else{x0=(b.x0+b.x1)/2-w/2;y0=(b.y0+b.y1)/2-hh/2}
+  var t={id:newId("l"),n:"Terreno",pts:[[x0,y0],[x0+w,y0],[x0+w,y0+hh],[x0,y0+hh]].map(function(q){return[terrR(q[0]),terrR(q[1])]})};
+  if(!S.terr)S.terr=[];
+  S.terr.push(t);
+  commit();
+  return t;
+}
+function terrFuera(t){var b=terrBox(t);return b.x0<-1||b.y0<-1||b.x1>PW+1||b.y1>PH+1}
+
+function openTerreno(id){
+  var d=$("dlg"),prev=d.hidden?null:d.querySelector(".box[data-terr]"),sc=prev?prev.scrollTop:0;   // al cambiar un número, la ventana se queda donde estaba
+  var t=id?objOf("ter",id):((sel&&sel.kind==="ter")?selObj():terrList()[0]);
+  if(t&&!terrOk(t))t=null;
+  d.textContent="";
+  function close(){d.hidden=true}
+  var kids=[h("h3",{text:"Terreno"})];
+  if(t)terrEditar(kids,t,close);else terrNuevo(kids,close);
+  d.appendChild(h("div",{class:"box","data-terr":"1"},kids));
+  d.hidden=false;
+  var bx=d.querySelector(".box[data-terr]");
+  if(prev&&bx)bx.scrollTop=sc;
+}
+/* todavía no hay terreno: frente y fondo */
+function terrNuevo(kids,close){
+  var fw=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal","aria-label":"Frente del terreno",placeholder:unEjemplo(),autocomplete:"off"}),
+      fh=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal","aria-label":"Fondo del terreno",placeholder:unEjemplo(),autocomplete:"off"}),
+      msg=h("div",{class:"msg bad mm"});
+  function crear(){
+    var w=parseLen(fw.value),hh=parseLen(fh.value);
+    msg.textContent="";
+    if(!(w>0)||!(hh>0)){msg.textContent="Escribe el frente y el fondo del terreno, por ejemplo "+unEjemplo()+".";return}
+    var t=terrCrear(w*S.ppm,hh*S.ppm);
+    close();
+    selectObj({kind:"ter",id:t.id});
+    fitBox(planBox());
+    if(terrFuera(t))toast("El terreno es más grande que la hoja: la parte de afuera no se ve en el papel","Que quepa todo",terrFit);
+    else toast("Terreno creado ("+rmA(terrM2(t))+" "+rmAU()+")","Deshacer",undo);
+  }
+  [fw,fh].forEach(function(i){i.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();crear()}})});
+  kids.push(h("p",{text:"Marca los linderos del terreno con sus medidas. Puede ser más grande que la hoja: lo que no cabe queda fuera del papel, y con «Que quepa todo» la hoja se pone a la escala en la que entra entero."}));
+  kids.push(h("div",{class:"rgrid"},[
+    h("label",{class:"rf"},["Frente, de izquierda a derecha ("+unAb()+")",fw]),
+    h("label",{class:"rf"},["Fondo, de arriba a abajo ("+unAb()+")",fh])
+  ]));
+  kids.push(msg);
+  kids.push(h("div",{class:"acts"},[mkBtn("Crear terreno","on",crear),mkBtn("Cancelar","",close)]));
+  kids.push(h("p",{class:"fine",text:"Se crea como rectángulo, centrado en lo que ya dibujaste. Después arrastra sus esquinas en el plano, agrégale esquinas con el «+» del medio de cada lado, o escribe a cuánto está cada esquina del 0,0 y cuánto mide cada lado."}));
+}
+/* ya hay terreno: nombre, medidas, esquinas, lados y lo que se muestra */
+function terrEditar(kids,t,close){
+  var n=t.pts.length,m2=terrM2(t),per=terrPerPx(t.pts)/S.ppm;
+  function otra(){openTerreno(t.id)}
+  function guardar(){commit();otra()}                       // cambio hecho: se guarda y la ventana se arma otra vez con los números nuevos
+  var nm=h("input",{type:"text",maxlength:"40","aria-label":"Nombre del terreno",autocomplete:"off"});
+  nm.value=t.n||"Terreno";
+  nm.addEventListener("change",function(){t.n=nm.value.trim().slice(0,40)||"Terreno";guardar()});
+  nm.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();nm.blur()}});
+  kids.push(h("label",{class:"rf"},["Nombre",nm]));
+  kids.push(h("p",{text:"Área: "+rmA(m2)+" "+rmAU()+(rmFeet()?"":" (≈ "+fmtDec(Math.round(m2/(TERR_VARA*TERR_VARA)),0,false)+" varas²)")+" · Perímetro: "+lenTextM(per)}));
+  if(terrFuera(t))kids.push(h("p",{class:"fine",text:"Parte del terreno queda fuera del papel. Para verlo entero, pon la hoja a otra escala («Que quepa todo», abajo) o usa una hoja más grande."}));
+  var rc=terrRect(t);
+  if(rc){
+    kids.push(h("div",{class:"sec",text:"Medidas del rectángulo"}));
+    kids.push(h("div",{class:"rgrid"},[
+      terrCampo("Frente, de izquierda a derecha ("+unAb()+")",rc.w,function(px){terrResizeRect(t,rc,px,rc.h);guardar()}),
+      terrCampo("Fondo, de arriba a abajo ("+unAb()+")",rc.h,function(px){terrResizeRect(t,rc,rc.w,px);guardar()})
+    ]));
+  }
+  kids.push(h("div",{class:"sec",text:"Esquinas: a cuánto están del 0,0"}));
+  kids.push(h("p",{class:"fine",text:"El 0,0 es la esquina de arriba a la izquierda del papel. Si una esquina queda a la izquierda o arriba del papel, escríbela con signo menos (por ejemplo -3)."}));
+  t.pts.forEach(function(q,i){
+    var qb=mkBtn("Quitar","mini",function(){t.pts.splice(i,1);guardar()},"Quitar la esquina "+(i+1));
+    if(n<=3)qb.disabled=true;
+    kids.push(h("div",{class:"rpiso"},[
+      h("div",{class:"vrow"},[h("span",{text:"Esquina "+(i+1)}),qb]),
+      h("div",{class:"rgrid"},[
+        terrCampo("A la derecha ("+unAb()+")",q[0],function(px){t.pts[i]=[terrR(px),t.pts[i][1]];guardar()},true),
+        terrCampo("Hacia abajo ("+unAb()+")",q[1],function(px){t.pts[i]=[t.pts[i][0],terrR(px)];guardar()},true)
+      ])
+    ]));
+  });
+  kids.push(h("div",{class:"sec",text:"Lados: largo y ángulo"}));
+  kids.push(h("p",{class:"fine",text:"El ángulo va de 0 a 360 en el sentido del reloj, con 0 hacia arriba (como en las paredes). Al cambiar un lado se mueve la esquina donde termina; la otra se queda."}));
+  t.pts.forEach(function(q,i){
+    var j=(i+1)%n,a=t.pts[i],b=t.pts[j],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ang=L>0?angDir(dx,dy):0;
+    kids.push(h("div",{class:"rpiso"},[
+      h("div",{class:"vrow"},[h("span",{text:"Lado "+(i+1)+": de la esquina "+(i+1)+" a la "+(j+1)})]),
+      h("div",{class:"rgrid"},[
+        terrCampo("Largo ("+unAb()+")",L,function(px){terrLado(t,i,px,ang);guardar()}),
+        terrCampoAng("Ángulo (°)",ang,function(a2){terrLado(t,i,L,a2);guardar()})
+      ])
+    ]));
+  });
+  kids.push(h("div",{class:"acts"},[mkBtn("+ Esquina","",function(){
+    if(n>=TERR_PTS){toast("Ya son "+TERR_PTS+" esquinas: no caben más");return}
+    var bi=0,bl=-1,k2,u,v,l2;
+    for(k2=0;k2<n;k2++){u=t.pts[k2];v=t.pts[(k2+1)%n];l2=dist(u[0],u[1],v[0],v[1]);if(l2>bl){bl=l2;bi=k2}}
+    u=t.pts[bi];v=t.pts[(bi+1)%n];
+    t.pts.splice(bi+1,0,[terrR((u[0]+v[0])/2),terrR((u[1]+v[1])/2)]);
+    guardar();
+  },"Agregar una esquina en el medio del lado más largo")]));
+  function fila(label,key){
+    var on=t[key]!==0;
+    return h("div",{class:"vrow rpiso"},[
+      h("span",{text:label}),
+      mkBtn("Sí","mini"+(on?" on":""),function(){delete t[key];guardar()}),
+      mkBtn("No","mini"+(on?"":" on"),function(){t[key]=0;guardar()})
+    ]);
+  }
+  kids.push(h("div",{class:"sec",text:"En el plano"}));
+  kids.push(fila("Largo de cada lado","sd"));
+  kids.push(fila("Nombre y área","ar"));
+  /* mover todo el terreno: cuánto a la derecha y cuánto hacia abajo (con signo menos, a la izquierda y arriba) */
+  var mx=h("input",{type:"text",inputmode:"text","aria-label":"Mover a la derecha",placeholder:"0",autocomplete:"off"}),
+      my=h("input",{type:"text",inputmode:"text","aria-label":"Mover hacia abajo",placeholder:"0",autocomplete:"off"});
+  function mover(){
+    var a=mx.value.trim()?terrParse(mx.value):0,b=my.value.trim()?terrParse(my.value):0;
+    if(a==null||b==null){toast("Escribe cuánto mover, por ejemplo 2 o -1.5");return}
+    if(!a&&!b)return;
+    t.pts=t.pts.map(function(q){return[terrR(q[0]+a*S.ppm),terrR(q[1]+b*S.ppm)]});
+    guardar();
+  }
+  kids.push(h("div",{class:"sec",text:"Mover todo el terreno"}));
+  kids.push(h("div",{class:"rgrid"},[
+    h("label",{class:"rf"},["A la derecha ("+unAb()+")",mx]),
+    h("label",{class:"rf"},["Hacia abajo ("+unAb()+")",my])
+  ]));
+  kids.push(h("div",{class:"acts"},[mkBtn("Mover","",mover,"Mover todo el terreno esa distancia")]));
+  kids.push(h("div",{class:"acts"},[mkBtn("Que quepa todo en la hoja","",terrFit,"Poner la hoja a la escala en la que entran el terreno y el dibujo")]));
+  kids.push(h("p",{class:"fine",text:"«Que quepa todo» escoge la escala redonda más grande en la que entran el terreno y todo lo dibujado. Las medidas no cambian: solo cuánto papel ocupan."}));
+  kids.push(h("div",{class:"acts"},[
+    mkBtn("Borrar terreno","red",function(){terrBorrar(t);close();toast("Terreno borrado","Deshacer",undo)}),
+    mkBtn("Listo","on",close)
+  ]));
+}
+
+/* ---------- medidas para dibujar (CAD): tabla y DXF ---------- */
+/* el terreno en metros y con el origen de las medidas del plano */
+function terrMeas(D){
+  return terrList().filter(terrOk).map(function(t){
+    var p=t.pts,n=p.length,sides=[],i,a,b;
+    for(i=0;i<n;i++){a=p[i];b=p[(i+1)%n];sides.push({L:dist(a[0],a[1],b[0],b[1])/D.ppm,ang:angDir(b[0]-a[0],b[1]-a[1])})}
+    return{id:t.id,n:t.n||"Terreno",pts:p.map(function(q){return{x:D.X(q[0]),y:D.Y(q[1])}}),sides:sides,area:terrM2(t),per:terrPerPx(p)/D.ppm};
+  });
+}
+function terrSecs(D,flat){
+  return(D.terr||[]).map(function(t){
+    var rows=t.pts.map(function(q,i){
+      var s=t.sides[i];
+      return flat?["E"+(i+1),mf(q.x),mf(q.y),mf(s.L),angTxt(s.ang)]:["E"+(i+1),mpt(q.x,q.y),mf(s.L),angTxt(s.ang)+"°"];
+    });
+    return{k:"terr",title:"Terreno «"+t.n+"» · "+t.pts.length+" esquinas · "+rmA(t.area)+" "+rmAU()+" · perímetro "+mf(t.per),
+      head:flat?["Esquina","X","Y","Lado siguiente","Ángulo (°)"]:["Esquina","(x, y)","Lado siguiente","Ángulo"],al:flat?"lrrrr":"lrrr",rows:rows};
+  });
+}
+function terrDxf(D,line,text,unit){
+  (D.terr||[]).forEach(function(t){
+    var p=t.pts,n=p.length,i,a,b,dx,dy,L,ang,ar=0,nx,ny,c;
+    for(i=0;i<n;i++){a=p[i];b=p[(i+1)%n];ar+=a.x*b.y-b.x*a.y}
+    RM_UK=unit;
+    try{
+      for(i=0;i<n;i++){
+        a=p[i];b=p[(i+1)%n];dx=b.x-a.x;dy=b.y-a.y;L=Math.hypot(dx,dy);
+        line("TERRENO",a.x,a.y,b.x,b.y);
+        if(L>.8){
+          ang=Math.atan2(dy,dx)*180/Math.PI;if(ang>90)ang-=180;else if(ang<=-90)ang+=180;
+          nx=(ar>0?dy:-dy)/L;ny=(ar>0?-dx:dx)/L;            // hacia afuera del terreno
+          text("TERRENO",(a.x+b.x)/2+nx*.25,(a.y+b.y)/2+ny*.25,.12,mf(L,unit),ang,1);
+        }
+      }
+      c=terrCentro(p.map(function(q){return[q.x,q.y]}));
+      text("TERRENO",c.x,c.y,.3,t.n+" "+rmA(t.area)+" "+rmAU(),0,1);
+    }finally{RM_UK=""}
+  });
+}
+
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){
@@ -18148,6 +18619,7 @@ function boot(){
     simPut:function(d){var c=simClean(d);return c?simPut(c):null},simGet:function(id){return UD[id]?JSON.parse(JSON.stringify(UD[id])):null},simLib:function(){return JSON.parse(JSON.stringify(SIM.items))},simDel:simDel,simDup:simDup,
     simParse:simParse,simImport:simImport,simJsonOne:simJsonOne,simJsonCol:simJsonCol,simTemplate:simTemplate,simTpl:function(){return SIM_TPL.map(function(t){return t.id})},simPrims:simPrims,simAi:simAiText,simClean:simClean,simPlan:simPlan,simGrupo:simGrupo,obG:function(){return JSON.parse(JSON.stringify(OB_G))},
     openHojas:openHojas,openFila:openFila,filaParse:filaParse,filaPut:function(t,a){var r=filaPut(t,a);if(r.length)commit();return r},simTplEnsure:simTplEnsure,pipes:function(){return JSON.parse(JSON.stringify(S.pipes||[]))},pipePut:function(k,x1,y1,x2,y2,d,pd){var o=pipeAdd(k,{x:x1,y:y1},{x:x2,y:y2});if(!o)return null;if(d)o.d=d;if(pd!=null)o.pd=pd;pipeClean(o);commit();return o.id},pipeStats:pipeStats,pipeListRows:pipeListRows,pipeText:pipeText,openPipes:openPipes,pipeArm:pipeArm,pipesPDF:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}PIPE_K.forEach(function(P){r[P.k]=g.querySelectorAll('line[stroke="'+P.c+'"]').length});r.arrows=g.querySelectorAll("polygon").length;return r},pipeKinds:function(){return PIPE_K.map(function(q){return q.k})},pipeSnap:function(x,y,k){return pipeSnap({x:x,y:y},null,null,k)},hid:function(){return HID.map(function(d){return d.id})},biIds:function(){return Object.keys(SIM_BI)},
+    terrInfo:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}r.paths=g.querySelectorAll('path[stroke="'+TERR_COL+'"]').length;var D=measData();r.dxf=buildDXF(D,"m");r.secs=measSections(D,false).map(function(q){return q.title});r.csv=measSections(D,true).filter(function(q){return q.k==="terr"}).map(function(q){return{head:q.head,rows:q.rows}});r.pb=planBox();r.pbs=planBox(0,0,0,true);r.fuera=dibujoFuera();return r},
     dzCalc:dzCalc,dzCanto:dzCanto,dzBis:dzBis,dzRun:dzRun,dzClean:dzClean,dzGroups:dzGroups,dzPack:dzPack,dzCsv:dzCsv,dzText:dzText,dzOptText:dzOptText,dzParse:dzParse,dzFmt:dzFmt,dzUnit:dzUnit,dzUnitSet:dzUnitSet,dzKerf:dzKerf,dzKerfSet:dzKerfSet,dzTrim:dzTrim,dzTrimSet:dzTrimSet,dzPlaced:function(){return dzPlacedAll().map(function(a){return{id:a.o.id,t:a.o.t,lab:a.lab}})},dzOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t];return ud&&ud.despiece?dzRunOf(o,ud):null},guia:function(){return DZ_GUIA}
   };
   window.__booted=true;

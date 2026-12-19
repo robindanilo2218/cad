@@ -10,7 +10,7 @@ var onChange=function(){};
    (ppm) y el tamaño de su papel (pw × ph; si no está, 850 × 1100 = carta vertical). Las demás hojas viven completas en
    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
-var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes"];
+var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr"];
 var mosVer={},mosNoShift=false,mosSwapped=false;   // vista de varias hojas: versión de cada hoja, «no corras la vista» y «hubo cambio de hoja»
 function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
 function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
@@ -24,7 +24,7 @@ function curHojaId(st){st=st||S;return st.hojas&&st.hojas[st.cur]?st.hojas[st.cu
 function hojaViews(st){
   st=st||S;
   var sw=function(o){return o.pw>0?o.pw:850},sh=function(o){return o.ph>0?o.ph:1100};
-  if(!st.hojas)return[{i:0,id:"",n:"Nivel 1",act:true,pw:sw(st),ph:sh(st),ppm:st.ppm,nodes:st.nodes,walls:st.walls,wins:st.wins,syms:st.syms,txts:st.txts,dims:st.dims,rooms:st.rooms,objs:st.objs,pipes:st.pipes}];
+  if(!st.hojas)return[{i:0,id:"",n:"Nivel 1",act:true,pw:sw(st),ph:sh(st),ppm:st.ppm,nodes:st.nodes,walls:st.walls,wins:st.wins,syms:st.syms,txts:st.txts,dims:st.dims,rooms:st.rooms,objs:st.objs,pipes:st.pipes,terr:st.terr}];
   return st.hojas.map(function(hj,i){
     var a=i===st.cur,src=a?st:hj,o={i:i,id:hj.id,n:hj.n,act:a,pw:sw(src),ph:sh(src),ppm:src.ppm};
     HKEYS.forEach(function(k){o[k]=src[k]});
@@ -207,6 +207,18 @@ function ensureShape(st){
     st.pipes.forEach(pipeClean);
     if(!st.pipes.length)delete st.pipes;
   }
+  /* terreno (linderos): tres esquinas o más con sus dos números; sin terreno no queda el campo */
+  if(st.terr!==undefined){
+    st.terr=arrOf(st.terr).filter(function(t){return t&&okId(t.id)&&Array.isArray(t.pts)}).slice(0,TERR_MAX);
+    st.terr.forEach(function(t){
+      t.pts=t.pts.slice(0,TERR_PTS).filter(function(q){return Array.isArray(q)&&okN(q[0])&&okN(q[1])&&Math.abs(q[0])<1e6&&Math.abs(q[1])<1e6}).map(function(q){return[q[0],q[1]]});
+      t.n=(typeof t.n==="string"&&t.n.trim())?t.n.trim().slice(0,40):"Terreno";
+      if(t.sd!==0)delete t.sd;
+      if(t.ar!==0)delete t.ar;
+    });
+    st.terr=st.terr.filter(function(t){return t.pts.length>=3});
+    if(!st.terr.length)delete st.terr;
+  }
   st.extras=arrOf(st.extras).filter(function(e){return e&&okId(e.id)&&typeof e.name==="string"});
   st.extras.forEach(function(e){if(!okN(e.qty)||e.qty<1)e.qty=1;e.qty=Math.round(e.qty)});
   if(!st.ticks||typeof st.ticks!=="object"||Array.isArray(st.ticks))st.ticks={};
@@ -267,7 +279,7 @@ function ensureShape(st){
         hj.n=(typeof hj.n==="string"?hj.n.trim():"").slice(0,40)||("Nivel "+(i+1));
         if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
         var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
-          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes};
+          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr};
         ensureShape(t);
         HKEYS.forEach(function(k){hj[k]=t[k]});
         hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);
@@ -516,7 +528,7 @@ function redo(){
    Cada pieza guarda la lista de estados por los que ha pasado. Atrás y Adelante la llevan a otro
    de esos estados sin tocar lo demás; el historial general sigue funcionando aparte. */
 var OH={};
-var OBJCOLL={sym:"syms",win:"wins",wall:"walls",txt:"txts",dim:"dims",obj:"objs",pipe:"pipes"};
+var OBJCOLL={sym:"syms",win:"wins",wall:"walls",txt:"txts",dim:"dims",obj:"objs",pipe:"pipes",ter:"terr"};
 function canon(v){
   if(v===null||typeof v!=="object")return JSON.stringify(v);
   if(Array.isArray(v))return"["+v.map(canon).join(",")+"]";

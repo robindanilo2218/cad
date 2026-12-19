@@ -28,7 +28,7 @@ function measData(){
   var ppm=S.ppm,wl=wallLabs(),vl=winLabs(),refs=computeRefs(),pts=[];
   S.walls.forEach(function(w){var g=wallGeom(w);if(g)pts.push([g.A.x,g.A.y],[g.B.x,g.B.y])});
   var hasWalls=pts.length>0;
-  if(!hasWalls){S.syms.forEach(function(s){pts.push([s.x,s.y])});S.dims.forEach(function(d){pts.push([d.x1,d.y1],[d.x2,d.y2])});(S.pipes||[]).forEach(function(q){pts.push([q.x1,q.y1],[q.x2,q.y2])})}
+  if(!hasWalls){S.syms.forEach(function(s){pts.push([s.x,s.y])});S.dims.forEach(function(d){pts.push([d.x1,d.y1],[d.x2,d.y2])});(S.pipes||[]).forEach(function(q){pts.push([q.x1,q.y1],[q.x2,q.y2])});terrList().forEach(function(t){if(terrOk(t))t.pts.forEach(function(q){pts.push([q[0],q[1]])})})}
   var minX=0,maxX=0,minY=0,maxY=0;
   if(pts.length){
     minX=1e9;maxX=-1e9;minY=1e9;maxY=-1e9;
@@ -68,6 +68,7 @@ function measData(){
   objsList().forEach(function(o){
     D.objs.push({id:o.id,lab:ol[o.id],t:o.t,name:obName(o),x:X(o.x),y:Y(o.y),w:o.w/ppm,h:o.h/ppm,rot:+o.rot||0,ns:o.t==="gra"?obSteps(o):0,fl:!!o.fl});
   });
+  D.terr=terrMeas(D);
   (S.pipes||[]).forEach(function(q){
     D.pipes.push({k:q.k,d:q.d,pd:pipePd(q),x1:X(q.x1),y1:Y(q.y1),x2:X(q.x2),y2:Y(q.y2)});
   });
@@ -98,6 +99,7 @@ function measSections(D,flat){
     head:["Pieza","Tipo","Pared","Desde","Ancho","Alto","Antep.","Resto"],al:"lllrrrrr",
     rows:D.wins.map(function(v){return[v.lab,winKindName({k:v.k}),v.wall,mf(v.desde),mf(v.ancho),mf(v.al),(v.k==="v"||v.k==="f")?mf(v.an):"—",mf(v.resto)]})});
   var rsec=rmSection(flat);if(rsec)sec.push(rsec);
+  terrSecs(D,flat).forEach(function(q){sec.push(q)});
   var osec=obSection(D);if(osec)sec.push(osec);
   sec.push({k:"syms",title:"Símbolos ("+D.syms.length+")",
     head:["Ref.","X","Y","Pared","Dist.","Altura"],al:"lrrlrr",
@@ -258,7 +260,7 @@ function dxfEsc(s){
   }
   return o;
 }
-var DXFLAY=[["TUB_AGUA_FRIA",5],["TUB_AGUA_CALIENTE",1],["TUB_DRENAJE",30],["TUB_PLUVIAL",3],["TUB_VENTILACION",8],["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["FLECHAS",3],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
+var DXFLAY=[["TUB_AGUA_FRIA",5],["TUB_AGUA_CALIENTE",1],["TUB_DRENAJE",30],["TUB_PLUVIAL",3],["TUB_VENTILACION",8],["0",7],["PAREDES_EJE",7],["VENTANAS",3],["PUERTAS",40],["CUARTOS",150],["TERRENO",30],["MUEBLES",140],["TOMAS",1],["LUCES",2],["INTERRUPTORES",6],["TABLERO",4],["EQUIPOS",5],["CAJAS",30],["TACHADOS",9],["COTAS",8],["FLECHAS",3],["TEXTOS",7],["NUMEROS",8],["RECORRIDO",3],["ORIGEN",1]];
 function buildDXF(D,unit){
   var f=MU[unit].f,dec={m:4,cm:3,mm:2,ft:4,"in":3}[unit],ppm=S.ppm,E=[],ex={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   function F(v){var n=v*f;if(Math.abs(n)<Math.pow(10,-dec-1))n=0;return n.toFixed(dec)}
@@ -318,6 +320,8 @@ function buildDXF(D,unit){
   obDxf(D,line,text);
   /* tubería de agua y drenaje: una línea por tramo en la capa de su tipo, con el diámetro junto */
   pipesDxf(D,line,text);
+  /* terreno: los linderos con el largo de cada lado y el nombre con el área */
+  terrDxf(D,line,text,unit);
   /* símbolos: figura simple a tamaño real + su etiqueta (T1, L1, S1…) */
   var LY={t120:"TOMAS",t240:"TOMAS",luz:"LUCES",sw:"INTERRUPTORES",tab:"TABLERO"};
   D.syms.forEach(function(s){

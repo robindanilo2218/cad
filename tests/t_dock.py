@@ -102,6 +102,7 @@ with sync_playwright() as p:
     ok('con la tira cerrada y una herramienta en uso: el icono lleva un punto y sale la etiqueta para soltarla', D()['lv'] == 0 and tool() == 'luz' and api("document.querySelector('#dock .dc[data-cat=ele]').classList.contains('arm')") and R('#dockChip')['d'] == 'block' and 'Luz' in api("document.getElementById('dockChip').textContent"), (D(), tool()))
     c = R('#dockChip'); pg.mouse.click((c['l'] + c['r']) / 2, (c['t'] + c['b']) / 2); pg.wait_for_timeout(250)
     ok('tocar la etiqueta suelta la herramienta y se esconde', tool() == 'select' and R('#dockChip')['d'] == 'none', tool())
+    ok('en Mover (que vive en Dibujo) el lápiz lleva el punto, y ninguna otra categoría', tool() == 'select' and api("document.querySelector('#dock .dc[data-cat=dib]').classList.contains('arm')") and not api("[...document.querySelectorAll('#dock .dc')].some(b=>b.getAttribute('data-cat')!=='dib'&&b.classList.contains('arm'))"), tool())
 
     # ---------- tocar el plano ----------
     api("window.__plano.dockLevel(2,'civ')"); pg.wait_for_timeout(200)

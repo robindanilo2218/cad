@@ -128,6 +128,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Barra mínima para el celular: píldora opaca con engranaje y cinco categorías (Eléctrico, Obra civil, Plomería, Muebles, Dibujo) que se deslizan; cada categoría abre su tira con todo lo suyo; píldora de arriba con Atrás, Adelante, Hojas, Capas, Lista y «Guardar y abrir»; Ajustes › Pantalla (Sola / Mínima / Completa)
 - Vista previa de impresión con zoom fijo (25–300 %, 100 % = papel real), hoja por hoja, papel, escala 1:NN, tamaño de símbolos en el papel y botones Guardar PDF / Compartir / Imprimir
 - Escala de la hoja (1:20 a 1:500, otra escrita de 1:10 a 1:1000, o «Meter todo en la hoja»): el dibujo se achica o se agranda y las medidas no cambian; cada hoja tiene la suya
+- Terreno (linderos): menú ⋯ › «Terreno (linderos)…» u Obra civil › Terreno; frente × fondo y se crea centrado en lo dibujado; línea café de raya y punto con el largo de cada lado por fuera y el nombre con el área (m² y varas²) adentro; arrastrar esquinas, «+» en el medio de cada lado para quebrarlo (terreno en L), arrastrar un lado lo mueve entero; «Esquinas y lados…» con la distancia de cada esquina al 0,0 (con signo menos si queda antes del papel), largo y ángulo de cada lado, mover todo escribiendo cuánto; «Que quepa todo» pone la hoja a la escala redonda en la que entran el terreno y lo dibujado, sin pisar la leyenda; un terreno por hoja, se copia con la hoja, capa «Terreno», sale en el PDF, en las medidas para dibujar y en el DXF (capa TERRENO)
+- Barra mínima: el lápiz (Dibujo) también lleva el puntito en Mover, para saber en qué categoría estás
 - Muebles con despiece: selector «Con despiece» (plantillas y mis muebles, con sus piezas antes de poner), «Clonar y editar» en el mueble puesto y en la biblioteca, despiece corto en la ficha de Mis símbolos, «Diseñar» y «Despiece plano» en la tira Muebles
 - Barra mínima sin columna de botones a la derecha: zoom, ver todo, 0,0, cuadrícula y tamaño fijo pasan a la tira del engranaje; solo se asoma «Volver a la hoja» cuando te sales
 - «Guardar y abrir»: una ventana con pestañas Guardar (versión con nombre, archivo .json o texto, vista previa e imprimir, Compartir) y Abrir (archivo, versiones, pegar texto, plano en blanco o de ejemplo); reemplaza el menú largo ⋯ en la barra mínima
@@ -154,7 +156,6 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Siguiente: lo que pediste
 
-- Terreno: linderos con medidas y la distancia del 0,0 a su esquina
 - Techo a una o dos aguas en el cálculo de bajadas (altura en el primer borde y al centro)
 - Tubo siguiendo las paredes en vez de cruzar por el medio de la habitación
 

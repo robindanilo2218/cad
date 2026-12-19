@@ -236,6 +236,18 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Terreno (linderos)
+
+- Menú ⋯ › «Terreno (linderos)…» (o Obra civil › Terreno en la barra mínima): escribes el frente y el fondo y se crea el terreno, centrado en lo que ya dibujaste
+- Es una línea café de raya y punto, con el largo de cada lado por fuera y el nombre con el área adentro (en m² y, en metros, también en varas²); el nombre se corre al hueco libre para no escribir encima de la casa
+- Puede ser más grande que la hoja: lo que no cabe queda fuera del papel; «Que quepa todo» pone la hoja a la escala redonda en la que entran el terreno y todo lo dibujado, sin pisar la leyenda de abajo
+- Con el dedo: arrastra una esquina para moverla, toca el «+» del medio de un lado y arrástralo para quebrarlo (terreno en L o con más esquinas), arrastra un lado para mover el terreno entero
+- «Esquinas y lados…»: a cuánto está cada esquina del 0,0 (la esquina de arriba a la izquierda del papel; con signo menos si queda antes), el largo y el ángulo de cada lado, y mover todo escribiendo cuánto; también apagas los números de los lados o el nombre
+- Un terreno por hoja: se copia con la hoja y tiene su capa «Terreno» (ocultar o bloquear en Capas)
+- Sale en el PDF, en las medidas para dibujar (tabla con X, Y, lado siguiente y ángulo de cada esquina) y en el DXF (capa TERRENO)
+
+---
+
 ## Diseñar símbolos y muebles
 
 - Menú ⋯ › «Diseñar símbolos y muebles…» abre tu biblioteca

@@ -28,6 +28,7 @@ var DKI={
   ver:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   aju:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   caj:'<path d="M4 4h16v16H4z"/><path d="M4 15h16M12 15v5"/>',
+  ter:'<path d="M3.5 8.5L11 4l9.5 3.5-1.5 11L6 20z"/><path d="M9.5 14.5v-3l2.5-2 2.5 2v3z"/>',
   fot:'<path d="M4 5h16v14H4z"/><path d="M4 15l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.2"/>',
   ayu:'<circle cx="12" cy="12" r="8"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 2M12 16.6v.2"/>',
   dz:'<path d="M4 4h16v6H4zM4 12h7v8H4zM13 12h7v8h-7z"/>',
@@ -109,6 +110,7 @@ function dkData(cat){
       ["wall","room","win","door"].map(dkT).concat([dkO("gra")]),
       ["cro","crr","caja","reg"].filter(ex).map(dkT),
       [dkA("Cuartos",DKI.cua,function(){roomsDlg()}),
+       dkA("Terreno",DKI.ter,function(){openTerreno()}),
        dkA("Machotes",DKI.mac,function(){openMachotes()}),
        dkA("Machote IA",DKI.ia,function(){openFacil()})]
     ];
@@ -300,7 +302,7 @@ function dockSync(){
   if(app){app.classList.toggle("dkt",on&&!!DK.top);app.classList.toggle("dk",dk);app.classList.toggle("dkz",dk&&!fdEdit)}
   DKEL.dock.setAttribute("data-lv",String(DK.lv));
   DKEL.strip.classList.toggle("on",open);
-  ow=TOOL!=="select"?(DKMAP[TOOL]||""):"";
+  ow=DKMAP[TOOL]||"";                 // también en «Mover» (está en Dibujo): el icono de la categoría de la herramienta en uso siempre lleva el punto
   bs=DKEL.dock.querySelectorAll(".dc");
   for(i=0;i<bs.length;i++){
     t=bs[i].getAttribute("data-cat");

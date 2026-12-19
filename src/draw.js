@@ -153,6 +153,7 @@ function drawPlan(g,screen){
   drawGrid(g,screen);
   var refs=computeRefs();
   var glr=layer("room");if(glr)drawRoomsTint(glr,screen);
+  if(terrAny()){var glt=layer("ter");if(glt)drawTerr(glt)}          // el terreno va debajo de todo
   /* en pantalla las capas ocultas no se dibujan y las bloqueadas se ven tenues; al exportar sale todo completo */
   function layer(k){
     if(!screen)return g;
@@ -187,6 +188,7 @@ function drawPlan(g,screen){
   if(S.pipes&&S.pipes.length)PIPE_K.forEach(function(P){gl=layer("tub"+P.k);if(gl)drawPipes(gl,P.k)});
   gl=layer("dim");if(gl)each(gl,"dim",S.dims.filter(function(d){return!d.ar}),function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
+  if(terrAny()){gl=layer("ter");if(gl)drawTerrLabels(gl)}
   gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
   gl=layer("rec");if(gl)drawRecorrido(gl,screen);
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show,screen);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim,screen)}
