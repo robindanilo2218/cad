@@ -4,15 +4,15 @@
    · Tamaño de todo el plano (Ajustes › Símbolos): todos a la vez (S.par.ss). Se guarda con el plano y sale igual en el PDF.
    · Tamaño de un tipo (S.par.ty): todos los tomas, todos los interruptores… (los botones «−» y «+» de la barra, en «Su tipo»).
    · Tamaño de uno solo (ts): botón «Este». El de una pieza manda sobre el de su tipo; «Su tipo» le quita el suyo.
-   · Tamaño fijo al hacer zoom (Ajustes, en este aparato, lo normal): en pantalla los símbolos y sus letras no crecen al acercarte
-     (se separan unos de otros) y al alejarte NO se achican: bajan solo hasta el 60 % del tamaño elegido y ahí se quedan. Los que
-     ya no caben salen de su punto con una flecha (senala.js) y, si quedan muchos juntos, cada uno es una marca simple en su punto
-     exacto (toma ⌀, interruptor S, luz ⊕…). Con «Crecen con el plano» sí se achican con el plano y, cuando quedarían de menos de
-     7 px, también quedan en marca.
+   · Tamaño fijo al hacer zoom (Ajustes, en este aparato, lo normal): en pantalla los símbolos y sus letras miden siempre lo que
+     elegiste, con el zoom que sea: ni crecen al acercarte (se separan unos de otros) ni se achican al alejarte. Los que se estorban
+     salen de su punto con una flecha (senala.js) y, si quedan muchos juntos, cada uno es una marca simple en su punto exacto
+     (toma ⌀, interruptor S, luz ⊕…). Con «Crecen con el plano» sí crecen y se achican con el plano y, cuando quedarían de menos
+     de 7 px, también quedan en marca.
    El PDF, la lista y las otras hojas que se ven al lado siempre salen al tamaño del plano, no al fijo de pantalla. */
 var TS_LIST=[.3,.4,.5,.6,.7,.8,.9,1,1.15,1.3,1.5,1.75,2,2.5,3],SS_LIST=[.5,.6,.7,.8,.9,1,1.2,1.5];
 var SFKEY=KEY+"-simfijo",sfV=null;
-var SF_REF=.85,SF_MIN=.7,SM_PX=7;   // zoom desde el que dejan de crecer (miden .85 de su tamaño normal en pantalla) · hasta qué parte de ese tamaño bajan al alejar (.7 → el 60 % del normal) y de ahí no pasan · px de pantalla debajo de los cuales queda la marca
+var SF_REF=.85,SM_PX=7;   // cuánto miden en pantalla, con cualquier zoom (.85 de su tamaño normal: con 3 m de ancho a la vista, un toma ≈ 14 cm) · px de pantalla debajo de los cuales queda la marca
 var SYMW=[],SYMK=0,tsScope="t",tszOpen=false;
 function sfOn(){
   if(sfV==null){try{sfV=localStorage.getItem(SFKEY)}catch(_){}sfV=sfV==="0"?"0":"1"}
@@ -25,9 +25,9 @@ function symSs(){var v=S.par&&S.par.ss;return tsOk(v)?v:1}
 function symTipo(t){var ty=S.par&&S.par.ty,v=ty&&ty[t];return tsOk(v)?v:1}
 function symTy(s){return tsOk(s.ts)?s.ts:symTipo(s.t)}
 function symKn(s){return symTy(s)*symSs()}
-/* cuánto se escala el dibujo (en unidades del plano) para que en pantalla mida lo mismo: de .85 en pantalla cuando el zoom es de .85 o más;
-   entre .85 y .6 sigue al plano; con más alejado se queda en .6 (60 % del normal) y no baja más: los que no caben salen con flecha */
-function symKf(){return Math.min(SF_REF/view.k,Math.max(1,SF_MIN*SF_REF/view.k))}
+/* cuánto se escala el dibujo (en unidades del plano) para que en pantalla mida siempre lo mismo (.85 de su tamaño normal), con el zoom que sea:
+   el tamaño que elegiste no cambia al acercar ni al alejar; si se estorban, los que no caben salen con flecha (senala.js) */
+function symKf(){return SF_REF/view.k}
 function symKd(s){return symKn(s)*(sfOn()?symKf():1)}
 function symBoxMax(s){var b=symBoxBase(s);return Math.max(b[2]-b[0],b[3]-b[1])}
 /* medio lado del dibujo como se ve ahora, y hasta dónde llega el toque para elegirlo */

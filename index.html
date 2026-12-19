@@ -1554,10 +1554,10 @@ function openAjustes(){
     return mkBtn(tsPct(v),"mini"+(Math.abs(symSs()-v)<.004?" on":""),function(){ssSet(v);openAjustes()},"Todos los símbolos al "+tsPct(v)+" de su tamaño");
   })));
   kids.push(seg("Símbolos al acercar o alejar (en este aparato)",[
-    mkBtn("Tamaño fijo","mini"+(sfOn()?" on":""),function(){sfSet(true);render();openAjustes()},"Los símbolos no crecen al acercarte (se separan) y al alejarte no se hacen chiquitos: bajan hasta el 60 % de su tamaño y los que no caben salen de su punto con una flecha"),
+    mkBtn("Tamaño fijo","mini"+(sfOn()?" on":""),function(){sfSet(true);render();openAjustes()},"Los símbolos miden siempre lo que elegiste, con cualquier zoom: los que se estorban entre sí salen de su punto con una flecha"),
     mkBtn("Crecen con el plano","mini"+(!sfOn()?" on":""),function(){sfSet(false);render();openAjustes()},"Los símbolos crecen y se achican junto con el plano, como en el papel")
   ]));
-  kids.push(h("p",{class:"fine",text:"El de un símbolo o de todos los de un tipo se cambia con el ícono ⤢ de su barra, al tocarlo. Con «Tamaño fijo», al alejar los símbolos no se hacen chiquitos: los que no caben salen con una flecha a su punto exacto (y si hay muchos juntos quedan como una marca). El PDF sale siempre con el tamaño del plano."}));
+  kids.push(h("p",{class:"fine",text:"El de un símbolo o de todos los de un tipo se cambia con el ícono ⤢ de su barra, al tocarlo. Con «Tamaño fijo» los símbolos miden siempre lo mismo, acerques o alejes el zoom: los que se estorban salen con una flecha a su punto exacto (y si hay muchos juntos quedan como una marca). El PDF sale siempre con el tamaño del plano."}));
   kids.push(seg("Flechas que señalan solas (en este aparato)",[
     mkBtn("Automáticas","mini"+(snOn()?" on":""),function(){snSet(true);render();openAjustes()},"Cuando varios símbolos no caben en la vista, salen aparte con una flecha a su punto exacto"),
     mkBtn("Apagadas","mini"+(!snOn()?" on":""),function(){snSet(false);render();openAjustes()},"Los símbolos se quedan donde están, aunque se encimen")
@@ -7205,7 +7205,7 @@ function openHelp(){
   d.appendChild(h("div",{class:"box"},[h("h3",{text:"Cómo se usa"}),h("ul",{class:"help"},[
     li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),
     li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso, medidor y, en «Motores y granja», motor monofásico y trifásico, mezcladora de masa, molino de maíz, picadora de zacate y mezcladora de alimento."),
-    li("Tamaño de los símbolos: ","toca un símbolo y el ícono ⤢ de su barra: con «−» y «+», «Su tipo» cambia todos los de ese tipo (todos los tomas, por ejemplo) y «Este» solo ese. En ⋯ › Ajustes cambias el tamaño de todo el plano y eliges «Tamaño fijo»: así no crecen al acercar el zoom (se separan) y al alejar no se hacen chiquitos: bajan hasta el 60 % del tamaño que elegiste, los que no caben salen de su punto con una flecha y, si hay muchos juntos, quedan como una marca en su punto. La cruz fina que sale al tocarlo es su punto exacto. El PDF sale con el tamaño del plano."),
+    li("Tamaño de los símbolos: ","toca un símbolo y el ícono ⤢ de su barra: con «−» y «+», «Su tipo» cambia todos los de ese tipo (todos los tomas, por ejemplo) y «Este» solo ese. En ⋯ › Ajustes cambias el tamaño de todo el plano y eliges «Tamaño fijo»: así miden siempre lo que elegiste, con cualquier zoom; los que se estorban salen de su punto con una flecha y, si hay muchos juntos, quedan como una marca en su punto. La cruz fina que sale al tocarlo es su punto exacto. El PDF sale con el tamaño del plano."),
     li("Motores y granja: ","elige el motor, ponle sus hp y cómo se alimenta en su tarjeta (1 fase 230 V o 115 V, o 3 fases con variador, convertidor rotativo o estático). En Cargas ves la corriente, el cable, la pastilla, el desconectador y la sobrecarga que pide el NEC. Para una granja o un corral aparte, haz otra hoja con su tablero, tócalo y marca «Edificio aparte» con los metros desde el medidor: sale su alimentador y la demanda del servicio. «Normas y cálculos» en el menú ⋯ explica cada regla."),
     li("Pared y medida: ","elige Pared o Medida y arrastra de un punto a otro."),
     li("Flechas: ","elige «Flecha» (al final de la barra de abajo) y arrastra de donde sale a donde apunta. Con la flecha elegida, el rombo del medio la dobla (curva, o onda como la de un marcador), y cambias la punta, el color, el grosor y la nota. Va en su propia capa y sale en el PDF."),
@@ -14426,15 +14426,15 @@ function ejDraw(g,d,px,lu){
    · Tamaño de todo el plano (Ajustes › Símbolos): todos a la vez (S.par.ss). Se guarda con el plano y sale igual en el PDF.
    · Tamaño de un tipo (S.par.ty): todos los tomas, todos los interruptores… (los botones «−» y «+» de la barra, en «Su tipo»).
    · Tamaño de uno solo (ts): botón «Este». El de una pieza manda sobre el de su tipo; «Su tipo» le quita el suyo.
-   · Tamaño fijo al hacer zoom (Ajustes, en este aparato, lo normal): en pantalla los símbolos y sus letras no crecen al acercarte
-     (se separan unos de otros) y al alejarte NO se achican: bajan solo hasta el 60 % del tamaño elegido y ahí se quedan. Los que
-     ya no caben salen de su punto con una flecha (senala.js) y, si quedan muchos juntos, cada uno es una marca simple en su punto
-     exacto (toma ⌀, interruptor S, luz ⊕…). Con «Crecen con el plano» sí se achican con el plano y, cuando quedarían de menos de
-     7 px, también quedan en marca.
+   · Tamaño fijo al hacer zoom (Ajustes, en este aparato, lo normal): en pantalla los símbolos y sus letras miden siempre lo que
+     elegiste, con el zoom que sea: ni crecen al acercarte (se separan unos de otros) ni se achican al alejarte. Los que se estorban
+     salen de su punto con una flecha (senala.js) y, si quedan muchos juntos, cada uno es una marca simple en su punto exacto
+     (toma ⌀, interruptor S, luz ⊕…). Con «Crecen con el plano» sí crecen y se achican con el plano y, cuando quedarían de menos
+     de 7 px, también quedan en marca.
    El PDF, la lista y las otras hojas que se ven al lado siempre salen al tamaño del plano, no al fijo de pantalla. */
 var TS_LIST=[.3,.4,.5,.6,.7,.8,.9,1,1.15,1.3,1.5,1.75,2,2.5,3],SS_LIST=[.5,.6,.7,.8,.9,1,1.2,1.5];
 var SFKEY=KEY+"-simfijo",sfV=null;
-var SF_REF=.85,SF_MIN=.7,SM_PX=7;   // zoom desde el que dejan de crecer (miden .85 de su tamaño normal en pantalla) · hasta qué parte de ese tamaño bajan al alejar (.7 → el 60 % del normal) y de ahí no pasan · px de pantalla debajo de los cuales queda la marca
+var SF_REF=.85,SM_PX=7;   // cuánto miden en pantalla, con cualquier zoom (.85 de su tamaño normal: con 3 m de ancho a la vista, un toma ≈ 14 cm) · px de pantalla debajo de los cuales queda la marca
 var SYMW=[],SYMK=0,tsScope="t",tszOpen=false;
 function sfOn(){
   if(sfV==null){try{sfV=localStorage.getItem(SFKEY)}catch(_){}sfV=sfV==="0"?"0":"1"}
@@ -14447,9 +14447,9 @@ function symSs(){var v=S.par&&S.par.ss;return tsOk(v)?v:1}
 function symTipo(t){var ty=S.par&&S.par.ty,v=ty&&ty[t];return tsOk(v)?v:1}
 function symTy(s){return tsOk(s.ts)?s.ts:symTipo(s.t)}
 function symKn(s){return symTy(s)*symSs()}
-/* cuánto se escala el dibujo (en unidades del plano) para que en pantalla mida lo mismo: de .85 en pantalla cuando el zoom es de .85 o más;
-   entre .85 y .6 sigue al plano; con más alejado se queda en .6 (60 % del normal) y no baja más: los que no caben salen con flecha */
-function symKf(){return Math.min(SF_REF/view.k,Math.max(1,SF_MIN*SF_REF/view.k))}
+/* cuánto se escala el dibujo (en unidades del plano) para que en pantalla mida siempre lo mismo (.85 de su tamaño normal), con el zoom que sea:
+   el tamaño que elegiste no cambia al acercar ni al alejar; si se estorban, los que no caben salen con flecha (senala.js) */
+function symKf(){return SF_REF/view.k}
 function symKd(s){return symKn(s)*(sfOn()?symKf():1)}
 function symBoxMax(s){var b=symBoxBase(s);return Math.max(b[2]-b[0],b[3]-b[1])}
 /* medio lado del dibujo como se ve ahora, y hasta dónde llega el toque para elegirlo */
@@ -14949,7 +14949,7 @@ function snLayout(){
   var hs=[];
   sel.forEach(function(c){c.forEach(function(m){hs.push(Math.max(m.hx,m.hy))})});
   hs.sort(function(a,b){return a-b});
-  var R=clamp(hs[hs.length>>1]*1.55+3,SN_RMIN,SN_R);      // símbolos chicos (de lejos): burbujas chicas
+  var R=clamp(hs[hs.length>>1]*1.25+3,SN_RMIN,SN_R);      // la burbuja es poco más grande que el símbolo (con ellos del mismo tamaño en todo zoom): burbujas chicas si los símbolos son chicos
   var ctx={bub:[],arr:[],pts:[],R:R,obs:its.filter(function(m){return!inG[m.id]})},out=[];
   sel.forEach(function(c){c.forEach(function(m){ctx.pts.push(m)})});
   sel.forEach(function(c){snPlace(c,ctx).forEach(function(m){out.push(m)})});

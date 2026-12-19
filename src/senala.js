@@ -112,7 +112,7 @@ function snLayout(){
   var hs=[];
   sel.forEach(function(c){c.forEach(function(m){hs.push(Math.max(m.hx,m.hy))})});
   hs.sort(function(a,b){return a-b});
-  var R=clamp(hs[hs.length>>1]*1.55+3,SN_RMIN,SN_R);      // símbolos chicos (de lejos): burbujas chicas
+  var R=clamp(hs[hs.length>>1]*1.25+3,SN_RMIN,SN_R);      // la burbuja es poco más grande que el símbolo (con ellos del mismo tamaño en todo zoom): burbujas chicas si los símbolos son chicos
   var ctx={bub:[],arr:[],pts:[],R:R,obs:its.filter(function(m){return!inG[m.id]})},out=[];
   sel.forEach(function(c){c.forEach(function(m){ctx.pts.push(m)})});
   sel.forEach(function(c){snPlace(c,ctx).forEach(function(m){out.push(m)})});

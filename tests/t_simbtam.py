@@ -114,12 +114,10 @@ with sync_playwright() as p:
     view(250, 330, 8)
     m8 = mat(wr('s1')['t'])
     ok('con mucho zoom sigue igual', near(m8[0] * 8, .85, .01), m8)
-    view(250, 330, .5)
-    m5 = mat(wr('s1')['t'])
-    ok('al alejar no se achican: a zoom .5 siguen midiendo el 60 %% de su tamaño en pantalla (.595), no la mitad', m5 and near(m5[0] * .5, .595, .01), m5)
-    view(250, 330, .7)
-    t7 = wr('s1')['t']
-    ok('entre el 60 % y el 85 % del zoom siguen al plano (sin escala extra)', t7 is None or near(mat(t7)[0], 1, .001), t7)
+    enp = []
+    for kz in (.5, .7, 1, 2, 5):
+        view(250, 330, kz); mz = mat(wr('s1')['t']); enp.append((kz, round(mz[0] * kz, 3) if mz else None))
+    ok('con cualquier zoom (.5, .7, 1, 2, 5) miden en pantalla exactamente lo mismo: el 85 % de su tamaño normal', all(v is not None and near(v, .85, .005) for _, v in enp), enp)
 
     # ---------- 6) zoom lejos
     far = plan(); far['pw'] = 3700; far['ph'] = 3000
@@ -128,8 +126,8 @@ with sync_playwright() as p:
     kk = e.st()['view']['k']
     ok('con papel grande se puede alejar mucho (zoom %.2f)' % kk, kk < .12, kk)
     k6 = K('s1'); m6 = mat(wr('s1')['t'])
-    ok('«Tamaño fijo»: muy lejos (%.2f) el símbolo no se hace chiquito ni marca: mide el 60 %% de su tamaño en pantalla y sigue en su punto' % kk,
-       not k6['mark'] and m6 and near(m6[0] * kk, .595, .01) and near(m6[0] * 200 + m6[2], 200, .1) and near(m6[0] * 300 + m6[3], 300, .1), (kk, k6['mark'], m6))
+    ok('«Tamaño fijo»: muy lejos (%.2f) el símbolo mide lo mismo que de cerca (.85), no es marca y sigue en su punto' % kk,
+       not k6['mark'] and m6 and near(m6[0] * kk, .85, .005) and near(m6[0] * 200 + m6[2], 200, .1) and near(m6[0] * 300 + m6[3], 300, .1), (kk, k6['mark'], m6))
     sin = [(t, K('s%d' % i)['mark']) for t, i in (('sw', 3), ('luz', 4), ('tab', 5), ('mot3', 7))]
     ok('ningún tipo se vuelve marca', not any(m for _, m in sin), sin)
     ok('su toque tampoco se hace chiquito (al menos 18 px de pantalla)', K('s1')['hit'] * kk >= 17.9, K('s1'))

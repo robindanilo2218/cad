@@ -223,10 +223,10 @@ function openAjustes(){
     return mkBtn(tsPct(v),"mini"+(Math.abs(symSs()-v)<.004?" on":""),function(){ssSet(v);openAjustes()},"Todos los símbolos al "+tsPct(v)+" de su tamaño");
   })));
   kids.push(seg("Símbolos al acercar o alejar (en este aparato)",[
-    mkBtn("Tamaño fijo","mini"+(sfOn()?" on":""),function(){sfSet(true);render();openAjustes()},"Los símbolos no crecen al acercarte (se separan) y al alejarte no se hacen chiquitos: bajan hasta el 60 % de su tamaño y los que no caben salen de su punto con una flecha"),
+    mkBtn("Tamaño fijo","mini"+(sfOn()?" on":""),function(){sfSet(true);render();openAjustes()},"Los símbolos miden siempre lo que elegiste, con cualquier zoom: los que se estorban entre sí salen de su punto con una flecha"),
     mkBtn("Crecen con el plano","mini"+(!sfOn()?" on":""),function(){sfSet(false);render();openAjustes()},"Los símbolos crecen y se achican junto con el plano, como en el papel")
   ]));
-  kids.push(h("p",{class:"fine",text:"El de un símbolo o de todos los de un tipo se cambia con el ícono ⤢ de su barra, al tocarlo. Con «Tamaño fijo», al alejar los símbolos no se hacen chiquitos: los que no caben salen con una flecha a su punto exacto (y si hay muchos juntos quedan como una marca). El PDF sale siempre con el tamaño del plano."}));
+  kids.push(h("p",{class:"fine",text:"El de un símbolo o de todos los de un tipo se cambia con el ícono ⤢ de su barra, al tocarlo. Con «Tamaño fijo» los símbolos miden siempre lo mismo, acerques o alejes el zoom: los que se estorban salen con una flecha a su punto exacto (y si hay muchos juntos quedan como una marca). El PDF sale siempre con el tamaño del plano."}));
   kids.push(seg("Flechas que señalan solas (en este aparato)",[
     mkBtn("Automáticas","mini"+(snOn()?" on":""),function(){snSet(true);render();openAjustes()},"Cuando varios símbolos no caben en la vista, salen aparte con una flecha a su punto exacto"),
     mkBtn("Apagadas","mini"+(!snOn()?" on":""),function(){snSet(false);render();openAjustes()},"Los símbolos se quedan donde están, aunque se encimen")
