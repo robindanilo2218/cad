@@ -1,7 +1,10 @@
 /* ================= TAMAÑO DE LOS SÍMBOLOS =================
    Cada símbolo tiene un punto (su centro) y un dibujo que se escala alrededor de ese punto: achicarlo, agrandarlo o cambiar
    el zoom nunca lo mueve. Es lo que hace el CAD con los símbolos «anotativos»: tamaño propio, anclado en su punto de inserción.
-   · Tamaño de todo el plano (Ajustes › Símbolos): todos a la vez (S.par.ss). Se guarda con el plano y sale igual en el PDF.
+   · Tamaño de todo el plano: todos a la vez (S.par.ss), con «Todos» en la fila del ícono ⤢ de la barra (lo normal) o en Ajustes ›
+     Símbolos. Se guarda con el plano y sale igual en el PDF. Si el plano no trae uno, vale el normal del aparato: 50 % en el
+     celular, 70 % en una laptop de 15″ o tableta y 100 % en un monitor grande.
+   · El candado (a la derecha, junto al zoom) fija el tamaño (lo normal) o lo suelta para que crezcan con el plano.
    · Tamaño de un tipo (S.par.ty): todos los tomas, todos los interruptores… (los botones «−» y «+» de la barra, en «Su tipo»).
    · Tamaño de uno solo (ts): botón «Este». El de una pieza manda sobre el de su tipo; «Su tipo» le quita el suyo.
    · Tamaño fijo al hacer zoom (Ajustes, en este aparato, lo normal): en pantalla los símbolos y sus letras miden siempre lo que
@@ -11,17 +14,39 @@
      de 7 px, también quedan en marca.
    El PDF, la lista y las otras hojas que se ven al lado siempre salen al tamaño del plano, no al fijo de pantalla. */
 var TS_LIST=[.3,.4,.5,.6,.7,.8,.9,1,1.15,1.3,1.5,1.75,2,2.5,3],SS_LIST=[.5,.6,.7,.8,.9,1,1.2,1.5];
-var SFKEY=KEY+"-simfijo",sfV=null;
+var SFKEY=KEY+"-simfijo",sfV=null,SSDKEY=KEY+"-ssdef",ssdV=null;
 var SF_REF=.85,SM_PX=7;   // cuánto miden en pantalla, con cualquier zoom (.85 de su tamaño normal: con 3 m de ancho a la vista, un toma ≈ 14 cm) · px de pantalla debajo de los cuales queda la marca
-var SYMW=[],SYMK=0,tsScope="t",tszOpen=false;
+var SYMW=[],SYMK=0,tsScope="a",tszOpen=false;   // a = todos los símbolos · t = su tipo · e = este solo
 function sfOn(){
   if(sfV==null){try{sfV=localStorage.getItem(SFKEY)}catch(_){}sfV=sfV==="0"?"0":"1"}
   return sfV==="1";
 }
-function sfSet(on){sfV=on?"1":"0";try{localStorage.setItem(SFKEY,sfV)}catch(_){}}
+function sfSet(on){sfV=on?"1":"0";try{localStorage.setItem(SFKEY,sfV)}catch(_){}lockSync()}
+/* el candado (a la derecha, junto al zoom): fija el tamaño de los símbolos o los suelta para que crezcan con el plano */
+function lockSync(){
+  var b=$("zLock");if(!b)return;
+  var on=sfOn(),p=$("zLockA"),t=on?"Tamaño fijo: los símbolos miden lo mismo con cualquier zoom (toca para soltarlos)":"Los símbolos crecen con el plano (toca para fijar su tamaño)";
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.title=t;b.setAttribute("aria-label",t);
+  if(p)p.setAttribute("d",on?"M8 11V8a4 4 0 0 1 8 0v3":"M8 11V8a4 4 0 0 1 7.6-1.6");
+}
+function lockToggle(){
+  sfSet(!sfOn());render();
+  toast(sfOn()?"Tamaño fijo: los símbolos miden lo mismo con cualquier zoom":"Los símbolos crecen y se achican con el plano");
+}
 function tsOk(v){return typeof v==="number"&&v>=.3&&v<=3}
 /* el tamaño de todo el plano, el de su tipo (o el suyo propio) y el de pantalla */
-function symSs(){var v=S.par&&S.par.ss;return tsOk(v)?v:1}
+/* el tamaño de todo el plano cuando no se eligió otro, según la pantalla (su lado corto, en px de pantalla): celular (menos de 600) 50 %,
+   tableta o laptop de 15″ (menos de 1000) 70 %, monitor grande 100 %. Así, con la hoja entera a la vista, cada símbolo mide lo mismo
+   respecto al plano en todos. La llave «-ssdef» del aparato lo fija (las pruebas la usan para trabajar siempre al 100 %) */
+function ssAuto(){var m=0;try{m=Math.min(screen.width,screen.height)}catch(_){}return!(m>0)?1:(m<600?.5:(m<1000?.7:1))}
+function ssDef(){
+  if(ssdV==null){
+    var n=NaN;try{n=parseFloat(localStorage.getItem(SSDKEY))}catch(_){}
+    ssdV=tsOk(n)?n:ssAuto();
+  }
+  return ssdV;
+}
+function symSs(){var v=S.par&&S.par.ss;return tsOk(v)?v:ssDef()}
 function symTipo(t){var ty=S.par&&S.par.ty,v=ty&&ty[t];return tsOk(v)?v:1}
 function symTy(s){return tsOk(s.ts)?s.ts:symTipo(s.t)}
 function symKn(s){return symTy(s)*symSs()}
@@ -123,44 +148,52 @@ function tsSetEste(list,v){
 }
 function tsQuitar(list){list.forEach(function(s){delete s.ts})}
 function ssSet(v){
-  if(Math.abs(v-1)<.004)delete S.par.ss;else S.par.ss=Math.round(v*100)/100;
+  if(Math.abs(v-ssDef())<.004)delete S.par.ss;else S.par.ss=Math.round(v*100)/100;
   commit();render();
 }
 /* el botón de la barra que abre o cierra la fila de tamaño: un ícono chico (flechas en diagonal) para no gastar otra fila en el teléfono;
    se queda como lo dejes, igual que «Ajustar» */
 function symSizeToggle(){
-  var b=mkBtn("","sq szb"+(tszOpen?" on":""),function(){tszOpen=!tszOpen;renderInsp();ensureVisible()},"Tamaño del símbolo: más chico o más grande"),
+  var b=mkBtn("","sq szb"+(tszOpen?" on":""),function(){tszOpen=!tszOpen;renderInsp();ensureVisible()},"Tamaño de los símbolos: más chicos o más grandes"),
       sv=el(b,"svg",{width:18,height:18,viewBox:"0 0 18 18","aria-hidden":"true",focusable:"false"});
   el(sv,"path",{d:"M3.5 14.5L14.5 3.5M9 3.5H14.5V9M3.5 9V14.5H9",fill:"none",stroke:"currentColor","stroke-width":1.9,"stroke-linecap":"round","stroke-linejoin":"round"});
-  b.title="Tamaño del símbolo";
+  b.title="Tamaño de los símbolos";
   return b;
 }
-/* la fila «Tamaño» de la barra de un símbolo */
+/* la fila «Tamaño» de la barra de un símbolo: «Todos» (lo normal) cambia el tamaño de todo el plano, «Su tipo» el de todos los de ese tipo
+   (todos los tomas, por ejemplo) y «Este» solo el de ese */
 function symSizeInsp(box,o){
-  var own=tsOk(o.ts),sc=(own||tsScope==="e")?"e":"t",v=symTy(o),row=h("div",{class:"tsz"},[h("span",{text:"Tamaño"})]);
+  var sc=tsScope==="a"?"a":((tsOk(o.ts)||tsScope==="e")?"e":"t"),v=sc==="a"?symSs():symTy(o),row=h("div",{class:"tsz","aria-label":"Tamaño de los símbolos",role:"group"});
   function put(nv){
     var c=selObj();if(!c)return;
+    if(sc==="a"){ssSet(nv);return}
     if(sc==="t")tsSetTipo(c.t,nv);else tsSetEste([c],nv);
     commit();
   }
-  row.appendChild(mkBtn("−","sq",function(){put(tsNext(v,-1))},"Símbolo más chico"));
+  row.appendChild(mkBtn("−","sq",function(){put(tsNext(v,-1))},"Símbolos más chicos"));
   row.appendChild(h("b",{class:"tszv",text:tsPct(v)}));
-  row.appendChild(mkBtn("+","sq",function(){put(tsNext(v,1))},"Símbolo más grande"));
-  row.appendChild(mkBtn("Este","mini"+(sc==="e"?" on":""),function(){tsScope="e";renderInsp()},"Cambiar el tamaño solo de este símbolo"));
-  row.appendChild(mkBtn("Su tipo","mini"+(sc==="t"?" on":""),function(){
+  row.appendChild(mkBtn("+","sq",function(){put(tsNext(v,1))},"Símbolos más grandes"));
+  row.appendChild(mkBtn("Todos","mini"+(sc==="a"?" on":""),function(){tsScope="a";renderInsp()},"Cambiar el tamaño de todos los símbolos del plano"));
+  row.appendChild(mkBtn("Tipo","mini"+(sc==="t"?" on":""),function(){
     tsScope="t";var c=selObj();
     if(c&&tsOk(c.ts)){tsQuitar([c]);commit()}else renderInsp();
-  },"Cambiar el tamaño de todos los de este tipo (este también)"));
+  },"Cambiar el tamaño de todos los símbolos de este tipo (todos los tomas, por ejemplo)"));
+  row.appendChild(mkBtn("Este","mini"+(sc==="e"?" on":""),function(){tsScope="e";renderInsp()},"Cambiar el tamaño solo de este símbolo"));
   box.appendChild(row);
 }
-/* y la de varios símbolos elegidos: cada uno sube o baja un paso desde el suyo */
+/* y la de varios símbolos elegidos: «Todos» (lo normal) cambia el de todo el plano; «Los elegidos», cada uno sube o baja un paso desde el suyo */
 function symSizeMulti(box,list){
   var ss=list();if(!ss.length)return;
-  var v0=symTy(ss[0]),igual=ss.every(function(s){return Math.abs(symTy(s)-v0)<.004});
-  function put(dir){list().forEach(function(s){tsSetEste([s],tsNext(symTy(s),dir))});commit()}
-  var row=h("div",{class:"tsz"},[h("span",{text:"Tamaño"})]);
-  row.appendChild(mkBtn("−","sq",function(){put(-1)},"Símbolos elegidos más chicos"));
+  var all=tsScope==="a",v0=all?symSs():symTy(ss[0]),igual=all||ss.every(function(s){return Math.abs(symTy(s)-v0)<.004});
+  function put(dir){
+    if(all){ssSet(tsNext(symSs(),dir));return}
+    list().forEach(function(s){tsSetEste([s],tsNext(symTy(s),dir))});commit();
+  }
+  var row=h("div",{class:"tsz","aria-label":"Tamaño de los símbolos",role:"group"});
+  row.appendChild(mkBtn("−","sq",function(){put(-1)},"Símbolos más chicos"));
   row.appendChild(h("b",{class:"tszv",text:igual?tsPct(v0):"—"}));
-  row.appendChild(mkBtn("+","sq",function(){put(1)},"Símbolos elegidos más grandes"));
+  row.appendChild(mkBtn("+","sq",function(){put(1)},"Símbolos más grandes"));
+  row.appendChild(mkBtn("Todos","mini"+(all?" on":""),function(){tsScope="a";renderInsp()},"Cambiar el tamaño de todos los símbolos del plano"));
+  row.appendChild(mkBtn("Elegidos","mini"+(!all?" on":""),function(){tsScope="e";renderInsp()},"Cambiar el tamaño solo de los símbolos elegidos"));
   box.appendChild(row);
 }

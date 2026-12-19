@@ -226,7 +226,7 @@ function openAjustes(){
     mkBtn("Tamaño fijo","mini"+(sfOn()?" on":""),function(){sfSet(true);render();openAjustes()},"Los símbolos miden siempre lo que elegiste, con cualquier zoom: los que se estorban entre sí salen de su punto con una flecha"),
     mkBtn("Crecen con el plano","mini"+(!sfOn()?" on":""),function(){sfSet(false);render();openAjustes()},"Los símbolos crecen y se achican junto con el plano, como en el papel")
   ]));
-  kids.push(h("p",{class:"fine",text:"El de un símbolo o de todos los de un tipo se cambia con el ícono ⤢ de su barra, al tocarlo. Con «Tamaño fijo» los símbolos miden siempre lo mismo, acerques o alejes el zoom: los que se estorban salen con una flecha a su punto exacto (y si hay muchos juntos quedan como una marca). El PDF sale siempre con el tamaño del plano."}));
+  kids.push(h("p",{class:"fine",text:"El de un símbolo o de todos los de un tipo se cambia con el ícono ⤢ de su barra, al tocarlo. Lo normal es 50 % en el celular, 70 % en una laptop de 15″ y 100 % en un monitor grande. Con «Tamaño fijo» los símbolos miden siempre lo mismo, acerques o alejes el zoom: los que se estorban salen con una flecha a su punto exacto (y si hay muchos juntos quedan como una marca). El PDF sale siempre con el tamaño del plano."}));
   kids.push(seg("Flechas que señalan solas (en este aparato)",[
     mkBtn("Automáticas","mini"+(snOn()?" on":""),function(){snSet(true);render();openAjustes()},"Cuando varios símbolos no caben en la vista, salen aparte con una flecha a su punto exacto"),
     mkBtn("Apagadas","mini"+(!snOn()?" on":""),function(){snSet(false);render();openAjustes()},"Los símbolos se quedan donde están, aunque se encimen")

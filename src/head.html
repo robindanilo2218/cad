@@ -57,8 +57,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #zHome{position:relative}
 #zHome.lost{background:var(--acc);border-color:var(--acc)}
 #zHome.lost svg{stroke:#fff}
-#zGrid.on{background:var(--acc);border-color:var(--acc)}
-#zGrid.on svg{stroke:#fff}
+#zGrid.on,#zLock.on{background:var(--acc);border-color:var(--acc)}
+#zGrid.on svg,#zLock.on svg{stroke:#fff}
 #zHome.lost::before{content:"Volver a la hoja";position:absolute;right:46px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:7px 11px;border-radius:15px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(20,30,50,.3);pointer-events:none}
 #zHome.fuera::before{content:"Traer el dibujo a la hoja"}
 #insp.top{bottom:auto;top:54px}
@@ -175,8 +175,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .bt.pw svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bt:disabled{opacity:.38}
 #insp label.f{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
-#insp .tsz{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);flex-basis:100%}
-#insp .tsz .tszv{min-width:44px;text-align:center;color:var(--text);font-size:14px}
+#insp .tsz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mut);flex-basis:100%}
+#insp .tsz .tszv{min-width:42px;text-align:center;color:var(--text);font-size:14px}
+#insp .tsz .bt.mini{padding:0 8px}
 #insp select.tipo{max-width:132px;text-overflow:ellipsis}
 #insp input[type=text],#insp select{height:36px;min-width:0;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px;color:var(--text)}
 #insp input.num{width:74px;text-align:center}
@@ -572,6 +573,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
         <button class="ib sm" id="zIn" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="ib sm" id="zFit" aria-label="Ver todo el plano"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button class="ib sm" id="zGrid" type="button" title="Cuadrícula de apoyo" aria-label="Cuadrícula de apoyo: cada toque cambia la separación" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.4h16M4 14.6h16M9.4 4v16M14.6 4v16"/></svg></button>
+        <button class="ib sm" id="zLock" type="button" aria-pressed="true" title="Tamaño fijo: los símbolos miden lo mismo con cualquier zoom (toca para soltarlos)" aria-label="Tamaño fijo: los símbolos miden lo mismo con cualquier zoom (toca para soltarlos)"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path id="zLockA" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
         <button class="ib sm" id="zOut" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
       </div>
       <div id="insp" hidden></div>

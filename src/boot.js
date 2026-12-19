@@ -119,6 +119,7 @@ function boot(){
   $("recBtn").addEventListener("click",function(e){e.stopPropagation();var lp0=$("layers");if(lp0)lp0.hidden=true;openRec()});
   $("zIn").addEventListener("click",function(){zoomAt(1.35)});
   $("zGrid").addEventListener("click",gridCycle);
+  $("zLock").addEventListener("click",lockToggle);
   $("zOut").addEventListener("click",function(){zoomAt(1/1.35)});
   $("zFit").addEventListener("click",function(){fitBox(planBox())});
   $("zHome").addEventListener("click",homeTap);
@@ -214,7 +215,7 @@ function boot(){
     paper:function(){var g=el(null,"g",{}),ru=0,mg=0,ps;paperLines(g);Array.prototype.forEach.call(g.querySelectorAll("line"),function(l){if(l.getAttribute("stroke")===MARG)mg++;else ru++});ps=g.querySelectorAll("path");return{lines:ru,margin:mg,paths:ps.length,d:ps.length?ps[0].getAttribute("d").length:0,kind:paperKind()}},
     paperSet:function(v){paperSet(v)},
     objs:function(){return JSON.parse(JSON.stringify(objsList()))},objAdd:function(t,x,y){var o=objAdd(t,{x:x,y:y});return o?o.id:null},objArm:objArm,objLabs:obLabs,objSteps:function(id){var o=objsList().filter(function(q){return q.id===id})[0];return o?obSteps(o):0},objHit:function(x,y){return objPick({x:x,y:y},true)},dxf:function(u){return buildDXF(measData(),u||"m")},measSecs:function(){return measSections(measData(),false).map(function(x){return{k:x.k,title:x.title,head:x.head,rows:x.rows}})},
-    magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},sfOn:function(){return sfOn()},sfSet:function(v){sfSet(v);render()},symK:function(id){var s=symById(id);if(!s)return null;var kd=symKd(s);return{ty:symTy(s),kn:symKn(s),kd:kd,half:symHalf(s),hit:symHitR(s),mark:symIsMark(s,kd),box:symBox(s),own:tsOk(s.ts)}},symW:function(){return SYMW.length},symSink:function(id){var s=symById(id);if(!s)return null;var g=el(null,"g",{}),old=TXSINK;TXSINK=[];try{symDraw(g,s,computeRefs(),false);return TXSINK.slice()}finally{TXSINK=old}},afOn:function(){return afOn()},afSet:function(v){afSet(v)},ejOn:function(){return ejOn()},ejSet:function(v){ejSet(v)},
+    magnet:function(x,y,px){return magnetPick({x:x,y:y},(px||18)/view.k)},imanOn:function(){return imanOn()},imanSet:function(v){imanSet(v)},sfOn:function(){return sfOn()},ssDef:function(){return ssDef()},ssDefReset:function(){ssdV=null},sfSet:function(v){sfSet(v);render()},symK:function(id){var s=symById(id);if(!s)return null;var kd=symKd(s);return{ty:symTy(s),kn:symKn(s),kd:kd,half:symHalf(s),hit:symHitR(s),mark:symIsMark(s,kd),box:symBox(s),own:tsOk(s.ts)}},symW:function(){return SYMW.length},symSink:function(id){var s=symById(id);if(!s)return null;var g=el(null,"g",{}),old=TXSINK;TXSINK=[];try{symDraw(g,s,computeRefs(),false);return TXSINK.slice()}finally{TXSINK=old}},afOn:function(){return afOn()},afSet:function(v){afSet(v)},ejOn:function(){return ejOn()},ejSet:function(v){ejSet(v)},
     mosSet:mosSet,mosHit:mosHit,mosPref:mosPref,
     mosInfo:function(){var on=mosOn(),L=on?mosLay():null,gs=document.querySelectorAll("#gDyn > .mosg");return{on:on,pref:mosPref(),eff:mosEff(),win:on?L.w:[S.hojas?S.cur:0],cols:mos.cols,cur:S.hojas?S.cur:0,groups:gs.length,
       tf:Array.prototype.map.call(gs,function(g){return g.getAttribute("transform")}),pos:L?L.pos:null,box:mosBox(),view:{cx:view.cx,cy:view.cy,k:view.k}}},

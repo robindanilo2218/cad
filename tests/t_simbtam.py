@@ -34,19 +34,31 @@ with sync_playwright() as p:
     ok('sin cambiar nada, el símbolo es normal (100 %, caja de siempre)', k1['kn'] == 1 and k1['kd'] == 1 and k1['half'] == 11 and k1['box'] == [-11, -11, 11, 11] and not k1['own'], k1)
     ok('las pruebas de siempre corren con «crecen con el plano»', api("window.__plano.sfOn()") is False)
 
-    # ---------- 2) la fila «Tamaño» de la barra: por tipo y de uno solo
+    # ---------- 2) la fila «Tamaño» de la barra: todos (lo normal), por tipo y de uno solo
     sel('s1'); pg.wait_for_timeout(150)
     BT = '#insp button.szb'
     ok('la barra del símbolo trae el ícono de tamaño y la fila cerrada (no le quita lugar al plano)', pg.locator('#insp .tsz').count() == 0 and pg.locator(BT).count() == 1 and pg.locator(BT + ' svg').count() == 1)
     pg.locator(BT).click(); pg.wait_for_timeout(150)
     ok('al tocarlo se abre la fila y el ícono queda marcado', pg.locator('#insp .tsz').count() == 1 and pg.locator(BT + '.on').count() == 1)
-    ok('la barra del símbolo trae la fila Tamaño con 100 %', pg.locator('#insp .tsz').count() == 1 and '100 %' in pg.inner_text('#insp .tsz'), pg.inner_text('#insp .tsz') if pg.locator('#insp .tsz').count() else None)
+    ok('la fila trae 100 % y «Todos» marcado (es lo normal)', '100 %' in pg.inner_text('#insp .tsz') and pg.locator('#insp .tsz button.on', has_text='Todos').count() == 1, pg.inner_text('#insp .tsz') if pg.locator('#insp .tsz').count() else None)
+    cabe = api("(()=>{const r=document.querySelector('#insp .tsz'),b=r.getBoundingClientRect();return{sw:r.scrollWidth,cw:r.clientWidth,l:b.left,r:b.right,w:innerWidth,h:b.height}})()")
+    ok('la fila cabe en la tarjeta del celular, en un solo renglón y sin salirse de la pantalla', cabe['sw'] <= cabe['cw'] + 1 and cabe['l'] >= 0 and cabe['r'] <= cabe['w'] and cabe['h'] < 50, cabe)
     menos = lambda: pg.locator('#insp .tsz button', has_text='−').first.click()
     mas = lambda: pg.locator('#insp .tsz button', has_text='+').first.click()
     menos(); pg.wait_for_timeout(150)
+    S = e.S(); kns = [K('s%d' % i)['kn'] for i in range(1, 8)]
+    ok('«−» en «Todos» baja todos los símbolos del plano al 90 % y se guarda con el plano', S['par'].get('ss') == .9 and all(near(v, .9, .001) for v in kns) and 'ty' not in S['par'], (S['par'], kns))
+    ok('el valor de la fila sigue a «Todos» (90 %)', '90 %' in pg.inner_text('#insp .tsz'), pg.inner_text('#insp .tsz'))
+    menos(); menos(); pg.wait_for_timeout(100)
+    ok('baja de paso en paso para todos: 80 %, 70 %', e.S()['par'].get('ss') == .7 and near(K('s4')['kn'], .7, .001) and near(K('s7')['kn'], .7, .001), (e.S()['par'], K('s4')['kn']))
+    mas(); mas(); mas(); pg.wait_for_timeout(100)
+    ok('de vuelta al 100 % no queda nada guardado', 'ss' not in e.S()['par'] and near(K('s1')['kn'], 1, .001), e.S()['par'])
+    # por tipo
+    pg.locator('#insp .tsz button', has_text='Tipo').click(); pg.wait_for_timeout(150)
+    menos(); pg.wait_for_timeout(150)
     S = e.S()
-    ok('«−» en «Su tipo» baja todos los tomas al 90 % y se guarda en el plano', S['par'].get('ty') == {'t120': 0.9} and near(K('s1')['ty'], .9) and near(K('s2')['ty'], .9), S['par'].get('ty'))
-    ok('los otros tipos no cambian', K('s3')['ty'] == 1 and K('s4')['ty'] == 1)
+    ok('«−» en «Tipo» baja todos los tomas al 90 % y se guarda en el plano', S['par'].get('ty') == {'t120': 0.9} and near(K('s1')['ty'], .9) and near(K('s2')['ty'], .9), S['par'].get('ty'))
+    ok('los otros tipos no cambian', K('s3')['ty'] == 1 and K('s4')['ty'] == 1 and 'ss' not in S['par'])
     ok('la caja del símbolo y su toque se achican (9 → 90 %)', near(K('s1')['half'], 9.9, .01) and K('s1')['box'][0] == -9.9, K('s1'))
     menos(); menos(); pg.wait_for_timeout(100)
     ok('baja de paso en paso: 80 %, 70 %', near(K('s2')['ty'], .7) and '70 %' in pg.inner_text('#insp .tsz'), pg.inner_text('#insp .tsz'))
@@ -54,32 +66,41 @@ with sync_playwright() as p:
     menos(); pg.wait_for_timeout(150)
     S = e.S(); s1 = [s for s in S['syms'] if s['id'] == 's1'][0]
     ok('«Este» baja solo ese símbolo (60 %); el otro toma sigue en 70 %', near(s1.get('ts'), .6) and near(K('s2')['ty'], .7) and K('s1')['own'] and not K('s2')['own'], (s1.get('ts'), K('s2')))
-    pg.locator('#insp .tsz button', has_text='Su tipo').click(); pg.wait_for_timeout(150)
+    pg.locator('#insp .tsz button', has_text='Tipo').click(); pg.wait_for_timeout(150)
     S = e.S(); s1 = [s for s in S['syms'] if s['id'] == 's1'][0]
-    ok('«Su tipo» le quita el tamaño propio: vuelve a seguir a su tipo', 'ts' not in s1 and near(K('s1')['ty'], .7) and not K('s1')['own'], s1)
+    ok('«Tipo» le quita el tamaño propio: vuelve a seguir a su tipo', 'ts' not in s1 and near(K('s1')['ty'], .7) and not K('s1')['own'], s1)
     pg.locator('#insp .tsz button', has_text='Este').click(); pg.wait_for_timeout(100)
     mas(); pg.wait_for_timeout(120)
     S = e.S(); s1 = [s for s in S['syms'] if s['id'] == 's1'][0]
     ok('en «Este», subir hasta el tamaño de su tipo no deja tamaño propio de más (80 %, no es el del tipo)', near(s1.get('ts'), .8), s1.get('ts'))
-    pg.locator('#insp .tsz button', has_text='Su tipo').click(); pg.wait_for_timeout(100)
+    pg.locator('#insp .tsz button', has_text='Tipo').click(); pg.wait_for_timeout(100)
     # de vuelta al 100 % de su tipo: ya no queda nada guardado
     for _ in range(3): mas(); pg.wait_for_timeout(100)
     S = e.S()
     ok('al volver el tipo a 100 % no queda nada guardado de él', 'ty' not in S['par'], S['par'].get('ty'))
     # dos veces seguidas en otra selección
     api("window.__plano.selOne('sym:s3')"); pg.wait_for_timeout(100)
-    ok('el escoger «Su tipo» o «Este» se queda para los demás símbolos', pg.locator('#insp .tsz button.on', has_text='Su tipo').count() == 1)
+    ok('el escoger «Tipo» o «Este» se queda para los demás símbolos', pg.locator('#insp .tsz button.on', has_text='Tipo').count() == 1)
+    pg.locator('#insp .tsz button', has_text='Todos').click(); pg.wait_for_timeout(100)
 
     # ---------- 3) varios símbolos elegidos
     st = plan(); st['syms'][0]['ts'] = .6; st['syms'][2]['ts'] = .9; load(st)
     api("window.__plano.selMulti(['sym:s1','sym:s3'])"); pg.wait_for_timeout(150)
-    ok('con varios elegidos sale la fila Tamaño (— porque cada uno tiene el suyo)', pg.locator('#insp .tsz').count() == 1 and '—' in pg.inner_text('#insp .tsz'), pg.inner_text('#insp .tsz') if pg.locator('#insp .tsz').count() else None)
+    ok('con varios elegidos sale la fila Tamaño con «Todos» marcado y el 100 % del plano', pg.locator('#insp .tsz').count() == 1 and '100 %' in pg.inner_text('#insp .tsz') and pg.locator('#insp .tsz button.on', has_text='Todos').count() == 1, pg.inner_text('#insp .tsz') if pg.locator('#insp .tsz').count() else None)
     pg.locator('#insp .tsz button', has_text='−').first.click(); pg.wait_for_timeout(150)
     S = e.S(); a = {s['id']: s for s in S['syms']}
-    ok('cada uno baja un paso desde el suyo (60 → 50 %, 90 → 80 %)', near(a['s1'].get('ts'), .5) and near(a['s3'].get('ts'), .8), (a['s1'].get('ts'), a['s3'].get('ts')))
+    ok('«Todos» baja todo el plano (90 %); el que tiene tamaño propio lo conserva (se ve al 90 % de su 60 %)', S['par'].get('ss') == .9 and near(a['s1'].get('ts'), .6) and near(a['s3'].get('ts'), .9) and near(K('s2')['kn'], .9, .001) and near(K('s1')['kn'], .54, .001), (S['par'].get('ss'), a['s1'].get('ts'), K('s1')['kn'], K('s2')['kn']))
+    pg.locator('#insp .tsz button', has_text='+').first.click(); pg.wait_for_timeout(150)
+    ok('«+» lo vuelve a 100 % y no queda nada guardado', 'ss' not in e.S()['par'])
+    pg.locator('#insp .tsz button', has_text='Elegidos').click(); pg.wait_for_timeout(120)
+    ok('«Elegidos» muestra — (cada uno tiene el suyo)', '—' in pg.inner_text('#insp .tsz') and pg.locator('#insp .tsz button.on', has_text='Elegidos').count() == 1, pg.inner_text('#insp .tsz'))
+    pg.locator('#insp .tsz button', has_text='−').first.click(); pg.wait_for_timeout(150)
+    S = e.S(); a = {s['id']: s for s in S['syms']}
+    ok('cada uno baja un paso desde el suyo (60 → 50 %, 90 → 80 %)', near(a['s1'].get('ts'), .5) and near(a['s3'].get('ts'), .8) and 'ss' not in S['par'], (a['s1'].get('ts'), a['s3'].get('ts')))
     pg.locator('#insp .tsz button', has_text='+').first.click(); pg.wait_for_timeout(150)
     a = {s['id']: s for s in e.S()['syms']}
     ok('y suben un paso (60 y 90 %)', near(a['s1'].get('ts'), .6) and near(a['s3'].get('ts'), .9), (a['s1'].get('ts'), a['s3'].get('ts')))
+    pg.locator('#insp .tsz button', has_text='Todos').click(); pg.wait_for_timeout(100)
     api("window.__plano.selOne('sym:s2')")
 
     # ---------- 4) Ajustes: todo el plano y tamaño fijo
@@ -204,6 +225,57 @@ with sync_playwright() as p:
     pg.locator('#insp button', has_text='Duplicar').click(); pg.wait_for_timeout(200)
     S = e.S(); cop = [s for s in S['syms'] if s['id'] not in ('s1', 's2', 's3', 's4', 's5', 's6', 's7')]
     ok('Duplicar copia el tamaño propio', len(cop) == 1 and cop[0].get('ts') == 1.5, cop)
+
+    # ---------- 12) el tamaño normal del aparato: 50 % en el celular, 100 % en lo demás, y fijo con cualquier zoom
+    pg.evaluate("localStorage.setItem('plano-editor-v1-ssdef','auto'); window.__plano.ssDefReset()")
+    api("window.__plano.sfSet(true)")
+    load(plan()); view(250, 330, 1)
+    dd = api("window.__plano.ssDef()")
+    ok('en el celular el tamaño normal es 50 %% (el aparato dice %s) y todos los símbolos lo siguen' % dd, dd == .5 and all(near(K('s%d' % i)['kn'], .5, .001) for i in range(1, 8)) and 'ss' not in e.S()['par'], (dd, K('s1')))
+    enp = []
+    for kz in (.5, 1, 2, 5):
+        view(250, 330, kz); mz = mat(wr('s1')['t']); enp.append((kz, round(mz[0] * kz, 3) if mz else None))
+    ok('al 50 %% miden en pantalla lo mismo con cualquier zoom (.5, 1, 2, 5): el 42.5 %% de su tamaño de papel', all(v is not None and near(v, .425, .005) for _, v in enp), enp)
+    pg.click('#bMenu'); pg.wait_for_timeout(100)
+    pg.click('#menu button:has-text("Ajustes")'); pg.wait_for_timeout(200)
+    f1 = fila('Tamaño de todos los símbolos (se guarda con el plano)')
+    ok('Ajustes marca el 50 %% normal del celular: %s' % f1, f1 and ['50 %', True] in f1 and ['100 %', False] in f1, f1)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    if pg.locator('#dlg').is_visible(): api("document.getElementById('dlg').hidden=true")
+    sel('s1'); pg.wait_for_timeout(150)
+    if pg.locator('#insp .tsz').count() == 0: pg.locator(BT).click(); pg.wait_for_timeout(150)
+    ok('la fila ⤢ muestra 50 % y «Todos»', '50 %' in pg.inner_text('#insp .tsz') and pg.locator('#insp .tsz button.on', has_text='Todos').count() == 1, pg.inner_text('#insp .tsz'))
+    mas(); pg.wait_for_timeout(150)
+    S = e.S()
+    ok('«+» sube todos a 60 % y se guarda (es distinto del normal del aparato)', S['par'].get('ss') == .6 and near(K('s5')['kn'], .6, .001), S['par'].get('ss'))
+    menos(); pg.wait_for_timeout(150)
+    ok('«−» de vuelta al 50 %: es el normal del aparato y no se guarda nada', 'ss' not in e.S()['par'] and near(K('s5')['kn'], .5, .001), e.S()['par'])
+    load(plan(ss=1)); S = e.S()
+    ok('un plano que ya trae 100 % lo conserva en el celular', S['par'].get('ss') == 1 and near(K('s1')['kn'], 1, .001), (S['par'].get('ss'), K('s1')))
+    load(plan(ss=.7)); S = e.S()
+    ok('un plano que trae 70 % se ve al 70 % aunque el celular normal sea 50 %', S['par'].get('ss') == .7 and near(K('s1')['kn'], .7, .001), (S['par'].get('ss'), K('s1')))
+    # una pantalla grande: 100 %
+    pc = Ed(p, mobile=False, w=1280, h=800).open(600)
+    pc.pg.evaluate("localStorage.setItem('plano-editor-v1-ssdef','auto'); window.__plano.ssDefReset()")
+    dc = pc.pg.evaluate("[window.__plano.ssDef(), screen.width]")
+    ok('en una laptop de 15″ (%s × 800 px) el tamaño normal es 70 %%' % dc[1], dc[0] == .7 and dc[1] >= 1000, dc)
+    # el candado de la derecha: fija el tamaño o lo suelta
+    pc.pg.evaluate("window.__plano.sfSet(true)")
+    ok('el candado está a la derecha, junto al zoom, y marca «Tamaño fijo»', pc.pg.locator('#zoomBtns #zLock').count() == 1 and pc.pg.get_attribute('#zLock', 'aria-pressed') == 'true' and 'on' in (pc.pg.get_attribute('#zLock', 'class') or ''))
+    pc.pg.click('#zLock'); pc.pg.wait_for_timeout(250)
+    ok('al tocarlo suelta el tamaño: crecen con el plano', pc.pg.evaluate("window.__plano.sfOn()") is False and pc.pg.get_attribute('#zLock', 'aria-pressed') == 'false' and 'on' not in (pc.pg.get_attribute('#zLock', 'class') or '').split(), pc.pg.get_attribute('#zLock', 'class'))
+    ok('y avisa qué pasó', 'crecen' in pc.pg.inner_text('#toast').lower(), pc.pg.inner_text('#toast'))
+    pc.pg.click('#zLock'); pc.pg.wait_for_timeout(250)
+    ok('otro toque lo vuelve a fijar', pc.pg.evaluate("window.__plano.sfOn()") is True and pc.pg.get_attribute('#zLock', 'aria-pressed') == 'true')
+    pc.pg.evaluate("window.__plano.sfSet(false)")
+    ok('si se cambia desde Ajustes, el candado lo sigue', pc.pg.get_attribute('#zLock', 'aria-pressed') == 'false')
+    pc.close()
+    pm = Ed(p, mobile=False, w=1920, h=1080).open(600)
+    pm.pg.evaluate("localStorage.setItem('plano-editor-v1-ssdef','auto'); window.__plano.ssDefReset()")
+    dm = pm.pg.evaluate("[window.__plano.ssDef(), screen.height]")
+    ok('en un monitor grande (alto %s px) el tamaño normal es 100 %%' % dm[1], dm[0] == 1 and dm[1] >= 1000, dm)
+    pm.close()
+    pg.evaluate("localStorage.setItem('plano-editor-v1-ssdef','1'); window.__plano.ssDefReset()")
 
     errs = [x for x in e.errs if 'accounts.google' not in str(x) and 'redirector' not in str(x)]
     ok('sin errores en la consola', not errs, errs[:3])

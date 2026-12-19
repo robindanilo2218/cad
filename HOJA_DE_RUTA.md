@@ -56,8 +56,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Ya hecho: tamaño de los símbolos
 
-- Tamaño por símbolo, por tipo y de todo el plano (se guarda con el plano); cambian desde su punto, sin moverse
-- «Tamaño fijo» en pantalla (por aparato): miden siempre lo que elegiste, con cualquier zoom; los que se estorban salen con flecha a su punto y los montones quedan como una marca simple en su punto
+- Tamaño por símbolo, por tipo y de todo el plano (se guarda con el plano); el ícono ⤢ cambia «Todos» los símbolos; lo normal es 50 % en el celular, 70 % en una laptop de 15″ y 100 % en un monitor grande; el candado (junto al zoom) los fija o los suelta; cambian desde su punto, sin moverse
+- «Tamaño fijo» en pantalla (por aparato): miden siempre lo que elegiste, con cualquier zoom; solo los que se estorban se separan un poco con una flecha corta a su punto y los montones quedan como una marca simple en su punto
 - El toque para elegir un símbolo depende de su tamaño en pantalla, y la cruz fina marca su punto exacto
 - Pendiente: marcas propias para los símbolos que diseñes tú (hoy usan un punto)
 
@@ -74,7 +74,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Ya hecho: flechas que señalan solas
 
-- Cuando varios símbolos se encimarían en la vista, cada uno sale en una burbuja con ícono y número y una flecha a su punto exacto; al acercar se van solas y al alejar regresan
+- Cuando varios símbolos se encimarían en la vista, se separan un poco: cada uno sale en una burbuja con ícono y número y una flecha corta a su punto exacto; al acercar se van solas y al alejar regresan
 - Se acomodan por zoom (sin importar el desplazamiento): sin encimar burbujas, símbolos ni flechas; tocar o arrastrar la burbuja es tocar el símbolo; respetan capas y bloqueos
 - Solo de pantalla (no se guardan ni salen en el PDF); Ajustes › «Flechas que señalan solas» y un aviso la primera vez
 - Pendiente: que también salgan en el PDF cuando varios símbolos no caben en la hoja impresa

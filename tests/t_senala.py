@@ -182,6 +182,50 @@ with sync_playwright() as p:
     ok('la hoja para imprimir sale igual con las flechas prendidas o apagadas (sin burbujas ni dibujos escondidos)',
        len(b) > 2000 and a == b and 'data-sn' not in b and 'snal' not in b, (len(a), len(b)))
 
+    # ---------- paredes: las burbujas se quedan dentro de su cuarto, sin pisar paredes, y en orden
+    def cuarto(syms, x0, y0, x1, y1, txts=None):
+        st = plan(syms)
+        st['nodes'] = {'n1': {'x': x0, 'y': y0}, 'n2': {'x': x1, 'y': y0}, 'n3': {'x': x1, 'y': y1}, 'n4': {'x': x0, 'y': y1}}
+        st['walls'] = [{'id': 'w1', 'a': 'n1', 'b': 'n2'}, {'id': 'w2', 'a': 'n2', 'b': 'n3'}, {'id': 'w3', 'a': 'n3', 'b': 'n4'}, {'id': 'w4', 'a': 'n4', 'b': 'n1'}]
+        st['txts'] = txts or []
+        return st
+    def dseg(px, py, ax, ay, bx, by):
+        dx, dy = bx - ax, by - ay; L2 = dx * dx + dy * dy
+        t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / L2)) if L2 else 0
+        return math.hypot(px - (ax + dx * t), py - (ay + dy * t))
+    def cuartoSN(st, cx, cy, k):
+        api("t=>window.__plano.load(t)", json.dumps(st)); pg.wait_for_timeout(250)
+        api("window.__plano.sfSet(true)"); api("window.__plano.snSet(true)")
+        view(cx, cy, k); pg.wait_for_timeout(250)
+        return SN()
+    def pared_ok(b, k, x0, y0, x1, y1):
+        r = b['r'] / k
+        return min(dseg(b['bx'], b['by'], ax, ay, bx2, by2) for ax, ay, bx2, by2 in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0))) >= r + 5.5
+    esq = [sym(1, 't120', 130, 130), sym(2, 't120', 138, 134), sym(3, 'sw', 146, 128)]      # tres juntos cerca de una esquina del cuarto
+    sn1 = cuartoSN(cuarto(esq, 100, 100, 400, 350), 140, 135, 1.6)
+    ok('en un cuarto grande las burbujas se quedan adentro de su cuarto', len(sn1) == 3 and all(100 < b['bx'] < 400 and 100 < b['by'] < 350 for b in sn1), [(round(b['bx']), round(b['by'])) for b in sn1])
+    ok('ninguna burbuja pisa una pared (ni su grueso)', all(pared_ok(b, 1.6, 100, 100, 400, 350) for b in sn1), [(round(b['bx']), round(b['by'])) for b in sn1])
+    ok('ninguna flecha cruza una pared', all(100 < b['bx'] < 400 and 100 < b['by'] < 350 for b in sn1))
+    angs = [math.degrees(math.atan2(b['ly'], b['lx'])) / 22.5 for b in sn1]
+    ok('van en direcciones parejas: múltiplos de 22.5 grados', all(abs(a - round(a)) < .02 for a in angs), [round(a, 3) for a in angs])
+    dist = [math.hypot(a['bx'] - b['bx'], a['by'] - b['by']) * 1.6 for i, a in enumerate(sn1) for b in sn1[i + 1:]]
+    ok('no se tocan entre sí', all(d >= 2 * sn1[0]['r'] for d in dist), [round(d) for d in dist])
+    chico = [sym(1, 't120', 125, 125), sym(2, 't120', 130, 128), sym(3, 'sw', 134, 124)]     # un cuartito de 50 × 50: no caben tres burbujas adentro
+    sn2 = cuartoSN(cuarto(chico, 100, 100, 150, 150), 130, 128, 2)
+    afuera = [b for b in sn2 if not (100 < b['bx'] < 150 and 100 < b['by'] < 150)]
+    ok('si no caben adentro, las que faltan salen afuera (hay %d afuera de 3)' % len(afuera), len(sn2) == 3 and len(afuera) >= 1, [(round(b['bx']), round(b['by'])) for b in sn2])
+    ok('las de afuera quedan en hueco libre: sin pisar paredes', all(pared_ok(b, 2, 100, 100, 150, 150) for b in afuera), [(round(b['bx']), round(b['by'])) for b in afuera])
+    dist = [math.hypot(a['bx'] - b['bx'], a['by'] - b['by']) * 2 for i, a in enumerate(sn2) for b in sn2[i + 1:]]
+    ok('y tampoco se tocan entre sí', all(d >= 2 * sn2[0]['r'] for d in dist), [round(d) for d in dist])
+    # un texto justo donde saldría la burbuja de la derecha: la burbuja lo esquiva (se mueve a otro lado)
+    tx = [{'id': 't1', 'x': 167, 'y': 135, 's': 'Sala', 'sz': 16, 'an': 'middle'}]
+    sn3 = cuartoSN(cuarto(esq, 100, 100, 400, 350, tx), 140, 135, 1.6)
+    hx = (len(tx[0]['s']) * 16 * .45) / 2
+    libre = all(abs(b['bx'] - 167) > hx + b['r'] / 1.6 - 2 or abs(b['by'] - (135 - 4.8)) > 9.6 + b['r'] / 1.6 - 2 for b in sn3)
+    mov = [(round(b['bx']), round(b['by'])) for b in sn3] != [(round(b['bx']), round(b['by'])) for b in sn1]
+    ok('las burbujas no tapan un texto que estaba en su camino (la de ahí se mueve)', len(sn3) == 3 and libre and mov, ([(round(b['bx']), round(b['by'])) for b in sn1], [(round(b['bx']), round(b['by'])) for b in sn3]))
+    api("window.__plano.snSet(false)")
+
     ok('sin errores en la consola', not [x for x in e.errs if 'accounts.google' not in str(x)], e.errs[:3])
     e.close()
 print('\nFALLAS:', len(fails), fails if fails else '')

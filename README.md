@@ -101,12 +101,13 @@ Sitio previsto: **plano.crgm.systems**
 ## Tamaño de los símbolos
 
 - Toca un símbolo y el ícono ⤢ de su barra (junto a la altura): «−» y «+» lo achican o agrandan, de 30 % a 300 %
-- «Su tipo» cambia todos los de ese tipo (todos los tomas, por ejemplo); «Este» solo ese. Con varios elegidos, cada uno sube o baja un paso desde su tamaño
-- ⋯ › Ajustes › «Tamaño de todos los símbolos» (de 50 % a 150 %): se guarda con el plano
+- «Todos» (lo normal) cambia el tamaño de todos los símbolos del plano; «Tipo» el de todos los de ese tipo (todos los tomas, por ejemplo); «Este» solo ese. Con varios elegidos: «Todos» o «Elegidos» (cada uno sube o baja un paso desde su tamaño)
+- El tamaño de todos se guarda con el plano. Lo normal es 50 % en el celular (pantalla de menos de 600 px), 70 % en una laptop de 15″ o tableta (menos de 1000 px) y 100 % en un monitor grande; también se cambia en ⋯ › Ajustes › «Tamaño de todos los símbolos» (de 50 % a 150 %)
 - El símbolo crece o se achica desde su punto: su posición no cambia, y la cruz fina que sale al tocarlo marca ese punto exacto
-- Ajustes › «Símbolos al acercar o alejar» (en este aparato): «Tamaño fijo», lo normal, mide siempre lo que elegiste, con cualquier zoom (al acercar se separan; al alejar, los que se estorban salen con flecha); «Crecen con el plano» es como en el papel: crecen y se achican con el plano
-- El tamaño normal es más o menos el del objeto: con 3 m de ancho a la vista un toma mide unos 14 cm, un interruptor 8 × 20 cm y una luz 18 cm; con «Tamaño fijo» miden lo mismo en pantalla con cualquier zoom, y los que se estorban salen de su punto con una flecha (ver «Flechas que señalan solas»)
+- Ajustes › «Símbolos al acercar o alejar» (en este aparato): «Tamaño fijo», lo normal, mide siempre lo que elegiste, con cualquier zoom (al acercar se separan; al alejar, solo los que se estorban se separan un poco de su punto y salen con una flecha corta); «Crecen con el plano» es como en el papel: crecen y se achican con el plano
+- Al 100 % el tamaño es más o menos el del objeto: con 3 m de ancho a la vista un toma mide unos 14 cm, un interruptor 8 × 20 cm y una luz 18 cm (en el celular, al 50 %, la mitad); con «Tamaño fijo» miden lo mismo en pantalla con cualquier zoom, y los que se estorban se separan un poco de su punto con una flecha corta (ver «Flechas que señalan solas»)
 - Si hay más de 14 juntos (una fila larga de tomas) cada uno queda como una marca en su punto: ⌀ toma, S interruptor, ⊕ luz, cuadro el tablero y un punto los demás; con «Crecen con el plano», muy lejos (menos de 7 px) también
+- El candado de la derecha (junto al zoom) fija el tamaño de los símbolos o los suelta para que crezcan con el plano, sin entrar a Ajustes
 - El toque que elige un símbolo depende de su tamaño en pantalla: con ellos más chicos caben otros al lado
 - El PDF, la Lista y las hojas vecinas siempre salen al tamaño del plano, no al fijo de la pantalla
 
@@ -127,7 +128,7 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Flechas que señalan solas
 
-- Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), cada uno sale en una burbuja con su ícono y su número (T1, L3…), y una flecha verde marca su punto exacto con un puntito
+- Cuando varios símbolos no caben en la vista (sus dibujos se encimarían), se separan un poco de su punto: cada uno sale en una burbuja con su ícono y su número (T1, L3…), y una flecha delgada, gris oscuro y corta, marca su punto exacto con un puntito
 - Acércate y los dibujos se separan: las burbujas se van solas y cada símbolo vuelve a su lugar. Alejas y regresan
 - Tocar la burbuja es tocar el símbolo: se elige (con un aro naranja de rayitas), se mueve arrastrándola y en el celular vale «mantener presionado» como siempre
 - Se acomodan sin tocarse entre sí, sin cruzar otra flecha y hacia afuera del grupo; son más chicas cuando los símbolos se ven chicos
