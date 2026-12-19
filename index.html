@@ -532,6 +532,24 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #sdg .sdcard .sdth{width:60px;height:60px;display:block}
 #sdg .sdcard .n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.25}
 #sdg .sdcard small{font-size:11px;color:var(--mut);line-height:1.2}
+/* vista previa de impresión */
+#dlg .vpbox{max-width:560px;display:flex;flex-direction:column;overflow:hidden;padding:0}
+#dlg .vpm{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 16px 6px}
+#dlg .vpf{flex:none;padding:8px 16px 12px;border-top:1px solid var(--line);background:#fff}
+#dlg .vpf .acts{margin-top:0}
+#dlg .vpn{display:flex;align-items:center;gap:8px;margin:6px 0}
+#dlg .vpn .vpt{flex:1;min-width:0;text-align:center;line-height:1.25}
+#dlg .vpn .vpt b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dlg .vpn .vpt small{color:var(--mut);font-size:12px}
+#dlg .vpv{height:min(36vh,400px);overflow:auto;background:#c4cad6;border:1px solid var(--line);border-radius:10px;padding:8px;-webkit-overflow-scrolling:touch}
+#dlg .vpp{margin:0 auto;background:#fff;box-shadow:0 2px 10px rgba(20,30,50,.35)}
+#dlg .vpp svg{display:block}
+#dlg .vpz,#dlg .vps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
+#dlg .vpq{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+#dlg .vpi{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--text)}
+#dlg .vpi b,#dlg .vps b{font-weight:700}
+#dlg .vps small{color:var(--mut);font-size:12.5px}
+#dlg .vpa{margin-top:10px}
 #sdg .dzm{margin:6px 0 2px}
 #sdg .dzm .dzs{margin:0 0 4px;font-size:12px;color:var(--mut)}
 #sdg .dzm .dzm1{margin:6px 0;border-top:1px solid var(--line);padding-top:4px}
@@ -7255,6 +7273,7 @@ function openMenu(){
   m.textContent="";resetArmed=false;blankArmed=false;
   function item(txt,fn,keep){var b=h("button",{type:"button",text:txt});b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
   item("Compartir…",function(){openCompartir()});
+  item("Vista previa e imprimir…",function(){openVista()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
   else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
@@ -7324,6 +7343,7 @@ function openHelp(){
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Barra mínima (celular): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico, Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). Hacia abajo la baja y otra vez la esconde. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas, Lista y el menú. Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba: Pieza (tipo, nombre y datos), Medidas (o Tamaño en los símbolos), Mover (mover con medidas, a la pared, alinear y girar), Estilo (colores y formas), Altura y Recorrido. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
+    li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, engranaje › «PDF e imprimir»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
     li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
     li("Más pantalla: ","el botón «Solo plano» (arriba a la derecha del plano, junto a «Recorrido» y «Capas»; también en el menú ⋯ o deslizando la barra de herramientas hacia abajo) esconde las barras; para volver, toca «Ver barras» (el mismo botón), la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Línea guía y eje fijo: ","al dibujar una pared o medida, cuando la punta queda a la altura de una esquina (en x o en y) sale una línea punteada desde esa esquina: ahí ves a qué punto de la pared cae. Si te quedas quieto un momento sale una cruz y el punto queda fijado; al mover el dedo recto (arriba o abajo, o a los lados) la x o la y no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60% de lo que avanzas. Quieto otra vez, se fija de nuevo. Se apaga con el botón «Eje» de la barra de Pared o Medida, o en Ajustes."),
@@ -16493,9 +16513,9 @@ function dkData(cat){
       [dkA("Hojas",DKI.hoj,function(){openHojas()}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
        dkA("Foto fondo",DKI.fot,function(){openFondo()})],
-      [dkA("Compartir",DKI.sha,function(){openCompartir()})]
-        .concat((DL||!dlAsked)?[dkA("Guardar PDF",DKI.pdf,function(){exportPDF()})]:[])
-        .concat([dkA("Versiones",DKI.ver,function(){openVersions()})]),
+      [dkA("Compartir",DKI.sha,function(){openCompartir()}),
+       dkA("PDF e imprimir",DKI.pdf,function(){openVista()}),
+       dkA("Versiones",DKI.ver,function(){openVersions()})],
       [dkA("Ajustes",DKI.aju,function(){unAviso="";openAjustes()}),
        dkA("Cómo se usa",DKI.ayu,function(){openHelp()})]
     ];
@@ -16953,6 +16973,108 @@ function simCloneEdit(o){
   return true;
 }
 
+/* ================= VISTA PREVIA DE IMPRESIÓN =================
+   Antes de sacar el PDF o de imprimir, se ve cada hoja como saldrá en el papel, con un zoom fijo que tú eliges (100 % es el tamaño real
+   del papel; «Ajustar» la mete entera en la pantalla). Dice el papel, la escala del dibujo y cuánto mide un símbolo en el papel, y deja
+   cambiar el tamaño de los símbolos de todo el plano viendo el resultado al momento. Desde aquí se guarda el PDF, se comparte o se imprime. */
+var VP={i:0,z:0,pp:null,sh:null};   // hoja que se ve · zoom en % del papel real (0 = ajustar) · hojas y su lista · la hoja armada
+var VP_Z=[25,50,75,100,150,200,300];
+function vpMm(inch){return Math.round(inch*25.4)}
+function vpNum(x){return String(Math.round(x*100)/100).replace(/\.0+$/,"")}
+/* la hoja i como saldrá en el papel (la misma que arma buildPrint): su dibujo en vector, el papel y la escala */
+function vpSheet(i){
+  var pp=VP.pp,out=null,hv=hojaViews(),nm=i<pp.nH&&hv[i]?hv[i].n:"";
+  withPage(i,pp.nH,function(){
+    var w=PW,hh=PH,sv=el(null,"svg",{viewBox:"0 0 "+w+" "+hh,preserveAspectRatio:"none"}),g=el(sv,"g",{}),plan=i<pp.nH;
+    TXSINK=null;
+    if(plan)drawPlan(g);else drawListSheet(g,i-pp.nH,pp.pages);
+    out={svg:sv,w:w,h:hh,plan:plan,ppm:plan?S.ppm:0,name:plan?(nm||"Plano"):"Lista de materiales"+(pp.pages.length>1?" ("+(i-pp.nH+1)+" de "+pp.pages.length+")":"")};
+  });
+  return out;
+}
+/* cuánto mide en el papel un toma normal, con el tamaño de símbolos de ahora (en mm) */
+function vpTomaMm(){return symBoxMax({t:"t120"})*symTipo("t120")*symSs()/100*25.4}
+/* zoom (en % del papel real) que mete la hoja entera a lo ancho del visor */
+function vpFitPct(vw,wIn){return Math.max(5,Math.min(400,Math.floor((vw-16)/(wIn*96)*100)))}
+
+function openVista(){
+  var d=$("dlg");d.textContent="";
+  VP.pp=pdfPages();
+  if(VP.i<0||VP.i>=VP.pp.total)VP.i=0;
+  var view=h("div",{class:"vpv",tabindex:"0","aria-label":"Hoja tal como saldrá en el papel"}),
+      nav=h("div",{class:"vpn"}),zb=h("div",{class:"vpz"}),info=h("div",{class:"vpi"}),szr=h("div",{class:"vps"}),
+      msg=h("p",{class:"msg",id:"vpMsg"});
+  function say(t,bad){msg.textContent=t||"";msg.className="msg"+(bad?" bad":"")}
+  function curPct(sh){return VP.z>0?VP.z:vpFitPct(view.clientWidth||320,sh.w/100)}
+  function paintSheet(keepScroll){
+    var sh=VP.sh=vpSheet(VP.i),pct=curPct(sh),wpx=Math.round(sh.w/100*96*pct/100),hpx=Math.round(sh.h/100*96*pct/100);
+    var sx=view.scrollLeft,sy=view.scrollTop;
+    view.textContent="";
+    var pg=h("div",{class:"vpp",style:"width:"+wpx+"px;height:"+hpx+"px"});
+    sh.svg.setAttribute("width",wpx);sh.svg.setAttribute("height",hpx);
+    pg.appendChild(sh.svg);view.appendChild(pg);
+    if(keepScroll){view.scrollLeft=sx;view.scrollTop=sy}
+    paintBars(sh,pct);
+  }
+  function paintBars(sh,pct){
+    var pp=VP.pp,n=pp.total;
+    /* hoja: ‹ nombre n de N › */
+    nav.textContent="";
+    var bp=mkBtn("‹","sq",function(){if(VP.i>0){VP.i--;paintSheet(false);view.scrollTop=0}},"Hoja anterior"),
+        bn=mkBtn("›","sq",function(){if(VP.i<n-1){VP.i++;paintSheet(false);view.scrollTop=0}},"Hoja siguiente");
+    bp.disabled=VP.i<=0;bn.disabled=VP.i>=n-1;
+    nav.appendChild(bp);
+    nav.appendChild(h("div",{class:"vpt"},[h("b",{text:sh.name}),h("small",{text:"hoja "+(VP.i+1)+" de "+n})]));
+    nav.appendChild(bn);
+    /* zoom fijo */
+    zb.textContent="";
+    zb.appendChild(mkBtn("−","sq",function(){var z=VP.z>0?VP.z:pct,k=-1;VP_Z.forEach(function(q,j){if(q<z-.5)k=j});VP.z=VP_Z[Math.max(0,k)];paintSheet(true)},"Alejar"));
+    zb.appendChild(h("b",{class:"vpq",text:pct+" %"}));
+    zb.appendChild(mkBtn("+","sq",function(){var z=VP.z>0?VP.z:pct,k=VP_Z.length-1;for(var j=VP_Z.length-1;j>=0;j--)if(VP_Z[j]>z+.5)k=j;VP.z=VP_Z[k];paintSheet(true)},"Acercar"));
+    zb.appendChild(mkBtn("Ajustar",VP.z===0?"on":"",function(){VP.z=0;paintSheet(false)},"Meter la hoja entera en la pantalla"));
+    zb.appendChild(mkBtn("100 %",VP.z===100?"on":"",function(){VP.z=100;paintSheet(false)},"Tamaño real del papel"));
+    /* lo que dice la hoja */
+    info.textContent="";
+    var wi=sh.w/100,hi=sh.h/100;
+    info.appendChild(h("div",{},[h("b",{text:"Papel: "}),h("span",{text:sheetName(sh.w,sh.h)+" · "+vpNum(wi)+" × "+vpNum(hi)+" in ("+vpMm(wi)+" × "+vpMm(hi)+" mm)"})]));
+    if(sh.plan&&sh.ppm>0)info.appendChild(h("div",{},[h("b",{text:"Escala: "}),h("span",{text:"1:"+Math.round(3937/sh.ppm)+" al imprimir en tamaño real (100 %)"})]));
+    /* tamaño de los símbolos en el papel */
+    szr.textContent="";
+    if(sh.plan){
+      var v=symSs();
+      szr.appendChild(h("b",{text:"Símbolos en el papel: "}));
+      szr.appendChild(mkBtn("−","sq",function(){ssSet(tsNext(v,-1));paintSheet(true)},"Símbolos más chicos en el papel"));
+      szr.appendChild(h("b",{class:"vpq",text:tsPct(v)}));
+      szr.appendChild(mkBtn("+","sq",function(){ssSet(tsNext(v,1));paintSheet(true)},"Símbolos más grandes en el papel"));
+      szr.appendChild(h("small",{text:"un toma mide ≈ "+vpNum(Math.round(vpTomaMm()*10)/10)+" mm"}));
+    }
+  }
+  /* guardar, compartir, imprimir */
+  var acts=h("div",{class:"acts l vpa"});
+  if(DL||!dlAsked)acts.appendChild(mkBtn("Guardar PDF","on",function(){say("");d.hidden=true;exportPDF()},"Guardar el plano y la lista en un archivo PDF"));
+  acts.appendChild(mkBtn("Compartir","",function(){openCompartir()},"Mandar el PDF por WhatsApp, correo o lo que tengas"));
+  acts.appendChild(mkBtn("Imprimir",(DL||!dlAsked)?"":"on",function(){vpPrint(say)},"Abrir la impresión del aparato con estas hojas"));
+  acts.appendChild(mkBtn("Cerrar","",function(){d.hidden=true}));
+  d.appendChild(h("div",{class:"box vpbox"},[
+    h("div",{class:"vpm"},[
+      h("h3",{text:"Vista previa de impresión"}),
+      h("p",{class:"fine",text:"Así saldrá en el papel. Al 100 % mide lo mismo que la hoja impresa."}),
+      nav,view,zb,info,szr,msg
+    ]),
+    h("div",{class:"vpf"},[acts])
+  ]));
+  d.hidden=false;
+  paintSheet(false);
+  /* al girar el aparato, «Ajustar» se vuelve a calcular */
+  setTimeout(function(){if(!d.hidden&&VP.z===0)paintSheet(false)},120);
+}
+/* imprimir: arma las hojas en vector y abre la impresión del aparato */
+function vpPrint(say){
+  try{buildPrint()}catch(_){say("No se pudieron preparar las hojas para imprimir.",true);return}
+  try{window.print();say("Se abrió la impresión. Elige tamaño real o 100 %, sin «ajustar a la página».")}
+  catch(_){say("Aquí no se puede abrir la impresión: guarda el PDF y mándalo a imprimir desde tus archivos.",true)}
+}
+
 /* ================= PLANO DE EJEMPLO: la casa de cuatro niveles con su instalación eléctrica =================
    Lo arma tools/casa_ejemplo.py (no se edita a mano). Es lo que se ve la primera vez que se abre la app y lo que
    vuelve el menú ⋯ › «Volver al plano de ejemplo». */
@@ -17185,7 +17307,7 @@ function boot(){
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDef(s.t),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
-    buildPrint:buildPrint,
+    buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
     setDL:function(d){DL=d},
     exportPDF:exportPDF,
     flush:function(){if(rafId){cancelAnimationFrame(rafId);rafId=0}render()},

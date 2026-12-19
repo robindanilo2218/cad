@@ -225,7 +225,7 @@ function boot(){
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDef(s.t),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
-    buildPrint:buildPrint,
+    buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
     setDL:function(d){DL=d},
     exportPDF:exportPDF,
     flush:function(){if(rafId){cancelAnimationFrame(rafId);rafId=0}render()},

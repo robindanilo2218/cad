@@ -119,9 +119,9 @@ function dkData(cat){
       [dkA("Hojas",DKI.hoj,function(){openHojas()}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
        dkA("Foto fondo",DKI.fot,function(){openFondo()})],
-      [dkA("Compartir",DKI.sha,function(){openCompartir()})]
-        .concat((DL||!dlAsked)?[dkA("Guardar PDF",DKI.pdf,function(){exportPDF()})]:[])
-        .concat([dkA("Versiones",DKI.ver,function(){openVersions()})]),
+      [dkA("Compartir",DKI.sha,function(){openCompartir()}),
+       dkA("PDF e imprimir",DKI.pdf,function(){openVista()}),
+       dkA("Versiones",DKI.ver,function(){openVersions()})],
       [dkA("Ajustes",DKI.aju,function(){unAviso="";openAjustes()}),
        dkA("Cómo se usa",DKI.ayu,function(){openHelp()})]
     ];
