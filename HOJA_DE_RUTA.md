@@ -133,7 +133,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Botón atrás del teléfono: cierra lo abierto de uno en uno y, ya en el plano, dos atrás seguidos salen de la app (`src/atras.js`)
 - Capas arriba, junto a Hojas (barra mínima), y «$» como icono de lo eléctrico
 - Icono de «Hojas»: una hoja con esquina doblada y el número de la hoja actual (antes eran dos hojas encimadas y se confundía con «copiar»)
-- Tarjeta de la pieza por páginas en la barra mínima: pestañas Pieza / Medidas / Mover / Estilo / Altura / Recorrido, deslizar a los lados, Duplicar y Borrar en el encabezado; «Recorrido» con circuito, tablero, metros de tubo hasta la pieza y «Ver el recorrido»
+- Tarjeta de la pieza por páginas en la barra mínima: pestañas Pieza / Medidas / Mover / Estilo / Altura / Recorrido, deslizar a los lados, Duplicar y Borrar en el encabezado; «Recorrido» con circuito, tablero, metros de tubo hasta la pieza y «Ver:» (Esta pieza / Su circuito / Todos)
+- Recorrido por pieza: en la tarjeta de cada pieza con circuito (y en la del tablero), «Ver:» dibuja en el plano solo su trayecto del tablero hasta ella con los metros, solo su circuito o todos los recorridos (con las barras completas, dentro del cuadro «Circuito»); es solo para mirar (no cambia el plano ni sale en el PDF)
 - Solo el plano, barras compactas y abanico para ver más plano; botón «Solo plano» / «Ver barras» a la vista, arriba a la derecha del plano
 - Piscina y exterior: piscina rectangular, ovalada y en L, jacuzzi, chapoteadero, carro, parrilla, árbol y rancho, como dibujos de fábrica con borde, escalones y olas
 - Casa de cuatro niveles como plano de arranque, con luminarias, tomas, 240 V, GFCI, tablero, medidor y circuitos; menú ⋯ › «Volver al plano de ejemplo» (pide confirmar, guarda respaldo y se puede deshacer); lo ya guardado no se pisa; el croquis viejo sigue disponible como archivo .json

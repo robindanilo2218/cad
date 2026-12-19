@@ -369,11 +369,61 @@ function recResult(){
   return _rec.res;
 }
 
+/* ---------- ver solo lo de una pieza (los botones «Ver» de su tarjeta) ----------
+   RVF.m = "" (todo como siempre: lo que diga «Ver en el plano»), "obj" (solo el trayecto del tablero hasta la pieza elegida) o
+   "circ" (solo su circuito; de un tablero, todos los suyos). Es solo para mirar: no se guarda en el plano ni en el historial, vale mientras
+   haya una pieza con recorrido elegida (al elegir otra pieza sigue valiendo) y solo se ve en la pantalla (el PDF y las otras hojas salen igual). */
+var RVF={m:"",drawn:""};
+/* los tramos (posiciones en c.segs) que llevan del tablero hasta la caja id */
+function recChain(c,id){
+  var out=[],g=0,i,hit;
+  while(id&&g++<300){
+    hit=-1;
+    for(i=0;i<c.segs.length;i++)if(c.segs[i].b===id){hit=i;break}
+    if(hit<0)break;
+    out.push(hit);id=c.segs[hit].a;
+  }
+  return out;
+}
+/* lo que pide el filtro ahora; null si no hay filtro o la pieza elegida no tiene recorrido */
+function recFiltro(){
+  if(!RVF.m||!sel||sel.kind!=="sym")return null;
+  var o=selObj();if(!o||o.on===0)return null;
+  var R=recResult();if(!R.ok)return null;
+  var cs=[],ch=null,m=RVF.m;
+  if(o.t==="tab"){
+    R.circuits.forEach(function(c){if(c.pid===o.id)cs.push(c)});
+    m="circ";                                  // un tablero no tiene «solo esta pieza»: se ven sus circuitos
+  }else{
+    var n=R.cOf[o.id],c=n?R.circuits[n-1]:null;
+    if(!c)return null;
+    cs=[c];
+    if(m==="obj")ch=recChain(c,o.id);
+  }
+  if(!cs.length)return null;
+  return{m:m,o:o,cs:cs,ch:ch,key:m+"|"+o.id+"|"+cs.map(function(c){return c.name}).join(",")+"|"+(ch?ch.join(","):"")};
+}
+/* al armar la tarjeta: el filtro solo vale con una pieza con recorrido elegida; si cambió la pieza, se dibuja otra vez */
+function recFSync(){
+  if(!RVF.m)return;
+  var F=recFiltro();
+  if(!F){RVF.m="";RVF.drawn="";schedule();return}
+  if(F.key!==RVF.drawn)schedule();
+}
+
+/* los botones «Ver» de la tarjeta dependen de la capa Recorrido: si se prendió o se apagó desde Capas, se vuelven a armar */
+function recCardSync(){
+  var b=$("insp");
+  if(sel&&sel.kind==="sym"&&b&&!b.hidden&&b.querySelector(".rvr"))renderInsp();
+}
+
 /* ---------- se dibuja sobre el plano (debajo de los símbolos) ---------- */
-function drawRecorrido(g){
-  if(!S.par||!S.par.rv)return;
+function drawRecorrido(g,screen){
+  var F=(screen&&!MOSQ)?recFiltro():null;          // el filtro solo se ve en la hoja de trabajo
+  if(screen&&!MOSQ)RVF.drawn=F?F.key:"";
+  if(!F&&(!S.par||!S.par.rv))return;
   var R=recResult();if(!R.ok)return;
-  var cur=S.hojas?S.cur:0,aqui=R.circuits.filter(function(c){return c.h===cur});
+  var cur=S.hojas?S.cur:0,aqui=R.circuits.filter(function(c){return c.h===cur&&(!F||F.cs.indexOf(c)>=0)});
   /* los nombres de los circuitos van en rueda alrededor del tablero, cada uno con el color de su línea */
   var rueda={};
   aqui.forEach(function(c){var k=Math.round(c.root.px)+","+Math.round(c.root.py);(rueda[k]=rueda[k]||[]).push(c)});
@@ -392,18 +442,21 @@ function drawRecorrido(g){
     tx(g,c.root.px,c.root.py+(rueda[k]&&rueda[k].length>6?58:52),"el tubo sube del tablero ("+(hv?hv.n:"otra hoja")+")",{size:12.5,fill:c.col,anchor:"middle",cls:"hand",jit:.3});
   });
   aqui.forEach(function(c){
+    var solo=F&&F.ch?F.ch:null;                     // con «solo esta pieza», solo los tramos que llegan a ella
     c.segs.forEach(function(sg,si){
+      if(solo&&solo.indexOf(si)<0)return;
       srand(hashStr(c.name+"|"+si));
       var pts=[];
       for(var k=0;k<sg.pts.length-1;k++){
         var a=sg.pts[k],b=sg.pts[k+1],s=lp(a[0],a[1],b[0],b[1],.45,0);
         pts=pts.concat(k?s.slice(1):s);
       }
-      var p=pen(g,pts,c.col,sg.leaf?1.8:2.5,.82);
+      var p=pen(g,pts,c.col,(sg.leaf?1.8:2.5)+(F?1:0),F?.95:.82);     // lo filtrado se ve un poco más grueso
       p.setAttribute("stroke-dasharray",sg.leaf?"2 5":"11 5");
     });
     /* registros de los tramos largos: un anillo en la luz cuya caja sirve de registro, o un cuadrito sobre el tubo si hace falta una caja nueva */
     (c.reg||[]).forEach(function(r,ri){
+      if(solo&&solo.indexOf(r.si)<0)return;
       srand(hashStr(c.name+"|r"+ri));
       if(r.luz){
         if(r.d>.05){var q=pen(g,lp(r.px,r.py,r.lx,r.ly,.5,0),c.col,1.7,.9);q.setAttribute("stroke-dasharray","3 3")}
@@ -420,6 +473,14 @@ function drawRecorrido(g){
       circ(g,c.root.px,c.root.py,9,c.col,1.8,.9);
     }
   });
+  /* solo esta pieza: junto a ella, su circuito y cuánto tubo hay del tablero hasta ahí */
+  if(F&&F.m==="obj"&&F.cs.length&&F.cs[0].h===cur){
+    var z=tjRuta(F.o);
+    if(z){
+      var rq=stageRect(),izq=rq.width/2+(F.o.x-view.cx)*view.k>rq.width*.6;   // cerca del borde derecho el rótulo va hacia la izquierda
+      tx(g,F.o.x+(izq?-18:18),F.o.y+34,F.cs[0].name+" · ~"+lenTextM(z.m),{size:13.5,fill:F.cs[0].col,anchor:izq?"end":"start",cls:"hand",jit:.3,halo:3});
+    }
+  }
 }
 
 /* ---------- modo «enlazar»: tocar luces para decir cuáles prende un interruptor (o el interruptor de una luz) ---------- */
@@ -511,6 +572,7 @@ function recSet(k,v,keep){
   openRec();
 }
 function recToggleShow(){
+  RVF.m="";                                  // «Ver en el plano» manda sobre el filtro de la tarjeta
   S.par.rv=S.par.rv?0:1;
   if(S.par.rv&&LAY.hide.rec){LAY.hide.rec=0;saveLayers();layersUI()}   // si lo pides, se ve aunque la capa estuviera oculta
   commit();

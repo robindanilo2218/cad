@@ -73,7 +73,7 @@ function layersChanged(){
   if(sel){var so=selObj();if(!so||!objOn(sel.kind,so,false))selectObj(null)}
   if(ms)selectObj(null);
   if(TOOLLAYER[TOOL]&&!layerOn(TOOLLAYER[TOOL],false)&&TOOL!=="select")setTool("select");
-  render();renderOverlay();layersUI();recUI();
+  render();renderOverlay();layersUI();recUI();recCardSync();
 }
 function setLayer(k,field,val){LAY[field][k]=val?1:0;layersChanged()}
 /* las capas de tubería salen en el panel (y en los atajos) solo si ya hay tubos de ese tipo, o si quedaron ocultas o bloqueadas */

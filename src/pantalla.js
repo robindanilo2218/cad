@@ -108,6 +108,7 @@ function renderInsp(){
   try{renderInspBase()}finally{adjOpen=a0;tszOpen=t0}
   panInsp();
   if(tj)tjBuild();
+  recFSync();                 // el «Ver» del recorrido sigue a la pieza elegida
 }
 function panInsp(){
   var box=$("insp");if(!box)return;

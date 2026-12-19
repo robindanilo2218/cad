@@ -49,9 +49,14 @@ function tjRuta(o){
 }
 /* encuadra todo el recorrido del circuito arriba de la tarjeta y la barra, y prende la capa Recorrido si estaba oculta */
 function tjVer(c){
-  var pts=[],x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  var pts=[];
   c.segs.forEach(function(q){q.pts.forEach(function(p){pts.push(p)})});
   if(!c.root.remote)pts.push([c.root.px,c.root.py]);
+  tjFrame(pts);
+}
+/* lo mismo con cualquier lista de puntos [x, y] */
+function tjFrame(pts){
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   if(!pts.length)return;
   pts.forEach(function(p){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])});
   if(LAY.hide.rec){LAY.hide.rec=0;layersChanged();toast("Capa «Recorrido» activada para ver el trayecto")}
@@ -74,8 +79,72 @@ function tjRutaBox(o){
   var c=q.c,box=h("div",{class:"tjr"});
   box.appendChild(h("div",{class:"tjr1"},[h("b",{text:c.name}),h("span",{text:c.label+" · tablero "+c.panel})]));
   box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(q.m)+" de tubo hasta aquí · "+(REC_BRK[c.brk]||c.brk)+" · "+ctTxt(c)+(c.dia?" · tubo "+c.dia:"")+" · "+c.sal+(c.sal===1?" salida":" salidas")}));
-  box.appendChild(mkBtn("Ver el recorrido","",function(){var s=selObj();var z=s?tjRuta(s):null;if(z)tjVer(z.c)},"Encuadrar todo el trayecto de este circuito, del tablero a sus salidas"));
+  var rv=recVerRow(o);if(rv)box.appendChild(rv);
   return box;
+}
+/* la página «Recorrido» de un tablero: cuántos circuitos salen de él y los botones «Ver» */
+function tjRutaTab(o){
+  var R=o.on!==0?recResult():null;if(!R||!R.ok)return null;
+  var cs=R.circuits.filter(function(c){return c.pid===o.id});if(!cs.length)return null;
+  var m=0,sal=0,box=h("div",{class:"tjr"});
+  cs.forEach(function(c){m+=c.tubo;sal+=c.sal});
+  box.appendChild(h("div",{class:"tjr1"},[h("b",{text:cs.length+(cs.length===1?" circuito":" circuitos")}),h("span",{text:"salen de este tablero"})]));
+  box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(m)+" de tubo en total · "+sal+(sal===1?" salida":" salidas")}));
+  var rv=recVerRow(o);if(rv)box.appendChild(rv);
+  return box;
+}
+/* ---------- «Ver»: solo esta pieza, su circuito (o los de un tablero) o todos los recorridos ---------- */
+function recVerRow(o,despues){
+  var R=recResult(),tab=o.t==="tab";
+  if(!R.ok||o.on===0)return null;
+  if(!(tab?R.circuits.some(function(c){return c.pid===o.id}):R.cOf[o.id]))return null;
+  var F=recFiltro(),todos=!RVF.m&&!!(S.par&&S.par.rv)&&!LAY.hide.rec;
+  if(F&&F.o.id!==o.id)F=null;                    // los botones marcan lo de ESTA pieza
+  var row=h("div",{class:"rvr"},despues?[]:[h("span",{class:"rvl",text:"Ver:"})]),sg=h("div",{class:"seg rvs",role:"group"});
+  sg.setAttribute("aria-label","Qué recorridos se ven en el plano");
+  function chip(k,label,on,tip){
+    var b=h("button",{type:"button","data-rv":k,text:label});
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",tip);
+    b.addEventListener("click",function(){recVer(k,o);if(despues)despues()});
+    sg.appendChild(b);
+  }
+  if(!tab)chip("obj","Esta pieza",!!F&&F.m==="obj","Ver en el plano solo el recorrido de esta pieza, del tablero hasta ella");
+  chip("circ",tab?"Sus circuitos":"Su circuito",!!F&&F.m==="circ",tab?"Ver en el plano solo los circuitos de este tablero":"Ver en el plano solo el circuito de esta pieza");
+  chip("all","Todos",todos,"Ver en el plano todos los recorridos");
+  row.appendChild(sg);
+  return row;
+}
+/* los puntos del recorrido de lo que se quiere ver, de esta hoja (para encuadrarlos) */
+function recPtsFor(want){
+  var R=recResult(),pts=[],cur=S.hojas?S.cur:0;
+  if(!R.ok)return pts;
+  function add(c,keep){
+    if(c.h!==cur)return;
+    c.segs.forEach(function(q,i){if(!keep||keep.indexOf(i)>=0)q.pts.forEach(function(p){pts.push(p)})});
+    if(!c.root.remote)pts.push([c.root.px,c.root.py]);
+  }
+  if(want==="all")R.circuits.forEach(function(c){add(c)});
+  else{var F=recFiltro();if(F)F.cs.forEach(function(c){add(c,F.ch)})}
+  return pts;
+}
+function recVer(k,o){
+  if(o&&(!sel||sel.kind!=="sym"||sel.id!==o.id))selectObj({kind:"sym",id:o.id},true);   // el filtro sigue a la pieza elegida: se elige esa
+  if(!sel||sel.kind!=="sym"||!selObj())return;
+  var turnOn;
+  if(k==="all"){
+    turnOn=!(!RVF.m&&S.par.rv&&!LAY.hide.rec);
+    RVF.m="";
+    S.par.rv=turnOn?1:0;
+    if(turnOn&&LAY.hide.rec){LAY.hide.rec=0;saveLayers();layersUI()}
+    commit();
+  }else{
+    turnOn=RVF.m!==k;
+    RVF.m=turnOn?k:"";
+    if(turnOn&&LAY.hide.rec){LAY.hide.rec=0;layersChanged();toast("Capa «Recorrido» activada para ver el trayecto")}
+    render();
+  }
+  if(turnOn){var pts=recPtsFor(k==="all"?"all":"sel");if(pts.length)tjFrame(pts)}
+  renderInsp();
 }
 function tjBuild(){
   var box=$("insp");if(!box||box.hidden||!sel)return;
@@ -106,7 +175,7 @@ function tjBuild(){
     var pk=tjPage(k);(pages[pk]||(pages[pk]=[])).push(k);box.removeChild(k);
   });
   late.forEach(function(b){(pages.m||(pages.m=[])).push(b)});
-  if(sel.kind==="sym"){var ro=selObj(),rb=ro?tjRutaBox(ro):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
+  if(sel.kind==="sym"){var ro=selObj(),rb=ro?(ro.t==="tab"?tjRutaTab(ro):tjRutaBox(ro)):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
   var keys=TJ_PG.filter(function(q){return pages[q[0]]&&pages[q[0]].length}),kind=sel.kind;
   if(!keys.length){box.classList.add("tj");return}
   cur=TJ.pg[kind];if(!keys.some(function(q){return q[0]===cur}))cur=keys[0][0];

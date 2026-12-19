@@ -77,6 +77,8 @@ function openCirc(ctx){
   else if(T.length>1)title="Circuito de "+T.length+" piezas";
   else if(cur)title="Circuito "+cur.name;
   var kids=[h("h3",{text:title})];
+  /* una sola pieza: ver en el plano solo su trayecto, su circuito o todos (la tarjeta de siempre no tiene lugar para esos botones) */
+  if(T.length===1){var rvq=recVerRow(circSym(T[0]),function(){d.hidden=true});if(rvq){kids.push(h("div",{class:"sec",text:"Ver en el plano"}));kids.push(rvq)}}
 
   /* ----- este circuito: nombre, pastilla y cable ----- */
   if(cur){

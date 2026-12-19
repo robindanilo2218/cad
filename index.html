@@ -487,6 +487,12 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #insp .tjr .tjr1{flex:1 1 100%;display:flex;gap:6px;align-items:baseline;font-size:13px}
 #insp .tjr .tjr1 b{color:var(--acc)}
 #insp .tjr .tjr2{flex:1 1 150px;font-size:12px;color:var(--mut);line-height:1.3}
+#insp .rvr,#dlg .rvr{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:2px 0 0}
+#insp .rvl{flex:none;font-size:13px;font-weight:700;color:var(--mut)}
+#insp .rvs,#dlg .rvs{flex:1;margin:0;max-width:none;gap:4px}
+#insp .rvs button,#dlg .rvs button{height:34px;min-width:0;padding:0 6px;font-size:13.5px;border-radius:10px}
+#insp .rvs button.on,#dlg .rvs button.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#dlg .rvr{margin:0 0 10px}
 #insp.tj .ti .hb .bt{flex:none;height:30px;min-width:32px;padding:0 6px;font-size:12.5px}
 #insp.tj .ti .hb .bt.ic{width:32px;padding:0;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
 #insp.tj .ti .hb .bt.ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -1919,7 +1925,7 @@ function drawPlan(g,screen){
   gl=layer("dim");if(gl)each(gl,"dim",S.dims.filter(function(d){return!d.ar}),function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
   gl=layer("txt");if(gl)each(gl,"txt",S.txts,function(q,t){drawText(q,t)});
-  gl=layer("rec");if(gl)drawRecorrido(gl);
+  gl=layer("rec");if(gl)drawRecorrido(gl,screen);
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show,screen);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim,screen)}
   gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){symDraw(q,s,refs,screen)});
   gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){symDraw(q,s,refs,screen)});
@@ -7377,7 +7383,7 @@ function openHelp(){
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla o elegir el tamaño del papel (carta, doble carta, grande…). La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Cada cuarto puede traer su nombre, medidas, techo, sus puertas y ventanas por pared (con ancho, alto, antepecho, hacia dónde abre y bisagra) y dónde va su nombre; también muebles, gradas, símbolos y varios niveles. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
-    li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende»."),
+    li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende». Para ver solo el trayecto de una pieza, tócala y en la pestaña «Recorrido» (con las barras completas, en «Circuito») elige «Esta pieza» (del tablero hasta ella, con los metros), «Su circuito» o «Todos» los recorridos; un tablero trae «Sus circuitos»."),
     li("Tubo, diámetro y registros: ","en Lista › «Tubo y cable» escribes el largo de cada tubo (2 m es lo normal) y la Lista cuenta piezas de ese largo. El diámetro sale solo, circuito por circuito, según el calibre y los hilos que lleva. Si un tramo de tubo pasa de «Registro cada» (15 m; 0 = ninguno) lleva un registro: lo hace la caja octagonal de una luz de techo que pase a 1,5 m o menos, y si no hay, la Lista suma una caja de registro. En «Ver en el plano» se marca como «registro»."),
     li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6), el tipo de cable (hilo suelto, que es lo normal, o un cable con forro: TSJ, encauchetado, multiconductor, armado u otro que escribas, con 2, 3 o 4 hilos) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos: el cable con forro sale en su propia fila, aparte del hilo suelto THHN."),
     li("Cajas: ","la lista de materiales ya cuenta las cajas de cada pieza (octagonal por luz, rectangular 2x4 por toma e interruptor, cuadrada 4x4 por 240 V y equipos). Para verlas en el plano, abre «Capas» y toca «Mostrar» en «Caja de cada pieza»: se dibujan bajo cada símbolo y salen en el PDF y en la leyenda. En «Más» › «Cajas de registro» hay registro octagonal, rectangular, caja de paso y registro de concreto en el suelo; se ponen donde van, viven en la capa «Cajas» (se pueden ocultar o bloquear) y entran a la lista."),
@@ -8109,7 +8115,7 @@ function layersChanged(){
   if(sel){var so=selObj();if(!so||!objOn(sel.kind,so,false))selectObj(null)}
   if(ms)selectObj(null);
   if(TOOLLAYER[TOOL]&&!layerOn(TOOLLAYER[TOOL],false)&&TOOL!=="select")setTool("select");
-  render();renderOverlay();layersUI();recUI();
+  render();renderOverlay();layersUI();recUI();recCardSync();
 }
 function setLayer(k,field,val){LAY[field][k]=val?1:0;layersChanged()}
 /* las capas de tubería salen en el panel (y en los atajos) solo si ya hay tubos de ese tipo, o si quedaron ocultas o bloqueadas */
@@ -11283,11 +11289,61 @@ function recResult(){
   return _rec.res;
 }
 
+/* ---------- ver solo lo de una pieza (los botones «Ver» de su tarjeta) ----------
+   RVF.m = "" (todo como siempre: lo que diga «Ver en el plano»), "obj" (solo el trayecto del tablero hasta la pieza elegida) o
+   "circ" (solo su circuito; de un tablero, todos los suyos). Es solo para mirar: no se guarda en el plano ni en el historial, vale mientras
+   haya una pieza con recorrido elegida (al elegir otra pieza sigue valiendo) y solo se ve en la pantalla (el PDF y las otras hojas salen igual). */
+var RVF={m:"",drawn:""};
+/* los tramos (posiciones en c.segs) que llevan del tablero hasta la caja id */
+function recChain(c,id){
+  var out=[],g=0,i,hit;
+  while(id&&g++<300){
+    hit=-1;
+    for(i=0;i<c.segs.length;i++)if(c.segs[i].b===id){hit=i;break}
+    if(hit<0)break;
+    out.push(hit);id=c.segs[hit].a;
+  }
+  return out;
+}
+/* lo que pide el filtro ahora; null si no hay filtro o la pieza elegida no tiene recorrido */
+function recFiltro(){
+  if(!RVF.m||!sel||sel.kind!=="sym")return null;
+  var o=selObj();if(!o||o.on===0)return null;
+  var R=recResult();if(!R.ok)return null;
+  var cs=[],ch=null,m=RVF.m;
+  if(o.t==="tab"){
+    R.circuits.forEach(function(c){if(c.pid===o.id)cs.push(c)});
+    m="circ";                                  // un tablero no tiene «solo esta pieza»: se ven sus circuitos
+  }else{
+    var n=R.cOf[o.id],c=n?R.circuits[n-1]:null;
+    if(!c)return null;
+    cs=[c];
+    if(m==="obj")ch=recChain(c,o.id);
+  }
+  if(!cs.length)return null;
+  return{m:m,o:o,cs:cs,ch:ch,key:m+"|"+o.id+"|"+cs.map(function(c){return c.name}).join(",")+"|"+(ch?ch.join(","):"")};
+}
+/* al armar la tarjeta: el filtro solo vale con una pieza con recorrido elegida; si cambió la pieza, se dibuja otra vez */
+function recFSync(){
+  if(!RVF.m)return;
+  var F=recFiltro();
+  if(!F){RVF.m="";RVF.drawn="";schedule();return}
+  if(F.key!==RVF.drawn)schedule();
+}
+
+/* los botones «Ver» de la tarjeta dependen de la capa Recorrido: si se prendió o se apagó desde Capas, se vuelven a armar */
+function recCardSync(){
+  var b=$("insp");
+  if(sel&&sel.kind==="sym"&&b&&!b.hidden&&b.querySelector(".rvr"))renderInsp();
+}
+
 /* ---------- se dibuja sobre el plano (debajo de los símbolos) ---------- */
-function drawRecorrido(g){
-  if(!S.par||!S.par.rv)return;
+function drawRecorrido(g,screen){
+  var F=(screen&&!MOSQ)?recFiltro():null;          // el filtro solo se ve en la hoja de trabajo
+  if(screen&&!MOSQ)RVF.drawn=F?F.key:"";
+  if(!F&&(!S.par||!S.par.rv))return;
   var R=recResult();if(!R.ok)return;
-  var cur=S.hojas?S.cur:0,aqui=R.circuits.filter(function(c){return c.h===cur});
+  var cur=S.hojas?S.cur:0,aqui=R.circuits.filter(function(c){return c.h===cur&&(!F||F.cs.indexOf(c)>=0)});
   /* los nombres de los circuitos van en rueda alrededor del tablero, cada uno con el color de su línea */
   var rueda={};
   aqui.forEach(function(c){var k=Math.round(c.root.px)+","+Math.round(c.root.py);(rueda[k]=rueda[k]||[]).push(c)});
@@ -11306,18 +11362,21 @@ function drawRecorrido(g){
     tx(g,c.root.px,c.root.py+(rueda[k]&&rueda[k].length>6?58:52),"el tubo sube del tablero ("+(hv?hv.n:"otra hoja")+")",{size:12.5,fill:c.col,anchor:"middle",cls:"hand",jit:.3});
   });
   aqui.forEach(function(c){
+    var solo=F&&F.ch?F.ch:null;                     // con «solo esta pieza», solo los tramos que llegan a ella
     c.segs.forEach(function(sg,si){
+      if(solo&&solo.indexOf(si)<0)return;
       srand(hashStr(c.name+"|"+si));
       var pts=[];
       for(var k=0;k<sg.pts.length-1;k++){
         var a=sg.pts[k],b=sg.pts[k+1],s=lp(a[0],a[1],b[0],b[1],.45,0);
         pts=pts.concat(k?s.slice(1):s);
       }
-      var p=pen(g,pts,c.col,sg.leaf?1.8:2.5,.82);
+      var p=pen(g,pts,c.col,(sg.leaf?1.8:2.5)+(F?1:0),F?.95:.82);     // lo filtrado se ve un poco más grueso
       p.setAttribute("stroke-dasharray",sg.leaf?"2 5":"11 5");
     });
     /* registros de los tramos largos: un anillo en la luz cuya caja sirve de registro, o un cuadrito sobre el tubo si hace falta una caja nueva */
     (c.reg||[]).forEach(function(r,ri){
+      if(solo&&solo.indexOf(r.si)<0)return;
       srand(hashStr(c.name+"|r"+ri));
       if(r.luz){
         if(r.d>.05){var q=pen(g,lp(r.px,r.py,r.lx,r.ly,.5,0),c.col,1.7,.9);q.setAttribute("stroke-dasharray","3 3")}
@@ -11334,6 +11393,14 @@ function drawRecorrido(g){
       circ(g,c.root.px,c.root.py,9,c.col,1.8,.9);
     }
   });
+  /* solo esta pieza: junto a ella, su circuito y cuánto tubo hay del tablero hasta ahí */
+  if(F&&F.m==="obj"&&F.cs.length&&F.cs[0].h===cur){
+    var z=tjRuta(F.o);
+    if(z){
+      var rq=stageRect(),izq=rq.width/2+(F.o.x-view.cx)*view.k>rq.width*.6;   // cerca del borde derecho el rótulo va hacia la izquierda
+      tx(g,F.o.x+(izq?-18:18),F.o.y+34,F.cs[0].name+" · ~"+lenTextM(z.m),{size:13.5,fill:F.cs[0].col,anchor:izq?"end":"start",cls:"hand",jit:.3,halo:3});
+    }
+  }
 }
 
 /* ---------- modo «enlazar»: tocar luces para decir cuáles prende un interruptor (o el interruptor de una luz) ---------- */
@@ -11425,6 +11492,7 @@ function recSet(k,v,keep){
   openRec();
 }
 function recToggleShow(){
+  RVF.m="";                                  // «Ver en el plano» manda sobre el filtro de la tarjeta
   S.par.rv=S.par.rv?0:1;
   if(S.par.rv&&LAY.hide.rec){LAY.hide.rec=0;saveLayers();layersUI()}   // si lo pides, se ve aunque la capa estuviera oculta
   commit();
@@ -12949,6 +13017,8 @@ function openCirc(ctx){
   else if(T.length>1)title="Circuito de "+T.length+" piezas";
   else if(cur)title="Circuito "+cur.name;
   var kids=[h("h3",{text:title})];
+  /* una sola pieza: ver en el plano solo su trayecto, su circuito o todos (la tarjeta de siempre no tiene lugar para esos botones) */
+  if(T.length===1){var rvq=recVerRow(circSym(T[0]),function(){d.hidden=true});if(rvq){kids.push(h("div",{class:"sec",text:"Ver en el plano"}));kids.push(rvq)}}
 
   /* ----- este circuito: nombre, pastilla y cable ----- */
   if(cur){
@@ -16270,6 +16340,7 @@ function renderInsp(){
   try{renderInspBase()}finally{adjOpen=a0;tszOpen=t0}
   panInsp();
   if(tj)tjBuild();
+  recFSync();                 // el «Ver» del recorrido sigue a la pieza elegida
 }
 function panInsp(){
   var box=$("insp");if(!box)return;
@@ -16816,9 +16887,14 @@ function tjRuta(o){
 }
 /* encuadra todo el recorrido del circuito arriba de la tarjeta y la barra, y prende la capa Recorrido si estaba oculta */
 function tjVer(c){
-  var pts=[],x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  var pts=[];
   c.segs.forEach(function(q){q.pts.forEach(function(p){pts.push(p)})});
   if(!c.root.remote)pts.push([c.root.px,c.root.py]);
+  tjFrame(pts);
+}
+/* lo mismo con cualquier lista de puntos [x, y] */
+function tjFrame(pts){
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   if(!pts.length)return;
   pts.forEach(function(p){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])});
   if(LAY.hide.rec){LAY.hide.rec=0;layersChanged();toast("Capa «Recorrido» activada para ver el trayecto")}
@@ -16841,8 +16917,72 @@ function tjRutaBox(o){
   var c=q.c,box=h("div",{class:"tjr"});
   box.appendChild(h("div",{class:"tjr1"},[h("b",{text:c.name}),h("span",{text:c.label+" · tablero "+c.panel})]));
   box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(q.m)+" de tubo hasta aquí · "+(REC_BRK[c.brk]||c.brk)+" · "+ctTxt(c)+(c.dia?" · tubo "+c.dia:"")+" · "+c.sal+(c.sal===1?" salida":" salidas")}));
-  box.appendChild(mkBtn("Ver el recorrido","",function(){var s=selObj();var z=s?tjRuta(s):null;if(z)tjVer(z.c)},"Encuadrar todo el trayecto de este circuito, del tablero a sus salidas"));
+  var rv=recVerRow(o);if(rv)box.appendChild(rv);
   return box;
+}
+/* la página «Recorrido» de un tablero: cuántos circuitos salen de él y los botones «Ver» */
+function tjRutaTab(o){
+  var R=o.on!==0?recResult():null;if(!R||!R.ok)return null;
+  var cs=R.circuits.filter(function(c){return c.pid===o.id});if(!cs.length)return null;
+  var m=0,sal=0,box=h("div",{class:"tjr"});
+  cs.forEach(function(c){m+=c.tubo;sal+=c.sal});
+  box.appendChild(h("div",{class:"tjr1"},[h("b",{text:cs.length+(cs.length===1?" circuito":" circuitos")}),h("span",{text:"salen de este tablero"})]));
+  box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(m)+" de tubo en total · "+sal+(sal===1?" salida":" salidas")}));
+  var rv=recVerRow(o);if(rv)box.appendChild(rv);
+  return box;
+}
+/* ---------- «Ver»: solo esta pieza, su circuito (o los de un tablero) o todos los recorridos ---------- */
+function recVerRow(o,despues){
+  var R=recResult(),tab=o.t==="tab";
+  if(!R.ok||o.on===0)return null;
+  if(!(tab?R.circuits.some(function(c){return c.pid===o.id}):R.cOf[o.id]))return null;
+  var F=recFiltro(),todos=!RVF.m&&!!(S.par&&S.par.rv)&&!LAY.hide.rec;
+  if(F&&F.o.id!==o.id)F=null;                    // los botones marcan lo de ESTA pieza
+  var row=h("div",{class:"rvr"},despues?[]:[h("span",{class:"rvl",text:"Ver:"})]),sg=h("div",{class:"seg rvs",role:"group"});
+  sg.setAttribute("aria-label","Qué recorridos se ven en el plano");
+  function chip(k,label,on,tip){
+    var b=h("button",{type:"button","data-rv":k,text:label});
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",tip);
+    b.addEventListener("click",function(){recVer(k,o);if(despues)despues()});
+    sg.appendChild(b);
+  }
+  if(!tab)chip("obj","Esta pieza",!!F&&F.m==="obj","Ver en el plano solo el recorrido de esta pieza, del tablero hasta ella");
+  chip("circ",tab?"Sus circuitos":"Su circuito",!!F&&F.m==="circ",tab?"Ver en el plano solo los circuitos de este tablero":"Ver en el plano solo el circuito de esta pieza");
+  chip("all","Todos",todos,"Ver en el plano todos los recorridos");
+  row.appendChild(sg);
+  return row;
+}
+/* los puntos del recorrido de lo que se quiere ver, de esta hoja (para encuadrarlos) */
+function recPtsFor(want){
+  var R=recResult(),pts=[],cur=S.hojas?S.cur:0;
+  if(!R.ok)return pts;
+  function add(c,keep){
+    if(c.h!==cur)return;
+    c.segs.forEach(function(q,i){if(!keep||keep.indexOf(i)>=0)q.pts.forEach(function(p){pts.push(p)})});
+    if(!c.root.remote)pts.push([c.root.px,c.root.py]);
+  }
+  if(want==="all")R.circuits.forEach(function(c){add(c)});
+  else{var F=recFiltro();if(F)F.cs.forEach(function(c){add(c,F.ch)})}
+  return pts;
+}
+function recVer(k,o){
+  if(o&&(!sel||sel.kind!=="sym"||sel.id!==o.id))selectObj({kind:"sym",id:o.id},true);   // el filtro sigue a la pieza elegida: se elige esa
+  if(!sel||sel.kind!=="sym"||!selObj())return;
+  var turnOn;
+  if(k==="all"){
+    turnOn=!(!RVF.m&&S.par.rv&&!LAY.hide.rec);
+    RVF.m="";
+    S.par.rv=turnOn?1:0;
+    if(turnOn&&LAY.hide.rec){LAY.hide.rec=0;saveLayers();layersUI()}
+    commit();
+  }else{
+    turnOn=RVF.m!==k;
+    RVF.m=turnOn?k:"";
+    if(turnOn&&LAY.hide.rec){LAY.hide.rec=0;layersChanged();toast("Capa «Recorrido» activada para ver el trayecto")}
+    render();
+  }
+  if(turnOn){var pts=recPtsFor(k==="all"?"all":"sel");if(pts.length)tjFrame(pts)}
+  renderInsp();
 }
 function tjBuild(){
   var box=$("insp");if(!box||box.hidden||!sel)return;
@@ -16873,7 +17013,7 @@ function tjBuild(){
     var pk=tjPage(k);(pages[pk]||(pages[pk]=[])).push(k);box.removeChild(k);
   });
   late.forEach(function(b){(pages.m||(pages.m=[])).push(b)});
-  if(sel.kind==="sym"){var ro=selObj(),rb=ro?tjRutaBox(ro):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
+  if(sel.kind==="sym"){var ro=selObj(),rb=ro?(ro.t==="tab"?tjRutaTab(ro):tjRutaBox(ro)):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
   var keys=TJ_PG.filter(function(q){return pages[q[0]]&&pages[q[0]].length}),kind=sel.kind;
   if(!keys.length){box.classList.add("tj");return}
   cur=TJ.pg[kind];if(!keys.some(function(q){return q[0]===cur}))cur=keys[0][0];
@@ -17657,6 +17797,7 @@ function boot(){
     selone:function(kind,id){selectObj({kind:kind,id:id})},
     holdms:function(){return HOLD_MS},
     rec:function(){return JSON.parse(JSON.stringify(recResult()))},
+    rvf:function(){var F=recFiltro();return{m:RVF.m,key:F?F.key:"",ncs:F?F.cs.length:0,ch:F&&F.ch?F.ch.slice():null}},
     atClose:atClose,at:function(){return{on:AT.on,has:AT.has,ios:AT.ios}},
     openRec:openRec,
     facil:function(t){var r=planDesdeTexto(t);return r.st?{ok:1,plano:JSON.stringify(r.st),avisos:r.avisos,resumen:r.resumen}:{ok:0,err:r.err,errores:r.errores}},

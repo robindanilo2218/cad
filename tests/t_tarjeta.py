@@ -113,9 +113,9 @@ with sync_playwright() as p:
     shown = re.search(r'~([\d.,]+)', txt)
     ok('los metros que dice son la suma del recorrido (con las bajadas)', shown is not None and abs(float(shown.group(1).replace(',', '.')) - exp['m']) < .06 + .01 * exp['m'], (txt, exp))
     v0 = api("(()=>{const g=window.__plano.get().view;return [g.k,g.cx,g.cy]})()")
-    api("[].find.call(document.querySelectorAll('#insp .tjp.on button'),b=>b.textContent==='Ver el recorrido').click()"); pg.wait_for_timeout(300)
+    api("[].find.call(document.querySelectorAll('#insp .tjp.on button'),b=>b.textContent==='Su circuito').click()"); pg.wait_for_timeout(300)
     v1 = api("(()=>{const g=window.__plano.get().view;return [g.k,g.cx,g.cy]})()")
-    ok('«Ver el recorrido» encuadra el trayecto (cambia la vista)', any(abs(a - b) > .01 for a, b in zip(v0, v1)), (v0, v1))
+    ok('«Su circuito» (de «Ver») encuadra el trayecto (cambia la vista)', any(abs(a - b) > .01 for a, b in zip(v0, v1)), (v0, v1))
     # todo el trayecto queda a la vista: dentro de la pantalla y sin quedar debajo de la tarjeta, de la barra ni de los botones de zoom
     inside = api("""(()=>{const R=window.__plano.rec(),c=R.circuits[R.cOf['s6']-1],st=document.getElementById('stage').getBoundingClientRect(),v=window.__plano.get().view;
       const rects=['insp','dockWrap','dockT','zoomBtns'].map(i=>{const e=document.getElementById(i);if(!e||e.hidden||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return r.width?{id:i,l:r.left,t:r.top,r:r.right,b:r.bottom}:null}).filter(Boolean);

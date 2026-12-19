@@ -270,6 +270,7 @@ function boot(){
     selone:function(kind,id){selectObj({kind:kind,id:id})},
     holdms:function(){return HOLD_MS},
     rec:function(){return JSON.parse(JSON.stringify(recResult()))},
+    rvf:function(){var F=recFiltro();return{m:RVF.m,key:F?F.key:"",ncs:F?F.cs.length:0,ch:F&&F.ch?F.ch.slice():null}},
     atClose:atClose,at:function(){return{on:AT.on,has:AT.has,ios:AT.ios}},
     openRec:openRec,
     facil:function(t){var r=planDesdeTexto(t);return r.st?{ok:1,plano:JSON.stringify(r.st),avisos:r.avisos,resumen:r.resumen}:{ok:0,err:r.err,errores:r.errores}},
