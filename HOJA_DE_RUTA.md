@@ -30,6 +30,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Pendiente: tipo de cable también en la acometida y el alimentador de la granja (hoy son THHN de cobre o aluminio)
 - Cargas por circuito, caída de tensión y diámetro de tubo
 - Largo de cada tubo (2 m) en la Lista, también en acometida y granja
+- Ductos y abrazaderas por circuito (mínimo 2 por tubo y una cada metro, ajustable): en Recorrido, en la tarjeta de cada pieza y en la Lista
 - Registros en tramos largos (cada 15 m, ajustable): la caja octagonal de una luz cercana sirve de registro; si no hay, caja nueva en la Lista y marca en el plano
 - Pendiente: registros en la acometida y el alimentador enterrado (cajas de concreto cada cierta distancia) y llenado de caja (NEC 314.16) de la luz que sirve de registro
 - Pendiente: elegir a mano el diámetro del tubo de un circuito y compartir un tubo entre varios circuitos
@@ -146,6 +147,16 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Machote con IA: instrucciones para la IA, pegar el JSON en metros y abrirlo como plano
 - Precios de referencia: precio y lugar de cotización por material, totales por tienda
 - Hojas y niveles, papel grande, recorrido de tubería, capas y copia en archivo .json
+
+---
+
+## Siguiente: lo que pediste
+
+- Una escala para la hoja: achicar o agrandar el dibujo en la misma hoja sin cambiar las medidas
+- Una pestaña, un plano: que cada pestaña del navegador guarde su propio plano sin pisar la otra
+- Terreno: linderos con medidas y la distancia del 0,0 a su esquina
+- Techo a una o dos aguas en el cálculo de bajadas (altura en el primer borde y al centro)
+- Tubo siguiendo las paredes en vez de cruzar por el medio de la habitación
 
 ---
 

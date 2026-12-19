@@ -52,6 +52,16 @@ function computeBOM(){
     if(useR)CAL_TUBOS.forEach(function(q,i){
       if(i&&RR.tuboD[q[0]])Bq.push({k:q[2],q:"~"+Math.ceil(RR.tuboD[q[0]]*mar/tl-1e-9),d:"Tubo conduit PVC "+q[0]+" x "+tlt+" m (cable grueso)",r:"~"+Math.round(RR.tuboD[q[0]])+" m de recorrido + "+S.par.mar+" %"});
     });
+    /* abrazaderas: cada tubo lleva al menos S.par.abm y hay una cada S.par.ab m. Con el recorrido se cuentan tramo por tramo y por diámetro; sin él, por cada ruta de salida */
+    var RP=recPar();
+    if(RP.ab>0){
+      var abrM="mín. "+RP.abm+" por tubo y una cada "+recNum(RP.ab)+" m + "+S.par.mar+" %";
+      if(useR)CAL_TUBOS.forEach(function(q,i){
+        var nb=(RR.abrD[q[0]]||0)+(i?0:X.low*recRuns(RP,[m]).abr);      // la baja tensión (a «m» metros por salida) va en ½"
+        if(nb>0)Bq.push({k:i?"abr"+q[2].slice(4):"abr",q:"~"+Math.ceil(nb*mar-1e-9),d:"Abrazadera para tubo "+q[0]+" (con tornillo y taco)",r:abrM});
+      });
+      else Bq.push({k:"abr",q:"~"+Math.ceil(rutas*recRuns(RP,[m]).abr*mar-1e-9),d:"Abrazadera para tubo ½\" (con tornillo y taco)",r:abrM});
+    }
     if(useR&&RR.reg&&RR.reg.nuevos>0)Bq.push({k:"cajaReg",q:String(RR.reg.nuevos),d:"Caja de registro octagonal 4\" con tapa ciega (tramos de tubo largos)",r:"cada tramo de más de "+RR.P.rg+" m lleva un registro"});
     var n12=c.t120+(X.cab["12"]||0),n14=c.luz+c.sw+(X.cab["14"]||0),n10=c.t240+(X.cab["10"]||0),n8=X.cab["8"]||0,n6=0;
     /* con el recorrido, qué calibres hay lo dicen los circuitos (que se pueden cambiar a mano) */
@@ -126,7 +136,7 @@ function computeBOM(){
   var pre=[],post=[];
   if(off.length===1)pre.push("El símbolo tachado ("+refs[off[0].id]+") no está contado. Si es una toma, suma toma, caja y placa.");
   else if(off.length>1)pre.push("Los "+off.length+" símbolos tachados ("+off.map(function(s){return refs[s.id]}).join(", ")+") no están contados. Si son tomas, suma tomas, cajas y placas.");
-  if(rutas&&useR)post.push("Tubo y cable: recorrido calculado desde el tablero ("+RR.circuits.length+(RR.circuits.length===1?" circuito, ":" circuitos, ")+Math.round(RR.tubo)+" m de tubo con bajadas)"+(X.low?" + "+X.low+" salidas de baja tensión a "+m+" m c/u":"")+" + "+S.par.mar+" %, en tubos de "+tlt+" m. Se recalcula solo si mueves piezas. Toca «Recorrido» en el plano para verlo.");
+  if(rutas&&useR)post.push("Tubo y cable: recorrido calculado desde el tablero ("+RR.circuits.length+(RR.circuits.length===1?" circuito, ":" circuitos, ")+Math.round(RR.tubo)+" m de tubo con bajadas)"+(X.low?" + "+X.low+" salidas de baja tensión a "+m+" m c/u":"")+" + "+S.par.mar+" %, en tubos de "+tlt+" m. Se recalcula solo si mueves piezas. Toca «Recorrido» en el plano para verlo."+(recPar().ab>0?" Abrazaderas: mínimo "+recPar().abm+" por tubo y una cada "+recNum(recPar().ab)+" m (se cambia aquí abajo o en «Recorrido»).":""));
   else if(rutas)post.push("Tubo y cable: "+m+" m de ruta por salida ("+salidas+" salidas"+(X.low?" + "+X.low+" de baja tensión":"")+") + "+S.par.mar+" %."+(RR&&RR.noPanel?" Pon el tablero en el plano y los metros salen del dibujo.":" Ajústalo cuando sepas dónde va el tablero."));
   if(S.hojas&&S.hojas.length>1){
     /* con varias hojas la lista suma todas; aquí se ve cuánto aporta cada una */
@@ -197,6 +207,18 @@ function parRow(mode){
     if(v==null||v<.5||v>12){tt.value=tuboLTxt();return}
     S.par.tl=Math.round(v*100)/100;if(S.par.tl===2)delete S.par.tl;commit();
   });
+  var ab1=h("input",{type:"text",inputmode:"decimal","aria-label":"Abrazadera cada"});ab1.value=recNum(recPar().ab);
+  ab1.addEventListener("change",function(){
+    var v=parseNum(ab1.value);
+    if(v==null||!(v===0||(v>=.1&&v<=3))){ab1.value=recNum(recPar().ab);return}
+    S.par.ab=Math.round(v*100)/100;if(S.par.ab===1)delete S.par.ab;commit();
+  });
+  var ab2=h("input",{type:"text",inputmode:"numeric","aria-label":"Abrazaderas mínimas por tubo"});ab2.value=String(recPar().abm);
+  ab2.addEventListener("change",function(){
+    var v=parseNum(ab2.value);
+    if(v==null||!(v>=1&&v<=6)){ab2.value=String(recPar().abm);return}
+    S.par.abm=Math.round(v);if(S.par.abm===2)delete S.par.abm;commit();
+  });
   var rr=h("input",{type:"text",inputmode:"decimal","aria-label":"Registro cada"});rr.value=String(recPar().rg);
   rr.addEventListener("change",function(){
     var v=parseNum(rr.value);
@@ -207,6 +229,8 @@ function parRow(mode){
   if(mode!=="none")kids.push(h("div",{class:"par"},[mode==="low"?"Ruta por salida de baja tensión":"Ruta por salida",m,"m"]));
   kids.push(h("div",{class:"par"},["Margen extra",g,"%"]));
   kids.push(h("div",{class:"par"},["Largo de cada tubo",tt,"m"]));
+  kids.push(h("div",{class:"par"},["Abrazadera cada",ab1,"m (0 = no contar)"]));
+  kids.push(h("div",{class:"par"},["Mínimo por tubo",ab2,"abrazaderas"]));
   if(mode!=="all")kids.push(h("div",{class:"par"},["Registro cada",rr,"m (0 = ninguno)"]));
   return h("div",{},kids);
 }

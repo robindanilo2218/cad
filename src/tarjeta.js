@@ -38,14 +38,16 @@ function tjRuta(o){
   var R=circKind(o.t)&&o.on!==0?recResult():null;
   if(!R||!R.ok||!R.cOf[o.id])return null;
   var c=R.circuits[R.cOf[o.id]-1];if(!c)return null;
-  var m=0,id=o.id,g=0,sg;
+  var m=0,id=o.id,g=0,sg,runs=[];
   while(id&&g++<300){            // sube de caja en caja hasta el tablero (su id es "")
     sg=null;c.segs.forEach(function(q){if(!sg&&q.b===id)sg=q});
     if(!sg)break;
-    m+=sg.m;id=sg.a;
+    m+=sg.m;runs.push(sg.m);id=sg.a;
   }
-  m+=(c.dm&&c.dm[o.id])||0;m+=c.pd||0;   // la bajada de la pieza y la del tablero
-  return{c:c,m:m};
+  var dd=(c.dm&&c.dm[o.id])||0;
+  m+=dd;m+=c.pd||0;runs.push(dd,c.pd||0);   // la bajada de la pieza y la del tablero
+  var ra=recRuns(recPar(),runs);             // los ductos y abrazaderas de ese camino
+  return{c:c,m:m,duc:ra.duc,abr:ra.abr};
 }
 /* encuadra todo el recorrido del circuito arriba de la tarjeta y la barra, y prende la capa Recorrido si estaba oculta */
 function tjVer(c){
@@ -79,6 +81,8 @@ function tjRutaBox(o){
   var c=q.c,box=h("div",{class:"tjr"});
   box.appendChild(h("div",{class:"tjr1"},[h("b",{text:c.name}),h("span",{text:c.label+" · tablero "+c.panel})]));
   box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(q.m)+" de tubo hasta aquí · "+(REC_BRK[c.brk]||c.brk)+" · "+ctTxt(c)+(c.dia?" · tubo "+c.dia:"")+" · "+c.sal+(c.sal===1?" salida":" salidas")}));
+  var ab=recPar().ab>0;
+  box.appendChild(h("div",{class:"tjr3",text:"Hasta aquí: "+q.duc+(q.duc===1?" ducto":" ductos")+" de "+tuboLTxt()+" m"+(ab?" · "+q.abr+(q.abr===1?" abrazadera":" abrazaderas"):"")}));
   var rv=recVerRow(o);if(rv)box.appendChild(rv);
   return box;
 }
@@ -86,10 +90,12 @@ function tjRutaBox(o){
 function tjRutaTab(o){
   var R=o.on!==0?recResult():null;if(!R||!R.ok)return null;
   var cs=R.circuits.filter(function(c){return c.pid===o.id});if(!cs.length)return null;
-  var m=0,sal=0,box=h("div",{class:"tjr"});
-  cs.forEach(function(c){m+=c.tubo;sal+=c.sal});
+  var m=0,sal=0,duc=0,abr=0,box=h("div",{class:"tjr"}),ab=recPar().ab>0;
+  cs.forEach(function(c){m+=c.tubo;sal+=c.sal;abr+=c.abr});
+  duc=Math.ceil(m/tuboL()-1e-9);
   box.appendChild(h("div",{class:"tjr1"},[h("b",{text:cs.length+(cs.length===1?" circuito":" circuitos")}),h("span",{text:"salen de este tablero"})]));
   box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(m)+" de tubo en total · "+sal+(sal===1?" salida":" salidas")}));
+  box.appendChild(h("div",{class:"tjr3",text:"En total: "+duc+(duc===1?" ducto":" ductos")+" de "+tuboLTxt()+" m"+(ab?" · "+abr+(abr===1?" abrazadera":" abrazaderas"):"")}));
   var rv=recVerRow(o);if(rv)box.appendChild(rv);
   return box;
 }

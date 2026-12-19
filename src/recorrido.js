@@ -39,11 +39,30 @@ function recPar(){
   function n(v,d,lo,hi){v=Number(v);return(v>=lo&&v<=hi)?v:d}
   return{H:n(p.ht,2.6,2,6),hs:n(p.hs,1.2,.5,2.5),hc:n(p.hc,.4,0,2),hp:n(p.hp,1.5,.5,2.5),piso:p.pt==="p",
     nl:Math.round(n(p.nl,10,1,40)),nt:Math.round(n(p.nt,4,1,20)),use:p.rc!==0,show:!!p.rv,
-    rg:p.rg===0?0:n(p.rg,15,3,200)};      // rg: cada cuántos metros de tubo hace falta un registro (0 = no calcularlos)
+    rg:p.rg===0?0:n(p.rg,15,3,200),      // rg: cada cuántos metros de tubo hace falta un registro (0 = no calcularlos)
+    ab:p.ab===0?0:n(p.ab,1,.1,3),abm:Math.round(n(p.abm,2,1,6))};      // ab: una abrazadera cada tantos metros (0 = no contarlas) · abm: las que lleva cada tubo como mínimo
 }
 /* largo de cada pieza de tubo (m) para contar piezas en la lista: 2 m es lo normal y se cambia en la Lista (S.par.tl) */
 function tuboL(){var v=Number(S.par&&S.par.tl);return(v>=.5&&v<=12)?v:2}
 function tuboLTxt(){return String(Math.round(tuboL()*100)/100).replace(".",",")}
+/* abrazaderas y ductos de una lista de tramos de tubo (los metros de cada uno): cada tramo (de caja a caja, cada bajada, la del tablero) se cuenta aparte;
+   cada pieza de tubo lleva al menos P.abm abrazaderas y, en todo el tramo, una cada P.ab metros. Los ductos (piezas de tubo) salen del total, como en la Lista */
+function recRuns(P,runs){
+  var tl=tuboL(),m=0,abr=0;
+  runs.forEach(function(L){
+    if(!(L>.005))return;
+    m+=L;
+    if(P.ab>0)abr+=Math.max(P.abm*Math.ceil(L/tl-1e-9),Math.ceil(L/P.ab-1e-9));
+  });
+  return{m:m,duc:m>.005?Math.ceil(m/tl-1e-9):0,abr:abr};
+}
+/* los tramos de tubo de un circuito: de caja a caja, las bajadas a cada caja, la del tablero, la subida de otra hoja y los desvíos a los registros */
+function recCircRuns(segs,dm,pd,rz,rx){
+  var r=segs.map(function(q){return q.m});
+  Object.keys(dm).forEach(function(k){r.push(dm[k])});
+  r.push(pd,rz,rx);
+  return r;
+}
 /* altura de la caja (m); null si va pegada al techo */
 function recHeight(t,P,hov){
   if(hov!=null)return hov;                            // la altura que se le puso a mano a esa pieza
@@ -66,6 +85,7 @@ function recRefs(list){
   return a.length>4?a.slice(0,3).join(", ")+" y "+(a.length-3)+" más":a.join(", ");
 }
 function recM(x){return Math.round(x*10)/10}
+function recNum(x){return String(Math.round(x*100)/100).replace(".",",")}
 
 /* ---------- qué interruptor prende cada luz ---------- */
 function recGroups(v,refs){
@@ -246,8 +266,9 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
     root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
     tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
     dm:dm,nc:nc,dia:calcDia(cab,nc)};
+  var ra=recRuns(P,recCircRuns(segs,dm,pd,rz,rg.extra));c.duc=ra.duc;c.abr=ra.abr;      // ductos (piezas de tubo) y abrazaderas de este circuito
   todos.forEach(function(q){R.cOf[q.id]=n});
-  R.tubo+=tubo;R.sal+=c.sal;R.tuboD[c.dia]=(R.tuboD[c.dia]||0)+tubo;
+  R.tubo+=tubo;R.sal+=c.sal;R.tuboD[c.dia]=(R.tuboD[c.dia]||0)+tubo;R.abr+=c.abr;R.abrD[c.dia]=(R.abrD[c.dia]||0)+c.abr;
   R.reg.nuevos+=rg.nuevos;rg.list.forEach(function(r){if(r.luz){var e=R.reg.luz[r.luz]||(R.reg.luz[r.luz]={ref:r.ref,cs:[]});if(e.cs.indexOf(c.name)<0)e.cs.push(c.name)}});
   if(ct){var ck=ctKey(c),en=R.cabT[ck]||(R.cabT[ck]={ct:ct,cn:cn,ch:ch,cab:cab,m:0,cs:[]});en.m+=tubo;en.cs.push(c.name)}   // cable con forro: un cable por el recorrido
   else R.cab[cab]=(R.cab[cab]||0)+tubo*3;                                                                                    // hilo suelto: tres hilos
@@ -257,7 +278,7 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
 /* ---------- todo el cálculo (con memoria: solo se rehace si algo cambió) ---------- */
 function recCompute(){
   var P=recPar(),views=hojaViews(),refs=computeRefs();
-  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},cab:{},cabT:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
+  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},abr:0,abrD:{},cab:{},cabT:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
   /* para los registros: la escala de cada hoja y las luces de techo (su caja octagonal puede servir de registro) */
   R.ppm=views.map(function(v){return v.ppm});R.lz=[];R.reg={nuevos:0,luz:{}};
   views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="luz")R.lz.push(recLoad(s,v,refs))})});
@@ -586,13 +607,13 @@ function recToggleShow(){
     }
   }else openRec();
 }
-function numField(label,key,def,lo,hi,unit,isInt){
+function numField(label,key,def,lo,hi,unit,isInt,min0){      // min0: si se da, vale 0 o un número de min0 para arriba
   if(unit)label+=" ("+unit+")";
   var inp=h("input",{type:"text",inputmode:"decimal","aria-label":label});
   var cur=S.par[key];inp.value=String((cur>=lo&&cur<=hi)?cur:def);
   inp.addEventListener("change",function(){
     var v=parseNum(inp.value);
-    if(v==null||v<lo||v>hi){inp.value=String((S.par[key]>=lo&&S.par[key]<=hi)?S.par[key]:def);return}
+    if(v==null||v<lo||v>hi||(min0&&v>0&&v<min0)){inp.value=String((S.par[key]>=lo&&S.par[key]<=hi)?S.par[key]:def);return}
     recSet(key,isInt?Math.round(v):Math.round(v*100)/100,true);
   });
   return h("label",{class:"rf"},[label,inp]);
@@ -622,13 +643,17 @@ function openRec(){
           h("b",{text:c.name+" · "+c.label+(R.nPan>1?" · "+c.panel:"")}),
           h("small",{text:c.refs+(hojaCount()>1?" · "+hv.n:"")+(c.fix?" · fijo":"")})
         ]),
-        h("div",{class:"rn"},[REC_BRK[c.brk]+" · "+ctTxt(c),h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"})]),
+        h("div",{class:"rn"},[REC_BRK[c.brk]+" · "+ctTxt(c),h("small",{text:c.sal+(c.sal===1?" salida · ":" salidas · ")+recM(c.tubo)+" m"}),
+          h("small",{class:"rda",text:c.duc+(c.duc===1?" ducto":" ductos")+(P.ab>0?" · "+c.abr+(c.abr===1?" abrazadera":" abrazaderas"):"")})]),
         mkBtn("Editar","mini",function(){openCirc({first:c.ids[0],back:"rec"})},"Editar el circuito "+c.name+": pastilla, cable y nombre")
       ]));
     });
     var cabs=Object.keys(R.cab).sort(function(a,b){return b-a}).map(function(g){return"#"+g+" "+Math.round(R.cab[g])+" m"});
     var cabsT=Object.keys(R.cabT||{}).sort().map(function(k){var e=R.cabT[k];return ctTxt(e)+" "+Math.round(e.m)+" m"});
     kids.push(h("p",{class:"fine",text:"Total: "+R.circuits.length+(R.circuits.length===1?" circuito":" circuitos")+" · tubo "+Math.round(R.tubo)+" m (con bajadas) · cable "+(cabs.join(" · ")||"—")+" (fase, neutro y tierra)."+(cabsT.length?" Con forro: "+cabsT.join(" · ")+".":"")}));
+    /* ductos (piezas de tubo) y abrazaderas de todo el plano; la Lista suma además el margen */
+    var dTot=Math.ceil(R.tubo/tuboL()-1e-9);
+    kids.push(h("p",{class:"fine rda",text:"Ductos y abrazaderas: "+dTot+(dTot===1?" ducto":" ductos")+" de "+tuboLTxt()+" m"+(P.ab>0?" y "+Math.round(R.abr)+" abrazaderas (cada tubo lleva "+P.abm+" como mínimo y hay una cada "+recNum(P.ab)+" m; cada tramo de tubo y cada bajada se cuenta aparte)":" (abrazaderas apagadas)")+". La Lista suma además el "+S.par.mar+" % de margen."}));
     /* registros: en qué tramos largos hacen falta y de dónde salen (la caja de una luz cercana o una caja nueva) */
     if(P.rg>0){
       var rl=Object.keys(R.reg.luz).map(function(k){return R.reg.luz[k].ref}),rp=[];
@@ -647,6 +672,12 @@ function openRec(){
     numField("Toma","hc",.4,0,2,"m"),numField("Tablero","hp",1.5,.5,2.5,"m"),
     numField("Luces por circuito","nl",10,1,40,"",true),numField("Tomas por circuito","nt",4,1,20,"",true),
     numField("Registro cada","rg",15,0,200,"m, 0 = ninguno")
+  ]));
+  kids.push(h("div",{class:"sec",text:"Ductos y abrazaderas"}));
+  kids.push(h("div",{class:"rgrid"},[
+    numField("Largo de cada tubo","tl",2,.5,12,"m"),
+    numField("Abrazadera cada","ab",1,0,3,"m, 0 = no contar",false,.1),
+    numField("Mínimo por tubo","abm",2,1,6,"abrazaderas",true)
   ]));
   kids.push(h("div",{class:"vrow rpiso"},[h("span",{text:"Las tomas llegan por"}),
     mkBtn("Techo",P.piso?"":"on",function(){recSet("pt","t",true)}),mkBtn("Piso",P.piso?"on":"",function(){recSet("pt","p",true)})]));

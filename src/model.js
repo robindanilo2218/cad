@@ -220,6 +220,9 @@ function ensureShape(st){
   /* largo de cada pieza de tubo (2 m es lo normal) y cada cuántos metros de tubo va un registro (15 m es lo normal, 0 = no calcularlos): solo se guarda lo distinto */
   if(!(st.par.tl>=.5&&st.par.tl<=12)||st.par.tl===2)delete st.par.tl;else st.par.tl=Math.round(st.par.tl*100)/100;
   if(st.par.rg!==0){if(!(st.par.rg>=3&&st.par.rg<=200)||st.par.rg===15)delete st.par.rg;else st.par.rg=Math.round(st.par.rg*10)/10}
+  /* abrazaderas: una cada cuántos metros (1 m es lo normal, 0 = no contarlas) y cuántas lleva como mínimo cada tubo (2 es lo normal) */
+  if(st.par.ab!==0){if(!(st.par.ab>=.1&&st.par.ab<=3)||st.par.ab===1)delete st.par.ab;else st.par.ab=Math.round(st.par.ab*100)/100}
+  if(!(st.par.abm>=1&&st.par.abm<=6)||st.par.abm===2)delete st.par.abm;else st.par.abm=Math.round(st.par.abm);
   /* unidad con la que se muestran y escriben las medidas (m es la de siempre y no se guarda), decimales (2 es lo normal) y ceros al final */
   if(st.par.un!=="ft"&&st.par.un!=="in"&&st.par.un!=="fi"&&st.par.un!=="cm"&&st.par.un!=="mm")delete st.par.un;
   if(!(st.par.dc===0||st.par.dc===1||st.par.dc===2||st.par.dc===3)||st.par.dc===unDecDef(st.par.un||"m"))delete st.par.dc;

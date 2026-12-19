@@ -317,6 +317,16 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Ductos y abrazaderas
+
+- Cada circuito dice cuántos ductos (piezas de tubo del largo elegido, 2 m normal) y cuántas abrazaderas lleva: en el directorio de Recorrido, en el total del plano y en la tarjeta de cada pieza («Hasta aquí: 3 ductos de 2 m · 10 abrazaderas»; un tablero dice el total de sus circuitos)
+- Regla: cada tramo de tubo y cada bajada se cuentan aparte y llevan, como mínimo, 2 abrazaderas por cada ducto y una cada metro; de las dos cuentas se toma la mayor
+- Recorrido › «Ductos y abrazaderas»: «Largo de cada tubo», «Abrazadera cada» (de 0,1 a 3 m; 0 = no contarlas) y «Mínimo por tubo» (de 1 a 6)
+- La Lista suma «Abrazadera para tubo ½" (con tornillo y taco)» por cada diámetro, con el margen de la Lista (10 %) y los cables de baja tensión (TV, datos, timbre); los mismos valores se cambian en Lista › «Tubo y cable»
+- Se guardan con el plano y pasan a los planos nuevos
+
+---
+
 ## Cargas por circuito
 
 - Lista › «Cargas»: cada circuito con su carga en VA y amperios contra su pastilla
