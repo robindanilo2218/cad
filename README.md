@@ -104,8 +104,9 @@ Sitio previsto: **plano.crgm.systems**
 - «Su tipo» cambia todos los de ese tipo (todos los tomas, por ejemplo); «Este» solo ese. Con varios elegidos, cada uno sube o baja un paso desde su tamaño
 - ⋯ › Ajustes › «Tamaño de todos los símbolos» (de 50 % a 150 %): se guarda con el plano
 - El símbolo crece o se achica desde su punto: su posición no cambia, y la cruz fina que sale al tocarlo marca ese punto exacto
-- Ajustes › «Símbolos al acercar o alejar» (en este aparato): «Tamaño fijo», lo normal, mantiene el mismo tamaño en pantalla al hacer zoom; «Crecen con el plano» es como antes
-- Con «Tamaño fijo» nunca pasan de su tamaño normal al alejar, y muy lejos (menos de 7 px) quedan como una marca en su punto: ⌀ toma, S interruptor, ⊕ luz, cuadro el tablero y un punto los demás
+- Ajustes › «Símbolos al acercar o alejar» (en este aparato): «Tamaño fijo», lo normal, no crece al acercar (los símbolos se separan) y al alejar no baja del 60 % del tamaño que elegiste; «Crecen con el plano» es como en el papel: crecen y se achican con el plano
+- Con «Tamaño fijo», al alejar los símbolos no se hacen chiquitos: se quedan en el 60 % de su tamaño y los que ya no caben salen de su punto con una flecha (ver «Flechas que señalan solas»)
+- Si hay más de 14 juntos (una fila larga de tomas) cada uno queda como una marca en su punto: ⌀ toma, S interruptor, ⊕ luz, cuadro el tablero y un punto los demás; con «Crecen con el plano», muy lejos (menos de 7 px) también
 - El toque que elige un símbolo depende de su tamaño en pantalla: con ellos más chicos caben otros al lado
 - El PDF, la Lista y las hojas vecinas siempre salen al tamaño del plano, no al fijo de la pantalla
 
@@ -130,7 +131,7 @@ Sitio previsto: **plano.crgm.systems**
 - Acércate y los dibujos se separan: las burbujas se van solas y cada símbolo vuelve a su lugar. Alejas y regresan
 - Tocar la burbuja es tocar el símbolo: se elige (con un aro naranja de rayitas), se mueve arrastrándola y en el celular vale «mantener presionado» como siempre
 - Se acomodan sin tocarse entre sí, sin cruzar otra flecha y hacia afuera del grupo; son más chicas cuando los símbolos se ven chicos
-- Grupos de 2 a 14 símbolos que se encimen; un manchón de más de 14 se queda como está, y los que ya son una marca (muy lejos) no llevan flecha
+- Grupos de 2 a 14 símbolos que se encimen; un montón de más de 14 queda como una marca en el punto de cada uno, y los que ya son una marca (con «Crecen con el plano», muy lejos) no llevan flecha
 - Solo de pantalla: no se guardan en el plano, no cuentan como pieza y el PDF, la Lista y las hojas salen como siempre
 - Respetan las capas: un símbolo oculto o bloqueado no sale en burbuja
 - La primera vez sale un aviso con «Apagar». Ajustes › «Flechas que señalan solas» (en este aparato): «Automáticas» o «Apagadas»

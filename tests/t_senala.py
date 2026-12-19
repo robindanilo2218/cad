@@ -122,7 +122,19 @@ with sync_playwright() as p:
     load([sym(i + 1, 't120', 300 + 4 * i, 300) for i in range(14)]); view(330, 300, 1)
     ok('un grupo de 14 sí se acomoda', len(SN()) == 14, len(SN()))
     load([sym(i + 1, 't120', 300 + 4 * i, 300) for i in range(15)]); view(330, 300, 1)
-    ok('un grupo de 15 o más ya no (queda como un manchón y no una nube de burbujas)', SN() == [] and api("document.querySelectorAll('#gDyn [data-sy][display=\"none\"]').length") == 0, len(SN()))
+    ok('un grupo de 15 o más no lleva burbujas (no caben tantas)', SN() == [], len(SN()))
+    ok('cada uno de los 15 queda como una marca simple y su dibujo se esconde', api("document.querySelectorAll('#gDyn #snal [data-snm]').length") == 15 and api("document.querySelectorAll('#gDyn [data-sy][display=\"none\"]').length") == 15,
+       (api("document.querySelectorAll('#gDyn #snal [data-snm]').length"), api("document.querySelectorAll('#gDyn [data-sy][display=\"none\"]').length")))
+    mk = api("[...document.querySelectorAll('#gDyn #snal [data-snm]')].map(g=>{const m=/translate\\(([-\\d.]+),([-\\d.]+)\\)/.exec(g.getAttribute('transform'));return[g.getAttribute('data-snm'),+m[1],+m[2],g.querySelectorAll('*').length]})")
+    ok('cada marca cae justo en el punto de su símbolo y es un dibujo simple', len(mk) == 15 and all(near(x, symof(i)['x']) and near(y, symof(i)['y']) and n <= 3 for i, x, y, n in mk), mk[:3])
+    ok('no se guardó nada: siguen los 15 símbolos y ninguno cambió de lugar', len(e.S()['syms']) == 15 and all(near(symof('s%d' % (i + 1))['x'], 300 + 4 * i) for i in range(15)))
+    e.shot('senala_monton')
+    api("window.__plano.sfSet(true)"); view(330, 300, 8)
+    ok('al acercar (tamaño fijo) se separan: desaparecen las marcas y vuelven los dibujos', api("document.querySelectorAll('#gDyn #snal [data-snm]').length") == 0 and api("document.querySelectorAll('#gDyn [data-sy][display=\"none\"]').length") == 0)
+    api("window.__plano.sfSet(false)"); view(330, 300, 1)
+    api("window.__plano.snSet(false)"); pg.wait_for_timeout(200)
+    ok('con las flechas apagadas tampoco hay marcas: todo se queda como está', api("document.querySelectorAll('#gDyn #snal [data-snm]').length") == 0 and api("document.querySelectorAll('#gDyn [data-sy][display=\"none\"]').length") == 0)
+    api("window.__plano.snSet(true)"); pg.wait_for_timeout(200)
 
     # ---------- 7) capas: bloqueado no se toca, entonces tampoco sale
     load(TODO); view(360, 370, 1)

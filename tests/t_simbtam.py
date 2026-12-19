@@ -115,21 +115,32 @@ with sync_playwright() as p:
     m8 = mat(wr('s1')['t'])
     ok('con mucho zoom sigue igual', near(m8[0] * 8, .85, .01), m8)
     view(250, 330, .5)
-    t5 = wr('s1')['t']
-    ok('al alejar no crecen: nunca pasan de su tamaño normal en el plano (sin escala extra)', t5 is None or near(mat(t5)[0], 1, .001), t5)
+    m5 = mat(wr('s1')['t'])
+    ok('al alejar no se achican: a zoom .5 siguen midiendo el 60 %% de su tamaño en pantalla (.595), no la mitad', m5 and near(m5[0] * .5, .595, .01), m5)
+    view(250, 330, .7)
+    t7 = wr('s1')['t']
+    ok('entre el 60 % y el 85 % del zoom siguen al plano (sin escala extra)', t7 is None or near(mat(t7)[0], 1, .001), t7)
 
-    # ---------- 6) zoom lejos: la marca simple en su punto
+    # ---------- 6) zoom lejos
     far = plan(); far['pw'] = 3700; far['ph'] = 3000
     load(far); api("window.__plano.sfSet(true)"); view(250, 330, .5); pg.wait_for_timeout(120)
     view(250, 330, .01); pg.wait_for_timeout(300)
     kk = e.st()['view']['k']
     ok('con papel grande se puede alejar mucho (zoom %.2f)' % kk, kk < .12, kk)
+    k6 = K('s1'); m6 = mat(wr('s1')['t'])
+    ok('«Tamaño fijo»: muy lejos (%.2f) el símbolo no se hace chiquito ni marca: mide el 60 %% de su tamaño en pantalla y sigue en su punto' % kk,
+       not k6['mark'] and m6 and near(m6[0] * kk, .595, .01) and near(m6[0] * 200 + m6[2], 200, .1) and near(m6[0] * 300 + m6[3], 300, .1), (kk, k6['mark'], m6))
+    sin = [(t, K('s%d' % i)['mark']) for t, i in (('sw', 3), ('luz', 4), ('tab', 5), ('mot3', 7))]
+    ok('ningún tipo se vuelve marca', not any(m for _, m in sin), sin)
+    ok('su toque tampoco se hace chiquito (al menos 18 px de pantalla)', K('s1')['hit'] * kk >= 17.9, K('s1'))
+    # «Crecen con el plano»: como en el papel, muy lejos queda la marca simple en su punto
+    api("window.__plano.sfSet(false)"); view(250, 330, .5); view(250, 330, .01); pg.wait_for_timeout(300)
     k6 = K('s1'); w6 = wr('s1')
-    ok('muy lejos (%.2f) el símbolo queda como marca en su punto' % kk, k6['mark'] and w6['t'].startswith('translate(200,300) scale('), (kk, k6['mark'], w6))
+    ok('«Crecen con el plano»: muy lejos (%.2f) el símbolo queda como marca en su punto' % kk, k6['mark'] and w6['t'].startswith('translate(200,300) scale('), (kk, k6['mark'], w6))
     ok('la marca es un dibujo simple (pocas líneas)', w6['n'] <= 3, w6['n'])
     view(250, 330, 1); pg.wait_for_timeout(300)
     w7 = wr('s1')
-    ok('al acercar vuelve el dibujo completo en su mismo punto', not K('s1')['mark'] and w7['t'].startswith('matrix(') and w7['n'] > 3, w7)
+    ok('al acercar vuelve el dibujo completo en su mismo punto', not K('s1')['mark'] and w7['n'] > 3, w7)
     marcas = []
     for t, i in (('sw', 3), ('luz', 4), ('tab', 5), ('mot3', 7)):
         view(250, 330, .12); pg.wait_for_timeout(250); marcas.append((t, K('s%d' % i)['mark'], wr('s%d' % i)['n']))

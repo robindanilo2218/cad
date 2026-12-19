@@ -4,12 +4,14 @@
    · Es solo de pantalla: no se guarda en el plano, no cuenta como pieza y el PDF sale como siempre.
    · Tocar o arrastrar la burbuja es como tocar o arrastrar el símbolo; la burbuja sigue las mismas capas y bloqueos.
    · Ajustes › «Flechas que señalan solas» (en este aparato): Automáticas o Apagadas.
+   Si en un mismo montón se tocan más de 14 (una fila larga de tomas pegados), no caben tantas burbujas: cada uno se queda como una
+   marca simple en su punto exacto (la misma de «muy lejos»: toma ⌀, interruptor S, luz ⊕…) y al acercarte vuelven a su lugar.
    Cómo se acomodan: se buscan los símbolos cuyos dibujos se tocan (con la vista de ahora: el tamaño fijo, el zoom y el tamaño de cada
    uno), se juntan los que se tocan entre sí y a cada uno de un grupo se le busca un lugar libre a su alrededor: sin encimar otra
    burbuja ni otro símbolo y sin cruzar otra flecha; con un lugar cercano y hacia afuera del grupo. */
 var SNKEY=KEY+"-senala",snV=null;
 var SN_R=17,SN_RMIN=10,SN_W=2.4,SN_MAX=14,SN_TOT=140,SN_OV=.92,SN_COL="#17a64f";   // radio de la burbuja (px; baja con los símbolos chicos de lejos) · grosor de la flecha (px) · grupo más grande que se acomoda · burbujas en total · cuánto deben tocarse para juntarse
-var SNL=[],SNMAP={},SNK=0,SNG=null,SNH=[],SNREFS={};
+var SNL=[],SNMAP={},SNK=0,SNG=null,SNH=[],SNREFS={},SNBIG=[];
 function snOn(){
   if(snV==null){try{snV=localStorage.getItem(SNKEY)}catch(_){}snV=snV==="0"?"0":"1"}
   return snV==="1";
@@ -68,7 +70,7 @@ function snPlace(cl,ctx){
 
 /* todas las burbujas de la vista de ahora */
 function snLayout(){
-  var k=view.k,sm={},its=[];
+  var k=view.k,sm={},its=[];SNBIG=[];
   S.syms.forEach(function(q){sm[q.id]=q});
   SYMW.forEach(function(w){
     if(!w.sym||w.mk||!w.id||!w.e.isConnected)return;       // las marcas de muy lejos ya son una marca y nada más
@@ -95,7 +97,11 @@ function snLayout(){
   });
   var cls={},groups=[];
   P.forEach(function(m){var r=fnd(m.i);(cls[r]||(cls[r]=[])).push(m)});
-  Object.keys(cls).forEach(function(r){var c=cls[r];if(c.length>=2&&c.length<=SN_MAX)groups.push(c)});
+  Object.keys(cls).forEach(function(r){
+    var c=cls[r];
+    if(c.length>=2&&c.length<=SN_MAX)groups.push(c);
+    else if(c.length>SN_MAX)c.forEach(function(m){SNBIG.push(m)});   // un montón: no caben tantas burbujas, cada uno queda como una marca en su punto
+  });
   if(!groups.length)return[];
   /* los más cerca del centro de la vista primero: si hubiera demasiados, se quedan los que se ven */
   var vx=view.cx*k,vy=view.cy*k;
@@ -118,6 +124,7 @@ function snLayout(){
 /* ---------- dibujo: todo en px de pantalla alrededor del punto exacto del símbolo ---------- */
 function snDraw(){
   var u=(1/view.k).toFixed(5);
+  SNBIG.forEach(function(m){symMark(el(SNG,"g",{transform:symXfMark(m.s.x,m.s.y),"data-snm":m.id}),m.s)});
   if(SNL.length)el(el(el(SNG,"defs",{}),"clipPath",{id:"snclip"}),"circle",{cx:0,cy:0,r:SNL[0].r-2});   // el recorte redondo de los íconos
   SNL.forEach(function(it,i){
     var s=it.s,id=s.id,R=it.r,sc=R/SN_R,g1=el(SNG,"g",{transform:"translate("+f1(s.x)+","+f1(s.y)+") scale("+u+")","data-sn":id});
@@ -144,14 +151,16 @@ function snBuild(refs){
   if(refs)SNREFS=refs;
   SNH.forEach(function(e){e.removeAttribute("display")});SNH=[];
   if(SNG)SNG.textContent="";
-  SNL=[];SNMAP={};SNK=view.k;
+  SNL=[];SNMAP={};SNK=view.k;SNBIG=[];
   if(!SNG||!snOn())return;
   SNL=snLayout();
   SNL.forEach(function(it){
     SNMAP[it.id]=it;
     it.w.e.setAttribute("display","none");SNH.push(it.w.e);                         // el dibujo se queda en su burbuja; en su lugar queda el puntito
   });
-  if(SNL.length){snDraw();snAviso()}
+  SNBIG.forEach(function(m){m.w.e.setAttribute("display","none");SNH.push(m.w.e)});   // el dibujo se esconde y en su punto queda la marca
+  if(SNL.length||SNBIG.length)snDraw();
+  if(SNL.length)snAviso()
 }
 function snHost(g,refs){SNG=el(g,"g",{id:"snal","pointer-events":"none"});snBuild(refs)}
 function snSync(){if(view.k!==SNK&&SNG&&SNG.isConnected)snBuild(null)}

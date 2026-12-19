@@ -57,7 +57,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 ## Ya hecho: tamaño de los símbolos
 
 - Tamaño por símbolo, por tipo y de todo el plano (se guarda con el plano); cambian desde su punto, sin moverse
-- «Tamaño fijo» en pantalla (por aparato): no crecen al acercar, y muy lejos quedan como una marca simple en su punto
+- «Tamaño fijo» en pantalla (por aparato): no crecen al acercar y, al alejar, no bajan del 60 % del tamaño elegido: los que no caben salen con flecha a su punto y los montones quedan como una marca simple en su punto
 - El toque para elegir un símbolo depende de su tamaño en pantalla, y la cruz fina marca su punto exacto
 - Pendiente: marcas propias para los símbolos que diseñes tú (hoy usan un punto)
 
@@ -78,7 +78,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Se acomodan por zoom (sin importar el desplazamiento): sin encimar burbujas, símbolos ni flechas; tocar o arrastrar la burbuja es tocar el símbolo; respetan capas y bloqueos
 - Solo de pantalla (no se guardan ni salen en el PDF); Ajustes › «Flechas que señalan solas» y un aviso la primera vez
 - Pendiente: que también salgan en el PDF cuando varios símbolos no caben en la hoja impresa
-- Pendiente: grupos de más de 14 símbolos (hoy quedan como están)
+- Montones de más de 14 símbolos juntos: cada uno queda como una marca simple en su punto
 
 ---
 
