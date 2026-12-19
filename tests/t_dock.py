@@ -78,8 +78,9 @@ with sync_playwright() as p:
     api("c=>window.__plano.dockLevel(2,c)", 'eng'); pg.wait_for_timeout(150)
     labs = [re.sub(r'^\|', '', x) for x in D()['strip']]
     ok('el engranaje trae acercar, alejar, ver todo, origen, cuadrícula, tamaño fijo, capas, solo plano, hojas, cajetín, foto, compartir, ajustes y ayuda',
-       all(any(w in l for l in labs) for w in ['Acercar', 'Alejar', 'Ver todo', 'Origen', 'Cuadrícula', 'Tam. fijo', 'Capas', 'Solo plano', 'Hojas', 'Cajetín', 'Foto', 'Compartir', 'Ajustes', 'Cómo se usa']), labs)
+       all(any(w in l for l in labs) for w in ['Acercar', 'Alejar', 'Ver todo', 'Origen', 'Cuadrícula', 'Tam. fijo', 'Capas', 'Solo plano', 'Hojas', 'Cajetín', 'Foto', 'Ajustes', 'Cómo se usa']), labs)
     ok('y los seis de la columna de antes salen primero, en el mismo orden de siempre (zoom, ver todo, 0,0, cuadrícula, candado)', [l.split('|')[0] for l in labs][:6] == ['Acercar', 'Alejar', 'Ver todo', 'Origen 0,0', 'Cuadrícula', 'Tam. fijo'], labs)
+    ok('el engranaje ya no repite compartir, PDF ni versiones: eso está en «Guardar y abrir»', not any(w in l for l in labs for w in ['Compartir', 'PDF', 'Versiones']), labs)
     h_strip = R('#dockStrip')['h']
     ok('la tira del engranaje no se hace alta por su rótulo', h_strip < 90, h_strip)
 
@@ -125,9 +126,9 @@ with sync_playwright() as p:
     ex = R('#soloExit'); pg.mouse.click((ex['l'] + ex['r']) / 2, (ex['t'] + ex['b']) / 2); pg.wait_for_timeout(300)
     ok('la rayita la saca otra vez, ya fuerte', R('#dockWrap')['d'] == 'flex' and D()['lv'] == 1 and not api("document.getElementById('app').classList.contains('solo')"), D())
 
-    # ---------- arriba: atrás, adelante, hojas, lista y menú ----------
+    # ---------- arriba: atrás, adelante, hojas, lista y guardar y abrir ----------
     load(); pg.wait_for_timeout(200)
-    ok('arriba sale la píldora con atrás, adelante, hojas, lista y menú; la barra de siempre se esconde', api("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtH,dtL,dtM' and R('#top')['d'] == 'none')
+    ok('arriba sale la píldora con atrás, adelante, hojas, lista y «Guardar y abrir» (sin el menú largo ⋯); la barra de siempre se esconde', api("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtH,dtL,dtA' and R('#top')['d'] == 'none')
     ok('«Atrás» y «Adelante» arrancan apagados, como en la barra de siempre', api("document.getElementById('dtU').disabled") is True and api("document.getElementById('dtR').disabled") is True)
     api("window.__plano.dockLevel(0)"); pg.wait_for_timeout(300)
     ok('arriba la píldora también está opaca mientras la de abajo lo está', R('#dockT')['o'] < .6, R('#dockT'))

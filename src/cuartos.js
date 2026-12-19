@@ -383,7 +383,7 @@ function roomDlg(id,fresh){
     pt.appendChild(h("tr",null,[h("td",{text:"Total a pintar (una mano)"}),h("td",{class:"n",text:rmA(inf.paint)+" "+rmAU()})]));
     pt.appendChild(h("tr",null,[h("td",{text:"Con "+rmManos()+" manos, rinde "+rmA(rmRinde())+" "+rmAU()+" por galón"}),h("td",{class:"n",text:"≈ "+rmGalTxt(rmGal(inf.paint))+" gal"})]));
     kids.push(pt);
-    kids.push(h("p",{class:"fine",text:"Las manos y lo que rinde un galón se cambian en «Cuartos y pintura» (menú ⋯)."}));
+    kids.push(h("p",{class:"fine",text:"Las manos y lo que rinde un galón se cambian en «Cuartos y pintura» ("+(dockOn()?"Obra civil › Cuartos":"menú ⋯")+")."}));
   }
   kids.push(h("div",{class:"acts"},[
     mkBtn("Borrar cuarto","red",function(){roomDel(id);cerrar();toast("Cuarto borrado","Deshacer",undo)},"Quitar el nombre y los cálculos de este cuarto (las paredes se quedan)"),

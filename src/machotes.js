@@ -361,7 +361,7 @@ function blankState(){
   return st;
 }
 function newBlankPlan(){
-  replacePlan(blankState(),"Plano en blanco. Para empezar: menú ⋯ › Machotes y cuartos","todo");
+  replacePlan(blankState(),"Plano en blanco. Para empezar: "+(dockOn()?"Obra civil › Machotes":"menú ⋯ › Machotes y cuartos"),"todo");
 }
 function mcNewPlan(it){
   var f=mcParse(it);if(!f)return false;

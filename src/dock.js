@@ -1,11 +1,12 @@
 /* ================= BARRA MÍNIMA (celular): un engranaje y cinco categorías que se deslizan =================
    Abajo del plano queda una píldora chiquita y opaca con seis iconos: Eléctrico (un interruptor), Obra civil (ladrillos),
-   Plomería (una gota), Muebles (un sofá), Dibujo (un lápiz) y, aparte, el engranaje (zoom, ver todo, 0,0, cuadrícula, tamaño fijo, capas, hojas, compartir, ajustes).
+   Plomería (una gota), Muebles (un sofá), Dibujo (un lápiz) y, aparte, el engranaje (zoom, ver todo, 0,0, cuadrícula, tamaño fijo, capas, hojas, cajetín, ajustes).
    · Nivel 0: opaca. Nivel 1: se deslizó una vez hacia arriba y se ve fuerte. Nivel 2: se deslizó hacia arriba sobre uno de los
      iconos (o se tocó): arriba de la píldora sale su tira, con todo lo de esa categoría y nada de otra.
    · Hacia abajo baja todo; otra vez hacia abajo la esconde (queda la rayita de «Solo plano», que la saca de nuevo).
    · Tocar el plano la baja sola, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo.
-   · Arriba: otra píldora opaca con Atrás, Adelante, Hojas, Lista y el menú ⋯ (las hojas salen deslizando hacia abajo).
+   · Arriba: otra píldora opaca con Atrás, Adelante, Hojas, Lista y «Guardar y abrir» (las hojas salen deslizando hacia abajo).
+     «Guardar y abrir» es una sola ventana con todo lo de guardar, abrir, PDF, imprimir y compartir: aquí ya no hay menú largo ⋯.
    Cada cosa sale en un solo lugar: la columna de botones de la derecha (zoom, 0,0, cuadrícula, candado) no se ve aquí, está en el engranaje;
    solo se asoma el 0,0 cuando te sales de la hoja. Los botones de siempre (barra de arriba y herramientas de abajo) quedan para las pantallas anchas
    y se pueden volver a poner en Ajustes › Pantalla. */
@@ -35,6 +36,8 @@ var DKI={
   dis:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
   me:'<path d="M3 9h18v6H3z"/><path d="M7 9v3M11 9v2M15 9v3M19 9v2"/>',
   hoj:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
+  sav:'<path d="M5 3h11l4 4v14H5z"/><path d="M8 3v5h7V3"/><path d="M8 21v-7h8v7"/>',
+  ins:'<path d="M12 4v11M8 11l4 4 4-4M5 19h14"/>',
   cap2:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'
 };
 var DKCAT=[
@@ -48,7 +51,7 @@ var DKCAT=[
    ic:'<path d="M6 11V8.5A2.5 2.5 0 0 1 8.5 6h7A2.5 2.5 0 0 1 18 8.5V11"/><path d="M3 13a2 2 0 0 1 3-1.7M21 13a2 2 0 0 0-3-1.7"/><path d="M3 13v5h18v-5"/><path d="M6 15h12M5.5 18v2M18.5 18v2"/>'},
   {k:"dib",n:"Dibujo",a:"Dibujo: mover, elegir varias, grupos, medidas, texto y flechas",
    ic:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>'},
-  {k:"eng",n:"Pantalla",a:"Engranaje: ver el plano, hojas, compartir y ajustes",ic:""}
+  {k:"eng",n:"Pantalla",a:"Engranaje: ver el plano, hojas y ajustes",ic:""}
 ];
 function dkGearPath(){
   var n=8,ro=10,ri=7.5,p="",i,P=function(r,a){return(12+r*Math.cos(a)).toFixed(2)+" "+(12+r*Math.sin(a)).toFixed(2)},s=2*Math.PI/n;
@@ -134,11 +137,8 @@ function dkData(cat){
       [dkA("Hojas",dkHojaIc(dkHojaN()),function(){openHojas()}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
        dkA("Foto fondo",DKI.fot,function(){openFondo()})],
-      [dkA("Compartir",DKI.sha,function(){openCompartir()}),
-       dkA("PDF e imprimir",DKI.pdf,function(){openVista()}),
-       dkA("Versiones",DKI.ver,function(){openVersions()})],
       [dkA("Ajustes",DKI.aju,function(){unAviso="";openAjustes()}),
-       dkA("Cómo se usa",DKI.ayu,function(){openHelp()})]
+       dkA("Cómo se usa",DKI.ayu,function(){openHelp()})].concat(SITE&&!isStandalone()?[dkA("Instalar",DKI.ins,function(){openInstall()})]:[])
     ];
   }
 }
@@ -225,7 +225,7 @@ function dockBuild(){
   chip.addEventListener("click",function(){setTool("select")});
   wrap.appendChild(chip);wrap.appendChild(strip);wrap.appendChild(dock);vp.appendChild(wrap);
   /* arriba: Atrás, Adelante, Hojas, Lista y menú */
-  var tp=h("div",{id:"dockT",role:"toolbar","aria-label":"Atrás, adelante, hojas, lista y menú"});
+  var tp=h("div",{id:"dockT",role:"toolbar","aria-label":"Atrás, adelante, hojas, lista, guardar y abrir"});
   function tb(id,label,ic,fn){
     var b=h("button",{type:"button",class:"dt",id:id,"aria-label":label});b.innerHTML=ic;
     b.addEventListener("click",fn);tp.appendChild(b);return b;
@@ -234,7 +234,7 @@ function dockBuild(){
   tb("dtR","Adelante: vuelve a poner lo que deshiciste",dkSvg(dkDom("bRedo")),function(){$("bRedo").click()});
   tb("dtH","Hojas del plano",dkSvg(dkHojaIc(dkHojaN())),function(){dkTop(!DK.top)});
   var tl=tb("dtL","Lista de materiales",dkSvg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')+'<b>0</b>',function(){showTab("list")});
-  tb("dtM","Más opciones",dkSvg('<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'),function(){$("bMenu").click()});
+  tb("dtA","Guardar y abrir: versiones, archivo, abrir, PDF, imprimir y compartir",dkSvg(DKI.sav),function(){openArchivo()});
   vp.appendChild(tp);
   DKEL={wrap:wrap,strip:strip,dock:dock,chip:chip,top:tp};
   dkGest(dock,function(dir,t){

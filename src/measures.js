@@ -466,7 +466,7 @@ function exportDXF(say){
   }catch(err){S=prev;say("No se pudo armar el DXF.",true);return}
   saveFile("Plano para CAD en "+MU[unit].nm+".zip",new Blob([zip],{type:"application/zip"}),say,
     "Guardado. Descomprime el .zip y abre Plano.dxf en AutoCAD o SketchUp Pro.",
-    "Aquí no se pueden guardar archivos. Mándame la copia del plano (menú ⋯ › Copia del plano) y te armo el DXF.");
+    "Aquí no se pueden guardar archivos. Mándame la copia del plano ("+(dockOn()?"Guardar y abrir":"menú ⋯ › Copia del plano")+") y te armo el DXF.");
 }
 
 /* ---------- vista «Medidas» dentro de la pestaña Lista ---------- */

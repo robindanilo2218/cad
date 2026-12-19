@@ -644,7 +644,7 @@ function openFacil(){
     if(!r.st){say(r.err,true);pinta(r.errores&&r.errores.length?r.errores:[r.err],true);return}
     FACIL.last={avisos:r.avisos||[]};
     d.hidden=true;
-    replacePlan(r.st,"Machote abierto"+(r.resumen?": "+r.resumen:"")+(r.avisos&&r.avisos.length?" · "+r.avisos.length+(r.avisos.length===1?" aviso":" avisos")+" (menú ⋯ › Machote con IA)":""));
+    replacePlan(r.st,"Machote abierto"+(r.resumen?": "+r.resumen:"")+(r.avisos&&r.avisos.length?" · "+r.avisos.length+(r.avisos.length===1?" aviso":" avisos")+" ("+(dockOn()?"Obra civil › Machote IA":"menú ⋯ › Machote con IA")+")":""));
   }
   var bCopy=mkBtn("Copiar instrucciones","on",function(){copiar(facilTexto(),"Instrucciones copiadas. Pégalas en tu chat con la IA y manda la foto del plano.",true)});
   var bPega=mkBtn("Pegar","",function(){
