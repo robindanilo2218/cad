@@ -148,7 +148,7 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{const i=document.querySelector('#fdbar input[type=range]');i.value='50';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))})()")
 
     # ---------- 7) mover la vista sin tocar la foto
-    pg.click('#fdbar button:has-text("Mover la vista")'); pg.wait_for_timeout(100)
+    pg.click('#fdbar .seg button:has-text("la vista")'); pg.wait_for_timeout(100)
     ok('la barra dice que mueve la vista', 'Moviendo la vista' in pg.inner_text('#fdbar'))
     gb = info(pg)['g']; vb = vw(pg)
     pg.click('#zIn'); pg.wait_for_timeout(100)
@@ -158,7 +158,7 @@ with sync_playwright() as p:
     vb3 = vw(pg); gc = info(pg)['g']
     ok('en «Mover la vista» el arrastre mueve la vista', abs(vb3['cx']-vb2['cx']) > 10, (vb2['cx'], vb3['cx']))
     ok('…y la foto no se movió', gc['x'] == gb['x'] and gc['y'] == gb['y'] and gc['k'] == gb['k'])
-    pg.click('#fdbar button:has-text("Mover la foto")'); pg.wait_for_timeout(100)
+    pg.click('#fdbar .seg button:has-text("la foto")'); pg.wait_for_timeout(100)
     pg.click('#zHome'); pg.wait_for_timeout(120)      # la hoja entera a la vista otra vez
 
     # ---------- 8) calibrar con una medida real

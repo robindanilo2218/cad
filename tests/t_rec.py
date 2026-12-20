@@ -72,8 +72,8 @@ with sync_playwright() as p:
     ok('un color por circuito', len(cols) == 6, cols)
     pg.click('#zFit'); pg.wait_for_timeout(250); e.shot('t_rec_plano')
     pg.click('#recBtn'); pg.wait_for_timeout(200)
-    pg.click('#dlg button:has-text("Ocultar en el plano")'); pg.wait_for_timeout(250)
-    ok('«Ocultar» apaga las líneas y deja abierta la pantalla', api("document.querySelectorAll('#svg path[stroke-dasharray]').length") == 0 and api("document.getElementById('dlg').hidden") is False)
+    pg.click('#dlg button:has-text("Ver en el plano")'); pg.wait_for_timeout(250)
+    ok('el interruptor «Ver en el plano», apagado, quita las líneas y deja abierta la pantalla', api("document.querySelectorAll('#svg path[stroke-dasharray]').length") == 0 and api("document.getElementById('dlg').hidden") is False)
 
     # ---- 4) alturas: techo más alto = más tubo; tomas por el piso = otras bajadas
     t_ant = rec()['tubo']
@@ -197,7 +197,7 @@ with sync_playwright() as p:
     # oculta en Capas y se pide «Ver en el plano»: se muestra
     pg.locator('#layers .lr:has-text("Recorrido") .bt').nth(0).click(); pg.wait_for_timeout(200)
     pg.click('#recBtn'); pg.wait_for_timeout(200)
-    pg.click('#dlg button:has-text("Ocultar en el plano")'); pg.wait_for_timeout(200)
+    pg.click('#dlg button:has-text("Ver en el plano")'); pg.wait_for_timeout(200)
     pg.click('#dlg button:has-text("Ver en el plano")'); pg.wait_for_timeout(300)
     ok('«Ver en el plano» con la capa oculta la muestra', api("document.querySelectorAll('#svg path[stroke-dasharray]').length") >= 15 and 'on' in (api("document.getElementById('recBtn').className") or '').split())
     pg.click('#layBtn'); pg.wait_for_timeout(150)

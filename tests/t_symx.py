@@ -83,7 +83,7 @@ with sync_playwright() as p:
     pg.select_option('#insp select', 'ext'); pg.wait_for_timeout(100)
     ok('type can change', [s for s in e.S()['syms'] if s['id']==acid][0]['t']=='ext')
     pg.select_option('#insp select', 'ac'); pg.wait_for_timeout(100)
-    pg.click('#insp button:has-text("Tachar")'); pg.wait_for_timeout(100)
+    pg.click('#insp button:has-text("Contar")'); pg.wait_for_timeout(100)
     B2 = pg.evaluate("window.__plano.bom()"); rows2 = {r['k']:r for sec in B2['sections'] for r in sec['rows']}
     ok('crossed-out AC is not counted', 'ac' not in rows2 and B2['salidas']==29, (B2['salidas'], 'ac' in rows2))
     pg.click('#insp button:has-text("Contar")'); pg.wait_for_timeout(100)

@@ -37,10 +37,10 @@ function panSync(){
   var sb=$("soloBtn");
   if(sb){
     var son=!!PAN.solo&&!listOn;
-    sb.textContent=son?"Ver barras":"Solo plano";
+    sb.textContent="Solo plano";
     sb.classList.toggle("on",son);
     sb.setAttribute("aria-pressed",son?"true":"false");
-    sb.setAttribute("aria-label",son?"Ver barras: vuelve a mostrar la barra de arriba, las hojas y las herramientas":"Solo plano: esconde las barras para ver más plano");
+    sb.setAttribute("aria-label",son?"Solo plano, activado: toca para volver a mostrar la barra de arriba, las hojas y las herramientas":"Solo plano: esconde las barras para ver más plano");
   }
   var soloTool=$("soloTool");
   if(soloTool){

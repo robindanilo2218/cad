@@ -201,7 +201,7 @@ function motInspFields(box,o){
 function motNum(v){var n=parseNum(v);return(n==null||!(n>0))?null:Math.round(n*100)/100}
 function tabInspFields(box,o){
   tabFitBlock(box,o);
-  box.appendChild(mkBtn(o.gr?"Edificio aparte ✓":"Edificio aparte",o.gr?"on":"",function(){var c=selObj();if(!c)return;if(c.gr)delete c.gr;else c.gr=1;commit()},"Tablero de un edificio aparte (granja, bodega, corral) con su propio alimentador desde el medidor"));
+  box.appendChild(mkTog("Edificio aparte",!!o.gr,function(){var c=selObj();if(!c)return;if(c.gr)delete c.gr;else c.gr=1;commit()},"Tablero de un edificio aparte (granja, bodega, corral) con su propio alimentador desde el medidor",""));
   if(!o.gr)return;
   var inp=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":"Distancia del medidor a este tablero en metros"});
   inp.value=o.gd>0?String(o.gd):"";inp._last=inp.value;

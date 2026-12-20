@@ -274,7 +274,7 @@ function fondoBarra(){
   fdRep(bl,function(){fondoGiro(-.5)});fdRep(br,function(){fondoGiro(.5)});
   fdBar.appendChild(h("div",{class:"fr"},[h("span",{class:"fl",text:"Tamaño"}),bm,bp,h("span",{class:"fl",text:"Giro"}),bl,br]));
   fdBar.appendChild(h("div",{class:"fr"},[
-    mkBtn(fdMode==="foto"?"Mover la vista":"Mover la foto","",function(){fdMode=fdMode==="foto"?"vista":"foto";fondoBarra()},"Cambiar entre mover la foto y mover la vista"),
+    mkSeg("Mover",[["foto","la foto"],["vista","la vista"]],fdMode==="foto"?"foto":"vista",function(v){fdMode=v;fondoBarra()}),
     mkBtn("Calibrar","",function(){fdCal={pts:[]};fdMode="foto";fondoBarra();renderOverlay()},"Calibrar el tamaño de la foto con una medida real"),
     mkBtn("Listo","on",function(){fondoSalir()})
   ]));

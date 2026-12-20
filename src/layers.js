@@ -103,18 +103,18 @@ function layersUI(){
     if(!layerListed(k))return;
     pn.appendChild(h("div",{class:"lr"},[
       h("span",{class:"ln",text:L[1]}),
-      mkBtn(hid?"Oculta":"Ocultar","mini"+(hid?" on":""),function(){setLayer(k,"hide",!hid)},(hid?"Mostrar ":"Ocultar ")+L[1].toLowerCase()),
-      mkBtn(lck?"Bloqueada":"Bloquear","mini"+(lck?" on":""),function(){setLayer(k,"lock",!lck)},(lck?"Desbloquear ":"Bloquear ")+L[1].toLowerCase())
+      mkTog("Oculta",hid,function(){setLayer(k,"hide",!hid)},"Ocultar "+L[1].toLowerCase()),
+      mkTog("Bloqueada",lck,function(){setLayer(k,"lock",!lck)},"Bloquear "+L[1].toLowerCase())
     ]));
   });
   grpRows(pn);
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Números P y V"}),
-    mkBtn(showNums?"Visibles":"Mostrar","mini"+(showNums?" on":""),function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar u ocultar los números de paredes (P) y ventanas (V) sobre el plano")
+    mkTog("Mostrar",showNums,function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar los números de paredes (P) y ventanas (V) sobre el plano")
   ]));
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Caja de cada pieza"}),
-    mkBtn(S.par.bx?"Visibles":"Mostrar","mini"+(S.par.bx?" on":""),cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4")
+    mkTog("Mostrar",!!S.par.bx,cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4")
   ]));
   pn.appendChild(h("div",{class:"lp"},[
     mkBtn("Solo el plano","mini",function(){layerPreset("plano")},"Bloquear el título y los cuartos para tocar o mover solo el plano"),
@@ -153,8 +153,8 @@ function grpRows(pn){
     var r=grpFlag(x.g),hid=!!(r&&r.h),lck=!!(r&&r.l);
     pn.appendChild(h("div",{class:"lr","data-g":x.g},[
       h("span",{class:"ln",text:x.name,title:x.name+" · "+x.resumen}),
-      mkBtn(hid?"Oculto":"Ocultar","mini"+(hid?" on":""),function(){grpSet(x.g,"h",!hid)},(hid?"Mostrar el grupo ":"Ocultar el grupo ")+x.name),
-      mkBtn(lck?"Bloqueado":"Bloquear","mini"+(lck?" on":""),function(){grpSet(x.g,"l",!lck)},(lck?"Desbloquear el grupo ":"Bloquear el grupo ")+x.name)
+      mkTog("Oculto",hid,function(){grpSet(x.g,"h",!hid)},"Ocultar el grupo "+x.name),
+      mkTog("Bloqueado",lck,function(){grpSet(x.g,"l",!lck)},"Bloquear el grupo "+x.name)
     ]));
   });
 }

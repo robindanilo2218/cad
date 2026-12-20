@@ -291,7 +291,7 @@ function dimInspector(box,o){
   dimAjustarSync();
   box.appendChild(mkBtn("A−","sq",function(){var c=selObj();if(c){c.sz=Math.max(9,(c.sz||16)-2);commit()}},"Número más chico"));
   box.appendChild(mkBtn("A+","sq",function(){var c=selObj();if(c){c.sz=Math.min(48,(c.sz||16)+2);commit()}},"Número más grande"));
-  box.appendChild(mkBtn(angPivot==="b"?"Gira desde el 2":"Gira desde el 1","mini",function(){angPivot=angPivot==="b"?"a":"b";renderOverlay();renderInsp()},"Elegir desde qué punta se mueve la medida: la primera o la segunda"));
+  box.appendChild(mkSeg("Mueve desde el punto",[["a","1","Se mueve desde la primera punta de la medida"],["b","2","Se mueve desde la segunda punta de la medida"]],angPivot==="b"?"b":"a",function(v){angPivot=v;renderOverlay();renderInsp()}));
   var cr=h("div",{class:"dcols"},[h("span",{class:"lb",text:"Color"})]),cur=dimColKey(o);
   DIMCOLS.forEach(function(c){
     var b=mkBtn("","sw"+(cur===c[0]?" on":""),function(){var q=selObj();if(q&&sel.kind==="dim")dimSetColor(q,c[0])},"Color "+c[1].toLowerCase());

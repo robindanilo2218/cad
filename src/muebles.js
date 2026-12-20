@@ -309,7 +309,7 @@ function objInsp(box,o){
     inspRefs.ons=obNumIn(String(obSteps(o)),function(n){var c=selObj();if(c){c.ns=clamp(Math.round(n),2,60);commit()}},"Número de escalones");
     box.appendChild(h("label",{class:"f"},["Escalones",inspRefs.ons]));
     if(o.ns!=null)box.appendChild(mkBtn("Escalones solos","mini",function(){var c=selObj();if(c){delete c.ns;commit()}},"Un escalón por cada 27 cm de largo"));
-    box.appendChild(mkBtn(o.fl?"Sube ←":"Sube →","",function(){var c=selObj();if(c){if(c.fl)delete c.fl;else c.fl=1;commit()}},"Cambiar hacia dónde sube la flecha"));
+    box.appendChild(mkSeg("",[[0,"Sube →","La escalera sube hacia la derecha"],[1,"Sube ←","La escalera sube hacia la izquierda"]],o.fl?1:0,function(v){var c=selObj();if(c){if(v)c.fl=1;else delete c.fl;commit()}}));
   }
   box.appendChild(rotBtn());
   box.appendChild(mkBtn("Duplicar","",dupSel));

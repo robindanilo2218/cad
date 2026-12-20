@@ -82,8 +82,8 @@ with sync_playwright() as p:
     ok('es cómodo de tocar (alto >= 30 px)', sb['h'] >= 30, sb['h'])
     ok('nada lo tapa', api("([x,y])=>{const el=document.elementFromPoint(x,y);return !!el&&el.id==='soloBtn'}", [sb['x'] + sb['w'] / 2, sb['y'] + sb['h'] / 2]))
     pg.click('#soloBtn'); pg.wait_for_timeout(250)
-    ok('tocarlo deja solo el plano y pasa a decir «Ver barras»', pan()['solo'] == 1 and box(pg, '#tools')['disp'] == 'none' and box(pg, '#top')['disp'] == 'none'
-       and api("document.getElementById('soloBtn').textContent") == 'Ver barras' and api("document.getElementById('soloBtn').getAttribute('aria-pressed')") == 'true')
+    ok('tocarlo deja solo el plano y el botón queda encendido, con el mismo nombre', pan()['solo'] == 1 and box(pg, '#tools')['disp'] == 'none' and box(pg, '#top')['disp'] == 'none'
+       and api("document.getElementById('soloBtn').textContent") == 'Solo plano' and api("document.getElementById('soloBtn').getAttribute('aria-pressed')") == 'true' and api("document.getElementById('soloBtn').classList.contains('on')"))
     sb2 = box(pg, '#soloBtn')
     ok('con las barras escondidas el botón sigue a la vista y nada lo tapa', sb2['disp'] != 'none' and sb2['y'] < 120
        and api("([x,y])=>{const el=document.elementFromPoint(x,y);return !!el&&el.id==='soloBtn'}", [sb2['x'] + sb2['w'] / 2, sb2['y'] + sb2['h'] / 2]), sb2)
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     ok('tocarlo otra vez saca las barras y vuelve a decir «Solo plano»', pan()['solo'] == 0 and box(pg, '#tools')['disp'] != 'none' and box(pg, '#top')['disp'] != 'none'
        and api("document.getElementById('soloBtn').textContent") == 'Solo plano' and api("document.getElementById('soloBtn').getAttribute('aria-pressed')") == 'false')
     api("window.__plano.soloSet(true)"); pg.wait_for_timeout(150)
-    ok('si se entra por otro camino (gesto, menú) el botón también cambia a «Ver barras»', api("document.getElementById('soloBtn').textContent") == 'Ver barras')
+    ok('si se entra por otro camino (gesto, menú) el botón también se enciende', api("document.getElementById('soloBtn').getAttribute('aria-pressed')") == 'true' and api("document.getElementById('soloBtn').textContent") == 'Solo plano')
     api("window.__plano.soloSet(false)"); pg.wait_for_timeout(150)
     api("document.getElementById('tabList').click()"); pg.wait_for_timeout(150)
     ok('en la Lista no estorba (el plano está oculto)', box(pg, '#soloBtn')['disp'] == 'none' or box(pg, '#soloBtn')['w'] == 0 or not api("(()=>{const r=document.getElementById('soloBtn').getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(document.getElementById('viewPlan')).display!=='none'})()"))

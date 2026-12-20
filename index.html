@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
+<meta name="darkreader-lock">
 <meta name="apple-mobile-web-app-title" content="Plano">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -20,7 +23,7 @@
 <style>
 :root{--ink:#1f2fc2;--red:#d3202f;--green:#2fa84a;--rule:#c3d5ea;--desk:#cfd4db;--paper:#fffefb;--bar:#f5f7fb;--line:#d6dce8;--text:#1d2742;--mut:#667089;--acc:#1f2fc2;--sel:#f59e0b;--ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--desk);color:var(--text);color-scheme:light;font-family:var(--ui);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--desk);color:var(--text);color-scheme:only light;font-family:var(--ui);-webkit-text-size-adjust:100%;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -109,7 +112,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #pillsL{position:absolute;right:92px;top:8px;display:flex;gap:8px}
 #pillsL #recBtn{position:static}
 #soloBtn{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 2px 8px rgba(20,30,50,.15)}
-#soloBtn.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+#soloBtn{position:relative;padding-left:42px}
+#soloBtn.on{color:#17692f}
 #dlg .rc{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 #dlg .rc .dot{flex:none;width:12px;height:12px;border-radius:50%}
 #dlg .rc .rt{flex:1;min-width:0;font-size:14.5px}
@@ -220,6 +224,23 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .bt{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .bt.red{color:#b3141f;border-color:#efc3c7;background:#fff6f6}
 .bt.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
+/* interruptor: el nombre no cambia; encendido va de verde con la bolita a la derecha y apagado en gris con la bolita a la izquierda */
+.bt.tg,#soloBtn{position:relative;padding-left:42px}
+.bt.tg{color:#5d667c;background:#f3f5f9}
+.bt.tg::before,#soloBtn::before{content:"";position:absolute;left:9px;top:50%;width:24px;height:14px;margin-top:-7px;border-radius:7px;background:#b4bccb}
+.bt.tg::after,#soloBtn::after{content:"";position:absolute;left:11px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(20,30,50,.3);transition:left .12s}
+.bt.tg.on,#soloBtn.on{background:#e4f5e9;border-color:#2fa84a;color:#17692f}
+.bt.tg.on::before,#soloBtn.on::before{background:#2fa84a}
+.bt.tg.on::after,#soloBtn.on::after{left:21px}
+/* opciones juntas: la elegida va de color */
+.seg{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 6px;max-width:100%}
+.seg .segl{font-size:13px;font-weight:700;color:var(--mut)}
+.seg .segb{display:inline-flex;max-width:100%}
+.seg .segb .bt{height:32px;padding:0 10px;font-size:13px;border-radius:0;margin-left:-1px;color:#4d566c}
+.seg .segb .bt:first-child{border-radius:9px 0 0 9px;margin-left:0}
+.seg .segb .bt:last-child{border-radius:0 9px 9px 0}
+.seg .segb .bt:only-child{border-radius:9px}
+.seg .segb .bt.on{background:var(--acc);border-color:var(--acc);color:#fff;position:relative;z-index:1}
 .bt.sq{width:36px;padding:0}
 @media(max-width:380px){#insp{gap:6px}#insp>.bt:not(.mini):not(.sq){padding:0 9px;font-size:13px}}
 #toast{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:12px;background:#1d2742;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
@@ -443,6 +464,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.cp .tl{width:54px;height:46px;font-size:10.5px}
 #app.cp .tl svg{width:26px;height:26px}
 #app.cp #recBtn,#app.cp #layBtn,#app.cp #soloBtn{height:32px;font-size:13px;padding:0 10px}
+#app.cp #soloBtn{padding-left:38px}
 #app.cp #pillsL{right:82px;gap:6px}
 #app.cp #zoomBtns{gap:4px;right:6px;bottom:6px}
 #app.cp #insp{padding:6px 7px;gap:5px 6px}
@@ -2950,7 +2972,7 @@ function objInsp(box,o){
     inspRefs.ons=obNumIn(String(obSteps(o)),function(n){var c=selObj();if(c){c.ns=clamp(Math.round(n),2,60);commit()}},"Número de escalones");
     box.appendChild(h("label",{class:"f"},["Escalones",inspRefs.ons]));
     if(o.ns!=null)box.appendChild(mkBtn("Escalones solos","mini",function(){var c=selObj();if(c){delete c.ns;commit()}},"Un escalón por cada 27 cm de largo"));
-    box.appendChild(mkBtn(o.fl?"Sube ←":"Sube →","",function(){var c=selObj();if(c){if(c.fl)delete c.fl;else c.fl=1;commit()}},"Cambiar hacia dónde sube la flecha"));
+    box.appendChild(mkSeg("",[[0,"Sube →","La escalera sube hacia la derecha"],[1,"Sube ←","La escalera sube hacia la izquierda"]],o.fl?1:0,function(v){var c=selObj();if(c){if(v)c.fl=1;else delete c.fl;commit()}}));
   }
   box.appendChild(rotBtn());
   box.appendChild(mkBtn("Duplicar","",dupSel));
@@ -5007,14 +5029,14 @@ function dzvPanel(box,ctx){
     wrap.appendChild(tabs);
     if(!res.rows.length){wrap.appendChild(h("p",{class:"sdi",text:"Todavía no hay piezas con estas medidas."}));return}
     if(st.v!=="tab"&&st.v!=="pie"){
-      if(B.boxes.some(function(b){return b.fr}))opts.appendChild(mkBtn(DZV_FR[frm],"mini",function(){st.fr=frm==="ghost"?"on":(frm==="on"?"off":"ghost");draw()},"Cambiar cómo se ven las puertas y los frentes de cajón"));
-      opts.appendChild(mkBtn(st.dims?"Con medidas":"Sin medidas","mini",function(){st.dims=st.dims?0:1;draw()},"Mostrar u ocultar las medidas del mueble"));
+      if(B.boxes.some(function(b){return b.fr}))opts.appendChild(mkSeg("Puertas",[["ghost","Transparentes"],["on","Puestas"],["off","Quitadas"]],frm,function(v){st.fr=v;draw()}));
+      opts.appendChild(mkTog("Medidas",!!st.dims,function(){st.dims=st.dims?0:1;draw()},"Medidas: mostrar u ocultar las medidas del mueble"));
     }
     if(st.v!=="tab"){
-      opts.appendChild(mkBtn(st.nums?"Con números":"Sin números","mini",function(){st.nums=st.nums?0:1;draw()},"Mostrar u ocultar el número de cada pieza"));
-      opts.appendChild(mkBtn(st.cm==="pie"?"Color: por pieza":"Color: por material","mini",function(){st.cm=st.cm==="pie"?"mat":"pie";draw()},"Pintar cada pieza de un color o según su material"));
+      opts.appendChild(mkTog("Números",!!st.nums,function(){st.nums=st.nums?0:1;draw()},"Números: mostrar u ocultar el número de cada pieza"));
+      opts.appendChild(mkSeg("Color",[["mat","Por material"],["pie","Por pieza"]],st.cm==="pie"?"pie":"mat",function(v){st.cm=v;draw()}));
     }
-    if(st.v==="iso"||st.v==="hoja")opts.appendChild(mkBtn(st.m>0?"Vista desde la derecha":"Vista desde la izquierda","mini",function(){st.m=-st.m;draw()},"Ver la isométrica desde el otro lado"));
+    if(st.v==="iso"||st.v==="hoja")opts.appendChild(mkSeg("Vista desde",[[-1,"la izquierda"],[1,"la derecha"]],st.m>0?1:-1,function(v){st.m=v;draw()}));
     if(st.v!=="tab")wrap.appendChild(opts);
     wrap.appendChild(body);
     if(B.errs.length){
@@ -6869,14 +6891,14 @@ function dzListUI(box,items,o){
       wrap.appendChild(h("p",{class:"sdinfo bad",text:"Revisa estas fórmulas:"}));wrap.appendChild(ul);
     }
     bar=h("div",{class:"sdrow"});
-    bar.appendChild(mkBtn("Medidas en "+dzUnitLab(),"mini",function(){dzUnitNext();draw()},"Cambiar entre milímetros, centímetros y pulgadas"));
+    bar.appendChild(mkSeg("Medidas en",[["mm","mm"],["cm","cm"],["in","pulgadas"]],dzUnit(),function(u){dzUnitSet(u);draw()}));
     var kin=h("input",{type:"text",inputmode:"decimal",class:"num sdk","aria-label":"Grosor de la sierra en milímetros"});kin.value=String(dzKerf());
     kin.addEventListener("change",function(){var v=parseFloat(String(kin.value).replace(",","."));if(isFinite(v)&&v>=0&&v<=10){dzKerfSet(v);draw()}else kin.value=String(dzKerf())});
     bar.appendChild(h("label",{class:"dzk"},["Sierra (mm)",kin]));
     var tin=h("input",{type:"text",inputmode:"decimal",class:"num sdk","aria-label":"Refilado de la lámina en milímetros (lo que se recorta en total)"});tin.value=String(dzTrim());
     tin.addEventListener("change",function(){var v=parseFloat(String(tin.value).replace(",","."));if(isFinite(v)&&v>=0&&v<=40){dzTrimSet(v);draw()}else tin.value=String(dzTrim())});
     bar.appendChild(h("label",{class:"dzk"},["Refilado (mm)",tin]));
-    bar.appendChild(mkBtn(dzTornOn()?"Con tornillería":"Sin tornillería","mini",function(){dzTornSet(!dzTornOn());draw()},"Sumar a los herrajes los tornillos que salen de donde se tocan las piezas del mueble armado"));
+    bar.appendChild(mkTog("Tornillería",dzTornOn(),function(){dzTornSet(!dzTornOn());draw()},"Sumar a los herrajes los tornillos que salen de donde se tocan las piezas del mueble armado"));
     bar.appendChild(dzGuiaBtn());
     wrap.appendChild(bar);
     if(!G.groups.length&&!G.hw.length){wrap.appendChild(h("p",{class:"sdinfo",text:"Todavía no hay piezas que cortar con estas medidas."}));return}
@@ -6908,7 +6930,7 @@ function dzListUI(box,items,o){
       card.appendChild(h("p",{class:"dzt",text:g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+" (aprovecha "+Math.round(g.pack.use*100)+" %)":"")+(g.pack&&g.pack.n?" · sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)":"")}));
       if(g.pack&&g.pack.over.length)card.appendChild(h("p",{class:"sdinfo bad",text:"No caben en la lámina: "+g.pack.over.join(", ")}));
       if(g.pack&&g.pack.n){
-        var sb=mkBtn(shows[gi]?"Ocultar el corte":"Ver cómo se cortan","mini",function(){shows[gi]=!shows[gi];draw()});
+        var sb=mkTog("Ver los cortes",!!shows[gi],function(){shows[gi]=!shows[gi];draw()},"Ver cómo se cortan las piezas en cada lámina");
         card.appendChild(sb);
         if(shows[gi]){card.appendChild(dzSheetsSvg(g.pack,8));card.appendChild(dzOffList(g.pack))}
         card.appendChild(h("p",{class:"fine",text:"Es un cálculo aproximado para comprar láminas; el aserrador lo ajusta."}));
@@ -8828,6 +8850,23 @@ function mkBtn(txt,cls,fn,label){
   var b=h("button",{type:"button",class:"bt"+(cls?" "+cls:""),text:txt});if(label)b.setAttribute("aria-label",label);
   b.addEventListener("click",fn);return b;
 }
+/* un interruptor: el nombre no cambia nunca; encendido va de verde con la bolita a la derecha y apagado en gris con la bolita a la izquierda.
+   cls: "mini" si no se dice; "" para el tamaño normal */
+function mkTog(txt,on,fn,label,cls){
+  var b=mkBtn(txt,"tg"+(cls==null?" mini":(cls?" "+cls:""))+(on?" on":""),fn,label||txt);
+  b.setAttribute("aria-pressed",on?"true":"false");
+  return b;
+}
+/* opciones juntas, una sola vale a la vez: la elegida va de color. opts = [[valor, texto, ayuda opcional]], cur = el valor elegido, fn(valor) al tocar otra */
+function mkSeg(lab,opts,cur,fn,cls){
+  var w=h("div",{class:"seg"+(cls?" "+cls:""),role:"group"}),g=h("div",{class:"segb"});
+  if(lab){w.appendChild(h("span",{class:"segl",text:lab}));w.setAttribute("aria-label",lab)}
+  opts.forEach(function(o){
+    var on=o[0]===cur,b=mkBtn(o[1],on?"on":"",function(){if(!on)fn(o[0])},o[2]||((lab?lab+" ":"")+o[1]));
+    b.setAttribute("aria-pressed",on?"true":"false");g.appendChild(b);
+  });
+  w.appendChild(g);return w;
+}
 /* ---------- ajustes finos: mover escribiendo la medida, alinear y girar ---------- */
 var adjOpen=false,adjAmt="10",alignMode=null;
 /* (parseCm vive en unidades.js: entiende m, cm, mm, pies y pulgadas) */
@@ -8985,7 +9024,7 @@ function renderInspBase(){
     XSYM_GROUPS.forEach(function(gr){var og=h("optgroup",{label:gr[0]});gr[1].forEach(function(k){og.appendChild(tipoOpt(k))});sl.appendChild(og)});
     sl.addEventListener("change",function(){var c=selObj();if(c){c.t=sl.value;if(c.t==="luz"&&!c.r)c.r=13;commit()}});
     box.appendChild(sl);
-    box.appendChild(mkBtn(o.on===0?"Contar":"Tachar",o.on===0?"on":"",function(){var c=selObj();if(c){c.on=c.on===0?1:0;commit()}}));
+    box.appendChild(mkTog("Contar",o.on!==0,function(){var c=selObj();if(c){c.on=c.on===0?1:0;commit()}},"Contar esta pieza en la lista y en las cargas; apagado queda tachada y no cuenta",""));
     box.appendChild(rotBtn());
     var ahv=symAltura(o);
     inspRefs.alt=mkNum(ahv!=null?lenNumM(ahv):"",function(n){var c=selObj();if(!c)return;if(n>6)toast("La altura va de 0 a "+lenTextM(6));symSetAltura(c,n);commit()},"Altura de la pieza en "+unName(),"len");
@@ -9033,7 +9072,7 @@ function renderInspBase(){
       box.appendChild(h("label",{class:"f"},["Ángulo (°)",inspRefs.ang]));
       if(angOff(an0)>.05)box.appendChild(mkBtn("Enderezar","",function(){angApply(angStraight(selObj()))},"Dejar la pared en el ángulo recto más cercano"));
     }
-    var cb=mkBtn("Calibrar",calib?"on":"",function(){calib=!calib;renderInsp()});
+    var cb=mkTog("Calibrar",!!calib,function(){calib=!calib;renderInsp()},"Calibrar: escribir cuánto mide en realidad esta pared","");
     box.appendChild(cb);
     if(!calib)box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de esta pared con sus puertas y ventanas"));
     box.appendChild(adjToggle());
@@ -9953,18 +9992,18 @@ function layersUI(){
     if(!layerListed(k))return;
     pn.appendChild(h("div",{class:"lr"},[
       h("span",{class:"ln",text:L[1]}),
-      mkBtn(hid?"Oculta":"Ocultar","mini"+(hid?" on":""),function(){setLayer(k,"hide",!hid)},(hid?"Mostrar ":"Ocultar ")+L[1].toLowerCase()),
-      mkBtn(lck?"Bloqueada":"Bloquear","mini"+(lck?" on":""),function(){setLayer(k,"lock",!lck)},(lck?"Desbloquear ":"Bloquear ")+L[1].toLowerCase())
+      mkTog("Oculta",hid,function(){setLayer(k,"hide",!hid)},"Ocultar "+L[1].toLowerCase()),
+      mkTog("Bloqueada",lck,function(){setLayer(k,"lock",!lck)},"Bloquear "+L[1].toLowerCase())
     ]));
   });
   grpRows(pn);
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Números P y V"}),
-    mkBtn(showNums?"Visibles":"Mostrar","mini"+(showNums?" on":""),function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar u ocultar los números de paredes (P) y ventanas (V) sobre el plano")
+    mkTog("Mostrar",showNums,function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar los números de paredes (P) y ventanas (V) sobre el plano")
   ]));
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Caja de cada pieza"}),
-    mkBtn(S.par.bx?"Visibles":"Mostrar","mini"+(S.par.bx?" on":""),cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4")
+    mkTog("Mostrar",!!S.par.bx,cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4")
   ]));
   pn.appendChild(h("div",{class:"lp"},[
     mkBtn("Solo el plano","mini",function(){layerPreset("plano")},"Bloquear el título y los cuartos para tocar o mover solo el plano"),
@@ -10003,8 +10042,8 @@ function grpRows(pn){
     var r=grpFlag(x.g),hid=!!(r&&r.h),lck=!!(r&&r.l);
     pn.appendChild(h("div",{class:"lr","data-g":x.g},[
       h("span",{class:"ln",text:x.name,title:x.name+" · "+x.resumen}),
-      mkBtn(hid?"Oculto":"Ocultar","mini"+(hid?" on":""),function(){grpSet(x.g,"h",!hid)},(hid?"Mostrar el grupo ":"Ocultar el grupo ")+x.name),
-      mkBtn(lck?"Bloqueado":"Bloquear","mini"+(lck?" on":""),function(){grpSet(x.g,"l",!lck)},(lck?"Desbloquear el grupo ":"Bloquear el grupo ")+x.name)
+      mkTog("Oculto",hid,function(){grpSet(x.g,"h",!hid)},"Ocultar el grupo "+x.name),
+      mkTog("Bloqueado",lck,function(){grpSet(x.g,"l",!lck)},"Bloquear el grupo "+x.name)
     ]));
   });
 }
@@ -10226,8 +10265,7 @@ function pipeToolInsp(box){
   box.appendChild(kr);
   pipeChips(box,P,PIPE.d[k]||P.d0,function(d){PIPE.d[k]=d;renderInsp()});
   if(P.pd0>0)pipePdChips(box,PIPE.pd[k]!=null?PIPE.pd[k]:P.pd0,function(v){PIPE.pd[k]=v;renderInsp()});
-  var bl=mkBtn("Lupa","mini"+(lupaOn()?" on":""),function(){lupaSet(!lupaOn());renderInsp()},"Una lupa arriba del dedo para acomodar con precisión");
-  bl.setAttribute("aria-pressed",lupaOn()?"true":"false");box.appendChild(bl);
+  box.appendChild(mkTog("Lupa",lupaOn(),function(){lupaSet(!lupaOn());renderInsp()},"Lupa: una lupa arriba del dedo para acomodar con precisión"));
   box.appendChild(mkBtn("Metros","mini",openPipes,"Cuántos metros de tubo hay por tipo y diámetro"));
   box.appendChild(mkBtn("Listo","on",function(){setTool("select")},"Terminar de trazar"));
 }
@@ -13668,8 +13706,8 @@ function openRec(){
     kids.push(h("p",{class:"msg bad",text:"Todavía no hay tablero. Pon el símbolo «Tablero» en el plano y aquí aparecen los circuitos y los metros reales de tubo y cable."}));
   }else{
     kids.push(h("div",{class:"acts l"},[
-      mkBtn(P.show?"Ocultar en el plano":"Ver en el plano",P.show?"on":"",recToggleShow),
-      mkBtn(P.use?"Lista: usa estos metros":"Lista: usa metros por salida",P.use?"on":"",function(){recSet("rc",P.use?0:1,true)},"Elegir qué metros usa la lista de materiales")
+      mkTog("Ver en el plano",!!P.show,recToggleShow,"Ver el recorrido en el plano",""),
+      mkSeg("La lista usa",[[1,"estos metros"],[0,"metros por salida"]],P.use?1:0,function(v){recSet("rc",v,true)})
     ]));
     if(P.show&&LAY.hide.rec)kids.push(h("p",{class:"fine"},["Ahora está oculto en Capas, solo en pantalla: en el PDF sí sale. ",
       mkBtn("Mostrarlo","mini",function(){LAY.hide.rec=0;saveLayers();layersUI();render();recUI();openRec()})]));
@@ -16484,7 +16522,7 @@ function motInspFields(box,o){
 function motNum(v){var n=parseNum(v);return(n==null||!(n>0))?null:Math.round(n*100)/100}
 function tabInspFields(box,o){
   tabFitBlock(box,o);
-  box.appendChild(mkBtn(o.gr?"Edificio aparte ✓":"Edificio aparte",o.gr?"on":"",function(){var c=selObj();if(!c)return;if(c.gr)delete c.gr;else c.gr=1;commit()},"Tablero de un edificio aparte (granja, bodega, corral) con su propio alimentador desde el medidor"));
+  box.appendChild(mkTog("Edificio aparte",!!o.gr,function(){var c=selObj();if(!c)return;if(c.gr)delete c.gr;else c.gr=1;commit()},"Tablero de un edificio aparte (granja, bodega, corral) con su propio alimentador desde el medidor",""));
   if(!o.gr)return;
   var inp=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":"Distancia del medidor a este tablero en metros"});
   inp.value=o.gd>0?String(o.gd):"";inp._last=inp.value;
@@ -16900,7 +16938,7 @@ function fondoBarra(){
   fdRep(bl,function(){fondoGiro(-.5)});fdRep(br,function(){fondoGiro(.5)});
   fdBar.appendChild(h("div",{class:"fr"},[h("span",{class:"fl",text:"Tamaño"}),bm,bp,h("span",{class:"fl",text:"Giro"}),bl,br]));
   fdBar.appendChild(h("div",{class:"fr"},[
-    mkBtn(fdMode==="foto"?"Mover la vista":"Mover la foto","",function(){fdMode=fdMode==="foto"?"vista":"foto";fondoBarra()},"Cambiar entre mover la foto y mover la vista"),
+    mkSeg("Mover",[["foto","la foto"],["vista","la vista"]],fdMode==="foto"?"foto":"vista",function(v){fdMode=v;fondoBarra()}),
     mkBtn("Calibrar","",function(){fdCal={pts:[]};fdMode="foto";fondoBarra();renderOverlay()},"Calibrar el tamaño de la foto con una medida real"),
     mkBtn("Listo","on",function(){fondoSalir()})
   ]));
@@ -17096,7 +17134,7 @@ function angRow(o,row){
   var st=mkBtn("Enderezar","mini al",function(){var c=selObj();if(c)angApply(angStraight(c))},"Dejar la pared en el ángulo recto más cercano");
   var pp=angPerp(o),pe=mkBtn("⊥ a la vecina","mini al",function(){var c=selObj(),t=c&&angPerp(c);if(t!=null)angApply(t)},"Ponerla perpendicular a otra pared que sale del mismo punto");
   pe.disabled=pp==null;
-  var pv=mkBtn(angPivot==="b"?"Gira desde el 2":"Gira desde el 1","mini al",function(){angPivot=angPivot==="b"?"a":"b";renderOverlay();renderInsp()},"Elegir desde qué punta gira la pared: la primera o la segunda");
+  var pv=mkSeg("Gira desde el punto",[["a","1","Gira desde la primera punta de la pared"],["b","2","Gira desde la segunda punta de la pared"]],angPivot==="b"?"b":"a",function(v){angPivot=v;renderOverlay();renderInsp()});
   row("Ángulo",[st,pe,pv]);
 }
 
@@ -18457,7 +18495,7 @@ function dimInspector(box,o){
   dimAjustarSync();
   box.appendChild(mkBtn("A−","sq",function(){var c=selObj();if(c){c.sz=Math.max(9,(c.sz||16)-2);commit()}},"Número más chico"));
   box.appendChild(mkBtn("A+","sq",function(){var c=selObj();if(c){c.sz=Math.min(48,(c.sz||16)+2);commit()}},"Número más grande"));
-  box.appendChild(mkBtn(angPivot==="b"?"Gira desde el 2":"Gira desde el 1","mini",function(){angPivot=angPivot==="b"?"a":"b";renderOverlay();renderInsp()},"Elegir desde qué punta se mueve la medida: la primera o la segunda"));
+  box.appendChild(mkSeg("Mueve desde el punto",[["a","1","Se mueve desde la primera punta de la medida"],["b","2","Se mueve desde la segunda punta de la medida"]],angPivot==="b"?"b":"a",function(v){angPivot=v;renderOverlay();renderInsp()}));
   var cr=h("div",{class:"dcols"},[h("span",{class:"lb",text:"Color"})]),cur=dimColKey(o);
   DIMCOLS.forEach(function(c){
     var b=mkBtn("","sw"+(cur===c[0]?" on":""),function(){var q=selObj();if(q&&sel.kind==="dim")dimSetColor(q,c[0])},"Color "+c[1].toLowerCase());
@@ -18721,13 +18759,10 @@ function toolInsp(box){
   box.appendChild(ti);
   if(ar)arToolInsp(box);
   if(dim){
-    var bi=mkBtn("Imán","mini"+(imanOn()?" on":""),function(){imanSet(!imanOn());renderInsp()},"Que la medida se pegue a esquinas, bordes de puertas y ventanas");
-    bi.setAttribute("aria-pressed",imanOn()?"true":"false");box.appendChild(bi);
+    box.appendChild(mkTog("Imán",imanOn(),function(){imanSet(!imanOn());renderInsp()},"Imán: que la medida se pegue a esquinas, bordes de puertas y ventanas"));
   }
-  var bl=mkBtn("Lupa","mini"+(lupaOn()?" on":""),function(){lupaSet(!lupaOn());renderInsp()},"Una lupa arriba del dedo para acomodar con precisión");
-  bl.setAttribute("aria-pressed",lupaOn()?"true":"false");box.appendChild(bl);
-  var be=mkBtn("Eje","mini"+(ejOn()?" on":""),function(){ejSet(!ejOn());renderInsp()},"Quédate quieto un momento y se fija el punto: al mover recto, la x o la y no se mueve");
-  be.setAttribute("aria-pressed",ejOn()?"true":"false");box.appendChild(be);
+  box.appendChild(mkTog("Lupa",lupaOn(),function(){lupaSet(!lupaOn());renderInsp()},"Lupa: una lupa arriba del dedo para acomodar con precisión"));
+  box.appendChild(mkTog("Eje",ejOn(),function(){ejSet(!ejOn());renderInsp()},"Eje: quédate quieto un momento y se fija el punto; al mover recto, la x o la y no se mueve"));
   var ft=(dim?(imanOn()?"Se pega a esquinas, bordes y centros.":"Sin imán: la punta cae donde sueltas."):"")+(ejOn()?(dim?" ":"")+"Quieto un momento: fija el eje.":"");
   if(ft&&!ar)box.appendChild(h("div",{class:"fine",text:ft}));
 }
@@ -19078,10 +19113,10 @@ function panSync(){
   var sb=$("soloBtn");
   if(sb){
     var son=!!PAN.solo&&!listOn;
-    sb.textContent=son?"Ver barras":"Solo plano";
+    sb.textContent="Solo plano";
     sb.classList.toggle("on",son);
     sb.setAttribute("aria-pressed",son?"true":"false");
-    sb.setAttribute("aria-label",son?"Ver barras: vuelve a mostrar la barra de arriba, las hojas y las herramientas":"Solo plano: esconde las barras para ver más plano");
+    sb.setAttribute("aria-label",son?"Solo plano, activado: toca para volver a mostrar la barra de arriba, las hojas y las herramientas":"Solo plano: esconde las barras para ver más plano");
   }
   var soloTool=$("soloTool");
   if(soloTool){

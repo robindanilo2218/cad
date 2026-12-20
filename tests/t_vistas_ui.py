@@ -27,10 +27,26 @@ with sync_playwright() as p:
     W.locator('.sdchip', has_text='Frente').click(); pg.wait_for_timeout(250)
     fr = pg.evaluate("""()=>{var s=document.querySelector('#sdg details.sdsec[open] .dzvw svg.dzvsv');return s?{al:s.getAttribute('aria-label'),rect:s.querySelectorAll('rect').length,bad:/NaN|undefined|Infinity/.test(s.outerHTML)}:null}""")
     ok('«Frente» dibuja la vista frontal del gabinete', fr and 'frente' in fr['al'].lower() and fr['rect'] >= 4 and not fr['bad'], fr)
-    b1 = W.locator('.sdrow button', has_text='Puertas:').first
-    t1 = b1.inner_text(); b1.click(); pg.wait_for_timeout(150)
-    t2 = W.locator('.sdrow button', has_text='Puertas:').first.inner_text()
-    ok('el botón de las puertas cambia (transparentes → puestas → quitadas)', t1 == 'Puertas: transparentes' and t2 == 'Puertas: puestas', (t1, t2))
+    P = W.locator('.seg', has_text='Puertas').first
+    t1 = P.locator('button.on').inner_text()
+    P.locator('button', has_text='Puestas').click(); pg.wait_for_timeout(150)
+    t2 = W.locator('.seg', has_text='Puertas').first.locator('button.on').inner_text()
+    ok('las puertas se eligen entre tres opciones juntas y la activa va de color (transparentes → puestas)', t1 == 'Transparentes' and t2 == 'Puestas' and P.locator('button').count() == 3, (t1, t2))
+    # los interruptores: el nombre no cambia; lo que cambia es el color y aria-pressed
+    M = W.locator('.sdrow button.tg', has_text='Medidas').first
+    a0, n0 = M.get_attribute('aria-pressed'), M.inner_text()
+    M.click(); pg.wait_for_timeout(150)
+    M = W.locator('.sdrow button.tg', has_text='Medidas').first
+    a1, n1 = M.get_attribute('aria-pressed'), M.inner_text()
+    ok('«Medidas» es un interruptor: el nombre queda igual y cambia entre encendido y apagado', n0 == n1 == 'Medidas' and a0 != a1 and {a0, a1} == {'true', 'false'}, (a0, a1, n0, n1))
+    on_cls = ('on' in (M.get_attribute('class') or '').split()) == (a1 == 'true')
+    ok('encendido lleva la clase «on» (de color) y apagado no', on_cls, M.get_attribute('class'))
+    M.click(); pg.wait_for_timeout(120)
+    ok('y se vuelve a tocar para dejarlo como estaba', W.locator('.sdrow button.tg', has_text='Medidas').first.get_attribute('aria-pressed') == a0)
+    ok('«Números» y «Color» no dicen «Con» ni «Sin»', W.locator('.sdrow button.tg', has_text='Números').count() == 1 and W.locator('.sdrow', has_text='Con medidas').count() == 0 and W.locator('.sdrow', has_text='Sin números').count() == 0)
+    ok('«Color» se elige entre dos opciones juntas', W.locator('.seg', has_text='Color').first.locator('button').count() == 2)
+    W.locator('.sdchip', has_text='Isométrica').click(); pg.wait_for_timeout(250)
+    ok('«Vista desde» (solo en la isométrica) se elige entre dos opciones juntas', W.locator('.seg', has_text='Vista desde').first.locator('button').count() == 2)
     W.scroll_into_view_if_needed(); e.shot('vui_plano_frente')
 
     W.locator('.sdchip', has_text='Piezas').click(); pg.wait_for_timeout(250)
@@ -59,7 +75,7 @@ with sync_playwright() as p:
     ok('«Vistas del mueble» viene abierta de entrada, arriba de los parámetros y las piezas', pg.evaluate("document.querySelector('#sdg details.sdsec').open && /Vistas/.test(document.querySelector('#sdg details.sdsec summary').textContent)"))
     W = pg.locator('#sdg details.sdsec[open] .dzvw').first
     W.locator('.sdchip', has_text='Armado y vistas').click(); pg.wait_for_timeout(250)
-    ok('la puerta completa se ve puesta en su marco (hoja, marco y tapajuntas)', W.locator('.sdrow button', has_text='Puertas: puestas').count() >= 1)
+    ok('la puerta completa se ve puesta en su marco (hoja, marco y tapajuntas)', W.locator('.seg', has_text='Puertas').first.locator('button.on', has_text='Puestas').count() >= 1)
     sv2 = pg.evaluate("""()=>{var s=document.querySelector('#sdg details.sdsec[open] .dzvw svg.dzvsv.arm');return s?{poly:s.querySelectorAll('polygon').length,bad:/NaN|undefined|Infinity/.test(s.outerHTML),esc:(s.textContent.match(/1:\\d+/)||[''])[0]}:null}""")
     import re as _re
     esc = _re.search(r'escala 1:(\d+)', W.inner_text())

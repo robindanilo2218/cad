@@ -74,6 +74,6 @@ function angRow(o,row){
   var st=mkBtn("Enderezar","mini al",function(){var c=selObj();if(c)angApply(angStraight(c))},"Dejar la pared en el ángulo recto más cercano");
   var pp=angPerp(o),pe=mkBtn("⊥ a la vecina","mini al",function(){var c=selObj(),t=c&&angPerp(c);if(t!=null)angApply(t)},"Ponerla perpendicular a otra pared que sale del mismo punto");
   pe.disabled=pp==null;
-  var pv=mkBtn(angPivot==="b"?"Gira desde el 2":"Gira desde el 1","mini al",function(){angPivot=angPivot==="b"?"a":"b";renderOverlay();renderInsp()},"Elegir desde qué punta gira la pared: la primera o la segunda");
+  var pv=mkSeg("Gira desde el punto",[["a","1","Gira desde la primera punta de la pared"],["b","2","Gira desde la segunda punta de la pared"]],angPivot==="b"?"b":"a",function(v){angPivot=v;renderOverlay();renderInsp()});
   row("Ángulo",[st,pe,pv]);
 }

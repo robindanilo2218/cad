@@ -189,8 +189,7 @@ function pipeToolInsp(box){
   box.appendChild(kr);
   pipeChips(box,P,PIPE.d[k]||P.d0,function(d){PIPE.d[k]=d;renderInsp()});
   if(P.pd0>0)pipePdChips(box,PIPE.pd[k]!=null?PIPE.pd[k]:P.pd0,function(v){PIPE.pd[k]=v;renderInsp()});
-  var bl=mkBtn("Lupa","mini"+(lupaOn()?" on":""),function(){lupaSet(!lupaOn());renderInsp()},"Una lupa arriba del dedo para acomodar con precisión");
-  bl.setAttribute("aria-pressed",lupaOn()?"true":"false");box.appendChild(bl);
+  box.appendChild(mkTog("Lupa",lupaOn(),function(){lupaSet(!lupaOn());renderInsp()},"Lupa: una lupa arriba del dedo para acomodar con precisión"));
   box.appendChild(mkBtn("Metros","mini",openPipes,"Cuántos metros de tubo hay por tipo y diámetro"));
   box.appendChild(mkBtn("Listo","on",function(){setTool("select")},"Terminar de trazar"));
 }

@@ -53,7 +53,7 @@ with sync_playwright() as p:
     last = e.S()['syms'][-1]
     ok('type change', last['t']=='luz', last['t'])
     # 7. cross out
-    pg.click('#insp .bt:has-text("Tachar")'); pg.wait_for_timeout(60)
+    pg.click('#insp .bt:has-text("Contar")'); pg.wait_for_timeout(60)
     ok('tachar works', e.S()['syms'][-1]['on']==0)
     badge = pg.inner_text('#badge')
     ok('badge excludes tachado', badge=='17', badge)

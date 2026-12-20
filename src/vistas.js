@@ -562,14 +562,14 @@ function dzvPanel(box,ctx){
     wrap.appendChild(tabs);
     if(!res.rows.length){wrap.appendChild(h("p",{class:"sdi",text:"Todavía no hay piezas con estas medidas."}));return}
     if(st.v!=="tab"&&st.v!=="pie"){
-      if(B.boxes.some(function(b){return b.fr}))opts.appendChild(mkBtn(DZV_FR[frm],"mini",function(){st.fr=frm==="ghost"?"on":(frm==="on"?"off":"ghost");draw()},"Cambiar cómo se ven las puertas y los frentes de cajón"));
-      opts.appendChild(mkBtn(st.dims?"Con medidas":"Sin medidas","mini",function(){st.dims=st.dims?0:1;draw()},"Mostrar u ocultar las medidas del mueble"));
+      if(B.boxes.some(function(b){return b.fr}))opts.appendChild(mkSeg("Puertas",[["ghost","Transparentes"],["on","Puestas"],["off","Quitadas"]],frm,function(v){st.fr=v;draw()}));
+      opts.appendChild(mkTog("Medidas",!!st.dims,function(){st.dims=st.dims?0:1;draw()},"Medidas: mostrar u ocultar las medidas del mueble"));
     }
     if(st.v!=="tab"){
-      opts.appendChild(mkBtn(st.nums?"Con números":"Sin números","mini",function(){st.nums=st.nums?0:1;draw()},"Mostrar u ocultar el número de cada pieza"));
-      opts.appendChild(mkBtn(st.cm==="pie"?"Color: por pieza":"Color: por material","mini",function(){st.cm=st.cm==="pie"?"mat":"pie";draw()},"Pintar cada pieza de un color o según su material"));
+      opts.appendChild(mkTog("Números",!!st.nums,function(){st.nums=st.nums?0:1;draw()},"Números: mostrar u ocultar el número de cada pieza"));
+      opts.appendChild(mkSeg("Color",[["mat","Por material"],["pie","Por pieza"]],st.cm==="pie"?"pie":"mat",function(v){st.cm=v;draw()}));
     }
-    if(st.v==="iso"||st.v==="hoja")opts.appendChild(mkBtn(st.m>0?"Vista desde la derecha":"Vista desde la izquierda","mini",function(){st.m=-st.m;draw()},"Ver la isométrica desde el otro lado"));
+    if(st.v==="iso"||st.v==="hoja")opts.appendChild(mkSeg("Vista desde",[[-1,"la izquierda"],[1,"la derecha"]],st.m>0?1:-1,function(v){st.m=v;draw()}));
     if(st.v!=="tab")wrap.appendChild(opts);
     wrap.appendChild(body);
     if(B.errs.length){

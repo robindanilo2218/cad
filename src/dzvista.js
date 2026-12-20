@@ -110,14 +110,14 @@ function dzListUI(box,items,o){
       wrap.appendChild(h("p",{class:"sdinfo bad",text:"Revisa estas fórmulas:"}));wrap.appendChild(ul);
     }
     bar=h("div",{class:"sdrow"});
-    bar.appendChild(mkBtn("Medidas en "+dzUnitLab(),"mini",function(){dzUnitNext();draw()},"Cambiar entre milímetros, centímetros y pulgadas"));
+    bar.appendChild(mkSeg("Medidas en",[["mm","mm"],["cm","cm"],["in","pulgadas"]],dzUnit(),function(u){dzUnitSet(u);draw()}));
     var kin=h("input",{type:"text",inputmode:"decimal",class:"num sdk","aria-label":"Grosor de la sierra en milímetros"});kin.value=String(dzKerf());
     kin.addEventListener("change",function(){var v=parseFloat(String(kin.value).replace(",","."));if(isFinite(v)&&v>=0&&v<=10){dzKerfSet(v);draw()}else kin.value=String(dzKerf())});
     bar.appendChild(h("label",{class:"dzk"},["Sierra (mm)",kin]));
     var tin=h("input",{type:"text",inputmode:"decimal",class:"num sdk","aria-label":"Refilado de la lámina en milímetros (lo que se recorta en total)"});tin.value=String(dzTrim());
     tin.addEventListener("change",function(){var v=parseFloat(String(tin.value).replace(",","."));if(isFinite(v)&&v>=0&&v<=40){dzTrimSet(v);draw()}else tin.value=String(dzTrim())});
     bar.appendChild(h("label",{class:"dzk"},["Refilado (mm)",tin]));
-    bar.appendChild(mkBtn(dzTornOn()?"Con tornillería":"Sin tornillería","mini",function(){dzTornSet(!dzTornOn());draw()},"Sumar a los herrajes los tornillos que salen de donde se tocan las piezas del mueble armado"));
+    bar.appendChild(mkTog("Tornillería",dzTornOn(),function(){dzTornSet(!dzTornOn());draw()},"Sumar a los herrajes los tornillos que salen de donde se tocan las piezas del mueble armado"));
     bar.appendChild(dzGuiaBtn());
     wrap.appendChild(bar);
     if(!G.groups.length&&!G.hw.length){wrap.appendChild(h("p",{class:"sdinfo",text:"Todavía no hay piezas que cortar con estas medidas."}));return}
@@ -149,7 +149,7 @@ function dzListUI(box,items,o){
       card.appendChild(h("p",{class:"dzt",text:g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+" (aprovecha "+Math.round(g.pack.use*100)+" %)":"")+(g.pack&&g.pack.n?" · sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)":"")}));
       if(g.pack&&g.pack.over.length)card.appendChild(h("p",{class:"sdinfo bad",text:"No caben en la lámina: "+g.pack.over.join(", ")}));
       if(g.pack&&g.pack.n){
-        var sb=mkBtn(shows[gi]?"Ocultar el corte":"Ver cómo se cortan","mini",function(){shows[gi]=!shows[gi];draw()});
+        var sb=mkTog("Ver los cortes",!!shows[gi],function(){shows[gi]=!shows[gi];draw()},"Ver cómo se cortan las piezas en cada lámina");
         card.appendChild(sb);
         if(shows[gi]){card.appendChild(dzSheetsSvg(g.pack,8));card.appendChild(dzOffList(g.pack))}
         card.appendChild(h("p",{class:"fine",text:"Es un cálculo aproximado para comprar láminas; el aserrador lo ajusta."}));

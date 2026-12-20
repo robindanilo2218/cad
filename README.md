@@ -555,6 +555,24 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Interruptores que no confunden
+
+- Lo que se enciende o se apaga lleva siempre el mismo nombre («Tornillería», «Medidas», «Números», «Oculta», «Bloqueada», «Contar», «Calibrar», «Ver en el plano», «Solo plano»)
+- Encendido: verde, con la perilla a la derecha; apagado: gris, con la perilla a la izquierda
+- Lo que se escoge entre opciones va en un selector con todas a la vista y la elegida en azul (medidas en mm, cm o pulgadas; puertas transparentes, puestas o quitadas; color por material o por pieza)
+- Los lectores de pantalla oyen el mismo nombre y el estado por separado («activado» o «desactivado»)
+
+---
+
+## Se ve igual en todos los aparatos
+
+- El editor fija su aspecto claro: papel de cuaderno, tinta azul y rojo
+- Se le avisa al navegador (color-scheme «only light») para que no lo oscurezca solo
+- También para los modos oscuros forzados de Chrome, Samsung Internet y las extensiones tipo Dark Reader
+- El tema oscuro «plano azul» (fondo azul profundo, líneas blancas) está anotado para después, como opción dentro de Ajustes
+
+---
+
 ## Qué sigue
 
 - La hoja de ruta está en HOJA_DE_RUTA.md: lo que ya se hizo y lo anotado para después (la nube)

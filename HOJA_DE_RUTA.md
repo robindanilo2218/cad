@@ -125,6 +125,14 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: se entiende y se ve igual
+
+- Interruptores con nombre fijo y color de encendido o apagado, en vez de textos que cambian («Con tornillería» / «Sin tornillería»)
+- Selectores con todas las opciones a la vista para unidades, puertas, color y lado de la vista
+- Aspecto claro fijo en cualquier aparato: nada de oscurecerse solo
+
+---
+
 ## Ya hecho: dibujar más cómodo
 
 - Foto de fondo para calcar un boceto, con calibración a escala
@@ -216,6 +224,14 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Uniones con minifix y tarugos, y los puntos de taladro de bisagras y correderas
 - Despiece automático de las puertas y ventanas que ya están dibujadas en el plano
 - Adivinar la posición de las piezas por su nombre cuando un mueble propio no la trae
+
+---
+
+## Anotado para después: tema «plano azul»
+
+- Opción en Ajustes: Claro o Plano azul (fondo azul profundo, líneas blancas), nunca automática
+- Solo en pantalla: el PDF y lo impreso siguen claros
+- Pide cambiar los colores del dibujo y de las barras por variables, no por valores sueltos
 
 ---
 

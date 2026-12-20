@@ -771,6 +771,23 @@ function mkBtn(txt,cls,fn,label){
   var b=h("button",{type:"button",class:"bt"+(cls?" "+cls:""),text:txt});if(label)b.setAttribute("aria-label",label);
   b.addEventListener("click",fn);return b;
 }
+/* un interruptor: el nombre no cambia nunca; encendido va de verde con la bolita a la derecha y apagado en gris con la bolita a la izquierda.
+   cls: "mini" si no se dice; "" para el tamaño normal */
+function mkTog(txt,on,fn,label,cls){
+  var b=mkBtn(txt,"tg"+(cls==null?" mini":(cls?" "+cls:""))+(on?" on":""),fn,label||txt);
+  b.setAttribute("aria-pressed",on?"true":"false");
+  return b;
+}
+/* opciones juntas, una sola vale a la vez: la elegida va de color. opts = [[valor, texto, ayuda opcional]], cur = el valor elegido, fn(valor) al tocar otra */
+function mkSeg(lab,opts,cur,fn,cls){
+  var w=h("div",{class:"seg"+(cls?" "+cls:""),role:"group"}),g=h("div",{class:"segb"});
+  if(lab){w.appendChild(h("span",{class:"segl",text:lab}));w.setAttribute("aria-label",lab)}
+  opts.forEach(function(o){
+    var on=o[0]===cur,b=mkBtn(o[1],on?"on":"",function(){if(!on)fn(o[0])},o[2]||((lab?lab+" ":"")+o[1]));
+    b.setAttribute("aria-pressed",on?"true":"false");g.appendChild(b);
+  });
+  w.appendChild(g);return w;
+}
 /* ---------- ajustes finos: mover escribiendo la medida, alinear y girar ---------- */
 var adjOpen=false,adjAmt="10",alignMode=null;
 /* (parseCm vive en unidades.js: entiende m, cm, mm, pies y pulgadas) */
@@ -928,7 +945,7 @@ function renderInspBase(){
     XSYM_GROUPS.forEach(function(gr){var og=h("optgroup",{label:gr[0]});gr[1].forEach(function(k){og.appendChild(tipoOpt(k))});sl.appendChild(og)});
     sl.addEventListener("change",function(){var c=selObj();if(c){c.t=sl.value;if(c.t==="luz"&&!c.r)c.r=13;commit()}});
     box.appendChild(sl);
-    box.appendChild(mkBtn(o.on===0?"Contar":"Tachar",o.on===0?"on":"",function(){var c=selObj();if(c){c.on=c.on===0?1:0;commit()}}));
+    box.appendChild(mkTog("Contar",o.on!==0,function(){var c=selObj();if(c){c.on=c.on===0?1:0;commit()}},"Contar esta pieza en la lista y en las cargas; apagado queda tachada y no cuenta",""));
     box.appendChild(rotBtn());
     var ahv=symAltura(o);
     inspRefs.alt=mkNum(ahv!=null?lenNumM(ahv):"",function(n){var c=selObj();if(!c)return;if(n>6)toast("La altura va de 0 a "+lenTextM(6));symSetAltura(c,n);commit()},"Altura de la pieza en "+unName(),"len");
@@ -976,7 +993,7 @@ function renderInspBase(){
       box.appendChild(h("label",{class:"f"},["Ángulo (°)",inspRefs.ang]));
       if(angOff(an0)>.05)box.appendChild(mkBtn("Enderezar","",function(){angApply(angStraight(selObj()))},"Dejar la pared en el ángulo recto más cercano"));
     }
-    var cb=mkBtn("Calibrar",calib?"on":"",function(){calib=!calib;renderInsp()});
+    var cb=mkTog("Calibrar",!!calib,function(){calib=!calib;renderInsp()},"Calibrar: escribir cuánto mide en realidad esta pared","");
     box.appendChild(cb);
     if(!calib)box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de esta pared con sus puertas y ventanas"));
     box.appendChild(adjToggle());
