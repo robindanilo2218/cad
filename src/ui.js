@@ -421,7 +421,7 @@ function onDown(e){
       var o0=selObj();
       if(sel.kind==="wall"){drag={kind:"node",id:hd.h==="a"?o0.a:o0.b,s0:cloneGeo()};if(afOn())drag.lk=afWallLine(o0,hd.h)}
       else if(sel.kind==="win")drag={kind:"winend",o:o0,h:hd.h};
-      else if(sel.kind==="dim"&&hd.h==="c")drag={kind:"arbend",o:o0};
+      else if(sel.kind==="dim"&&hd.h==="c")drag={kind:"arbend",o:o0,sh0:arSh(o0)};
       else if(sel.kind==="dim"){drag={kind:"dimend",o:o0,h:hd.h,sync:dimSynced(o0)};if(afOn()&&!o0.ar)drag.lk=afDimLine(o0,hd.h)}
       else if(sel.kind==="pipe")drag={kind:"pipeend",o:o0,h:hd.h};
       else if(sel.kind==="ter")drag=terrHandleDown(o0,hd);
@@ -513,7 +513,7 @@ function onMove(e){
       drag.mag=q;if(drag.h==="1"){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}
       if(drag.sync)o.s=dimRelabel(o);      // si el número era el dibujado, sigue a la punta
       schedule();break;
-    case "arbend":arBendTo(o,p);schedule();break;
+    case "arbend":arBendTo(o,p,drag.sh0);schedule();break;
     case "dimmove":
       var ddx=snapTo(p.x-drag.p0.x,5),ddy=snapTo(p.y-drag.p0.y,5);
       o.x1=drag.s.x1+ddx;o.y1=drag.s.y1+ddy;o.x2=drag.s.x2+ddx;o.y2=drag.s.y2+ddy;schedule();break;

@@ -62,16 +62,18 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Ya hecho: tamaño de los símbolos
 
-- Tamaño por símbolo, por tipo y de todo el plano (se guarda con el plano); el ícono ⤢ cambia «Todos» los símbolos; lo normal es 50 % en el celular, 70 % en una laptop de 15″ y 100 % en un monitor grande; el candado (junto al zoom) los fija o los suelta; cambian desde su punto, sin moverse
+- Tamaño por símbolo, por tipo y de todo el plano (se guarda con el plano); el ícono ⤢ cambia «Todos» los símbolos; lo normal es 60 % en el celular, 70 % en una laptop de 15″ y 100 % en un monitor grande; el candado (junto al zoom) los fija o los suelta; cambian desde su punto, sin moverse
 - «Tamaño fijo» en pantalla (por aparato): miden siempre lo que elegiste, con cualquier zoom; solo los que se estorban se separan un poco con una flecha corta a su punto y los montones quedan como una marca simple en su punto
 - El toque para elegir un símbolo depende de su tamaño en pantalla, y la cruz fina marca su punto exacto
+- El interruptor «$» se dibuja del mismo peso que la luz y el toma (el doble y el triple, proporcionados)
+- Tamaño para imprimir aparte del de la pantalla: en la vista previa, «Símbolos en el papel» (− y +); lo normal es igual al de la pantalla y «Como en pantalla» lo regresa
 - Pendiente: marcas propias para los símbolos que diseñes tú (hoy usan un punto)
 
 ---
 
 ## Ya hecho: flechas
 
-- Herramienta «Flecha» a mano alzada: recta, curva u onda, con un rombo para doblarla, ocho colores, grosor, punta en uno o los dos lados y nota junto a la cola
+- Herramienta «Flecha» a mano alzada: recta, curva, onda o en Z (dos tramos largos y una diagonal que regresa), con un rombo para doblarla, ocho colores, grosor, punta en uno o los dos lados y nota junto a la cola
 - Capa propia «Flechas»; salen en el PDF y en el DXF (capa FLECHAS) y no cuentan como medida
 - Cada flecha nueva trae el último estilo usado
 - Pendiente: flechas que se peguen a un símbolo y lo sigan al moverlo

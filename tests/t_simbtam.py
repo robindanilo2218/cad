@@ -226,34 +226,34 @@ with sync_playwright() as p:
     S = e.S(); cop = [s for s in S['syms'] if s['id'] not in ('s1', 's2', 's3', 's4', 's5', 's6', 's7')]
     ok('Duplicar copia el tamaño propio', len(cop) == 1 and cop[0].get('ts') == 1.5, cop)
 
-    # ---------- 12) el tamaño normal del aparato: 50 % en el celular, 100 % en lo demás, y fijo con cualquier zoom
+    # ---------- 12) el tamaño normal del aparato: 60 % en el celular, 70 % en una laptop, 100 % en lo demás, y fijo con cualquier zoom
     pg.evaluate("localStorage.setItem('plano-editor-v1-ssdef','auto'); window.__plano.ssDefReset()")
     api("window.__plano.sfSet(true)")
     load(plan()); view(250, 330, 1)
     dd = api("window.__plano.ssDef()")
-    ok('en el celular el tamaño normal es 50 %% (el aparato dice %s) y todos los símbolos lo siguen' % dd, dd == .5 and all(near(K('s%d' % i)['kn'], .5, .001) for i in range(1, 8)) and 'ss' not in e.S()['par'], (dd, K('s1')))
+    ok('en el celular el tamaño normal es 60 %% (el aparato dice %s) y todos los símbolos lo siguen' % dd, dd == .6 and all(near(K('s%d' % i)['kn'], .6, .001) for i in range(1, 8)) and 'ss' not in e.S()['par'], (dd, K('s1')))
     enp = []
     for kz in (.5, 1, 2, 5):
         view(250, 330, kz); mz = mat(wr('s1')['t']); enp.append((kz, round(mz[0] * kz, 3) if mz else None))
-    ok('al 50 %% miden en pantalla lo mismo con cualquier zoom (.5, 1, 2, 5): el 42.5 %% de su tamaño de papel', all(v is not None and near(v, .425, .005) for _, v in enp), enp)
+    ok('al 60 %% miden en pantalla lo mismo con cualquier zoom (.5, 1, 2, 5): el 51 %% de su tamaño de papel', all(v is not None and near(v, .51, .005) for _, v in enp), enp)
     pg.click('#bMenu'); pg.wait_for_timeout(100)
     pg.click('#menu button:has-text("Ajustes")'); pg.wait_for_timeout(200)
     f1 = fila('Tamaño de todos los símbolos (se guarda con el plano)')
-    ok('Ajustes marca el 50 %% normal del celular: %s' % f1, f1 and ['50 %', True] in f1 and ['100 %', False] in f1, f1)
+    ok('Ajustes marca el 60 %% normal del celular: %s' % f1, f1 and ['60 %', True] in f1 and ['100 %', False] in f1 and ['50 %', False] in f1, f1)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
     if pg.locator('#dlg').is_visible(): api("document.getElementById('dlg').hidden=true")
     sel('s1'); pg.wait_for_timeout(150)
     if pg.locator('#insp .tsz').count() == 0: pg.locator(BT).click(); pg.wait_for_timeout(150)
-    ok('la fila ⤢ muestra 50 % y «Todos»', '50 %' in pg.inner_text('#insp .tsz') and pg.locator('#insp .tsz button.on', has_text='Todos').count() == 1, pg.inner_text('#insp .tsz'))
+    ok('la fila ⤢ muestra 60 % y «Todos»', '60 %' in pg.inner_text('#insp .tsz') and pg.locator('#insp .tsz button.on', has_text='Todos').count() == 1, pg.inner_text('#insp .tsz'))
     mas(); pg.wait_for_timeout(150)
     S = e.S()
-    ok('«+» sube todos a 60 % y se guarda (es distinto del normal del aparato)', S['par'].get('ss') == .6 and near(K('s5')['kn'], .6, .001), S['par'].get('ss'))
+    ok('«+» sube todos a 70 % y se guarda (es distinto del normal del aparato)', S['par'].get('ss') == .7 and near(K('s5')['kn'], .7, .001), S['par'].get('ss'))
     menos(); pg.wait_for_timeout(150)
-    ok('«−» de vuelta al 50 %: es el normal del aparato y no se guarda nada', 'ss' not in e.S()['par'] and near(K('s5')['kn'], .5, .001), e.S()['par'])
+    ok('«−» de vuelta al 60 %: es el normal del aparato y no se guarda nada', 'ss' not in e.S()['par'] and near(K('s5')['kn'], .6, .001), e.S()['par'])
     load(plan(ss=1)); S = e.S()
     ok('un plano que ya trae 100 % lo conserva en el celular', S['par'].get('ss') == 1 and near(K('s1')['kn'], 1, .001), (S['par'].get('ss'), K('s1')))
-    load(plan(ss=.7)); S = e.S()
-    ok('un plano que trae 70 % se ve al 70 % aunque el celular normal sea 50 %', S['par'].get('ss') == .7 and near(K('s1')['kn'], .7, .001), (S['par'].get('ss'), K('s1')))
+    load(plan(ss=.8)); S = e.S()
+    ok('un plano que trae 80 % se ve al 80 % aunque el celular normal sea 60 %', S['par'].get('ss') == .8 and near(K('s1')['kn'], .8, .001), (S['par'].get('ss'), K('s1')))
     # una pantalla grande: 100 %
     pc = Ed(p, mobile=False, w=1280, h=800).open(600)
     pc.pg.evaluate("localStorage.setItem('plano-editor-v1-ssdef','auto'); window.__plano.ssDefReset()")

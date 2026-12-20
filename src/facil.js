@@ -391,7 +391,7 @@ function fcContenido(g,lay,ctx,titulo,sub){
     c.wins.push(q);
   });
   g.syms.forEach(function(s){
-    var o={id:id("s"),t:s.t,x:X(s.x),y:Y(s.y),on:1,tg:[14,-13,"start"]},rot=s.giro,n,q,A,B,ux,uy,nx,ny,side,off,sx,sy;
+    var o={id:id("s"),t:s.t,x:X(s.x),y:Y(s.y),on:1,tg:symTg0(s.t)},rot=s.giro,n,q,A,B,ux,uy,nx,ny,side,off,sx,sy;
     if(FC_WALL[s.t]){
       n=fcCerca(g.pieces,g.pts,s.x,s.y,.45);
       if(n){

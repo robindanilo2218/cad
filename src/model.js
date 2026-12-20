@@ -159,7 +159,7 @@ function ensureShape(st){
       /* una flecha: forma, cuánto se dobla, puntas, color y grosor; nada de lo de las medidas */
       d.ar=1;d.s=d.s.slice(0,80);
       delete d.lb;delete d.col;delete d.st;
-      if(d.sh!=="c"&&d.sh!=="o")delete d.sh;
+      if(d.sh!=="c"&&d.sh!=="o"&&d.sh!=="z")delete d.sh;
       if(d.sh&&okN(d.cv)&&Math.abs(d.cv)>=.001)d.cv=Math.round(clamp(d.cv,-.8,.8)*1000)/1000;else delete d.cv;
       if(!d.sh)delete d.cv;
       if(d.hd!==0&&d.hd!==2)delete d.hd;
@@ -245,6 +245,7 @@ function ensureShape(st){
   if(st.par.am!=="al")delete st.par.am;
   /* tamaño de los símbolos: de todo el plano (el 100 % no se guarda donde es lo normal; en el celular, donde lo normal es 50 %, sí) y de cada tipo */
   if(!tsOk(st.par.ss)||(Math.abs(st.par.ss-1)<.004&&Math.abs(ssDef()-1)<.004))delete st.par.ss;else st.par.ss=Math.round(st.par.ss*100)/100;
+  if(!tsOk(st.par.sp))delete st.par.sp;else st.par.sp=Math.round(st.par.sp*100)/100;          // tamaño al imprimir, aparte del de pantalla
   if(st.par.ty&&typeof st.par.ty==="object"&&!Array.isArray(st.par.ty)){
     var ty2={};Object.keys(st.par.ty).forEach(function(t){var v=st.par.ty[t];if(SYMNAME[t]&&tsOk(v)&&Math.abs(v-1)>=.004)ty2[t]=Math.round(v*100)/100});
     if(Object.keys(ty2).length)st.par.ty=ty2;else delete st.par.ty;
@@ -472,8 +473,10 @@ function addWall(ax,ay,bx,by){
   for(var i=0;i<S.walls.length;i++){var w=S.walls[i];if((w.a===a&&w.b===b)||(w.a===b&&w.b===a))return w.id}
   var nw={id:newId("w"),a:a,b:b};S.walls.push(nw);return nw.id;
 }
+/* dónde sale por defecto el número (T1, L3…) de un símbolo, respecto de su centro: arriba a la derecha (el interruptor doble, que es más ancho, un poco más afuera) */
+function symTg0(t){return[t==="sw2"?21:14,-13,"start"]}
 function addSym(t,x,y){
-  var o={id:newId("s"),t:t,x:r1(x),y:r1(y),on:1,tg:[14,-13,"start"]};
+  var o={id:newId("s"),t:t,x:r1(x),y:r1(y),on:1,tg:symTg0(t)};
   if(t==="luz")o.r=13;
   S.syms.push(o);return o;
 }

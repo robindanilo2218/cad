@@ -18,7 +18,7 @@ function vpSheet(i){
   return out;
 }
 /* cuánto mide en el papel un toma normal, con el tamaño de símbolos de ahora (en mm) */
-function vpTomaMm(){return symBoxMax({t:"t120"})*symTipo("t120")*symSs()/100*25.4}
+function vpTomaMm(){return symBoxMax({t:"t120"})*symTipo("t120")*symSp()/100*25.4}
 /* zoom (en % del papel real) que mete la hoja entera a lo ancho del visor */
 function vpFitPct(vw,wIn){return Math.max(5,Math.min(400,Math.floor((vw-16)/(wIn*96)*100)))}
 
@@ -66,11 +66,12 @@ function openVista(){
     /* tamaño de los símbolos en el papel */
     szr.textContent="";
     if(sh.plan){
-      var v=symSs();
+      var v=symSp();
       szr.appendChild(h("b",{text:"Símbolos en el papel: "}));
-      szr.appendChild(mkBtn("−","sq",function(){ssSet(tsNext(v,-1));paintSheet(true)},"Símbolos más chicos en el papel"));
+      szr.appendChild(mkBtn("−","sq",function(){spSet(tsNext(v,-1));paintSheet(true)},"Símbolos más chicos en el papel (el tamaño de pantalla no cambia)"));
       szr.appendChild(h("b",{class:"vpq",text:tsPct(v)}));
-      szr.appendChild(mkBtn("+","sq",function(){ssSet(tsNext(v,1));paintSheet(true)},"Símbolos más grandes en el papel"));
+      szr.appendChild(mkBtn("+","sq",function(){spSet(tsNext(v,1));paintSheet(true)},"Símbolos más grandes en el papel (el tamaño de pantalla no cambia)"));
+      if(S.par&&tsOk(S.par.sp))szr.appendChild(mkBtn("Como en pantalla","mini",function(){spSet(null);paintSheet(true)},"Imprimir los símbolos del mismo tamaño que se ven en pantalla ("+tsPct(symSs())+")"));
       szr.appendChild(h("small",{text:"un toma mide ≈ "+vpNum(Math.round(vpTomaMm()*10)/10)+" mm"}));
     }
   }

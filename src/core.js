@@ -100,9 +100,14 @@ function light(g,cx,cy,r,op){
   ln(g,cx-r*c,cy-r*s,cx+r*c,cy+r*s,RED,1.7,{amp:.25,single:true,over:.4,op:op});
   ln(g,cx+r*s,cy-r*c,cx-r*s,cy+r*c,RED,1.7,{amp:.25,single:true,over:.4,op:op});
 }
-function swc(g,cx,cy,op){
-  pen(g,[[cx+5,cy-8],[cx+1,cy-11],[cx-4,cy-9],[cx-5,cy-4],[cx-1,cy-.5],[cx+3,cy+2],[cx+5,cy+6],[cx+2,cy+10],[cx-3,cy+10],[cx-6,cy+7]],RED,1.9,op==null?.95:op);
-  ln(g,cx+.5,cy-15,cx-.5,cy+15,RED,1.7,{amp:.25,single:true,over:.4,op:op});
+/* el interruptor ($): la S mide unos 20 de ancho por 25 de alto, casi como el círculo de la luz (26) y el del toma (20); antes era flaca (12 de ancho) y
+   se veía más chica que los demás. kx y ky la estiran (el doble y el de tres vías llevan dos más chicas o una más la «3») */
+var SW_KX=1.8,SW_KY=1.2;
+function swc(g,cx,cy,op,kx,ky){
+  kx=kx||SW_KX;ky=ky||SW_KY;
+  var q=[[5,-8],[1,-11],[-4,-9],[-5,-4],[-1,-.5],[3,2],[5,6],[2,10],[-3,10],[-6,7]].map(function(p){return[cx+p[0]*kx,cy+p[1]*ky]}),hb=13.75*ky;
+  pen(g,q,RED,1.9,op==null?.95:op);
+  ln(g,cx+.5,cy-hb,cx-.5,cy+hb,RED,1.7,{amp:.25,single:true,over:.4,op:op});
 }
 function panelSym(g,cx,cy,op){
   var w=15,hh=10,o={amp:.25,single:true,over:.8,op:op};

@@ -4,6 +4,8 @@
    · Tamaño de todo el plano: todos a la vez (S.par.ss), con «Todos» en la fila del ícono ⤢ de la barra (lo normal) o en Ajustes ›
      Símbolos. Se guarda con el plano y sale igual en el PDF. Si el plano no trae uno, vale el normal del aparato: 50 % en el
      celular, 70 % en una laptop de 15″ o tableta y 100 % en un monitor grande.
+   · Tamaño al imprimir (S.par.sp): aparte del de pantalla. Sin elegir, es el mismo que se ve en pantalla; en la vista previa de impresión se
+     sube o se baja sin tocar el de pantalla («Como en pantalla» lo quita). Vale para el PDF, la vista previa y la impresión.
    · El candado (a la derecha, junto al zoom; con la barra mínima, «Tam. fijo» del engranaje) fija el tamaño (lo normal) o lo suelta para que crezcan con el plano.
    · Tamaño de un tipo (S.par.ty): todos los tomas, todos los interruptores… (los botones «−» y «+» de la barra, en «Su tipo»).
    · Tamaño de uno solo (ts): botón «Este». El de una pieza manda sobre el de su tipo; «Su tipo» le quita el suyo.
@@ -35,10 +37,10 @@ function lockToggle(){
 }
 function tsOk(v){return typeof v==="number"&&v>=.3&&v<=3}
 /* el tamaño de todo el plano, el de su tipo (o el suyo propio) y el de pantalla */
-/* el tamaño de todo el plano cuando no se eligió otro, según la pantalla (su lado corto, en px de pantalla): celular (menos de 600) 50 %,
+/* el tamaño de todo el plano cuando no se eligió otro, según la pantalla (su lado corto, en px de pantalla): celular (menos de 600) 60 %,
    tableta o laptop de 15″ (menos de 1000) 70 %, monitor grande 100 %. Así, con la hoja entera a la vista, cada símbolo mide lo mismo
    respecto al plano en todos. La llave «-ssdef» del aparato lo fija (las pruebas la usan para trabajar siempre al 100 %) */
-function ssAuto(){var m=0;try{m=Math.min(screen.width,screen.height)}catch(_){}return!(m>0)?1:(m<600?.5:(m<1000?.7:1))}
+function ssAuto(){var m=0;try{m=Math.min(screen.width,screen.height)}catch(_){}return!(m>0)?1:(m<600?.6:(m<1000?.7:1))}
 function ssDef(){
   if(ssdV==null){
     var n=NaN;try{n=parseFloat(localStorage.getItem(SSDKEY))}catch(_){}
@@ -50,6 +52,14 @@ function symSs(){var v=S.par&&S.par.ss;return tsOk(v)?v:ssDef()}
 function symTipo(t){var ty=S.par&&S.par.ty,v=ty&&ty[t];return tsOk(v)?v:1}
 function symTy(s){return tsOk(s.ts)?s.ts:symTipo(s.t)}
 function symKn(s){return symTy(s)*symSs()}
+/* el tamaño al imprimir (el PDF, la vista previa y la impresión): el elegido aparte o, sin elegir, el mismo de pantalla; symPr es cuánto cambia el
+   dibujo al imprimir respecto del de pantalla (1 = igual) */
+function symSp(){var v=S.par&&S.par.sp;return tsOk(v)?v:symSs()}
+function symPr(){return symSp()/symSs()}
+function spSet(v){
+  if(v==null||Math.abs(v-symSs())<.004)delete S.par.sp;else S.par.sp=Math.round(v*100)/100;
+  commit();render();
+}
 /* cuánto se escala el dibujo (en unidades del plano) para que en pantalla mida siempre lo mismo (.85 de su tamaño normal), con el zoom que sea:
    el tamaño que elegiste no cambia al acercar ni al alejar; si se estorban, los que no caben salen con flecha (senala.js) */
 function symKf(){return SF_REF/view.k}
@@ -74,7 +84,7 @@ function symSinkScale(i0,x,y,f){
 }
 function symReset(){SYMW=[];SYMK=view.k}
 function symDraw(q,s,refs,screen){
-  var kn=symKn(s),live=!!screen&&!MOSQ,f=live&&sfOn()?symKf():1,kd=kn*f,mk=live&&symIsMark(s,kd),
+  var kn=symKn(s),live=!!screen&&!MOSQ,f=live?(sfOn()?symKf():1):(screen?1:symPr()),kd=kn*f,mk=live&&symIsMark(s,kd),
       w=el(q,"g",{"data-sy":s.id}),i0=TXSINK?TXSINK.length:0;
   if(mk){w.setAttribute("transform",symXfMark(s.x,s.y));symMark(w,s)}
   else{
@@ -86,7 +96,7 @@ function symDraw(q,s,refs,screen){
 }
 /* las cajas de cada pieza siguen a su símbolo */
 function symCajaXf(gb,s,screen){
-  var kn=symKn(s),live=!!screen&&!MOSQ,kd=kn*(live&&sfOn()?symKf():1);
+  var kn=symKn(s),live=!!screen&&!MOSQ,kd=kn*(live?(sfOn()?symKf():1):(screen?1:symPr()));
   symXfSet(gb,s.x,s.y,kd);
   if(live)SYMW.push({e:gb,x:s.x,y:s.y,kn:kn,sym:0});
   return kd;

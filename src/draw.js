@@ -89,7 +89,7 @@ function drawSym(g,s,refs){
       else outlet(gg,cx,cy,op);
   }
   if(!on)scrib(g,cx,cy);
-  var tg=s.tg||[14,-13,"start"];
+  var tg=s.tg||symTg0(s.t);
   tagTx(g,cx+tg[0],cy+tg[1],refs[s.id],tg[2]);
 }
 function symRange(t,refs){
@@ -106,7 +106,7 @@ function drawLegend(g,refs){
   if(c.luz)rows.push([function(g,x,y){light(g,x,y,12)},"Luminaria de techo",c.luz,symRange("luz",refs),"Luminaria de techo"]);
   if(c.t120)rows.push([function(g,x,y){outlet(g,x,y)},"Tomacorriente doble 120 V",c.t120,symRange("t120",refs),"Tomacorriente 120 V"]);
   if(c.t240)rows.push([function(g,x,y){outlet(g,x,y)},"Tomacorriente 240 V",c.t240,symRange("t240",refs),"Tomacorriente 240 V"]);
-  if(c.sw)rows.push([function(g,x,y){swc(g,x,y)},"Interruptor sencillo",c.sw,symRange("sw",refs),"Interruptor sencillo"]);
+  if(c.sw)rows.push([function(g,x,y){swc(g,x,y,null,1.5,1.05)},"Interruptor sencillo",c.sw,symRange("sw",refs),"Interruptor sencillo"]);
   if(c.tab)rows.push([function(g,x,y){panelSym(g,x,y)},"Tablero (centro de carga)",c.tab,symRange("tab",refs),"Tablero"]);
   XSYM_ORDER.forEach(function(t){
     if(c[t])rows.push([function(gs,x,y,k,gt,ax,ay){xShape(gs,t,x,y);xLabels(gt,t,ax,ay,null,k)},SYMX[t].leg,c[t],symRange(t,refs),SYMX[t].n]);
