@@ -223,7 +223,7 @@ Sitio previsto: **plano.crgm.systems**
 - Botón atrás del teléfono (y del navegador): cierra lo abierto de a una cosa por toque (diseñador, ventanas, menú, capas, lista, barras de la barra mínima, lo elegido, la herramienta y «Solo plano»); en el plano avisa «Toca atrás otra vez para salir» y con otro toque seguido sale. En iPhone con la app instalada solo cierra lo abierto. Se apoya en una entrada guarda del historial que se pone con el primer toque (`src/atras.js`)
 - Capas está arriba, junto a Hojas, en la píldora de la barra mínima (con la cifra de capas ocultas o bloqueadas); ya no está en el engranaje. El icono de Eléctrico es el «$» del interruptor
 - El icono de «Hojas» (píldora de arriba y engranaje) es una hoja de papel con la esquina doblada y el número de la hoja donde estás, que cambia solo al pasar de hoja; ya no se parece a «copiar»
-- Con la barra mínima, la tarjeta de una pieza enseña una página a la vez, con pestañitas (Pieza, Medidas o Tamaño, Mover, Estilo, Altura, Recorrido) y se cambia deslizando a los lados; Duplicar, Borrar, Atrás y Adelante quedan en el encabezado
+- Con la barra mínima, la tarjeta de una pieza enseña una página a la vez y se cambia deslizando a los lados; la primera abre de una vez con «Mover» y las medidas a la vista, y las pestañitas traen lo demás (Pieza, Tamaño, Estilo, Altura, Recorrido); Duplicar, Borrar, Atrás y Adelante quedan en el encabezado
 - Vista previa de impresión (menú ⋯ › «Vista previa e imprimir…»; en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»): cada hoja como saldrá en el papel, con zoom fijo (25 a 300 %; 100 % es el tamaño real del papel; «Ajustar» la mete entera en la pantalla), hoja por hoja (planos y lista de materiales), con el papel y su medida, la escala real del dibujo (1:NN) y el tamaño de los símbolos en el papel (lo normal es el mismo que en la pantalla; − y + lo cambian solo para imprimir, viendo el resultado y cuánto mide un toma en mm, sin tocar el de la pantalla; «Como en pantalla» lo regresa). Abajo, siempre a la vista: Guardar PDF, Compartir e Imprimir (arma las hojas en vector y abre la impresión del aparato)
 - Muebles con despiece: en la categoría Muebles de la barra mínima, «Con despiece» enseña los muebles de fábrica (plantillas) y los tuyos con su lista de cortes corta (material, cantidad, pieza y largo × ancho) antes de ponerlos; ahí mismo se pone en el plano, se clona y se edita. «Clonar y editar» también está en el mueble ya puesto (este mueble pasa a usar la copia) y en Mis símbolos, donde la ficha de cada mueble trae su despiece. «Diseñar» abre el diseñador en blanco
 - «Recorrido» de un símbolo de circuito: circuito, tablero, metros de tubo hasta esa pieza, pastilla, cable y tubo, y «Ver:» con tres botones, que dibujan en el plano solo el trayecto del tablero hasta la pieza (con su largo en metros), solo su circuito o todos los recorridos, y encuadran lo que se ve sin que lo tapen la tarjeta ni la barra (prenden la capa Recorrido si estaba oculta); un tablero trae «Sus circuitos» y «Todos». Con las barras completas esos botones están dentro del cuadro «Circuito» de la pieza, para que la barra no crezca. Es solo para mirar: no cambia el plano y el PDF sale completo
@@ -714,6 +714,17 @@ Sitio previsto: **plano.crgm.systems**
 - «Ver al lado, solo mirar»: sus hojas junto a las de este plano
 - Un plano abierto en otra pestaña sale en ámbar como «Abierto en otra pestaña» y ofrece «Traer aquí» (dos toques)
 - Cada opción explica qué pasa con el plano de ahora; la misma lista sale en «Mis planos», en Guardar y abrir › Abrir y en la pregunta de al abrir
+
+---
+
+## La tarjeta de la pieza: «Mover» y las medidas a la vista
+
+- Al tocar una pieza, la tarjeta abre en su primera página con lo que más se usa, sin buscar pestañas
+- Símbolos y textos: «Mover» con el cuadro de cuánto, las flechas, «A pared», alinear y girar
+- Paredes, ventanas, muebles y medidas: arriba los cuadros de medida (largo, ángulo y el texto de la medida) y debajo «Mover»
+- Lo demás va en pestañitas: Pieza, Tamaño, Estilo, Altura, Cabe y Recorrido
+- Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas
+- En pies y pulgadas el cuadro ya no se corta: «10' 8 3/8"» se ve completo
 
 ---
 

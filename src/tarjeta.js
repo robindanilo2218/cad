@@ -3,9 +3,20 @@
    deslizando el dedo a los lados): Pieza (tipo, nombre, datos), Medidas (o Tamaño en los símbolos), Mover (mover con medidas, a la pared,
    alinear y girar), Estilo (colores, letra, formas de flecha), Altura y Recorrido (circuito, interruptor y luces). Duplicar y Borrar
    quedan en el encabezado, con Atrás y Adelante de esa pieza. Lo de siempre (todo junto) sigue en las pantallas con las barras completas.
-   Es solo otra forma de acomodar los mismos controles: se arma al terminar de armar la tarjeta, moviendo los mismos botones y campos. */
-var TJ={pg:{}};
-var TJ_PG=[["p","Pieza"],["m","Medidas"],["v","Mover"],["c","Estilo"],["h","Altura"],["k","Cabe"],["r","Recorrido"]];
+   Es solo otra forma de acomodar los mismos controles: se arma al terminar de armar la tarjeta, moviendo los mismos botones y campos.
+   Lo de «Mover» (flechas con la medida que escribes, a la pared, alinear y girar) y los cuadros de medida NO quedan detrás de una pestaña:
+   salen juntos en la primera página al elegir la pieza («f»). Cada pieza nueva que se elige abre en esa primera página. */
+var TJ={pg:{},sk:null};
+var TJ_PG=[["f","Mover"],["p","Pieza"],["m","Medidas"],["v","Mover"],["c","Estilo"],["h","Altura"],["k","Cabe"],["r","Recorrido"]];
+/* qué páginas se juntan en la primera, en este orden, y cómo se llama su pestaña. Lo que no está aquí sigue en su propia página */
+var TJ_FU={
+  sym:{k:["v"],n:"Mover"},              // flechas con su medida, a la pared, alinear y girar; el tipo y «Contar» quedan en «Pieza»
+  txt:{k:["p","v"],n:"Mover"},          // el texto y debajo mover
+  obj:{k:["m","v"],n:"Medidas y mover"},   // medidas del mueble y mover; «Pieza» (tipo y nombre) queda en su pestaña
+  win:{k:["m","v"],n:"Medidas y mover"},   // largo, desde dónde y alto, y mover; «Pieza» (tipo de abertura) queda en su pestaña
+  wall:{k:["m","v"],n:"Medidas y mover"},  // largo, ángulo y mover: todo en una sola página, sin pestañas
+  dim:{k:["p","m","v"],n:"Medidas y mover"} // el cuadro de la medida, largo y ángulo, y mover
+};
 function tjWant(){return dockOn()&&TOOL==="select"&&!ms&&!cotaMode&&!alignMode&&!!selObj()}
 /* a qué página va cada pedazo de la tarjeta */
 function tjPage(c){
@@ -181,14 +192,34 @@ function tjBuild(){
         hb.appendChild(k);return;
       }
       if(/^Ajustar [▾▴]/.test(t)||k.classList.contains("szb")){box.removeChild(k);return}
+      if(t==="↻ Girar"&&TJ_FU[sel.kind]){box.removeChild(k);return}                 // el renglón «Girar» de «Mover» ya lo trae (con ↺, ↻ y los grados)
     }
     if(k.classList.contains("ti")){box.removeChild(k);return}           // las notas largas: en la ayuda
     var pk=tjPage(k);(pages[pk]||(pages[pk]=[])).push(k);box.removeChild(k);
   });
   late.forEach(function(b){(pages.m||(pages.m=[])).push(b)});
+  /* en pies y pulgadas el cuadro ya lleva ' y ": el «(ft in)» del rótulo sobra y le quita lugar al número */
+  Object.keys(pages).forEach(function(k){pages[k].forEach(function(n){
+    var f=n.tagName==="LABEL"?n.firstChild:null;
+    if(f&&f.nodeType===3&&/\s\(ft in\)\s*$/.test(f.nodeValue))f.nodeValue=f.nodeValue.replace(/\s\(ft in\)\s*$/,"");
+  })});
   if(sel.kind==="sym"){var ro=selObj(),rb=ro?(ro.t==="tab"?tjRutaTab(ro):tjRutaBox(ro)):null;if(rb)(pages.r||(pages.r=[])).unshift(rb)}
+  /* «Mover» y las medidas, juntos en la primera página: salen al elegir la pieza, sin pestaña aparte */
+  var fu=TJ_FU[sel.kind],fl="";
+  if(fu){
+    var fm=[],fn=0;
+    fu.k.forEach(function(k){
+      if(!pages[k]||!pages[k].length)return;
+      if(fn++)fm.push(h("div",{class:"tjsep"}));                          // una raya fina entre las medidas y «Mover»
+      pages[k].forEach(function(n){fm.push(n)});
+      delete pages[k];
+    });
+    if(fm.length){pages.f=fm;fl=fu.n}
+  }
   var keys=TJ_PG.filter(function(q){return pages[q[0]]&&pages[q[0]].length}),kind=sel.kind;
   if(!keys.length){box.classList.add("tj");return}
+  var sk=kind+":"+sel.id;
+  if(TJ.sk!==sk){TJ.sk=sk;delete TJ.pg[kind]}                           // otra pieza: abre en la primera página (con «Mover» a la vista)
   cur=TJ.pg[kind];if(!keys.some(function(q){return q[0]===cur}))cur=keys[0][0];
   var tabs=h("div",{class:"tjt",role:"tablist","aria-label":"Páginas de la tarjeta de la pieza"}),body=h("div",{class:"tjb"}),els={},btns={};
   function show(k,fromSwipe){
@@ -198,7 +229,7 @@ function tjBuild(){
     ensureVisible();
   }
   keys.forEach(function(q){
-    var nm=(q[0]==="m"&&kind==="sym")?"Tamaño":q[1];
+    var nm=q[0]==="f"?fl:((q[0]==="m"&&kind==="sym")?"Tamaño":q[1]);
     var b=h("button",{type:"button",class:"tjb1",role:"tab","data-pg":q[0],text:nm});
     b.addEventListener("click",function(){show(q[0])});
     tabs.appendChild(b);btns[q[0]]=b;

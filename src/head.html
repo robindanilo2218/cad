@@ -604,7 +604,9 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #insp .tjt::-webkit-scrollbar{display:none}
 #insp .tjt .tjb1{flex:none;height:26px;padding:0 8px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--text);font-size:12px;font-weight:600}
 #insp .tjt .tjb1.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
-#insp .tjb{flex:1 1 100%;min-width:0;touch-action:pan-y}
+#insp .tjb{flex:1 1 100%;min-width:0;touch-action:pan-y;max-height:max(150px,calc(100vh - 330px));max-height:max(150px,calc(100dvh - 330px));overflow-y:auto}
+#insp .tjsep{flex:1 1 100%;height:0;border-top:1px dashed var(--line);margin:1px 0}
+#insp.tj input.num[data-k=len]{width:106px}       /* cabe «10' 8 3/8"» sin cortarse */
 #insp .tjp{display:none;flex-wrap:wrap;gap:6px 8px;align-items:center}
 #insp .tjp.on{display:flex}
 #insp .tjp .adjw{border-top:0;padding-top:0}

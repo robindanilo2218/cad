@@ -104,7 +104,8 @@ function panBusy(on){
 function renderInsp(){
   var tj=tjWant(),a0=adjOpen,t0=tszOpen,box=$("insp");
   if(box)box.classList.remove("tj");
-  if(tj){adjOpen=true;tszOpen=true}         // en la tarjeta por páginas, «Mover» y «Tamaño» siempre están armados (cada uno en su página)
+  if(tj){adjOpen=true;tszOpen=true}         // en la tarjeta por páginas, «Mover» y «Tamaño» siempre están armados (Mover en la primera página, Tamaño en la suya)
+  else TJ.sk=null;                          // sin pieza elegida: la próxima que se elija abre en la primera página
   try{renderInspBase()}finally{adjOpen=a0;tszOpen=t0}
   panInsp();
   if(tj)tjBuild();

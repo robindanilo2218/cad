@@ -247,7 +247,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Botón atrás del teléfono: cierra lo abierto de uno en uno y, ya en el plano, dos atrás seguidos salen de la app (`src/atras.js`)
 - Capas arriba, junto a Hojas (barra mínima), y «$» como icono de lo eléctrico
 - Icono de «Hojas»: una hoja con esquina doblada y el número de la hoja actual (antes eran dos hojas encimadas y se confundía con «copiar»)
-- Tarjeta de la pieza por páginas en la barra mínima: pestañas Pieza / Medidas / Mover / Estilo / Altura / Recorrido, deslizar a los lados, Duplicar y Borrar en el encabezado; «Recorrido» con circuito, tablero, metros de tubo hasta la pieza y «Ver:» (Esta pieza / Su circuito / Todos)
+- Tarjeta de la pieza por páginas en la barra mínima: primera página con «Mover» y las medidas a la vista y pestañas Pieza / Tamaño / Estilo / Altura / Recorrido, deslizar a los lados, Duplicar y Borrar en el encabezado; «Recorrido» con circuito, tablero, metros de tubo hasta la pieza y «Ver:» (Esta pieza / Su circuito / Todos)
 - Recorrido por pieza: en la tarjeta de cada pieza con circuito (y en la del tablero), «Ver:» dibuja en el plano solo su trayecto del tablero hasta ella con los metros, solo su circuito o todos los recorridos (con las barras completas, dentro del cuadro «Circuito»); es solo para mirar (no cambia el plano ni sale en el PDF)
 - Solo el plano, barras compactas y abanico para ver más plano; botón «Solo plano» / «Ver barras» a la vista, arriba a la derecha del plano
 - Piscina y exterior: piscina rectangular, ovalada y en L, jacuzzi, chapoteadero, carro, parrilla, árbol y rancho, como dibujos de fábrica con borde, escalones y olas
@@ -287,6 +287,17 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Flecha en Z más sutil: diagonal de un cuarto y hacia la punta
 - Casa de ejemplo con aéreo en L, panel de TV y cama con cajones (52 muebles de 32 tipos con despiece)
 - Pruebas: `tests/t_facil_mod.py` (83), `tests/t_catalogos.py` (82), `tests/t_tienda.py` (32), `tests/t_zocalo.py`, `tests/t_atajos.py` (58), `tests/t_flechaz.py` (33)
+
+---
+
+## Ya hecho: «Mover» y las medidas a la vista
+
+- La tarjeta de la pieza abre en una primera página con «Mover» (cuánto, flechas, «A pared», alinear y girar) y, en pared, ventana, mueble y medida, los cuadros de medida arriba (`TJ_FU` en `src/tarjeta.js`)
+- Ya no hay pestaña «Mover» aparte ni el botón «↻ Girar» repetido; la pared queda en una sola página, sin pestañas
+- Cada pieza nueva abre en la primera página; la misma pieza conserva la página en que estaba
+- En pies y pulgadas el rótulo queda en «Largo» y el cuadro mide 106 px: la fracción cabe completa
+- Las barras completas (pantalla grande) siguen con «Ajustar ▾» como siempre
+- Pruebas: `tests/t_tarjeta.py` (40)
 
 ---
 
