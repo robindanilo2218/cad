@@ -85,8 +85,8 @@ function xShape(g,t,cx,cy,op){
       xRect(g,cx,cy,12.5,12.5,op);
       [[-5.8,-5.8],[5.8,-5.8],[-5.8,5.8],[5.8,5.8]].forEach(function(q){circ(g,cx+q[0],cy+q[1],3.3,RED,1.3,op)});
       break;
-    case "sw2":swc(g,cx-8.5,cy,op,1.25,1.1);swc(g,cx+8.5,cy,op,1.25,1.1);break;
-    case "sw3":swc(g,cx-3,cy,op);break;
+    case "sw2":swc(g,cx-9.6,cy,op,1.4,1.15);swc(g,cx+9.6,cy,op,1.4,1.15);break;
+    case "sw3":swc(g,cx-4.5,cy,op);break;
     case "gfci":outlet(g,cx,cy,op);break;
     case "tv":xRect(g,cx,cy,12.5,9.5,op);break;
     case "dat":
@@ -127,7 +127,7 @@ function xLabels(g,t,cx,cy,op,k){
   k=k||1;
   switch(t){
     case "ac":xLab(g,cx,cy-1.5*k,"AC",13*k,op);break;
-    case "sw3":xLab(g,cx+10*k,cy+9*k,"3",13*k,op);break;
+    case "sw3":xLab(g,cx+12*k,cy+10*k,"3",13*k,op);break;
     case "gfci":tx(g,cx+14*k,cy+3.5*k,"GFCI",{size:8.5*k,fill:RED,op:op==null?.9:op*.9,anchor:"start",jit:.3});break;
     case "tv":xLab(g,cx,cy,"TV",12.5*k,op);break;
     case "dat":xLab(g,cx,cy+3*k,"D",10.5*k,op);break;

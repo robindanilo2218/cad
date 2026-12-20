@@ -12,7 +12,7 @@ def sym(i, t, x, y, **k):
 def plan(syms):
     return {"v": 1, "seq": 200, "ppm": 75, "nodes": {}, "walls": [], "wins": [], "syms": syms, "txts": [], "dims": []}
 
-G3 = [sym(1, 't120', 300, 300), sym(2, 't120', 312, 306), sym(3, 'sw', 322, 296)]          # tres que se encimarían
+G3 = [sym(1, 't120', 300, 300), sym(2, 't120', 312, 306), sym(3, 'sw', 330, 296)]          # tres que se encimarían
 SOLO = [sym(4, 't120', 500, 300)]                                                         # uno suelto
 FILA = [sym(5 + i, 't120', 300 + 10 * i, 420) for i in range(6)]                          # una fila de seis muy pegada
 PAR = [sym(11, 'luz', 480, 430, r=13), sym(12, 't240', 486, 436)]                         # una luz con su toma de 240 V

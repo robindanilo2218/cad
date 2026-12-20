@@ -31,7 +31,7 @@ with sync_playwright() as p:
     # ---------- 1) lo de siempre: tamaño normal y toque como antes de grande
     load(plan()); view(250, 330, 1)
     k1 = K('s1')
-    ok('sin cambiar nada, el símbolo es normal (100 %, caja de siempre)', k1['kn'] == 1 and k1['kd'] == 1 and k1['half'] == 11 and k1['box'] == [-11, -11, 11, 11] and not k1['own'], k1)
+    ok('sin cambiar nada, el símbolo es normal (100 %, caja de siempre)', k1['kn'] == 1 and k1['kd'] == 1 and k1['half'] == 10 and k1['box'] == [-10, -10, 10, 10] and not k1['own'], k1)
     ok('las pruebas de siempre corren con «crecen con el plano»', api("window.__plano.sfOn()") is False)
 
     # ---------- 2) la fila «Tamaño» de la barra: todos (lo normal), por tipo y de uno solo
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     S = e.S()
     ok('«−» en «Tipo» baja todos los tomas al 90 % y se guarda en el plano', S['par'].get('ty') == {'t120': 0.9} and near(K('s1')['ty'], .9) and near(K('s2')['ty'], .9), S['par'].get('ty'))
     ok('los otros tipos no cambian', K('s3')['ty'] == 1 and K('s4')['ty'] == 1 and 'ss' not in S['par'])
-    ok('la caja del símbolo y su toque se achican (9 → 90 %)', near(K('s1')['half'], 9.9, .01) and K('s1')['box'][0] == -9.9, K('s1'))
+    ok('la caja del símbolo y su toque se achican (9 → 90 %)', near(K('s1')['half'], 9, .01) and K('s1')['box'][0] == -9, K('s1'))
     menos(); menos(); pg.wait_for_timeout(100)
     ok('baja de paso en paso: 80 %, 70 %', near(K('s2')['ty'], .7) and '70 %' in pg.inner_text('#insp .tsz'), pg.inner_text('#insp .tsz'))
     pg.locator('#insp .tsz button', has_text='Este').click(); pg.wait_for_timeout(120)
@@ -131,7 +131,7 @@ with sync_playwright() as p:
     t3 = wr('s1'); m3 = mat(t3['t'])
     ok('en pantalla mide lo mismo a zoom 1 y a zoom 3 (85 % de su tamaño)', m1 and m3 and near(m1[0] * 1, .85, .01) and near(m3[0] * 3, .85, .01), (m1, m3))
     ok('el símbolo no se mueve de su punto: la escala deja su centro (200, 300) en su lugar', near(m1[0] * 200 + m1[2], 200, .1) and near(m3[0] * 200 + m3[2], 200, .1) and near(m3[0] * 300 + m3[3], 300, .1), (m1, m3))
-    ok('su caja de toque en pantalla también es la misma (11 × 0.85 px de cada lado)', near(K('s1')['half'] * 3, 11 * .85, .05), K('s1'))
+    ok('su caja de toque en pantalla también es la misma (10 × 0.85 px de cada lado)', near(K('s1')['half'] * 3, 10 * .85, .05), K('s1'))
     view(250, 330, 8)
     m8 = mat(wr('s1')['t'])
     ok('con mucho zoom sigue igual', near(m8[0] * 8, .85, .01), m8)
@@ -176,7 +176,7 @@ with sync_playwright() as p:
     st = e.S(); st['par']['ty'] = {'t120': .5}; load(st); view(230, 300, 3)
     n1 = len(e.S()['syms'])
     e.tool('t120'); e.tap(200 + 8, 300 - 20)
-    ok('con los tomas al 50 %% se puede poner uno a 8 unidades (su toque es de %.1f)' % K('s1')['hit'], len(e.S()['syms']) == n1 + 1 and near(K('s1')['hit'], 6.5, .1), (len(e.S()['syms']), K('s1')))
+    ok('con los tomas al 50 %% se puede poner uno a 8 unidades (su toque es de %.1f)' % K('s1')['hit'], len(e.S()['syms']) == n1 + 1 and near(K('s1')['hit'], 6, .1), (len(e.S()['syms']), K('s1')))
     # tamaño fijo: con zoom se separan
     st = e.S(); st['par'].pop('ty', None); load(st); api("window.__plano.sfSet(true)"); view(230, 300, 3)
     n2 = len(e.S()['syms'])
@@ -189,10 +189,10 @@ with sync_playwright() as p:
     sel('s1'); pg.wait_for_timeout(120)
     ov = api("""(()=>{const g=document.getElementById('gOv');const c=[...g.querySelectorAll('circle')].filter(x=>x.getAttribute('stroke-dasharray')).map(x=>+x.getAttribute('r'));
       const ps=[...g.querySelectorAll('path')].filter(x=>/^M[\\d.\\-]+ [\\d.\\-]+H/.test(x.getAttribute('d')||'')).length;return{c:c,cruz:ps}})()""")
-    ok('el halo de lo elegido sale del tamaño del símbolo (11 + 6/3 = 13) y trae la cruz de su punto', ov['c'] and near(ov['c'][0], 13, .1) and ov['cruz'] == 1, ov)
+    ok('el halo de lo elegido sale del tamaño del símbolo (10 + 6/3 = 12) y trae la cruz de su punto', ov['c'] and near(ov['c'][0], 12, .1) and ov['cruz'] == 1, ov)
     st = e.S(); st['par']['ty'] = {'t120': .5}; load(st); view(230, 300, 3); sel('s1'); pg.wait_for_timeout(120)
     r2 = api("[...document.getElementById('gOv').querySelectorAll('circle')].filter(x=>x.getAttribute('stroke-dasharray')).map(x=>+x.getAttribute('r'))")
-    ok('con el símbolo al 50 % el halo es chico (5.5 + 2 = 7.5)', r2 and near(r2[0], 7.5, .1), r2)
+    ok('con el símbolo al 50 % el halo es chico (5 + 2 = 7)', r2 and near(r2[0], 7, .1), r2)
 
     # ---------- 9) PDF y letras: salen al tamaño del plano, no al fijo
     st = plan(); st['par']['ty'] = {'t120': .5}; load(st); api("window.__plano.sfSet(true)"); view(230, 300, 3)

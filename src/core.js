@@ -87,11 +87,11 @@ function textW(s,size,hand){
 
 /* ---------- símbolos eléctricos (tinta roja) ---------- */
 function outlet(g,cx,cy,op){
-  var r=10,ang=-60*Math.PI/180,ux=Math.cos(ang),uy=Math.sin(ang),nx=-uy,ny=ux;
+  var r=9,ang=-60*Math.PI/180,ux=Math.cos(ang),uy=Math.sin(ang),nx=-uy,ny=ux;   // círculo de 18 y rayitas de 28: ya no se pasa de la luz (26 × 28)
   circ(g,cx,cy,r,RED,1.8,op);
   [-1,1].forEach(function(s){
-    var ox=nx*3.6*s,oy=ny*3.6*s;
-    ln(g,cx+ox-ux*16,cy+oy-uy*16,cx+ox+ux*16,cy+oy+uy*16,RED,1.7,{amp:.3,over:.8,single:true,op:op});
+    var ox=nx*3.2*s,oy=ny*3.2*s;
+    ln(g,cx+ox-ux*14.2,cy+oy-uy*14.2,cx+ox+ux*14.2,cy+oy+uy*14.2,RED,1.7,{amp:.3,over:.8,single:true,op:op});
   });
 }
 function light(g,cx,cy,r,op){
@@ -100,12 +100,12 @@ function light(g,cx,cy,r,op){
   ln(g,cx-r*c,cy-r*s,cx+r*c,cy+r*s,RED,1.7,{amp:.25,single:true,over:.4,op:op});
   ln(g,cx+r*s,cy-r*c,cx-r*s,cy+r*c,RED,1.7,{amp:.25,single:true,over:.4,op:op});
 }
-/* el interruptor ($): la S mide unos 20 de ancho por 25 de alto, casi como el círculo de la luz (26) y el del toma (20); antes era flaca (12 de ancho) y
+/* el interruptor ($): la S mide unos 24 de ancho por 27 de alto (con la rayita vertical, 33), como el círculo de la luz (26 × 28); antes era flaca (12 de ancho, luego 20) y
    se veía más chica que los demás. kx y ky la estiran (el doble y el de tres vías llevan dos más chicas o una más la «3») */
-var SW_KX=1.8,SW_KY=1.2;
+var SW_KX=2.2,SW_KY=1.3;
 function swc(g,cx,cy,op,kx,ky){
   kx=kx||SW_KX;ky=ky||SW_KY;
-  var q=[[5,-8],[1,-11],[-4,-9],[-5,-4],[-1,-.5],[3,2],[5,6],[2,10],[-3,10],[-6,7]].map(function(p){return[cx+p[0]*kx,cy+p[1]*ky]}),hb=13.75*ky;
+  var q=[[5,-8],[1,-11],[-4,-9],[-5,-4],[-1,-.5],[3,2],[5,6],[2,10],[-3,10],[-6,7]].map(function(p){return[cx+p[0]*kx,cy+p[1]*ky]}),hb=12.6*ky;
   pen(g,q,RED,1.9,op==null?.95:op);
   ln(g,cx+.5,cy-hb,cx-.5,cy+hb,RED,1.7,{amp:.25,single:true,over:.4,op:op});
 }

@@ -5,10 +5,10 @@ var stage,svgEl,gDyn,gOv,rafId=0,listOn=false,calib=false,toastT=0,hintT=0;
 var ICO={
   select:'<path d="M9 4v19l5-4.5 3.2 7.5 3.4-1.5-3.2-7.3 6.6-.4z" fill="#1d2742" stroke="#1d2742" stroke-width="1.2" stroke-linejoin="round"/>',
   multi:'<rect x="4" y="5" width="22" height="20" rx="2.5" fill="none" stroke="#1d2742" stroke-width="2" stroke-dasharray="4.5 3"/><rect x="9" y="10" width="6" height="6" rx="1" fill="#1d2742"/><rect x="16" y="16" width="6" height="6" rx="1" fill="#1d2742"/>',
-  t120:'<circle cx="15" cy="15" r="8" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M8 24L20 5M12 26L24 7" stroke="#d3202f" stroke-width="2" stroke-linecap="round"/>',
-  t240:'<circle cx="15" cy="13" r="7" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M9 21L19 4M13 23L23 6" stroke="#d3202f" stroke-width="2" stroke-linecap="round"/><text x="15" y="29.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#d3202f" font-family="system-ui,sans-serif">240</text>',
+  t120:'<circle cx="15" cy="15" r="7.2" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M8.7 23.1L19.5 6M12.3 24.9L23.1 7.8" stroke="#d3202f" stroke-width="2" stroke-linecap="round"/>',
+  t240:'<circle cx="15" cy="13" r="6.5" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M9.5 20.4L18.7 4.7M13.2 22.2L22.4 6.6" stroke="#d3202f" stroke-width="2" stroke-linecap="round"/><text x="15" y="29.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#d3202f" font-family="system-ui,sans-serif">240</text>',
   luz:'<circle cx="15" cy="15" r="9" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M15 6v18M6 15h18" stroke="#d3202f" stroke-width="2.2"/>',
-  sw:'<text x="15" y="24" text-anchor="middle" font-size="26" font-weight="700" fill="#d3202f" font-family="Georgia,serif">$</text>',
+  sw:'<text x="15" y="24.8" text-anchor="middle" font-size="29" font-weight="700" fill="#d3202f" font-family="Georgia,serif">$</text>',
   tab:'<rect x="5" y="8" width="20" height="14" fill="none" stroke="#d3202f" stroke-width="2.2"/><path d="M9 22l5-14M14 22l5-14M19 22l5-14" stroke="#d3202f" stroke-width="1.5"/>',
   win:'<rect x="3" y="11.5" width="24" height="7" fill="#2fa84a" fill-opacity=".5" stroke="#1f2fc2" stroke-width="2"/><path d="M3 8v14M27 8v14" stroke="#1f2fc2" stroke-width="2"/>',
   door:'<path d="M2 24h5M23 24h5" stroke="#1f2fc2" stroke-width="2.4" fill="none"/><path d="M7 24V8" stroke="#1f2fc2" stroke-width="2" fill="none"/><path d="M23 24A16 16 0 0 0 7 8" stroke="#1f2fc2" stroke-width="1.6" stroke-dasharray="3 2.5" fill="none"/>',

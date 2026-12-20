@@ -61,22 +61,22 @@ with sync_playwright() as p:
 
     h0 = hist()
     press('l'); s1 = sym('s1')
-    chk('left: touches left wall face', near(s1['x']-11, X0+FACE) and s1['y']==550, s1)
+    chk('left: touches left wall face', near(s1['x']-10, X0+FACE) and s1['y']==550, s1)
     chk('left: one history step', hist()==h0+1, (hist(), h0))
     press('l'); s1b = sym('s1')
     chk('left again: no move + toast', s1b['x']==s1['x'] and 'pegada' in toast() and hist()==h0+1, (s1b['x'], toast(), hist()))
     pg.click('#bUndo'); pg.wait_for_timeout(120)
     chk('undo returns to the first spot', sym('s1')['x']==375, sym('s1'))
     press('r'); s1 = sym('s1')
-    chk('right: touches right wall face', near(s1['x']+11, X1-FACE), s1)
+    chk('right: touches right wall face', near(s1['x']+10, X1-FACE), s1)
     press('u'); s1 = sym('s1')
-    chk('up: touches top wall face', near(s1['y']-11, Y0+FACE), s1)
+    chk('up: touches top wall face', near(s1['y']-10, Y0+FACE), s1)
     press('d'); s1 = sym('s1')
-    chk('down: touches bottom wall face', near(s1['y']+11, Y1-FACE), s1)
+    chk('down: touches bottom wall face', near(s1['y']+10, Y1-FACE), s1)
     e.shot('pared_02_after')
 
     # no se mete a la pared: nunca más cerca que la cara
-    chk('never overlaps the wall', s1['y']+11 <= Y1-FACE+0.01, s1)
+    chk('never overlaps the wall', s1['y']+10 <= Y1-FACE+0.01, s1)
 
     select('sym','s2'); open_adj()
     press('l'); s2 = sym('s2')
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     press('l'); s4 = sym('s4')
     chk('outside: nothing to the left → toast, no move', s4['x']==100 and 'No hay pared' in toast(), (s4, toast()))
     press('r'); s4 = sym('s4')
-    chk('outside: right goes to the OUTER face of the left wall', near(s4['x']+11, X0-FACE), s4)
+    chk('outside: right goes to the OUTER face of the left wall', near(s4['x']+10, X0-FACE), s4)
 
     # texto
     select('txt','t9'); open_adj()
@@ -142,12 +142,12 @@ with sync_playwright() as p:
     chk('multi card has the «A pared» row', pg.locator('#insp .adj:has(.lb:text-is("A pared")) [data-w]').count()==4)
     e.shot('pared_03_multi')
     press('l'); s1 = sym('s1'); s2 = sym('s2')
-    chk('multi left: first piece touches the wall', near(s1['x']-11, X0+FACE), s1)
+    chk('multi left: first piece touches the wall', near(s1['x']-10, X0+FACE), s1)
     chk('multi left: spacing kept (130)', near(s2['x']-s1['x'], 130, 0.11) and s2['y']==560 and s1['y']==520, (s1, s2))
     press('r'); s1 = sym('s1'); s2 = sym('s2')
     chk('multi right: last piece touches the right wall', near(s2['x']+14, X1-FACE) and near(s2['x']-s1['x'], 130, 0.11), (s1, s2))
     press('u'); s1 = sym('s1'); s2 = sym('s2')
-    chk('multi up: higher piece touches top wall', near(s1['y']-11, Y0+FACE) and near(s2['y']-s1['y'], 40, 0.11), (s1, s2))
+    chk('multi up: higher piece touches top wall', near(s1['y']-10, Y0+FACE) and near(s2['y']-s1['y'], 40, 0.11), (s1, s2))
     press('u')
     chk('multi: second press says already attached', 'pegadas' in toast(), toast())
 

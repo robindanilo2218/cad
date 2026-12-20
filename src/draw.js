@@ -80,7 +80,7 @@ function drawSym(g,s,refs){
   /* el dibujo gira alrededor de su centro; la etiqueta de 240 V y el número se quedan derechos */
   var gg=rot?el(g,"g",{transform:"rotate("+r1(rot)+" "+cx+" "+cy+")"}):g;
   switch(s.t){
-    case "t240":outlet(gg,cx,cy,op);tx(g,cx,cy+24,"240 V",{size:10.5,fill:RED,op:on?.9:.5,anchor:"middle",jit:.3});break;
+    case "t240":outlet(gg,cx,cy,op);tx(g,cx,cy+22,"240 V",{size:10.5,fill:RED,op:on?.9:.5,anchor:"middle",jit:.3});break;
     case "luz":light(gg,cx,cy,s.r||13,op);break;
     case "sw":swc(gg,cx,cy,op);break;
     case "tab":panelSym(gg,cx,cy,op);break;
@@ -106,7 +106,7 @@ function drawLegend(g,refs){
   if(c.luz)rows.push([function(g,x,y){light(g,x,y,12)},"Luminaria de techo",c.luz,symRange("luz",refs),"Luminaria de techo"]);
   if(c.t120)rows.push([function(g,x,y){outlet(g,x,y)},"Tomacorriente doble 120 V",c.t120,symRange("t120",refs),"Tomacorriente 120 V"]);
   if(c.t240)rows.push([function(g,x,y){outlet(g,x,y)},"Tomacorriente 240 V",c.t240,symRange("t240",refs),"Tomacorriente 240 V"]);
-  if(c.sw)rows.push([function(g,x,y){swc(g,x,y,null,1.5,1.05)},"Interruptor sencillo",c.sw,symRange("sw",refs),"Interruptor sencillo"]);
+  if(c.sw)rows.push([function(g,x,y){swc(g,x,y,null,1.8,1.15)},"Interruptor sencillo",c.sw,symRange("sw",refs),"Interruptor sencillo"]);
   if(c.tab)rows.push([function(g,x,y){panelSym(g,x,y)},"Tablero (centro de carga)",c.tab,symRange("tab",refs),"Tablero"]);
   XSYM_ORDER.forEach(function(t){
     if(c[t])rows.push([function(gs,x,y,k,gt,ax,ay){xShape(gs,t,x,y);xLabels(gt,t,ax,ay,null,k)},SYMX[t].leg,c[t],symRange(t,refs),SYMX[t].n]);

@@ -30,8 +30,10 @@ with sync_playwright() as p:
     # ---------- el interruptor ya no es flaco ----------
     lz, tm, sw, sd, sc = wh(1, 100, 100), wh(2, 200, 100), wh(3, 300, 100), wh(4, 100, 200), wh(5, 200, 200)
     ok('la luz mide unos 26 × 26 (entre 24 y 30)', 24 <= lz[0] <= 30 and 24 <= lz[1] <= 30, lz)
-    ok('el interruptor ($) mide casi lo mismo de ancho que la luz y el toma (entre 18 y 23, antes 12)', 18 <= sw[0] <= 23, sw)
-    ok('y de alto no se pasa mucho de la luz (entre 28 y 36)', 28 <= sw[1] <= 36 and abs(sw[1] - lz[1]) < 10, sw)
+    ok('el toma no se pasa de la luz: su lado más largo es casi el de la luz (±12 %%, antes 13 %% más)', .88 * max(lz[0], lz[1]) <= max(tm[0], tm[1]) <= 1.12 * max(lz[0], lz[1]), (tm, lz))
+    ok('y su ancho es al menos el 70 %% del de la luz', tm[0] >= .7 * lz[0], (tm[0], lz[0]))
+    ok('el interruptor ($) mide casi lo mismo de ancho que la luz (entre 22 y 27, antes 20)', 22 <= sw[0] <= 27 and sw[0] >= .85 * lz[0], (sw, lz))
+    ok('y de alto no se pasa mucho de la luz (entre 28 y 36, la rayita vertical se asoma poco)', 28 <= sw[1] <= 36 and abs(sw[1] - lz[1]) < 8, sw)
     ok('su ancho es al menos el 70 %% del de la luz y del toma', sw[0] >= .7 * lz[0] and sw[0] >= .7 * tm[0], (sw[0], lz[0], tm[0]))
     kb = api("id=>window.__plano.symK(id)", 's3')
     b = kb['box']
