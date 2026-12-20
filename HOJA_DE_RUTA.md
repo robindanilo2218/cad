@@ -97,6 +97,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Despiece con fórmulas de ancho, fondo y alto, canto, bisagras, lista de cortes por mueble o de todo el plano, y CSV
 - «Guía de estándares» de muebles, 15 muebles con despiece ya armados y «Fila de módulos…»
 - Plano de cortes por lámina: piezas numeradas, canto marcado, sobrantes, cortes y metros de sierra, y «Para el optimizador» (lista en milímetros para teclear)
+- PDF e impresión del despiece: «Para comprar», lista de piezas con totales y herrajes, y una hoja por lámina con sus tiras de corte (T1, T2…) y el orden de corte; «Mandar PDF» con el menú del teléfono
 - Símbolos de agua y desagüe y herramienta de tubería (agua fría y caliente, drenaje, pluvial y ventilación) con pendiente, lista, PDF y DXF
 - Papel, renglones y cuadrícula dentro de «Hojas del plano»
 
@@ -189,7 +190,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 - Que los gabinetes y el closet que ya trae el editor usen también el despiece
 - Machote con IA que traiga símbolos propios, tubería y la distancia al transformador
-- Lista de cortes dentro del PDF y usar los sobrantes de una lámina para la siguiente
+- Lista de cortes dentro del PDF del plano (hoy sale en su propio PDF desde el despiece) y usar los sobrantes de una lámina para la siguiente
 - Girar una sola pieza aunque el material tenga veta (casos especiales) y piezas sueltas con su propia lámina
 - Más módulos para revisar: los que armes con «Diseñar símbolos y muebles…» y exportes
 - Tubería en selección múltiple y en grupos

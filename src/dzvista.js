@@ -162,6 +162,16 @@ function dzListUI(box,items,o){
       hc.appendChild(hu);wrap.appendChild(hc);
     }
     txt=dzText(o.title||"",G);var otx=dzOptText(G);
+    function say(m,b){msg.textContent=m;msg.className="msg"+(b?" bad":"")}
+    if(G.groups.length){
+      /* en papel: la lista de piezas y cada lámina con sus cortes */
+      var paper=h("div",{class:"sdrow"}),shb;
+      wrap.appendChild(h("small",{class:"fine",text:"En papel: la lista de piezas y cada lámina dibujada con sus cortes."}));
+      paper.appendChild(mkBtn("PDF","on",function(){dzpSave(G,o.title,say)},"Guardar en PDF: la lista de piezas y cada lámina con sus cortes"));
+      paper.appendChild(mkBtn("Imprimir","",function(){dzpPrint(G,o.title,say)},"Imprimir la lista de piezas y cada lámina con sus cortes"));
+      if(dzpShareOk()){shb=mkBtn("Mandar PDF","",function(){dzpShare(G,o.title,say,shb)},"Mandar el PDF con el menú del teléfono (WhatsApp, correo…)");paper.appendChild(shb)}
+      wrap.appendChild(paper);
+    }
     var acts=h("div",{class:"sdrow"});
     acts.appendChild(mkBtn("Copiar texto","on",function(){copyText(txt,ta,function(m,b){msg.textContent=m;msg.className="msg"+(b?" bad":"")},"Lista copiada. Pégala donde quieras.")}));
     acts.appendChild(h("a",{class:"bt",href:"https://wa.me/?text="+encodeURIComponent(txt),target:"_blank",rel:"noopener",text:"WhatsApp"}));

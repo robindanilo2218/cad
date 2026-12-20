@@ -12,21 +12,28 @@ function withPage(i,nH,fn){
   }finally{S=prev;syncSheet()}
 }
 
+/* una hoja que no es del plano (el despiece, por ejemplo): src = {total, size(i) → [ancho, alto], draw(i, g)} */
+function withSize(sz,fn){
+  var pw=PW,ph=PH;
+  try{PW=sz[0];PH=sz[1];return fn()}
+  finally{PW=pw;PH=ph}
+}
 /* La forma se dibuja como imagen SVG; las letras se pintan aparte con la tipografía ya cargada,
    así el resultado no depende de que el teléfono acepte fuentes dentro de un SVG. */
-function sheetFor(i,pages,nH){
+function sheetFor(i,pages,nH,src){
   if(nH==null)nH=hojaCount();
-  return withPage(i,nH,function(){
+  function go(){
     var w=PW,hh=PH,k=Math.min(2,EXP_MAX/Math.max(w,hh));
     var svg=document.createElementNS(NS,"svg"),texts;
     svg.setAttribute("xmlns",NS);svg.setAttribute("viewBox","0 0 "+w+" "+hh);
     svg.setAttribute("width",Math.round(w*k));svg.setAttribute("height",Math.round(hh*k));
     var g=el(svg,"g",{});
     TXSINK=[];
-    try{if(i<nH)drawPlan(g);else drawListSheet(g,i-nH,pages)}
+    try{if(src)src.draw(i,g);else if(i<nH)drawPlan(g);else drawListSheet(g,i-nH,pages)}
     finally{texts=TXSINK;TXSINK=null}
     return{svg:new XMLSerializer().serializeToString(svg),texts:texts,w:w,h:hh,k:k};
-  });
+  }
+  return src?withSize(src.size(i),go):withPage(i,nH,go);
 }
 function rasterSheet(sh){
   var EW=Math.round(sh.w*sh.k),EH=Math.round(sh.h*sh.k);
@@ -112,12 +119,12 @@ function buildPDF(pages){
   return new Blob(chunks,{type:"application/pdf"});
 }
 /* arma el PDF entero (hojas del plano y lista) → Blob; onProg(i,total) avisa cada hoja lista; stop() → true corta */
-function pdfBlob(onProg,stop){
-  var pp=pdfPages(),pages=pp.pages,total=pp.total,nH=pp.nH;
+function pdfBlob(onProg,stop,src){
+  var pp=src?{pages:null,total:src.total,nH:0}:pdfPages(),pages=pp.pages,total=pp.total,nH=pp.nH;
   var fonts=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]):Promise.resolve();
   return fonts.then(function(){
     var jp=[],p=Promise.resolve();
-    for(var i=0;i<total;i++)(function(i){p=p.then(function(){if(stop&&stop())throw{code:"cancel"};return rasterSheet(sheetFor(i,pages,nH))}).then(function(b){jp.push(b);if(onProg)onProg(i+1,total)})})(i);
+    for(var i=0;i<total;i++)(function(i){p=p.then(function(){if(stop&&stop())throw{code:"cancel"};return rasterSheet(sheetFor(i,pages,nH,src))}).then(function(b){jp.push(b);if(onProg)onProg(i+1,total)})})(i);
     return p.then(function(){return jp});
   }).then(function(jp){return buildPDF(jp)});
 }
@@ -135,17 +142,18 @@ function exportPDF(){
   }).then(function(){exporting=false});
 }
 /* hojas en vector para imprimir desde un navegador de escritorio (también lo uso yo para sacar el PDF limpio) */
-function buildPrint(){
+function buildPrint(src){
   var root=$("printRoot");root.textContent="";
-  var pp=pdfPages(),pages=pp.pages,nH=pp.nH,sizes={};
+  var pp=src?{pages:null,total:src.total,nH:0}:pdfPages(),pages=pp.pages,nH=pp.nH,sizes={};
   for(var i=0;i<pp.total;i++)(function(i){
-    withPage(i,nH,function(){
+    function go(){
       var w=PW,hh=PH,cls="p"+w+"x"+hh;sizes[cls]=[w,hh];
       var sh=h("div",{class:"sheet "+cls,style:"width:"+(w/100)+"in;height:"+(hh/100)+"in"}),sv=el(null,"svg",{viewBox:"0 0 "+w+" "+hh});
       sh.appendChild(sv);var g=el(sv,"g",{});TXSINK=null;
-      if(i<nH)drawPlan(g);else drawListSheet(g,i-nH,pages);
+      if(src)src.draw(i,g);else if(i<nH)drawPlan(g);else drawListSheet(g,i-nH,pages);
       root.appendChild(sh);
-    });
+    }
+    if(src)withSize(src.size(i),go);else withPage(i,nH,go);
   })(i);
   /* cada tamaño de papel lleva su propia página al imprimir */
   var st=$("printPages");if(!st){st=h("style",{id:"printPages"});document.head.appendChild(st)}
