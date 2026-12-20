@@ -293,8 +293,23 @@ Sitio previsto: **plano.crgm.systems**
 - «PDF», «Imprimir» y «Mandar PDF» (debajo de la lista de cortes): hojas verticales (carta) con «Para comprar», la lista de piezas de cada material (número, cantidad, largo × ancho, canto, bisagras y de qué mueble viene), los cortes de sierra, los sobrantes y los herrajes; y una hoja horizontal por cada lámina con sus piezas dibujadas (número y medidas), el canto, los sobrantes rayados, las tiras que se cortan a lo largo (T1, T2…) y el orden de corte escrito. El PDF lleva letras que se buscan y se copian; «Mandar PDF» abre el menú del teléfono (el primer toque arma el PDF y el segundo lo manda)
 - «Para el optimizador»: copia la lista en milímetros (cantidad, largo, ancho, descripción, girar y tapacanto, con la medida de la lámina y de la sierra) lista para teclearla en un optimizador de cortes en línea; es una aproximación y el aserrador puede ajustar
 - «Guía de estándares»: medidas típicas, cantos, láminas y reglas de armado, para no empezar de cero
-- En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 15 módulos ya armados con medidas de taller: gabinetes (bajo, aéreo, alto, para fregadero, de cajones), torre para horno y microondas, ropero, cajonera, librero, mesa, mesa de noche, escritorio, mueble de TV, mueble de baño y tablero; con botones de ancho y «Fila de módulos…» pones varios pegados de una vez, por ejemplo una cocina
+- En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 75 módulos ya armados con medidas de taller, en categorías (cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros) que se filtran con las fichas de arriba; con botones de ancho y «Fila de módulos…» pones varios pegados de una vez, por ejemplo una cocina
 - Para cambiar o agregar módulos: «Diseñar símbolos y muebles…», edita el despiece y «Exportar» el `.json`
+
+---
+
+## El mueble armado y sus vistas
+
+- Cada pieza lleva su lugar dentro del mueble: tres letras (`o`) dicen por dónde corren el largo, el ancho y el espesor, y `x`, `y`, `z` son fórmulas con el punto más cercano a la esquina de adelante, a la izquierda y abajo; `fr` marca puertas y frentes de cajón
+- Panel «Vistas del mueble» (pestaña «Despiece» del editor y «Por mueble» en el despiece del plano): «Armado y vistas», «Isométrica», «Piezas», las seis caras y «Tablero»
+- Todo es 2D: la isométrica se dibuja plana, sin motor 3D
+- La hoja del mueble pone la isométrica al centro y alrededor arriba, atrás, izquierda, derecha, frente y abajo, con una escala de papel común (1:10, 1:20, 1:50…); sale en el PDF y al imprimir, una hoja por mueble (las iguales juntas con su ×)
+- «Puertas: transparentes / puestas / quitadas»: en un gabinete salen transparentes (se ve por dentro) y en una puerta de casa, puestas en su marco; el botón solo sale si el mueble tiene puertas
+- Toca una pieza (en el dibujo o en la lista) para ver sus medidas, material y puntos de tornillería, y «Editar esta pieza» la abre sola en el editor
+- Hoja de piezas: cada pieza con sus medidas y el canto en naranja; los puntos son la tornillería (○ por la cara, ● por el canto)
+- Tornillería: sale de donde se tocan las piezas (confirmat, tornillos de cajón, clavos de trasera, clavillos de tapajuntas y topes, tornillos para madera) y entra a la lista de herrajes; se apaga con el interruptor de tornillería
+- «Armar el dibujo del plano con estas piezas» hace el dibujo visto desde arriba (corte a media altura); los muebles viejos del plano toman el lugar de sus piezas de la plantilla sin cambiar lo guardado
+- Si un mueble propio no trae el lugar de sus piezas, sus piezas salen en la lista pero no en el dibujo; «Para IA» explica cómo pedirlo
 
 ---
 
@@ -696,7 +711,8 @@ playwright install chromium
 python3 tests/t_pared.py
 ```
 
-- `tests/run_all.sh` corre todas
+- `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 75 módulos
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)

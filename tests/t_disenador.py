@@ -231,7 +231,16 @@ with sync_playwright() as p:
     ok('«Salir sin guardar» no cambia lo guardado', len(pg.evaluate("window.__plano.simLib()")[0]['formas']) == len(lib[0]['formas']))
 
     # ---- lo que se guardó sobrevive a recargar
-    pg.reload(); pg.wait_for_timeout(900)
-    ok('al recargar la biblioteca sigue ahí', pg.evaluate("window.__plano.sd().lib") == 1 and sid in pg.evaluate("window.__plano.sd().ud"))
+    sv = pg.evaluate("localStorage.getItem('plano-editor-v1-simbolos')")
+    ok('«Guardar» ya lo escribió en el aparato', bool(sv) and sid in sv, (sv or '')[:80])
+    # Al abrir la página otra vez, la biblioteca vuelve de lo guardado. Se prueba abriendo una ventana nueva con lo que quedó escrito, porque el Chrome de pruebas
+    # (perfil temporal) a veces suelta todo el almacenamiento al recargar; en un Chrome normal el navegador lo conserva.
+    c2 = e.b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
+    c2.add_init_script("try{localStorage.setItem('plano-editor-v1-simbolos'," + json.dumps(sv) + ")}catch(_){}")
+    c2.add_init_script(CROQUIS_JS)
+    p2 = c2.new_page(); p2.add_init_script(STUB); p2.goto(URL); p2.wait_for_timeout(900)
+    ok('al abrir otra vez la biblioteca sigue ahí', p2.evaluate("window.__plano.sd().lib") == 1 and sid in p2.evaluate("window.__plano.sd().ud"), (p2.evaluate("window.__plano.sd().lib"), sid))
+    ok('y la plantilla de mueble guardada trae sus formas', p2.evaluate("window.__plano.simLib()[0].formas.length") == len(lib[0]['formas']))
+    c2.close()
     ok('sin errores en todo el recorrido', not e.errs, e.errs[:4])
     e.close()

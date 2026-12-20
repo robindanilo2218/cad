@@ -126,7 +126,7 @@ with sync_playwright() as p:
     # ---------- los 15 módulos con despiece
     ids = api("window.__plano.simTpl()")
     esperado = {'gabinete_bajo': 9, 'gabinete_aereo': 8, 'gabinete_alto': 12, 'gabinete_fregadero': 9, 'gabinete_cajones': 25, 'torre_horno': 11, 'ropero': 12, 'cajonera': 23, 'librero': 9, 'mesa': 9, 'mesa_noche': 11, 'escritorio': 4, 'mueble_tv': 7, 'mueble_bano': 8, 'tablero': 1}
-    ok('los 15 módulos de la paleta', sorted(ids) == sorted(esperado.keys()), ids)
+    ok('los 15 módulos de siempre siguen en la paleta (y hay más)', all(k in ids for k in esperado), [k for k in esperado if k not in ids])
     R = api("""ids=>ids.map(function(id){
       var d=window.__plano.simTemplate(id),out={id:id,errs:[],n:0,bad:[],bis:0,w:[]};
       [300,450,500,600,800,900,1200,1600].forEach(function(an){
@@ -139,7 +139,7 @@ with sync_playwright() as p:
     })""", ids)
     ok('ningún módulo da error de fórmula en anchos de 30 a 160 cm', all(not x['errs'] for x in R), [(x['id'], x['errs'][:2]) for x in R if x['errs']])
     ok('ninguna pieza sale con largo o ancho en cero o negativo', all(not x['bad'] for x in R), [(x['id'], x['bad'][:2]) for x in R if x['bad']])
-    ok('cada módulo trae las piezas que se espera con sus medidas de fábrica', {x['id']: x['n'] for x in R} == esperado, {x['id']: x['n'] for x in R if x['n'] != esperado.get(x['id'])})
+    ok('cada módulo trae las piezas que se espera con sus medidas de fábrica', {x['id']: x['n'] for x in R if x['id'] in esperado} == esperado, {x['id']: x['n'] for x in R if x['id'] in esperado and x['n'] != esperado.get(x['id'])})
     tor = next(x for x in R if x['id'] == 'torre_horno')
     ok('la torre: 2 bisagras por puerta (4 en total), cada puerta con su altura', tor['bis'] == 4 and sorted(tor['w']) == ['Puerta de abajo:2', 'Puerta de arriba:2'], (tor['bis'], tor['w']))
     G = api("""()=>{var d=window.__plano.simTemplate('torre_horno'),r=window.__plano.dzRun(d.despiece,600,580,2100,null);

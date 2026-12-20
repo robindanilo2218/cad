@@ -62,7 +62,7 @@ function mpPick(root){
   root.appendChild(body);
   function draw(){
     body.textContent="";
-    var all=mpItems(),list=all.filter(function(x){return MPK.col==="all"||(MPK.col==="lib"?x.lib:!x.lib)}),sel=null;
+    var all=mpItems(),list=all.filter(function(x){return MPK.col==="all"||(MPK.col==="lib"?x.lib:(MPK.col==="tpl"?!x.lib:(!x.lib&&(SIM_CAT[x.tpl]||"Otros")===MPK.col)))}),sel=null;
     all.forEach(function(x){if(x.k===MPK.sel)sel=x});
     if(!sel)MPK.sel="";
     body.appendChild(h("p",{class:"sdi",text:"Toca un mueble para ver sus piezas antes de ponerlo en el plano. Las piezas se ajustan al ancho, fondo y alto que tenga."}));
@@ -72,7 +72,7 @@ function mpPick(root){
     acts.appendChild(mkBtn("Despiece del plano","",function(){sdGo(dzPlanView)},"Lista de cortes de los muebles que ya están en el plano"));
     body.appendChild(acts);
     var chips=h("div",{class:"sdchips"});
-    [["all","Todos"],["lib","Mis muebles"],["tpl","Plantillas"]].forEach(function(c){
+    [["all","Todos"],["lib","Mis muebles"],["tpl","Plantillas"]].concat(simCatList().map(function(c){return[c,c]})).forEach(function(c){
       var b=h("button",{type:"button",class:"sdchip"+(MPK.col===c[0]?" on":""),text:c[1]});
       b.addEventListener("click",function(){MPK.col=c[0];draw()});chips.appendChild(b);
     });

@@ -10,10 +10,16 @@
      piezas:[{n,q,l,a,e,m,cl,ca,ct,bs,nt}]   nombre, cantidad, largo, ancho, espesor, material, cantos (cuántos lados del largo y del ancho),
         ct:"g" si el canto es grueso (sin él es delgado), bs: bisagras por pieza (una fórmula; se abisagra por el lado del largo) y nota
      herrajes:[{n,q,u,nt}]   bisagras, correderas, tornillos…
-     materiales:[{k,n,h:[largo,ancho],v}]   la clave que usan las piezas, el nombre, la lámina en mm y v:1 si lleva veta */
+     materiales:[{k,n,h:[largo,ancho],v}]   la clave que usan las piezas, el nombre, la lámina en mm y v:1 si lleva veta
+   Para dibujar el mueble armado (vistas.js) cada pieza puede llevar además su lugar:
+     o   hacia dónde corren su largo, su ancho y su espesor, con las letras x (ancho del mueble, de izquierda a derecha), y (fondo, del frente
+         hacia atrás) y z (alto, del piso hacia arriba): "xyz" es una tabla acostada (tapa, base, repisa); "zyx" una de pie de costado (lateral,
+         divisor); "zxy" una de pie de frente (puerta, trasera); "xzy" una de pie y larga (zócalo, frente de cajón); "yzx" y "yxz" las de cajón
+     x,y,z   dónde empieza su esquina (la de menos x, y y z), en mm, con fórmulas; dentro valen  i  (la copia, de 0 a q-1) y  q  (cuántas son)
+     fr:1    puertas y frentes de cajón (se pueden quitar para ver por dentro) */
 var DZ_RES={an:1,fo:1,al:1,min:1,max:1,round:1,floor:1,ceil:1,abs:1,si:1,mm:1,cm:1,m:1,"in":1,ft:1,pie:1,pies:1,pulg:1};
 var DZ_UNF={mm:1,cm:10,m:1000,"in":25.4,pulg:25.4,'"':25.4,ft:304.8,pie:304.8,pies:304.8,"'":304.8};
-var DZ_MAXP=20,DZ_MAXZ=80,DZ_MAXH=30,DZ_MAXM=10,DZ_UKEY=KEY+"-dzu",DZ_KKEY=KEY+"-dzk",DZ_TKEY=KEY+"-dzr",dzUV=null,dzKV=null,dzTV=null;
+var DZ_ORI=["xyz","xzy","yxz","yzx","zxy","zyx"],DZ_MAXP=20,DZ_MAXZ=80,DZ_MAXH=30,DZ_MAXM=10,DZ_UKEY=KEY+"-dzu",DZ_KKEY=KEY+"-dzk",DZ_TKEY=KEY+"-dzr",dzUV=null,dzKV=null,dzTV=null;
 
 /* un texto de fórmula limpio (o un número escrito como texto) */
 function dzFx(v,n){
@@ -182,6 +188,12 @@ function dzClean(raw){
     var ct=simStr(dzPick(z,["ct","canto_tipo"]),10).toLowerCase();if(ct==="g"||ct==="grueso")o.ct="g";
     var bs=dzFx(dzPick(z,["bs","bisagras","abisagrado"]),60);if(bs!==""&&bs!=="0")o.bs=bs;
     var nt=simStr(dzPick(z,["nt","nota"]),80);if(nt)o.nt=nt;
+    var og=simStr(dzPick(z,["o","orient","orientacion"]),3).toLowerCase();
+    if(DZ_ORI.indexOf(og)>=0){
+      o.o=og;
+      ["x","y","z"].forEach(function(k){var f=dzFx(dzPick(z,[k,"p"+k]),100);if(f!==""&&f!=="0")o[k]=f});
+      if(dzPick(z,["fr","frente"]))o.fr=1;
+    }
     out.piezas.push(o);
   });
   arr(["herrajes","herraje"],DZ_MAXH).forEach(function(x){
@@ -209,7 +221,7 @@ function dzRun(dz,an,fo,al,pv){
     if(r.err){errs.push("Pieza «"+pz.n+"», "+lab+": "+r.err);return NaN}
     return r.v;
   }
-  (dz.piezas||[]).forEach(function(pz){
+  (dz.piezas||[]).forEach(function(pz,pi){
     var q=ev(pz.q||"1",pz,"cantidad"),l,a,e=0;
     if(!isFinite(q)||Math.round(q)<=0)return;
     q=Math.round(q);if(q>500){errs.push("Pieza «"+pz.n+"»: son "+q+" piezas, ¿está bien la cantidad?");q=500}
@@ -219,7 +231,8 @@ function dzRun(dz,an,fo,al,pv){
     if(l<=0||a<=0){errs.push("Pieza «"+pz.n+"»: con estas medidas el largo o el ancho sale "+(l<=0?l:a).toFixed(1)+" mm");return}
     var mk=pz.m||"",mt=mats[mk]||{k:mk,n:mk?mk:"Sin material"},bs=0;
     if(pz.bs){bs=ev(pz.bs,pz,"bisagras");bs=isFinite(bs)?Math.max(0,Math.min(12,Math.round(bs))):0}
-    rows.push({n:pz.n,q:q,l:Math.round(l*10)/10,a:Math.round(a*10)/10,e:Math.round(Math.max(0,e)*10)/10,m:mk,mt:mt,cl:pz.cl||0,ca:pz.ca||0,ct:pz.ct||"",bs:bs,nt:pz.nt||""});
+    rows.push({n:pz.n,q:q,l:Math.round(l*10)/10,a:Math.round(a*10)/10,e:Math.round(Math.max(0,e)*10)/10,m:mk,mt:mt,cl:pz.cl||0,ca:pz.ca||0,ct:pz.ct||"",bs:bs,nt:pz.nt||"",
+      ix:pi,o:pz.o||"",fx:pz.x||"",fy:pz.y||"",fz:pz.z||"",fr:pz.fr?1:0});
   });
   (dz.herrajes||[]).forEach(function(x){
     var r=dzCalc(x.q||"1",env),q;
@@ -228,6 +241,39 @@ function dzRun(dz,an,fo,al,pv){
     hw.push({n:x.n,q:q,u:x.u||"pza",nt:x.nt||""});
   });
   return{pars:pars,rows:rows,hw:hw,mats:mats,errs:errs,env:env};
+}
+
+/* ---------- las piezas en su lugar: una caja por cada copia (mm) ----------
+   x: de izquierda a derecha, y: del frente (0) hacia atrás, z: del piso hacia arriba. Las puertas y frentes quedan delante (y negativa).
+   Devuelve {boxes:[{ri,ix,ci,n,m,fr,o,x1,x2,y1,y2,z1,z2}], bb (el cubo que las encierra), errs, nogeo: filas sin lugar} */
+function dzBoxes(res){
+  var out={boxes:[],errs:[],nogeo:[],bb:null},seen={};
+  res.rows.forEach(function(r,ri){
+    if(!r.o){out.nogeo.push(ri);return}
+    var env={},i,k,v,P={},d,b;
+    for(k in res.env)if(Object.prototype.hasOwnProperty.call(res.env,k))env[k]=res.env[k];
+    for(i=0;i<r.q;i++){
+      if(!Object.prototype.hasOwnProperty.call(res.env,"i"))env.i=i;
+      if(!Object.prototype.hasOwnProperty.call(res.env,"q"))env.q=r.q;
+      ["x","y","z"].forEach(function(ax){
+        var f=r["f"+ax];
+        if(!f){P[ax]=0;return}
+        v=dzCalc(f,env);
+        if(v.err){var m="Pieza «"+r.n+"», posición "+ax+": "+v.err;if(!seen[m]){seen[m]=1;out.errs.push(m)}P[ax]=0}else P[ax]=v.v;
+      });
+      d={x:0,y:0,z:0};
+      d[r.o.charAt(0)]=r.l;d[r.o.charAt(1)]=r.a;d[r.o.charAt(2)]=Math.max(r.e,1);
+      b={ri:ri,ix:r.ix,ci:i,n:r.n,m:r.m,fr:r.fr,o:r.o,x1:P.x,x2:P.x+d.x,y1:P.y,y2:P.y+d.y,z1:P.z,z2:P.z+d.z};
+      out.boxes.push(b);
+      if(!out.bb)out.bb={x1:b.x1,x2:b.x2,y1:b.y1,y2:b.y2,z1:b.z1,z2:b.z2};
+      else{
+        out.bb.x1=Math.min(out.bb.x1,b.x1);out.bb.x2=Math.max(out.bb.x2,b.x2);
+        out.bb.y1=Math.min(out.bb.y1,b.y1);out.bb.y2=Math.max(out.bb.y2,b.y2);
+        out.bb.z1=Math.min(out.bb.z1,b.z1);out.bb.z2=Math.max(out.bb.z2,b.z2);
+      }
+    }
+  });
+  return out;
 }
 
 /* ---------- juntar las piezas iguales y sumar: items = [{lab, res (dzRun)}] ---------- */
@@ -244,7 +290,7 @@ function dzGroups(items,kerf,trim){
       if(it.lab&&row.from.indexOf(it.lab)<0)row.from.push(it.lab);
       g.q+=r.q;g.area+=r.q*r.l*r.a/1e6;g.band+=r.q*(r.cl*r.l+r.ca*r.a)/1000;
     });
-    it.res.hw.forEach(function(x){
+    it.res.hw.concat(dzTnRows(it.res)).forEach(function(x){
       var k=[x.n,x.u,x.nt].join("|"),y=hwi[k];
       if(!y){y=hwi[k]={n:x.n,u:x.u,nt:x.nt,q:0};hws.push(y)}
       y.q=Math.round((y.q+x.q)*100)/100;
@@ -512,4 +558,71 @@ function dzDimsOf(o,ud,ppm){
   var p=ppm||S.ppm;
   return{an:dzClean5(o.w/p*1000,p),fo:dzClean5(o.h/p*1000,p),al:Math.round((o.ht>0?o.ht:(ud.alto||0))*10000)/10};
 }
-function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(ud.despiece,d.an,d.fo,d.al,o.pv)}
+/* los muebles que se pusieron antes de que las piezas tuvieran lugar (símbolo m-<plantilla> sin orientación) toman el lugar de la plantilla cuando sus piezas se llaman igual
+   y van en el mismo orden; no se guarda nada: se calcula al vuelo y el símbolo queda como estaba */
+var DZ_GU={};
+function dzGeoUp(ud){
+  var dz=ud.despiece,t=null,tz,out,i,c;
+  if(!dz||!dz.piezas||!/^m-/.test(ud.id||"")||dz.piezas.some(function(p){return p.o}))return dz;
+  c=DZ_GU[ud.id];if(c&&c.src===dz)return c.out;
+  SIM_TPL.forEach(function(x){if(simTplId(x.id)===ud.id)t=x});
+  if(!t)return dz;
+  tz=dzClean(t.dz());
+  if(!tz||tz.piezas.length!==dz.piezas.length)return dz;
+  for(i=0;i<tz.piezas.length;i++)if(tz.piezas[i].n!==dz.piezas[i].n)return dz;
+  out=JSON.parse(JSON.stringify(dz));
+  out.piezas.forEach(function(p,j){var g=tz.piezas[j];["o","x","y","z","fr"].forEach(function(k){if(g[k]!=null&&g[k]!=="")p[k]=g[k]})});
+  tz.param.forEach(function(q){if(!out.param.some(function(p){return p.k===q.k}))out.param.push(q)});
+  DZ_GU[ud.id]={src:dz,out:out};
+  return out;
+}
+function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.an,d.fo,d.al,o.pv)}
+
+/* ---------- tornillería: donde se tocan dos piezas va un tornillo (o varios) ----------
+   Se miran los pares de piezas que se tocan. La más delgada en el sentido del contacto es la que se atornilla «por la cara»; la otra recibe el tornillo por su canto.
+   Los puntos van a lo largo de la línea de contacto: a 40 mm de las puntas y como máximo cada 250 mm (uno solo si la línea mide menos de 100 mm). Las puertas no se atornillan al mueble
+   (van con bisagras); el frente del cajón sí se atornilla a su caja. El vidrio y el espejo no llevan tornillos.
+   Devuelve {pts: {fila: [{u,v,k,s}]}, tot: {tipo: cantidad}, n}: u y v en las medidas de la pieza (largo y ancho, como en su dibujo), s = 1 si el tornillo entra por el canto. */
+var DZ_TORN={conf:"Tornillo confirmat 7 × 50",caj:"Tornillo 4 × 30 (cajón)",tras:"Clavo o tornillo 3 × 16 (trasera)",mad:"Tornillo para madera 5 × 60",cla:"Clavillo o punta de 2″ (tapajuntas y topes)"},DZ_TORNK=["conf","caj","tras","cla","mad"],DZ_SKEY=KEY+"-dzs",dzSV=null;
+function dzTornOn(){if(dzSV==null){try{dzSV=localStorage.getItem(DZ_SKEY)==="0"?0:1}catch(_){dzSV=1}}return!!dzSV}
+function dzTornSet(on){dzSV=on?1:0;try{localStorage.setItem(DZ_SKEY,on?"1":"0")}catch(_){}}
+function dzTnN(L){return L<100?1:Math.max(2,Math.ceil((L-80)/250)+1)}
+function dzTn(res){
+  if(res._tn)return res._tn;
+  var B=dzBoxes(res),bx=B.boxes,n=bx.length,out={pts:{},tot:{},n:0},AX=["x","y","z"],i,j,k;
+  function ok(b){return b.m!=="vid"&&b.m!=="esp"}
+  function loc(b,P){var o=b.o;return[P[o.charAt(0)]-b[o.charAt(0)+"1"],P[o.charAt(1)]-b[o.charAt(1)+"1"]]}
+  for(i=0;i<n;i++)for(j=i+1;j<n;j++){
+    var a=bx[i],b=bx[j];
+    if(!ok(a)||!ok(b)||(a.fr&&b.fr)||(a.fr&&b.m!=="caja")||(b.fr&&a.m!=="caja"))continue;
+    for(k=0;k<3;k++){
+      var nx=AX[k],t1=AX[(k+1)%3],t2=AX[(k+2)%3],cp,p1,q1,p2,q2,ea,eb,A,Bb,L1,L2,lg,sh,p,q,mid,m,kind,np,P,pa,pb,q0,tA;
+      if(Math.abs(a[nx+"2"]-b[nx+"1"])<=.6)cp=a[nx+"2"];else if(Math.abs(b[nx+"2"]-a[nx+"1"])<=.6)cp=b[nx+"2"];else continue;
+      p1=Math.max(a[t1+"1"],b[t1+"1"]);q1=Math.min(a[t1+"2"],b[t1+"2"]);p2=Math.max(a[t2+"1"],b[t2+"1"]);q2=Math.min(a[t2+"2"],b[t2+"2"]);
+      L1=q1-p1;L2=q2-p2;
+      if(L1<=2||L2<=2)continue;
+      ea=a[nx+"2"]-a[nx+"1"];eb=b[nx+"2"]-b[nx+"1"];
+      if(Math.abs(ea-eb)<=1)continue;                      // dos tablas de plano: no se atornillan por el canto
+      A=ea<eb?a:b;Bb=ea<eb?b:a;tA=Math.min(ea,eb);
+      if(Bb.o.charAt(2)===nx)continue;                      // la otra descansa de plano
+      if(L1>=L2){lg=t1;sh=t2;p=p1;q=q1;mid=(p2+q2)/2}else{lg=t2;sh=t1;p=p2;q=q2;mid=(p1+q1)/2}
+      kind=tA<=6?"tras":((tA<=15&&a.m==="mad"&&b.m==="mad")?"cla":((a.m==="caja"||b.m==="caja"||a.fr||b.fr)?"caj":((a.m==="mad"||b.m==="mad")?"mad":"conf")));
+      np=dzTnN(q-p);
+      out.tot[kind]=(out.tot[kind]||0)+np;out.n+=np;
+      for(m=0;m<np;m++){
+        P={};P[nx]=cp;P[sh]=mid;P[lg]=np===1?(p+q)/2:p+40+(q-p-80)*m/(np-1);
+        if(A.ci===0){pa=loc(A,P);(out.pts[A.ri]=out.pts[A.ri]||[]).push({u:pa[0],v:pa[1],k:kind,s:A.o.charAt(2)===nx?0:1})}
+        if(Bb.ci===0){pb=loc(Bb,P);(out.pts[Bb.ri]=out.pts[Bb.ri]||[]).push({u:pb[0],v:pb[1],k:kind,s:1})}
+      }
+    }
+  }
+  res._tn=out;
+  return out;
+}
+/* las filas de tornillería para la lista de herrajes */
+function dzTnRows(res){
+  if(!dzTornOn()||!res.rows.some(function(r){return r.o}))return[];
+  var t=dzTn(res).tot,out=[];
+  DZ_TORNK.forEach(function(k){if(t[k]>0)out.push({n:DZ_TORN[k],q:t[k],u:"pza",nt:""})});
+  return out;
+}

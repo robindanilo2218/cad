@@ -95,11 +95,33 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 - Diseñador de símbolos y muebles con biblioteca, exportar e importar colecciones o símbolos sueltos
 - Despiece con fórmulas de ancho, fondo y alto, canto, bisagras, lista de cortes por mueble o de todo el plano, y CSV
-- «Guía de estándares» de muebles, 15 muebles con despiece ya armados y «Fila de módulos…»
+- «Guía de estándares» de muebles, 75 muebles con despiece ya armados y «Fila de módulos…» con 17 tipos de módulo
 - Plano de cortes por lámina: piezas numeradas, canto marcado, sobrantes, cortes y metros de sierra, y «Para el optimizador» (lista en milímetros para teclear)
 - PDF e impresión del despiece: «Para comprar», lista de piezas con totales y herrajes, y una hoja por lámina con sus tiras de corte (T1, T2…) y el orden de corte; «Mandar PDF» con el menú del teléfono
 - Símbolos de agua y desagüe y herramienta de tubería (agua fría y caliente, drenaje, pluvial y ventilación) con pendiente, lista, PDF y DXF
 - Papel, renglones y cuadrícula dentro de «Hojas del plano»
+
+---
+
+## Ya hecho: el mueble armado por piezas
+
+- Cada pieza lleva su lugar (orientación y posición con fórmulas), así que el mueble se arma solo y sigue las medidas que cambies
+- Seis vistas planas (arriba, abajo, frente, atrás, izquierda y derecha) y la isométrica, todo en 2D
+- Hoja del mueble: la isométrica al centro y las vistas alrededor, a escala de papel (1:10, 1:20, 1:50…)
+- Hoja de piezas con medidas y canto, y hoja del tablero optimizado con los cortes
+- Tornillería: puntos de tornillo en cada pieza y los tornillos dentro de la lista de herrajes (con interruptor para quitarlos)
+- El dibujo del plano (visto desde arriba) se arma de las piezas, y los muebles que ya estaban puestos toman el lugar de sus piezas sin tocar lo guardado
+- Las hojas salen en el PDF y al imprimir el despiece, y el panel «Vistas del mueble» se ve en la pantalla (en el celular abre con el mueble armado a la vista)
+
+---
+
+## Ya hecho: puertas, marcos y más módulos
+
+- 75 plantillas en nueve categorías: cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros
+- Cocina: gabinetes con cajones, para menaje, para cubiertos, de horno, aéreos abatibles y para campana o refrigerador, alacenas y despensas de ingredientes
+- Puertas y marcos: puerta completa (hoja, marco y tapajuntas), marco, tapajuntas, lisa, de tambor, de tablero, de vidrio, de mueble (lisa y shaker), ventana de madera y puerta corrediza de closet
+- Cada una con su herraje (bisagras, cerradura, topes) y clavillos para tapajuntas y topes
+- Filtros por categoría en la paleta, en las plantillas del diseñador y al elegir un mueble para el plano
 
 ---
 
@@ -170,6 +192,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 - Techo a una o dos aguas en el cálculo de bajadas (altura en el primer borde y al centro)
 - Tubo siguiendo las paredes en vez de cruzar por el medio de la habitación
+- Paleta que se desliza hacia arriba con tipos y tamaños de pieza (como la del plano eléctrico) y tocar una pieza para editarla sola
+- Materiales con precio, color, medida de lámina y espesor, elegibles pieza por pieza (falta bajar el catálogo de Maderas San Miguel; sus medidas de puertas y marcos se ajustan con él)
 
 ---
 
@@ -183,6 +207,15 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - El tamaño fijo y las marcas solo cambian lo que ves en la pantalla: el PDF, la Lista y las hojas vecinas salen al tamaño del plano
 - Cada pestaña del navegador es un plano (hasta 4); la nube guarda solo el plano 1, y los planos de las demás casillas viven en el aparato (ocupan espacio hasta que los borres en «Guardar y abrir › Abrir»); si dos ventanas tienen la misma casilla (navegador sin Web Locks) se vuelven a pisar como antes
 - Con la escala chica (1:200 o menos) el grueso de las paredes y el tamaño de los símbolos y textos son los mismos en el papel, así que se ven más grandes frente al dibujo; y las medidas se redondean a unos milímetros (conviene mostrar 1 decimal)
+
+---
+
+## Anotado para después: muebles y módulos
+
+- Módulos que faltan: gabinetes esquineros en L, pantalonero extraíble, closets combinados, camas con cajones, litera y cuna, sillas y sofás, piezas curvas, gradas, panel de TV flotante y perchero
+- Uniones con minifix y tarugos, y los puntos de taladro de bisagras y correderas
+- Despiece automático de las puertas y ventanas que ya están dibujadas en el plano
+- Adivinar la posición de las piezas por su nombre cuando un mueble propio no la trae
 
 ---
 

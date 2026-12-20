@@ -31,7 +31,7 @@ function dzpFit(s,maxW,maxH,cap,hand){
 /* ---------- las hojas ---------- */
 function dzpBuild(G,title){
   var P=[],lp=null,y=0,W=730,tit=dzpTit(title);
-  function nueva(){lp={w:850,h:1100,t:"lista",its:[]};P.push(lp);y=DZP_TOP}
+  function nueva(){lp={w:850,h:1100,t:"lista",its:[],first:P.length===0};P.push(lp);y=DZP_TOP}
   function ensure(n){if(!lp||y+n>DZP_LIM)nueva()}
   function add(it,n){it.need=n;lp.its.push(it);y+=n}
   nueva();
@@ -93,6 +93,8 @@ function dzpBuild(G,title){
     if(!g.pack||!g.pack.n)return;
     g.pack.sheets.forEach(function(s,si){if(nl++<DZP_MAXLAM)P.push({w:1100,h:850,t:"lam",g:g,si:si})});
   });
+  /* los muebles dibujados (armado con sus vistas y las piezas con medidas y tornillos) van antes de las listas */
+  if(G.mue&&G.mue.length)P=dzvPaginas(G.mue).concat(P);
   P.tit=tit;
   return P;
 }
@@ -100,6 +102,7 @@ function dzpBuild(G,title){
 /* ---------- dibujar una hoja ---------- */
 function dzpDraw(g,P,i){
   var pg=P[i],n=P.length,ob=dzpOb();
+  if(pg.t==="mue"||pg.t==="pie"){dzvPagina(g,pg,i,P);return}
   el(g,"rect",{x:0,y:0,width:pg.w,height:pg.h,fill:PAPER});
   if(pg.t==="lista")dzpLista(g,pg,i,P);else dzpLam(g,pg,P);
   tx(g,60,pg.h-32,"Despiece"+(P.tit?" de "+P.tit:"")+" · cálculo aproximado, el aserrador lo afina",{size:13,op:.7,jit:0});
@@ -115,7 +118,7 @@ function dzpCab(g,pg,big,sub){
 function dzpLista(g,pg,i,P){
   var y=DZP_TOP;
   dzpCab(g,pg,"Despiece",P.tit);
-  if(i===0)wrapW("Medidas en "+dzUnitLab()+", largo × ancho. Canto: L1 L2 = lados largos, A1 A2 = lados anchos; D = delgado, G = grueso.",13.5,730).forEach(function(l,k){tx(g,60,138+k*17,l,{size:13.5,op:.85,jit:0})});
+  if(pg.first)wrapW("Medidas en "+dzUnitLab()+", largo × ancho. Canto: L1 L2 = lados largos, A1 A2 = lados anchos; D = delgado, G = grueso.",13.5,730).forEach(function(l,k){tx(g,60,138+k*17,l,{size:13.5,op:.85,jit:0})});
   pg.its.forEach(function(it){
     var t=it.t,k;
     if(t==="h1")tx(g,60,y+28,it.s,{size:27,cls:"hand",fill:RED,jit:0});
@@ -236,7 +239,7 @@ function dzpSrc(G,title){
   return{total:P.length,size:function(i){return[P[i].w,P[i].h]},draw:function(i,g){dzpDraw(g,P,i)},pages:P};
 }
 function dzpSig(G,title){
-  return cpHash(dzText(title||"",G)+"|"+dzUnit()+"|"+dzpOb()+"|"+dzpFe()+"|"+JSON.stringify(G.groups.map(function(g){return g.pack?[g.pack.n,g.pack.cuts,g.pack.use]:0})));
+  return cpHash(dzText(title||"",G)+"|"+dzUnit()+"|"+dzpOb()+"|"+dzpFe()+"|"+JSON.stringify(G.groups.map(function(g){return g.pack?[g.pack.n,g.pack.cuts,g.pack.use]:0}))+"|"+dzvSig(G.mue));
 }
 /* arma el PDF (o devuelve el de la última vez si no cambió nada) */
 function dzpBlob(G,title,onProg){

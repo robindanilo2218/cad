@@ -252,7 +252,7 @@ function simTplEnsure(id){
 }
 
 /* ---------- una fila de módulos de una vez (cocina, closet…) ---------- */
-var FILA_T=[["gabinete_bajo","Gabinetes bajos"],["gabinete_fregadero","Gabinetes para fregadero"],["gabinete_cajones","Gabinetes de cajones"],["gabinete_aereo","Gabinetes aéreos"],["gabinete_alto","Despenseros (altos)"],["torre_horno","Torres para horno"],["cajonera","Cajoneras"],["ropero","Roperos"]];
+var FILA_T=[["gabinete_bajo","Gabinetes bajos"],["gabinete_fregadero","Gabinetes para fregadero"],["gabinete_cajones","Gabinetes de cajones"],["gabinete_aereo","Gabinetes aéreos"],["gabinete_alto","Despenseros (altos)"],["torre_horno","Torres para horno"],["cajonera","Cajoneras"],["ropero","Roperos"],["bajo_cajon_puertas","Bajos con cajón y puertas"],["bajo_menaje","Muebles de menaje"],["bajo_cubiertos","Cubierteros"],["bajo_horno","Bajos para horno"],["aereo_abatible","Aéreos abatibles"],["aereo_campana","Aéreos sobre la campana"],["aereo_refrigerador","Aéreos sobre el refrigerador"],["alacena_ingredientes","Alacenas de ingredientes"],["despensa_ingredientes","Despensas de ingredientes"]];
 /* «60 60 90 45», «60,60,90» o «3x60 90» → anchos en cm (de 10 a 300; hasta 24 módulos); null si algo no se entiende */
 function filaParse(txt){
   var out=[],parts=String(txt==null?"":txt).replace(/[,;+]/g," ").split(/\s+/),i,m,n,w,k;
@@ -349,6 +349,12 @@ function simAiText(){
     "- El LARGO de cada pieza va con la veta del tablero. Canto solo en los bordes que se ven: el frente de laterales, base y repisas (cl:1); puertas y frentes de cajón con los cuatro (cl:2, ca:2).",
     "- Cajones con corredera de bolas laterales: la caja mide 26 mm menos de ancho que el hueco y su largo es el de la corredera. Patas niveladoras: 4 (6 si el ancho pasa de 900).",
     "- Láminas de tablero con h:[2440,1220]. Una sola cosa por pieza: cada pieza distinta es una fila; las iguales van con q (cantidad).",
+    "",
+    "LUGAR DE CADA PIEZA (opcional; con él la página dibuja el mueble armado, sus seis vistas y los puntos de tornillería):",
+    "- o: tres letras con los ejes por donde corren el largo, el ancho y el espesor de la pieza. x = ancho del mueble (izquierda a derecha), y = fondo (del frente hacia atrás), z = altura desde el piso. Ej.: lateral de pie \"zyx\"; base, tapa y repisa \"xyz\"; trasera \"zxy\"; puerta \"zxy\"; frente de cajón \"xzy\".",
+    "- x, y, z: fórmulas (mm) del punto de la pieza más cercano a la esquina de adelante, a la izquierda y abajo. Dentro de ellas i = número de la copia (0, 1, 2…) y q = cuántas son. No hay resto (%): para alternar 0 y 1 usa i-2*floor(i/2).",
+    "- fr: 1 en puertas y frentes de cajón (van por delante, y de -e a 0, y se pueden ver transparentes). Las puertas de una puerta de casa o un marco van dentro del módulo.",
+    "- Las piezas deben caber dentro de an × fo × al, tocarse entre sí (así se ve atornillado) y no encimarse ni flotar. Los tornillos salen solos de donde se tocan.",
     "",
     "EJEMPLO:",
     JSON.stringify(ej,null,1),

@@ -255,15 +255,22 @@ function objPaletteSections(box,d){
   /* muebles de carpintero con su despiece: un toque y se ponen (su símbolo se guarda la primera vez) */
   box.appendChild(h("div",{class:"sec",text:"Muebles con despiece"}));
   box.appendChild(h("p",{class:"fine",text:"Medidas de taller (cuerpo 18 mm, fondo 3 mm, zócalo 10 cm). Ponlos, cámbiales el ancho (30, 45, 60, 90…) y cada uno trae su lista de piezas para cortar."}));
-  var tg=h("div",{class:"pal"});
-  SIM_TPL.forEach(function(t){
-    var tmp=simTemplate(t.id);if(!tmp)return;
-    var b=h("button",{type:"button",class:"pb","data-tpl":t.id,"aria-label":t.n+", con despiece"});
-    b.appendChild(simThumbSvg(tmp));b.appendChild(h("span",{text:t.n}));
-    b.addEventListener("click",function(){var sid=simTplEnsure(t.id);if(sid){d.hidden=true;objArm(sid)}});
-    tg.appendChild(b);
-  });
-  box.appendChild(tg);
+  var tg=h("div",{class:"pal"}),tb=h("div");
+  box.appendChild(tb);box.appendChild(tg);
+  function fillTpl(){
+    var cur;
+    tb.textContent="";tg.textContent="";
+    cur=simCatBar(tb,"pal",fillTpl);
+    SIM_TPL.forEach(function(t){
+      if(!simInCat(t,cur))return;
+      var tmp=simTplThumb(t.id);if(!tmp)return;
+      var b=h("button",{type:"button",class:"pb","data-tpl":t.id,"aria-label":t.n+", con despiece"});
+      b.appendChild(simThumbSvg(tmp));b.appendChild(h("span",{text:t.n}));
+      b.addEventListener("click",function(){var sid=simTplEnsure(t.id);if(sid){d.hidden=true;objArm(sid)}});
+      tg.appendChild(b);
+    });
+  }
+  fillTpl();
   box.appendChild(h("div",{class:"acts l"},[
     mkBtn("Fila de módulos…","",function(){openFila()},"Poner varios muebles pegados de una vez, por ejemplo una cocina"),
     mkBtn("Diseñar mis símbolos y muebles…","",function(){d.hidden=true;sdOpenLib()},"Dibujar tus propios símbolos y muebles, con su despiece")

@@ -241,18 +241,25 @@ function sdLibView(root){
     tp.addEventListener("toggle",function(){sdTplOpen=tp.open});
     tp.appendChild(sm);
     tp.appendChild(h("p",{class:"fine",text:"Muebles de partida, con su dibujo y su lista de cortes en fórmulas (se ajustan al ancho, fondo y alto). Se crea una copia que puedes cambiar como quieras."}));
-    var tg=h("div",{class:"sdgrid"});
-    SIM_TPL.forEach(function(t){
-      var tmp=simTemplate(t.id),b=h("button",{type:"button",class:"sdcard","aria-label":"Crear a partir de la plantilla "+t.n});
-      if(!tmp)return;
-      b.appendChild(simThumbSvg(tmp));b.appendChild(h("span",{class:"n",text:t.n}));b.appendChild(h("small",{text:sdSizeTxt(tmp)}));
-      b.addEventListener("click",function(){
-        var d=simTemplate(t.id);if(!d)return;
-        sdGo(function(root2){return sdEditView(root2,d,true)});
+    var tg=h("div",{class:"sdgrid"}),tb=h("div");
+    tp.appendChild(tb);tp.appendChild(tg);
+    function fillTp(){
+      var cur;
+      tb.textContent="";tg.textContent="";
+      cur=simCatBar(tb,"lib",fillTp);
+      SIM_TPL.forEach(function(t){
+        if(!simInCat(t,cur))return;
+        var tmp=simTplThumb(t.id),b=h("button",{type:"button",class:"sdcard","aria-label":"Crear a partir de la plantilla "+t.n});
+        if(!tmp)return;
+        b.appendChild(simThumbSvg(tmp));b.appendChild(h("span",{class:"n",text:t.n}));b.appendChild(h("small",{text:sdSizeTxt(tmp)}));
+        b.addEventListener("click",function(){
+          var d=simTemplate(t.id);if(!d)return;
+          sdGo(function(root2){return sdEditView(root2,d,true)});
+        });
+        tg.appendChild(b);
       });
-      tg.appendChild(b);
-    });
-    tp.appendChild(tg);
+    }
+    fillTp();
     body.appendChild(tp);
     /* despiece de lo que hay en el plano */
     var n=dzPlacedAll().length;
