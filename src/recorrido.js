@@ -74,12 +74,12 @@ function recHeight(t,P,hov){
   return REC_H[t]!=null?REC_H[t]:null;
 }
 /* metros de tubo que bajan (o suben, si va por el piso) desde el tubo principal hasta la caja */
-function recDrop(t,P,porPiso,hov){
+function recDrop(t,P,porPiso,hov,ch){
   var hh=recHeight(t,P,hov);if(hh==null)return 0;
-  return porPiso?hh:Math.max(0,P.H-hh);
+  return porPiso?hh:Math.max(0,(ch!=null?ch:P.H)-hh);       // ch: el alto del techo en ese punto (si el cuarto tiene techo inclinado)
 }
 function recMan(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
-function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm,hh:typeof s.ah==="number"?s.ah:null,sy:s}}
+function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,ppm:v.ppm,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm,hh:typeof s.ah==="number"?s.ah:null,ch:rmCeilAt(v.i,s.x,s.y),sy:s}}
 function recRefKey(r){return String(r).replace(/\d+/,function(d){return("0000"+d).slice(-4)})}
 function recRefs(list){
   var a=list.map(function(q){return q.ref}).sort(function(x,y){return recRefKey(x)<recRefKey(y)?-1:1});
@@ -235,7 +235,19 @@ function recReg(R,P,h,segs,dm,pdr){
 /* altura (m) de una caja del recorrido para un tramo por pared o piso: la del tablero, la suya o, si va pegada al techo, la del techo */
 function recEH(P,q,pn){
   if(!q.id)return pn.hh!=null?pn.hh:P.hp;
-  var hh=recHeight(q.t,P,q.hh);return hh==null?P.H:hh;
+  var hh=recHeight(q.t,P,q.hh);return hh==null?(q.ch!=null?q.ch:P.H):hh;
+}
+/* cuánto más largo es un tubo que va por un techo inclinado que su largo en el plano: en cada recta se suma la hipotenusa (largo, diferencia de alto del techo) */
+function recSlope(P,e,pts){
+  var a=e.a,b=e.b,ha=a.h!=null?a.h:a.hj,hb=b.h!=null?b.h:b.hj,pp=a.ppm||b.ppm,i,L,h0,h1,d,ex=0;
+  if(ha==null||ha!==hb||!(pp>0)||!rmRoofTable(ha))return 0;
+  for(i=0;i<pts.length-1;i++){
+    L=(Math.abs(pts[i+1][0]-pts[i][0])+Math.abs(pts[i+1][1]-pts[i][1]))/pp;
+    h0=rmCeilAt(ha,pts[i][0],pts[i][1]);h1=rmCeilAt(ha,pts[i+1][0],pts[i+1][1]);
+    if(h0==null)h0=P.H;if(h1==null)h1=P.H;
+    d=h1-h0;if(Math.abs(d)>1e-6)ex+=Math.hypot(L,d)-L;
+  }
+  return ex;
 }
 /* un tramo de tubo: su camino en el plano y sus metros. Los hay de tres clases:
    por el techo (como siempre: el largo del plano; las bajadas de las cajas se cuentan aparte), por la pared (sube o baja a la altura z, va horizontal y llega a la altura de la otra caja)
@@ -250,6 +262,7 @@ function recSeg(P,e,pn){
       sg.z=z;sg.l1=Math.abs(za-z);sg.l2=Math.abs(z-zb);sg.vz=sg.l1+sg.l2;sg.m=hz+sg.vz;
     }
   }
+  if(!e.ln||sg.v==="t"){var sl=recSlope(P,e,sg.pts);if(sl>.0005){sg.sl=sl;sg.m+=sl}}      // por un techo inclinado el tubo sube o baja con el techo
   return sg;
 }
 /* primera etapa: solo la ruta de cada circuito (qué caja cuelga de cuál). Los metros se calculan después, cuando ya se sabe qué tubos van juntos */
@@ -264,7 +277,7 @@ function recDms(P,u){
   var porPiso=P.piso&&u.kind!=="luz",drops=0,nd=0,dm={},porPared={};
   u.edges.forEach(function(e){if(!e.sh&&e.ln&&e.v&&e.v!=="t")porPared[e.b.id]=1});
   u.todos.forEach(function(q){
-    var dr=porPared[q.id]?0:recDrop(q.t,P,porPiso&&recKind(q.t)!=="int",q.hh);   // una caja que se alimenta por pared o piso no tiene bajada del techo
+    var dr=porPared[q.id]?0:recDrop(q.t,P,porPiso&&recKind(q.t)!=="int",q.hh,q.ch);   // una caja que se alimenta por pared o piso no tiene bajada del techo
     if(dr>0){drops+=dr;nd++}dm[q.id]=dr;
   });
   u.dm=dm;u.drops=drops;u.nd=nd;
@@ -286,7 +299,7 @@ function recFinish(R,P,u,byN){
     segs.push(sg);
   });
   var drops=u.drops,nd=u.nd,dm=u.dm,porPiso=P.piso&&kind!=="luz";
-  var hpn=pn.hh!=null?pn.hh:P.hp,pd=porPiso?hpn:Math.max(0,P.H-hpn);      // la bajada del tablero (su altura puede ser la suya)
+  var hpn=pn.hh!=null?pn.hh:P.hp,pd=porPiso?hpn:Math.max(0,(pn.ch!=null?pn.ch:P.H)-hpn);      // la bajada del tablero (su altura puede ser la suya)
   var rz=root.remote?Math.abs(pn.h-h)*(P.H+.25):0;
   /* la bajada del tablero la usan los tubos que arrancan del tablero por el techo; si todos los de este circuito son de otro (van juntos), la bajada también es de ese */
   var conRaiz=false,propRaiz=false,propTecho=false;
@@ -381,8 +394,8 @@ function recCompute(){
   });
   function ovDe(tag){var q=CQ[tag]||{};return{tag:tag,brk:q.brk||"",cab:q.cab||"",nm:q.nm||"",ct:q.ct||"",cn:q.cn||"",ch:q.ch||0}}
   function raiz(pn,h){
-    if(pn.h===h)return{x:pn.x,y:pn.y,px:pn.px,py:pn.py,remote:false};
-    var pp=views[h].ppm;return{x:pn.x,y:pn.y,px:pn.x*pp,py:pn.y*pp,remote:true};
+    if(pn.h===h)return{x:pn.x,y:pn.y,px:pn.px,py:pn.py,remote:false,hj:h,ppm:pn.ppm};
+    var pp=views[h].ppm;return{x:pn.x,y:pn.y,px:pn.x*pp,py:pn.y*pp,remote:true,hj:h,ppm:pp};
   }
   function porHoja(arr,hOf){
     var by={};arr.forEach(function(q){var h=hOf(q);(by[h]=by[h]||[]).push(q)});
@@ -445,6 +458,7 @@ function recSig(){
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
     v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
+    if((v.rooms||[]).some(rmRoofOn))a.push("techo"+mosGen);        // con techo inclinado, cualquier cambio (paredes, cuartos) puede mover el alto de una pieza
   });
   return a.join(";");
 }

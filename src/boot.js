@@ -218,7 +218,7 @@ function boot(){
     pivote:function(p){if(p)angPivot=p;return angPivot},
     pan:function(){return{solo:PAN.solo,cp:panCompact(),cpRaw:PAN.cp,min:PAN.min,fan:fanTools(),open:FAN.open,hot:FAN.hot,items:FAN.items.map(function(i){return i.k}),busy:panBusyOn}},soloSet:soloSet,panCompactSet:panCompactSet,panSync:panSync,
     fanAt:function(cx,cy){var p=toWorld(cx,cy);fanOpen(cx,cy,p.x,p.y)},fanPick:function(k){var it=FAN.items.filter(function(i){return i.k===k})[0];if(it)fanPick(it);return !!it},fanHover:fanHover,fanUp:fanUp,fanClose:fanClose,
-    rooms:function(){return rmInfos().map(function(i){return{id:i.r.id,n:i.r.n,ok:i.ok,dup:!!i.dup,area:i.area,perim:i.perim,ht:i.ht,vol:i.vol,gross:i.gross,open:i.open,net:i.net,ceil:i.ceil,paint:i.paint,lab:i.lab,faces:i.faces?i.faces.map(function(f){return{len:f.len,gross:f.gross,open:f.open,net:f.net,items:f.items.map(function(t){return{lab:t.lab,k:t.k,w:t.w,h:t.h,area:t.area}})}}):[]}})},
+    rooms:function(){return rmInfos().map(function(i){return{id:i.r.id,n:i.r.n,ok:i.ok,dup:!!i.dup,area:i.area,perim:i.perim,ht:i.ht,hav:i.hav,roof:!!i.roof,vol:i.vol,gross:i.gross,open:i.open,net:i.net,ceil:i.ceil,paint:i.paint,lab:i.lab,faces:i.faces?i.faces.map(function(f){return{len:f.len,gross:f.gross,open:f.open,net:f.net,items:f.items.map(function(t){return{lab:t.lab,k:t.k,w:t.w,h:t.h,area:t.area}})}}):[]}})},
     doorInfo:function(id){var v=null,i;for(i=0;i<S.wins.length;i++)if(S.wins[i].id===id)v=S.wins[i];var sp=v&&winSpan(v);if(!sp)return null;var d=doorLeaf(v,sp);return{Hx:d.Hx,Hy:d.Hy,Ex:d.Ex,Ey:d.Ey,L:d.L,x1:sp.x1,y1:sp.y1,x2:sp.x2,y2:sp.y2}},
     roomFaces:function(){return rmFaces().map(function(f){return{n:f.pts.length,area:f.area}})},
     roomsAuto:roomsAuto,roomTap:roomTap,roomDlg:roomDlg,roomsDlg:roomsDlg,roomCounts:rmCounts,roomTotals:rmTotals,
@@ -234,7 +234,8 @@ function boot(){
     ej:function(){var d=drag,st=d&&d.ej,q=d?(d.kind==="dimend"||d.kind==="node"?d.mag:d.b):null;return{kind:d?d.kind:null,arm:!!(st&&st.arm),lk:st&&st.lk?{k:st.lk.k,v:st.lk.v}:null,lbl:ejLabel(d),
       b:q?{x:q.x,y:q.y,lb:q.lb||"",gx:!!q.gx,gy:!!q.gy,gd:!!q.gd}:null}},lupaOn:function(){return lupaOn()},lupaSet:function(v){lupaSet(v)},
     lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.querySelectorAll(":scope > :not(.ejg)").length:0,gg:lupaG?lupaG.querySelectorAll(".ejg").length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},
-    altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDef(s.t),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
+    techoEn:function(i,x,y){return rmCeilAt(i,x,y)},
+    altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDefAt(s),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
     buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
@@ -258,7 +259,7 @@ function boot(){
       return JSON.parse(JSON.stringify({tubes:TB.tubes.map(function(T){return{bid:T.bid,on:T.on,ord:T.ord,dia:T.dia,L:T.L,N:T.N,f:T.f,av:T.av}}),runs:TB.runs.map(function(r){return{n:r.n,k:r.k,L:r.L,dia:r.dia,ns:r.ns,pz:r.pz,cup:r.cup,cur:r.cur,cb:r.cb,ct:r.ct,abr:r.abr}}),
         cup:TB.cup,cur:TB.cur,cb:TB.cb,ct:TB.ct,tor:TB.tor,dias:TB.dias,avisos:TB.avisos,abrD:R.abrD,tuboD:R.tuboD,tubo:R.tubo,abr:R.abr,cab:R.cab,cabT:R.cabT,
         cs:R.circuits.map(function(c){return{n:c.n,name:c.name,tubo:c.tubo,tw:c.tw,m:c.m,mw:c.mw,pd:c.pd,pdo:c.pdo,rz:c.rz,rzo:c.rzo,drops:c.drops,rx:c.rx,dia:c.dia,abr:c.abr,duc:c.duc,cab:c.cab,nc:c.nc,rid:c.rid,
-          segs:c.segs.map(function(q){return{a:q.a,b:q.b,m:q.m,hz:q.hz,vz:q.vz,v:q.v,z:q.z,sh:q.sh,la:q.la,lc:q.lc,dia:q.dia,tk:q.tk,fs:q.fs,leaf:q.leaf,abr:q.abr}})}})}));
+          segs:c.segs.map(function(q){return{a:q.a,b:q.b,m:q.m,hz:q.hz,vz:q.vz,sl:q.sl,v:q.v,z:q.z,sh:q.sh,la:q.la,lc:q.lc,dia:q.dia,tk:q.tk,fs:q.fs,leaf:q.leaf,abr:q.abr}})}})}));
     },
     cabT:function(){return JSON.parse(JSON.stringify(recResult().cabT||{}))},regs:function(){var R=recResult();return R.ok?JSON.parse(JSON.stringify({rg:R.P.rg,nuevos:R.reg.nuevos,luz:R.reg.luz,cs:R.circuits.map(function(c){return{name:c.name,kind:c.kind,reg:c.reg,tubo:c.tubo,m:c.m,pd:c.pd,drops:c.drops}})})):null},cOf:function(){return recResult().cOf},cc:function(){return S.cc?JSON.parse(JSON.stringify(S.cc)):null},cq:function(){return S.cq?JSON.parse(JSON.stringify(S.cq)):null},
     circMove:function(ids,n){var R=recResult();circMove(ids,n==="new"?"new":R.circuits[n-1])},circSet:function(n,p){var R=recResult();circSet(R.circuits[n-1],p)},circAuto:circAuto,

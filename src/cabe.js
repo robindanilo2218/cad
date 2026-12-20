@@ -151,7 +151,7 @@ function tfZona(fr,tc,hw,td){
   return{fd:best.fd,who:best.who,full:best.fd>=Dz-1e-6,Wz:Wz,Dz:Dz,vF:vF,u0:tc-Wz/2+best.sh,u1:tc+Wz/2+best.sh};
 }
 function tfSig(o){
-  var a=[o.id,o.x,o.y,o.tw,o.th,o.td,symAltura(o),S.ppm,recPar().H,tfUS(),rmSig()];
+  var a=[o.id,o.x,o.y,o.tw,o.th,o.td,symAltura(o),S.ppm,recPar().H,symCeil(o),tfUS(),rmSig()];
   S.wins.forEach(function(v){a.push(v.w,v.off,v.len,v.k,v.al,v.an)});
   objsList().forEach(function(q){a.push(q.x,q.y,q.w,q.h,q.rot)});
   return a.join(",");
@@ -160,8 +160,9 @@ function tfSig(o){
 /* el veredicto de un tablero: {rows:[{s,t,n}], fix:[…], sum:{s,t}, geo}   s = ok | no | aw | in (solo informa), n = viene de la norma */
 function tabFit(o){
   var key=tfSig(o);if(TF_C.k===key&&TF_C.r)return TF_C.r;
-  var ppm=S.ppm,P=recPar(),H=P.H,tw=o.tw,th=o.th,td=o.td,ah=symAltura(o),rows=[],fix=[],G=null,ht=tfHost(o),tol=.004*ppm,wallS="in",zoneS="in",zr=null,any=!!(tw||th||td),pb,pt,sum;
+  var ppm=S.ppm,P=recPar(),H=symCeil(o),tw=o.tw,th=o.th,td=o.td,ah=symAltura(o),rows=[],fix=[],G=null,ht=tfHost(o),tol=.004*ppm,wallS="in",zoneS="in",zr=null,any=!!(tw||th||td),pb,pt,sum;
   if(ah==null)ah=P.hp;
+  if(H==null)H=P.H;                                   // sin techo inclinado ahí vale el alto de toda la casa
   pb=th?ah-th/2:null;pt=th?ah+th/2:null;
   function add(s,t,n){rows.push({s:s,t:t,n:!!n})}
   if(!any)add("in","Escribe el ancho, el alto y el fondo de la caja (de su ficha o con la cinta) y te digo si cabe en la pared, bajo el techo y con el espacio de trabajo al frente.");

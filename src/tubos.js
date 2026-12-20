@@ -407,7 +407,7 @@ function openTubo(bid,back){
   var rs=R.tb.runs.filter(function(r){return r.bid===bid&&(r.k==="tramo"||r.k==="enlace")}),bj=R.tb.runs.filter(function(r){return r.bid===bid&&r.k==="bajada"});
   if(sg&&rs.length){
     var r0=rs[0];
-    kids.push(h("p",{class:"fine",text:"Tramo: "+lenTextM(sg.hz)+" por el plano"+(sg.vz>.005?" + "+lenTextM(sg.vz)+" verticales":"")+" = "+lenTextM(sg.m)+" de tubo "+r0.dia+" ("+r0.pz+(r0.pz===1?" ducto":" ductos")+" de "+tuboLTxt()+" m)."}));
+    kids.push(h("p",{class:"fine",text:"Tramo: "+lenTextM(sg.hz)+" por el plano"+(sg.vz>.005?" + "+lenTextM(sg.vz)+" verticales":"")+(sg.sl>.005?" + "+lenTextM(sg.sl)+" por la pendiente del techo":"")+" = "+lenTextM(sg.m)+" de tubo "+r0.dia+" ("+r0.pz+(r0.pz===1?" ducto":" ductos")+" de "+tuboLTxt()+" m)."}));
     kids.push(h("p",{class:"fine rda",text:tbPiezasTxt(r0,P)}));
   }
   bj.forEach(function(r){

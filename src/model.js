@@ -180,6 +180,12 @@ function ensureShape(st){
       r.n=(typeof r.n==="string"?r.n.trim():"").slice(0,30);
       if(!(typeof r.ht==="number"&&r.ht>=1&&r.ht<=12))delete r.ht;else r.ht=Math.round(r.ht*1000)/1000;
       if(r.ex)r.ex=1;else delete r.ex;
+      /* techo inclinado: tk 1 = una agua, 2 = dos aguas; hb el otro alto (m); td cuál borde es el bajo (una agua: 1, 2 o 3; sin él, el de arriba) o hacia dónde corre la cumbrera (dos aguas: 1, vertical; sin él, horizontal) */
+      if(r.ex||!(r.tk===1||r.tk===2)){delete r.tk;delete r.hb;delete r.td}
+      else{
+        if(typeof r.hb==="number"&&r.hb>=1&&r.hb<=12)r.hb=Math.round(r.hb*1000)/1000;else delete r.hb;
+        if(!(r.td===1||(r.tk===1&&(r.td===2||r.td===3))))delete r.td;
+      }
       /* ld: cuánto se corre el nombre y el área del punto de adentro (solo si algo estorba en el centro) */
       if(Array.isArray(r.ld)&&r.ld.length===2&&okN(r.ld[0])&&okN(r.ld[1])&&Math.abs(r.ld[0])<3000&&Math.abs(r.ld[1])<3000)r.ld=[Math.round(r.ld[0]*10)/10,Math.round(r.ld[1]*10)/10];else delete r.ld;
     });

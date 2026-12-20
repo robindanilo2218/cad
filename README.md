@@ -80,6 +80,27 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Techo a una o dos aguas: cómo se pone
+
+- En la ventana de cada cuarto: «Forma del techo» → Plano, A una agua o A dos aguas
+- Una agua: dices cuál borde es el bajo (arriba, derecha, abajo o izquierda), cuánto mide ahí y cuánto en el borde alto
+- Dos aguas: dices hacia dónde corre la cumbrera, cuánto miden los aleros y cuánto la cumbrera, en el centro
+- Un dibujito del cuarto visto desde arriba marca el borde bajo en azul, el alto en naranja y las flechas hacia donde sube el techo
+- El nombre del cuarto en la hoja lleva una línea «techo 2.4 a 3.6 m»
+- Un cuarto exterior no ofrece forma de techo; «Plano» deja todo como estaba
+
+---
+
+## Techo a una o dos aguas: qué cambia
+
+- El alto sube parejo de un borde al otro (o de los aleros a la cumbrera): cada punto del cuarto y cada cara de pared usan su alto
+- Cambian el volumen, la pintura (el techo inclinado es más grande que su planta) y lo que le quitan las ventanas que pasan del techo
+- Cambia el recorrido: las bajadas del tablero, de interruptores y de cajas se miden hasta el techo de ese punto, y el tubo suma lo que sube o baja con la pendiente
+- Las luces y cajas de techo quedan a la altura del techo de su punto, y «¿Cabe el tablero?» también usa ese techo
+- Lo que está fuera de esos cuartos sigue con el alto de siempre (Recorrido › parámetros)
+
+---
+
 ## Gradas y muebles
 
 - «Más» › «Gradas y muebles»: gradas, refrigerador, estufa, inodoro, ducha, lavadora, cama, closet, sofá…
@@ -810,7 +831,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
-- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia)
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)

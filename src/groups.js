@@ -192,7 +192,7 @@ function msRotate(deg){
   var seen={},list=[],selW={};
   msObjs().forEach(function(it){if(it.kind==="wall")selW[it.id]=1});
   var ow=rmOwned(selW);
-  ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id),q;if(r){q=rot(r.x,r.y);r.x=q.x;r.y=q.y;delete r.ld}});
+  ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id),q;if(r){q=rot(r.x,r.y);r.x=q.x;r.y=q.y;delete r.ld;rmRoofRot(r,deg)}});
   ow.objs.forEach(function(id){var o=byId(S.objs||[],id),q,v;if(o){q=rot(o.x,o.y);o.x=q.x;o.y=q.y;v=normRot((o.rot||0)+deg);if(v)o.rot=v;else delete o.rot}});
   msObjs().forEach(function(it){
     var o=it.o,q,v;

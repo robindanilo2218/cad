@@ -192,6 +192,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Gradas y muebles a escala; todo en el DXF y en las tablas de medidas
 - Machote con IA con unidades en pies, aberturas por pared, niveles y posición del nombre
 - Las cotas y medidas escritas siguen a la unidad y a los decimales; la tarjeta del mueble dice lo mismo que su título
+- Techo a una o dos aguas por cuarto: borde bajo (o cumbrera), alto en cada borde y dibujito desde arriba; el alto de cada punto lo usan el volumen, la pintura, las ventanas altas, las bajadas y el tubo del recorrido, las luces de techo y «¿Cabe el tablero?»
+- Pendiente: techos de cuatro aguas, a tres aguas o con quiebres (hoy una agua o dos aguas por cuarto, sobre la caja del cuarto)
 
 ---
 
@@ -239,7 +241,6 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Siguiente: lo que pediste
 
-- Techo a una o dos aguas en el cálculo de bajadas (altura en el primer borde y al centro)
 - Paleta que se desliza hacia arriba con tipos y tamaños de pieza (como la del plano eléctrico) y tocar una pieza para editarla sola
 
 ---
