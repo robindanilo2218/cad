@@ -43,7 +43,9 @@ function tjRuta(o){
   while(id&&g++<300){            // sube de caja en caja hasta el tablero (su id es "")
     sg=null;c.segs.forEach(function(q){if(!sg&&q.b===id)sg=q});
     if(!sg)break;
-    m+=sg.m;runs.push(sg.m);id=sg.a;
+    m+=sg.m;runs.push(sg.m);
+    if(sg.fs>0){m+=sg.fs;runs.push(sg.fs)}            // sale por el costado de una caja con bajada: el cable baja primero por ella
+    id=sg.a;
   }
   var dd=(c.dm&&c.dm[o.id])||0;
   m+=dd;m+=c.pd||0;runs.push(dd,c.pd||0);   // la bajada de la pieza y la del tablero
@@ -85,6 +87,8 @@ function tjRutaBox(o){
   var ab=recPar().ab>0;
   box.appendChild(h("div",{class:"tjr3",text:"Hasta aquí: "+q.duc+(q.duc===1?" ducto":" ductos")+" de "+tuboLTxt()+" m"+(ab?" · "+q.abr+(q.abr===1?" abrazadera":" abrazaderas"):"")}));
   var rv=recVerRow(o);if(rv)box.appendChild(rv);
+  box.appendChild(tbModoRow(renderInsp));
+  box.appendChild(h("div",{class:"tbr"},[mkBtn("Tubo de esta caja…","",function(){openTubo(o.id)},"De dónde viene el tubo que llega a esta caja, por dónde va y qué circuitos lleva juntos")]));
   return box;
 }
 /* la página «Recorrido» de un tablero: cuántos circuitos salen de él y los botones «Ver» */
@@ -150,8 +154,8 @@ function recVer(k,o){
     if(turnOn&&LAY.hide.rec){LAY.hide.rec=0;layersChanged();toast("Capa «Recorrido» activada para ver el trayecto")}
     render();
   }
-  if(turnOn){var pts=recPtsFor(k==="all"?"all":"sel");if(pts.length)tjFrame(pts)}
   renderInsp();
+  if(turnOn){var pts=recPtsFor(k==="all"?"all":"sel");if(pts.length)tjFrame(pts)}       // al final: con la tarjeta ya como queda (más alta o más baja) y sin que «ensureVisible» mueva lo encuadrado
 }
 function tjBuild(){
   var box=$("insp");if(!box||box.hidden||!sel)return;

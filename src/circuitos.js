@@ -78,7 +78,14 @@ function openCirc(ctx){
   else if(cur)title="Circuito "+cur.name;
   var kids=[h("h3",{text:title})];
   /* una sola pieza: ver en el plano solo su trayecto, su circuito o todos (la tarjeta de siempre no tiene lugar para esos botones) */
-  if(T.length===1){var rvq=recVerRow(circSym(T[0]),function(){d.hidden=true});if(rvq){kids.push(h("div",{class:"sec",text:"Ver en el plano"}));kids.push(rvq)}}
+  if(T.length===1){
+    var rvq=recVerRow(circSym(T[0]),function(){d.hidden=true});
+    if(rvq){
+      kids.push(h("div",{class:"sec",text:"Ver en el plano"}));kids.push(rvq);
+      kids.push(tbModoRow(reopen));
+      kids.push(h("div",{class:"tbr"},[mkBtn("Tubo de esta caja…","",function(){openTubo(T[0],ctx.back)},"De dónde viene el tubo que llega a esta caja, por dónde va y qué circuitos lleva juntos")]));
+    }
+  }
 
   /* ----- este circuito: nombre, pastilla y cable ----- */
   if(cur){

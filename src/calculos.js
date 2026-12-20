@@ -52,11 +52,14 @@ function calcCompute(){
     });
     var mot=ms.length&&ms.length===c.ids.length?motGrupo(ms):null;   // un circuito solo de motores se calcula con el Art. 430
     /* el árbol del circuito: de cada caja, de cuál cuelga y cuántos metros; la corriente de un tramo es la de todo lo que queda más allá */
-    var kids={},par={},sub={};
-    c.segs.forEach(function(sg){if(sg.leaf)return;(kids[sg.a]=kids[sg.a]||[]).push(sg.b);par[sg.b]={a:sg.a,m:sg.m||0}});
+    var kids={},par={},sub={},mine={};
+    c.ids.forEach(function(id){mine[id]=1});
+    function cg(id){return mine[id]?carga(id):0}      // un circuito que va dentro del tubo de otro pasa por cajas que no son suyas: no cargan su cable
+    var srcs={};c.segs.forEach(function(sg){if(sg.a)srcs[sg.a]=1});      // un interruptor de donde sale otro tubo sí está en el camino
+    c.segs.forEach(function(sg){if(sg.leaf&&!srcs[sg.b])return;(kids[sg.a]=kids[sg.a]||[]).push(sg.b);par[sg.b]={a:sg.a,m:(sg.m||0)+(sg.fs||0)}});
     function down(id){
       if(sub[id]!==undefined)return sub[id];
-      var t=id===""?0:carga(id);
+      var t=id===""?0:cg(id);
       (kids[id]||[]).forEach(function(q){t+=down(q)});
       return(sub[id]=t);
     }
@@ -64,7 +67,7 @@ function calcCompute(){
     Object.keys(par).forEach(function(id){
       var vd=2*r1/1000*trunk*(tot/v),L=trunk,q=id,d=(c.dm&&c.dm[id])||0;
       while(q!==""&&par[q]){vd+=2*r1/1000*par[q].m*(down(q)/v);L+=par[q].m;q=par[q].a}
-      vd+=2*r1/1000*d*(carga(id)/v);L+=d;
+      vd+=2*r1/1000*d*(cg(id)/v);L+=d;
       if(!worst||vd>worst.vd+1e-9||(Math.abs(vd-worst.vd)<=1e-9&&L>worst.L))worst={id:id,vd:vd,L:L};
     });
     var vd=worst?worst.vd:0,L=worst?worst.L:trunk,vdp=vd/v*100,I=va/v,pct=amps?I/amps*100:0,lim=cont?.8:1;

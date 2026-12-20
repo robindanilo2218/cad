@@ -359,7 +359,7 @@ function buildDXF(D,unit){
     var hcur=S.hojas?S.cur:0;
     RC.circuits.forEach(function(c){
       if(c.h!==hcur)return;
-      c.segs.forEach(function(sg){for(var k=0;k<sg.pts.length-1;k++)line("RECORRIDO",D.X(sg.pts[k][0]),D.Y(sg.pts[k][1]),D.X(sg.pts[k+1][0]),D.Y(sg.pts[k+1][1]))});
+      c.segs.forEach(function(sg){if(sg.sh)return;for(var k=0;k<sg.pts.length-1;k++)line("RECORRIDO",D.X(sg.pts[k][0]),D.Y(sg.pts[k][1]),D.X(sg.pts[k+1][0]),D.Y(sg.pts[k+1][1]))});
       text("RECORRIDO",D.X(c.root.px)+.2,D.Y(c.root.py)-.3-.12*(c.n%4),.09,c.name+" "+c.label,0);
     });
   }

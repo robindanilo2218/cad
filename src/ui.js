@@ -826,6 +826,7 @@ function alignRef(hit,axis,cur){
 }
 function applyAlign(p){
   if(alignMode&&(alignMode.link||alignMode.linkLuz)){applyLink(p);return}
+  if(alignMode&&alignMode.tubo){tbApplyPick(p);return}
   var cur=selObj(),axis=alignMode&&alignMode.axis;if(!cur||!axis){cancelAlign();return}
   var hit=pickObj(p,true);
   if(!hit){cancelAlign();renderInsp();return}
@@ -894,6 +895,7 @@ function renderInspBase(){
   if(!o){sel=null;box.hidden=true;return}
   box.hidden=false;
   if(alignMode&&(alignMode.link||alignMode.linkLuz)){recLinkInsp(box);return}
+  if(alignMode&&alignMode.tubo){tbPickInsp(box);return}
   if(alignMode){
     var al=h("div",{class:"alt",text:alignMode.axis==="y"?"Toca la otra pieza para ponerla en su misma fila":"Toca la otra pieza para ponerla en su misma columna"});
     box.appendChild(al);

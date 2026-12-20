@@ -312,6 +312,7 @@ function cleanGroupsIn(st){
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
   cleanGroupNames(st);
   cleanCircIn(st);
+  cleanTrIn(st);
   cleanCalcIn(st);
   cleanFondoIn(st);
 }

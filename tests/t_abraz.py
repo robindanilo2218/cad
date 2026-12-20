@@ -59,7 +59,9 @@ with sync_playwright() as p:
     run_low = max(2 * math.ceil(6 / 2 - 1e-9), math.ceil(6 / 1 - 1e-9))
     row = brow('abr')
     esperado = math.ceil((R['abrD']['½"'] + low * run_low) * 1.1 - 1e-9)
-    ok('la Lista trae «Abrazadera para tubo ½"» con tornillo y taco', row is not None and 'Abrazadera para tubo ½"' in row['d'] and 'tornillo y taco' in row['d'], row)
+    ok('la Lista trae «Abrazadera para tubo ½"» (el tornillo y el taco van en su propia fila)', row is not None and 'Abrazadera para tubo ½"' in row['d'] and 'tornillo y taco' not in row['d'], row)
+    tor = brow('tor'); tot_abr = sum(R['abrD'].values()) + low * run_low
+    ok('y una fila «Tornillo y taco» con un juego por abrazadera (+ margen)', tor is not None and 'Tornillo y taco' in tor['d'] and tor['q'] == '~%d' % math.ceil(tot_abr * 1.1 - 1e-9), (tor, tot_abr))
     ok('con la cantidad del recorrido (+ baja tensión) y el margen', row is not None and row['q'] == '~%d' % esperado, (row, esperado, low))
     ok('y dice la regla que se usó', row is not None and 'mín. 2 por tubo y una cada 1 m' in row['r'] and '10 %' in row['r'], row)
     ok('el tubo de la Lista sigue igual (ductos de 2 m)', brow('tubo') is not None and 'x 2 m' in brow('tubo')['d'], brow('tubo'))

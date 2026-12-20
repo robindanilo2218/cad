@@ -251,7 +251,15 @@ function boot(){
     sheetTexts:function(i){var pp=pdfPages(),sh=sheetFor(i,pp.pages,pp.nH);return{w:sh.w,h:sh.h,total:pp.total,texts:sh.texts.map(function(t){return{x:t.x,y:t.y,s:t.s,size:t.size,anchor:t.anchor,rot:t.rot,hand:t.hand,fill:t.fill}})}},
     cajasPDF:function(){var g=document.createElementNS(NS,"g");drawPlan(g,false);return g.querySelectorAll(".cajab").length},
     calc:function(){return JSON.parse(JSON.stringify(calcResult()))},aco:function(){return JSON.parse(JSON.stringify(calcResult().aco||null))},acoBom:function(){return JSON.parse(JSON.stringify(acoBom(1.1)))},acoLines:function(){return acoLines(calcResult().aco)},acoTramo:acoTramo,calcVA:calcVA,calcItems:function(){return JSON.parse(JSON.stringify(calcItems()))},
-    openCirc:openCirc,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs}}):[]},
+    openCirc:openCirc,openTubo:openTubo,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs}}):[]},
+    tr:function(){return S.tr?JSON.parse(JSON.stringify(S.tr)):null},setTr:function(o){if(o&&Object.keys(o).length)S.tr=o;else delete S.tr;commit()},
+    tubos:function(){
+      var R=recResult();if(!R.ok||!R.tb)return null;var TB=R.tb;
+      return JSON.parse(JSON.stringify({tubes:TB.tubes.map(function(T){return{bid:T.bid,on:T.on,ord:T.ord,dia:T.dia,L:T.L,N:T.N,f:T.f,av:T.av}}),runs:TB.runs.map(function(r){return{n:r.n,k:r.k,L:r.L,dia:r.dia,ns:r.ns,pz:r.pz,cup:r.cup,cur:r.cur,cb:r.cb,ct:r.ct,abr:r.abr}}),
+        cup:TB.cup,cur:TB.cur,cb:TB.cb,ct:TB.ct,tor:TB.tor,dias:TB.dias,avisos:TB.avisos,abrD:R.abrD,tuboD:R.tuboD,tubo:R.tubo,abr:R.abr,cab:R.cab,cabT:R.cabT,
+        cs:R.circuits.map(function(c){return{n:c.n,name:c.name,tubo:c.tubo,tw:c.tw,m:c.m,mw:c.mw,pd:c.pd,pdo:c.pdo,rz:c.rz,rzo:c.rzo,drops:c.drops,rx:c.rx,dia:c.dia,abr:c.abr,duc:c.duc,cab:c.cab,nc:c.nc,rid:c.rid,
+          segs:c.segs.map(function(q){return{a:q.a,b:q.b,m:q.m,hz:q.hz,vz:q.vz,v:q.v,z:q.z,sh:q.sh,la:q.la,lc:q.lc,dia:q.dia,tk:q.tk,fs:q.fs,leaf:q.leaf,abr:q.abr}})}})}));
+    },
     cabT:function(){return JSON.parse(JSON.stringify(recResult().cabT||{}))},regs:function(){var R=recResult();return R.ok?JSON.parse(JSON.stringify({rg:R.P.rg,nuevos:R.reg.nuevos,luz:R.reg.luz,cs:R.circuits.map(function(c){return{name:c.name,kind:c.kind,reg:c.reg,tubo:c.tubo,m:c.m,pd:c.pd,drops:c.drops}})})):null},cOf:function(){return recResult().cOf},cc:function(){return S.cc?JSON.parse(JSON.stringify(S.cc)):null},cq:function(){return S.cq?JSON.parse(JSON.stringify(S.cq)):null},
     circMove:function(ids,n){var R=recResult();circMove(ids,n==="new"?"new":R.circuits[n-1])},circSet:function(n,p){var R=recResult();circSet(R.circuits[n-1],p)},circAuto:circAuto,
     openCompartir:openCompartir,listaTexto:listaTexto,cp:function(){return{runs:CP.runs,has:!!CP.blob,n:CP.n}},cpReset:function(){cpCancel();CP.blob=null;CP.sig="";CP.p=null},

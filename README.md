@@ -362,8 +362,33 @@ Sitio previsto: **plano.crgm.systems**
 - Cada circuito dice cuántos ductos (piezas de tubo del largo elegido, 2 m normal) y cuántas abrazaderas lleva: en el directorio de Recorrido, en el total del plano y en la tarjeta de cada pieza («Hasta aquí: 3 ductos de 2 m · 10 abrazaderas»; un tablero dice el total de sus circuitos)
 - Regla: cada tramo de tubo y cada bajada se cuentan aparte y llevan, como mínimo, 2 abrazaderas por cada ducto y una cada metro; de las dos cuentas se toma la mayor
 - Recorrido › «Ductos y abrazaderas»: «Largo de cada tubo», «Abrazadera cada» (de 0,1 a 3 m; 0 = no contarlas) y «Mínimo por tubo» (de 1 a 6)
-- La Lista suma «Abrazadera para tubo ½" (con tornillo y taco)» por cada diámetro, con el margen de la Lista (10 %) y los cables de baja tensión (TV, datos, timbre); los mismos valores se cambian en Lista › «Tubo y cable»
+- La Lista suma «Abrazadera para tubo ½"» por cada diámetro, con el margen de la Lista (10 %) y los cables de baja tensión (TV, datos, timbre); los mismos valores se cambian en Lista › «Tubo y cable»
+- Aparte sale «Tornillo y taco (tarugo) para abrazaderas»: uno por abrazadera; «Tornillos por abrazadera» (de 0 a 4) está en Recorrido y en la Lista
 - Se guardan con el plano y pasan a los planos nuevos
+
+---
+
+## Tubos a mano y circuitos juntos
+
+- Toca una caja y «Recorrido › Tubo de esta caja…» (con las barras completas, dentro del cuadro «Circuito»): es el tubo que llega a ella
+- «Viene de»: «Cambiar…» y tocas en el plano la caja de donde sale, o «Del tablero»; si no eliges, sale por el camino más corto
+- «Va por»: Techo (cruza arriba y baja a la caja), Pared (sube o baja a la altura que escribas, sigue horizontal y llega por el costado) o Piso (baja, cruza y sube)
+- Ejemplo: del interruptor que baja por arriba y de ahí en horizontal a un toma: toca el toma, «Cambiar…», toca el interruptor y elige Pared (la altura propuesta es la del interruptor)
+- «Meter otro circuito en este tubo…»: tocas una caja de otro circuito (del mismo tablero y de la misma hoja) y su cable va por este tubo
+- «Lleva»: los circuitos que van juntos, uno por carril y en orden; ▲ ▼ cambian el orden y «Sacar» lo quita; «Automático» deshace lo hecho en esa caja
+- El diámetro sale de los cables juntos; avisa si van más de 3 circuitos o si el cable ya no aguanta su pastilla con tantos hilos en el mismo tubo (NEC 310.15)
+- Se guarda con el plano; si borras la caja de donde salía, el enlace se quita solo
+
+---
+
+## Dibujo sin tubo y con tubo, y cuenta exacta
+
+- «Dibujo: Sin tubo | Con tubo» está en la tarjeta de la pieza, en el cuadro «Circuito» y en la ventana «Recorrido»
+- Sin tubo: una línea por circuito; los que van juntos van en paralelo, cada uno en su carril y por donde pasa su tramo
+- Con tubo: la banda del tubo con su Ø y cuántos circuitos lleva, abrazaderas, vueltas y bajadas; por la pared va punteado y por el piso, con puntos
+- El dibujo puede no verse exacto; los cálculos sí lo son: metros por tramo y por diámetro, cuplas (una por cada unión de dos ductos), curvas de 90° (vueltas, subidas y bajadas), conectores a caja y a centro de carga, abrazaderas y tornillos con taco
+- Recorrido › «Tubo ½"» (uno por diámetro) y la Lista traen cada pieza con su cantidad más el margen, y dicen cómo se cuenta
+- Un tubo que lleva varios circuitos se cuenta una sola vez
 
 ---
 

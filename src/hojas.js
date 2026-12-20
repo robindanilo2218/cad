@@ -83,6 +83,19 @@ function addHoja(copy){
   if(copy&&c.smap&&S.cc){
     Object.keys(S.cc).slice().forEach(function(k){if(c.smap[k])S.cc[c.smap[k]]=S.cc[k]});
   }
+  /* y los tramos de tubo hechos a mano (S.tr): la copia tiene los suyos, apuntando a sus propias cajas */
+  if(copy&&c.smap&&S.tr){
+    var nt={};
+    Object.keys(S.tr).forEach(function(k){
+      var nk=c.smap[k],t=S.tr[k],o={};if(!nk)return;
+      if(t.f==="p")o.f="p";else if(t.f&&c.smap[t.f])o.f=c.smap[t.f];
+      if(t.v&&(t.v!=="t"||o.f))o.v=t.v;
+      if(typeof t.z==="number")o.z=t.z;
+      if(t.o){var lo=t.o.map(function(x){return c.smap[x]}).filter(Boolean);if(lo.length>1)o.o=lo}
+      if(o.f||o.v||o.o)nt[nk]=o;
+    });
+    Object.keys(nt).forEach(function(k){S.tr[k]=nt[k]});
+  }
   commit();resetObjHist();
   return hj.n;
 }

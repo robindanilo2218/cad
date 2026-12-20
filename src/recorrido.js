@@ -40,7 +40,8 @@ function recPar(){
   return{H:n(p.ht,2.6,2,6),hs:n(p.hs,1.2,.5,2.5),hc:n(p.hc,.4,0,2),hp:n(p.hp,1.5,.5,2.5),piso:p.pt==="p",
     nl:Math.round(n(p.nl,10,1,40)),nt:Math.round(n(p.nt,4,1,20)),use:p.rc!==0,show:!!p.rv,
     rg:p.rg===0?0:n(p.rg,15,3,200),      // rg: cada cuántos metros de tubo hace falta un registro (0 = no calcularlos)
-    ab:p.ab===0?0:n(p.ab,1,.1,3),abm:Math.round(n(p.abm,2,1,6))};      // ab: una abrazadera cada tantos metros (0 = no contarlas) · abm: las que lleva cada tubo como mínimo
+    ab:p.ab===0?0:n(p.ab,1,.1,3),abm:Math.round(n(p.abm,2,1,6)),      // ab: una abrazadera cada tantos metros (0 = no contarlas) · abm: las que lleva cada tubo como mínimo
+    tn:Math.round(n(p.tn,1,0,4)),cm:p.rm==="c"};      // tn: tornillos (y tarugos) por abrazadera · cm: se dibuja con el tubo (si no, solo las líneas de los circuitos)
 }
 /* largo de cada pieza de tubo (m) para contar piezas en la lista: 2 m es lo normal y se cambia en la Lista (S.par.tl) */
 function tuboL(){var v=Number(S.par&&S.par.tl);return(v>=.5&&v<=12)?v:2}
@@ -204,7 +205,8 @@ function recReg(R,P,h,segs,dm,pdr){
   if(!(P.rg>0))return out;
   var pp=R.ppm[h]||75,lim=P.rg;
   segs.forEach(function(sg,si){
-    var da=sg.a===""?pdr:(dm[sg.a]||0),db=dm[sg.b]||0,T=sg.m+da+db;            // el tubo del tramo: bajada de la caja de salida, el recorrido y la bajada de la de llegada
+    if(sg.sh)return;                                                            // el tubo compartido es de otro circuito: allá van sus registros
+    var da=sg.a===""?pdr:(dm[sg.a]||0),db=dm[sg.b]||0,T=(sg.ln&&sg.v!=="t")?sg.m:sg.m+da+db;            // el tubo del tramo: bajada de la caja de salida, el recorrido y la bajada de la de llegada (por pared o piso, el tramo ya trae sus subidas)
     if(T<=lim+1e-9)return;
     var k=Math.ceil(T/lim-1e-9)-1;if(k<1)return;
     var pm=sg.pts.map(function(q){return[q[0]/pp,q[1]/pp]});
@@ -230,16 +232,73 @@ function recReg(R,P,h,segs,dm,pdr){
   });
   return out;
 }
+/* altura (m) de una caja del recorrido para un tramo por pared o piso: la del tablero, la suya o, si va pegada al techo, la del techo */
+function recEH(P,q,pn){
+  if(!q.id)return pn.hh!=null?pn.hh:P.hp;
+  var hh=recHeight(q.t,P,q.hh);return hh==null?P.H:hh;
+}
+/* un tramo de tubo: su camino en el plano y sus metros. Los hay de tres clases:
+   por el techo (como siempre: el largo del plano; las bajadas de las cajas se cuentan aparte), por la pared (sube o baja a la altura z, va horizontal y llega a la altura de la otra caja)
+   y por el piso (baja al piso, va por el piso y sube). hz son los metros horizontales y vz los verticales del tramo; m es todo el tubo. */
+function recSeg(P,e,pn){
+  var hz=recMan(e.a,e.b),sg={pts:recPath(e.a,e.b),leaf:e.leaf,a:e.a.id||"",b:e.b.id||"",m:hz,hz:hz,vz:0};
+  if(e.sh){sg.sh=1;sg.on=e.on}
+  if(e.ln){
+    sg.ln=1;sg.v=e.v||"t";
+    if(sg.v!=="t"){
+      var za=recEH(P,e.a,pn),zb=recEH(P,e.b,pn),z=sg.v==="s"?0:(typeof e.z==="number"?e.z:za);
+      sg.z=z;sg.l1=Math.abs(za-z);sg.l2=Math.abs(z-zb);sg.vz=sg.l1+sg.l2;sg.m=hz+sg.vz;
+    }
+  }
+  return sg;
+}
+/* primera etapa: solo la ruta de cada circuito (qué caja cuelga de cuál). Los metros se calculan después, cuando ya se sabe qué tubos van juntos */
 function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
-  var edges=recRoute(root,boxes,leaves),m=0,segs=[];
-  /* cada tramo guarda de qué caja a qué caja va (a, b; "" es el tablero) y sus metros: con eso se calcula la caída de tensión */
-  edges.forEach(function(e){var em=recMan(e.a,e.b);m+=em;segs.push({pts:recPath(e.a,e.b),leaf:e.leaf,a:e.a.id||"",b:e.b.id||"",m:em})});
-  var porPiso=P.piso&&kind!=="luz",drops=0,nd=0,dm={};
-  var todos=boxes.concat(leaves.map(function(l){return l.sw}));
-  todos.forEach(function(q){var dr=recDrop(q.t,P,porPiso&&recKind(q.t)!=="int",q.hh);if(dr>0){drops+=dr;nd++}dm[q.id]=dr});
+  var edges=recRoute(root,boxes,leaves),todos=boxes.concat(leaves.map(function(l){return l.sw}));
+  edges.forEach(function(e){e.on=n});
+  todos.forEach(function(q){R.cOf[q.id]=n});
+  return{pend:1,kind:kind,pn:pn,h:h,root:root,boxes:boxes,leaves:leaves,n:n,ov:ov,edges:edges,todos:todos,rid:[],stubRid:{}};
+}
+/* las bajadas de las cajas de un circuito (de todos, antes de los metros: un circuito que va dentro del tubo de otro necesita las bajadas del otro) */
+function recDms(P,u){
+  var porPiso=P.piso&&u.kind!=="luz",drops=0,nd=0,dm={},porPared={};
+  u.edges.forEach(function(e){if(!e.sh&&e.ln&&e.v&&e.v!=="t")porPared[e.b.id]=1});
+  u.todos.forEach(function(q){
+    var dr=porPared[q.id]?0:recDrop(q.t,P,porPiso&&recKind(q.t)!=="int",q.hh);   // una caja que se alimenta por pared o piso no tiene bajada del techo
+    if(dr>0){drops+=dr;nd++}dm[q.id]=dr;
+  });
+  u.dm=dm;u.drops=drops;u.nd=nd;
+}
+/* segunda etapa: metros, bajadas, cable, pastilla y tubo de un circuito, con su ruta ya definitiva */
+function recFinish(R,P,u,byN){
+  var kind=u.kind,pn=u.pn,h=u.h,root=u.root,boxes=u.boxes,leaves=u.leaves,n=u.n,ov=u.ov,todos=u.todos,m=0,mw=0,segs=[],fsum=0;
+  /* cada tramo guarda de qué caja a qué caja va (a, b; "" es el tablero) y sus metros: con eso se calcula la caída de tensión.
+     Los tramos marcados sh son de otro circuito: este circuito va dentro de ese tubo (sus metros cuentan para el cable, no para el tubo) */
+  u.edges.forEach(function(e){
+    var sg=recSeg(P,e,pn);
+    if(e.sh)mw+=sg.m;else m+=sg.m;
+    /* un tubo que sale de una caja de pared por el costado: el cable baja primero por la bajada de esa caja (si la tiene) */
+    if(e.ln&&e.v&&e.v!=="t"&&e.a.id){
+      var ou=e.fu?byN[e.fu]:(e.sh?byN[e.on]:u);
+      sg.fs=(ou&&ou.dm&&ou.dm[e.a.id])||0;
+      if(sg.fs>0&&(e.sh||e.fu))fsum+=sg.fs;        // si esa bajada es de otro circuito, el cable de este la recorre sin ser su tubo
+    }
+    segs.push(sg);
+  });
+  var drops=u.drops,nd=u.nd,dm=u.dm,porPiso=P.piso&&kind!=="luz";
   var hpn=pn.hh!=null?pn.hh:P.hp,pd=porPiso?hpn:Math.max(0,P.H-hpn);      // la bajada del tablero (su altura puede ser la suya)
   var rz=root.remote?Math.abs(pn.h-h)*(P.H+.25):0;
-  var rg=recReg(R,P,h,segs,dm,pd+rz),tubo=m+drops+pd+rz+rg.extra,cab,brk,label,ob=false,oc=false,ct="",cn="",ch=3;   // rg: registros de los tramos largos (su desvío a la luz suma tubo)
+  /* la bajada del tablero la usan los tubos que arrancan del tablero por el techo; si todos los de este circuito son de otro (van juntos), la bajada también es de ese */
+  var conRaiz=false,propRaiz=false,propTecho=false;
+  u.edges.forEach(function(e){
+    if(e.a.id)return;
+    var techo=!e.ln||!e.v||e.v==="t";
+    if(techo)conRaiz=true;
+    if(!e.sh){propRaiz=true;if(techo)propTecho=true}
+  });
+  var pdw=conRaiz?pd:0,pdo=propTecho?pd:0,rzo=propRaiz?rz:0;
+  var rg=recReg(R,P,h,segs,dm,pdw+rz),tubo=m+drops+pdo+rzo+rg.extra,cab,brk,label,ob=false,oc=false,ct="",cn="",ch=3;   // rg: registros de los tramos largos (su desvío a la luz suma tubo)
+  var tw=tubo+mw+(pdw-pdo)+(rz-rzo)+fsum;      // lo que recorre el cable: el tubo propio y el que comparte con otros circuitos
   if(kind==="luz"){cab="14";brk="15";label="Luces"}
   else if(kind==="toma"){cab="12";brk="20";label="Tomas"}
   else{
@@ -262,23 +321,22 @@ function recMake(R,P,kind,pn,h,root,boxes,leaves,n,ov){
     if(ov.ct){ct=ov.ct;cn=ov.cn||"";ch=ov.ch||3}
   }
   var c={name:"C"+n,n:n,kind:kind,h:h,panel:pn.ref,pid:pn.id,label:label,cab:cab,brk:brk,col:REC_COL[(n-1)%REC_COL.length],
-    refs:recRefs(todos),sal:todos.length,m:m,drops:drops,nd:nd,pd:pd,rz:rz,tubo:tubo,segs:segs,reg:rg.list,
+    refs:recRefs(todos),sal:todos.length,m:m,drops:drops,nd:nd,pd:pdw,pdo:pdo,rz:rz,rzo:rzo,tubo:tubo,tw:tw,mw:mw,rx:rg.extra,segs:segs,reg:rg.list,
     root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
     tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
-    dm:dm,nc:nc,dia:calcDia(cab,nc)};
-  var ra=recRuns(P,recCircRuns(segs,dm,pd,rz,rg.extra));c.duc=ra.duc;c.abr=ra.abr;      // ductos (piezas de tubo) y abrazaderas de este circuito
-  todos.forEach(function(q){R.cOf[q.id]=n});
-  R.tubo+=tubo;R.sal+=c.sal;R.tuboD[c.dia]=(R.tuboD[c.dia]||0)+tubo;R.abr+=c.abr;R.abrD[c.dia]=(R.abrD[c.dia]||0)+c.abr;
+    dm:dm,nc:nc,dia:calcDia(cab,nc),ed:u.edges,rid:u.rid||[],srd:u.stubRid||{}};
+  var own=segs.filter(function(q){return!q.sh}),ra=recRuns(P,recCircRuns(own,dm,pdo,rzo,rg.extra));c.duc=ra.duc;c.abr=ra.abr;      // ductos (piezas de tubo) y abrazaderas de este circuito
+  R.sal+=c.sal;
   R.reg.nuevos+=rg.nuevos;rg.list.forEach(function(r){if(r.luz){var e=R.reg.luz[r.luz]||(R.reg.luz[r.luz]={ref:r.ref,cs:[]});if(e.cs.indexOf(c.name)<0)e.cs.push(c.name)}});
-  if(ct){var ck=ctKey(c),en=R.cabT[ck]||(R.cabT[ck]={ct:ct,cn:cn,ch:ch,cab:cab,m:0,cs:[]});en.m+=tubo;en.cs.push(c.name)}   // cable con forro: un cable por el recorrido
-  else R.cab[cab]=(R.cab[cab]||0)+tubo*3;                                                                                    // hilo suelto: tres hilos
+  if(ct){var ck=ctKey(c),en=R.cabT[ck]||(R.cabT[ck]={ct:ct,cn:cn,ch:ch,cab:cab,m:0,cs:[]});en.m+=tw;en.cs.push(c.name)}   // cable con forro: un cable por el recorrido
+  else R.cab[cab]=(R.cab[cab]||0)+tw*3;                                                                                    // hilo suelto: tres hilos
   return c;
 }
 
 /* ---------- todo el cálculo (con memoria: solo se rehace si algo cambió) ---------- */
 function recCompute(){
   var P=recPar(),views=hojaViews(),refs=computeRefs();
-  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},abr:0,abrD:{},cab:{},cabT:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[]};
+  var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},abr:0,abrD:{},cab:{},cabT:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[],tb:null,tr:{avisos:{}}};
   /* para los registros: la escala de cada hoja y las luces de techo (su caja octagonal puede servir de registro) */
   R.ppm=views.map(function(v){return v.ppm});R.lz=[];R.reg={nuevos:0,luz:{}};
   views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="luz")R.lz.push(recLoad(s,v,refs))})});
@@ -372,12 +430,18 @@ function recCompute(){
       R.circuits.push(recMake(R,P,"ded",pn,gr.h,raiz(pn,gr.h),gr.items.slice().sort(porRef),[],++n,ovDe(gr.tag)));
     });
   });
+  /* ya están las rutas: se aplican los tramos que se definieron a mano (de dónde viene cada tubo y por dónde va) y recién entonces se calculan los metros */
+  var pend=R.circuits,byN={};R.circuits=[];
+  recTramos(R,P,pend);
+  pend.forEach(function(u){byN[u.n]=u;recDms(P,u)});
+  pend.forEach(function(u){R.circuits.push(recFinish(R,P,u,byN))});
+  tbBuild(R,P);
   R.ok=R.circuits.length>0;
   return R;
 }
 var _rec={sig:"",res:null};
 function recSig(){
-  var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0)];
+  var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0),JSON.stringify(S.tr||0)];
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
     v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
@@ -462,14 +526,24 @@ function drawRecorrido(g,screen){
     var hv=hojaViews()[c.root.ph];
     tx(g,c.root.px,c.root.py+(rueda[k]&&rueda[k].length>6?58:52),"el tubo sube del tablero ("+(hv?hv.n:"otra hoja")+")",{size:12.5,fill:c.col,anchor:"middle",cls:"hand",jit:.3});
   });
+  var bandas={},kz=screen?view.k:1,cm=!!R.P.cm;
+  /* con tubo: primero los tubos (debajo de todas las líneas) */
+  if(cm)aqui.forEach(function(c){
+    var solo=F&&F.ch?F.ch:null;
+    c.segs.forEach(function(sg,si){
+      if(solo&&solo.indexOf(si)<0)return;
+      if(sg.tk&&!bandas[sg.tk]){bandas[sg.tk]=1;srand(hashStr("tb|"+sg.tk));tbDrawTube(g,R,sg,sg.tk,kz)}
+    });
+    srand(hashStr("tbx|"+c.name));tbDrawBoxes(g,R,c,kz);
+  });
   aqui.forEach(function(c){
     var solo=F&&F.ch?F.ch:null;                     // con «solo esta pieza», solo los tramos que llegan a ella
     c.segs.forEach(function(sg,si){
       if(solo&&solo.indexOf(si)<0)return;
       srand(hashStr(c.name+"|"+si));
-      var pts=[];
-      for(var k=0;k<sg.pts.length-1;k++){
-        var a=sg.pts[k],b=sg.pts[k+1],s=lp(a[0],a[1],b[0],b[1],.45,0);
+      var pts=[],lane=tbLanePts(sg);        // si va con otros circuitos por el mismo tubo, cada uno en su carril y en su orden
+      for(var k=0;k<lane.length-1;k++){
+        var a=lane[k],b=lane[k+1],s=lp(a[0],a[1],b[0],b[1],.45,0);
         pts=pts.concat(k?s.slice(1):s);
       }
       var p=pen(g,pts,c.col,(sg.leaf?1.8:2.5)+(F?1:0),F?.95:.82);     // lo filtrado se ve un poco más grueso
@@ -634,6 +708,7 @@ function openRec(){
     ]));
     if(P.show&&LAY.hide.rec)kids.push(h("p",{class:"fine"},["Ahora está oculto en Capas, solo en pantalla: en el PDF sí sale. ",
       mkBtn("Mostrarlo","mini",function(){LAY.hide.rec=0;saveLayers();layersUI();render();recUI();openRec()})]));
+    kids.push(tbModoRow(openRec));
     kids.push(h("div",{class:"sec",text:"Circuitos (directorio del tablero)"}));
     R.circuits.forEach(function(c){
       var hv=hojaViews()[c.h];
@@ -654,6 +729,7 @@ function openRec(){
     /* ductos (piezas de tubo) y abrazaderas de todo el plano; la Lista suma además el margen */
     var dTot=Math.ceil(R.tubo/tuboL()-1e-9);
     kids.push(h("p",{class:"fine rda",text:"Ductos y abrazaderas: "+dTot+(dTot===1?" ducto":" ductos")+" de "+tuboLTxt()+" m"+(P.ab>0?" y "+Math.round(R.abr)+" abrazaderas (cada tubo lleva "+P.abm+" como mínimo y hay una cada "+recNum(P.ab)+" m; cada tramo de tubo y cada bajada se cuenta aparte)":" (abrazaderas apagadas)")+". La Lista suma además el "+S.par.mar+" % de margen."}));
+    tbSecciones(R,P,kids);
     /* registros: en qué tramos largos hacen falta y de dónde salen (la caja de una luz cercana o una caja nueva) */
     if(P.rg>0){
       var rl=Object.keys(R.reg.luz).map(function(k){return R.reg.luz[k].ref}),rp=[];
@@ -677,7 +753,8 @@ function openRec(){
   kids.push(h("div",{class:"rgrid"},[
     numField("Largo de cada tubo","tl",2,.5,12,"m"),
     numField("Abrazadera cada","ab",1,0,3,"m, 0 = no contar",false,.1),
-    numField("Mínimo por tubo","abm",2,1,6,"abrazaderas",true)
+    numField("Mínimo por tubo","abm",2,1,6,"abrazaderas",true),
+    numField("Tornillos por abrazadera","tn",1,0,4,"",true)
   ]));
   kids.push(h("div",{class:"vrow rpiso"},[h("span",{text:"Las tomas llegan por"}),
     mkBtn("Techo",P.piso?"":"on",function(){recSet("pt","t",true)}),mkBtn("Piso",P.piso?"on":"",function(){recSet("pt","p",true)})]));
