@@ -117,7 +117,8 @@ function dzListUI(box,items,o){
     var tin=h("input",{type:"text",inputmode:"decimal",class:"num sdk","aria-label":"Refilado de la lámina en milímetros (lo que se recorta en total)"});tin.value=String(dzTrim());
     tin.addEventListener("change",function(){var v=parseFloat(String(tin.value).replace(",","."));if(isFinite(v)&&v>=0&&v<=40){dzTrimSet(v);draw()}else tin.value=String(dzTrim())});
     bar.appendChild(h("label",{class:"dzk"},["Refilado (mm)",tin]));
-    bar.appendChild(mkTog("Tornillería",dzTornOn(),function(){dzTornSet(!dzTornOn());draw()},"Sumar a los herrajes los tornillos que salen de donde se tocan las piezas del mueble armado"));
+    bar.appendChild(mkTog("Tornillería",dzTornOn(),function(){dzTornSet(!dzTornOn());draw();dzvRedrawAll()},"Sumar a los herrajes los tornillos que salen de donde se tocan las piezas del mueble armado"));
+    if(dzTornOn())bar.appendChild(mkSeg("Unión",[["conf","Confirmat","Tornillos confirmat: van por la cara de una pieza hasta el canto de la otra"],["mini","Minifix + tarugo","Tambor Ø15 y perno, con un tarugo entre cada dos: se arma y se desarma"]],dzUnion(),function(u){dzUnionSet(u);draw();dzvRedrawAll()}));
     bar.appendChild(dzGuiaBtn());
     bar.appendChild(mkBtn("Materiales y precios","",function(){matOpen()},"Abrir la biblioteca de materiales con sus precios"));
     if(G.groups.some(function(g){return g.band>0}))bar.appendChild(mkBtn("Canto: delgado "+dzOptNum(matCn("d").e)+" mm · grueso "+dzOptNum(matCn("g").e)+" mm","",function(){matCantoSheet(draw)},"Cambiar a qué equivale el canto delgado y el grueso"));

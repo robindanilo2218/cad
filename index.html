@@ -4720,13 +4720,23 @@ function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.a
    Se miran los pares de piezas que se tocan. La más delgada en el sentido del contacto es la que se atornilla «por la cara»; la otra recibe el tornillo por su canto.
    Los puntos van a lo largo de la línea de contacto: a 40 mm de las puntas y como máximo cada 250 mm (uno solo si la línea mide menos de 100 mm). Las puertas no se atornillan al mueble
    (van con bisagras); el frente del cajón sí se atornilla a su caja. El vidrio y el espejo no llevan tornillos.
-   Devuelve {pts: {fila: [{u,v,k,s}]}, tot: {tipo: cantidad}, n}: u y v en las medidas de la pieza (largo y ancho, como en su dibujo), s = 1 si el tornillo entra por el canto. */
-var DZ_TORN={conf:"Tornillo confirmat 7 × 50",caj:"Tornillo 4 × 30 (cajón)",tras:"Clavo o tornillo 3 × 16 (trasera)",mad:"Tornillo para madera 5 × 60",cla:"Clavillo o punta de 2″ (tapajuntas y topes)"},DZ_TORNK=["conf","caj","tras","cla","mad"],DZ_SKEY=KEY+"-dzs",dzSV=null;
+   Devuelve {pts: {fila: [{u,v,k,s}]}, tot: {tipo: cantidad}, n}: u y v en las medidas de la pieza (largo y ancho, como en su dibujo), s = 1 si el tornillo entra por el canto, s = 2 si es el tambor Ø15 del minifix (va en la cara, a 34 mm del canto).
+   Con la unión «minifix + tarugo» los empalmes de tablero contra tablero llevan minifix (el perno en la cara de una pieza, el tambor y el hueco del perno en la otra) y un tarugo entre cada dos minifix. */
+var DZ_TORN={conf:"Tornillo confirmat 7 × 50",caj:"Tornillo 4 × 30 (cajón)",tras:"Clavo o tornillo 3 × 16 (trasera)",mad:"Tornillo para madera 5 × 60",cla:"Clavillo o punta de 2″ (tapajuntas y topes)",mini:"Minifix (tambor Ø15 + perno)",tar:"Tarugo de madera Ø8 × 30"},
+    DZ_TORNK=["conf","mini","tar","caj","tras","cla","mad"],
+    DZ_TORNT={mini:"Tambor Ø15 × 12 a 34 mm del canto, por la cara que menos se vea; el perno va en la cara de la otra pieza",tar:"Ø8: 15 mm dentro de cada pieza"},
+    DZ_SKEY=KEY+"-dzs",dzSV=null,DZ_JKEY=KEY+"-dzj",dzJV=null;
 function dzTornOn(){if(dzSV==null){try{dzSV=localStorage.getItem(DZ_SKEY)==="0"?0:1}catch(_){dzSV=1}}return!!dzSV}
 function dzTornSet(on){dzSV=on?1:0;try{localStorage.setItem(DZ_SKEY,on?"1":"0")}catch(_){}}
+/* la unión de las piezas de tablero: «conf» = tornillos confirmat (lo de siempre), «mini» = minifix con tarugos entre uno y otro */
+function dzUnion(){if(dzJV==null){try{dzJV=localStorage.getItem(DZ_JKEY)==="mini"?"mini":"conf"}catch(_){dzJV="conf"}}return dzJV}
+function dzUnionSet(u){dzJV=u==="mini"?"mini":"conf";try{localStorage.setItem(DZ_JKEY,dzJV)}catch(_){}}
 function dzTnN(L){return L<100?1:Math.max(2,Math.ceil((L-80)/250)+1)}
+/* minifix: uno solo si la línea mide menos de 160; si no, a 50 mm de las puntas y como máximo cada 250 mm (los tarugos van entre dos minifix) */
+function dzMfN(L){return L<160?1:Math.max(2,Math.ceil((L-100)/250)+1)}
 function dzTn(res){
-  if(res._tn)return res._tn;
+  var jn=dzUnion();
+  if(res._tn&&res._tj===jn)return res._tn;
   var B=dzBoxes(res),bx=B.boxes,n=bx.length,out={pts:{},tot:{},n:0},AX=["x","y","z"],i,j,k;
   function ok(b){return b.m!=="vid"&&b.m!=="esp"}
   function loc(b,P){var o=b.o;return[P[o.charAt(0)]-b[o.charAt(0)+"1"],P[o.charAt(1)]-b[o.charAt(1)+"1"]]}
@@ -4734,7 +4744,7 @@ function dzTn(res){
     var a=bx[i],b=bx[j];
     if(!ok(a)||!ok(b)||(a.fr&&b.fr)||(a.fr&&b.m!=="caja")||(b.fr&&a.m!=="caja"))continue;
     for(k=0;k<3;k++){
-      var nx=AX[k],t1=AX[(k+1)%3],t2=AX[(k+2)%3],cp,p1,q1,p2,q2,ea,eb,A,Bb,L1,L2,lg,sh,p,q,mid,m,kind,np,P,pa,pb,q0,tA;
+      var nx=AX[k],t1=AX[(k+1)%3],t2=AX[(k+2)%3],cp,p1,q1,p2,q2,ea,eb,A,Bb,L1,L2,lg,sh,p,q,mid,m,kind,np,P,pa,pb,q0,tA,mf,its,ca;
       if(Math.abs(a[nx+"2"]-b[nx+"1"])<=.6)cp=a[nx+"2"];else if(Math.abs(b[nx+"2"]-a[nx+"1"])<=.6)cp=b[nx+"2"];else continue;
       p1=Math.max(a[t1+"1"],b[t1+"1"]);q1=Math.min(a[t1+"2"],b[t1+"2"]);p2=Math.max(a[t2+"1"],b[t2+"1"]);q2=Math.min(a[t2+"2"],b[t2+"2"]);
       L1=q1-p1;L2=q2-p2;
@@ -4745,23 +4755,46 @@ function dzTn(res){
       if(Bb.o.charAt(2)===nx)continue;                      // la otra descansa de plano
       if(L1>=L2){lg=t1;sh=t2;p=p1;q=q1;mid=(p2+q2)/2}else{lg=t2;sh=t1;p=p2;q=q2;mid=(p1+q1)/2}
       kind=tA<=6?"tras":((tA<=15&&a.m==="mad"&&b.m==="mad")?"cla":((a.m==="caja"||b.m==="caja"||a.fr||b.fr)?"caj":((a.m==="mad"||b.m==="mad")?"mad":"conf")));
-      np=dzTnN(q-p);
-      out.tot[kind]=(out.tot[kind]||0)+np;out.n+=np;
-      for(m=0;m<np;m++){
-        P={};P[nx]=cp;P[sh]=mid;P[lg]=np===1?(p+q)/2:p+40+(q-p-80)*m/(np-1);
-        if(A.ci===0){pa=loc(A,P);(out.pts[A.ri]=out.pts[A.ri]||[]).push({u:pa[0],v:pa[1],k:kind,s:A.o.charAt(2)===nx?0:1})}
-        if(Bb.ci===0){pb=loc(Bb,P);(out.pts[Bb.ri]=out.pts[Bb.ri]||[]).push({u:pb[0],v:pb[1],k:kind,s:1})}
+      mf=kind==="conf"&&jn==="mini"&&A.o.charAt(2)===nx&&Bb.o.charAt(2)===sh&&Math.max(ea,eb)>=60&&q-p>=60;
+      its=[];
+      if(mf){
+        np=dzMfN(q-p);
+        for(m=0;m<np;m++)its.push({kd:"mini",at:np===1?(p+q)/2:p+50+(q-p-100)*m/(np-1),cam:1});
+        for(m=0;m<np-1;m++)its.push({kd:"tar",at:p+50+(q-p-100)*(m+.5)/(np-1)});
+      }else{
+        np=dzTnN(q-p);
+        for(m=0;m<np;m++)its.push({kd:kind,at:np===1?(p+q)/2:p+40+(q-p-80)*m/(np-1)});
       }
+      its.forEach(function(it){
+        P={};P[nx]=cp;P[sh]=mid;P[lg]=it.at;
+        out.tot[it.kd]=(out.tot[it.kd]||0)+1;out.n++;
+        if(A.ci===0){pa=loc(A,P);(out.pts[A.ri]=out.pts[A.ri]||[]).push({u:pa[0],v:pa[1],k:it.kd,s:A.o.charAt(2)===nx?0:1})}
+        if(Bb.ci===0){
+          pb=loc(Bb,P);(out.pts[Bb.ri]=out.pts[Bb.ri]||[]).push({u:pb[0],v:pb[1],k:it.kd,s:1});
+          if(it.cam){ca={};ca[nx]=Math.abs(Bb[nx+"1"]-cp)<=.6?cp+34:cp-34;ca[sh]=mid;ca[lg]=it.at;pb=loc(Bb,ca);out.pts[Bb.ri].push({u:pb[0],v:pb[1],k:it.kd,s:2})}
+        }
+      });
     }
   }
-  res._tn=out;
+  res._tn=out;res._tj=jn;
   return out;
 }
 /* las filas de tornillería para la lista de herrajes */
 function dzTnRows(res){
   if(!dzTornOn()||!res.rows.some(function(r){return r.o}))return[];
   var t=dzTn(res).tot,out=[];
-  DZ_TORNK.forEach(function(k){if(t[k]>0)out.push({n:DZ_TORN[k],q:t[k],u:"pza",nt:""})});
+  DZ_TORNK.forEach(function(k){if(t[k]>0)out.push({n:DZ_TORN[k],q:t[k],u:k==="mini"?"juego":"pza",nt:DZ_TORNT[k]||""})});
+  return out;
+}
+/* los taladros de UNA pieza para minifix y tarugos, en palabras (vacío si no lleva) */
+function dzTnTal(pts){
+  var c={},out=[];
+  (pts||[]).forEach(function(q){if(q.k==="mini"||q.k==="tar"){var key=q.k+q.s;c[key]=(c[key]||0)+1}});
+  if(c.mini2)out.push(c.mini2+" × tambor Ø15 × 12 en la cara que menos se vea, a 34 mm del canto");
+  if(c.mini1)out.push(c.mini1+" × Ø8 × 34 en el canto, para el perno");
+  if(c.mini0)out.push(c.mini0+" × Ø5 × 12 en la cara, para el perno");
+  if(c.tar1)out.push(c.tar1+" × Ø8 × 16 en el canto, para tarugo");
+  if(c.tar0)out.push(c.tar0+" × Ø8 × 16 en la cara, para tarugo");
   return out;
 }
 
@@ -5156,7 +5189,12 @@ function simAiText(){
      y los frentes de cajón quedan delante (y < 0). */
 var DZV_VIEWS=[["hoja","Armado y vistas"],["iso","Isométrica"],["pie","Piezas"],["top","Arriba"],["fre","Frente"],["der","Derecha"],["izq","Izquierda"],["atr","Atrás"],["bot","Abajo"],["tab","Tablero"]];
 var DZV_NAME={top:"Arriba",bot:"Abajo",fre:"Frente",atr:"Atrás",izq:"Izquierda",der:"Derecha"};
-var DZV_ST={v:"hoja",fr:"auto",dims:1,nums:1,sel:-1,key:"",cm:"mat",m:1};
+var DZV_ST={v:"hoja",fr:"auto",dims:1,nums:1,sel:-1,key:"",cm:"mat",m:1},DZV_LIVE=[];
+/* vuelve a dibujar los paneles de vistas que estén a la vista (lo usan la tornillería y la unión, que cambian los puntos de cada pieza) */
+function dzvRedrawAll(){
+  DZV_LIVE=DZV_LIVE.filter(function(o){return o.wrap&&document.body.contains(o.wrap)});
+  DZV_LIVE.forEach(function(o){o.redraw()});
+}
 var DZV_PAL={mel:"#f3eee4",mdf:"#dccaa6",caja:"#ebdfc7",mad:"#d9b680",vid:"#bfe3f2",esp:"#d5e5ee",tab:"#ecdcc0"};
 var DZV_PC=["#f6c9e6","#bfe0f7","#fde3ac","#cdeccc","#e6d0f4","#fbd2c2","#cad9f8","#ebe6a8","#c2eae2","#f7cbd5","#dcdcdc","#ffdba6"];
 var DZV_FR={ghost:"Puertas: transparentes",on:"Puertas: puestas",off:"Puertas: quitadas"};
@@ -5433,13 +5471,21 @@ function dzvCell(g,row,ri,R,o){
   if(rig)dzpLn(g,x+w-ins,y+ins,x+w-ins,y+hh-ins,cc,cw);
   /* puntos de tornillería: hueco = por la cara, lleno = por el canto */
   (o.pts||[]).forEach(function(q){
-    var fx=o.rot?q.v/row.a:q.u/row.l,fy=o.rot?q.u/row.l:q.v/row.a,px=x+clamp(fx,0,1)*w,py=y+clamp(fy,0,1)*hh;
-    if(q.s){
+    var fx=o.rot?q.v/row.a:q.u/row.l,fy=o.rot?q.u/row.l:q.v/row.a,px=x+clamp(fx,0,1)*w,py=y+clamp(fy,0,1)*hh,cm=q.k==="mini"?"#0f766e":(q.k==="tar"?"#b45309":null),rc;
+    if(q.s===2){
+      /* tambor del minifix: Ø15 a escala (con un mínimo para que se vea) */
+      rc=clamp(7.5*k,3.2,8);px=clamp(px,x+rc,x+w-rc);py=clamp(py,y+rc,y+hh-rc);
+      el(g,"circle",{cx:f1(px),cy:f1(py),r:f1(rc),fill:"#ccfbf1",stroke:cm,"stroke-width":1.1,"pointer-events":"none"});
+      dzpLn(g,px-rc*.55,py,px+rc*.55,py,cm,1);
+    }else if(q.s){
       px=clamp(px,x+3,x+w-3);py=clamp(py,y+3,y+hh-3);
-      el(g,"circle",{cx:f1(px),cy:f1(py),r:2,fill:"#7c3f0a","pointer-events":"none"});
+      if(q.k==="tar")el(g,"rect",{x:f1(px-2),y:f1(py-2),width:4,height:4,fill:cm,"pointer-events":"none"});
+      else el(g,"circle",{cx:f1(px),cy:f1(py),r:2,fill:cm||"#7c3f0a","pointer-events":"none"});
+    }else if(q.k==="tar"){
+      el(g,"rect",{x:f1(px-2.6),y:f1(py-2.6),width:5.2,height:5.2,fill:"#fff",stroke:cm,"stroke-width":1.1,"pointer-events":"none"});
     }else{
-      el(g,"circle",{cx:f1(px),cy:f1(py),r:2.7,fill:"#fff",stroke:"#1b2a63","stroke-width":1.1,"pointer-events":"none"});
-      el(g,"circle",{cx:f1(px),cy:f1(py),r:.8,fill:"#1b2a63","pointer-events":"none"});
+      el(g,"circle",{cx:f1(px),cy:f1(py),r:2.7,fill:"#fff",stroke:cm||"#1b2a63","stroke-width":1.1,"pointer-events":"none"});
+      el(g,"circle",{cx:f1(px),cy:f1(py),r:.8,fill:cm||"#1b2a63","pointer-events":"none"});
     }
   });
   /* medidas sobre sus lados */
@@ -5498,6 +5544,7 @@ function dzvLegend(g,res,R,o){
 function dzvNotas(g,res,R){
   var L=[],t=dzTornOn()?dzTn(res).tot:{},fs=10.5,lh=14.5,mw=R.w-6,i,max=Math.max(1,Math.floor((R.h-22)/lh));
   DZ_TORNK.forEach(function(k){if(t[k]>0)L.push("• "+t[k]+" · "+DZ_TORN[k])});
+  if((t.mini||0)>0)L.push("  tambor a 34 mm del canto; puntas a 50 mm del extremo");
   res.hw.forEach(function(x){L.push("• "+x.q+" "+x.u+" · "+x.n)});
   tx(g,R.x+2,R.y+13,"Tornillería y herrajes",{size:13.5,cls:"hand",fill:RED,jit:0});
   if(!L.length){tx(g,R.x+2,R.y+36,"Sin herrajes en este mueble.",{size:fs,fill:"#55607f",jit:0});return}
@@ -5578,7 +5625,7 @@ function dzvPagina(g,pg,i,P){
   }else{
     tema="Piezas, medidas y tornillería"+(pg.part?" ("+pg.part+")":"");
     dzvPiezas(g,B,res,{x:R.x,y:R.y,w:R.w,h:R.h-22},{rows:pg.rows,cm:"mat",nums:1,sel:-1});
-    tx(g,R.x+4,R.y+R.h-4,"Naranja = canto (más grueso = canto grueso) · ○ tornillo por la cara · ● tornillo por el canto · medidas en "+dzUnitLab(),{size:12,fill:"#55607f",jit:0});
+    tx(g,R.x+4,R.y+R.h-4,"Naranja = canto (más grueso = canto grueso) · ○ tornillo por la cara · ● tornillo por el canto"+(dzUnion()==="mini"&&dzTornOn()?" · verde: minifix (círculo grande = tambor) · □ tarugo":"")+" · medidas en "+dzUnitLab(),{size:12,fill:"#55607f",jit:0});
   }
   sub=d?"Ancho "+dzFmt(d.an)+" × fondo "+dzFmt(d.fo)+" × alto "+dzFmt(d.al)+" "+dzUnit():"";
   dzvCajetin(g,cx,cy+ch-cab,cw,cab,{mueble:m.name||"Mueble",sub:sub,tema:tema,fecha:dzpFe(),obra:dzpOb(),pzs:res.rows.reduce(function(a,r){return a+r.q},0)+(m.n>1?" (×"+m.n+" iguales)":""),esc:esc,hoja:(i+1)+" de "+P.length});
@@ -5596,7 +5643,7 @@ function dzvMue(items){
 }
 /* para saber si el PDF guardado sigue sirviendo: cambia con las piezas, sus lugares, sus colores y la tornillería */
 function dzvSig(mue){
-  return cpHash(JSON.stringify((mue||[]).map(function(m){return[m.name,m.n,dzTornOn()?1:0,m.res.rows.map(function(r){return[r.n,r.q,r.l,r.a,r.e,r.o,r.fx,r.fy,r.fz,r.fr,r.cl,r.ca,r.ct,r.mt&&r.mt.c,r.mt&&r.mt.n]})]})));
+  return cpHash(JSON.stringify((mue||[]).map(function(m){return[m.name,m.n,dzTornOn()?1:0,dzUnion(),m.res.rows.map(function(r){return[r.n,r.q,r.l,r.a,r.e,r.o,r.fx,r.fy,r.fz,r.fr,r.cl,r.ca,r.ct,r.mt&&r.mt.c,r.mt&&r.mt.n]})]})));
 }
 /* las hojas de los muebles para el PDF: por cada uno, el armado con sus vistas y las piezas con medidas y tornillos */
 function dzvPaginas(mue){
@@ -5898,7 +5945,7 @@ function dzvPanel(box,ctx){
       var n=res.rows.length,cols=narrow?2:4,rowsN=Math.ceil(n/cols),cwv=narrow?520:1000,hh=rowsN*(narrow?200:190)+10,sv=svgOf(cwv,hh,"pie"),gg=el(sv,"g",{}),pp;
       sv.setAttribute("aria-label","Cada pieza con sus medidas");
       dzvPiezas(gg,B,res,{x:6,y:5,w:cwv-12,h:hh-10},{cols:cols,sel:st.sel,nums:st.nums,cm:st.cm});
-      pp=scroll(sv,"Cada pieza con sus medidas y su canto (naranja). Los puntos son la tornillería: ○ por la cara y ● por el canto. Toca una pieza para elegirla.");
+      pp=scroll(sv,"Cada pieza con sus medidas y su canto (naranja). Los puntos son la tornillería: ○ por la cara y ● por el canto."+(dzUnion()==="mini"&&dzTornOn()?" En verde, el minifix: el círculo grande es el tambor Ø15 (a 34 mm del canto) y el punto del canto es el hueco del perno. Los cuadros son tarugos.":"")+" Toca una pieza para elegirla.");
       body.appendChild(pp[0]);if(pp[1])body.appendChild(pp[1]);
     }else if(st.v==="hoja"){
       var sv1=svgOf(1100,780,"arm"),g1=el(sv1,"g",{}),p1,ho;
@@ -5920,7 +5967,9 @@ function dzvPanel(box,ctx){
     }
     if(st.v!=="tab")dzvLista(wrap,d,st,ctx,selRow,draw);
   }
-  out.redraw=draw;
+  out.redraw=draw;out.wrap=wrap;
+  if(DZV_LIVE.length>120)DZV_LIVE.shift();
+  DZV_LIVE.push(out);
   draw();
   return out;
 }
@@ -5933,6 +5982,8 @@ function dzvLista(wrap,d,st,ctx,selRow,redraw){
     card=h("div",{class:"dzvsel"});
     card.appendChild(h("b",{text:(st.sel+1)+". "+sel.n+(sel.q>1?" ×"+sel.q:"")}));
     card.appendChild(h("small",{text:dzFmt(sel.l)+" × "+dzFmt(sel.a)+(sel.e?" × "+dzFmt(sel.e):"")+" "+dzUnit()+" · "+dzvMatName(sel)+(sel.o?(np?" · "+np+(np===1?" punto":" puntos")+" de tornillería":""):" · sin lugar en el mueble")}));
+    var tl=dzTornOn()?dzTnTal(tn.pts[st.sel]):[];
+    if(tl.length)card.appendChild(h("small",{class:"dzvtal",text:"Taladros por pieza: "+tl.join(" · ")}));
     if(ctx.mat){var mh=h("div",{class:"sdrow"});ctx.mat(sel,st.sel,mh,redraw);card.appendChild(mh)}
     var ar=h("div",{class:"sdrow"});
     if(ctx.edit)ar.appendChild(mkBtn("Editar esta pieza","on",function(){ctx.edit(sel.ix)},"Abrir esta pieza en el editor, sola"));
@@ -6223,6 +6274,53 @@ simModulo({id:"torre_refrigerador",n:"Torre para refrigerador (hueco y alacena a
   gen:{z:0,tapa:"tapa",base:false,zonas:[{t:"h",hz:1800},{t:"p",n:2,r:2}],hw:[["Ventilación (rejilla)","1","pza","Dejar aire arriba y atrás del refrigerador"]]}});
 simModulo({id:"escobero",n:"Escobero (columna de utilería)",cat:"Cocina",ancho:.4,fondo:.58,alto:2.1,
   gen:{z:100,tapa:"tapa",zonas:[{t:"p",n:1,r:3}],hw:[["Ganchos para escoba y trapeador","3","pza"]]}});
+/* el nicho del lavavajillas: dos laterales y dos travesaños que sostienen la cubierta. Adentro caben 60 cm de ancho, 82 a 85 de alto y 55 de fondo; sin base ni trasera, el equipo va directo al piso */
+simModulo({id:"nicho_lavavajillas",n:"Nicho para lavavajillas (hueco de 60 cm)",cat:"Cocina",ancho:.636,fondo:.58,alto:.86,
+  dz:function(){return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("z","Alto del zócalo del frente","l","100"),simDzP("hv","Ancho de los travesaños","l","80")],
+    piezas:[
+      simDzZ("Lateral","2","al","fo","e","mel",1,0,"Taladro de 60 mm junto a la pared para mangueras y cable (en un lateral)",{o:"zyx",x:"i*(an-e)",y:"0",z:"0"}),
+      simDzZ("Travesaño del frente","1","an-2*e","hv","e","mel",1,0,"Sostiene la cubierta; el equipo se fija a ella con escuadras",{o:"xyz",x:"e",y:"0",z:"al-e"}),
+      simDzZ("Travesaño de atrás","1","an-2*e","hv","e","mel",0,0,"",{o:"xyz",x:"e",y:"fo-hv",z:"al-e"}),
+      simDzZ("Zócalo del lavavajillas","si(z>0,1,0)","an-2*e","z","e","mel",1,0,"Tapa el zócalo del equipo; va 5 cm hacia adentro como los demás",{o:"xzy",x:"e",y:"50",z:"0"})],
+    herrajes:[simDzH("Lavavajillas de empotrar de 60 cm","1","pza","Hueco: 600 ancho × 820 a 850 alto × 550 fondo; mide el equipo antes de cortar"),
+      simDzH("Escuadras para fijar el equipo","2","pza","A la cubierta, por arriba"),simDzH("Toma de agua y desagüe","1","juego","Van dentro del mueble de al lado")],
+    materiales:[SIM_M18]}}});
+/* la cubierta (encimera) con su salpicadero: va sobre los muebles bajos, a 86 cm del piso */
+simModulo({id:"cubierta_cocina",n:"Cubierta de cocina (encimera con salpicadero)",cat:"Cocina",ancho:1.8,fondo:.62,alto:.138,col:1,
+  dz:function(){return{
+    param:[simDzP("et","Grueso de la cubierta","l","38"),simDzP("es","Grueso del salpicadero","l","18"),simDzP("hs","Alto del salpicadero","l","al-et")],
+    piezas:[
+      simDzZ("Cubierta","1","an","fo","et","tab",1,2,"Canto al frente y a los extremos; los cortes de tarja y estufa, con su plantilla",{o:"xyz",x:"0",y:"0",z:"0",ct:"g"}),
+      simDzZ("Salpicadero","si(hs>0,1,0)","an","hs","es","tab",1,2,"Se pega o atornilla detrás de la cubierta y se sella con silicón",{o:"xzy",x:"0",y:"fo-es",z:"et"})],
+    herrajes:[simDzH("Escuadras para fijar la cubierta","2*ceil(an/600)+2","pza","A los muebles de abajo"),simDzH("Silicón para sellar el salpicadero","1","tubo","También junto a la tarja")],
+    materiales:[{k:"tab",n:"Tablero de la cubierta",h:[2440,1220]}]}}});
+/* el aéreo esquinero en L: dos brazos de 33 cm que se juntan en la esquina; cada brazo lleva su puerta en la cara de adentro de la L */
+simModulo({id:"aereo_esquinero_l",n:"Aéreo esquinero en L (dos puertas)",cat:"Cocina",ancho:.6,fondo:.6,alto:.7,col:1,
+  dz:function(){return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("pr","Fondo de cada brazo","l","330"),simDzP("h","Holgura de las puertas","l","3"),simDzP("zm","Altura de la repisa","l","al/2")],
+    piezas:[
+      simDzZ("Base del brazo largo","1","an-2*e","pr-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"fo-pr",z:"0"}),
+      simDzZ("Base del brazo corto","1","pr-e","fo-pr-e","e","mel",1,0,"",{o:"xyz",x:"an-pr",y:"e",z:"0"}),
+      simDzZ("Tapa del brazo largo","1","an-2*e","pr-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"fo-pr",z:"al-e"}),
+      simDzZ("Tapa del brazo corto","1","pr-e","fo-pr-e","e","mel",1,0,"",{o:"xyz",x:"an-pr",y:"e",z:"al-e"}),
+      simDzZ("Lateral del extremo largo","1","al","pr-ef","e","mel",1,0,"",{o:"zyx",x:"0",y:"fo-pr",z:"0"}),
+      simDzZ("Lateral del lado de la pared","1","al","fo-ef","e","mel",1,0,"",{o:"zyx",x:"an-e",y:"0",z:"0"}),
+      simDzZ("Lateral del extremo corto","1","al","pr-e","e","mel",1,0,"",{o:"zxy",x:"an-pr",y:"0",z:"0"}),
+      simDzZ("Trasera","1","al","an","ef","mdf",0,0,"",{o:"zxy",x:"0",y:"fo-ef",z:"0"}),
+      simDzZ("Repisa del brazo largo","1","an-2*e","pr-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"fo-pr",z:"zm"}),
+      simDzZ("Repisa del brazo corto","1","pr-e","fo-pr-e","e","mel",1,0,"",{o:"xyz",x:"an-pr",y:"e",z:"zm"}),
+      simDzZ("Puerta del brazo largo","1","al-2*h","an-pr-2*h-e","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h",y:"fo-pr-e",z:"h",fr:1,ct:"g",bs:simBisF("al-2*h")}),
+      simDzZ("Puerta del brazo corto","1","al-2*h","fo-pr-2*h","e","mel",2,2,"Canto en los cuatro lados",{o:"zyx",x:"an-pr-e",y:"h",z:"h",fr:1,ct:"g",bs:simBisF("al-2*h")})],
+    herrajes:[simDzH("Bisagras","2*"+simBisF("al-2*h")),simDzH("Jaladeras","2"),simDzH("Soportes de repisa","8"),simDzH("Herrajes para colgar","2","pza","Cargan mucho: usa los de 40 kg y fíjalos a muro o a un taco")],
+    materiales:[SIM_M18,SIM_M6]}}});
+/* el rincón ciego: un mueble de 90 con la puerta de un solo lado (la otra mitad queda detrás del mueble de la esquina); adentro va el herraje de esquina */
+simModulo({id:"bajo_rincon_ciego",n:"Bajo de rincón ciego (con herraje de esquina)",cat:"Cocina",ancho:.9,fondo:.58,alto:.86,
+  gen:{z:100,tapa:"trav",zonas:[{t:"h"}],
+    pa:[["h","Holgura de la puerta","l","3"],["wp","Ancho de la puerta","l","450"]],
+    pz:[simDzZ("Puerta","1","al-z-h","wp-2*h","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h",y:"-e",z:"z+h/2",fr:1,ct:"g",bs:simBisF("al-z-h")}),
+      simDzZ("Frente fijo del lado ciego","1","al-z-h","an-wp-h","e","mel",2,2,"Va fijo: lo tapa el mueble de la esquina",{o:"zxy",x:"wp",y:"-e",z:"z+h/2",fr:1,ct:"g"})],
+    hw:[["Bisagras",simBisF("al-z-h")],["Jaladeras","1"],["Herraje de esquina extraíble","1","pza","Carrusel o Magic Corner: elígelo antes de cortar, define el ancho de la puerta"]]}});
 /* ---------- CLOSET ---------- */
 simModulo({id:"closet_colgador",n:"Módulo colgador (barra para ropa)",cat:"Closet",ancho:.8,fondo:.55,alto:2.2,
   gen:{z:0,tapa:"tapa",zonas:[{t:"h",r:1}],hw:[["Barra para colgar ropa","1","pza","Cortarla al ancho interior"],["Soportes de la barra","2"]]}});
@@ -6236,6 +6334,41 @@ simModulo({id:"zapatero_abierto",n:"Zapatero abierto",cat:"Closet",ancho:.8,fond
   gen:{z:0,tapa:"tapa",zonas:[{t:"h",r:4}]}});
 simModulo({id:"maletero",n:"Maletero (sobre el closet)",cat:"Closet",ancho:1.2,fondo:.55,alto:.6,col:1,
   gen:{z:0,col:1,tapa:"tapa",zonas:[{t:"p",n:"si(an>800,3,2)",r:1}]}});
+/* el closet combinado: a un lado el colgador y al otro cajones y repisas, con el maletero arriba. Un divisor central parte el mueble y el frente se parte en la mitad del divisor */
+simModulo({id:"closet_combinado",n:"Closet combinado (colgador, cajones y maletero)",cat:"Closet",ancho:2,fondo:.6,alto:2.4,
+  dz:function(){
+    var WB="(an-3*e-wa)",XA="(e+wa+e/2)",ZB="(z+h+(hf-hc+ef)/2)",ZB2="(z+h+(hf-hc-ef)/2)";
+    return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Alto del zócalo","l","100"),simDzP("h","Holgura de las puertas","l","3"),
+      simDzP("hm","Alto del maletero","l","500"),simDzP("hz","Alto del hueco de los cajones","l","650"),simDzP("nc","Cajones","n","3"),simDzP("nr","Repisas del lado de cajones","n","3"),
+      simDzP("wa","Ancho del hueco del colgador","l","round((an-3*e)/2)"),simDzP("na","Puertas del colgador","n","si(wa>650,2,1)"),simDzP("nb","Puertas del lado de cajones","n","si(an-3*e-wa>650,2,1)"),
+      simDzP("nm","Puertas del maletero","n","si(an>1500,3,2)"),simDzP("zs","Dónde empieza el maletero","l","al-hm-2*e"),
+      simDzP("hf","Alto de cada frente de cajón","l","(hz+3*e/2-(nc+1)*h)/nc"),simDzP("hc","Alto de la caja del cajón","l","hf-40"),
+      simDzP("ec","Espesor de la caja del cajón","l","15"),simDzP("cr","Largo de la corredera","l","max(250,floor((fo-ef-40)/50)*50)"),
+      simDzP("fl","Alto de puertas del colgador","l","zs-z+e/2-h"),simDzP("fb","Alto de puertas sobre cajones","l","zs-z-hz-e-h"),simDzP("fu","Alto de puertas del maletero","l","al-zs-e/2-h")],
+    piezas:[
+      simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0,"",{o:"zyx",x:"i*(an-e)",y:"0",z:"z"}),
+      simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"0",z:"z"}),
+      simDzZ("Tapa","1","an-2*e","fo-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"0",z:"al-e"}),
+      simDzZ("Divisor central","1","zs-z-e","fo-ef","e","mel",1,0,"",{o:"zyx",x:"e+wa",y:"0",z:"z+e"}),
+      simDzZ("Repisa del maletero","1","an-2*e","fo-ef","e","mel",1,0,"Fija: sostiene las puertas de arriba y amarra el mueble",{o:"xyz",x:"e",y:"0",z:"zs"}),
+      simDzZ("Repisa sobre los cajones","1",WB,"fo-ef","e","mel",1,0,"",{o:"xyz",x:"2*e+wa",y:"0",z:"z+e+hz"}),
+      simDzZ("Repisa del lado de cajones","nr",WB+"-2","fo-ef-20","e","mel",1,0,"",{o:"xyz",x:"2*e+wa+1",y:"20",z:"z+2*e+hz+(i+1)*(zs-z-2*e-hz-nr*e)/(nr+1)+i*e"}),
+      simDzZ("Fondo","ceil(an/1200)","al-z","an/ceil(an/1200)","ef","mdf",0,0,"Va en partes: la lámina mide 122 cm de ancho",{o:"zxy",x:"i*(an/ceil(an/1200))",y:"fo-ef",z:"z"}),
+      simDzZ("Zócalo","si(z>0,1,0)","an","z","e","mel",1,0,"",{o:"xzy",x:"0",y:"50",z:"0"}),
+      simDzZ("Puerta del colgador","na","fl","("+XA+"-3*h/2-(na-1)*h)/na","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h+i*(("+XA+"-3*h/2-(na-1)*h)/na+h)",y:"-e",z:"z+h/2",fr:1,ct:"g",bs:simBisF("fl")}),
+      simDzZ("Puerta del lado de cajones","nb","fb","(an-"+XA+"-3*h/2-(nb-1)*h)/nb","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:XA+"+h/2+i*((an-"+XA+"-3*h/2-(nb-1)*h)/nb+h)",y:"-e",z:"z+hz+3*e/2+h/2",fr:1,ct:"g",bs:simBisF("fb")}),
+      simDzZ("Puerta del maletero","nm","fu","(an-(nm+1)*h)/nm","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h+i*((an-(nm+1)*h)/nm+h)",y:"-e",z:"zs+e/2+h/2",fr:1,ct:"g",bs:simBisF("fu")}),
+      simDzZ("Frente de cajón","nc","an-"+XA+"-3*h/2","hf","e","mel",2,2,"Canto en los cuatro lados",{o:"xzy",x:XA+"+h/2",y:"-e",z:"z+h+i*(hf+h)",fr:1,ct:"g"}),
+      simDzZ("Costado de cajón","nc*2","cr","hc","ec","caja",0,0,"",{o:"yzx",x:"2*e+wa+13+(i-2*floor(i/2))*("+WB+"-26-ec)",y:"0",z:ZB+"+floor(i/2)*(hf+h)"}),
+      simDzZ("Frente y trasera de caja","nc*2",WB+"-26-2*ec","hc","ec","caja",0,0,"",{o:"xzy",x:"2*e+wa+13+ec",y:"(i-2*floor(i/2))*(cr-ec)",z:ZB+"+floor(i/2)*(hf+h)"}),
+      simDzZ("Fondo de cajón","nc","cr",WB+"-26","ef","mdf",0,0,"",{o:"yxz",x:"2*e+wa+13",y:"0",z:ZB2+"+i*(hf+h)"})],
+    herrajes:[simDzH("Bisagras (colgador)","na*"+simBisF("fl")),simDzH("Bisagras (lado de cajones)","nb*"+simBisF("fb")),simDzH("Bisagras (maletero)","nm*"+simBisF("fu")),
+      simDzH("Jaladeras","na+nb+nm+nc"),simDzH("Correderas (par)","nc","par"),simDzH("Barra para colgar ropa","1","pza","Cortarla al ancho del hueco del colgador"),simDzH("Soportes de la barra","2"),
+      simDzH("Soportes de repisa","nr*4"),simDzH("Patas niveladoras","si(z>0,6,0)")],
+    materiales:[SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}});
+simModulo({id:"closet_pantalonero",n:"Pantalonero extraíble (con puerta)",cat:"Closet",ancho:.5,fondo:.55,alto:1.2,
+  gen:{z:0,tapa:"tapa",zonas:[{t:"p",n:1}],hw:[["Pantalonero extraíble de barras","1","pza","Con sus guías; mide el hueco antes de comprarlo: ancho interior de 400 a 450"]]}});
 /* ---------- DORMITORIO ---------- */
 simModulo({id:"comoda",n:"Cómoda",cat:"Dormitorio",ancho:1,fondo:.45,alto:.9,
   gen:{z:80,tapa:"tapa",zonas:[{t:"c",n:4,hc:"hf-50"}]}});
@@ -6262,6 +6395,64 @@ simModulo({id:"tocador",n:"Tocador con cajón",cat:"Dormitorio",ancho:1,fondo:.4
 simModulo({id:"baul",n:"Baúl o banca con tapa",cat:"Dormitorio",ancho:1,fondo:.4,alto:.45,
   gen:{z:0,tapa:"",base:true,lid:{n:"Tapa del baúl",nt:"Con bisagras de piano"},zonas:[{t:"h"}],
     hw:[["Bisagra de piano","1","pza","Del largo de la tapa"],["Soporte de la tapa (par)","1","par"]]}});
+/* la cama de plataforma con cajones al pie: los cajones salen por el pie de la cama y el tablero del colchón va encima de todo */
+simModulo({id:"cama_cajones",n:"Cama con cajones al pie (base de plataforma)",cat:"Dormitorio",ancho:1.4,fondo:1.9,alto:.4,
+  dz:function(){
+    var ZB="(z+h+(hf-hc+ef)/2)",ZB2="(z+h+(hf-hc-ef)/2)",BX="e+floor(i/2)*(bw+e)+13";
+    return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor del fondo del cajón","l","3"),simDzP("z","Alto del zócalo","l","60"),simDzP("h","Holgura de los frentes","l","3"),
+      simDzP("nc","Cajones al pie","n","2"),simDzP("ec","Espesor de la caja del cajón","l","15"),simDzP("cr","Largo de la corredera","l","min(600,max(250,floor((fo-ef-40)/50)*50))"),
+      simDzP("ns","Travesaños de apoyo","n","2"),simDzP("bw","Ancho de cada hueco","l","(an-2*e-(nc-1)*e)/nc"),simDzP("hf","Alto de cada frente","l","al-e-z-2*h"),simDzP("hc","Alto de la caja del cajón","l","hf-50")],
+    piezas:[
+      simDzZ("Lateral","2","fo","al-e","e","mel",0,1,"",{o:"yzx",x:"i*(an-e)",y:"0",z:"0"}),
+      simDzZ("Panel del lado de la cabecera","1","an-2*e","al-e","e","mel",0,0,"Va contra el muro: sin canto",{o:"xzy",x:"e",y:"fo-e",z:"0"}),
+      simDzZ("Tapa (apoyo del colchón)","2","fo","an/2","e","mel",1,1,"Dos tableros lado a lado (la lámina mide 122 cm); ventila el colchón",{o:"yxz",x:"i*(an/2)",y:"0",z:"al-e",ct:"g"}),
+      simDzZ("Divisor entre cajones","nc-1","al-e-z","cr+20","e","mel",1,0,"",{o:"zyx",x:"e+(i+1)*bw+i*e",y:"0",z:"z"}),
+      simDzZ("Panel de fondo de los cajones","1","an-2*e","al-e-z","e","mel",0,0,"",{o:"xzy",x:"e",y:"cr+20",z:"z"}),
+      simDzZ("Travesaño de apoyo","ns","an-2*e","100","e","mel",0,0,"Sostiene el tablero del colchón",{o:"xzy",x:"e",y:"cr+20+e+(i+1)*(fo-2*e-cr-20-ns*e)/(ns+1)+i*e",z:"al-e-100"}),
+      simDzZ("Zócalo del pie","si(z>0,1,0)","an-2*e","z","e","mel",1,0,"",{o:"xzy",x:"e",y:"50",z:"0"}),
+      simDzZ("Frente de cajón","nc","(an-(nc+1)*h)/nc","hf","e","mel",2,2,"Canto en los cuatro lados",{o:"xzy",x:"h+i*((an-(nc+1)*h)/nc+h)",y:"-e",z:"z+h",fr:1,ct:"g"}),
+      simDzZ("Costado de cajón","nc*2","cr","hc","ec","caja",0,0,"",{o:"yzx",x:BX+"+(i-2*floor(i/2))*(bw-26-ec)",y:"0",z:ZB}),
+      simDzZ("Frente y trasera de caja","nc*2","bw-26-2*ec","hc","ec","caja",0,0,"",{o:"xzy",x:BX+"+ec",y:"(i-2*floor(i/2))*(cr-ec)",z:ZB}),
+      simDzZ("Fondo de cajón","nc","cr","bw-26","ef","mdf",0,0,"",{o:"yxz",x:"e+i*(bw+e)+13",y:"0",z:ZB2})],
+    herrajes:[simDzH("Correderas (par)","nc","par","De 600 mm y de 30 kg o más cada par"),simDzH("Jaladeras","nc"),simDzH("Tornillos para madera","30")],
+    materiales:[SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}});
+/* la litera: dos camas de tablillas sobre cuatro postes; la de arriba lleva baranda que pasa 16 cm o más sobre un colchón de 15, con una entrada de 50 cm para la escalera (la escalera se arma aparte) */
+simModulo({id:"litera",n:"Litera (dos camas con baranda)",cat:"Dormitorio",ancho:1,fondo:2,alto:1.7,
+  dz:function(){return{
+    param:[simDzP("e","Grueso de los largueros","l","30"),simDzP("hl","Alto de los largueros","l","150"),simDzP("ep","Grueso de los postes","l","60"),simDzP("nt","Tablillas por cama","n","12"),
+      simDzP("et","Grueso de las tablillas","l","18"),simDzP("zi","Altura de la cama de abajo","l","250"),simDzP("zs","Altura de la cama de arriba","l","1150"),simDzP("hb","Alto de la baranda","l","230"),simDzP("en","Entrada de la escalera","l","500")],
+    piezas:[
+      simDzZ("Poste","4","al","ep","ep","mad",0,0,"",{o:"zxy",x:"(i-2*floor(i/2))*(an-ep)",y:"floor(i/2)*(fo-ep)",z:"0"}),
+      simDzZ("Larguero","4","fo-2*ep","hl","e","mad",0,0,"Al largo del colchón",{o:"yzx",x:"(i-2*floor(i/2))*(an-e)",y:"ep",z:"zi+floor(i/2)*(zs-zi)"}),
+      simDzZ("Cabecero y piecero","4","an-2*ep","hl","e","mad",0,0,"",{o:"xzy",x:"ep",y:"(i-2*floor(i/2))*(fo-e)",z:"zi+floor(i/2)*(zs-zi)"}),
+      simDzZ("Listón de apoyo","4","fo-2*ep","30","30","mad",0,0,"Va por dentro del larguero y sostiene las tablillas",{o:"yxz",x:"e+(i-2*floor(i/2))*(an-2*e-30)",y:"ep",z:"zi+floor(i/2)*(zs-zi)+10"}),
+      simDzZ("Tablilla","nt*2","an-2*e","80","et","mad",0,0,"",{o:"xyz",x:"e",y:"ep+20+(i-nt*floor(i/nt))*((fo-2*ep-120)/max(nt-1,1))",z:"zi+floor(i/nt)*(zs-zi)+40"}),
+      simDzZ("Baranda larga","1","fo-2*ep","hb","18","mad",0,0,"Sube 17 cm sobre un colchón de 15 cm; la regla pide 16 como mínimo",{o:"yzx",x:"an-18",y:"ep",z:"zs+hl"}),
+      simDzZ("Baranda con entrada","2","(fo-2*ep-en)/2","hb","18","mad",0,0,"Entre las dos queda la entrada de la escalera",{o:"yzx",x:"0",y:"ep+i*((fo-2*ep-en)/2+en)",z:"zs+hl"}),
+      simDzZ("Baranda de extremo","2","an-2*ep","hb","18","mad",0,0,"",{o:"xzy",x:"ep",y:"i*(fo-18)",z:"zs+hl"})],
+    herrajes:[simDzH("Pernos largos M8 con tuerca","16","pza","Para unir largueros y cabeceros con los postes"),simDzH("Tornillos para madera","60"),simDzH("Escalera para litera","1","pza","Pieza aparte: se fija a la baranda en la entrada; peldaños a 25 cm"),simDzH("Colchón individual de 90 × 190","2","pza","Hasta 15 cm de grueso: la baranda se calcula para ese grueso")],
+    materiales:[{k:"mad",n:"Madera sólida (pino, cedro…)"}]}}});
+/* la cuna: cuatro postes, barrotes por los cuatro lados con un hueco de 55 mm como máximo (la regla de seguridad es de 60) y tablillas para el colchón de 120 × 60 */
+simModulo({id:"cuna",n:"Cuna de barrotes (colchón de 120 × 60)",cat:"Dormitorio",ancho:.7,fondo:1.3,alto:1,
+  dz:function(){return{
+    param:[simDzP("ep","Grueso de los postes","l","40"),simDzP("er","Grueso de las barandas","l","30"),simDzP("eb","Grueso de los barrotes","l","20"),simDzP("hr","Alto de las barandas","l","60"),
+      simDzP("hm","Altura del colchón al piso","l","240"),simDzP("gm","Hueco máximo entre barrotes","l","55"),simDzP("nl","Barrotes por lado largo","n","ceil((fo-2*ep-gm)/(eb+gm))"),
+      simDzP("nc","Barrotes por lado corto","n","ceil((an-2*ep-gm)/(eb+gm))"),simDzP("gl","Hueco entre barrotes largos","l","(fo-2*ep-nl*eb)/(nl+1)"),simDzP("gc","Hueco entre barrotes cortos","l","(an-2*ep-nc*eb)/(nc+1)"),
+      simDzP("nt","Tablillas del colchón","n","10"),simDzP("et","Grueso de las tablillas","l","18")],
+    piezas:[
+      simDzZ("Poste","4","al","ep","ep","mad",0,0,"Bordes redondeados y lijados; sin adornos que se puedan desprender",{o:"zxy",x:"(i-2*floor(i/2))*(an-ep)",y:"floor(i/2)*(fo-ep)",z:"0"}),
+      simDzZ("Baranda superior larga","2","fo-2*ep","hr","er","mad",0,0,"",{o:"yzx",x:"i*(an-er)",y:"ep",z:"al-hr"}),
+      simDzZ("Larguero inferior largo","2","fo-2*ep","hr","er","mad",0,0,"",{o:"yzx",x:"i*(an-er)",y:"ep",z:"hm-hr"}),
+      simDzZ("Barrote largo","nl*2","al-hr-hm","eb","eb","mad",0,0,"Entre barrotes: máximo 6 cm (por seguridad); no los separes más",{o:"zxy",x:"floor(i/nl)*(an-er)+(er-eb)/2",y:"ep+(i-nl*floor(i/nl)+1)*gl+(i-nl*floor(i/nl))*eb",z:"hm"}),
+      simDzZ("Baranda superior corta","2","an-2*ep","hr","er","mad",0,0,"",{o:"xzy",x:"ep",y:"i*(fo-er)",z:"al-hr"}),
+      simDzZ("Larguero inferior corto","2","an-2*ep","hr","er","mad",0,0,"",{o:"xzy",x:"ep",y:"i*(fo-er)",z:"hm-hr"}),
+      simDzZ("Barrote corto","nc*2","al-hr-hm","eb","eb","mad",0,0,"Entre barrotes: máximo 6 cm (por seguridad); no los separes más",{o:"zxy",x:"ep+(i-nc*floor(i/nc)+1)*gc+(i-nc*floor(i/nc))*eb",y:"floor(i/nc)*(fo-er)+(er-eb)/2",z:"hm"}),
+      simDzZ("Listón de apoyo","2","fo-2*ep","30","30","mad",0,0,"Por dentro del larguero, sostiene las tablillas",{o:"yxz",x:"er+i*(an-2*er-30)",y:"ep",z:"hm-et-30"}),
+      simDzZ("Tablilla del colchón","nt","an-2*er","80","et","mad",0,0,"",{o:"xyz",x:"er",y:"ep+20+i*((fo-2*ep-120)/max(nt-1,1))",z:"hm-et"})],
+    herrajes:[simDzH("Tornillos para madera","80","pza","Con tarugo o tapón de madera sobre la cabeza"),simDzH("Barniz o pintura no tóxica","1","pza","Apta para juguetes; sin plomo y sin bordes vivos"),
+      simDzH("Colchón de cuna de 120 × 60","1","pza","Que no deje más de 2 cm de hueco con los barrotes")],
+    materiales:[{k:"mad",n:"Madera sólida (pino, cedro…)"}]}}});
 /* ---------- SALA Y COMEDOR ---------- */
 simModulo({id:"librero_puertas",n:"Librero con puertas abajo",cat:"Sala y comedor",ancho:.9,fondo:.35,alto:1.8,
   gen:{z:80,tapa:"tapa",zonas:[{t:"p",n:2,hz:650,r:1},{t:"h",r:3}]}});
@@ -6298,6 +6489,30 @@ simModulo({id:"mesa_comedor",n:"Mesa de comedor (6 personas)",cat:"Sala y comedo
   dz:function(){return simTplDz("mesa")}});
 simModulo({id:"mueble_tv_puertas",n:"Mueble de TV con puertas",cat:"Sala y comedor",ancho:1.8,fondo:.4,alto:.55,
   gen:{z:100,tapa:"tapa",zonas:[{t:"p",n:"si(an>1600,4,2)",nd:"n1/2-1"}]}});
+/* el panel de TV: un tablero contra la pared (en partes si pasa de 122 cm) con un mueble colgado abajo, con puertas */
+simModulo({id:"panel_tv",n:"Panel de TV con mueble flotante",cat:"Sala y comedor",ancho:1.8,fondo:.35,alto:1.2,col:1,
+  dz:function(){return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ep","Grueso del panel de pared","l","18"),simDzP("hc","Alto del mueble flotante","l","350"),simDzP("h","Holgura de las puertas","l","3"),
+      simDzP("np","Puertas","n","si(an>1500,3,2)"),simDzP("nd","Divisores verticales","n","np-1"),simDzP("npn","Partes del panel","n","ceil(an/1200)")],
+    piezas:[
+      simDzZ("Panel de pared","npn","al","an/npn","ep","mel",2,2,"Se cuelga con herrajes ocultos; el soporte del TV va a un taco de pared",{o:"zxy",x:"i*(an/npn)",y:"fo-ep",z:"0",ct:"g"}),
+      simDzZ("Lateral del mueble","2","hc","fo-ep","e","mel",1,0,"",{o:"zyx",x:"i*(an-e)",y:"0",z:"0"}),
+      simDzZ("Base del mueble","1","an-2*e","fo-ep","e","mel",1,0,"",{o:"xyz",x:"e",y:"0",z:"0"}),
+      simDzZ("Tapa del mueble","1","an-2*e","fo-ep","e","mel",1,0,"",{o:"xyz",x:"e",y:"0",z:"hc-e"}),
+      simDzZ("Divisor","nd","hc-2*e","fo-ep","e","mel",1,0,"",{o:"zyx",x:"e+(i+1)*(an-2*e-nd*e)/(nd+1)+i*e",y:"0",z:"e"}),
+      simDzZ("Puerta","np","hc-2*h","(an-(np+1)*h)/np","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h+i*((an-(np+1)*h)/np+h)",y:"-e",z:"h",fr:1,ct:"g",bs:simBisF("hc-2*h")})],
+    herrajes:[simDzH("Bisagras","np*"+simBisF("hc-2*h")),simDzH("Jaladeras o sistema push","np"),simDzH("Herrajes ocultos para colgar (par)","2","par","Del mueble flotante: de 40 kg o más cada uno"),
+      simDzH("Soporte de pared para el televisor","1","pza","Según el modelo del TV; atornilla a taco o a un perfil"),simDzH("Pasacables","2"),simDzH("Tacos y tornillos para la pared","8")],
+    materiales:[SIM_M18]}}});
+/* el perchero de entrada: un tablero contra la pared con una repisa arriba y ganchos repartidos */
+simModulo({id:"perchero_pared",n:"Perchero de pared con repisa",cat:"Sala y comedor",ancho:1,fondo:.22,alto:.3,col:1,
+  dz:function(){return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ng","Ganchos","n","max(2,floor(an/200))")],
+    piezas:[
+      simDzZ("Tablero del perchero","1","an","al-e","e","mel",2,2,"",{o:"xzy",x:"0",y:"fo-e",z:"0",ct:"g"}),
+      simDzZ("Repisa","1","an","fo","e","mel",2,2,"",{o:"xyz",x:"0",y:"0",z:"al-e",ct:"g"})],
+    herrajes:[simDzH("Ganchos o colgadores","ng","pza","Repartidos parejo; deja 10 cm en las orillas"),simDzH("Tacos y tornillos para la pared","4","pza","Cargan abrigos y mochilas: tacos fijos al muro")],
+    materiales:[SIM_M18]}}});
 /* ---------- BAÑO ---------- */
 simModulo({id:"bano_colgado",n:"Mueble de baño colgado (con cajón)",cat:"Baño",ancho:.6,fondo:.46,alto:.5,col:1,
   gen:{z:0,col:1,tapa:"tapa",zonas:[{t:"c",n:2,hc:"hf-40"}],hw:[["Escuadras para colgar (par)","1","par","Para cargar el lavamanos"]]}});
@@ -7802,7 +8017,8 @@ function dzListUI(box,items,o){
     var tin=h("input",{type:"text",inputmode:"decimal",class:"num sdk","aria-label":"Refilado de la lámina en milímetros (lo que se recorta en total)"});tin.value=String(dzTrim());
     tin.addEventListener("change",function(){var v=parseFloat(String(tin.value).replace(",","."));if(isFinite(v)&&v>=0&&v<=40){dzTrimSet(v);draw()}else tin.value=String(dzTrim())});
     bar.appendChild(h("label",{class:"dzk"},["Refilado (mm)",tin]));
-    bar.appendChild(mkTog("Tornillería",dzTornOn(),function(){dzTornSet(!dzTornOn());draw()},"Sumar a los herrajes los tornillos que salen de donde se tocan las piezas del mueble armado"));
+    bar.appendChild(mkTog("Tornillería",dzTornOn(),function(){dzTornSet(!dzTornOn());draw();dzvRedrawAll()},"Sumar a los herrajes los tornillos que salen de donde se tocan las piezas del mueble armado"));
+    if(dzTornOn())bar.appendChild(mkSeg("Unión",[["conf","Confirmat","Tornillos confirmat: van por la cara de una pieza hasta el canto de la otra"],["mini","Minifix + tarugo","Tambor Ø15 y perno, con un tarugo entre cada dos: se arma y se desarma"]],dzUnion(),function(u){dzUnionSet(u);draw();dzvRedrawAll()}));
     bar.appendChild(dzGuiaBtn());
     bar.appendChild(mkBtn("Materiales y precios","",function(){matOpen()},"Abrir la biblioteca de materiales con sus precios"));
     if(G.groups.some(function(g){return g.band>0}))bar.appendChild(mkBtn("Canto: delgado "+dzOptNum(matCn("d").e)+" mm · grueso "+dzOptNum(matCn("g").e)+" mm","",function(){matCantoSheet(draw)},"Cambiar a qué equivale el canto delgado y el grueso"));
@@ -8299,7 +8515,7 @@ var PAL_PAR={
   cr:["Largo de la corredera","l","max(250,floor((fo-ef-40)/50)*50)"],hf:["Alto del frente del cajón","l","(al-(nc+1)*h)/nc"]
 };
 var PAL_ORD=["e","ef","z","h","hp","np","nr","nd","nc","ec","hc","cr","hf"];
-var PAL_MAT={mel:{k:"mel",n:"Melamina",h:[2440,1220]},mdf:{k:"mdf",n:"MDF del fondo",h:[2440,1220]},caja:{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]},mad:{k:"mad",n:"Madera"}};
+var PAL_MAT={mel:{k:"mel",n:"Melamina",h:[2440,1220]},mdf:{k:"mdf",n:"MDF del fondo",h:[2440,1220]},caja:{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]},mad:{k:"mad",n:"Madera"},alu:{k:"alu",n:"Perfil de aluminio"}};
 var PAL_BIS="si(hp<=900,2,si(hp<=1600,3,si(hp<=2000,4,5)))";    // bisagras por puerta según su alto
 var PAL_GXD="h+i*((an-(np+1)*h)/np+h)";                          // la puerta i de np, repartidas con h de holgura
 /* una pieza: nombre, cantidad, largo, ancho, espesor, material, cantos del largo, cantos del ancho, orientación y x, y, z (lugar dentro del mueble) */
@@ -8356,6 +8572,8 @@ var PAL_T=[
     var q=String(v).split("|");return[palP("Tablero","1",q[0],q[1],"e","mel",0,0,"xyz","0","0","0")]}},
   {g:"otr",id:"cub",n:"Cubierta",s:"sobre el mueble, 20 mm al frente",ic:"cub",lb:"grosor (mm)",u:"mm",pl:pv(["18","25","30","38"]),d:1,mk:function(v){return[
     palP("Cubierta","1","an","fo+20",v,"mel",1,0,"xyz","0","-20","al")]}},
+  {g:"otr",id:"perf",n:"Perfil de aluminio",s:"jaladera o guarda: barra de 30 × 20 mm, arriba y al frente",ic:"perf",lb:"largo (mm)",u:"mm",pl:[["Todo","an-2*h"],["300","300"],["450","450"],["600","600"],["900","900"]],d:0,mk:function(v){return[
+    palP("Perfil de aluminio","1",v,"30","20","alu",0,0,"xzy","(an-("+v+"))/2","-20","al-30",{fr:1})]},hw:[palH("Tornillos para el perfil","4")]},
   {g:"otr",id:"pan",n:"Panel de costado",s:"visto, por fuera del lateral derecho",ic:"lat",mk:function(){return[palP("Panel de costado","1","al","fo","e","mel",1,0,"zyx","an","0","0")]}}
 ];
 /* los cajones: la caja de cada uno (costados, frente y trasera, fondo) con su frente */
@@ -8480,6 +8698,7 @@ function palIc(k){
     case"fcaj":R(3,8,18,8);L(10,12,14,12);break;
     case"cajn":R(3,3.5,18,5);R(3,9.5,18,5);R(3,15.5,18,5);L(10.5,6,13.5,6);L(10.5,12,13.5,12);L(10.5,18,13.5,18);break;
     case"cub":R(2,7,20,3.5);R(4,10.5,16,10);break;
+    case"perf":R(3,9,18,5);L(3,11.5,21,11.5);break;
     default:R(4,4,16,16);L(4,7,7,7);L(7,4,7,7);
   }
   return s;
@@ -9239,6 +9458,7 @@ var DZ_GUIA=[
     ["Puertas sobrepuestas","cada puerta mide (ancho − (n + 1) × 3 mm) / n de ancho, y alto − zócalo − 3 mm de alto. Holgura entre puertas y alrededor: 2 a 3 mm."],
     ["Bisagras de 35 mm","según el alto de la puerta: hasta 900 mm, 2; hasta 1600, 3; hasta 2000, 4; hasta 2400, 5. Con 3 o más, repartidas parejo. Más si la puerta es muy pesada."],
     ["Sistema 32","fila de agujeros de 5 mm cada 32 mm, a 37 mm del frente y 37 mm de atrás, para soportes de repisa y placas de bisagra. Si el taller lo usa, se lo pides así."],
+    ["Uniones de tablero","confirmat: tornillo de 7 × 50 por la cara de un tablero hasta el canto del otro. Minifix: perno en la cara de un tablero y, en el otro, hueco de Ø8 × 34 en el canto y tambor de Ø15 × 12 a 34 mm del canto (con tableros de 18); a 50 mm de las puntas y como máximo cada 25 cm, con un tarugo de Ø8 × 30 entre cada dos. Las medidas cambian un poco según la marca: revisa la ficha de tu herraje. En la lista de cortes, el selector «Unión» elige una u otra."],
     ["Cajones con corredera de bolas","la caja mide 25.4 mm (media pulgada por lado) menos de ancho que el hueco, y su largo es el de la corredera (de 250 a 600 mm, de 50 en 50; en pulgadas, de 10 a 24, de 2 en 2). La app lo redondea hacia abajo dejando unos 40 mm de aire: en un mueble de 580 de fondo sale de 500. Está en el parámetro «Largo de la corredera»; revisa la ficha de la tuya."],
     ["Veta","las puertas llevan la veta parada (a lo alto) y los frentes de cajón acostada (a lo ancho); por eso en una puerta el largo es el alto."],
     ["Frente de cajón","ancho del mueble − 2 × holgura; alto = (alto − (cajones + 1) × holgura) / cajones."],
@@ -24249,7 +24469,7 @@ function boot(){
     simParse:simParse,simImport:simImport,simJsonOne:simJsonOne,simJsonCol:simJsonCol,simTemplate:simTemplate,simTpl:function(){return SIM_TPL.map(function(t){return t.id})},simPrims:simPrims,simAi:simAiText,simClean:simClean,simPlan:simPlan,simGrupo:simGrupo,obG:function(){return JSON.parse(JSON.stringify(OB_G))},
     openHojas:openHojas,openFila:openFila,filaParse:filaParse,filaPut:function(t,a){var r=filaPut(t,a);if(r.length)commit();return r},simTplEnsure:simTplEnsure,pipes:function(){return JSON.parse(JSON.stringify(S.pipes||[]))},pipePut:function(k,x1,y1,x2,y2,d,pd){var o=pipeAdd(k,{x:x1,y:y1},{x:x2,y:y2});if(!o)return null;if(d)o.d=d;if(pd!=null)o.pd=pd;pipeClean(o);commit();return o.id},pipeStats:pipeStats,pipeListRows:pipeListRows,pipeText:pipeText,openPipes:openPipes,pipeArm:pipeArm,pipesPDF:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}PIPE_K.forEach(function(P){r[P.k]=g.querySelectorAll('line[stroke="'+P.c+'"]').length});r.arrows=g.querySelectorAll("polygon").length;return r},pipeKinds:function(){return PIPE_K.map(function(q){return q.k})},pipeSnap:function(x,y,k){return pipeSnap({x:x,y:y},null,null,k)},hid:function(){return HID.map(function(d){return d.id})},biIds:function(){return Object.keys(SIM_BI)},
     terrInfo:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}r.paths=g.querySelectorAll('path[stroke="'+TERR_COL+'"]').length;var D=measData();r.dxf=buildDXF(D,"m");r.secs=measSections(D,false).map(function(q){return q.title});r.csv=measSections(D,true).filter(function(q){return q.k==="terr"}).map(function(q){return{head:q.head,rows:q.rows}});r.tabs=measSections(D,true).filter(function(q){return q.k==="tabs"}).map(function(q){return{head:q.head,rows:q.rows}});r.pb=planBox();r.pbs=planBox(0,0,0,true);r.fuera=dibujoFuera();return r},
-    dzCalc:dzCalc,dzRun:dzRun,dzClean:dzClean,dzBoxes:dzBoxes,dzvFormas:dzvFormas,dzFoot:dzFoot,dzAsym:dzAsym,simDynSym:simDynSym,dzSideSeg:dzSideSeg,dzvPanel:dzvPanel,dzvDraw:dzvDraw,dzvIso:dzvIso,dzvFrAuto:dzvFrAuto,dzGeoUp:dzGeoUp,dzRunOf:dzRunOf,matList:matList,matGet:matGet,matSet:matSet,matAdd:matAdd,matDel:matDel,matUndo:matUndo,matCn:matCn,matCnSet:matCnSet,matCnReset:matCnReset,matHwSet:matHwSet,matHwPrice:matHwPrice,matResetAll:matResetAll,matExport:matExport,matImport:matImport,matQ:matQ,matRoleParam:matRoleParam,matMt:matMt,matBoard:matBoard,matFilt:matFilt,matOpen:matOpen,matPick:matPick,dzBuy:dzBuy,dzBuyTxt:dzBuyTxt,dzCnE:dzCnE,dzCantoLeg:dzCantoLeg,dzBandTxt:dzBandTxt,matE:matE,matSpec:matSpec,matInch:matInch,matEParse:matEParse,matEiLabel:matEiLabel,dzPriceTxt:dzPriceTxt,dzOvRole:dzOvRole,dzOvPiece:dzOvPiece,dzRoleFor:dzRoleFor,dzLinkRole:dzLinkRole,dzvHoja:dzvHoja,dzvLay:dzvLay,dzvPiezas:dzvPiezas,dzvCell:dzvCell,dzvMue:dzvMue,dzvPaginas:dzvPaginas,dzvPagina:dzvPagina,dzTn:dzTn,dzTnRows:dzTnRows,dzTornOn:dzTornOn,dzTornSet:dzTornSet,simCuerpo:simCuerpo,simCats:function(){return SIM_CATS.slice()},simTplCat:function(){var o={};SIM_TPL.forEach(function(t){o[t.id]=t.cat||SIM_CAT[t.id]||"Otros"});return o},simTplFull:function(id){var t=null;SIM_TPL.forEach(function(x){if(x.id===id)t=x});return t?{id:t.id,n:t.n,ancho:t.ancho,fondo:t.fondo,alto:t.alto,col:!!t.col,dz:t.dz()}:null},dzpBuild:dzpBuild,dzpSrc:dzpSrc,dzpBlob:dzpBlob,dzpPrint:dzpPrint,dzCanto:dzCanto,dzBis:dzBis,dzRun:dzRun,dzClean:dzClean,dzGroups:dzGroups,dzPack:dzPack,dzCsv:dzCsv,dzText:dzText,dzOptText:dzOptText,dzParse:dzParse,dzFmt:dzFmt,dzUnit:dzUnit,dzUnitSet:dzUnitSet,dzKerf:dzKerf,dzKerfSet:dzKerfSet,dzTrim:dzTrim,dzTrimSet:dzTrimSet,dzPlaced:function(){return dzPlacedAll().map(function(a){return{id:a.o.id,t:a.o.t,lab:a.lab}})},dzOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t];return ud&&ud.despiece?dzRunOf(o,ud):null},dynOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t],r=ud&&ud.despiece?simDynSym(o,ud):null;return r?JSON.parse(JSON.stringify({base:r.base,formas:r.formas})):null},guia:function(){return DZ_GUIA}
+    dzCalc:dzCalc,dzRun:dzRun,dzClean:dzClean,dzBoxes:dzBoxes,dzvFormas:dzvFormas,dzFoot:dzFoot,dzAsym:dzAsym,simDynSym:simDynSym,dzSideSeg:dzSideSeg,dzvPanel:dzvPanel,dzvDraw:dzvDraw,dzvIso:dzvIso,dzvFrAuto:dzvFrAuto,dzGeoUp:dzGeoUp,dzRunOf:dzRunOf,matList:matList,matGet:matGet,matSet:matSet,matAdd:matAdd,matDel:matDel,matUndo:matUndo,matCn:matCn,matCnSet:matCnSet,matCnReset:matCnReset,matHwSet:matHwSet,matHwPrice:matHwPrice,matResetAll:matResetAll,matExport:matExport,matImport:matImport,matQ:matQ,matRoleParam:matRoleParam,matMt:matMt,matBoard:matBoard,matFilt:matFilt,matOpen:matOpen,matPick:matPick,dzBuy:dzBuy,dzBuyTxt:dzBuyTxt,dzCnE:dzCnE,dzCantoLeg:dzCantoLeg,dzBandTxt:dzBandTxt,matE:matE,matSpec:matSpec,matInch:matInch,matEParse:matEParse,matEiLabel:matEiLabel,dzPriceTxt:dzPriceTxt,dzOvRole:dzOvRole,dzOvPiece:dzOvPiece,dzRoleFor:dzRoleFor,dzLinkRole:dzLinkRole,dzvHoja:dzvHoja,dzvLay:dzvLay,dzvPiezas:dzvPiezas,dzvCell:dzvCell,dzvMue:dzvMue,dzvPaginas:dzvPaginas,dzvPagina:dzvPagina,dzTn:dzTn,dzTnRows:dzTnRows,dzTnTal:dzTnTal,dzUnion:dzUnion,dzUnionSet:dzUnionSet,dzvRedrawAll:dzvRedrawAll,dzTornOn:dzTornOn,dzTornSet:dzTornSet,simCuerpo:simCuerpo,simCats:function(){return SIM_CATS.slice()},simTplCat:function(){var o={};SIM_TPL.forEach(function(t){o[t.id]=t.cat||SIM_CAT[t.id]||"Otros"});return o},simTplFull:function(id){var t=null;SIM_TPL.forEach(function(x){if(x.id===id)t=x});return t?{id:t.id,n:t.n,ancho:t.ancho,fondo:t.fondo,alto:t.alto,col:!!t.col,dz:t.dz()}:null},dzpBuild:dzpBuild,dzpSrc:dzpSrc,dzpBlob:dzpBlob,dzpPrint:dzpPrint,dzCanto:dzCanto,dzBis:dzBis,dzRun:dzRun,dzClean:dzClean,dzGroups:dzGroups,dzPack:dzPack,dzCsv:dzCsv,dzText:dzText,dzOptText:dzOptText,dzParse:dzParse,dzFmt:dzFmt,dzUnit:dzUnit,dzUnitSet:dzUnitSet,dzKerf:dzKerf,dzKerfSet:dzKerfSet,dzTrim:dzTrim,dzTrimSet:dzTrimSet,dzPlaced:function(){return dzPlacedAll().map(function(a){return{id:a.o.id,t:a.o.t,lab:a.lab}})},dzOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t];return ud&&ud.despiece?dzRunOf(o,ud):null},dynOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t],r=ud&&ud.despiece?simDynSym(o,ud):null;return r?JSON.parse(JSON.stringify({base:r.base,formas:r.formas})):null},guia:function(){return DZ_GUIA}
   };
   window.__booted=true;
 }

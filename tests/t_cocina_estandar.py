@@ -1,6 +1,6 @@
 import sys, json; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from common import *
-# Los 28 módulos de cocina contra las medidas típicas de taller y contra la guía de estándares de la propia app
+# Los 32 módulos de cocina contra las medidas típicas de taller y contra la guía de estándares de la propia app
 # (no es una norma oficial: son las medidas que usan los fabricantes de tableros y herrajes).
 def ok(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (' ' + str(extra) if extra != '' else ''))
@@ -10,10 +10,13 @@ import re
 IDS = ['gabinete_bajo', 'gabinete_aereo', 'gabinete_alto', 'gabinete_fregadero', 'gabinete_cajones', 'torre_horno']
 IDS += re.findall(r'simModulo\(\{id:"([a-z0-9_]+)"[^\n]*?cat:"Cocina"', SRC)
 AEREOS = {'gabinete_aereo', 'aereo_abatible', 'aereo_campana', 'aereo_refrigerador', 'aereo_abierto', 'aereo_vitrina', 'aereo_escurridor',
-          'aereo_microondas', 'alacena_ingredientes', 'especiero_pared'}
+          'aereo_microondas', 'alacena_ingredientes', 'especiero_pared', 'aereo_esquinero_l'}
 TORRES = {'gabinete_alto', 'torre_horno', 'despensa_ingredientes', 'despensero_extraible', 'columna_cajones', 'torre_refrigerador', 'escobero'}
 # aéreos que se salen de 300 a 350 de fondo a propósito: sobre el refrigerador (a ras con él), con el hueco del microondas y el especiero de pared
-FONDO_ESPECIAL = {'aereo_refrigerador': 580, 'aereo_microondas': 380, 'especiero_pared': 120}
+FONDO_ESPECIAL = {'aereo_refrigerador': 580, 'aereo_microondas': 380, 'especiero_pared': 120, 'aereo_esquinero_l': 600}
+# la cubierta (se apoya sobre los bajos) y el nicho del lavavajillas (60 cm del equipo + dos laterales) no son de módulo ni de 86 cm de alto como los bajos
+CUBIERTAS = {'cubierta_cocina'}
+ANCHO_ESPECIAL = {'nicho_lavavajillas': 636, 'cubierta_cocina': 1800}
 ANCHOS = {150, 200, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1200}
 def bisagras(alto): return 2 if alto <= 900 else (3 if alto <= 1600 else (4 if alto <= 2000 else 5))
 
@@ -32,7 +35,7 @@ with sync_playwright() as p:
     D = e.pg.evaluate(JS, IDS)
     guia = e.pg.evaluate("()=>{var P=window.__plano;return typeof P.sdGuia}")
 
-ok('se revisan los 28 módulos de cocina (6 de siempre y 22 nuevos)', len(IDS) == 28 and all(D.get(i) for i in IDS), len(IDS))
+ok('se revisan los 32 módulos de cocina (6 de siempre, 22 nuevos y 4 más: nicho, cubierta, aéreo en L y rincón ciego)', len(IDS) == 32 and all(D.get(i) for i in IDS), len(IDS))
 ok('todos dan despiece sin errores y con su lugar en el mueble', all(not D[i]['errs'] and not D[i]['be'] and D[i]['ng'] == 0 for i in IDS),
    [i for i in IDS if D[i]['errs'] or D[i]['be'] or D[i]['ng']])
 
@@ -41,7 +44,7 @@ def box(i, nombre):
 def num(v): return float(v) if isinstance(v, (int, float)) else float(str(v))
 
 # ---------- medidas generales
-bajos = [i for i in IDS if i not in AEREOS and i not in TORRES]
+bajos = [i for i in IDS if i not in AEREOS and i not in TORRES and i not in CUBIERTAS]
 ok('los bajos miden 860 mm de alto (con zócalo de 100 y cubierta de 30 a 40 quedan 89 a 90 cm)', all(D[i]['al'] == 860 for i in bajos), [(i, D[i]['al']) for i in bajos if D[i]['al'] != 860])
 ok('el fondo de los bajos es de 560 a 600 mm (el esquinero en L, de 580 por brazo)',
    all(560 <= D[i]['fo'] <= 600 for i in bajos if i != 'bajo_esquinero_l') and num(D['bajo_esquinero_l']['ps']['pr']) == 580,
@@ -53,7 +56,8 @@ ok('los aéreos tienen de 300 a 350 mm de fondo (salvo sobre el refrigerador, el
 ok('ningún aéreo pasa de 900 mm de alto', all(D[i]['al'] <= 900 for i in AEREOS), [(i, D[i]['al']) for i in AEREOS if D[i]['al'] > 900])
 ok('las torres y columnas miden de 2000 a 2200 mm de alto y al menos 560 de fondo',
    all(2000 <= D[i]['al'] <= 2200 and D[i]['fo'] >= 560 for i in TORRES), [(i, D[i]['al'], D[i]['fo']) for i in TORRES])
-ok('los anchos son medidas de módulo (15, 20, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120 cm)', all(D[i]['an'] in ANCHOS for i in IDS), [(i, D[i]['an']) for i in IDS if D[i]['an'] not in ANCHOS])
+ok('los anchos son medidas de módulo (15, 20, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120 cm), menos el nicho (600 + 2 laterales) y la cubierta corrida',
+   all((D[i]['an'] in ANCHOS) if i not in ANCHO_ESPECIAL else D[i]['an'] == ANCHO_ESPECIAL[i] for i in IDS), [(i, D[i]['an']) for i in IDS if i not in ANCHO_ESPECIAL and D[i]['an'] not in ANCHOS])
 
 # ---------- piezas
 flat = [(i, r) for i in IDS for r in D[i]['rows']]
@@ -115,3 +119,22 @@ ok('el aéreo del microondas deja 300 mm de alto y 560 de ancho de hueco', round
 
 # ---------- marco de la puerta de vidrio
 ok('el marco de la vitrina mide 50 mm y es un parámetro', num(D['aereo_vitrina']['ps']['mw']) == 50 and all(num(r['a']) == 50 for r in D['aereo_vitrina']['rows'] if r['n'] in ('Larguero del marco', 'Travesaño del marco')))
+
+# ---------- los cuatro de esta tanda: nicho, cubierta, aéreo esquinero en L y rincón ciego
+nv = D['nicho_lavavajillas']; nb = {b[0]: b for b in nv['boxes']}
+ok('el nicho del lavavajillas deja 600 de ancho, de 820 a 850 de alto y 550 o más de fondo (da %d × %d × %d)' % (nv['an'] - 2 * num(nv['ps']['e']), round(nb['Travesaño del frente'][5]), nv['fo']),
+   nv['an'] - 2 * num(nv['ps']['e']) == 600 and 820 <= round(nb['Travesaño del frente'][5]) <= 850 and nv['fo'] >= 550)
+ok('el nicho no lleva base ni trasera: el equipo va directo al piso y las mangueras pasan por atrás', not any(r['n'] in ('Base', 'Trasera', 'Fondo') for r in nv['rows']) and any(h[0].startswith('Lavavajillas') for h in nv['hw']))
+cb = D['cubierta_cocina']; cr_ = {r['n']: r for r in cb['rows']}
+ok('la cubierta mide 38 mm de grueso y 620 de fondo (60 cm de mueble y 2 cm de vuelo) y su salpicadero 100 de alto × 18',
+   num(cr_['Cubierta']['e']) == 38 and cb['fo'] == 620 and num(cr_['Salpicadero']['a']) == 100 and num(cr_['Salpicadero']['e']) == 18, (cr_['Cubierta']['e'], cb['fo'], cr_['Salpicadero']['a']))
+ok('el salpicadero va atrás y encima de la cubierta, y todo el conjunto mide lo que el módulo (138 de alto)',
+   abs([b for b in cb['boxes'] if b[0] == 'Salpicadero'][0][3] - 602) < .5 and abs([b for b in cb['boxes'] if b[0] == 'Salpicadero'][0][5] - 38) < .5 and cb['al'] == 138)
+ae = D['aereo_esquinero_l']; ar_ = {r['n']: r for r in ae['rows']}
+ok('el aéreo esquinero en L tiene 330 mm de fondo en cada brazo y puertas de 220 a 350 mm de ancho',
+   num(ae['ps']['pr']) == 330 and all(220 <= num(ar_[n]['a']) <= 350 for n in ('Puerta del brazo largo', 'Puerta del brazo corto')), [(n, ar_[n]['a']) for n in ('Puerta del brazo largo', 'Puerta del brazo corto')])
+ok('el aéreo esquinero mide 600 × 600 × 700 y cuelga con dos herrajes', (ae['an'], ae['fo'], ae['al']) == (600, 600, 700) and any(h[0] == 'Herrajes para colgar' and num(h[1]) == 2 for h in ae['hw']), (ae['an'], ae['fo'], ae['al']))
+rc = D['bajo_rincon_ciego']; rr_ = {r['n']: r for r in rc['rows']}
+ok('el rincón ciego: la puerta mide 444 (450 menos holguras) y el frente fijo cubre el resto del ancho de 900',
+   num(rr_['Puerta']['a']) == 444 and num(rr_['Puerta']['a']) + num(rr_['Frente fijo del lado ciego']['a']) + 9 == 900, (rr_['Puerta']['a'], rr_['Frente fijo del lado ciego']['a']))
+ok('el rincón ciego pide su herraje de esquina y dos bisagras', any(h[0].startswith('Herraje de esquina') for h in rc['hw']) and any(h[0] == 'Bisagras' and num(h[1]) == 2 for h in rc['hw']), rc['hw'])

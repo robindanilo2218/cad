@@ -44,7 +44,7 @@ with sync_playwright() as p:
     chk('la barra queda abajo, pegada al borde de la pantalla', pg.evaluate("(()=>{const r=document.querySelector('#sdg .pzp').getBoundingClientRect();return Math.abs(r.bottom-window.innerHeight)<=1})()"))
     chk('de entrada está cerrada (ninguna tarjeta a la vista)', pg.locator('#sdg .pzp-sh').count()==0 and pg.locator('#sdg .pzp-b.on').count()==0)
     # ---------- 2. abrir y cerrar cada tipo ----------
-    n_ch={'caja':12,'int':3,'fre':2,'caj':2,'otr':3}
+    n_ch={'caja':12,'int':3,'fre':2,'caj':2,'otr':4}
     for g,n in n_ch.items():
         pk(pg,g)
         chk('«%s» abre sus %d tarjetas'%(g,n), pg.locator('#sdg .pzp-c').count()==n and pg.locator('#sdg .pzp-b.on').count()==1 and pg.get_attribute('#sdg .pzp-b[data-g=%s]'%g,'aria-pressed')=='true', pg.locator('#sdg .pzp-c').count())
@@ -190,6 +190,13 @@ with sync_playwright() as p:
     pg.click('#sdg .pzp-c[data-t=tab] .pzp-p:has-text("400×300")'); pg.wait_for_timeout(450)
     tb=pieza(pg,'Tablero')
     chk('«Tablero libre» de 400 × 300', tb['l']=='400' and tb['a']=='300' and row(run(pg),'Tablero')['l']==400)
+    addp(pg,'perf','450')
+    pf=pieza(pg,'Perfil de aluminio'); r=run(pg); bf=boxes(pg,'Perfil de aluminio')
+    chk('«Perfil de aluminio» de 450: barra de 30 × 20 mm en aluminio, y entra el material y los tornillos', pf and pf['l']=='450' and pf['m']=='alu' and row(r,'Perfil de aluminio')['l']==450 and row(r,'Perfil de aluminio')['a']==30 and row(r,'Perfil de aluminio')['e']==20 and 'alu' in [m['k'] for m in D(pg)['materiales']] and hw(r,'Tornillos para el perfil') and hw(r,'Tornillos para el perfil')['q']==4, (pf,row(r,'Perfil de aluminio')))
+    chk('queda centrado (175 mm de cada lado en un mueble de 800), pegado al frente y a 30 mm de arriba de la tapa', bf and abs(bf[0]['x1']-175)<1 and abs(bf[0]['x2']-625)<1 and abs(bf[0]['y1']+20)<1 and abs(bf[0]['z2']-900)<1, bf)
+    chk('como va al frente no se le ponen tornillos de armado y sus 5 botoncitos traen «Todo»', not any(k in r['tn'] and k=='perf' for k in r['tn']) and npills(pg,'perf')==5 and 'Todo' in pg.inner_text('#sdg .pzp-c[data-t=perf]'))
+    addp(pg,'perf','an-2*h')
+    chk('con «Todo» el perfil mide el ancho menos las holguras (800 - 2 × 3 = 794) y se agrega el parámetro de la holgura', par(pg,'h') is not None and any(z['n']=='Perfil de aluminio' and z['l']=='an-2*h' for z in D(pg)['piezas']) and any(r2['l']==794 for r2 in run(pg)['rows'] if r2['n']=='Perfil de aluminio'), (par(pg,'h'),[z['l'] for z in D(pg)['piezas'] if z['n']=='Perfil de aluminio']))
     # ---------- 12. se guarda completo ----------
     Dg=D(pg)
     cl=pg.evaluate("(()=>{const D=JSON.parse(JSON.stringify(window.__plano.sdX().get().despiece));const c=window.__plano.dzClean(D);return {n:c.piezas.length,o:c.piezas.map(z=>z.o||''),x:c.piezas[0].x||'',herr:c.herrajes.length,par:c.param.length,mat:c.materiales.length}})()")

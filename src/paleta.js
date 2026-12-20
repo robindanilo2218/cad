@@ -16,7 +16,7 @@ var PAL_PAR={
   cr:["Largo de la corredera","l","max(250,floor((fo-ef-40)/50)*50)"],hf:["Alto del frente del cajón","l","(al-(nc+1)*h)/nc"]
 };
 var PAL_ORD=["e","ef","z","h","hp","np","nr","nd","nc","ec","hc","cr","hf"];
-var PAL_MAT={mel:{k:"mel",n:"Melamina",h:[2440,1220]},mdf:{k:"mdf",n:"MDF del fondo",h:[2440,1220]},caja:{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]},mad:{k:"mad",n:"Madera"}};
+var PAL_MAT={mel:{k:"mel",n:"Melamina",h:[2440,1220]},mdf:{k:"mdf",n:"MDF del fondo",h:[2440,1220]},caja:{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]},mad:{k:"mad",n:"Madera"},alu:{k:"alu",n:"Perfil de aluminio"}};
 var PAL_BIS="si(hp<=900,2,si(hp<=1600,3,si(hp<=2000,4,5)))";    // bisagras por puerta según su alto
 var PAL_GXD="h+i*((an-(np+1)*h)/np+h)";                          // la puerta i de np, repartidas con h de holgura
 /* una pieza: nombre, cantidad, largo, ancho, espesor, material, cantos del largo, cantos del ancho, orientación y x, y, z (lugar dentro del mueble) */
@@ -73,6 +73,8 @@ var PAL_T=[
     var q=String(v).split("|");return[palP("Tablero","1",q[0],q[1],"e","mel",0,0,"xyz","0","0","0")]}},
   {g:"otr",id:"cub",n:"Cubierta",s:"sobre el mueble, 20 mm al frente",ic:"cub",lb:"grosor (mm)",u:"mm",pl:pv(["18","25","30","38"]),d:1,mk:function(v){return[
     palP("Cubierta","1","an","fo+20",v,"mel",1,0,"xyz","0","-20","al")]}},
+  {g:"otr",id:"perf",n:"Perfil de aluminio",s:"jaladera o guarda: barra de 30 × 20 mm, arriba y al frente",ic:"perf",lb:"largo (mm)",u:"mm",pl:[["Todo","an-2*h"],["300","300"],["450","450"],["600","600"],["900","900"]],d:0,mk:function(v){return[
+    palP("Perfil de aluminio","1",v,"30","20","alu",0,0,"xzy","(an-("+v+"))/2","-20","al-30",{fr:1})]},hw:[palH("Tornillos para el perfil","4")]},
   {g:"otr",id:"pan",n:"Panel de costado",s:"visto, por fuera del lateral derecho",ic:"lat",mk:function(){return[palP("Panel de costado","1","al","fo","e","mel",1,0,"zyx","an","0","0")]}}
 ];
 /* los cajones: la caja de cada uno (costados, frente y trasera, fondo) con su frente */
@@ -197,6 +199,7 @@ function palIc(k){
     case"fcaj":R(3,8,18,8);L(10,12,14,12);break;
     case"cajn":R(3,3.5,18,5);R(3,9.5,18,5);R(3,15.5,18,5);L(10.5,6,13.5,6);L(10.5,12,13.5,12);L(10.5,18,13.5,18);break;
     case"cub":R(2,7,20,3.5);R(4,10.5,16,10);break;
+    case"perf":R(3,9,18,5);L(3,11.5,21,11.5);break;
     default:R(4,4,16,16);L(4,7,7,7);L(7,4,7,7);
   }
   return s;

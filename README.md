@@ -340,7 +340,7 @@ Sitio previsto: **plano.crgm.systems**
 - «PDF», «Imprimir» y «Mandar PDF» (debajo de la lista de cortes): hojas verticales (carta) con «Para comprar», la lista de piezas de cada material (número, cantidad, largo × ancho, canto, bisagras y de qué mueble viene), los cortes de sierra, los sobrantes y los herrajes; y una hoja horizontal por cada lámina con sus piezas dibujadas (número y medidas), el canto, los sobrantes rayados, las tiras que se cortan a lo largo (T1, T2…) y el orden de corte escrito. El PDF lleva letras que se buscan y se copian; «Mandar PDF» abre el menú del teléfono (el primer toque arma el PDF y el segundo lo manda)
 - «Para el optimizador»: copia la lista en milímetros (cantidad, largo, ancho, descripción, girar y tapacanto, con la medida de la lámina y de la sierra) lista para teclearla en un optimizador de cortes en línea; es una aproximación y el aserrador puede ajustar
 - «Guía de estándares»: medidas típicas, cantos, láminas y reglas de armado, para no empezar de cero
-- En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 78 módulos ya armados con medidas de taller, en categorías (cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros) que se filtran con las fichas de arriba; con botones de ancho y «Fila de módulos…» pones varios pegados de una vez, por ejemplo una cocina
+- En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 89 módulos ya armados con medidas de taller, en categorías (cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros) que se filtran con las fichas de arriba; con botones de ancho y «Fila de módulos…» pones varios pegados de una vez, por ejemplo una cocina
 - Para cambiar o agregar módulos: «Diseñar símbolos y muebles…», edita el despiece y «Exportar» el `.json`
 
 ---
@@ -355,6 +355,9 @@ Sitio previsto: **plano.crgm.systems**
 - Toca una pieza (en el dibujo o en la lista) para ver sus medidas, material y puntos de tornillería, y «Editar esta pieza» la abre sola en el editor
 - Hoja de piezas: cada pieza con sus medidas y el canto en naranja; los puntos son la tornillería (○ por la cara, ● por el canto)
 - Tornillería: sale de donde se tocan las piezas (confirmat, tornillos de cajón, clavos de trasera, clavillos de tapajuntas y topes, tornillos para madera) y entra a la lista de herrajes; se apaga con el interruptor de tornillería
+- Unión: junto a «Tornillería», en la lista de cortes, eliges «Confirmat» (de siempre) o «Minifix + tarugo»; solo cambian las uniones de tablero contra tablero (los cajones, las traseras y la madera maciza siguen con su tornillo)
+- Minifix: el perno va en la cara de una pieza; en la otra, el hueco Ø8 × 34 en el canto y el tambor Ø15 × 12 a 34 mm del canto, por la cara que menos se vea; uno solo si la unión mide menos de 16 cm, si no a 50 mm de las puntas y como máximo cada 25 cm, con un tarugo Ø8 × 30 entre cada dos
+- En la hoja de piezas el minifix sale en verde (el círculo grande es el tambor) y el tarugo es un cuadrito; la tarjeta de la pieza dice cuántos taladros lleva y de qué medida; la lista de herrajes suma «Minifix (tambor Ø15 + perno)» y «Tarugo de madera Ø8 × 30»; lo elegido queda en el aparato
 - «Armar el dibujo del plano con estas piezas» hace el dibujo visto desde arriba (corte a media altura); los muebles viejos del plano toman el lugar de sus piezas de la plantilla sin cambiar lo guardado
 - Si un mueble propio no trae el lugar de sus piezas, sus piezas salen en la lista pero no en el dibujo; «Para IA» explica cómo pedirlo
 
@@ -364,13 +367,13 @@ Sitio previsto: **plano.crgm.systems**
 
 - En la pestaña «Despiece» del editor, abajo, hay una barra con cinco tipos de pieza: «Caja», «Interior», «Frentes», «Cajones» y «Otras» (`src/paleta.js`)
 - Toca un tipo, o deslízalo hacia arriba, y salen sus tarjetas; hacia abajo o «Cerrar» la esconde
-- Cada tarjeta trae sus medidas típicas en botoncitos: zócalo de 70, 100, 120 o 150; travesaño de 60 a 150; fondo de 3, 6 o 9; repisa de 250 a 450 o «Todo» el fondo; puerta de 300 a 600 o «Todo»; frente de cajón de 100 a 300; cubierta de 18 a 38; tablero de 300 × 300 a 600 × 400; y cuántos (divisores, repisas, puertas, cajones)
+- Cada tarjeta trae sus medidas típicas en botoncitos: zócalo de 70, 100, 120 o 150; travesaño de 60 a 150; fondo de 3, 6 o 9; repisa de 250 a 450 o «Todo» el fondo; puerta de 300 a 600 o «Todo»; frente de cajón de 100 a 300; cubierta de 18 a 38; perfil de aluminio de 300 a 900 o «Todo» el ancho; tablero de 300 × 300 a 600 × 400; y cuántos (divisores, repisas, puertas, cajones)
 - Un toque en la tarjeta la agrega con la medida marcada con el puntito (la que vale ahora); un toque en un botoncito, con esa medida
 - Caja: caja completa (dos laterales, base, tapa y fondo de una vez), laterales (también sobre zócalo), base, tapa, divisores, travesaños, zócalo, patas (4) y fondo
 - Interior: repisa regulable (con juego y soportes), repisa fija y repisas repartidas a la misma distancia
-- Frentes: una puerta, o puertas repartidas (Auto = 1 o 2 según el ancho) con bisagras y jaladeras; Cajones: de 2 a 6, cada uno con su frente, caja, fondo, correderas y jaladera, y un frente suelto; Otras: tablero libre, cubierta y panel de costado
+- Frentes: una puerta, o puertas repartidas (Auto = 1 o 2 según el ancho) con bisagras y jaladeras; Cajones: de 2 a 6, cada uno con su frente, caja, fondo, correderas y jaladera, y un frente suelto; Otras: tablero libre, cubierta, perfil de aluminio (barra de 30 × 20 mm para jaladera o guarda, con sus tornillos) y panel de costado
 - Cada una entra ya puesta en el mueble (orientación y lugar), con su canto y su material, y se abre sola para editarla; las medidas son fórmulas del ancho, fondo y alto, así que si cambias el mueble la pieza se acomoda
-- Lo que la pieza necesita se agrega solo si falta: espesor, trasera, zócalo, holgura, puertas o cajones, los materiales (melamina, MDF del fondo, tablero de la caja del cajón, madera) y los herrajes, que se suman a los que ya hay
+- Lo que la pieza necesita se agrega solo si falta: espesor, trasera, zócalo, holgura, puertas o cajones, los materiales (melamina, MDF del fondo, tablero de la caja del cajón, madera, perfil de aluminio) y los herrajes, que se suman a los que ya hay
 - Un botoncito de medida (zócalo, trasera) cambia el parámetro de todo el mueble y el aviso lo dice; una cantidad que ya está solo cambia la cantidad en vez de duplicar las piezas; y un toque en la tarjeta nunca cambia lo que ya hay
 - La tornillería sale sola de donde se tocan las piezas, y «Deshacer» quita lo último que se agregó
 - En un despiece nuevo, la «Pieza» de ejemplo se cambia por la primera que agregues; hay tope de piezas, parámetros, materiales y herrajes, y avisa cuando se llena
@@ -392,14 +395,27 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Cocina: medidas de taller
 
-- Los 28 módulos de cocina siguen medidas comunes de taller y de fabricantes; no son una norma oficial, y la «Guía de estándares» lo dice
+- Los 32 módulos de cocina siguen medidas comunes de taller y de fabricantes; no son una norma oficial, y la «Guía de estándares» lo dice
 - Bajo: 860 mm con el zócalo de 100 (el cuerpo mide 760) y fondo de 560 a 600; aéreo: fondo de 300 a 350 y hasta 900 de alto; torre: de 2000 a 2200
 - Bisagras según el alto de la puerta (2 hasta 900, 3 hasta 1600, 4 hasta 2000, 5 si pasa) y repisas de hasta 80 cm de claro, o con un aviso para apoyarlas
 - Huecos de aparatos: horno de 560 de ancho × 595 de alto × 550 de fondo como mínimo (el módulo da 564 × 606 × 577), microondas de unos 380 de alto, refrigerador con 50 de aire
 - Cajones con corredera de bolas de largo real (de 250 a 600, de 50 en 50): con 580 de fondo usa la de 500; se cambia en «Largo de la corredera»
 - Veta: puertas con la veta parada y frentes de cajón con la veta acostada, también en el esquinero en L
 - Puerta de vidrio con marco: «Ancho del marco de la puerta», de 50 por defecto
-- `tests/t_cocina_estandar.py` vuelve a medir los 28 módulos
+- `tests/t_cocina_estandar.py` vuelve a medir los 32 módulos
+
+---
+
+## Once módulos nuevos
+
+- Cocina: nicho para lavavajillas (hueco de 60 cm, con travesaños y zócalo, sin trasera), cubierta de cocina con salpicadero y escuadras, aéreo esquinero en L con dos puertas y bajo de rincón ciego con una puerta, un frente fijo y el herraje de esquina a elegir
+- Closet: combinado (colgador, repisas, cajones y maletero) y pantalonero extraíble
+- Dormitorio: cama con cajones al pie, litera y cuna
+- Sala y comedor: panel de TV con un mueble flotante y perchero de pared
+- Litera: dos camas de tablillas sobre cuatro postes; la baranda de arriba pasa 16 cm o más sobre un colchón de 15 y deja una entrada de 50 cm para la escalera, que se arma aparte
+- Cuna: barrotes con huecos de 55 mm como máximo (la regla de seguridad es de 60) y colchón de 120 × 60; son una ayuda para despiezar, la norma de seguridad de tu país manda
+- Todos caben en la lámina de 2440 × 1220 y cada pieza lleva su lugar en el mueble; las sillas, los sofás, las piezas curvas y las gradas quedan para diseñarlos a mano
+- Pruebas: `tests/t_modulos_nuevos.py`
 
 ---
 
@@ -900,7 +916,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
-- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia); `tests/t_rcoord.py`, las coordenadas del recorrido (vueltas, cajas, registros, techo, piso y pared, la tabla en Medidas y en el CSV); `tests/t_unifilar.py`, el diagrama unifilar (la cadena del servicio, los circuitos, tocar para editar, dos tableros, el PDF y la impresión); `tests/t_capasy.py`, las capas propias y la capa activa (crear, nombrar, activar, «Aquí», «Solo», ocultar y bloquear, copias, guardado por aparato); `tests/t_entrehojas.py`, las piezas compartidas entre hojas (la referencia tenue, tocarla, que no se cuente doble, PDF, copiar y borrar hoja); `tests/t_paleta.py`, la paleta de piezas del despiece (abrir y cerrar cada tipo, las medidas de los botoncitos, caja, patas, divisores, puertas, cajones, repisas y cubierta, lo que se agrega solo, no duplicar cantidades, deshacer, deslizar y el tope de piezas)
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 89 módulos; `tests/t_modulos_nuevos.py`, los once nuevos (medidas, textos sin cortar, litera y cuna, vistas); `tests/t_union.py`, la unión con confirmat o minifix y tarugos; `tests/t_cocina_estandar.py`, las medidas de taller de los 32 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia); `tests/t_rcoord.py`, las coordenadas del recorrido (vueltas, cajas, registros, techo, piso y pared, la tabla en Medidas y en el CSV); `tests/t_unifilar.py`, el diagrama unifilar (la cadena del servicio, los circuitos, tocar para editar, dos tableros, el PDF y la impresión); `tests/t_capasy.py`, las capas propias y la capa activa (crear, nombrar, activar, «Aquí», «Solo», ocultar y bloquear, copias, guardado por aparato); `tests/t_entrehojas.py`, las piezas compartidas entre hojas (la referencia tenue, tocarla, que no se cuente doble, PDF, copiar y borrar hoja); `tests/t_paleta.py`, la paleta de piezas del despiece (abrir y cerrar cada tipo, las medidas de los botoncitos, caja, patas, divisores, puertas, cajones, repisas y cubierta, lo que se agrega solo, no duplicar cantidades, deshacer, deslizar y el tope de piezas)
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)

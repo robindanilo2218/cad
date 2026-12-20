@@ -248,6 +248,53 @@ simModulo({id:"torre_refrigerador",n:"Torre para refrigerador (hueco y alacena a
   gen:{z:0,tapa:"tapa",base:false,zonas:[{t:"h",hz:1800},{t:"p",n:2,r:2}],hw:[["Ventilación (rejilla)","1","pza","Dejar aire arriba y atrás del refrigerador"]]}});
 simModulo({id:"escobero",n:"Escobero (columna de utilería)",cat:"Cocina",ancho:.4,fondo:.58,alto:2.1,
   gen:{z:100,tapa:"tapa",zonas:[{t:"p",n:1,r:3}],hw:[["Ganchos para escoba y trapeador","3","pza"]]}});
+/* el nicho del lavavajillas: dos laterales y dos travesaños que sostienen la cubierta. Adentro caben 60 cm de ancho, 82 a 85 de alto y 55 de fondo; sin base ni trasera, el equipo va directo al piso */
+simModulo({id:"nicho_lavavajillas",n:"Nicho para lavavajillas (hueco de 60 cm)",cat:"Cocina",ancho:.636,fondo:.58,alto:.86,
+  dz:function(){return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("z","Alto del zócalo del frente","l","100"),simDzP("hv","Ancho de los travesaños","l","80")],
+    piezas:[
+      simDzZ("Lateral","2","al","fo","e","mel",1,0,"Taladro de 60 mm junto a la pared para mangueras y cable (en un lateral)",{o:"zyx",x:"i*(an-e)",y:"0",z:"0"}),
+      simDzZ("Travesaño del frente","1","an-2*e","hv","e","mel",1,0,"Sostiene la cubierta; el equipo se fija a ella con escuadras",{o:"xyz",x:"e",y:"0",z:"al-e"}),
+      simDzZ("Travesaño de atrás","1","an-2*e","hv","e","mel",0,0,"",{o:"xyz",x:"e",y:"fo-hv",z:"al-e"}),
+      simDzZ("Zócalo del lavavajillas","si(z>0,1,0)","an-2*e","z","e","mel",1,0,"Tapa el zócalo del equipo; va 5 cm hacia adentro como los demás",{o:"xzy",x:"e",y:"50",z:"0"})],
+    herrajes:[simDzH("Lavavajillas de empotrar de 60 cm","1","pza","Hueco: 600 ancho × 820 a 850 alto × 550 fondo; mide el equipo antes de cortar"),
+      simDzH("Escuadras para fijar el equipo","2","pza","A la cubierta, por arriba"),simDzH("Toma de agua y desagüe","1","juego","Van dentro del mueble de al lado")],
+    materiales:[SIM_M18]}}});
+/* la cubierta (encimera) con su salpicadero: va sobre los muebles bajos, a 86 cm del piso */
+simModulo({id:"cubierta_cocina",n:"Cubierta de cocina (encimera con salpicadero)",cat:"Cocina",ancho:1.8,fondo:.62,alto:.138,col:1,
+  dz:function(){return{
+    param:[simDzP("et","Grueso de la cubierta","l","38"),simDzP("es","Grueso del salpicadero","l","18"),simDzP("hs","Alto del salpicadero","l","al-et")],
+    piezas:[
+      simDzZ("Cubierta","1","an","fo","et","tab",1,2,"Canto al frente y a los extremos; los cortes de tarja y estufa, con su plantilla",{o:"xyz",x:"0",y:"0",z:"0",ct:"g"}),
+      simDzZ("Salpicadero","si(hs>0,1,0)","an","hs","es","tab",1,2,"Se pega o atornilla detrás de la cubierta y se sella con silicón",{o:"xzy",x:"0",y:"fo-es",z:"et"})],
+    herrajes:[simDzH("Escuadras para fijar la cubierta","2*ceil(an/600)+2","pza","A los muebles de abajo"),simDzH("Silicón para sellar el salpicadero","1","tubo","También junto a la tarja")],
+    materiales:[{k:"tab",n:"Tablero de la cubierta",h:[2440,1220]}]}}});
+/* el aéreo esquinero en L: dos brazos de 33 cm que se juntan en la esquina; cada brazo lleva su puerta en la cara de adentro de la L */
+simModulo({id:"aereo_esquinero_l",n:"Aéreo esquinero en L (dos puertas)",cat:"Cocina",ancho:.6,fondo:.6,alto:.7,col:1,
+  dz:function(){return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("pr","Fondo de cada brazo","l","330"),simDzP("h","Holgura de las puertas","l","3"),simDzP("zm","Altura de la repisa","l","al/2")],
+    piezas:[
+      simDzZ("Base del brazo largo","1","an-2*e","pr-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"fo-pr",z:"0"}),
+      simDzZ("Base del brazo corto","1","pr-e","fo-pr-e","e","mel",1,0,"",{o:"xyz",x:"an-pr",y:"e",z:"0"}),
+      simDzZ("Tapa del brazo largo","1","an-2*e","pr-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"fo-pr",z:"al-e"}),
+      simDzZ("Tapa del brazo corto","1","pr-e","fo-pr-e","e","mel",1,0,"",{o:"xyz",x:"an-pr",y:"e",z:"al-e"}),
+      simDzZ("Lateral del extremo largo","1","al","pr-ef","e","mel",1,0,"",{o:"zyx",x:"0",y:"fo-pr",z:"0"}),
+      simDzZ("Lateral del lado de la pared","1","al","fo-ef","e","mel",1,0,"",{o:"zyx",x:"an-e",y:"0",z:"0"}),
+      simDzZ("Lateral del extremo corto","1","al","pr-e","e","mel",1,0,"",{o:"zxy",x:"an-pr",y:"0",z:"0"}),
+      simDzZ("Trasera","1","al","an","ef","mdf",0,0,"",{o:"zxy",x:"0",y:"fo-ef",z:"0"}),
+      simDzZ("Repisa del brazo largo","1","an-2*e","pr-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"fo-pr",z:"zm"}),
+      simDzZ("Repisa del brazo corto","1","pr-e","fo-pr-e","e","mel",1,0,"",{o:"xyz",x:"an-pr",y:"e",z:"zm"}),
+      simDzZ("Puerta del brazo largo","1","al-2*h","an-pr-2*h-e","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h",y:"fo-pr-e",z:"h",fr:1,ct:"g",bs:simBisF("al-2*h")}),
+      simDzZ("Puerta del brazo corto","1","al-2*h","fo-pr-2*h","e","mel",2,2,"Canto en los cuatro lados",{o:"zyx",x:"an-pr-e",y:"h",z:"h",fr:1,ct:"g",bs:simBisF("al-2*h")})],
+    herrajes:[simDzH("Bisagras","2*"+simBisF("al-2*h")),simDzH("Jaladeras","2"),simDzH("Soportes de repisa","8"),simDzH("Herrajes para colgar","2","pza","Cargan mucho: usa los de 40 kg y fíjalos a muro o a un taco")],
+    materiales:[SIM_M18,SIM_M6]}}});
+/* el rincón ciego: un mueble de 90 con la puerta de un solo lado (la otra mitad queda detrás del mueble de la esquina); adentro va el herraje de esquina */
+simModulo({id:"bajo_rincon_ciego",n:"Bajo de rincón ciego (con herraje de esquina)",cat:"Cocina",ancho:.9,fondo:.58,alto:.86,
+  gen:{z:100,tapa:"trav",zonas:[{t:"h"}],
+    pa:[["h","Holgura de la puerta","l","3"],["wp","Ancho de la puerta","l","450"]],
+    pz:[simDzZ("Puerta","1","al-z-h","wp-2*h","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h",y:"-e",z:"z+h/2",fr:1,ct:"g",bs:simBisF("al-z-h")}),
+      simDzZ("Frente fijo del lado ciego","1","al-z-h","an-wp-h","e","mel",2,2,"Va fijo: lo tapa el mueble de la esquina",{o:"zxy",x:"wp",y:"-e",z:"z+h/2",fr:1,ct:"g"})],
+    hw:[["Bisagras",simBisF("al-z-h")],["Jaladeras","1"],["Herraje de esquina extraíble","1","pza","Carrusel o Magic Corner: elígelo antes de cortar, define el ancho de la puerta"]]}});
 /* ---------- CLOSET ---------- */
 simModulo({id:"closet_colgador",n:"Módulo colgador (barra para ropa)",cat:"Closet",ancho:.8,fondo:.55,alto:2.2,
   gen:{z:0,tapa:"tapa",zonas:[{t:"h",r:1}],hw:[["Barra para colgar ropa","1","pza","Cortarla al ancho interior"],["Soportes de la barra","2"]]}});
@@ -261,6 +308,41 @@ simModulo({id:"zapatero_abierto",n:"Zapatero abierto",cat:"Closet",ancho:.8,fond
   gen:{z:0,tapa:"tapa",zonas:[{t:"h",r:4}]}});
 simModulo({id:"maletero",n:"Maletero (sobre el closet)",cat:"Closet",ancho:1.2,fondo:.55,alto:.6,col:1,
   gen:{z:0,col:1,tapa:"tapa",zonas:[{t:"p",n:"si(an>800,3,2)",r:1}]}});
+/* el closet combinado: a un lado el colgador y al otro cajones y repisas, con el maletero arriba. Un divisor central parte el mueble y el frente se parte en la mitad del divisor */
+simModulo({id:"closet_combinado",n:"Closet combinado (colgador, cajones y maletero)",cat:"Closet",ancho:2,fondo:.6,alto:2.4,
+  dz:function(){
+    var WB="(an-3*e-wa)",XA="(e+wa+e/2)",ZB="(z+h+(hf-hc+ef)/2)",ZB2="(z+h+(hf-hc-ef)/2)";
+    return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Alto del zócalo","l","100"),simDzP("h","Holgura de las puertas","l","3"),
+      simDzP("hm","Alto del maletero","l","500"),simDzP("hz","Alto del hueco de los cajones","l","650"),simDzP("nc","Cajones","n","3"),simDzP("nr","Repisas del lado de cajones","n","3"),
+      simDzP("wa","Ancho del hueco del colgador","l","round((an-3*e)/2)"),simDzP("na","Puertas del colgador","n","si(wa>650,2,1)"),simDzP("nb","Puertas del lado de cajones","n","si(an-3*e-wa>650,2,1)"),
+      simDzP("nm","Puertas del maletero","n","si(an>1500,3,2)"),simDzP("zs","Dónde empieza el maletero","l","al-hm-2*e"),
+      simDzP("hf","Alto de cada frente de cajón","l","(hz+3*e/2-(nc+1)*h)/nc"),simDzP("hc","Alto de la caja del cajón","l","hf-40"),
+      simDzP("ec","Espesor de la caja del cajón","l","15"),simDzP("cr","Largo de la corredera","l","max(250,floor((fo-ef-40)/50)*50)"),
+      simDzP("fl","Alto de puertas del colgador","l","zs-z+e/2-h"),simDzP("fb","Alto de puertas sobre cajones","l","zs-z-hz-e-h"),simDzP("fu","Alto de puertas del maletero","l","al-zs-e/2-h")],
+    piezas:[
+      simDzZ("Lateral","2","al-z","fo-ef","e","mel",1,0,"",{o:"zyx",x:"i*(an-e)",y:"0",z:"z"}),
+      simDzZ("Base","1","an-2*e","fo-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"0",z:"z"}),
+      simDzZ("Tapa","1","an-2*e","fo-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"0",z:"al-e"}),
+      simDzZ("Divisor central","1","zs-z-e","fo-ef","e","mel",1,0,"",{o:"zyx",x:"e+wa",y:"0",z:"z+e"}),
+      simDzZ("Repisa del maletero","1","an-2*e","fo-ef","e","mel",1,0,"Fija: sostiene las puertas de arriba y amarra el mueble",{o:"xyz",x:"e",y:"0",z:"zs"}),
+      simDzZ("Repisa sobre los cajones","1",WB,"fo-ef","e","mel",1,0,"",{o:"xyz",x:"2*e+wa",y:"0",z:"z+e+hz"}),
+      simDzZ("Repisa del lado de cajones","nr",WB+"-2","fo-ef-20","e","mel",1,0,"",{o:"xyz",x:"2*e+wa+1",y:"20",z:"z+2*e+hz+(i+1)*(zs-z-2*e-hz-nr*e)/(nr+1)+i*e"}),
+      simDzZ("Fondo","ceil(an/1200)","al-z","an/ceil(an/1200)","ef","mdf",0,0,"Va en partes: la lámina mide 122 cm de ancho",{o:"zxy",x:"i*(an/ceil(an/1200))",y:"fo-ef",z:"z"}),
+      simDzZ("Zócalo","si(z>0,1,0)","an","z","e","mel",1,0,"",{o:"xzy",x:"0",y:"50",z:"0"}),
+      simDzZ("Puerta del colgador","na","fl","("+XA+"-3*h/2-(na-1)*h)/na","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h+i*(("+XA+"-3*h/2-(na-1)*h)/na+h)",y:"-e",z:"z+h/2",fr:1,ct:"g",bs:simBisF("fl")}),
+      simDzZ("Puerta del lado de cajones","nb","fb","(an-"+XA+"-3*h/2-(nb-1)*h)/nb","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:XA+"+h/2+i*((an-"+XA+"-3*h/2-(nb-1)*h)/nb+h)",y:"-e",z:"z+hz+3*e/2+h/2",fr:1,ct:"g",bs:simBisF("fb")}),
+      simDzZ("Puerta del maletero","nm","fu","(an-(nm+1)*h)/nm","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h+i*((an-(nm+1)*h)/nm+h)",y:"-e",z:"zs+e/2+h/2",fr:1,ct:"g",bs:simBisF("fu")}),
+      simDzZ("Frente de cajón","nc","an-"+XA+"-3*h/2","hf","e","mel",2,2,"Canto en los cuatro lados",{o:"xzy",x:XA+"+h/2",y:"-e",z:"z+h+i*(hf+h)",fr:1,ct:"g"}),
+      simDzZ("Costado de cajón","nc*2","cr","hc","ec","caja",0,0,"",{o:"yzx",x:"2*e+wa+13+(i-2*floor(i/2))*("+WB+"-26-ec)",y:"0",z:ZB+"+floor(i/2)*(hf+h)"}),
+      simDzZ("Frente y trasera de caja","nc*2",WB+"-26-2*ec","hc","ec","caja",0,0,"",{o:"xzy",x:"2*e+wa+13+ec",y:"(i-2*floor(i/2))*(cr-ec)",z:ZB+"+floor(i/2)*(hf+h)"}),
+      simDzZ("Fondo de cajón","nc","cr",WB+"-26","ef","mdf",0,0,"",{o:"yxz",x:"2*e+wa+13",y:"0",z:ZB2+"+i*(hf+h)"})],
+    herrajes:[simDzH("Bisagras (colgador)","na*"+simBisF("fl")),simDzH("Bisagras (lado de cajones)","nb*"+simBisF("fb")),simDzH("Bisagras (maletero)","nm*"+simBisF("fu")),
+      simDzH("Jaladeras","na+nb+nm+nc"),simDzH("Correderas (par)","nc","par"),simDzH("Barra para colgar ropa","1","pza","Cortarla al ancho del hueco del colgador"),simDzH("Soportes de la barra","2"),
+      simDzH("Soportes de repisa","nr*4"),simDzH("Patas niveladoras","si(z>0,6,0)")],
+    materiales:[SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}});
+simModulo({id:"closet_pantalonero",n:"Pantalonero extraíble (con puerta)",cat:"Closet",ancho:.5,fondo:.55,alto:1.2,
+  gen:{z:0,tapa:"tapa",zonas:[{t:"p",n:1}],hw:[["Pantalonero extraíble de barras","1","pza","Con sus guías; mide el hueco antes de comprarlo: ancho interior de 400 a 450"]]}});
 /* ---------- DORMITORIO ---------- */
 simModulo({id:"comoda",n:"Cómoda",cat:"Dormitorio",ancho:1,fondo:.45,alto:.9,
   gen:{z:80,tapa:"tapa",zonas:[{t:"c",n:4,hc:"hf-50"}]}});
@@ -287,6 +369,64 @@ simModulo({id:"tocador",n:"Tocador con cajón",cat:"Dormitorio",ancho:1,fondo:.4
 simModulo({id:"baul",n:"Baúl o banca con tapa",cat:"Dormitorio",ancho:1,fondo:.4,alto:.45,
   gen:{z:0,tapa:"",base:true,lid:{n:"Tapa del baúl",nt:"Con bisagras de piano"},zonas:[{t:"h"}],
     hw:[["Bisagra de piano","1","pza","Del largo de la tapa"],["Soporte de la tapa (par)","1","par"]]}});
+/* la cama de plataforma con cajones al pie: los cajones salen por el pie de la cama y el tablero del colchón va encima de todo */
+simModulo({id:"cama_cajones",n:"Cama con cajones al pie (base de plataforma)",cat:"Dormitorio",ancho:1.4,fondo:1.9,alto:.4,
+  dz:function(){
+    var ZB="(z+h+(hf-hc+ef)/2)",ZB2="(z+h+(hf-hc-ef)/2)",BX="e+floor(i/2)*(bw+e)+13";
+    return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor del fondo del cajón","l","3"),simDzP("z","Alto del zócalo","l","60"),simDzP("h","Holgura de los frentes","l","3"),
+      simDzP("nc","Cajones al pie","n","2"),simDzP("ec","Espesor de la caja del cajón","l","15"),simDzP("cr","Largo de la corredera","l","min(600,max(250,floor((fo-ef-40)/50)*50))"),
+      simDzP("ns","Travesaños de apoyo","n","2"),simDzP("bw","Ancho de cada hueco","l","(an-2*e-(nc-1)*e)/nc"),simDzP("hf","Alto de cada frente","l","al-e-z-2*h"),simDzP("hc","Alto de la caja del cajón","l","hf-50")],
+    piezas:[
+      simDzZ("Lateral","2","fo","al-e","e","mel",0,1,"",{o:"yzx",x:"i*(an-e)",y:"0",z:"0"}),
+      simDzZ("Panel del lado de la cabecera","1","an-2*e","al-e","e","mel",0,0,"Va contra el muro: sin canto",{o:"xzy",x:"e",y:"fo-e",z:"0"}),
+      simDzZ("Tapa (apoyo del colchón)","2","fo","an/2","e","mel",1,1,"Dos tableros lado a lado (la lámina mide 122 cm); ventila el colchón",{o:"yxz",x:"i*(an/2)",y:"0",z:"al-e",ct:"g"}),
+      simDzZ("Divisor entre cajones","nc-1","al-e-z","cr+20","e","mel",1,0,"",{o:"zyx",x:"e+(i+1)*bw+i*e",y:"0",z:"z"}),
+      simDzZ("Panel de fondo de los cajones","1","an-2*e","al-e-z","e","mel",0,0,"",{o:"xzy",x:"e",y:"cr+20",z:"z"}),
+      simDzZ("Travesaño de apoyo","ns","an-2*e","100","e","mel",0,0,"Sostiene el tablero del colchón",{o:"xzy",x:"e",y:"cr+20+e+(i+1)*(fo-2*e-cr-20-ns*e)/(ns+1)+i*e",z:"al-e-100"}),
+      simDzZ("Zócalo del pie","si(z>0,1,0)","an-2*e","z","e","mel",1,0,"",{o:"xzy",x:"e",y:"50",z:"0"}),
+      simDzZ("Frente de cajón","nc","(an-(nc+1)*h)/nc","hf","e","mel",2,2,"Canto en los cuatro lados",{o:"xzy",x:"h+i*((an-(nc+1)*h)/nc+h)",y:"-e",z:"z+h",fr:1,ct:"g"}),
+      simDzZ("Costado de cajón","nc*2","cr","hc","ec","caja",0,0,"",{o:"yzx",x:BX+"+(i-2*floor(i/2))*(bw-26-ec)",y:"0",z:ZB}),
+      simDzZ("Frente y trasera de caja","nc*2","bw-26-2*ec","hc","ec","caja",0,0,"",{o:"xzy",x:BX+"+ec",y:"(i-2*floor(i/2))*(cr-ec)",z:ZB}),
+      simDzZ("Fondo de cajón","nc","cr","bw-26","ef","mdf",0,0,"",{o:"yxz",x:"e+i*(bw+e)+13",y:"0",z:ZB2})],
+    herrajes:[simDzH("Correderas (par)","nc","par","De 600 mm y de 30 kg o más cada par"),simDzH("Jaladeras","nc"),simDzH("Tornillos para madera","30")],
+    materiales:[SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}});
+/* la litera: dos camas de tablillas sobre cuatro postes; la de arriba lleva baranda que pasa 16 cm o más sobre un colchón de 15, con una entrada de 50 cm para la escalera (la escalera se arma aparte) */
+simModulo({id:"litera",n:"Litera (dos camas con baranda)",cat:"Dormitorio",ancho:1,fondo:2,alto:1.7,
+  dz:function(){return{
+    param:[simDzP("e","Grueso de los largueros","l","30"),simDzP("hl","Alto de los largueros","l","150"),simDzP("ep","Grueso de los postes","l","60"),simDzP("nt","Tablillas por cama","n","12"),
+      simDzP("et","Grueso de las tablillas","l","18"),simDzP("zi","Altura de la cama de abajo","l","250"),simDzP("zs","Altura de la cama de arriba","l","1150"),simDzP("hb","Alto de la baranda","l","230"),simDzP("en","Entrada de la escalera","l","500")],
+    piezas:[
+      simDzZ("Poste","4","al","ep","ep","mad",0,0,"",{o:"zxy",x:"(i-2*floor(i/2))*(an-ep)",y:"floor(i/2)*(fo-ep)",z:"0"}),
+      simDzZ("Larguero","4","fo-2*ep","hl","e","mad",0,0,"Al largo del colchón",{o:"yzx",x:"(i-2*floor(i/2))*(an-e)",y:"ep",z:"zi+floor(i/2)*(zs-zi)"}),
+      simDzZ("Cabecero y piecero","4","an-2*ep","hl","e","mad",0,0,"",{o:"xzy",x:"ep",y:"(i-2*floor(i/2))*(fo-e)",z:"zi+floor(i/2)*(zs-zi)"}),
+      simDzZ("Listón de apoyo","4","fo-2*ep","30","30","mad",0,0,"Va por dentro del larguero y sostiene las tablillas",{o:"yxz",x:"e+(i-2*floor(i/2))*(an-2*e-30)",y:"ep",z:"zi+floor(i/2)*(zs-zi)+10"}),
+      simDzZ("Tablilla","nt*2","an-2*e","80","et","mad",0,0,"",{o:"xyz",x:"e",y:"ep+20+(i-nt*floor(i/nt))*((fo-2*ep-120)/max(nt-1,1))",z:"zi+floor(i/nt)*(zs-zi)+40"}),
+      simDzZ("Baranda larga","1","fo-2*ep","hb","18","mad",0,0,"Sube 17 cm sobre un colchón de 15 cm; la regla pide 16 como mínimo",{o:"yzx",x:"an-18",y:"ep",z:"zs+hl"}),
+      simDzZ("Baranda con entrada","2","(fo-2*ep-en)/2","hb","18","mad",0,0,"Entre las dos queda la entrada de la escalera",{o:"yzx",x:"0",y:"ep+i*((fo-2*ep-en)/2+en)",z:"zs+hl"}),
+      simDzZ("Baranda de extremo","2","an-2*ep","hb","18","mad",0,0,"",{o:"xzy",x:"ep",y:"i*(fo-18)",z:"zs+hl"})],
+    herrajes:[simDzH("Pernos largos M8 con tuerca","16","pza","Para unir largueros y cabeceros con los postes"),simDzH("Tornillos para madera","60"),simDzH("Escalera para litera","1","pza","Pieza aparte: se fija a la baranda en la entrada; peldaños a 25 cm"),simDzH("Colchón individual de 90 × 190","2","pza","Hasta 15 cm de grueso: la baranda se calcula para ese grueso")],
+    materiales:[{k:"mad",n:"Madera sólida (pino, cedro…)"}]}}});
+/* la cuna: cuatro postes, barrotes por los cuatro lados con un hueco de 55 mm como máximo (la regla de seguridad es de 60) y tablillas para el colchón de 120 × 60 */
+simModulo({id:"cuna",n:"Cuna de barrotes (colchón de 120 × 60)",cat:"Dormitorio",ancho:.7,fondo:1.3,alto:1,
+  dz:function(){return{
+    param:[simDzP("ep","Grueso de los postes","l","40"),simDzP("er","Grueso de las barandas","l","30"),simDzP("eb","Grueso de los barrotes","l","20"),simDzP("hr","Alto de las barandas","l","60"),
+      simDzP("hm","Altura del colchón al piso","l","240"),simDzP("gm","Hueco máximo entre barrotes","l","55"),simDzP("nl","Barrotes por lado largo","n","ceil((fo-2*ep-gm)/(eb+gm))"),
+      simDzP("nc","Barrotes por lado corto","n","ceil((an-2*ep-gm)/(eb+gm))"),simDzP("gl","Hueco entre barrotes largos","l","(fo-2*ep-nl*eb)/(nl+1)"),simDzP("gc","Hueco entre barrotes cortos","l","(an-2*ep-nc*eb)/(nc+1)"),
+      simDzP("nt","Tablillas del colchón","n","10"),simDzP("et","Grueso de las tablillas","l","18")],
+    piezas:[
+      simDzZ("Poste","4","al","ep","ep","mad",0,0,"Bordes redondeados y lijados; sin adornos que se puedan desprender",{o:"zxy",x:"(i-2*floor(i/2))*(an-ep)",y:"floor(i/2)*(fo-ep)",z:"0"}),
+      simDzZ("Baranda superior larga","2","fo-2*ep","hr","er","mad",0,0,"",{o:"yzx",x:"i*(an-er)",y:"ep",z:"al-hr"}),
+      simDzZ("Larguero inferior largo","2","fo-2*ep","hr","er","mad",0,0,"",{o:"yzx",x:"i*(an-er)",y:"ep",z:"hm-hr"}),
+      simDzZ("Barrote largo","nl*2","al-hr-hm","eb","eb","mad",0,0,"Entre barrotes: máximo 6 cm (por seguridad); no los separes más",{o:"zxy",x:"floor(i/nl)*(an-er)+(er-eb)/2",y:"ep+(i-nl*floor(i/nl)+1)*gl+(i-nl*floor(i/nl))*eb",z:"hm"}),
+      simDzZ("Baranda superior corta","2","an-2*ep","hr","er","mad",0,0,"",{o:"xzy",x:"ep",y:"i*(fo-er)",z:"al-hr"}),
+      simDzZ("Larguero inferior corto","2","an-2*ep","hr","er","mad",0,0,"",{o:"xzy",x:"ep",y:"i*(fo-er)",z:"hm-hr"}),
+      simDzZ("Barrote corto","nc*2","al-hr-hm","eb","eb","mad",0,0,"Entre barrotes: máximo 6 cm (por seguridad); no los separes más",{o:"zxy",x:"ep+(i-nc*floor(i/nc)+1)*gc+(i-nc*floor(i/nc))*eb",y:"floor(i/nc)*(fo-er)+(er-eb)/2",z:"hm"}),
+      simDzZ("Listón de apoyo","2","fo-2*ep","30","30","mad",0,0,"Por dentro del larguero, sostiene las tablillas",{o:"yxz",x:"er+i*(an-2*er-30)",y:"ep",z:"hm-et-30"}),
+      simDzZ("Tablilla del colchón","nt","an-2*er","80","et","mad",0,0,"",{o:"xyz",x:"er",y:"ep+20+i*((fo-2*ep-120)/max(nt-1,1))",z:"hm-et"})],
+    herrajes:[simDzH("Tornillos para madera","80","pza","Con tarugo o tapón de madera sobre la cabeza"),simDzH("Barniz o pintura no tóxica","1","pza","Apta para juguetes; sin plomo y sin bordes vivos"),
+      simDzH("Colchón de cuna de 120 × 60","1","pza","Que no deje más de 2 cm de hueco con los barrotes")],
+    materiales:[{k:"mad",n:"Madera sólida (pino, cedro…)"}]}}});
 /* ---------- SALA Y COMEDOR ---------- */
 simModulo({id:"librero_puertas",n:"Librero con puertas abajo",cat:"Sala y comedor",ancho:.9,fondo:.35,alto:1.8,
   gen:{z:80,tapa:"tapa",zonas:[{t:"p",n:2,hz:650,r:1},{t:"h",r:3}]}});
@@ -323,6 +463,30 @@ simModulo({id:"mesa_comedor",n:"Mesa de comedor (6 personas)",cat:"Sala y comedo
   dz:function(){return simTplDz("mesa")}});
 simModulo({id:"mueble_tv_puertas",n:"Mueble de TV con puertas",cat:"Sala y comedor",ancho:1.8,fondo:.4,alto:.55,
   gen:{z:100,tapa:"tapa",zonas:[{t:"p",n:"si(an>1600,4,2)",nd:"n1/2-1"}]}});
+/* el panel de TV: un tablero contra la pared (en partes si pasa de 122 cm) con un mueble colgado abajo, con puertas */
+simModulo({id:"panel_tv",n:"Panel de TV con mueble flotante",cat:"Sala y comedor",ancho:1.8,fondo:.35,alto:1.2,col:1,
+  dz:function(){return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ep","Grueso del panel de pared","l","18"),simDzP("hc","Alto del mueble flotante","l","350"),simDzP("h","Holgura de las puertas","l","3"),
+      simDzP("np","Puertas","n","si(an>1500,3,2)"),simDzP("nd","Divisores verticales","n","np-1"),simDzP("npn","Partes del panel","n","ceil(an/1200)")],
+    piezas:[
+      simDzZ("Panel de pared","npn","al","an/npn","ep","mel",2,2,"Se cuelga con herrajes ocultos; el soporte del TV va a un taco de pared",{o:"zxy",x:"i*(an/npn)",y:"fo-ep",z:"0",ct:"g"}),
+      simDzZ("Lateral del mueble","2","hc","fo-ep","e","mel",1,0,"",{o:"zyx",x:"i*(an-e)",y:"0",z:"0"}),
+      simDzZ("Base del mueble","1","an-2*e","fo-ep","e","mel",1,0,"",{o:"xyz",x:"e",y:"0",z:"0"}),
+      simDzZ("Tapa del mueble","1","an-2*e","fo-ep","e","mel",1,0,"",{o:"xyz",x:"e",y:"0",z:"hc-e"}),
+      simDzZ("Divisor","nd","hc-2*e","fo-ep","e","mel",1,0,"",{o:"zyx",x:"e+(i+1)*(an-2*e-nd*e)/(nd+1)+i*e",y:"0",z:"e"}),
+      simDzZ("Puerta","np","hc-2*h","(an-(np+1)*h)/np","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h+i*((an-(np+1)*h)/np+h)",y:"-e",z:"h",fr:1,ct:"g",bs:simBisF("hc-2*h")})],
+    herrajes:[simDzH("Bisagras","np*"+simBisF("hc-2*h")),simDzH("Jaladeras o sistema push","np"),simDzH("Herrajes ocultos para colgar (par)","2","par","Del mueble flotante: de 40 kg o más cada uno"),
+      simDzH("Soporte de pared para el televisor","1","pza","Según el modelo del TV; atornilla a taco o a un perfil"),simDzH("Pasacables","2"),simDzH("Tacos y tornillos para la pared","8")],
+    materiales:[SIM_M18]}}});
+/* el perchero de entrada: un tablero contra la pared con una repisa arriba y ganchos repartidos */
+simModulo({id:"perchero_pared",n:"Perchero de pared con repisa",cat:"Sala y comedor",ancho:1,fondo:.22,alto:.3,col:1,
+  dz:function(){return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ng","Ganchos","n","max(2,floor(an/200))")],
+    piezas:[
+      simDzZ("Tablero del perchero","1","an","al-e","e","mel",2,2,"",{o:"xzy",x:"0",y:"fo-e",z:"0",ct:"g"}),
+      simDzZ("Repisa","1","an","fo","e","mel",2,2,"",{o:"xyz",x:"0",y:"0",z:"al-e",ct:"g"})],
+    herrajes:[simDzH("Ganchos o colgadores","ng","pza","Repartidos parejo; deja 10 cm en las orillas"),simDzH("Tacos y tornillos para la pared","4","pza","Cargan abrigos y mochilas: tacos fijos al muro")],
+    materiales:[SIM_M18]}}});
 /* ---------- BAÑO ---------- */
 simModulo({id:"bano_colgado",n:"Mueble de baño colgado (con cajón)",cat:"Baño",ancho:.6,fondo:.46,alto:.5,col:1,
   gen:{z:0,col:1,tapa:"tapa",zonas:[{t:"c",n:2,hc:"hf-40"}],hw:[["Escuadras para colgar (par)","1","par","Para cargar el lavamanos"]]}});

@@ -9,7 +9,12 @@
      y los frentes de cajón quedan delante (y < 0). */
 var DZV_VIEWS=[["hoja","Armado y vistas"],["iso","Isométrica"],["pie","Piezas"],["top","Arriba"],["fre","Frente"],["der","Derecha"],["izq","Izquierda"],["atr","Atrás"],["bot","Abajo"],["tab","Tablero"]];
 var DZV_NAME={top:"Arriba",bot:"Abajo",fre:"Frente",atr:"Atrás",izq:"Izquierda",der:"Derecha"};
-var DZV_ST={v:"hoja",fr:"auto",dims:1,nums:1,sel:-1,key:"",cm:"mat",m:1};
+var DZV_ST={v:"hoja",fr:"auto",dims:1,nums:1,sel:-1,key:"",cm:"mat",m:1},DZV_LIVE=[];
+/* vuelve a dibujar los paneles de vistas que estén a la vista (lo usan la tornillería y la unión, que cambian los puntos de cada pieza) */
+function dzvRedrawAll(){
+  DZV_LIVE=DZV_LIVE.filter(function(o){return o.wrap&&document.body.contains(o.wrap)});
+  DZV_LIVE.forEach(function(o){o.redraw()});
+}
 var DZV_PAL={mel:"#f3eee4",mdf:"#dccaa6",caja:"#ebdfc7",mad:"#d9b680",vid:"#bfe3f2",esp:"#d5e5ee",tab:"#ecdcc0"};
 var DZV_PC=["#f6c9e6","#bfe0f7","#fde3ac","#cdeccc","#e6d0f4","#fbd2c2","#cad9f8","#ebe6a8","#c2eae2","#f7cbd5","#dcdcdc","#ffdba6"];
 var DZV_FR={ghost:"Puertas: transparentes",on:"Puertas: puestas",off:"Puertas: quitadas"};
@@ -286,13 +291,21 @@ function dzvCell(g,row,ri,R,o){
   if(rig)dzpLn(g,x+w-ins,y+ins,x+w-ins,y+hh-ins,cc,cw);
   /* puntos de tornillería: hueco = por la cara, lleno = por el canto */
   (o.pts||[]).forEach(function(q){
-    var fx=o.rot?q.v/row.a:q.u/row.l,fy=o.rot?q.u/row.l:q.v/row.a,px=x+clamp(fx,0,1)*w,py=y+clamp(fy,0,1)*hh;
-    if(q.s){
+    var fx=o.rot?q.v/row.a:q.u/row.l,fy=o.rot?q.u/row.l:q.v/row.a,px=x+clamp(fx,0,1)*w,py=y+clamp(fy,0,1)*hh,cm=q.k==="mini"?"#0f766e":(q.k==="tar"?"#b45309":null),rc;
+    if(q.s===2){
+      /* tambor del minifix: Ø15 a escala (con un mínimo para que se vea) */
+      rc=clamp(7.5*k,3.2,8);px=clamp(px,x+rc,x+w-rc);py=clamp(py,y+rc,y+hh-rc);
+      el(g,"circle",{cx:f1(px),cy:f1(py),r:f1(rc),fill:"#ccfbf1",stroke:cm,"stroke-width":1.1,"pointer-events":"none"});
+      dzpLn(g,px-rc*.55,py,px+rc*.55,py,cm,1);
+    }else if(q.s){
       px=clamp(px,x+3,x+w-3);py=clamp(py,y+3,y+hh-3);
-      el(g,"circle",{cx:f1(px),cy:f1(py),r:2,fill:"#7c3f0a","pointer-events":"none"});
+      if(q.k==="tar")el(g,"rect",{x:f1(px-2),y:f1(py-2),width:4,height:4,fill:cm,"pointer-events":"none"});
+      else el(g,"circle",{cx:f1(px),cy:f1(py),r:2,fill:cm||"#7c3f0a","pointer-events":"none"});
+    }else if(q.k==="tar"){
+      el(g,"rect",{x:f1(px-2.6),y:f1(py-2.6),width:5.2,height:5.2,fill:"#fff",stroke:cm,"stroke-width":1.1,"pointer-events":"none"});
     }else{
-      el(g,"circle",{cx:f1(px),cy:f1(py),r:2.7,fill:"#fff",stroke:"#1b2a63","stroke-width":1.1,"pointer-events":"none"});
-      el(g,"circle",{cx:f1(px),cy:f1(py),r:.8,fill:"#1b2a63","pointer-events":"none"});
+      el(g,"circle",{cx:f1(px),cy:f1(py),r:2.7,fill:"#fff",stroke:cm||"#1b2a63","stroke-width":1.1,"pointer-events":"none"});
+      el(g,"circle",{cx:f1(px),cy:f1(py),r:.8,fill:cm||"#1b2a63","pointer-events":"none"});
     }
   });
   /* medidas sobre sus lados */
@@ -351,6 +364,7 @@ function dzvLegend(g,res,R,o){
 function dzvNotas(g,res,R){
   var L=[],t=dzTornOn()?dzTn(res).tot:{},fs=10.5,lh=14.5,mw=R.w-6,i,max=Math.max(1,Math.floor((R.h-22)/lh));
   DZ_TORNK.forEach(function(k){if(t[k]>0)L.push("• "+t[k]+" · "+DZ_TORN[k])});
+  if((t.mini||0)>0)L.push("  tambor a 34 mm del canto; puntas a 50 mm del extremo");
   res.hw.forEach(function(x){L.push("• "+x.q+" "+x.u+" · "+x.n)});
   tx(g,R.x+2,R.y+13,"Tornillería y herrajes",{size:13.5,cls:"hand",fill:RED,jit:0});
   if(!L.length){tx(g,R.x+2,R.y+36,"Sin herrajes en este mueble.",{size:fs,fill:"#55607f",jit:0});return}
@@ -431,7 +445,7 @@ function dzvPagina(g,pg,i,P){
   }else{
     tema="Piezas, medidas y tornillería"+(pg.part?" ("+pg.part+")":"");
     dzvPiezas(g,B,res,{x:R.x,y:R.y,w:R.w,h:R.h-22},{rows:pg.rows,cm:"mat",nums:1,sel:-1});
-    tx(g,R.x+4,R.y+R.h-4,"Naranja = canto (más grueso = canto grueso) · ○ tornillo por la cara · ● tornillo por el canto · medidas en "+dzUnitLab(),{size:12,fill:"#55607f",jit:0});
+    tx(g,R.x+4,R.y+R.h-4,"Naranja = canto (más grueso = canto grueso) · ○ tornillo por la cara · ● tornillo por el canto"+(dzUnion()==="mini"&&dzTornOn()?" · verde: minifix (círculo grande = tambor) · □ tarugo":"")+" · medidas en "+dzUnitLab(),{size:12,fill:"#55607f",jit:0});
   }
   sub=d?"Ancho "+dzFmt(d.an)+" × fondo "+dzFmt(d.fo)+" × alto "+dzFmt(d.al)+" "+dzUnit():"";
   dzvCajetin(g,cx,cy+ch-cab,cw,cab,{mueble:m.name||"Mueble",sub:sub,tema:tema,fecha:dzpFe(),obra:dzpOb(),pzs:res.rows.reduce(function(a,r){return a+r.q},0)+(m.n>1?" (×"+m.n+" iguales)":""),esc:esc,hoja:(i+1)+" de "+P.length});
@@ -449,7 +463,7 @@ function dzvMue(items){
 }
 /* para saber si el PDF guardado sigue sirviendo: cambia con las piezas, sus lugares, sus colores y la tornillería */
 function dzvSig(mue){
-  return cpHash(JSON.stringify((mue||[]).map(function(m){return[m.name,m.n,dzTornOn()?1:0,m.res.rows.map(function(r){return[r.n,r.q,r.l,r.a,r.e,r.o,r.fx,r.fy,r.fz,r.fr,r.cl,r.ca,r.ct,r.mt&&r.mt.c,r.mt&&r.mt.n]})]})));
+  return cpHash(JSON.stringify((mue||[]).map(function(m){return[m.name,m.n,dzTornOn()?1:0,dzUnion(),m.res.rows.map(function(r){return[r.n,r.q,r.l,r.a,r.e,r.o,r.fx,r.fy,r.fz,r.fr,r.cl,r.ca,r.ct,r.mt&&r.mt.c,r.mt&&r.mt.n]})]})));
 }
 /* las hojas de los muebles para el PDF: por cada uno, el armado con sus vistas y las piezas con medidas y tornillos */
 function dzvPaginas(mue){
@@ -751,7 +765,7 @@ function dzvPanel(box,ctx){
       var n=res.rows.length,cols=narrow?2:4,rowsN=Math.ceil(n/cols),cwv=narrow?520:1000,hh=rowsN*(narrow?200:190)+10,sv=svgOf(cwv,hh,"pie"),gg=el(sv,"g",{}),pp;
       sv.setAttribute("aria-label","Cada pieza con sus medidas");
       dzvPiezas(gg,B,res,{x:6,y:5,w:cwv-12,h:hh-10},{cols:cols,sel:st.sel,nums:st.nums,cm:st.cm});
-      pp=scroll(sv,"Cada pieza con sus medidas y su canto (naranja). Los puntos son la tornillería: ○ por la cara y ● por el canto. Toca una pieza para elegirla.");
+      pp=scroll(sv,"Cada pieza con sus medidas y su canto (naranja). Los puntos son la tornillería: ○ por la cara y ● por el canto."+(dzUnion()==="mini"&&dzTornOn()?" En verde, el minifix: el círculo grande es el tambor Ø15 (a 34 mm del canto) y el punto del canto es el hueco del perno. Los cuadros son tarugos.":"")+" Toca una pieza para elegirla.");
       body.appendChild(pp[0]);if(pp[1])body.appendChild(pp[1]);
     }else if(st.v==="hoja"){
       var sv1=svgOf(1100,780,"arm"),g1=el(sv1,"g",{}),p1,ho;
@@ -773,7 +787,9 @@ function dzvPanel(box,ctx){
     }
     if(st.v!=="tab")dzvLista(wrap,d,st,ctx,selRow,draw);
   }
-  out.redraw=draw;
+  out.redraw=draw;out.wrap=wrap;
+  if(DZV_LIVE.length>120)DZV_LIVE.shift();
+  DZV_LIVE.push(out);
   draw();
   return out;
 }
@@ -786,6 +802,8 @@ function dzvLista(wrap,d,st,ctx,selRow,redraw){
     card=h("div",{class:"dzvsel"});
     card.appendChild(h("b",{text:(st.sel+1)+". "+sel.n+(sel.q>1?" ×"+sel.q:"")}));
     card.appendChild(h("small",{text:dzFmt(sel.l)+" × "+dzFmt(sel.a)+(sel.e?" × "+dzFmt(sel.e):"")+" "+dzUnit()+" · "+dzvMatName(sel)+(sel.o?(np?" · "+np+(np===1?" punto":" puntos")+" de tornillería":""):" · sin lugar en el mueble")}));
+    var tl=dzTornOn()?dzTnTal(tn.pts[st.sel]):[];
+    if(tl.length)card.appendChild(h("small",{class:"dzvtal",text:"Taladros por pieza: "+tl.join(" · ")}));
     if(ctx.mat){var mh=h("div",{class:"sdrow"});ctx.mat(sel,st.sel,mh,redraw);card.appendChild(mh)}
     var ar=h("div",{class:"sdrow"});
     if(ctx.edit)ar.appendChild(mkBtn("Editar esta pieza","on",function(){ctx.edit(sel.ix)},"Abrir esta pieza en el editor, sola"));

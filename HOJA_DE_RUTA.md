@@ -118,7 +118,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Ya hecho: puertas, marcos y más módulos
 
-- 78 plantillas en nueve categorías: cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros
+- 89 plantillas en nueve categorías: cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros
 - Cocina: gabinetes con cajones, para menaje, para cubiertos, de horno, aéreos abatibles y para campana o refrigerador, alacenas y despensas de ingredientes
 - Puertas y marcos: puerta completa (hoja, marco y tapajuntas), marco, tapajuntas, lisa, de tambor, de tablero, de vidrio, de mueble (lisa y shaker), ventana de madera y puerta corrediza de closet
 - Cada una con su herraje (bisagras, cerradura, topes) y clavillos para tapajuntas y topes
@@ -144,7 +144,31 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Cajones con corredera de largo real (de 50 en 50), también en escritorios, cajonera y mesa de noche
 - La «Guía de estándares» trae ahora los huecos de aparatos y la veta, y `tests/t_cocina_estandar.py` vigila las medidas
 - Excepciones a propósito: el aéreo sobre el refrigerador (a ras con él), el del microondas y el especiero de pared
-- Falta: rincón ciego con carrusel o herraje de esquina, nicho de lavavajillas y la cubierta (encimera)
+- Después se armaron el rincón ciego (con el herraje de esquina a elegir), el nicho de lavavajillas y la cubierta: son 32 módulos de cocina
+
+---
+
+## Ya hecho: once módulos más
+
+- Cocina: nicho de lavavajillas (hueco de 60 cm), cubierta con salpicadero, aéreo esquinero en L y rincón ciego
+- Closet: combinado (colgador, repisas, cajones y maletero) y pantalonero extraíble
+- Dormitorio: cama con cajones, litera (baranda sobre el colchón y entrada de escalera) y cuna (barrotes con huecos de 6 cm como máximo)
+- Sala y comedor: panel de TV con mueble flotante y perchero de pared
+- Ahora son 89 módulos; todos caben en la lámina de 2440 × 1220, con su lugar en el mueble, sus bisagras según el alto de la puerta y sus herrajes
+- Litera y cuna ayudan a despiezar; la norma de seguridad de cada país manda
+- Pruebas: `tests/t_modulos_nuevos.py` y `tests/t_modulos.py`
+
+---
+
+## Ya hecho: unión con minifix y tarugos
+
+- Selector «Unión» junto a «Tornillería» en la lista de cortes: «Confirmat» (de siempre) o «Minifix + tarugo»
+- Minifix: perno en la cara de una pieza; en la otra, hueco Ø8 en el canto y tambor Ø15 × 12 a 34 mm del canto; uno solo si la unión mide menos de 16 cm, si no a 50 mm de las puntas y cada 25 cm como máximo
+- Un tarugo Ø8 × 30 entre cada dos minifix
+- Solo en uniones de tablero contra tablero; la madera maciza, los cajones y las traseras siguen con su tornillo
+- En la hoja de piezas el minifix sale verde (círculo grande = tambor) y el tarugo es un cuadrito; la tarjeta de la pieza dice cuántos taladros lleva
+- La lista de herrajes suma «Minifix (tambor Ø15 + perno)» y «Tarugo de madera Ø8 × 30»; lo elegido queda en el aparato y rehace de inmediato las piezas a la vista
+- Pruebas: `tests/t_union.py`
 
 ---
 
@@ -246,11 +270,11 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 ## Ya hecho: paleta de piezas
 
 - Barra abajo del editor del despiece (`src/paleta.js`): Caja, Interior, Frentes, Cajones y Otras; se toca o se desliza hacia arriba y salen las tarjetas
-- Cada tarjeta trae sus medidas típicas en botoncitos (zócalo, travesaño, fondo, repisa, puerta, frente de cajón, cubierta, tablero) y cuántas (divisores, repisas, puertas, cajones); el puntito marca la que vale ahora
+- Cada tarjeta trae sus medidas típicas en botoncitos (zócalo, travesaño, fondo, repisa, puerta, frente de cajón, cubierta, perfil de aluminio, tablero) y cuántas (divisores, repisas, puertas, cajones); el puntito marca la que vale ahora
 - Cada una entra ya puesta en el mueble (orientación y lugar), con canto y material, y se abre sola para editarla; la tornillería sale sola de donde se tocan las piezas
 - Agrega sola lo que falta (espesor, trasera, zócalo, holgura, puertas, cajones, materiales y herrajes) y suma los herrajes repetidos
 - Si ya están las piezas de una cantidad, otra cantidad la cambia en vez de duplicar; un botoncito de medida cambia el parámetro de todo el mueble y lo avisa
-- Pruebas: `tests/t_paleta.py` (79)
+- Pruebas: `tests/t_paleta.py` (83)
 
 ---
 
@@ -283,10 +307,10 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Anotado para después: muebles y módulos
 
-- Módulos que faltan: aéreo esquinero en L, pantalonero extraíble, closets combinados, camas con cajones, litera y cuna, sillas y sofás, piezas curvas, gradas, panel de TV flotante y perchero
-- De la cocina: rincón ciego con carrusel o herraje de esquina, nicho de lavavajillas y cubierta (encimera)
-- Uniones con minifix y tarugos, y los puntos de taladro de bisagras y correderas
-- Más tipos en la paleta: perfiles y jaladeras, divisores de cajón y piezas de esquina
+- Módulos que faltan: sillas y sofás, piezas curvas y gradas (por ahora se diseñan a mano con «Diseñar símbolos»)
+- Los puntos de taladro de las bisagras (copa de 35 mm) y de las correderas, y mandar los taladros de los tambores a una máquina CNC
+- El tambor del minifix va «por la cara que menos se vea»: el dibujo no dice cuál de las dos caras es; podría elegirse la cara de cada unión
+- Más tipos en la paleta: jaladeras sueltas, divisores de cajón y piezas de esquina
 - Despiece automático de las puertas y ventanas que ya están dibujadas en el plano
 - Adivinar la posición de las piezas por su nombre cuando un mueble propio no la trae
 

@@ -640,13 +640,23 @@ function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.a
    Se miran los pares de piezas que se tocan. La más delgada en el sentido del contacto es la que se atornilla «por la cara»; la otra recibe el tornillo por su canto.
    Los puntos van a lo largo de la línea de contacto: a 40 mm de las puntas y como máximo cada 250 mm (uno solo si la línea mide menos de 100 mm). Las puertas no se atornillan al mueble
    (van con bisagras); el frente del cajón sí se atornilla a su caja. El vidrio y el espejo no llevan tornillos.
-   Devuelve {pts: {fila: [{u,v,k,s}]}, tot: {tipo: cantidad}, n}: u y v en las medidas de la pieza (largo y ancho, como en su dibujo), s = 1 si el tornillo entra por el canto. */
-var DZ_TORN={conf:"Tornillo confirmat 7 × 50",caj:"Tornillo 4 × 30 (cajón)",tras:"Clavo o tornillo 3 × 16 (trasera)",mad:"Tornillo para madera 5 × 60",cla:"Clavillo o punta de 2″ (tapajuntas y topes)"},DZ_TORNK=["conf","caj","tras","cla","mad"],DZ_SKEY=KEY+"-dzs",dzSV=null;
+   Devuelve {pts: {fila: [{u,v,k,s}]}, tot: {tipo: cantidad}, n}: u y v en las medidas de la pieza (largo y ancho, como en su dibujo), s = 1 si el tornillo entra por el canto, s = 2 si es el tambor Ø15 del minifix (va en la cara, a 34 mm del canto).
+   Con la unión «minifix + tarugo» los empalmes de tablero contra tablero llevan minifix (el perno en la cara de una pieza, el tambor y el hueco del perno en la otra) y un tarugo entre cada dos minifix. */
+var DZ_TORN={conf:"Tornillo confirmat 7 × 50",caj:"Tornillo 4 × 30 (cajón)",tras:"Clavo o tornillo 3 × 16 (trasera)",mad:"Tornillo para madera 5 × 60",cla:"Clavillo o punta de 2″ (tapajuntas y topes)",mini:"Minifix (tambor Ø15 + perno)",tar:"Tarugo de madera Ø8 × 30"},
+    DZ_TORNK=["conf","mini","tar","caj","tras","cla","mad"],
+    DZ_TORNT={mini:"Tambor Ø15 × 12 a 34 mm del canto, por la cara que menos se vea; el perno va en la cara de la otra pieza",tar:"Ø8: 15 mm dentro de cada pieza"},
+    DZ_SKEY=KEY+"-dzs",dzSV=null,DZ_JKEY=KEY+"-dzj",dzJV=null;
 function dzTornOn(){if(dzSV==null){try{dzSV=localStorage.getItem(DZ_SKEY)==="0"?0:1}catch(_){dzSV=1}}return!!dzSV}
 function dzTornSet(on){dzSV=on?1:0;try{localStorage.setItem(DZ_SKEY,on?"1":"0")}catch(_){}}
+/* la unión de las piezas de tablero: «conf» = tornillos confirmat (lo de siempre), «mini» = minifix con tarugos entre uno y otro */
+function dzUnion(){if(dzJV==null){try{dzJV=localStorage.getItem(DZ_JKEY)==="mini"?"mini":"conf"}catch(_){dzJV="conf"}}return dzJV}
+function dzUnionSet(u){dzJV=u==="mini"?"mini":"conf";try{localStorage.setItem(DZ_JKEY,dzJV)}catch(_){}}
 function dzTnN(L){return L<100?1:Math.max(2,Math.ceil((L-80)/250)+1)}
+/* minifix: uno solo si la línea mide menos de 160; si no, a 50 mm de las puntas y como máximo cada 250 mm (los tarugos van entre dos minifix) */
+function dzMfN(L){return L<160?1:Math.max(2,Math.ceil((L-100)/250)+1)}
 function dzTn(res){
-  if(res._tn)return res._tn;
+  var jn=dzUnion();
+  if(res._tn&&res._tj===jn)return res._tn;
   var B=dzBoxes(res),bx=B.boxes,n=bx.length,out={pts:{},tot:{},n:0},AX=["x","y","z"],i,j,k;
   function ok(b){return b.m!=="vid"&&b.m!=="esp"}
   function loc(b,P){var o=b.o;return[P[o.charAt(0)]-b[o.charAt(0)+"1"],P[o.charAt(1)]-b[o.charAt(1)+"1"]]}
@@ -654,7 +664,7 @@ function dzTn(res){
     var a=bx[i],b=bx[j];
     if(!ok(a)||!ok(b)||(a.fr&&b.fr)||(a.fr&&b.m!=="caja")||(b.fr&&a.m!=="caja"))continue;
     for(k=0;k<3;k++){
-      var nx=AX[k],t1=AX[(k+1)%3],t2=AX[(k+2)%3],cp,p1,q1,p2,q2,ea,eb,A,Bb,L1,L2,lg,sh,p,q,mid,m,kind,np,P,pa,pb,q0,tA;
+      var nx=AX[k],t1=AX[(k+1)%3],t2=AX[(k+2)%3],cp,p1,q1,p2,q2,ea,eb,A,Bb,L1,L2,lg,sh,p,q,mid,m,kind,np,P,pa,pb,q0,tA,mf,its,ca;
       if(Math.abs(a[nx+"2"]-b[nx+"1"])<=.6)cp=a[nx+"2"];else if(Math.abs(b[nx+"2"]-a[nx+"1"])<=.6)cp=b[nx+"2"];else continue;
       p1=Math.max(a[t1+"1"],b[t1+"1"]);q1=Math.min(a[t1+"2"],b[t1+"2"]);p2=Math.max(a[t2+"1"],b[t2+"1"]);q2=Math.min(a[t2+"2"],b[t2+"2"]);
       L1=q1-p1;L2=q2-p2;
@@ -665,22 +675,45 @@ function dzTn(res){
       if(Bb.o.charAt(2)===nx)continue;                      // la otra descansa de plano
       if(L1>=L2){lg=t1;sh=t2;p=p1;q=q1;mid=(p2+q2)/2}else{lg=t2;sh=t1;p=p2;q=q2;mid=(p1+q1)/2}
       kind=tA<=6?"tras":((tA<=15&&a.m==="mad"&&b.m==="mad")?"cla":((a.m==="caja"||b.m==="caja"||a.fr||b.fr)?"caj":((a.m==="mad"||b.m==="mad")?"mad":"conf")));
-      np=dzTnN(q-p);
-      out.tot[kind]=(out.tot[kind]||0)+np;out.n+=np;
-      for(m=0;m<np;m++){
-        P={};P[nx]=cp;P[sh]=mid;P[lg]=np===1?(p+q)/2:p+40+(q-p-80)*m/(np-1);
-        if(A.ci===0){pa=loc(A,P);(out.pts[A.ri]=out.pts[A.ri]||[]).push({u:pa[0],v:pa[1],k:kind,s:A.o.charAt(2)===nx?0:1})}
-        if(Bb.ci===0){pb=loc(Bb,P);(out.pts[Bb.ri]=out.pts[Bb.ri]||[]).push({u:pb[0],v:pb[1],k:kind,s:1})}
+      mf=kind==="conf"&&jn==="mini"&&A.o.charAt(2)===nx&&Bb.o.charAt(2)===sh&&Math.max(ea,eb)>=60&&q-p>=60;
+      its=[];
+      if(mf){
+        np=dzMfN(q-p);
+        for(m=0;m<np;m++)its.push({kd:"mini",at:np===1?(p+q)/2:p+50+(q-p-100)*m/(np-1),cam:1});
+        for(m=0;m<np-1;m++)its.push({kd:"tar",at:p+50+(q-p-100)*(m+.5)/(np-1)});
+      }else{
+        np=dzTnN(q-p);
+        for(m=0;m<np;m++)its.push({kd:kind,at:np===1?(p+q)/2:p+40+(q-p-80)*m/(np-1)});
       }
+      its.forEach(function(it){
+        P={};P[nx]=cp;P[sh]=mid;P[lg]=it.at;
+        out.tot[it.kd]=(out.tot[it.kd]||0)+1;out.n++;
+        if(A.ci===0){pa=loc(A,P);(out.pts[A.ri]=out.pts[A.ri]||[]).push({u:pa[0],v:pa[1],k:it.kd,s:A.o.charAt(2)===nx?0:1})}
+        if(Bb.ci===0){
+          pb=loc(Bb,P);(out.pts[Bb.ri]=out.pts[Bb.ri]||[]).push({u:pb[0],v:pb[1],k:it.kd,s:1});
+          if(it.cam){ca={};ca[nx]=Math.abs(Bb[nx+"1"]-cp)<=.6?cp+34:cp-34;ca[sh]=mid;ca[lg]=it.at;pb=loc(Bb,ca);out.pts[Bb.ri].push({u:pb[0],v:pb[1],k:it.kd,s:2})}
+        }
+      });
     }
   }
-  res._tn=out;
+  res._tn=out;res._tj=jn;
   return out;
 }
 /* las filas de tornillería para la lista de herrajes */
 function dzTnRows(res){
   if(!dzTornOn()||!res.rows.some(function(r){return r.o}))return[];
   var t=dzTn(res).tot,out=[];
-  DZ_TORNK.forEach(function(k){if(t[k]>0)out.push({n:DZ_TORN[k],q:t[k],u:"pza",nt:""})});
+  DZ_TORNK.forEach(function(k){if(t[k]>0)out.push({n:DZ_TORN[k],q:t[k],u:k==="mini"?"juego":"pza",nt:DZ_TORNT[k]||""})});
+  return out;
+}
+/* los taladros de UNA pieza para minifix y tarugos, en palabras (vacío si no lleva) */
+function dzTnTal(pts){
+  var c={},out=[];
+  (pts||[]).forEach(function(q){if(q.k==="mini"||q.k==="tar"){var key=q.k+q.s;c[key]=(c[key]||0)+1}});
+  if(c.mini2)out.push(c.mini2+" × tambor Ø15 × 12 en la cara que menos se vea, a 34 mm del canto");
+  if(c.mini1)out.push(c.mini1+" × Ø8 × 34 en el canto, para el perno");
+  if(c.mini0)out.push(c.mini0+" × Ø5 × 12 en la cara, para el perno");
+  if(c.tar1)out.push(c.tar1+" × Ø8 × 16 en el canto, para tarugo");
+  if(c.tar0)out.push(c.tar0+" × Ø8 × 16 en la cara, para tarugo");
   return out;
 }
