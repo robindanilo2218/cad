@@ -7,7 +7,7 @@
    · Tocar el plano la baja sola, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo.
    · Arriba: otra píldora opaca con Atrás, Adelante, Hojas, Lista y «Guardar y abrir» (las hojas salen deslizando hacia abajo).
      «Guardar y abrir» es una sola ventana con todo lo de guardar, abrir, PDF, imprimir y compartir: aquí ya no hay menú largo ⋯.
-   A la derecha del engranaje van la flecha de seleccionar (siempre primera) y los botones que más usas, en orden de uso reciente e importancia (atajos.js).
+   A la derecha del engranaje van la flecha de seleccionar (siempre primera), lo último que usaste (siempre segundo) y los botones que más usas, por peso de uso (atajos.js).
    Cada cosa sale en un solo lugar: la columna de botones de la derecha (zoom, 0,0, cuadrícula, candado) no se ve aquí, está en el engranaje;
    solo se asoma el 0,0 cuando te sales de la hoja. Los botones de siempre (barra de arriba y herramientas de abajo) quedan para las pantallas anchas
    y se pueden volver a poner en Ajustes › Pantalla. */

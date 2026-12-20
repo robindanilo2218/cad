@@ -1933,9 +1933,9 @@ function openAjustes(){
     mkBtn("Completa","mini"+(PAN.dock===0?" on":""),function(){dockSet(false);openAjustes()},"La barra de arriba y las herramientas de abajo de siempre")
   ]));
   kids.push(seg("Atajos junto al engranaje (en este aparato)",[
-    mkBtn("Con atajos","mini"+(dkqOn()?" on":""),function(){dkqSet(true);openAjustes()},"La flecha de seleccionar y los botones que más usas, a la derecha del engranaje"),
+    mkBtn("Con atajos","mini"+(dkqOn()?" on":""),function(){dkqSet(true);openAjustes()},"La flecha de seleccionar, lo último que usaste y los botones que más usas, a la derecha del engranaje"),
     mkBtn("Sin atajos","mini"+(!dkqOn()?" on":""),function(){dkqSet(false);openAjustes()},"Solo las cinco categorías y el engranaje"),
-    mkBtn("Borrar lo aprendido","mini",function(){dkqReset();toast("Los atajos volvieron al orden de siempre");openAjustes()},"Olvida lo que más usas: vuelve el orden de siempre (toma, luz, interruptor, pared…)")
+    mkBtn("Borrar lo aprendido","mini",function(){dkqReset();toast("Los atajos volvieron al orden de siempre");openAjustes()},"Olvida lo que más usas y lo último que usaste: vuelve el orden de siempre (toma, luz, interruptor, pared…)")
   ]));
   kids.push(seg("Solo el plano (en este aparato)",[
     mkBtn("Esconder las barras","mini"+(PAN.solo?" on":""),function(){soloSet(true);cerrar()},"Dejar solo el plano; para volver, toca la rayita de abajo o desliza hacia arriba"),
@@ -11772,7 +11772,7 @@ function openHelp(){
     li("La hoja (papel): ","toca el nombre de la hoja (arriba a la derecha). Ahí están el fondo del papel (renglones, cuadros o blanco), la cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF), la escala de la hoja (1:20, 1:50, 1:100… o «Meter todo en la hoja»: el dibujo se achica o se agranda y las medidas no cambian, para mostrar todo un terreno), el tamaño del papel y agregar, copiar, mover o borrar hojas."),
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
-    li("Barra mínima (celular): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover) y después, hasta cinco, los botones que más usas; se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
+    li("Barra mínima (celular): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos, según lo ancho del teléfono); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir»: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo. Tu plano ya se guarda solo; esto es para sacar copias y volver a versiones."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
@@ -23209,7 +23209,7 @@ function fanPick(it){
    · Tocar el plano la baja sola, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo.
    · Arriba: otra píldora opaca con Atrás, Adelante, Hojas, Lista y «Guardar y abrir» (las hojas salen deslizando hacia abajo).
      «Guardar y abrir» es una sola ventana con todo lo de guardar, abrir, PDF, imprimir y compartir: aquí ya no hay menú largo ⋯.
-   A la derecha del engranaje van la flecha de seleccionar (siempre primera) y los botones que más usas, en orden de uso reciente e importancia (atajos.js).
+   A la derecha del engranaje van la flecha de seleccionar (siempre primera), lo último que usaste (siempre segundo) y los botones que más usas, por peso de uso (atajos.js).
    Cada cosa sale en un solo lugar: la columna de botones de la derecha (zoom, 0,0, cuadrícula, candado) no se ve aquí, está en el engranaje;
    solo se asoma el 0,0 cuando te sales de la hoja. Los botones de siempre (barra de arriba y herramientas de abajo) quedan para las pantallas anchas
    y se pueden volver a poner en Ajustes › Pantalla. */
@@ -23572,17 +23572,19 @@ function dockTip(force){
 }
 
 /* ================= ATAJOS JUNTO AL ENGRANAJE (barra mínima del celular) =================
-   A la derecha del engranaje, la píldora de abajo lleva la flecha de seleccionar (siempre la primera: suelta la herramienta y vuelve a Mover)
-   y, después, los botones que más usas, para tenerlos a un toque y no a un deslizamiento y otro toque.
+   A la derecha del engranaje, la píldora de abajo lleva la flecha de seleccionar (siempre la primera: suelta la herramienta y vuelve a Mover),
+   de segundo SIEMPRE lo último que usaste (pese lo que pese; se guarda en el aparato) y, después, los botones que más usas, para tenerlos a un toque
+   y no a un deslizamiento y otro toque.
    · Cada vez que eliges una herramienta o abres una opción (de la tira de una categoría, de la barra de siempre, del abanico o de una ventana
      como «Más símbolos») ese botón suma un punto. Lo que se busca en una ventana (más símbolos, muebles, tuberías) suma doble: costó más llegar.
    · Los puntos se olvidan de a poco (la mitad cada 14 días): lo que usabas hace un mes ya pesa poco y lo de esta semana manda.
    · Con poco uso mandan las importancias de siempre (toma, luz, interruptor, pared, puerta, ventana, medida…): desde el primer día hay buenos atajos.
    · El orden es estable: un botón solo sube, baja o entra si le gana con claridad (un punto) al de al lado, así no se barajan de un toque a otro
      y la mano se acostumbra. Una herramienta que no es de las de partida entra al lugar de atajos con unos dos usos y llega al primero con unos tres.
-   · Cuántos caben depende del ancho del teléfono: la flecha siempre y luego los que haya lugar (hasta cinco más).
+   · Cuántos caben depende del ancho del teléfono: la flecha siempre y luego los que haya lugar (hasta cinco más): lo último que usaste primero y después los de más peso, sin repetirlo.
+   · Lo que se usó y no está en ninguna tira (un símbolo de «Más símbolos») también se ofrece: se arma su botón con su dibujo.
    Lo aprendido se queda en este aparato; en Ajustes › «Atajos junto al engranaje» se apagan o se borran. */
-var DKQK=KEY+"-atajos",DKQ={u:{},o:[],sc:{},w:0,cap:0,via:0,viaT:0,dirty:1};
+var DKQK=KEY+"-atajos",DKQ={u:{},o:[],l:"",sc:{},w:0,cap:0,via:0,viaT:0,dirty:1};
 var DKQ_HALF=14*864e5,DKQ_MAX=5,DKQ_H=1,DKQ_KEEP=80;
 /* lo que no se ofrece como atajo: «Más» abre una ventana, el zoom lo hace el pellizco, la ayuda y lo de instalar casi no se usan, y las hojas ya están arriba */
 var DKQ_NO={"mas":1,"a:Acercar":1,"a:Alejar":1,"a:Instalar":1,"a:Cómo se usa":1,"a:Hojas":1};
@@ -23595,7 +23597,7 @@ function dkqSet(v){PAN.q=v?1:0;panSave();DKQ.dirty=1;dockSync()}
 function dkqId(it){return it.kind==="a"?"a:"+it.n:dkToolId(it)}
 function dkqLoad(){
   var o=null,u,k,e,n=0;
-  DKQ.u={};DKQ.o=[];
+  DKQ.u={};DKQ.o=[];DKQ.l="";
   try{o=JSON.parse(localStorage.getItem(DKQK)||"null")}catch(_){}
   if(!o||typeof o!=="object")return;
   u=(o.u&&typeof o.u==="object")?o.u:{};
@@ -23607,8 +23609,9 @@ function dkqLoad(){
     if(++n>=DKQ_KEEP)break;
   }
   if(o.o instanceof Array)DKQ.o=o.o.filter(function(k,i){return typeof k==="string"&&k.length<=40&&o.o.indexOf(k)===i}).slice(0,DKQ_MAX);
+  if(typeof o.l==="string"&&o.l.length<=40&&o.l!=="select"&&o.l!=="mas"&&!DKQ_NO[o.l])DKQ.l=o.l;      // lo último que usaste
 }
-function dkqSave(){try{localStorage.setItem(DKQK,JSON.stringify({u:DKQ.u,o:DKQ.o}))}catch(_){}}
+function dkqSave(){try{localStorage.setItem(DKQK,JSON.stringify({u:DKQ.u,o:DKQ.o,l:DKQ.l}))}catch(_){}}
 /* los puntos de un botón ahora: lo usado (con su olvido) más su importancia de partida */
 function dkqScore(id,now){
   var e=DKQ.u[id],s=DKQ_IMP[id]||.3;
@@ -23618,6 +23621,7 @@ function dkqScore(id,now){
 /* suma un punto (o w) a un botón */
 function dkqUse(id,w){
   if(!id||id==="select"||id==="mas")return;
+  if(!DKQ_NO[id])DKQ.l=id;                   // lo último que usaste va siempre de segundo
   var now=Date.now(),e=DKQ.u[id],n=(e?e[0]*Math.pow(.5,Math.max(0,now-e[1])/DKQ_HALF):0)+(w||1),ks,i;
   DKQ.u[id]=[Math.round(n*1000)/1000,now];
   ks=Object.keys(DKQ.u);
@@ -23627,7 +23631,7 @@ function dkqUse(id,w){
   }
   dkqRank();dkqSave();DKQ.dirty=1;
 }
-function dkqReset(){DKQ.u={};DKQ.o=[];dkqSave();DKQ.dirty=1;dockSync()}
+function dkqReset(){DKQ.u={};DKQ.o=[];DKQ.l="";dkqSave();DKQ.dirty=1;dockSync()}
 /* todo lo que se puede ofrecer: lo de cada tira (nada se repite), como botón nuevo cada vez */
 function dkqItems(){
   var map={},order=[];
@@ -23638,7 +23642,21 @@ function dkqItems(){
       map[id]=it;order.push(id);
     })});
   });
+  Object.keys(DKQ.u).concat(DKQ.l?[DKQ.l]:[]).forEach(function(id){        // lo usado que no está en ninguna tira (un símbolo de «Más símbolos»)
+    var it;
+    if(map[id])return;
+    it=dkqMake(id);
+    if(it){map[id]=it;order.push(id)}
+  });
   return{map:map,order:order};
+}
+/* el botón de algo que se usó y no sale en las tiras: solo si de verdad existe (lo guardado en el aparato no se da por bueno) */
+function dkqMake(id){
+  var k;
+  if(typeof id!=="string"||!id||id.length>40||id==="select"||id==="mas"||DKQ_NO[id]||id.indexOf("a:")===0)return null;
+  if(id.indexOf("o:")===0){k=id.slice(2);return OB_T[k]?dkO(k):null}
+  if(id.indexOf("pipe:")===0){k=id.slice(5);return pipeKind(k)?dkP(k):null}
+  return fanOk(id)?dkT(id):null;
 }
 /* los mejores en orden: los de antes se quedan donde estaban salvo que otro les gane con claridad */
 function dkqRank(reg){
@@ -23661,22 +23679,31 @@ function dkqRank(reg){
   DKQ.o=L;DKQ.sc=sc;
   return L;
 }
+/* lo que se enseña, en este orden: la flecha, SIEMPRE lo último que usaste (pese lo que pese) y luego lo de más peso, sin repetirlo */
+function dkqShown(reg){
+  var o=dkqRank(reg),l=DKQ.l,ids=["select"],i;
+  if(l&&reg.map[l])ids.push(l);else l="";
+  for(i=0;i<o.length&&ids.length<=DKQ_MAX;i++)if(o[i]!==l)ids.push(o[i]);
+  return ids;
+}
 /* dibuja los atajos que quepan a la derecha del engranaje */
 function dkqRender(){
   var E=DKEL;if(!E||!E.q)return;
-  var q=E.q,W,reg,ids;
+  var q=E.q,W,reg,ids,lastOn;
   q.textContent="";E.qs.hidden=true;DKQ.dirty=0;DKQ.cap=0;
   if(!dkqOn()||!dockOn())return;
   W=E.wrap.clientWidth;DKQ.w=W;
   if(!W){DKQ.dirty=1;return}                  // todavía escondida: se arma cuando se vea
   reg=dkqItems();
-  ids=["select"].concat(dkqRank(reg));
+  ids=dkqShown(reg);
+  lastOn=ids.length>1&&!!DKQ.l&&ids[1]===DKQ.l;
   E.qs.hidden=false;
   ids.forEach(function(id){
     var it=id==="select"?{kind:"t",k:"select"}:reg.map[id],b=dkBtn(it),sp=b.querySelector("span");
     b.className="dq";b.setAttribute("data-q",id);
     if(sp){b.title=sp.textContent;b.removeChild(sp)}
     if(id==="select"){b.title="Mover y seleccionar";b.setAttribute("aria-label","Mover y seleccionar (la flecha): suelta la herramienta en uso")}
+    else if(lastOn&&id===DKQ.l){b.setAttribute("data-last","1");b.title=(b.title||"")+" (lo último que usaste)";b.setAttribute("aria-label",(b.getAttribute("aria-label")||"")+": lo último que usaste")}
     q.appendChild(b);
   });
   /* se quitan de atrás hacia adelante los que no caben: la flecha queda mientras haya lugar para uno */
@@ -25840,8 +25867,8 @@ function boot(){
     symw:function(){return SYMW.map(function(w){return{id:w.id,mk:w.mk,sym:w.sym,x:w.x,y:w.y,d:w.e.getAttribute("display"),t:(w.e.getAttribute("transform")||"").slice(0,24)}})},
     snOn:function(){return snOn()},snSet:function(v){snSet(v);render()},snForma:function(){return snF()},snFormaSet:function(v){snFSet(v);render()},snLead:function(id){for(var i=0;i<SNL.length;i++)if(SNL[i].id===id&&SNL[i].ld)return{fm:SNL[i].ld.fm,pts:SNL[i].ld.pts,L:SNL[i].ld.L,hs:SNL[i].hs};return null},
     pwFace:function(){return PW_FACE},dock:function(){return{on:dockOn(),lv:DK.lv,cat:DK.cat,top:DK.top,mode:PAN.dock,strip:DKEL?[].map.call(DKEL.strip.querySelectorAll(".db"),function(b){return(b.getAttribute("data-tool")||"")+"|"+b.textContent}):[]}},dockSet:function(v){dockSet(v)},dockLevel:function(l,c){dockLevel(l,c)},
-    dkq:function(){var q=DKEL&&DKEL.q;return{on:dkqOn(),cap:DKQ.cap,w:DKQ.w,sep:DKEL?!DKEL.qs.hidden:null,ids:q?[].map.call(q.querySelectorAll(".dq"),function(b){return b.getAttribute("data-q")}):[],act:q?[].map.call(q.querySelectorAll(".dq.on"),function(b){return b.getAttribute("data-q")}):[],rank:DKQ.o.slice(),u:JSON.parse(JSON.stringify(DKQ.u)),sc:JSON.parse(JSON.stringify(DKQ.sc))}},
-    dkqUse:function(id,w){dkqUse(id,w);dockSync()},dkqSeed:function(u,o){DKQ.u=u||{};DKQ.o=o||[];dkqSave();DKQ.dirty=1;dockSync()},dkqReset:function(){dkqReset()},dkqSet:function(v){dkqSet(v)},dkqScore:function(id){return dkqScore(id,Date.now())},dkqLoad:function(){dkqLoad();DKQ.dirty=1;dockSync()},sn:function(){return SNL.map(function(it){return{id:it.id,px:it.s.x,py:it.s.y,bx:it.bx,by:it.by,lx:it.lx,ly:it.ly,r:it.r,hs:it.hs,fl:it.flush?1:0,rot:it.rot,hidden:it.w.e.getAttribute("display")==="none"}})},
+    dkq:function(){var q=DKEL&&DKEL.q;return{on:dkqOn(),cap:DKQ.cap,w:DKQ.w,sep:DKEL?!DKEL.qs.hidden:null,ids:q?[].map.call(q.querySelectorAll(".dq"),function(b){return b.getAttribute("data-q")}):[],act:q?[].map.call(q.querySelectorAll(".dq.on"),function(b){return b.getAttribute("data-q")}):[],rank:DKQ.o.slice(),last:DKQ.l,reg:dkqItems().order.slice(),u:JSON.parse(JSON.stringify(DKQ.u)),sc:JSON.parse(JSON.stringify(DKQ.sc))}},
+    dkqUse:function(id,w){dkqUse(id,w);dockSync()},dkqSeed:function(u,o,l){DKQ.u=u||{};DKQ.o=o||[];DKQ.l=l||"";dkqSave();DKQ.dirty=1;dockSync()},dkqReset:function(){dkqReset()},dkqSet:function(v){dkqSet(v)},dkqScore:function(id){return dkqScore(id,Date.now())},dkqLoad:function(){dkqLoad();DKQ.dirty=1;dockSync()},sn:function(){return SNL.map(function(it){return{id:it.id,px:it.s.x,py:it.s.y,bx:it.bx,by:it.by,lx:it.lx,ly:it.ly,r:it.r,hs:it.hs,fl:it.flush?1:0,rot:it.rot,hidden:it.w.e.getAttribute("display")==="none"}})},
     dimAng:function(id){var d=objOf("dim",id);return d?dimAngOf(d):null},
     setDimAng:function(id,deg,piv){var d=objOf("dim",id);if(!d)return false;if(piv)angPivot=piv;var r=setDimAngle(d,deg);if(r)commit();return r},
     setDimLen:function(id,m,piv){var d=objOf("dim",id);if(!d)return false;if(piv)angPivot=piv;var r=setDimLen(d,m);if(r)commit();return r},

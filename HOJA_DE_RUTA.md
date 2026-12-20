@@ -283,10 +283,20 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Machote con IA con módulos de despiece (`src/facil.js`): `modulo`, filas contra una pared con huecos, material por mueble o por pieza, parámetros, muebles en L con `brazo`, y símbolos con datos, tuberías, terreno y acometida; las instrucciones traen la lista de módulos y materiales
 - Zócalo en todos los muebles del piso (14 módulos lo tenían de menos) con alto editable; tienda por herraje (Maderas San Miguel, CELASA, Novex, EPA, Cemaco) y totales por tienda
 - Catálogos de precios por tienda (`src/catalogos.js`): JSON, CSV o Excel, pegar texto, carpeta `catalogos/` del sitio y «Buscar precio» en el despiece
-- Atajos junto al engranaje (`src/atajos.js`): la flecha de seleccionar y los botones que más usas, ordenados por uso
+- Atajos junto al engranaje (`src/atajos.js`): la flecha de seleccionar, lo último que usaste de segundo y los botones que más usas, ordenados por uso
 - Flecha en Z más sutil: diagonal de un cuarto y hacia la punta
 - Casa de ejemplo con aéreo en L, panel de TV y cama con cajones (52 muebles de 32 tipos con despiece)
 - Pruebas: `tests/t_facil_mod.py` (83), `tests/t_catalogos.py` (82), `tests/t_tienda.py` (32), `tests/t_zocalo.py`, `tests/t_atajos.py` (58), `tests/t_flechaz.py` (33)
+
+---
+
+## Ya hecho: el segundo atajo es lo último que usaste
+
+- Junto al engranaje: la flecha de seleccionar primero, de segundo siempre lo último que usaste (pese lo que pese) y después los de más peso, sin repetirlos (`dkqShown` en `src/atajos.js`)
+- Lo último se guarda en el aparato con lo aprendido; «Borrar lo aprendido» lo olvida; lo que no se ofrece (zoom, ayuda, instalar, Hojas) no cuenta como último
+- Un símbolo que solo sale en «Más símbolos» también se ofrece, con su dibujo, y entra al orden por peso con el uso
+- El segundo atajo lo dice en su nombre («lo último que usaste») y lleva `data-last`
+- Pruebas: `tests/t_atajos.py` (72)
 
 ---
 

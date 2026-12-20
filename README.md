@@ -213,7 +213,8 @@ Sitio previsto: **plano.crgm.systems**
 - Hacia abajo baja todo; otra vez hacia abajo la esconde (queda la rayita de «Solo plano», que la saca)
 - Tocar el plano baja la barra, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo; con la tira cerrada y una herramienta en uso, un punto en su icono y una etiqueta «Toma ✕» la sueltan
 - Engranaje: solo plano, cuadrícula, tamaño fijo, ver todo, origen 0,0, hojas, cajetín, foto de fondo, compartir, PDF, versiones, ajustes y ayuda
-- Atajos a la derecha del engranaje: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover) y después, hasta cinco, los botones que más usas; cada uso suma un punto (lo que buscas en una ventana suma doble), los puntos se olvidan de a poco (la mitad cada 14 días) y un botón solo sube o baja si le gana con claridad al de al lado, para que la mano se acostumbre
+- Atajos a la derecha del engranaje: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos, según el ancho); cada uso suma un punto (lo que buscas en una ventana suma doble), los puntos se olvidan de a poco (la mitad cada 14 días) y un botón solo sube o baja si le gana con claridad al de al lado, para que la mano se acostumbre
+- El segundo atajo es siempre lo último que usaste (aunque pese poco, y también si salió de «Más símbolos»); se guarda en el aparato y del tercero en adelante van los de más peso, sin repetirlo
 - Con poco uso mandan las importancias de siempre (toma, luz, interruptor, pared, puerta, ventana, medida); en Ajustes › «Atajos junto al engranaje» se apagan o se borra lo aprendido (se guarda en el aparato)
 - Arriba, otra píldora opaca con Atrás, Adelante, Hojas (también deslizándola hacia abajo), Lista y el menú ⋯
 - La tarjeta de la pieza queda arriba de la barra, sin encimarse

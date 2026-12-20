@@ -1,15 +1,17 @@
 /* ================= ATAJOS JUNTO AL ENGRANAJE (barra mínima del celular) =================
-   A la derecha del engranaje, la píldora de abajo lleva la flecha de seleccionar (siempre la primera: suelta la herramienta y vuelve a Mover)
-   y, después, los botones que más usas, para tenerlos a un toque y no a un deslizamiento y otro toque.
+   A la derecha del engranaje, la píldora de abajo lleva la flecha de seleccionar (siempre la primera: suelta la herramienta y vuelve a Mover),
+   de segundo SIEMPRE lo último que usaste (pese lo que pese; se guarda en el aparato) y, después, los botones que más usas, para tenerlos a un toque
+   y no a un deslizamiento y otro toque.
    · Cada vez que eliges una herramienta o abres una opción (de la tira de una categoría, de la barra de siempre, del abanico o de una ventana
      como «Más símbolos») ese botón suma un punto. Lo que se busca en una ventana (más símbolos, muebles, tuberías) suma doble: costó más llegar.
    · Los puntos se olvidan de a poco (la mitad cada 14 días): lo que usabas hace un mes ya pesa poco y lo de esta semana manda.
    · Con poco uso mandan las importancias de siempre (toma, luz, interruptor, pared, puerta, ventana, medida…): desde el primer día hay buenos atajos.
    · El orden es estable: un botón solo sube, baja o entra si le gana con claridad (un punto) al de al lado, así no se barajan de un toque a otro
      y la mano se acostumbra. Una herramienta que no es de las de partida entra al lugar de atajos con unos dos usos y llega al primero con unos tres.
-   · Cuántos caben depende del ancho del teléfono: la flecha siempre y luego los que haya lugar (hasta cinco más).
+   · Cuántos caben depende del ancho del teléfono: la flecha siempre y luego los que haya lugar (hasta cinco más): lo último que usaste primero y después los de más peso, sin repetirlo.
+   · Lo que se usó y no está en ninguna tira (un símbolo de «Más símbolos») también se ofrece: se arma su botón con su dibujo.
    Lo aprendido se queda en este aparato; en Ajustes › «Atajos junto al engranaje» se apagan o se borran. */
-var DKQK=KEY+"-atajos",DKQ={u:{},o:[],sc:{},w:0,cap:0,via:0,viaT:0,dirty:1};
+var DKQK=KEY+"-atajos",DKQ={u:{},o:[],l:"",sc:{},w:0,cap:0,via:0,viaT:0,dirty:1};
 var DKQ_HALF=14*864e5,DKQ_MAX=5,DKQ_H=1,DKQ_KEEP=80;
 /* lo que no se ofrece como atajo: «Más» abre una ventana, el zoom lo hace el pellizco, la ayuda y lo de instalar casi no se usan, y las hojas ya están arriba */
 var DKQ_NO={"mas":1,"a:Acercar":1,"a:Alejar":1,"a:Instalar":1,"a:Cómo se usa":1,"a:Hojas":1};
@@ -22,7 +24,7 @@ function dkqSet(v){PAN.q=v?1:0;panSave();DKQ.dirty=1;dockSync()}
 function dkqId(it){return it.kind==="a"?"a:"+it.n:dkToolId(it)}
 function dkqLoad(){
   var o=null,u,k,e,n=0;
-  DKQ.u={};DKQ.o=[];
+  DKQ.u={};DKQ.o=[];DKQ.l="";
   try{o=JSON.parse(localStorage.getItem(DKQK)||"null")}catch(_){}
   if(!o||typeof o!=="object")return;
   u=(o.u&&typeof o.u==="object")?o.u:{};
@@ -34,8 +36,9 @@ function dkqLoad(){
     if(++n>=DKQ_KEEP)break;
   }
   if(o.o instanceof Array)DKQ.o=o.o.filter(function(k,i){return typeof k==="string"&&k.length<=40&&o.o.indexOf(k)===i}).slice(0,DKQ_MAX);
+  if(typeof o.l==="string"&&o.l.length<=40&&o.l!=="select"&&o.l!=="mas"&&!DKQ_NO[o.l])DKQ.l=o.l;      // lo último que usaste
 }
-function dkqSave(){try{localStorage.setItem(DKQK,JSON.stringify({u:DKQ.u,o:DKQ.o}))}catch(_){}}
+function dkqSave(){try{localStorage.setItem(DKQK,JSON.stringify({u:DKQ.u,o:DKQ.o,l:DKQ.l}))}catch(_){}}
 /* los puntos de un botón ahora: lo usado (con su olvido) más su importancia de partida */
 function dkqScore(id,now){
   var e=DKQ.u[id],s=DKQ_IMP[id]||.3;
@@ -45,6 +48,7 @@ function dkqScore(id,now){
 /* suma un punto (o w) a un botón */
 function dkqUse(id,w){
   if(!id||id==="select"||id==="mas")return;
+  if(!DKQ_NO[id])DKQ.l=id;                   // lo último que usaste va siempre de segundo
   var now=Date.now(),e=DKQ.u[id],n=(e?e[0]*Math.pow(.5,Math.max(0,now-e[1])/DKQ_HALF):0)+(w||1),ks,i;
   DKQ.u[id]=[Math.round(n*1000)/1000,now];
   ks=Object.keys(DKQ.u);
@@ -54,7 +58,7 @@ function dkqUse(id,w){
   }
   dkqRank();dkqSave();DKQ.dirty=1;
 }
-function dkqReset(){DKQ.u={};DKQ.o=[];dkqSave();DKQ.dirty=1;dockSync()}
+function dkqReset(){DKQ.u={};DKQ.o=[];DKQ.l="";dkqSave();DKQ.dirty=1;dockSync()}
 /* todo lo que se puede ofrecer: lo de cada tira (nada se repite), como botón nuevo cada vez */
 function dkqItems(){
   var map={},order=[];
@@ -65,7 +69,21 @@ function dkqItems(){
       map[id]=it;order.push(id);
     })});
   });
+  Object.keys(DKQ.u).concat(DKQ.l?[DKQ.l]:[]).forEach(function(id){        // lo usado que no está en ninguna tira (un símbolo de «Más símbolos»)
+    var it;
+    if(map[id])return;
+    it=dkqMake(id);
+    if(it){map[id]=it;order.push(id)}
+  });
   return{map:map,order:order};
+}
+/* el botón de algo que se usó y no sale en las tiras: solo si de verdad existe (lo guardado en el aparato no se da por bueno) */
+function dkqMake(id){
+  var k;
+  if(typeof id!=="string"||!id||id.length>40||id==="select"||id==="mas"||DKQ_NO[id]||id.indexOf("a:")===0)return null;
+  if(id.indexOf("o:")===0){k=id.slice(2);return OB_T[k]?dkO(k):null}
+  if(id.indexOf("pipe:")===0){k=id.slice(5);return pipeKind(k)?dkP(k):null}
+  return fanOk(id)?dkT(id):null;
 }
 /* los mejores en orden: los de antes se quedan donde estaban salvo que otro les gane con claridad */
 function dkqRank(reg){
@@ -88,22 +106,31 @@ function dkqRank(reg){
   DKQ.o=L;DKQ.sc=sc;
   return L;
 }
+/* lo que se enseña, en este orden: la flecha, SIEMPRE lo último que usaste (pese lo que pese) y luego lo de más peso, sin repetirlo */
+function dkqShown(reg){
+  var o=dkqRank(reg),l=DKQ.l,ids=["select"],i;
+  if(l&&reg.map[l])ids.push(l);else l="";
+  for(i=0;i<o.length&&ids.length<=DKQ_MAX;i++)if(o[i]!==l)ids.push(o[i]);
+  return ids;
+}
 /* dibuja los atajos que quepan a la derecha del engranaje */
 function dkqRender(){
   var E=DKEL;if(!E||!E.q)return;
-  var q=E.q,W,reg,ids;
+  var q=E.q,W,reg,ids,lastOn;
   q.textContent="";E.qs.hidden=true;DKQ.dirty=0;DKQ.cap=0;
   if(!dkqOn()||!dockOn())return;
   W=E.wrap.clientWidth;DKQ.w=W;
   if(!W){DKQ.dirty=1;return}                  // todavía escondida: se arma cuando se vea
   reg=dkqItems();
-  ids=["select"].concat(dkqRank(reg));
+  ids=dkqShown(reg);
+  lastOn=ids.length>1&&!!DKQ.l&&ids[1]===DKQ.l;
   E.qs.hidden=false;
   ids.forEach(function(id){
     var it=id==="select"?{kind:"t",k:"select"}:reg.map[id],b=dkBtn(it),sp=b.querySelector("span");
     b.className="dq";b.setAttribute("data-q",id);
     if(sp){b.title=sp.textContent;b.removeChild(sp)}
     if(id==="select"){b.title="Mover y seleccionar";b.setAttribute("aria-label","Mover y seleccionar (la flecha): suelta la herramienta en uso")}
+    else if(lastOn&&id===DKQ.l){b.setAttribute("data-last","1");b.title=(b.title||"")+" (lo último que usaste)";b.setAttribute("aria-label",(b.getAttribute("aria-label")||"")+": lo último que usaste")}
     q.appendChild(b);
   });
   /* se quitan de atrás hacia adelante los que no caben: la flecha queda mientras haya lugar para uno */
