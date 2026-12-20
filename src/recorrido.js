@@ -718,7 +718,8 @@ function openRec(){
   }else{
     kids.push(h("div",{class:"acts l"},[
       mkTog("Ver en el plano",!!P.show,recToggleShow,"Ver el recorrido en el plano",""),
-      mkSeg("La lista usa",[[1,"estos metros"],[0,"metros por salida"]],P.use?1:0,function(v){recSet("rc",v,true)})
+      mkSeg("La lista usa",[[1,"estos metros"],[0,"metros por salida"]],P.use?1:0,function(v){recSet("rc",v,true)}),
+      mkBtn("Coordenadas","mini",function(){close();openCoords()},"Ver la tabla con X, Y y altura de cada vuelta, caja y registro del recorrido")
     ]));
     if(P.show&&LAY.hide.rec)kids.push(h("p",{class:"fine"},["Ahora está oculto en Capas, solo en pantalla: en el PDF sí sale. ",
       mkBtn("Mostrarlo","mini",function(){LAY.hide.rec=0;saveLayers();layersUI();render();recUI();openRec()})]));

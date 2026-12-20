@@ -194,6 +194,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Las cotas y medidas escritas siguen a la unidad y a los decimales; la tarjeta del mueble dice lo mismo que su título
 - Techo a una o dos aguas por cuarto: borde bajo (o cumbrera), alto en cada borde y dibujito desde arriba; el alto de cada punto lo usan el volumen, la pintura, las ventanas altas, las bajadas y el tubo del recorrido, las luces de techo y «¿Cabe el tablero?»
 - Pendiente: techos de cuatro aguas, a tres aguas o con quiebres (hoy una agua o dos aguas por cuarto, sobre la caja del cuarto)
+- Coordenadas del recorrido: tabla por circuito con el tablero, cada caja, vuelta (V) y registro (R): X, Y, altura y por dónde va (Techo, Piso o Pared a tal altura, con cuánto sube o baja); en Lista › Medidas, en el dibujito, con «Números» en el plano, con «Copiar» y en el CSV
+- Pendiente: llevar el recorrido al DXF como líneas en 3D (hoy el .dxf es 2D y las coordenadas van en el CSV)
 
 ---
 

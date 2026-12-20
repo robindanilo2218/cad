@@ -69,6 +69,7 @@ function measData(){
     D.objs.push({id:o.id,lab:ol[o.id],t:o.t,name:obName(o),x:X(o.x),y:Y(o.y),w:o.w/ppm,h:o.h/ppm,rot:+o.rot||0,ns:o.t==="gra"?obSteps(o):0,fl:!!o.fl,dyn:(UD[o.t]&&UD[o.t].despiece)?simDynSym(o,UD[o.t]):null});
   });
   D.terr=terrMeas(D);
+  var rcz=recCoords(D);D.rec=rcz.rows;D.recLines=rcz.lines;
   (S.pipes||[]).forEach(function(q){
     D.pipes.push({k:q.k,d:q.d,pd:pipePd(q),x1:X(q.x1),y1:Y(q.y1),x2:X(q.x2),y2:Y(q.y2)});
   });
@@ -108,6 +109,7 @@ function measSections(D,flat){
   if(tbs.length)sec.push({k:"tabs",title:"Tableros ("+tbs.length+")",
     head:["Ref.","Ancho","Alto","Fondo","Altura"],al:"lrrrr",
     rows:tbs.map(function(s){return[s.lab,s.tw?mf(s.tw):"—",s.th?mf(s.th):"—",s.td?mf(s.td):"—",s.alt==null?"—":mf(s.alt)]})});
+  var rcs=rcSection(D);if(rcs)sec.push(rcs);
   sec.push({k:"dims",title:"Cotas del croquis ("+D.dims.length+")",
     head:["Cota","Escrita","Dibujada","Dif."],al:"lrrr",
     rows:D.dims.map(function(d){
@@ -168,6 +170,10 @@ function miniPlan(st,o){
     var dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,off=clamp(v.off,0,Math.max(0,L-6)),len=clamp(v.len,6,Math.max(6,L-off));
     el(gv,"line",{x1:a.x+ux*off,y1:a.y+uy*off,x2:a.x+ux*(off+len),y2:a.y+uy*(off+len),stroke:winIsDoor(v)?DOORC:GRN});
   });
+  if(o.rl&&o.rl.length){                                                   // el recorrido: cada circuito con su color
+    var gr=el(svg,"g",{fill:"none","stroke-width":r1(sw*2.2),"stroke-linecap":"round","stroke-linejoin":"round",opacity:.85});
+    o.rl.forEach(function(q){el(gr,"polyline",{points:q.pts.map(function(p){return r1(p[0])+","+r1(p[1])}).join(" "),stroke:q.col})});
+  }
   var r=fs*.46,refs=o.refs||{};
   st.syms.forEach(function(s){
     var gs=el(svg,"g",{stroke:RED,"stroke-width":r1(sw*1.7),fill:"#fffefb",opacity:s.on===0?.45:1,"stroke-linecap":"round"});
@@ -183,6 +189,10 @@ function miniPlan(st,o){
       else{el(gs,"line",{x1:r1(s.x-r*.4),y1:r1(s.y-r*1.5),x2:r1(s.x-r*.4),y2:r1(s.y+r*1.5)});el(gs,"line",{x1:r1(s.x+r*.4),y1:r1(s.y-r*1.5),x2:r1(s.x+r*.4),y2:r1(s.y+r*1.5)})}
     }
     if(o.labels&&refs[s.id])lab(s.x+r*2.3,s.y-r*1.6,refs[s.id],RED,.68);
+  });
+  if(o.rp)o.rp.forEach(function(q){                                         // las vueltas (V) y los registros (R) de la tabla de coordenadas
+    el(svg,"circle",{cx:r1(q.px),cy:r1(q.py),r:r1(fs*.3),fill:q.col,stroke:"#fffefb","stroke-width":r1(sw*1.2)});
+    lab(q.px+fs*.95,q.py-fs*.8,q.p,q.col,.62);
   });
   if(o.labels&&o.wl)st.walls.forEach(function(w){
     var a=N[w.a],b=N[w.b];if(!a||!b||!o.wl[w.id])return;
@@ -220,6 +230,7 @@ function drawNums(g){
     var s=winSpan(v);if(!s||!grpOn(v,true))return;
     numTag(g,(s.x1+s.x2)/2-s.nx*17,(s.y1+s.y2)/2-s.ny*17,vl[v.id],winIsDoor(v)?DOORC:DGRN);
   });
+  recDrawNums(g);
 }
 
 /* ---------- ZIP sin comprimir (la app solo deja guardar ciertos tipos de archivo y .dxf no está entre ellos) ---------- */
@@ -492,7 +503,7 @@ function renderMeasView(){
   function say(t,bad){msg.textContent=t;msg.className="mmsg"+(bad?" bad":"")}
   box.appendChild(h("h1",{text:"Medidas para dibujar"}));
   box.appendChild(h("p",{class:"ms0",text:"Para pasar el croquis a AutoCAD, SketchUp u otro programa, o para dibujarlo a mano. Salen del dibujo del plano: si el croquis no estaba a escala, corrige el largo de las paredes (tócalas y escribe cuánto miden)."}));
-  box.appendChild(h("div",{class:"mini-wrap"},[miniPlan(S,{labels:true,wl:wallLabs(),vl:winLabs(),refs:computeRefs(),origin:D.hasWalls?{x:D.ox,y:D.oy}:null,label:"Plano con números de paredes, ventanas y símbolos"})]));
+  box.appendChild(h("div",{class:"mini-wrap"},[miniPlan(S,{labels:true,wl:wallLabs(),vl:winLabs(),refs:computeRefs(),origin:D.hasWalls?{x:D.ox,y:D.oy}:null,rl:D.recLines,rp:D.rec.filter(function(q){return q.k==="vu"||q.k==="rg"}),label:"Plano con números de paredes, ventanas y símbolos"+(D.rec.length?" y con el recorrido del tubo":"")})]));
   box.appendChild(h("p",{class:"ml",text:"P = pared · V = ventana · T, E, L, S = tomas, 240 V, luces, interruptores; AC, VT, EX y las demás letras son los símbolos de «Más». El punto 0,0 es la esquina de abajo a la izquierda."}));
   var us=h("div",{class:"useg"},[h("span",{text:"Unidades"})]);
   ["m","cm","mm","ft","in"].forEach(function(k){
@@ -512,12 +523,13 @@ function renderMeasView(){
   box.appendChild(h("div",{class:"msum"},sum.map(function(t){return h("div",{text:t})})));
   var unitTxt=MU[measUnit].ab;
   measSections(D,false).forEach(function(sc){
-    box.appendChild(h("h2",{text:sc.title+(sc.rows.length?" · "+unitTxt:"")}));
+    box.appendChild(h("h2",{id:"ms-"+sc.k,text:sc.title+(sc.rows.length?" · "+unitTxt:"")}));
     box.appendChild(mtable(sc));
   });
   box.appendChild(h("div",{class:"mnotes"},[
     h("div",{text:"«De» es la punta de la izquierda (pared horizontal) o la de abajo (pared vertical). «Desde» se mide desde esa punta, «Resto» es lo que queda hasta la otra."}),
     h("div",{text:"«Dist.» es lo que separa el símbolo de la pared más cercana, hasta el centro de la pared. «Altura» es a la que se monta (la de siempre, o la que le pusiste a esa pieza)."}),
+    h("div",{text:"«Recorrido: coordenadas» lista por circuito el tablero, cada caja, cada vuelta del tubo (V) y cada registro (R): su X, Y, la altura del punto y por dónde va el tubo: por arriba (Techo), por abajo (Piso) o por la Pared a esa altura. La flecha dice cuánto sube (↑) o baja (↓) el tubo en vertical hasta ese punto. Las vueltas y los registros tienen su número en el dibujo de arriba y, con «Números» en Capas, también en el plano."}),
     h("div",{text:"«Dibujada» sale del dibujo. Si no coincide con la «Escrita», manda la escrita. Para ajustar la escala: toca una pared y «Calibrar»."}),
     h("div",{text:"«Guardar DXF» baja un .zip con Plano.dxf (el dibujo), Medidas.csv y un Leeme. El .dxf viene en 2D, con capas, y sus paredes son líneas por el eje."}),
     h("div",{text:"Para ver los números P y V sobre el plano: botón Capas › Números."})

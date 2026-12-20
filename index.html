@@ -12590,6 +12590,7 @@ function measData(){
     D.objs.push({id:o.id,lab:ol[o.id],t:o.t,name:obName(o),x:X(o.x),y:Y(o.y),w:o.w/ppm,h:o.h/ppm,rot:+o.rot||0,ns:o.t==="gra"?obSteps(o):0,fl:!!o.fl,dyn:(UD[o.t]&&UD[o.t].despiece)?simDynSym(o,UD[o.t]):null});
   });
   D.terr=terrMeas(D);
+  var rcz=recCoords(D);D.rec=rcz.rows;D.recLines=rcz.lines;
   (S.pipes||[]).forEach(function(q){
     D.pipes.push({k:q.k,d:q.d,pd:pipePd(q),x1:X(q.x1),y1:Y(q.y1),x2:X(q.x2),y2:Y(q.y2)});
   });
@@ -12629,6 +12630,7 @@ function measSections(D,flat){
   if(tbs.length)sec.push({k:"tabs",title:"Tableros ("+tbs.length+")",
     head:["Ref.","Ancho","Alto","Fondo","Altura"],al:"lrrrr",
     rows:tbs.map(function(s){return[s.lab,s.tw?mf(s.tw):"—",s.th?mf(s.th):"—",s.td?mf(s.td):"—",s.alt==null?"—":mf(s.alt)]})});
+  var rcs=rcSection(D);if(rcs)sec.push(rcs);
   sec.push({k:"dims",title:"Cotas del croquis ("+D.dims.length+")",
     head:["Cota","Escrita","Dibujada","Dif."],al:"lrrr",
     rows:D.dims.map(function(d){
@@ -12689,6 +12691,10 @@ function miniPlan(st,o){
     var dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,off=clamp(v.off,0,Math.max(0,L-6)),len=clamp(v.len,6,Math.max(6,L-off));
     el(gv,"line",{x1:a.x+ux*off,y1:a.y+uy*off,x2:a.x+ux*(off+len),y2:a.y+uy*(off+len),stroke:winIsDoor(v)?DOORC:GRN});
   });
+  if(o.rl&&o.rl.length){                                                   // el recorrido: cada circuito con su color
+    var gr=el(svg,"g",{fill:"none","stroke-width":r1(sw*2.2),"stroke-linecap":"round","stroke-linejoin":"round",opacity:.85});
+    o.rl.forEach(function(q){el(gr,"polyline",{points:q.pts.map(function(p){return r1(p[0])+","+r1(p[1])}).join(" "),stroke:q.col})});
+  }
   var r=fs*.46,refs=o.refs||{};
   st.syms.forEach(function(s){
     var gs=el(svg,"g",{stroke:RED,"stroke-width":r1(sw*1.7),fill:"#fffefb",opacity:s.on===0?.45:1,"stroke-linecap":"round"});
@@ -12704,6 +12710,10 @@ function miniPlan(st,o){
       else{el(gs,"line",{x1:r1(s.x-r*.4),y1:r1(s.y-r*1.5),x2:r1(s.x-r*.4),y2:r1(s.y+r*1.5)});el(gs,"line",{x1:r1(s.x+r*.4),y1:r1(s.y-r*1.5),x2:r1(s.x+r*.4),y2:r1(s.y+r*1.5)})}
     }
     if(o.labels&&refs[s.id])lab(s.x+r*2.3,s.y-r*1.6,refs[s.id],RED,.68);
+  });
+  if(o.rp)o.rp.forEach(function(q){                                         // las vueltas (V) y los registros (R) de la tabla de coordenadas
+    el(svg,"circle",{cx:r1(q.px),cy:r1(q.py),r:r1(fs*.3),fill:q.col,stroke:"#fffefb","stroke-width":r1(sw*1.2)});
+    lab(q.px+fs*.95,q.py-fs*.8,q.p,q.col,.62);
   });
   if(o.labels&&o.wl)st.walls.forEach(function(w){
     var a=N[w.a],b=N[w.b];if(!a||!b||!o.wl[w.id])return;
@@ -12741,6 +12751,7 @@ function drawNums(g){
     var s=winSpan(v);if(!s||!grpOn(v,true))return;
     numTag(g,(s.x1+s.x2)/2-s.nx*17,(s.y1+s.y2)/2-s.ny*17,vl[v.id],winIsDoor(v)?DOORC:DGRN);
   });
+  recDrawNums(g);
 }
 
 /* ---------- ZIP sin comprimir (la app solo deja guardar ciertos tipos de archivo y .dxf no está entre ellos) ---------- */
@@ -13013,7 +13024,7 @@ function renderMeasView(){
   function say(t,bad){msg.textContent=t;msg.className="mmsg"+(bad?" bad":"")}
   box.appendChild(h("h1",{text:"Medidas para dibujar"}));
   box.appendChild(h("p",{class:"ms0",text:"Para pasar el croquis a AutoCAD, SketchUp u otro programa, o para dibujarlo a mano. Salen del dibujo del plano: si el croquis no estaba a escala, corrige el largo de las paredes (tócalas y escribe cuánto miden)."}));
-  box.appendChild(h("div",{class:"mini-wrap"},[miniPlan(S,{labels:true,wl:wallLabs(),vl:winLabs(),refs:computeRefs(),origin:D.hasWalls?{x:D.ox,y:D.oy}:null,label:"Plano con números de paredes, ventanas y símbolos"})]));
+  box.appendChild(h("div",{class:"mini-wrap"},[miniPlan(S,{labels:true,wl:wallLabs(),vl:winLabs(),refs:computeRefs(),origin:D.hasWalls?{x:D.ox,y:D.oy}:null,rl:D.recLines,rp:D.rec.filter(function(q){return q.k==="vu"||q.k==="rg"}),label:"Plano con números de paredes, ventanas y símbolos"+(D.rec.length?" y con el recorrido del tubo":"")})]));
   box.appendChild(h("p",{class:"ml",text:"P = pared · V = ventana · T, E, L, S = tomas, 240 V, luces, interruptores; AC, VT, EX y las demás letras son los símbolos de «Más». El punto 0,0 es la esquina de abajo a la izquierda."}));
   var us=h("div",{class:"useg"},[h("span",{text:"Unidades"})]);
   ["m","cm","mm","ft","in"].forEach(function(k){
@@ -13033,12 +13044,13 @@ function renderMeasView(){
   box.appendChild(h("div",{class:"msum"},sum.map(function(t){return h("div",{text:t})})));
   var unitTxt=MU[measUnit].ab;
   measSections(D,false).forEach(function(sc){
-    box.appendChild(h("h2",{text:sc.title+(sc.rows.length?" · "+unitTxt:"")}));
+    box.appendChild(h("h2",{id:"ms-"+sc.k,text:sc.title+(sc.rows.length?" · "+unitTxt:"")}));
     box.appendChild(mtable(sc));
   });
   box.appendChild(h("div",{class:"mnotes"},[
     h("div",{text:"«De» es la punta de la izquierda (pared horizontal) o la de abajo (pared vertical). «Desde» se mide desde esa punta, «Resto» es lo que queda hasta la otra."}),
     h("div",{text:"«Dist.» es lo que separa el símbolo de la pared más cercana, hasta el centro de la pared. «Altura» es a la que se monta (la de siempre, o la que le pusiste a esa pieza)."}),
+    h("div",{text:"«Recorrido: coordenadas» lista por circuito el tablero, cada caja, cada vuelta del tubo (V) y cada registro (R): su X, Y, la altura del punto y por dónde va el tubo: por arriba (Techo), por abajo (Piso) o por la Pared a esa altura. La flecha dice cuánto sube (↑) o baja (↓) el tubo en vertical hasta ese punto. Las vueltas y los registros tienen su número en el dibujo de arriba y, con «Números» en Capas, también en el plano."}),
     h("div",{text:"«Dibujada» sale del dibujo. Si no coincide con la «Escrita», manda la escrita. Para ajustar la escala: toca una pared y «Calibrar»."}),
     h("div",{text:"«Guardar DXF» baja un .zip con Plano.dxf (el dibujo), Medidas.csv y un Leeme. El .dxf viene en 2D, con capas, y sus paredes son líneas por el eje."}),
     h("div",{text:"Para ver los números P y V sobre el plano: botón Capas › Números."})
@@ -14986,7 +14998,8 @@ function openRec(){
   }else{
     kids.push(h("div",{class:"acts l"},[
       mkTog("Ver en el plano",!!P.show,recToggleShow,"Ver el recorrido en el plano",""),
-      mkSeg("La lista usa",[[1,"estos metros"],[0,"metros por salida"]],P.use?1:0,function(v){recSet("rc",v,true)})
+      mkSeg("La lista usa",[[1,"estos metros"],[0,"metros por salida"]],P.use?1:0,function(v){recSet("rc",v,true)}),
+      mkBtn("Coordenadas","mini",function(){close();openCoords()},"Ver la tabla con X, Y y altura de cada vuelta, caja y registro del recorrido")
     ]));
     if(P.show&&LAY.hide.rec)kids.push(h("p",{class:"fine"},["Ahora está oculto en Capas, solo en pantalla: en el PDF sí sale. ",
       mkBtn("Mostrarlo","mini",function(){LAY.hide.rec=0;saveLayers();layersUI();render();recUI();openRec()})]));
@@ -15588,6 +15601,85 @@ function tbSecciones(R,P,kids){
       mkBtn("Editar","mini",function(){openTubo(k,"rec")},"Editar el tubo que llega a esta caja")]));
   });
   TB.avisos.forEach(function(a){kids.push(h("p",{class:"msg bad",text:(a.bid&&refs[a.bid]?"«"+refs[a.bid]+"»: ":"")+a.t}))});
+}
+
+/* ================= COORDENADAS DEL RECORRIDO =================
+   Cada punto por donde pasa el tubo de la hoja (el tablero, cada caja, cada vuelta y cada registro), con sus coordenadas como las de
+   «Medidas para dibujar» (el 0,0 es la esquina de abajo a la izquierda), su altura y si el tubo llega por arriba (techo), por abajo (piso)
+   o por la pared. Sirve para dibujarlo en CAD o para replantearlo en la obra. */
+
+/* las filas y las líneas del recorrido de la hoja que se ve. D pone las coordenadas en el sistema de las medidas (sin D solo salen las del plano en px)
+   fila: {c: circuito, col, k: tab|pz|vu|rg, p: nombre del punto, px, py, x, y (m), z (m), vt: t|s|p, vd: metros de tubo vertical, up: sube, vz: altura de pared, ot: viene de otro nivel} */
+function recCoords(D){
+  var R=recResult(),rows=[],lines=[],cur=S.hojas?S.cur:0,P=recPar(),refs,nv=0,nr=0;
+  if(!R||!R.ok)return{rows:rows,lines:lines};
+  refs=computeRefs();
+  function cz(x,y){var q=rmCeilAt(cur,x,y);return q!=null?q:P.H}
+  function add(c,k,p,px,py,z,vt,vd,up,vz,ot){
+    rows.push({c:c.name,col:c.col,k:k,p:p,px:px,py:py,x:D?D.X(px):null,y:D?D.Y(py):null,z:z,vt:vt,vd:vd||0,up:!!up,vz:vz,ot:!!ot});
+  }
+  R.circuits.forEach(function(c){
+    var porPiso,ps,first=null,pf;
+    if(c.h!==cur)return;
+    porPiso=P.piso&&c.kind!=="luz";
+    c.segs.forEach(function(q){if(!q.sh&&q.a===""&&!first)first=q});
+    /* el tablero: de ahí sale el tubo */
+    ps=symById(c.pid);
+    if(first&&first.ln&&first.v==="p")add(c,"tab",c.panel||"Tablero",c.root.px,c.root.py,ps?symAltura(ps):P.hp,"p",first.l1,false,first.z,c.root.remote);
+    else if(first&&first.ln&&first.v==="s")add(c,"tab",c.panel||"Tablero",c.root.px,c.root.py,ps?symAltura(ps):P.hp,"s",first.l1,false,0,c.root.remote);
+    else add(c,"tab",c.panel||"Tablero",c.root.px,c.root.py,ps?symAltura(ps):P.hp,porPiso?"s":"t",c.pd,!porPiso,0,c.root.remote);
+    c.segs.forEach(function(sg,si){
+      var i,p,b,wall,flo,dr;
+      if(sg.sh)return;                                                    // el tubo compartido es de otro circuito: sus vueltas salen allá
+      wall=sg.ln&&sg.v==="p";flo=sg.ln&&sg.v==="s";
+      lines.push({c:c.name,col:c.col,pts:sg.pts});
+      for(i=1;i<sg.pts.length-1;i++){                                     // las vueltas del tubo
+        p=sg.pts[i];nv++;
+        if(wall)add(c,"vu","V"+nv,p[0],p[1],sg.z,"p",0,false,sg.z);
+        else if(flo||porPiso)add(c,"vu","V"+nv,p[0],p[1],0,"s");
+        else add(c,"vu","V"+nv,p[0],p[1],cz(p[0],p[1]),"t");
+      }
+      (c.reg.list||[]).forEach(function(r){                               // los registros de los tramos largos
+        var luz=!!r.luz,x=luz?r.lx:r.px,y=luz?r.ly:r.py;
+        if(r.si!==si)return;
+        nr++;
+        add(c,"rg",luz?(r.ref||"L")+" (registro)":"R"+nr,x,y,porPiso?0:cz(x,y),porPiso?"s":"t");
+      });
+      b=symById(sg.b);
+      if(!b)return;
+      if(wall)add(c,"pz",refs[b.id]||b.t,b.x,b.y,symAltura(b),"p",sg.l2,false,sg.z);
+      else if(flo)add(c,"pz",refs[b.id]||b.t,b.x,b.y,symAltura(b),"s",sg.l2,true,0);
+      else{
+        pf=porPiso&&recKind(b.t)!=="int";dr=c.dm[b.id]||0;
+        add(c,"pz",refs[b.id]||b.t,b.x,b.y,symAltura(b),pf?"s":"t",dr,pf,0);
+      }
+    });
+  });
+  return{rows:rows,lines:lines};
+}
+/* por dónde llega el tubo a ese punto, con las medidas en la unidad elegida */
+function rcVia(r){
+  var v=r.vd>.005?" "+(r.up?"\u2191":"\u2193")+mf(r.vd):"";                  // la flecha: cuánto sube o baja el tubo en vertical hasta ese punto
+  if(r.vt==="p")return"Pared "+mf(r.vz)+(r.vd>.005?" \u2195"+mf(r.vd):"");
+  return(r.vt==="s"?"Piso":"Techo")+v+(r.ot?" (otro nivel)":"");
+}
+/* la tabla de coordenadas para «Medidas para dibujar» (y su CSV) */
+function rcSection(D){
+  if(!D.rec||!D.rec.length)return null;
+  return{k:"rec",title:"Recorrido: coordenadas ("+D.rec.length+")",
+    head:["Circ.","Punto","X","Y","Altura","Va por"],al:"llrrrl",
+    rows:D.rec.map(function(r){return[r.c,r.p,mf(r.x),mf(r.y),r.z==null?"—":mf(r.z),rcVia(r)]})};
+}
+/* los números V1, V2… de las vueltas y R1… de los registros sobre el plano (con «Números» en Capas), para unirlos a la tabla */
+function recDrawNums(g){
+  var P=recPar();
+  if(!P.show||(LAY.hide&&LAY.hide.rec))return;                            // solo cuando el recorrido se ve
+  recCoords(null).rows.forEach(function(q){if(q.k==="vu"||q.k==="rg")numTag(g,q.px,q.py-17,q.p,q.col)});
+}
+/* del Recorrido a la tabla de coordenadas, en Lista › Medidas */
+function openCoords(){
+  showTab("list");setListMode("meas");
+  setTimeout(function(){var e=$("ms-rec");if(e&&e.scrollIntoView)e.scrollIntoView({block:"start"})},80);
 }
 
 /* ================= MACHOTE CON IA: el formato fácil (en metros) y el texto para la IA =================
@@ -23038,6 +23130,7 @@ function boot(){
       b:q?{x:q.x,y:q.y,lb:q.lb||"",gx:!!q.gx,gy:!!q.gy,gd:!!q.gd}:null}},lupaOn:function(){return lupaOn()},lupaSet:function(v){lupaSet(v)},
     lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.querySelectorAll(":scope > :not(.ejg)").length:0,gg:lupaG?lupaG.querySelectorAll(".ejg").length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},
     techoEn:function(i,x,y){return rmCeilAt(i,x,y)},
+    rcoords:function(){var D=measData();return{rows:D.rec,lines:D.recLines,csv:measCSV(D),sections:measSections(D,false).map(function(q){return{k:q.k,title:q.title,head:q.head,rows:q.rows}})}},
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDefAt(s),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},

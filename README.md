@@ -455,6 +455,18 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Coordenadas del recorrido
+
+- Lista › «Medidas» › «Recorrido: coordenadas», o el botón «Coordenadas» de la ventana «Recorrido»
+- Por circuito, en orden: el tablero, cada caja (luz, toma, interruptor), cada vuelta del tubo (V1, V2…) y cada registro (R1…)
+- Cada punto trae X y Y (desde la esquina de abajo a la izquierda de las paredes, con Y hacia arriba), su altura y por dónde va el tubo
+- «Va por»: Techo, Piso o Pared a esa altura; la flecha dice cuánto sube (↑) o baja (↓) el tubo en vertical hasta ese punto
+- Con techo a una o dos aguas, la altura de cada vuelta es la del techo en ese punto
+- Se ve en el dibujito de arriba de la misma tabla (líneas de cada circuito, V y R) y, con «Números» en Capas, también en el plano
+- Sale con «Copiar» y en el CSV de «Guardar DXF» (el .dxf sigue en 2D); cada hoja trae solo sus circuitos
+
+---
+
 ## Cargas por circuito
 
 - Lista › «Cargas»: cada circuito con su carga en VA y amperios contra su pastilla
@@ -831,7 +843,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
-- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia)
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia); `tests/t_rcoord.py`, las coordenadas del recorrido (vueltas, cajas, registros, techo, piso y pared, la tabla en Medidas y en el CSV)
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)
