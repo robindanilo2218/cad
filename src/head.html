@@ -787,12 +787,19 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #sdg .pzp-b.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #sdg .pzp-b.on::after{content:"";position:absolute;top:4px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
 #sdg .pzp-b svg,#sdg .pzp-c svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#sdg .pzp-sh{max-height:min(46vh,340px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 10px 8px;border-bottom:1px solid var(--line)}
+#sdg .pzp-sh{max-height:min(50vh,380px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 10px 8px;border-bottom:1px solid var(--line)}
 #sdg .pzp-t{display:flex;align-items:center;gap:8px;margin:2px 0 6px;touch-action:none}
 #sdg .pzp-t b{flex:1;font-size:15px}
 #sdg .pzp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
-#sdg .pzp-c{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);text-align:left}
-#sdg .pzp-c:active{background:#e6ebff;border-color:var(--acc)}
+#sdg .pzp-c{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+#sdg .pzp-add{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:6px 8px;border:0;background:transparent;color:var(--text);text-align:left}
+#sdg .pzp-add:active{background:#e6ebff}
+#sdg .pzp-pl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 8px 8px}
+#sdg .pzp-l{flex:0 0 100%;font-size:11px;line-height:1.2;color:var(--mut)}
+#sdg .pzp-p{flex:none;min-width:32px;min-height:32px;padding:3px 6px;border:1px solid var(--line);border-radius:16px;background:#f4f6fc;font:600 12.5px var(--ui);color:var(--text)}
+#sdg .pzp-p.on{border-color:var(--acc);color:var(--acc);background:#e6ebff}
+#sdg .pzp-p.on::before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:var(--acc);vertical-align:middle}
+#sdg .pzp-p:active{background:#d6dfff}
 #sdg .pzp-c b{display:block;font-size:13.5px;line-height:1.2}
 #sdg .pzp-c small{display:block;margin-top:1px;font-size:11.5px;line-height:1.25;color:var(--mut)}
 #sdg .pzp-sh .fine{margin:8px 0 0}

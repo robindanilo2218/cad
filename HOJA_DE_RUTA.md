@@ -245,11 +245,12 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Ya hecho: paleta de piezas
 
-- Barra abajo del editor del despiece (`src/paleta.js`): Caja, Interior, Frentes, Cajones y Otras; se toca o se desliza hacia arriba y salen las variantes con el tamaño en palabras
-- Cada variante entra ya puesta en el mueble (orientación y lugar), con canto y material, y se abre sola para editarla; la tornillería sale sola de donde se tocan las piezas
+- Barra abajo del editor del despiece (`src/paleta.js`): Caja, Interior, Frentes, Cajones y Otras; se toca o se desliza hacia arriba y salen las tarjetas
+- Cada tarjeta trae sus medidas típicas en botoncitos (zócalo, travesaño, fondo, repisa, puerta, frente de cajón, cubierta, tablero) y cuántas (divisores, repisas, puertas, cajones); el puntito marca la que vale ahora
+- Cada una entra ya puesta en el mueble (orientación y lugar), con canto y material, y se abre sola para editarla; la tornillería sale sola de donde se tocan las piezas
 - Agrega sola lo que falta (espesor, trasera, zócalo, holgura, puertas, cajones, materiales y herrajes) y suma los herrajes repetidos
-- Si ya están las piezas de «Cajones · N» o «Repisas · N», tocar otra cantidad cambia la cantidad en vez de duplicarlas
-- Pruebas: `tests/t_paleta.py` (53)
+- Si ya están las piezas de una cantidad, otra cantidad la cambia en vez de duplicar; un botoncito de medida cambia el parámetro de todo el mueble y lo avisa
+- Pruebas: `tests/t_paleta.py` (79)
 
 ---
 
@@ -285,7 +286,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Módulos que faltan: aéreo esquinero en L, pantalonero extraíble, closets combinados, camas con cajones, litera y cuna, sillas y sofás, piezas curvas, gradas, panel de TV flotante y perchero
 - De la cocina: rincón ciego con carrusel o herraje de esquina, nicho de lavavajillas y cubierta (encimera)
 - Uniones con minifix y tarugos, y los puntos de taladro de bisagras y correderas
-- Más tipos en la paleta: patas y rodapiés, perfiles y jaladeras, divisores de cajón y piezas de esquina; y que el tamaño de cada variante se pueda elegir antes de agregarla
+- Más tipos en la paleta: perfiles y jaladeras, divisores de cajón y piezas de esquina
 - Despiece automático de las puertas y ventanas que ya están dibujadas en el plano
 - Adivinar la posición de las piezas por su nombre cuando un mueble propio no la trae
 
