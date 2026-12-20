@@ -293,7 +293,7 @@ Sitio previsto: **plano.crgm.systems**
 - «PDF», «Imprimir» y «Mandar PDF» (debajo de la lista de cortes): hojas verticales (carta) con «Para comprar», la lista de piezas de cada material (número, cantidad, largo × ancho, canto, bisagras y de qué mueble viene), los cortes de sierra, los sobrantes y los herrajes; y una hoja horizontal por cada lámina con sus piezas dibujadas (número y medidas), el canto, los sobrantes rayados, las tiras que se cortan a lo largo (T1, T2…) y el orden de corte escrito. El PDF lleva letras que se buscan y se copian; «Mandar PDF» abre el menú del teléfono (el primer toque arma el PDF y el segundo lo manda)
 - «Para el optimizador»: copia la lista en milímetros (cantidad, largo, ancho, descripción, girar y tapacanto, con la medida de la lámina y de la sierra) lista para teclearla en un optimizador de cortes en línea; es una aproximación y el aserrador puede ajustar
 - «Guía de estándares»: medidas típicas, cantos, láminas y reglas de armado, para no empezar de cero
-- En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 75 módulos ya armados con medidas de taller, en categorías (cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros) que se filtran con las fichas de arriba; con botones de ancho y «Fila de módulos…» pones varios pegados de una vez, por ejemplo una cocina
+- En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 78 módulos ya armados con medidas de taller, en categorías (cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros) que se filtran con las fichas de arriba; con botones de ancho y «Fila de módulos…» pones varios pegados de una vez, por ejemplo una cocina
 - Para cambiar o agregar módulos: «Diseñar símbolos y muebles…», edita el despiece y «Exportar» el `.json`
 
 ---
@@ -310,6 +310,18 @@ Sitio previsto: **plano.crgm.systems**
 - Tornillería: sale de donde se tocan las piezas (confirmat, tornillos de cajón, clavos de trasera, clavillos de tapajuntas y topes, tornillos para madera) y entra a la lista de herrajes; se apaga con el interruptor de tornillería
 - «Armar el dibujo del plano con estas piezas» hace el dibujo visto desde arriba (corte a media altura); los muebles viejos del plano toman el lugar de sus piezas de la plantilla sin cambiar lo guardado
 - Si un mueble propio no trae el lugar de sus piezas, sus piezas salen en la lista pero no en el dibujo; «Para IA» explica cómo pedirlo
+
+---
+
+## Muebles en L
+
+- Escritorio en L (con paneles), mesa o escritorio en L con patas, escritorio en L con cajonera (gavetas) y bajo esquinero de cocina en L con dos puertas: cada uno con su despiece, sus seis vistas, su tornillería y su lista para comprar
+- El símbolo del plano es la huella de las piezas: una L de verdad, con la medida y los parámetros que tenga (profundidad del ala, patas, cajonera), no un rectángulo con una raya
+- Al elegir el mueble, «Brazo de lado: ◀ Izquierda | Derecha ▶» pone el brazo corto de un lado u otro, y un texto dice cuál brazo es el largo, cuál el corto y cuánto mide cada uno
+- Para que la L mire hacia otro rumbo, gírala: con el giro y el lado salen las ocho posiciones
+- El mismo botón sale en la pantalla «Despiece» de ese mueble, y las piezas, las vistas, las medidas y la lista de cortes salen en espejo con él
+- Un mueble recto que no es igual por los dos lados (la cajonera del escritorio, el especiero extraíble…) trae «Lado: Como el modelo | En espejo»; uno simétrico no trae botones
+- Tocar el hueco de la L no elige el mueble; un escritorio en L guardado con el despiece viejo se pone al día solo al abrir el plano
 
 ---
 
@@ -774,7 +786,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
-- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 75 módulos
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece)
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)

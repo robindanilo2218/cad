@@ -64,7 +64,7 @@ function simClean(raw){
   if(raw.rotulo===0||raw.rotulo===false)d.rotulo=0;
   (Array.isArray(raw.formas)?raw.formas:[]).slice(0,SIM_FORMAS).forEach(function(f){var q=simCleanForma(f);if(q)d.formas.push(q)});
   var z=raw.despiece?dzClean(raw.despiece):null;if(z)d.despiece=z;
-  return d;
+  return simTplFix(d);
 }
 /* ajustes de una pieza puesta: ht (alto en m) y pv (parámetros del despiece) solo valen en los símbolos propios */
 /* los materiales de la biblioteca que se pusieron en un mueble puesto en el plano: por material del diseño (mm) o por número de pieza (pm) */
@@ -276,10 +276,12 @@ function simPrims(ud,w,h,sc){
         seg(X(f.x1),Y(f.y1),X(f.x2),Y(f.y2),f.d);break;
       case"poli":
         pts=f.p.map(function(q){return[X(q[0]),Y(q[1])]});
+        var m0=out.length;
         if(f.f&&f.c)out.push({k:"fill",p:pts});
         n=pts.length;
         for(i=0;i<n-1;i++)seg(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],f.d);
         if(f.c&&n>2)seg(pts[n-1][0],pts[n-1][1],pts[0][0],pts[0][1],f.d);
+        if(f._o)for(i=m0;i<out.length;i++)out[i].o=1;        // el contorno de la huella (una L): igual de firme que el de un mueble recto
         break;
       case"texto":
         out.push({k:"t",x:X(f.x),y:Y(f.y),s:f.s,sz:clamp(f.tam*m*sc,7,48)/sc});
@@ -294,6 +296,7 @@ function simOvalPts(hw,hh,n){var p=[],i;for(i=0;i<n;i++)p.push([Math.cos(i/n*6.2
 /* ---------- en el DXF: el contorno y las formas (los óvalos, en 24 tramos) ---------- */
 function simDxf(o,L0){
   var ud=UD[o.t];if(!ud)return;
+  if(o.dyn)ud=o.dyn;                        // una L: su contorno de verdad (viene calculado con la medida y el lado que tiene)
   function L2(a,b,c,d){L0(a,-b,c,-d)}   // en el DXF el eje Y sube; en la pieza baja
   simPrims(ud,o.w,o.h,100).forEach(function(s){
     var i,p,q,n;
@@ -311,10 +314,10 @@ function simDrawIn(g,o,ud,M,col,k,pv){
   simPrims(ud,o.w,o.h,1).forEach(function(p){
     var a,b,off,ar;
     switch(p.k){
-      case"l":a=M(p.x1,p.y1);b=M(p.x2,p.y2);ln(g,a[0],a[1],b[0],b[1],col,1.3*k,{amp:.3,over:.5,single:true});break;
+      case"l":a=M(p.x1,p.y1);b=M(p.x2,p.y2);ln(g,a[0],a[1],b[0],b[1],col,(p.o?1.8:1.3)*k,{amp:.3,over:.5,single:true});break;
       case"e":obEll(g,M,p.cx,p.cy,p.rx,p.ry,col,1.3*k);break;
       case"rr":obRound(g,M,p.x0,p.y0,p.x1,p.y1,p.r,col,1.3*k);break;
-      case"fill":el(g,"polygon",{points:p.p.map(function(q){var m=M(q[0],q[1]);return f1(m[0])+","+f1(m[1])}).join(" "),fill:col,"fill-opacity":.14,stroke:"none"});break;
+      case"fill":el(g,"polygon",{points:p.p.map(function(q){var m=M(q[0],q[1]);return f1(m[0])+","+f1(m[1])}).join(" "),fill:col,"fill-opacity":p.o?.07:.14,stroke:"none"});break;
       case"t":
         if(pv)break;
         a=M(p.x,p.y);off=p.sz*.32;ar=lr*Math.PI/180;
@@ -334,6 +337,8 @@ function simInsp(box,o){
       wc.appendChild(mkBtn(String(cm),"mini"+(Math.abs(o.w-cm/100*S.ppm)<.6?" on":""),function(){var c=selObj();if(!c)return;c.w=r1(clamp(cm/100*S.ppm,5,3000));commit()},"Poner el ancho en "+cm+" centímetros"));
     });
     box.appendChild(wc);
+    var sg=dzSideSeg(o,ud,function(v){var c=selObj();if(!c)return;if(v)c.fl=1;else delete c.fl;commit()});
+    if(sg)box.appendChild(sg);
     box.appendChild(mkBtn("Despiece","",function(){var c=selObj();if(c)sdOpenInst(c.id)},"Lista de cortes de este mueble"));
   }
   box.appendChild(mkBtn("Editar símbolo","",function(){var c=selObj();if(c){SDG.stack=[];sdEditId(c.t)}},"Abrir este símbolo en el diseñador"));

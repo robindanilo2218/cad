@@ -211,7 +211,7 @@ function dzClean(raw){
 
 /* ---------- calcular: medidas en mm → piezas, herrajes y avisos ---------- */
 /* mo = {r: {material: id de la biblioteca}, p: {número de pieza: id}}: lo que se cambió en un mueble puesto en el plano (el de la pieza gana al del material) */
-function dzRun(dz,an,fo,al,pv,mo){
+function dzRun(dz,an,fo,al,pv,mo,fl){
   var env={an:an,fo:fo,al:al},errs=[],pars=[],rows=[],hw=[],mats={};
   (dz.materiales||[]).forEach(function(m){mats[m.k]=m});
   (dz.param||[]).forEach(function(p){
@@ -247,11 +247,12 @@ function dzRun(dz,an,fo,al,pv,mo){
     q=Math.round(r.v*100)/100;if(!(q>0))return;
     hw.push({n:x.n,q:q,u:x.u||"pza",nt:x.nt||"",lib:x.lib||""});
   });
-  return{pars:pars,rows:rows,hw:hw,mats:mats,errs:errs,env:env};
+  return{pars:pars,rows:rows,hw:hw,mats:mats,errs:errs,env:env,fl:fl?1:0};
 }
 
 /* ---------- las piezas en su lugar: una caja por cada copia (mm) ----------
    x: de izquierda a derecha, y: del frente (0) hacia atrás, z: del piso hacia arriba. Las puertas y frentes quedan delante (y negativa).
+   Si res.fl vale 1 el mueble sale en espejo (izquierda y derecha cambian de lado).
    Devuelve {boxes:[{ri,ix,ci,n,m,fr,o,x1,x2,y1,y2,z1,z2}], bb (el cubo que las encierra), errs, nogeo: filas sin lugar} */
 function dzBoxes(res){
   var out={boxes:[],errs:[],nogeo:[],bb:null},seen={};
@@ -271,6 +272,7 @@ function dzBoxes(res){
       d={x:0,y:0,z:0};
       d[r.o.charAt(0)]=r.l;d[r.o.charAt(1)]=r.a;d[r.o.charAt(2)]=Math.max(r.e,1);
       b={ri:ri,ix:r.ix,ci:i,n:r.n,m:r.m,fr:r.fr,o:r.o,x1:P.x,x2:P.x+d.x,y1:P.y,y2:P.y+d.y,z1:P.z,z2:P.z+d.z};
+      if(res.fl){var mx=res.env.an-b.x2;b.x2=res.env.an-b.x1;b.x1=mx}          // en espejo: lo de la izquierda pasa a la derecha
       out.boxes.push(b);
       if(!out.bb)out.bb={x1:b.x1,x2:b.x2,y1:b.y1,y2:b.y2,z1:b.z1,z2:b.z2};
       else{
@@ -632,7 +634,7 @@ function dzGeoUp(ud){
   DZ_GU[ud.id]={src:dz,out:out};
   return out;
 }
-function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.an,d.fo,d.al,o.pv,(o.mm||o.pm)?{r:o.mm||null,p:o.pm||null}:null)}
+function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.an,d.fo,d.al,o.pv,(o.mm||o.pm)?{r:o.mm||null,p:o.pm||null}:null,o.fl?1:0)}
 
 /* ---------- tornillería: donde se tocan dos piezas va un tornillo (o varios) ----------
    Se miran los pares de piezas que se tocan. La más delgada en el sentido del contacto es la que se atornilla «por la cara»; la otra recibe el tornillo por su canto.

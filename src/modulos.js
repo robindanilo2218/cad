@@ -194,6 +194,29 @@ simModulo({id:"bajo_especiero",n:"Especiero extraíble (bajo angosto)",cat:"Coci
   gen:{z:100,tapa:"trav",zonas:[{t:"p",n:1}],
     pz:[simDzZ("Bandeja del especiero","5","fo-ef-90","an-2*e-30","12","caja",1,0,"Bandeja con borde bajo",{o:"yxz",x:"e+14",y:"20",z:"z+e+30+i*((al-z-2*e-60)/5)"})],
     hw:[["Correderas (par)","1","par"],["Bote o frasco para especias","20","pza","El tamaño del frasco define el alto de cada bandeja"]],mats:[]}});
+/* el esquinero en L: dos brazos de 58 cm que se juntan en la esquina de la cocina; cada brazo tiene su puerta en la cara de adentro de la L (el hueco queda adelante a la izquierda) */
+simModulo({id:"bajo_esquinero_l",n:"Bajo esquinero en L (dos puertas)",cat:"Cocina",ancho:.9,fondo:.9,alto:.86,
+  dz:function(){return{
+    param:[simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("z","Alto del zócalo","l","100"),simDzP("pr","Fondo de cada brazo","l","580"),simDzP("h","Holgura de las puertas","l","3"),
+      simDzP("hz","Alto de los travesaños","l","80"),simDzP("hc","Alto del cuerpo","l","al-z"),simDzP("zm","Altura de la repisa","l","z+hc/2")],
+    piezas:[
+      simDzZ("Base del brazo largo","1","an-2*e","pr-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"fo-pr",z:"z"}),
+      simDzZ("Base del brazo corto","1","pr-e","fo-pr-e","e","mel",1,0,"",{o:"xyz",x:"an-pr",y:"e",z:"z"}),
+      simDzZ("Lateral del extremo largo","1","hc","pr-ef","e","mel",1,0,"",{o:"zyx",x:"0",y:"fo-pr",z:"z"}),
+      simDzZ("Lateral del lado de la pared","1","hc","fo-ef","e","mel",1,0,"",{o:"zyx",x:"an-e",y:"0",z:"z"}),
+      simDzZ("Lateral del extremo corto","1","hc","pr-e","e","mel",1,0,"",{o:"zxy",x:"an-pr",y:"0",z:"z"}),
+      simDzZ("Trasera","1","hc","an","ef","mdf",0,0,"",{o:"zxy",x:"0",y:"fo-ef",z:"z"}),
+      simDzZ("Travesaño frontal del brazo largo","1","an-pr-e","hz","e","mel",1,0,"",{o:"xzy",x:"e",y:"fo-pr",z:"al-hz"}),
+      simDzZ("Travesaño frontal del brazo corto","1","fo-pr-e","hz","e","mel",1,0,"",{o:"yzx",x:"an-pr",y:"e",z:"al-hz"}),
+      simDzZ("Travesaño trasero","1","an-2*e","hz","e","mel",1,0,"",{o:"xzy",x:"e",y:"fo-ef-e",z:"al-hz"}),
+      simDzZ("Repisa del brazo largo","1","an-2*e","pr-ef","e","mel",1,0,"",{o:"xyz",x:"e",y:"fo-pr",z:"zm"}),
+      simDzZ("Repisa del brazo corto","1","pr-e","fo-pr-e","e","mel",1,0,"",{o:"xyz",x:"an-pr",y:"e",z:"zm"}),
+      simDzZ("Zócalo del brazo largo","1","an-pr+50-e","z","e","mel",0,0,"Se retira 5 cm de la puerta",{o:"xzy",x:"e",y:"fo-pr+50",z:"0"}),
+      simDzZ("Zócalo del brazo corto","1","fo-pr+50-e","z","e","mel",0,0,"Se retira 5 cm de la puerta",{o:"yzx",x:"an-pr+50",y:"e",z:"0"}),
+      simDzZ("Puerta del brazo largo","1","an-pr-2*h-e","hc-2*h","e","mel",2,2,"Canto en los cuatro lados",{o:"xzy",x:"h",y:"fo-pr-e",z:"z+h",fr:1,ct:"g",bs:simBisF("hc-2*h")}),
+      simDzZ("Puerta del brazo corto","1","fo-pr-2*h","hc-2*h","e","mel",2,2,"Canto en los cuatro lados",{o:"yzx",x:"an-pr-e",y:"h",z:"z+h",fr:1,ct:"g",bs:simBisF("hc-2*h")})],
+    herrajes:[simDzH("Bisagras","2*"+simBisF("hc-2*h")),simDzH("Jaladeras","2"),simDzH("Escuadras o tornillos de unión","20"),simDzH("Patas niveladoras","6")],
+    materiales:[SIM_M18,SIM_M6]}}});
 simModulo({id:"aereo_abatible",n:"Aéreo con puerta que sube (abatible)",cat:"Cocina",ancho:.8,fondo:.33,alto:.4,col:1,
   gen:{z:0,col:1,tapa:"tapa",zonas:[{t:"p",n:1,r:0}],hw:[["Compás o pistón de gas (par)","1","par","Para que la puerta suba y se quede arriba"]]}});
 simModulo({id:"aereo_campana",n:"Aéreo sobre la campana",cat:"Cocina",ancho:.9,fondo:.33,alto:.4,col:1,
@@ -337,12 +360,49 @@ simModulo({id:"escritorio_l",n:"Escritorio en L",cat:"Oficina",ancho:1.6,fondo:1
       simDzZ("Tapa del ala larga","1","an","pr","et","tab",2,2,"",{o:"xyz",x:"0",y:"fo-pr",z:"al-et",ct:"g"}),
       simDzZ("Tapa del ala corta","1","fo-pr","pr","et","tab",2,2,"",{o:"yxz",x:"an-pr",y:"0",z:"al-et",ct:"g"}),
       simDzZ("Panel del extremo largo","1","al-et","pr-40","e","mel",1,0,"",{o:"zyx",x:"30",y:"fo-pr+20",z:"0"}),
-      simDzZ("Panel del extremo corto","1","al-et","pr-40","e","mel",1,0,"",{o:"zyx",x:"an-pr+20",y:"20",z:"0"}),
+      simDzZ("Panel del extremo corto","1","al-et","pr-40","e","mel",1,0,"",{o:"zxy",x:"an-pr+20",y:"20",z:"0"}),
       simDzZ("Panel de la esquina","1","al-et","pr-40","e","mel",1,0,"",{o:"zyx",x:"an-e-30",y:"fo-pr+20",z:"0"}),
       simDzZ("Faldón del ala larga","1","an-60-2*e","hf","e","mel",0,0,"",{o:"xzy",x:"30+e",y:"fo-20-e",z:"al-et-hf"}),
-      simDzZ("Faldón del ala corta","1","fo-pr-60","hf","e","mel",0,0,"",{o:"yzx",x:"an-20-e",y:"30",z:"al-et-hf"})],
+      simDzZ("Faldón del ala corta","1","fo-pr-40-e","hf","e","mel",0,0,"",{o:"yzx",x:"an-20-e",y:"20+e",z:"al-et-hf"})],
     herrajes:[simDzH("Escuadras o tornillos de unión","16"),simDzH("Pasacables","2"),simDzH("Patas niveladoras","6")],
     materiales:[{k:"tab",n:"Tablero de la tapa",h:[2440,1220]},SIM_M18]}}});
+/* los muebles en L: el brazo largo va atrás y el corto a la derecha; en el plano se puede cambiar de lado (botones Izquierda / Derecha) y girar */
+simModulo({id:"mesa_l",n:"Mesa en L (con patas)",cat:"Oficina",ancho:1.6,fondo:1.4,alto:.75,
+  dz:function(){return{
+    param:[simDzP("et","Espesor de la tapa","l","25"),simDzP("ep","Grueso de las patas","l","50"),simDzP("er","Espesor de los travesaños","l","20"),simDzP("pr","Profundidad de cada ala","l","600"),simDzP("hr","Alto de los travesaños","l","90")],
+    piezas:[
+      simDzZ("Tapa del ala larga","1","an","pr","et","tab",2,2,"",{o:"xyz",x:"0",y:"fo-pr",z:"al-et",ct:"g"}),
+      simDzZ("Tapa del ala corta","1","fo-pr","pr","et","tab",2,2,"",{o:"yxz",x:"an-pr",y:"0",z:"al-et",ct:"g"}),
+      simDzZ("Pata","6","al-et","ep","ep","mad",0,0,"Una en cada esquina de la L",{o:"zxy",x:"si(i==0,30,si(i<3,an-30-ep,si(i<5,an-pr+30,30)))",y:"si(i<2,fo-30-ep,si(i<4,30,fo-pr+30))",z:"0"}),
+      simDzZ("Travesaño del fondo","1","an-60-2*ep","hr","er","mad",0,0,"",{o:"xzy",x:"30+ep",y:"fo-30-ep+(ep-er)/2",z:"al-et-hr"}),
+      simDzZ("Travesaño del lado derecho","1","fo-60-2*ep","hr","er","mad",0,0,"",{o:"yzx",x:"an-30-ep+(ep-er)/2",y:"30+ep",z:"al-et-hr"}),
+      simDzZ("Travesaño del frente del ala corta","1","pr-60-2*ep","hr","er","mad",0,0,"",{o:"xzy",x:"an-pr+30+ep",y:"30+(ep-er)/2",z:"al-et-hr"}),
+      simDzZ("Travesaño de adentro del ala corta","1","fo-pr-ep","hr","er","mad",0,0,"",{o:"yzx",x:"an-pr+30+(ep-er)/2",y:"30+ep",z:"al-et-hr"}),
+      simDzZ("Travesaño del frente del ala larga","1","an-pr-ep","hr","er","mad",0,0,"",{o:"xzy",x:"30+ep",y:"fo-pr+30+(ep-er)/2",z:"al-et-hr"}),
+      simDzZ("Travesaño del extremo","1","pr-60-2*ep","hr","er","mad",0,0,"",{o:"yzx",x:"30+(ep-er)/2",y:"fo-pr+30+ep",z:"al-et-hr"})],
+    herrajes:[simDzH("Escuadras o tornillos de unión","24"),simDzH("Patas niveladoras","6")],
+    materiales:[{k:"tab",n:"Tablero de la tapa",h:[2440,1220]},{k:"mad",n:"Madera"}]}}});
+simModulo({id:"escritorio_l_cajonera",n:"Escritorio L con gavetas",cat:"Oficina",ancho:1.6,fondo:1.4,alto:.75,
+  dz:function(){return{
+    param:[simDzP("et","Espesor de la tapa","l","25"),simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("pr","Profundidad de cada ala","l","600"),simDzP("hfa","Alto del faldón","l","200"),
+      simDzP("wc","Ancho de la cajonera","l","min(450,an/3)"),simDzP("nc","Cajones","n","3"),simDzP("h","Holgura entre frentes","l","3"),simDzP("ec","Espesor de la caja del cajón","l","15"),simDzP("hc","Alto de la caja del cajón","l","120"),
+      simDzP("hc0","Alto del cuerpo de la cajonera","l","al-et"),simDzP("hf","Alto de cada frente","l","(hc0-(nc+1)*h)/nc")],
+    piezas:[
+      simDzZ("Tapa del ala larga","1","an","pr","et","tab",2,2,"",{o:"xyz",x:"0",y:"fo-pr",z:"al-et",ct:"g"}),
+      simDzZ("Tapa del ala corta","1","fo-pr","pr","et","tab",2,2,"",{o:"yxz",x:"an-pr",y:"0",z:"al-et",ct:"g"}),
+      simDzZ("Lateral de la cajonera","2","hc0","pr-ef-40","e","mel",1,0,"",{o:"zyx",x:"30+i*(wc-e)",y:"fo-pr+20",z:"0"}),
+      simDzZ("Base de la cajonera","1","wc-2*e","pr-ef-40","e","mel",1,0,"",{o:"xyz",x:"30+e",y:"fo-pr+20",z:"0"}),
+      simDzZ("Fondo de la cajonera","1","hc0","wc","ef","mdf",0,0,"",{o:"zxy",x:"30",y:"fo-20-ef",z:"0"}),
+      simDzZ("Panel del extremo corto","1","al-et","pr-40","e","mel",1,0,"",{o:"zxy",x:"an-pr+20",y:"20",z:"0"}),
+      simDzZ("Panel de la esquina","1","al-et","pr-40","e","mel",1,0,"",{o:"zyx",x:"an-e-30",y:"fo-pr+20",z:"0"}),
+      simDzZ("Faldón del ala larga","1","an-60-wc-e","hfa","e","mel",0,0,"",{o:"xzy",x:"30+wc",y:"fo-20-e",z:"al-et-hfa"}),
+      simDzZ("Faldón del ala corta","1","fo-pr-40-e","hfa","e","mel",0,0,"",{o:"yzx",x:"an-20-e",y:"20+e",z:"al-et-hfa"}),
+      simDzZ("Frente de cajón","nc","wc-2*h","hf","e","mel",2,2,"",{o:"xzy",x:"30+h",y:"fo-pr+20-e",z:"h+i*(hf+h)",fr:1,ct:"g"}),
+      simDzZ("Costado de cajón","nc*2","pr-ef-90","hc","ec","caja",0,0,"",{o:"yzx",x:"30+e+13+(i-2*floor(i/2))*(wc-2*e-26-ec)",y:"fo-pr+20",z:"h+floor(i/2)*(hf+h)+(hf-hc+ef)/2"}),
+      simDzZ("Frente y trasera de caja","nc*2","wc-2*e-26-2*ec","hc","ec","caja",0,0,"",{o:"xzy",x:"30+e+13+ec",y:"fo-pr+20+(i-2*floor(i/2))*(pr-ef-90-ec)",z:"h+floor(i/2)*(hf+h)+(hf-hc+ef)/2"}),
+      simDzZ("Fondo de cajón","nc","pr-ef-90","wc-2*e-26","ef","mdf",0,0,"",{o:"yxz",x:"30+e+13",y:"fo-pr+20",z:"h+i*(hf+h)+(hf-hc-ef)/2"})],
+    herrajes:[simDzH("Correderas (par)","nc","par"),simDzH("Jaladeras","nc"),simDzH("Escuadras o tornillos de unión","16"),simDzH("Pasacables","2"),simDzH("Patas niveladoras","6")],
+    materiales:[{k:"tab",n:"Tablero de la tapa",h:[2440,1220]},SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}});
 /* ---------- COMERCIO ---------- */
 simModulo({id:"mostrador",n:"Mostrador de atención",cat:"Comercio",ancho:1.5,fondo:.6,alto:1.05,
   dz:function(){return{

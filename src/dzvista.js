@@ -242,6 +242,8 @@ function dzInstView(root,oid){
       grid.appendChild(lab);
     });
     holder.appendChild(grid);
+    var sg=dzSideSeg(o,ud,function(v){if(v)o.fl=1;else delete o.fl;commit();drawAll()});
+    if(sg)holder.appendChild(sg);
     if(o.pv&&Object.keys(o.pv).length)holder.appendChild(h("div",{class:"sdrow"},[mkBtn("Volver a los valores del símbolo","mini",function(){delete o.pv;commit();drawAll()})]));
     holder.appendChild(dzMatsSec(o,ud,res,drawAll));
     if(res.rows.some(function(r){return r.o})){

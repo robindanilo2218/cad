@@ -193,7 +193,7 @@ function ensureShape(st){
       if(!okN(o.rot)||!normRot(o.rot))delete o.rot;else o.rot=normRot(o.rot);
       o.n=typeof o.n==="string"?o.n.trim().slice(0,24):"";if(!o.n)delete o.n;
       if(o.t==="gra"&&typeof o.ns==="number"&&o.ns>=2&&o.ns<=60)o.ns=Math.round(o.ns);else delete o.ns;
-      if(o.t==="gra"&&o.fl)o.fl=1;else delete o.fl;
+      if((o.t==="gra"||(UD[o.t]&&UD[o.t].despiece))&&o.fl)o.fl=1;else delete o.fl;
       if(UD[o.t]){
         if(okN(o.ht)&&o.ht>=.005&&o.ht<=6)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;
         var pvc=simCleanPv(o.pv,UD[o.t]);if(pvc)o.pv=pvc;else delete o.pv;

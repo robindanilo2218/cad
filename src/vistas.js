@@ -466,14 +466,125 @@ function dzvPaginas(mue){
   return out;
 }
 
+/* ---------- la huella del mueble vista desde arriba ----------
+   Es lo que las piezas (menos las puertas y los frentes) ocupan en el piso, todas juntas. Si falta un rincón grande (una L) el dibujo del plano es ese contorno y no un rectángulo.
+   Devuelve {x1,x2,y1,y2,W,D (mm), loops:[[[x,y],…]] (los contornos, cerrados), nt: 1 si falta un rincón, corner:{x:"l"|"r", y:"f"|"b"} (dónde está el hueco)} o null */
+function dzFoot(res){
+  var B=dzBoxes(res),bx=[],xs=[],ys=[],nx,ny,i,j,k,cov=[],E=[],st={},used=[],loops=[],X1,X2,Y1,Y2,W,D,nt=0,corner=null;
+  B.boxes.forEach(function(b){if(!b.fr&&b.x2-b.x1>.5&&b.y2-b.y1>.5)bx.push(b)});
+  if(!bx.length)return null;
+  function snap(a){a.sort(function(p,q){return p-q});var o=[];a.forEach(function(v){if(!o.length||v-o[o.length-1]>1.5)o.push(v)});return o}
+  bx.forEach(function(b){xs.push(b.x1,b.x2);ys.push(b.y1,b.y2)});
+  xs=snap(xs);ys=snap(ys);nx=xs.length-1;ny=ys.length-1;
+  if(nx<1||ny<1)return null;
+  for(i=0;i<nx;i++){
+    cov.push([]);
+    for(j=0;j<ny;j++){
+      var cx=(xs[i]+xs[i+1])/2,cy=(ys[j]+ys[j+1])/2,on=0;
+      for(k=0;k<bx.length&&!on;k++)if(cx>=bx[k].x1&&cx<=bx[k].x2&&cy>=bx[k].y1&&cy<=bx[k].y2)on=1;
+      cov[i].push(on);
+    }
+  }
+  X1=xs[0];X2=xs[nx];Y1=ys[0];Y2=ys[ny];W=X2-X1;D=Y2-Y1;
+  /* un rincón vacío: una esquina del cubo sin nada, de al menos la quinta parte de cada lado (y 15 cm) */
+  if(W>=300&&D>=300){
+    [[0,0,"l","f"],[nx-1,0,"r","f"],[0,ny-1,"l","b"],[nx-1,ny-1,"r","b"]].forEach(function(c){
+      if(nt||cov[c[0]][c[1]])return;
+      var di=c[0]===0?1:-1,dj=c[1]===0?1:-1,a=c[0],b=c[1],w=0,d=0;
+      while(a>=0&&a<nx&&!cov[a][c[1]]){w+=xs[a+1]-xs[a];a+=di}
+      while(b>=0&&b<ny&&!cov[c[0]][b]){d+=ys[b+1]-ys[b];b+=dj}
+      if(w>=Math.max(150,W*.2)&&d>=Math.max(150,D*.2)){nt=1;corner={x:c[2],y:c[3]}}
+    });
+  }
+  /* el contorno: los bordes de las casillas llenas, unidos de punta a punta (el relleno queda a la izquierda de cada borde) */
+  for(i=0;i<nx;i++)for(j=0;j<ny;j++){
+    if(!cov[i][j])continue;
+    var xa=xs[i],xb=xs[i+1],ya=ys[j],yb=ys[j+1];
+    if(j===0||!cov[i][j-1])E.push([xa,ya,xb,ya]);
+    if(i===nx-1||!cov[i+1][j])E.push([xb,ya,xb,yb]);
+    if(j===ny-1||!cov[i][j+1])E.push([xb,yb,xa,yb]);
+    if(i===0||!cov[i-1][j])E.push([xa,yb,xa,ya]);
+  }
+  E.forEach(function(e,ix){var key=e[0]+","+e[1];(st[key]=st[key]||[]).push(ix)});
+  function simp(p){var o=[],n=p.length,q;for(q=0;q<n;q++){var a=p[(q+n-1)%n],b=p[q],c=p[(q+1)%n];if(Math.abs((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))>1e-6)o.push(b)}return o}
+  E.forEach(function(e0,ix){
+    if(used[ix])return;
+    var pts=[[e0[0],e0[1]]],cur=ix,guard=0,e,lst,q,nxt;
+    while(cur!=null&&!used[cur]&&guard++<4000){
+      used[cur]=1;e=E[cur];pts.push([e[2],e[3]]);
+      nxt=null;lst=st[e[2]+","+e[3]]||[];
+      for(q=0;q<lst.length;q++)if(!used[lst[q]]){nxt=lst[q];break}
+      cur=nxt;
+    }
+    if(pts.length>1&&pts[0][0]===pts[pts.length-1][0]&&pts[0][1]===pts[pts.length-1][1])pts.pop();
+    pts=simp(pts);
+    if(pts.length>=3)loops.push(pts);
+  });
+  return{x1:X1,x2:X2,y1:Y1,y2:Y2,W:W,D:D,loops:loops,nt:nt,corner:corner};
+}
+/* ¿el mueble es distinto al verlo en espejo? (una L, una cajonera de un solo lado…) */
+function dzAsym(res){
+  var B=dzBoxes(res),bx=B.boxes,an=res.env.an,i,j,hit;
+  for(i=0;i<bx.length;i++){
+    hit=0;
+    for(j=0;j<bx.length&&!hit;j++)
+      if(Math.abs(bx[j].x1-(an-bx[i].x2))<1.5&&Math.abs(bx[j].x2-(an-bx[i].x1))<1.5&&Math.abs(bx[j].y1-bx[i].y1)<1.5&&Math.abs(bx[j].y2-bx[i].y2)<1.5&&Math.abs(bx[j].z1-bx[i].z1)<1.5&&Math.abs(bx[j].z2-bx[i].z2)<1.5)hit=1;
+    if(!hit)return true;
+  }
+  return false;
+}
+/* una L dicha con palabras: cuál brazo es el largo y dónde queda cada uno (visto de frente al mueble) */
+function dzArmsTxt(fp){
+  var xs=fp.corner.y==="f"?"atrás":"adelante",ys=fp.corner.x==="l"?"a la derecha":"a la izquierda",xl=fp.W>=fp.D;
+  function L(mm){return dzFmt(mm)+" "+dzUnit()}
+  return"Brazo largo: "+(xl?xs+" ("+L(fp.W)+")":ys+" ("+L(fp.D)+")")+" · brazo corto: "+(xl?ys+" ("+L(fp.D)+")":xs+" ("+L(fp.W)+")");
+}
+/* los botones de lado de un mueble puesto: en una L, de qué lado va el brazo de lado; en otro mueble que no es simétrico, normal o en espejo.
+   fn(v) recibe 0 (como el modelo) o 1 (en espejo). Devuelve null si el mueble es igual en espejo. */
+function dzSideSeg(o,ud,fn){
+  var res=dzRunOf(o,ud),fp,cur=o.fl?1:0,w=h("div",{class:"dzside"}),right,rv,opts,lab;
+  if(!dzAsym(res))return null;
+  fp=dzFoot(res);
+  if(fp&&fp.nt){
+    right=fp.corner.x==="l";                        // el hueco a la izquierda: el brazo de lado queda a la derecha
+    rv=right?cur:1-cur;lab="Brazo de lado";
+    opts=[[1-rv,"◀ Izquierda","El brazo de lado de la L va a la izquierda"],[rv,"Derecha ▶","El brazo de lado de la L va a la derecha"]];
+  }else{
+    lab="Lado";opts=[[0,"Como el modelo","El mueble como lo dibuja el modelo"],[1,"En espejo","El mueble volteado de izquierda a derecha"]];
+  }
+  w.appendChild(mkSeg(lab,opts,cur,fn));
+  if(fp&&fp.nt)w.appendChild(h("small",{class:"fine",text:dzArmsTxt(fp)+". Para otro rumbo, gíralo."}));
+  return w;
+}
+/* el símbolo del plano de un mueble con piezas cuando su huella no es un rectángulo (una L): sale de las piezas tal como están puestas, con su medida, sus parámetros y su espejo.
+   Devuelve un símbolo para dibujar ({base:"none", formas}) o null si la huella es un rectángulo y vale el dibujo de siempre. Se guarda lo calculado por diseño y medida. */
+var SIM_DYS=[];
+function simDynSym(o,ud){
+  var ce=null,i,key,res,fp,f,r=null;
+  for(i=0;i<SIM_DYS.length;i++)if(SIM_DYS[i].ud===ud){ce=SIM_DYS[i];break}
+  if(!ce){if(SIM_DYS.length>80)SIM_DYS=[];ce={ud:ud,c:{},n:0};SIM_DYS.push(ce)}
+  key=o.w+"|"+o.h+"|"+(o.ht||"")+"|"+(o.fl?1:0)+"|"+S.ppm+"|"+(o.pv?JSON.stringify(o.pv):"")+"|"+(o.mm?JSON.stringify(o.mm):"")+"|"+(o.pm?JSON.stringify(o.pm):"");
+  if(Object.prototype.hasOwnProperty.call(ce.c,key))return ce.c[key];
+  if(ce.n>60){ce.c={};ce.n=0}
+  try{
+    res=dzRunOf(o,ud);fp=dzFoot(res);
+    /* una L de verdad, o un mueble cuyo símbolo ya no lleva rectángulo (base «none») y cuya huella ya no es un rectángulo: p. ej. un esquinero angosto con el hueco chico */
+    if(fp&&(fp.nt||(ud.base==="none"&&fp.loops.length===1&&fp.loops[0].length>4))){f=dzvFormas(res,{force:1});if(f&&f.length)r={id:ud.id,nombre:ud.nombre,base:"none",formas:f,despiece:ud.despiece,rotulo:ud.rotulo}}
+  }catch(_){r=null}
+  ce.c[key]=r;ce.n++;
+  return r;
+}
+
 /* ---------- el dibujo del plano (visto desde arriba) a partir de las piezas ----------
    Es un corte horizontal a media altura: las piezas de pie se dibujan por su huella (una raya si son delgadas; un cuadrito relleno si son patas) y las puertas
    y frentes de cajón con su línea cerca del frente y las marcas entre una y otra; los muebles altos llevan la X y los colgados van punteados.
-   Devuelve las formas ya normalizadas (-0.5 a 0.5), listas para el símbolo. */
+   Si al mueble le falta un rincón (una L) el contorno es el de la huella, y las puertas se rayan en su cara. Devuelve las formas ya normalizadas (-0.5 a 0.5), listas para el símbolo
+   (la lista lleva nt = 1 cuando es una L: ese símbolo no lleva el rectángulo de contorno). */
 function dzvFormas(res,opt){
   opt=opt||{};
-  var B=dzBoxes(res),bb=B.bb,out=[],W,D,H,dash=opt.col?1:0,fr=[],i,legs=0,cx1=1e9,cx2=-1e9,cy1=1e9,cy2=-1e9;
+  var B=dzBoxes(res),bb=B.bb,out=[],W,D,H,dash=0,fr=[],i,legs=0,cx1=1e9,cx2=-1e9,cy1=1e9,cy2=-1e9,fp=dzFoot(res),NT=!!(fp&&(fp.nt||(opt.force&&fp.loops.length===1&&fp.loops[0].length>4))),nl=[];
   if(!bb)return null;
+  dash=(opt.col&&!NT)?1:0;
   H=bb.z2-bb.z1;
   B.boxes.forEach(function(b){
     if(b.fr)return;
@@ -483,6 +594,24 @@ function dzvFormas(res,opt){
   W=Math.max(cx2-cx1,1);D=Math.max(cy2-cy1,1);
   function nx(x){return simR4((x-cx1)/W-.5)}
   function ny(y){return simR4(.5-(y-cy1)/D)}       // el frente (y = 0) queda abajo
+  if(NT)fp.loops.forEach(function(lp){
+    var pts=lp.map(function(q){return[nx(q[0]),ny(q[1])]});
+    nl.push(pts);out.push({t:"poli",p:pts,c:1,f:1,_o:1});
+  });
+  /* una raya pegada a un borde del contorno ya la dibuja el contorno */
+  function onEdge(f){
+    var vert=Math.abs(f.x1-f.x2)<1e-6,hor=Math.abs(f.y1-f.y2)<1e-6,hit=false;
+    if(!vert&&!hor)return false;
+    nl.forEach(function(pts){
+      var j,p,q;
+      for(j=0;j<pts.length;j++){
+        p=pts[j];q=pts[(j+1)%pts.length];
+        if(vert&&Math.abs(p[0]-q[0])<1e-6&&Math.abs(f.x1-p[0])<.035&&Math.min(f.y1,f.y2)>=Math.min(p[1],q[1])-.035&&Math.max(f.y1,f.y2)<=Math.max(p[1],q[1])+.035)hit=true;
+        if(hor&&Math.abs(p[1]-q[1])<1e-6&&Math.abs(f.y1-p[1])<.035&&Math.min(f.x1,f.x2)>=Math.min(p[0],q[0])-.035&&Math.max(f.x1,f.x2)<=Math.max(p[0],q[0])+.035)hit=true;
+      }
+    });
+    return hit;
+  }
   B.boxes.forEach(function(b){
     var dx=b.x2-b.x1,dy=b.y2-b.y1,dz=b.z2-b.z1,f,zc=bb.z1+H*.5;
     if(b.z1>zc||b.z2<zc)return;                              // el corte pasa a media altura: lo de más abajo o más arriba no sale
@@ -491,14 +620,39 @@ function dzvFormas(res,opt){
     if(Math.min(dx,dy)<=40&&Math.max(dx,dy)>=Math.min(dx,dy)*3){
       if(dx>=dy)f={t:"linea",x1:nx(b.x1),y1:ny((b.y1+b.y2)/2),x2:nx(b.x2),y2:ny((b.y1+b.y2)/2)};
       else f={t:"linea",x1:nx((b.x1+b.x2)/2),y1:ny(b.y1),x2:nx((b.x1+b.x2)/2),y2:ny(b.y2)};
-      if(Math.abs(f.x1-f.x2)<1e-6&&(Math.abs(Math.abs(f.x1)-.5)<.03))return;       // si va pegada al borde, ya la dibuja el contorno
-      if(Math.abs(f.y1-f.y2)<1e-6&&(Math.abs(Math.abs(f.y1)-.5)<.03))return;
+      if(NT){if(onEdge(f))return}
+      else{
+        if(Math.abs(f.x1-f.x2)<1e-6&&(Math.abs(Math.abs(f.x1)-.5)<.03))return;       // si va pegada al borde, ya la dibuja el contorno
+        if(Math.abs(f.y1-f.y2)<1e-6&&(Math.abs(Math.abs(f.y1)-.5)<.03))return;
+      }
       if(dash)f.d=1;
       out.push(f);return;
     }
     if(dx<=120&&dy<=120&&dz>=H*.5){legs++;out.push({t:"rect",x1:nx(b.x1),y1:ny(b.y2),x2:nx(b.x2),y2:ny(b.y1),f:1})}
   });
-  if(fr.length){
+  if(fr.length&&NT){
+    /* en una L cada puerta o frente se raya en su propia cara, a 6 cm de adentro, con la marca entre una y otra */
+    var body=B.boxes.filter(function(b){return!b.fr&&b.x2-b.x1>.5&&b.y2-b.y1>.5}),seen={},INS=60;
+    fr.forEach(function(b){
+      var dx=b.x2-b.x1,dy=b.y2-b.y1,yb,xb,l,tk,key;
+      if(dy<=dx){
+        yb=1e9;body.forEach(function(c){if(c.x2>b.x1+1&&c.x1<b.x2-1&&c.y1>=b.y2-30&&c.y1<yb)yb=c.y1});
+        if(yb>=1e9)return;
+        l=yb+INS;key="y"+Math.round(b.x1)+"|"+Math.round(b.x2)+"|"+Math.round(l);
+        if(seen[key])return;seen[key]=1;
+        out.push({t:"linea",x1:nx(b.x1),y1:ny(l),x2:nx(b.x2),y2:ny(l)});
+        fr.forEach(function(c){if(c!==b&&(c.y2-c.y1)<=(c.x2-c.x1)&&Math.abs(c.x2-b.x1)<6&&Math.abs(c.y1-b.y1)<30)out.push({t:"linea",x1:nx(b.x1),y1:ny(l),x2:nx(b.x1),y2:ny(yb)})});
+      }else{
+        xb=1e9;body.forEach(function(c){if(c.y2>b.y1+1&&c.y1<b.y2-1&&c.x1>=b.x2-30&&c.x1<xb)xb=c.x1});
+        if(xb<1e9){l=xb+INS;tk=xb}
+        else{xb=-1e9;body.forEach(function(c){if(c.y2>b.y1+1&&c.y1<b.y2-1&&c.x2<=b.x1+30&&c.x2>xb)xb=c.x2});if(xb<=-1e9)return;l=xb-INS;tk=xb}
+        key="x"+Math.round(b.y1)+"|"+Math.round(b.y2)+"|"+Math.round(l);
+        if(seen[key])return;seen[key]=1;
+        out.push({t:"linea",x1:nx(l),y1:ny(b.y1),x2:nx(l),y2:ny(b.y2)});
+        fr.forEach(function(c){if(c!==b&&(c.y2-c.y1)>(c.x2-c.x1)&&Math.abs(c.y2-b.y1)<6&&Math.abs(c.x1-b.x1)<30)out.push({t:"linea",x1:nx(l),y1:ny(b.y1),x2:nx(tk),y2:ny(b.y1)})});
+      }
+    });
+  }else if(fr.length){
     var yy=simR4(.5-Math.min(.2,Math.max(.08,70/D))),xs={};
     out.push({t:"linea",x1:-.5,y1:yy,x2:.5,y2:yy,d:dash});
     fr.forEach(function(b){xs[Math.round(nx(b.x1)*1000)]=nx(b.x1);xs[Math.round(nx(b.x2)*1000)]=nx(b.x2)});
@@ -508,9 +662,10 @@ function dzvFormas(res,opt){
       out.push({t:"linea",x1:x,y1:yy,x2:x,y2:.5,d:dash});
     });
   }
-  if(H>=1500&&!legs&&fr.length){out.push({t:"linea",x1:-.5,y1:-.5,x2:.5,y2:.5,d:dash});out.push({t:"linea",x1:.5,y1:-.5,x2:-.5,y2:.5,d:dash})}
+  if(H>=1500&&!legs&&fr.length&&!NT){out.push({t:"linea",x1:-.5,y1:-.5,x2:.5,y2:.5,d:dash});out.push({t:"linea",x1:.5,y1:-.5,x2:-.5,y2:.5,d:dash})}
   if(dash)out.unshift({t:"rect",x1:-.5,y1:-.5,x2:.5,y2:.5,d:1});
   for(i=0;i<out.length;i++)if(out[i].t==="linea"&&!out[i].d)delete out[i].d;
+  if(NT)out.nt=1;
   return out;
 }
 

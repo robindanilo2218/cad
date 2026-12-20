@@ -842,7 +842,7 @@ function sdEditView(root,def,isNew){
     });
     if(t==="dib")buildDib();
     else if(t==="med")buildMed();
-    else dzEditor(mainEl,{get:function(){return W},onEdit:function(){pushH()},refreshTab:function(){showTab("dz",true)},setFormas:function(list){W.formas=list;sel=-1;vsel=-1;pushH()},isNew:isNew});
+    else dzEditor(mainEl,{get:function(){return W},onEdit:function(){pushH()},refreshTab:function(){showTab("dz",true)},setFormas:function(list){W.formas=list;if(list&&list.nt)W.base="none";sel=-1;vsel=-1;pushH()},isNew:isNew});
     syncBtns();
   }
 

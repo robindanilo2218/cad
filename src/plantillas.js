@@ -236,10 +236,25 @@ function simTemplate(id){
   var t=null,i,d;
   for(i=0;i<SIM_TPL.length;i++)if(SIM_TPL[i].id===id)t=SIM_TPL[i];
   if(!t)return null;
-  d={id:simNewId(),nombre:t.n,categoria:"Muebles",ancho:t.ancho,fondo:t.fondo,alto:t.alto,base:t.base||"rect",formas:t.formas(),despiece:t.dz()};
+  var f=t.formas();
+  d={id:simNewId(),nombre:t.n,categoria:"Muebles",ancho:t.ancho,fondo:t.fondo,alto:t.alto,base:t.base||(f&&f.nt?"none":"rect"),formas:f,despiece:t.dz()};   // una L no lleva el rectángulo de contorno
   return simClean(d);
 }
 
+/* el escritorio en L que se guardó antes de arreglar el panel del extremo corto (iba de lado y no cerraba la punta) toma el despiece de ahora, y su dibujo de L */
+function simTplFix(d){
+  var old;
+  if(d&&d.id==="m-escritorio_l"&&d.despiece&&d.despiece.piezas){
+    old=d.despiece.piezas.filter(function(p){return p.n==="Panel del extremo corto"&&p.o==="zyx"&&p.x==="an-pr+20"})[0];
+    if(old){
+      var t=null,i;
+      for(i=0;i<SIM_TPL.length;i++)if(SIM_TPL[i].id==="escritorio_l")t=SIM_TPL[i];
+      var z=t?dzClean(t.dz()):null,f=t?t.formas():null;
+      if(z&&f){d.despiece=z;d.base=f.nt?"none":"rect";d.formas=[];f.forEach(function(g){var q=simCleanForma(g);if(q)d.formas.push(q)})}
+    }
+  }
+  return d;
+}
 /* un mueble de plantilla puesto directo desde «Más»: su símbolo se guarda una sola vez (id fijo m-<plantilla>) y se reutiliza */
 function simTplId(id){return"m-"+String(id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,30)}
 function simTplEnsure(id){

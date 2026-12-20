@@ -66,7 +66,7 @@ function measData(){
   });
   var ol=obLabs();
   objsList().forEach(function(o){
-    D.objs.push({id:o.id,lab:ol[o.id],t:o.t,name:obName(o),x:X(o.x),y:Y(o.y),w:o.w/ppm,h:o.h/ppm,rot:+o.rot||0,ns:o.t==="gra"?obSteps(o):0,fl:!!o.fl});
+    D.objs.push({id:o.id,lab:ol[o.id],t:o.t,name:obName(o),x:X(o.x),y:Y(o.y),w:o.w/ppm,h:o.h/ppm,rot:+o.rot||0,ns:o.t==="gra"?obSteps(o):0,fl:!!o.fl,dyn:(UD[o.t]&&UD[o.t].despiece)?simDynSym(o,UD[o.t]):null});
   });
   D.terr=terrMeas(D);
   (S.pipes||[]).forEach(function(q){

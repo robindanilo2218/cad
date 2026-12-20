@@ -117,11 +117,22 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Ya hecho: puertas, marcos y más módulos
 
-- 75 plantillas en nueve categorías: cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros
+- 78 plantillas en nueve categorías: cocina, closet, dormitorio, sala y comedor, baño, oficina, comercio, puertas y marcos y otros
 - Cocina: gabinetes con cajones, para menaje, para cubiertos, de horno, aéreos abatibles y para campana o refrigerador, alacenas y despensas de ingredientes
 - Puertas y marcos: puerta completa (hoja, marco y tapajuntas), marco, tapajuntas, lisa, de tambor, de tablero, de vidrio, de mueble (lisa y shaker), ventana de madera y puerta corrediza de closet
 - Cada una con su herraje (bisagras, cerradura, topes) y clavillos para tapajuntas y topes
 - Filtros por categoría en la paleta, en las plantillas del diseñador y al elegir un mueble para el plano
+
+---
+
+## Ya hecho: muebles en L
+
+- Escritorio en L (con paneles), mesa en L con patas, escritorio en L con cajonera (gavetas) y bajo esquinero de cocina en L con dos puertas
+- El símbolo del plano es una L de verdad (la huella de las piezas), con la medida y los parámetros del mueble
+- «Brazo de lado» (izquierda o derecha) en la ficha y en el despiece; gira para el rumbo: con el giro y el lado salen las ocho posiciones
+- El despiece sale en espejo con el símbolo: mismas piezas, mismas medidas y mismos cortes
+- Los muebles rectos que no son simétricos traen «Lado» (como el modelo o en espejo)
+- Falta: sofás en L tapizados (no llevan despiece) y un aéreo esquinero en L
 
 ---
 
@@ -230,7 +241,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Anotado para después: muebles y módulos
 
-- Módulos que faltan: gabinetes esquineros en L, pantalonero extraíble, closets combinados, camas con cajones, litera y cuna, sillas y sofás, piezas curvas, gradas, panel de TV flotante y perchero
+- Módulos que faltan: aéreo esquinero en L, pantalonero extraíble, closets combinados, camas con cajones, litera y cuna, sillas y sofás, piezas curvas, gradas, panel de TV flotante y perchero
 - Uniones con minifix y tarugos, y los puntos de taladro de bisagras y correderas
 - Despiece automático de las puertas y ventanas que ya están dibujadas en el plano
 - Adivinar la posición de las piezas por su nombre cuando un mueble propio no la trae

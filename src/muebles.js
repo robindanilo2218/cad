@@ -55,8 +55,25 @@ function obCorners(o,pad){
   return[M(-hw,-hh),M(hw,-hh),M(hw,hh),M(-hw,hh)];
 }
 function obHit(o,p,pad){
-  var a=(o.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p.x-o.x,dy=p.y-o.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;
-  return Math.abs(lx)<=o.w/2+pad&&Math.abs(ly)<=o.h/2+pad;
+  var a=(o.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p.x-o.x,dy=p.y-o.y,lx=dx*c+dy*s,ly=-dx*s+dy*c,ud,dy2;
+  if(!(Math.abs(lx)<=o.w/2+pad&&Math.abs(ly)<=o.h/2+pad))return false;
+  ud=UD[o.t];
+  if(ud&&ud.despiece){dy2=simDynSym(o,ud);if(dy2)return simInFoot(dy2,o,lx,ly,pad)}      // una L: el hueco no es del mueble
+  return true;
+}
+/* ¿el punto (en el sistema de la pieza) cae dentro del contorno de una L, o a menos de pad de su borde? */
+function simInFoot(dy,o,lx,ly,pad){
+  var k,i,j,n,ps,f,xi,yi,xj,yj,inside=false,any=false;
+  for(k=0;k<dy.formas.length;k++){
+    f=dy.formas[k];if(f.t!=="poli"||!f._o)continue;
+    ps=f.p;n=ps.length;any=true;
+    for(i=0,j=n-1;i<n;j=i++){
+      xi=ps[i][0]*o.w;yi=ps[i][1]*o.h;xj=ps[j][0]*o.w;yj=ps[j][1]*o.h;
+      if((yi>ly)!==(yj>ly)&&lx<(xj-xi)*(ly-yi)/(yj-yi)+xi)inside=!inside;
+      if(distSeg(lx,ly,xi,yi,xj,yj).d<=pad)return true;
+    }
+  }
+  return any?inside:true;
 }
 /* la pieza bajo el dedo (la más chica si hay varias encima) */
 function objPick(p,any){
@@ -92,7 +109,9 @@ function drawObj(g,o,pv){
   function L(ax,ay,bx,by,sw){var p=M(ax,ay),r=M(bx,by);ln(g,p[0],p[1],r[0],r[1],col,(sw||1.5)*k,{amp:.3,over:.5,single:true})}
   function R(x0,y0,x1,y1,sw){L(x0,y0,x1,y0,sw);L(x1,y0,x1,y1,sw);L(x1,y1,x0,y1,sw);L(x0,y1,x0,y0,sw)}
   function E(cx,cy,rx,ry,sw){obEll(g,M,cx,cy,rx,ry,col,(sw||1.3)*k)}
-  var cn=obCorners(o),ud=UD[t],bs=ud?ud.base:"rect";
+  var cn=obCorners(o),ud=UD[t],bs;
+  if(ud&&ud.despiece){var dy=simDynSym(o,ud);if(dy)ud=dy}      // una L se dibuja con su contorno de verdad, a la medida y del lado que tiene
+  bs=ud?ud.base:"rect";
   if(bs==="oval"){
     el(g,"polygon",{points:simOvalPts(hw,hh,28).map(function(p){var m=M(p[0],p[1]);return f1(m[0])+","+f1(m[1])}).join(" "),fill:col,"fill-opacity":.07,stroke:"none"});
     E(0,0,hw,hh,1.8);
@@ -334,6 +353,7 @@ function obDxf(D,line,text){
     function P(x,y){return[o.x+x*ca-y*sa,o.y+x*sa+y*ca]}
     function L2(ax,ay,bx,by){var p=P(ax,ay),q=P(bx,by);line("MUEBLES",p[0],p[1],q[0],q[1])}
     var ud=UD[o.t];
+    if(o.dyn)ud=o.dyn;                        // una L: su contorno de verdad
     if(!ud||(ud.base!=="oval"&&ud.base!=="none")){L2(-hw,-hh,hw,-hh);L2(hw,-hh,hw,hh);L2(hw,hh,-hw,hh);L2(-hw,hh,-hw,-hh)}
     if(o.t==="gra"){
       var i,d=o.fl?-1:1,hl=Math.min(.25,o.w*.07);
