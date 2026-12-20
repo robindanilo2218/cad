@@ -19240,11 +19240,12 @@ function snDraw(){
     if(it.flush){                                                                      // pegado a la pared: su dibujo, derecho con la pared, sin flecha
       var gf=el(g1,"g",{transform:"translate("+f1(it.lx)+","+f1(it.ly)+") rotate("+f1(it.rot)+")","data-fl":1}),cf={},qf;
       for(qf in s)cf[qf]=s[qf];cf.x=0;cf.y=0;cf.rot=0;var rff={};rff[id]="";
-      drawSym(el(gf,"g",{transform:"scale("+(symKd(s)*view.k).toFixed(4)+")"}),cf,rff);
+      var lf=symKd(s)*view.k;                                                          // el mismo factor con que se dibuja el símbolo: su letra mide lo que la de los demás
+      drawSym(el(gf,"g",{transform:"scale("+lf.toFixed(4)+")"}),cf,rff);
       var rtf=SNREFS[id];
       if(rtf){
-        var tx0=it.lx+it.nx*(it.fhy+9),ty0=it.ly+it.ny*(it.fhy+9);
-        tx(g1,tx0,ty0+(it.ny>.3?8:(it.ny<-.3?-1:4)),rtf,{size:11.5,fill:RED,anchor:it.nx>.5?"start":(it.nx<-.5?"end":"middle"),halo:2.4,jit:.3});
+        var fz=11.5*lf,gp=2+7*Math.min(1,lf),tx0=it.lx+it.nx*(it.fhy+gp),ty0=it.ly+it.ny*(it.fhy+gp);
+        tx(g1,tx0,ty0+(it.ny>.3?.7*fz:(it.ny<-.3?-.09*fz:.35*fz)),rtf,{size:fz,fill:RED,anchor:it.nx>.5?"start":(it.nx<-.5?"end":"middle"),halo:Math.max(1,2.4*Math.min(1,lf+.3)),jit:.3});
       }
       return;
     }
@@ -19259,8 +19260,8 @@ function snDraw(){
     drawSym(el(gb,"g",{transform:"scale("+(symKd(s)*view.k).toFixed(4)+")"}),c,rf);
     var rt=SNREFS[id];                                                                 // su número (T1, L3…), del lado de afuera
     if(rt){
-      var ox=it.lx/L*(R+4),oy=it.ly/L*(R+4);
-      tx(gb,ox,oy+(oy>3?9:(oy<-3?-2:4)),rt,{size:11.5*(.8+.2*sc),fill:RED,anchor:ox>6?"start":(ox<-6?"end":"middle"),halo:2.4,jit:.3});
+      var ox=it.lx/L*(R+4),oy=it.ly/L*(R+4),lf2=symKd(s)*view.k,fz2=11.5*lf2;       // la letra mide lo que la de los símbolos que no salieron: el tamaño que elegiste
+      tx(gb,ox,oy+(oy>3?.78*fz2:(oy<-3?-.17*fz2:.35*fz2)),rt,{size:fz2,fill:RED,anchor:ox>6?"start":(ox<-6?"end":"middle"),halo:Math.max(1,2.4*Math.min(1,lf2+.3)),jit:.3});
     }
   });
 }

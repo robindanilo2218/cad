@@ -65,6 +65,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Tamaño por símbolo, por tipo y de todo el plano (se guarda con el plano); el ícono ⤢ cambia «Todos» los símbolos; lo normal es 60 % en el celular, 70 % en una laptop de 15″ y 100 % en un monitor grande; el candado (junto al zoom) los fija o los suelta; cambian desde su punto, sin moverse
 - «Tamaño fijo» en pantalla (por aparato): miden siempre lo que elegiste, con cualquier zoom; solo los que se estorban se separan un poco con una flecha corta a su punto y los montones quedan como una marca simple en su punto
 - El toque para elegir un símbolo depende de su tamaño en pantalla, y la cruz fina marca su punto exacto
+- Tamaño fijo en todo lo eléctrico: el tablero y el medidor (pegados a la pared) y las burbujas con flecha rotulan con el mismo tamaño que los demás símbolos; hay una prueba aparte que mide los 33 tipos de símbolo con tres zoom
 - El interruptor «$» se dibuja del mismo peso que la luz y el toma (el doble y el triple, proporcionados)
 - Tamaño para imprimir aparte del de la pantalla: en la vista previa, «Símbolos en el papel» (− y +); lo normal es igual al de la pantalla y «Como en pantalla» lo regresa
 - Pendiente: marcas propias para los símbolos que diseñes tú (hoy usan un punto)
@@ -219,10 +220,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 ## Siguiente: lo que pediste
 
 - Techo a una o dos aguas en el cálculo de bajadas (altura en el primer borde y al centro)
-- Tubo siguiendo las paredes en vez de cruzar por el medio de la habitación
 - Paleta que se desliza hacia arriba con tipos y tamaños de pieza (como la del plano eléctrico) y tocar una pieza para editarla sola
-- Muebles en L: el símbolo del plano dibujado como la vista de arriba, con el lado del brazo largo y del corto a elegir
-- Tamaño fijo de pantalla también en tableros y los demás objetos eléctricos
 
 ---
 

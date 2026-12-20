@@ -122,6 +122,7 @@ Sitio previsto: **plano.crgm.systems**
 - Si hay más de 14 juntos (una fila larga de tomas) cada uno queda como una marca en su punto: ⌀ toma, S interruptor, ⊕ luz, cuadro el tablero y un punto los demás; con «Crecen con el plano», muy lejos (menos de 7 px) también
 - El candado de la derecha (junto al zoom) fija el tamaño de los símbolos o los suelta para que crezcan con el plano, sin entrar a Ajustes; con la barra mínima está en el engranaje («Tam. fijo»)
 - El toque que elige un símbolo depende de su tamaño en pantalla: con ellos más chicos caben otros al lado
+- Con «Tamaño fijo» todo lo eléctrico se comporta igual: luces, tomas e interruptores, pero también el tablero, el medidor, los motores y los demás; el tablero y el medidor, cuando van pegados a la pared, llevan su rótulo («TC1», «ME1») del mismo tamaño que el de los otros símbolos, y las burbujas con flecha también
 - El PDF, la Lista y las hojas vecinas siempre salen al tamaño del plano, no al fijo de la pantalla
 
 ---
@@ -786,7 +787,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
-- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece)
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)
