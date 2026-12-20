@@ -685,7 +685,7 @@ Sitio previsto: **plano.crgm.systems**
 - La primera pestaña es el plano 1 (el de siempre); las demás empiezan en blanco como plano 2, 3 y 4 (hasta cuatro a la vez), con la unidad y los decimales del plano 1
 - El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador: «Casa Pérez · Editor de plano eléctrico (2)»
 - Cerrar una pestaña no borra su plano: queda guardado y la próxima pestaña que se abra lo toma; recargar devuelve cada pestaña a su plano
-- Guardar y abrir › Abrir › «Planos en este aparato»: ves los demás (nombre, paredes, símbolos, hojas y cuándo se guardó), pasas esta pestaña a uno con «Abrir aquí», sacas su copia (.json) o borras los que no quieras (el plano 1 no se borra)
+- Guardar y abrir › Abrir › «Planos en este aparato»: ves los demás (nombre, paredes, símbolos, hojas y cuándo se guardó), eliges uno con un toque, lo abres aquí con «Pasar a este plano» (o lo dejas abierto aparte con «Abrir en otra pestaña»), sacas su copia (.json) o borras los que no quieras (el plano 1 no se borra)
 - Una pestaña nueva que abre en blanco pregunta cuál plano guardado abrir; si el de antes dice «Abierto en otra pestaña» y no la ves (una ventana vieja que la app dejó dormida), «Traer aquí» (dos toques) lo pasa a esta y la otra deja de guardarlo y lo avisa
 - «Copia (.json)» saca el archivo de cualquier plano guardado en el aparato, esté abierto o no; también de una copia apartada cuando un plano guardado no se pudo abrir
 - En la casilla 1, si otra casilla tiene un plano guardado después, avisa una sola vez (hasta que ese plano cambie)
@@ -697,11 +697,23 @@ Sitio previsto: **plano.crgm.systems**
 ## Mis planos: de qué plano son las hojas
 
 - Arriba, al empezar la tira de hojas, una ficha verde dice «Plano 2 · Casa Pérez» y, si hay más de un plano en el aparato, cuántos son (②): siempre sabes de qué plano son las hojas que ves
-- Tocarla abre «Mis planos»: la lista de los planos de este aparato, con el de ahora marcado «Este plano · el que estás viendo ahora»
+- Tocarla abre «Mis planos»: la lista de los planos de este aparato, con el de ahora marcado «● Abierto aquí» en verde
 - En la barra mínima del celular sale, entre Hojas y Capas, un botón «Plano 2» con la misma cuenta (solo si hay más de un plano o esta pestaña trabaja el 2, 3 o 4)
 - Guardar y abrir › Abrir muestra la misma lista cuando hay otros planos
 - Con un solo plano la ficha dice «Plano 1 · nombre» sin cuenta, y «Mis planos» explica cómo tener otro
 - En pantalla ancha la ficha se queda fija a la izquierda de la tira; en el celular se desplaza con ella para no quitarle lugar a las hojas
+
+---
+
+## Mis planos: elegir y qué hacer con cada uno
+
+- El plano de esta pestaña lleva una etiqueta verde «● Abierto aquí»: es el que estás editando y solo ofrece su «Copia (.json)»
+- Tocas otro plano y se marca de una vez (borde azul y puntito lleno); solo el elegido enseña sus opciones, y de entrada viene elegido el guardado más reciente
+- «Pasar a este plano»: esta pestaña cambia a ese plano y el de ahora queda guardado; ya cargado, un aviso dice «Ahora estás en el plano 2…» y no vuelve a preguntar si buscabas otro
+- «Abrir en otra pestaña»: quedan abiertos los dos; el plano elegido se abre en una pestaña nueva del navegador (la dirección lleva `?plano=2` y se limpia al abrir). Si el navegador no deja o la página es un archivo suelto, lo dice
+- «Ver al lado, solo mirar»: sus hojas junto a las de este plano
+- Un plano abierto en otra pestaña sale en ámbar como «Abierto en otra pestaña» y ofrece «Traer aquí» (dos toques)
+- Cada opción explica qué pasa con el plano de ahora; la misma lista sale en «Mis planos», en Guardar y abrir › Abrir y en la pregunta de al abrir
 
 ---
 
@@ -711,7 +723,7 @@ Sitio previsto: **plano.crgm.systems**
 - Es para mirar o comparar: marco punteado verde y la etiqueta «Plano 1 · Planta baja · solo para ver»; tocarla avisa y no cambia nada
 - Se actualiza sola cuando esa pestaña guarda, sin mover tu vista
 - Se quita con la ✕ de su ficha en la tira de hojas, o apagando su botón en «Mis planos»; «+ Otro plano» abre la lista
-- Para editar esa hoja hay que abrir su plano («Abrir aquí» o «Traer aquí»)
+- Para editar esa hoja hay que abrir su plano («Pasar a este plano» o «Traer aquí»)
 - No entra en el PDF ni en la impresión, y no toca el plano, el historial ni la nube
 - Cada pestaña recuerda sus hojas fijadas, solo en este aparato
 

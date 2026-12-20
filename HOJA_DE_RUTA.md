@@ -290,6 +290,16 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: «Mis planos» claro
+
+- El plano de esta pestaña dice «● Abierto aquí» (verde); los demás se eligen con un toque (borde azul y puntito) y solo el elegido enseña sus opciones
+- «Pasar a este plano» (esta pestaña cambia, el de ahora queda guardado, aviso al cargar y sin la pregunta de «plano guardado más reciente»), «Abrir en otra pestaña» (`?plano=N`, quedan los dos abiertos), «Ver al lado» y «Traer aquí» para uno abierto en otra pestaña
+- Un solo componente (`slotLista` en `src/pestanas.js`) en «Mis planos», en Guardar y abrir › Abrir y en la pregunta de al abrir
+- El consejo de la barra espera unos segundos cuando sale un aviso de planos (`slotToast`)
+- Pruebas: `tests/t_planlista.py` (45, incluye abrir una pestaña de verdad por http), `tests/t_pestanas.py` (111), `tests/t_planos.py` (64)
+
+---
+
 ## Ya hecho antes
 
 - Machote con IA: instrucciones para la IA, pegar el JSON en metros y abrirlo como plano

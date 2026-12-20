@@ -364,6 +364,7 @@ function dockSync(){
 function dockTip(force){
   if(!dockOn()||listOn||PAN.solo)return;
   if(!force&&PAN.tipD>=2)return;
+  if(!force&&Date.now()-SLOT_TOAST_T<6000)return;           // acaba de salir un aviso de planos: el consejo espera a la próxima vez
   if(!force){PAN.tipD=(PAN.tipD||0)+1;panSave()}
   toast("Abajo: desliza hacia arriba sobre un icono para ver sus opciones, y hacia abajo para esconderlas");
 }
