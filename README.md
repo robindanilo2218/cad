@@ -370,6 +370,7 @@ Sitio previsto: **plano.crgm.systems**
 - Otras: tablero libre y panel de costado, para cambiarles las medidas
 - Tocar una agrega la pieza ya puesta en el mueble (orientación y lugar), con su canto y su material, y se abre sola para editarla; las medidas son fórmulas del ancho, fondo y alto, así que si cambias el mueble la pieza se acomoda
 - Lo que la pieza necesita se agrega solo si falta: espesor, trasera, zócalo, holgura, puertas o cajones, los materiales (melamina, MDF del fondo, tablero de la caja del cajón) y los herrajes, que se suman a los que ya hay
+- Si ya están esas piezas y tocas otra cantidad («Cajones · 2» con cajones puestos), cambia la cantidad en vez de duplicarlas; un parámetro que ya existía con otro valor no se pisa y el aviso lo dice
 - La tornillería sale sola de donde se tocan las piezas, y «Deshacer» quita lo último que se agregó
 - En un despiece nuevo, la «Pieza» de ejemplo se cambia por la primera que agregues; hay tope de piezas, parámetros, materiales y herrajes, y avisa cuando se llena
 - Prueba: `tests/t_paleta.py`

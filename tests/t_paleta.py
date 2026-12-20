@@ -92,6 +92,14 @@ with sync_playwright() as p:
     chk('y la paleta sigue ahí', pg.locator('#sdg .pzp').count()==1)
     pg.evaluate("window.__plano.sdX().redo()"); pg.wait_for_timeout(500)
     chk('Rehacer los vuelve a poner', len(D(pg)['piezas'])==n0)
+    # una cantidad nueva sobre piezas que ya están: se cambia la cantidad, no se duplican
+    add(pg,'caj2')
+    Dz=D(pg); r=run(pg)
+    chk('«Cajones · 2» con cajones ya puestos cambia la cantidad a 2 sin duplicar piezas', next(q for q in Dz['param'] if q['k']=='nc')['v']=='2' and len(Dz['piezas'])==n0 and row(r,'Frente de cajón')['q']==2 and row(r,'Costado de cajón')['q']==4, (len(Dz['piezas']),n0,row(r,'Frente de cajón')))
+    chk('y el aviso dice que ya había cajones', 'Ya había cajones' in say(pg) and 'ahora son 2' in say(pg), say(pg))
+    add(pg,'caj2')
+    chk('con la misma cantidad solo avisa cuántos hay', 'Ya hay 2 cajones' in say(pg) and len(D(pg)['piezas'])==n0, say(pg))
+    chk('y las correderas siguen de a una por cajón', hw(run(pg),'Correderas (par)')['q']==2)
     # ---------- 8. deslizar hacia arriba o hacia abajo ----------
     pg.click('#sdg .pzp-sh .pzp-t .bt'); pg.wait_for_timeout(250)
     chk('«Cerrar» esconde la paleta', pg.locator('#sdg .pzp-sh').count()==0)

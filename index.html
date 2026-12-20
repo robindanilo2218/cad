@@ -8378,17 +8378,35 @@ function palBlank(D){
   var z=D.piezas.length===1?D.piezas[0]:null;
   return!!(z&&z.n==="Pieza"&&z.l==="an"&&z.a==="fo"&&!z.o&&!z.x&&!z.y&&!z.z);
 }
+/* los tipos que se miden por cantidad («Cajones · 4», «Repisas · 3»): si esas piezas ya están, se cambia la cantidad en vez de duplicarlas */
+function palHas(D,t){
+  var pcs=palPcs(t),k;
+  if(!t.set||!pcs.length)return null;
+  for(k in t.set)
+    if(!D.param.some(function(p){return p.k===k})||!D.piezas.some(function(z){return z.n===pcs[0].n&&new RegExp("\\b"+k+"\\b").test(z.q)}))return null;
+  for(k in t.set)return k;
+  return null;
+}
 /* agrega el tipo t; devuelve el texto del aviso o null si no cabía (ya avisó) */
 function palAdd(t,W,D,ctx){
-  var pcs=palPcs(t),hw=palHw(t),nd=palNeeds(D,pcs,hw),blank=palBlank(D),nH=0,k,say=null;
+  var pcs=palPcs(t),hw=palHw(t),nd=palNeeds(D,pcs,hw),blank=palBlank(D),nH=0,k,say=null,keep="",ya=palHas(D,t),pr=null,nm;
+  if(ya){
+    D.param.forEach(function(p){if(p.k===ya)pr=p});
+    nm=PAL_PAR[ya][0].toLowerCase();
+    if(pr.v===t.set[ya]){palSay("Ya hay "+pr.v+" "+nm+".");return null}
+    pr.v=t.set[ya];
+    ctx.onEdit();ctx.refreshTab();
+    palSay("Ya había "+nm+": ahora son "+pr.v+".");
+    return"cantidad";
+  }
   if(D.piezas.length-(blank?1:0)+pcs.length>DZ_MAXZ){palSay("Son muchas piezas.",true);return null}
   if(D.param.length+nd.par.length>DZ_MAXP){palSay("Son muchos parámetros: quita alguno en «Parámetros».",true);return null}
   if(D.materiales.length+nd.mat.length>DZ_MAXM){palSay("Son muchos materiales: quita alguno en «Materiales».",true);return null}
   hw.forEach(function(x){if(!D.herrajes.some(function(y){return y.n.toLowerCase()===x.n.toLowerCase()}))nH++});
   if(D.herrajes.length+nH>DZ_MAXH){palSay("Son muchos herrajes: quita alguno en «Herrajes».",true);return null}
-  nd.par.forEach(function(q){D.param.push({k:q,n:PAL_PAR[q][0],t:PAL_PAR[q][1],v:PAL_PAR[q][2]})});
+  nd.par.forEach(function(q){D.param.push({k:q,n:PAL_PAR[q][0],t:PAL_PAR[q][1],v:(t.set&&t.set[q])||PAL_PAR[q][2]})});      // «Cajones · 4»: nace con la cantidad que se eligió
   nd.mat.forEach(function(q){D.materiales.push(JSON.parse(JSON.stringify(PAL_MAT[q])))});
-  if(t.set)for(k in t.set)D.param.forEach(function(p){if(p.k===k)p.v=t.set[k]});          // «Cajones · 4», «Repisas · 3»: la cantidad que se eligió
+  if(t.set)for(k in t.set)D.param.forEach(function(p){if(p.k===k&&nd.par.indexOf(k)<0&&p.v!==t.set[k])keep=" «"+PAL_PAR[k][0]+"» ya valía "+p.v+" y lo dejé."});
   if(blank)D.piezas=[];
   var first=D.piezas.length;
   pcs.forEach(function(p){D.piezas.push(JSON.parse(JSON.stringify(p)))});
@@ -8396,7 +8414,7 @@ function palAdd(t,W,D,ctx){
   DZ_OPEN.pz=true;DZ_PX=first;DZ_GO=true;
   ctx.onEdit();ctx.refreshTab();
   say=pcs.length>1?("Agregué "+pcs.length+" piezas: "+t.n):("Agregué «"+pcs[0].n+"»");
-  palSay(say+(nd.par.length?". Puse también: "+nd.par.map(function(q){return PAL_PAR[q][0].toLowerCase()}).join(", "):""));
+  palSay(say+(nd.par.length?". Puse también "+(nd.par.length>3?nd.par.length+" parámetros":nd.par.map(function(q){return PAL_PAR[q][0].toLowerCase()}).join(", ")):"")+"."+keep);
   return say;
 }
 /* el aviso del editor sube para no quedar encima de la barra */

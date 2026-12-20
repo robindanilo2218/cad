@@ -248,7 +248,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Barra abajo del editor del despiece (`src/paleta.js`): Caja, Interior, Frentes, Cajones y Otras; se toca o se desliza hacia arriba y salen las variantes con el tamaño en palabras
 - Cada variante entra ya puesta en el mueble (orientación y lugar), con canto y material, y se abre sola para editarla; la tornillería sale sola de donde se tocan las piezas
 - Agrega sola lo que falta (espesor, trasera, zócalo, holgura, puertas, cajones, materiales y herrajes) y suma los herrajes repetidos
-- Pruebas: `tests/t_paleta.py` (49)
+- Si ya están las piezas de «Cajones · N» o «Repisas · N», tocar otra cantidad cambia la cantidad en vez de duplicarlas
+- Pruebas: `tests/t_paleta.py` (53)
 
 ---
 
