@@ -1,8 +1,9 @@
 /* ================= PDF: hojas del plano + lista (cada hoja con el tamaño de su papel) ================= */
 var EXP_MAX=3400,DL=null,exporting=false;   // EXP_MAX: lado más largo del dibujo, en píxeles (2 × la carta; las hojas grandes se achican)
 
-/* ¿cuántas páginas de plano y de lista salen? Primero van las hojas del plano y después la lista. */
-function pdfPages(){var pages=listPages();return{pages:pages,nH:hojaCount(),total:hojaCount()+pages.length}}
+/* ¿cuántas páginas de plano, de diagrama y de lista salen? Primero las hojas del plano, luego el diagrama unifilar y al final la lista. */
+function pdfPages(){var lp=listPages(),up=ufPages(),pages=up.length?up.concat(lp):lp;   // después del plano: el diagrama unifilar (si hay tablero) y luego la lista
+  return{pages:pages,nH:hojaCount(),total:hojaCount()+pages.length}}
 /* dibuja la página i con la hoja que le toca: a una hoja del plano se le pone su papel; la lista siempre es carta */
 function withPage(i,nH,fn){
   var prev=S;

@@ -14,6 +14,7 @@ var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
   rec:'<path d="M4 19c3-9 7 3 10-6s4-6 6-8"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="5" r="1.4"/>',
   car:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  uni:'<path d="M12 3v4"/><rect x="9.5" y="7" width="5" height="4" rx=".6"/><path d="M12 11v3M5 14h14M5 14v6M12 14v6M19 14v6"/>',
   nor:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   cua:'<path d="M4 4h16v16H4z"/><path d="M4 11h9v9"/><path d="M13 4v3"/>',
   mac:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
@@ -121,6 +122,7 @@ function dkData(cat){
       ["mot1","mot3","masa","moli","pica","mezc"].filter(ex).map(dkT),
       [dkA("Recorrido",DKI.rec,function(){openRec()}),
        dkA("Cargas",DKI.car,function(){showTab("list");setListMode("car")}),
+       dkA("Unifilar",DKI.uni,function(){showTab("list");setListMode("uni")}),
        dkA("Normas",DKI.nor,function(){openNormas()})]
     ];
     case"civ":return[

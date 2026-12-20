@@ -467,6 +467,20 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Diagrama unifilar
+
+- Lista › «Unifilar», o el engranaje › Eléctrico › «Unifilar», o el menú ⋯ › «Diagrama unifilar»
+- Sale solo del plano y de «Cargas»: transformador (o poste), medidor, principal, el tablero y cada circuito
+- Cada circuito trae su pastilla en un cuadrito rojo (2P si es de 2 polos), el cable y el tubo, la carga, el voltaje y la fase (A, B o las dos)
+- Abajo del nombre salen las piezas del plano que cuelgan de él, juntas: T1–T3, L5–L12, AC1…
+- En rojo, lo que «Cargas» marca para revisar; toca un circuito y se abre su edición, y al volver el dibujo ya trae el cambio
+- Con dos tableros (o un edificio aparte) cada uno cuelga de la línea del servicio, con su alimentador y su caída
+- Sale en el PDF y al imprimir, justo después de las hojas del plano y antes de la lista: en papel, el tablero va al centro y los circuitos a los dos lados, y si no caben pasa a una segunda hoja
+- «Poner el diagrama en el PDF y al imprimir» lo quita o lo pone; «Copiar texto» lo saca para un mensaje o una nota
+- Es un esquema de referencia: el diseño final lo confirma quien lo firma
+
+---
+
 ## Cargas por circuito
 
 - Lista › «Cargas»: cada circuito con su carga en VA y amperios contra su pastilla
@@ -843,7 +857,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
-- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia); `tests/t_rcoord.py`, las coordenadas del recorrido (vueltas, cajas, registros, techo, piso y pared, la tabla en Medidas y en el CSV)
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia); `tests/t_rcoord.py`, las coordenadas del recorrido (vueltas, cajas, registros, techo, piso y pared, la tabla en Medidas y en el CSV); `tests/t_unifilar.py`, el diagrama unifilar (la cadena del servicio, los circuitos, tocar para editar, dos tableros, el PDF y la impresión)
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)

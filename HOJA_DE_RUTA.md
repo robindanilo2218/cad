@@ -196,6 +196,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Pendiente: techos de cuatro aguas, a tres aguas o con quiebres (hoy una agua o dos aguas por cuarto, sobre la caja del cuarto)
 - Coordenadas del recorrido: tabla por circuito con el tablero, cada caja, vuelta (V) y registro (R): X, Y, altura y por dónde va (Techo, Piso o Pared a tal altura, con cuánto sube o baja); en Lista › Medidas, en el dibujito, con «Números» en el plano, con «Copiar» y en el CSV
 - Pendiente: llevar el recorrido al DXF como líneas en 3D (hoy el .dxf es 2D y las coordenadas van en el CSV)
+- Diagrama unifilar como pestaña (Lista › Unifilar, engranaje › Eléctrico, menú ⋯): transformador, medidor, principal, tablero y cada circuito con pastilla (2P), cable, tubo, carga, voltaje, fase y sus piezas; tocar un circuito lo edita; sale en el PDF y al imprimir (tablero al centro y circuitos a los dos lados) con casilla para dejarlo fuera y «Copiar texto»
+- Pendiente: llevar el unifilar al DXF; dibujar el alimentador del edificio aparte con su propio desconectador; mostrar las fases A y B como barras del tablero
 
 ---
 

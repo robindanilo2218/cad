@@ -538,7 +538,7 @@ function renderMeasView(){
 function setListMode(m){listMode=m;refreshList();var v=$("viewList");if(v)v.scrollTop=0}
 function refreshList(){
   var m=listMode;
-  $("listPage").hidden=m!=="mat";$("measPage").hidden=m!=="meas";$("prPage").hidden=m!=="prec";$("carPage").hidden=m!=="car";
-  $("segMat").classList.toggle("on",m==="mat");$("segPre").classList.toggle("on",m==="prec");$("segCar").classList.toggle("on",m==="car");$("segMed").classList.toggle("on",m==="meas");
-  if(m==="meas")renderMeasView();else if(m==="prec")renderPrecios();else if(m==="car")renderCargas();else renderListView();
+  $("listPage").hidden=m!=="mat";$("measPage").hidden=m!=="meas";$("prPage").hidden=m!=="prec";$("carPage").hidden=m!=="car";$("uniPage").hidden=m!=="uni";
+  $("segMat").classList.toggle("on",m==="mat");$("segPre").classList.toggle("on",m==="prec");$("segCar").classList.toggle("on",m==="car");$("segMed").classList.toggle("on",m==="meas");$("segUni").classList.toggle("on",m==="uni");
+  if(m==="uni")renderUnifilar();else if(m==="meas")renderMeasView();else if(m==="prec")renderPrecios();else if(m==="car")renderCargas();else renderListView();
 }

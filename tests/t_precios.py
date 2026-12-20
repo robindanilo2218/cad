@@ -18,7 +18,7 @@ with sync_playwright() as p:
 
     # ---- 1) la pestaña Precios existe y arranca vacía
     pg.click('#tabList'); pg.wait_for_timeout(200)
-    ok('la Lista tiene los cuatro botones Materiales, Precios, Cargas y Medidas', [b.inner_text() for b in pg.query_selector_all('#listSeg button')] == ['Materiales', 'Precios', 'Cargas', 'Medidas'])
+    ok('la Lista tiene los cinco botones Materiales, Precios, Cargas, Medidas y Unifilar', [b.inner_text() for b in pg.query_selector_all('#listSeg button')] == ['Materiales', 'Precios', 'Cargas', 'Medidas', 'Unifilar'])
     pg.click('#segPre'); pg.wait_for_timeout(250)
     ok('la pestaña Precios se ve y la de Materiales se oculta', pg.is_visible('#prPage') and not pg.is_visible('#listPage') and 'on' in (pg.get_attribute('#segPre', 'class') or ''))
     txt = pg.inner_text('#prPage')

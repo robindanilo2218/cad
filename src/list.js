@@ -344,12 +344,14 @@ function listPages(){
   return pages;
 }
 function drawListSheet(g,pi,pages){
+  if(pages[pi]&&pages[pi].uni){ufDrawPaper(g,pages[pi]);return}
+  var nu=ufCount(pages),pn=pi-nu;           // pn: la hoja de la lista (sin contar las del diagrama)
   el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
   paperLines(g);
   srand(7000+pi);
   tx(g,108,78,"Lista de materiales",{size:46,cls:"hand",jit:.4});
   ln(g,108,90,380,88,INK,2.2,{amp:.9});
-  tx(g,108,114,pi?"instalación eléctrica · continuación (hoja "+(pi+1)+")":"instalación eléctrica · según los símbolos del plano",{size:15.5});
+  tx(g,108,114,pn?"instalación eléctrica · continuación (hoja "+(pn+1)+")":"instalación eléctrica · según los símbolos del plano",{size:15.5});
   var y=150;
   pages[pi].forEach(function(it){
     if(it.t==="head"){tx(g,108,y-6,it.s,{size:27,cls:"hand",fill:RED,jit:.4});y+=30}

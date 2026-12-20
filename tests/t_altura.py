@@ -65,8 +65,8 @@ with sync_playwright() as p:
     e.shot('altura_lista')
 
     # ---- PDF y texto para compartir
-    nH = 1
-    st = pg.evaluate("window.__plano.sheetTexts(1)")
+    nH = 1 + len(pg.evaluate("window.__plano.uniPages()"))        # el diagrama unifilar (si hay tablero) va antes de la lista
+    st = pg.evaluate("window.__plano.sheetTexts(%d)" % nH)
     al = [x['s'] for x in st['texts'] if x['s'].startswith('altura')]
     ok('la lista en el PDF lleva las alturas', 'altura 2 a 0.4 m · 1 a 1.1 m' in al and 'altura 1.2 m' in al, al[:8])
     lt = pg.evaluate("window.__plano.listaTexto()")

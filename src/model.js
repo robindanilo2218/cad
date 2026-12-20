@@ -239,6 +239,7 @@ function ensureShape(st){
   });
   if(st.par.pt!=="p")st.par.pt="t";
   st.par.rc=st.par.rc===0?0:1;st.par.rv=st.par.rv?1:0;st.par.cg=st.par.cg===0?0:1;st.par.bx=st.par.bx?1:0;
+  if(st.par.uf!==0)delete st.par.uf;   // uf = 0: el diagrama unifilar no sale en el PDF (lo normal es que salga, y entonces no se guarda nada)
   /* largo de cada pieza de tubo (2 m es lo normal) y cada cuántos metros de tubo va un registro (15 m es lo normal, 0 = no calcularlos): solo se guarda lo distinto */
   if(!(st.par.tl>=.5&&st.par.tl<=12)||st.par.tl===2)delete st.par.tl;else st.par.tl=Math.round(st.par.tl*100)/100;
   if(st.par.rg!==0){if(!(st.par.rg>=3&&st.par.rg<=200)||st.par.rg===15)delete st.par.rg;else st.par.rg=Math.round(st.par.rg*10)/10}

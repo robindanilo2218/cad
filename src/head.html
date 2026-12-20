@@ -415,22 +415,29 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .seg{max-width:780px;margin:0 auto 10px;display:flex;gap:6px}
 .seg button{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:15px}
 .seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-#measPage{padding:20px 14px 28px;background-image:none;font-family:var(--ui);color:var(--text)}
-#measPage::before{display:none}
-#measPage[hidden],#listPage[hidden]{display:none}
-#measPage h1{margin:0;font:700 40px/48px "Caveat","Segoe Script",cursive;height:auto;color:var(--ink)}
+#listSeg button{flex:1 1 auto;min-width:0;padding:0 5px;font-size:13px}
+#measPage,#uniPage{padding:20px 14px 28px;background-image:none;font-family:var(--ui);color:var(--text)}
+#measPage::before,#uniPage::before{display:none}
+#measPage[hidden],#listPage[hidden],#uniPage[hidden]{display:none}
+#measPage h1,#uniPage h1{margin:0;font:700 40px/48px "Caveat","Segoe Script",cursive;height:auto;color:var(--ink)}
 #measPage h2{margin:18px 0 6px;font-size:15px;font-weight:700;color:var(--red)}
-#measPage .ms0{margin:0 0 12px;font-size:14px;color:var(--mut);line-height:1.4}
-#measPage .mini-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fffefb}
+#measPage .ms0,#uniPage .ms0{margin:0 0 12px;font-size:14px;color:var(--mut);line-height:1.4}
+#measPage .mini-wrap,#uniPage .mini-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fffefb}
 #measPage svg.mini{display:block;width:100%;height:auto;max-height:52vh}
-#measPage .ml{margin:6px 0 10px;font-size:12.5px;color:var(--mut);line-height:1.4}
+#uniPage svg.un{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+#uniPage svg.un text{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;fill:var(--ink);text-rendering:geometricPrecision}
+#uniPage svg.un text.hand{font-family:"Caveat","Segoe Script",cursive;font-weight:700}
+#uniPage svg.un .unhit{cursor:pointer;outline:none}
+#uniPage svg.un .unhit:hover,#uniPage svg.un .unhit:active{fill:rgba(31,47,194,.07)}
+#uniPage svg.un .unhit:focus-visible{fill:rgba(31,47,194,.1);stroke:var(--acc);stroke-width:1.5}
+#measPage .ml,#uniPage .ml{margin:6px 0 10px;font-size:12.5px;color:var(--mut);line-height:1.4}
 #measPage .useg{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--mut)}
-#measPage .macts{display:flex;gap:6px;flex-wrap:wrap}
-#measPage .macts .bt.wide{flex:1 1 100%;height:42px;font-size:15px}
-#measPage .mmsg{min-height:20px;margin:8px 0 0;font-size:13.5px;color:#1f7a34;line-height:1.35}
-#measPage .mmsg.bad{color:#b3141f}
-#measPage textarea.mcopy{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace}
-#measPage textarea.mcopy[hidden]{display:none}
+#measPage .macts,#uniPage .macts{display:flex;gap:6px;flex-wrap:wrap}
+#measPage .macts .bt.wide,#uniPage .macts .bt.wide{flex:1 1 100%;height:42px;font-size:15px}
+#measPage .mmsg,#uniPage .mmsg{min-height:20px;margin:8px 0 0;font-size:13.5px;color:#1f7a34;line-height:1.35}
+#measPage .mmsg.bad,#uniPage .mmsg.bad{color:#b3141f}
+#measPage textarea.mcopy,#uniPage textarea.mcopy{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace}
+#measPage textarea.mcopy[hidden],#uniPage textarea.mcopy[hidden]{display:none}
 #measPage .msum{margin:10px 0 0;font-size:14px;line-height:1.5}
 .mt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.mt{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
@@ -439,8 +446,8 @@ table.mt td{padding:5px 6px;border-bottom:1px solid #e7ebf3;white-space:nowrap}
 table.mt .r{text-align:right}
 table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #measPage .mnone{margin:0;font-size:13.5px;color:var(--mut)}
-#measPage .mnotes{margin-top:18px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mut);line-height:1.45}
-#measPage .mnotes div{margin:0 0 6px}
+#measPage .mnotes,#uniPage .mnotes{margin-top:18px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mut);line-height:1.45}
+#measPage .mnotes div,#uniPage .mnotes div{margin:0 0 6px}
 /* ---------- impresión: dos hojas carta, dibujo vectorial ---------- */
 #printRoot{display:none}
 .sheet{position:relative;width:8.5in;height:11in;background:var(--paper);overflow:hidden}
@@ -790,7 +797,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
       <div id="insp" hidden></div>
     </section>
     <section id="viewList" hidden>
-      <div class="seg" id="listSeg"><button type="button" id="segMat" class="on">Materiales</button><button type="button" id="segPre">Precios</button><button type="button" id="segCar">Cargas</button><button type="button" id="segMed">Medidas</button></div>
+      <div class="seg" id="listSeg"><button type="button" id="segMat" class="on">Materiales</button><button type="button" id="segPre">Precios</button><button type="button" id="segCar">Cargas</button><button type="button" id="segMed">Medidas</button><button type="button" id="segUni">Unifilar</button></div>
       <div class="page" id="listPage">
         <h1>Lista de materiales</h1>
         <div class="sub0">instalación eléctrica · se arma sola con los símbolos del plano</div>
@@ -799,6 +806,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
       <div class="page" id="prPage" hidden></div>
       <div class="page" id="carPage" hidden></div>
       <div class="page" id="measPage" hidden></div>
+      <div class="page" id="uniPage" hidden></div>
     </section>
     <div id="menu" hidden></div>
   </main>

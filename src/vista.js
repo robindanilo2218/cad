@@ -13,7 +13,8 @@ function vpSheet(i){
     var w=PW,hh=PH,sv=el(null,"svg",{viewBox:"0 0 "+w+" "+hh,preserveAspectRatio:"none"}),g=el(sv,"g",{}),plan=i<pp.nH;
     TXSINK=null;
     if(plan)drawPlan(g);else drawListSheet(g,i-pp.nH,pp.pages);
-    out={svg:sv,w:w,h:hh,plan:plan,ppm:plan?S.ppm:0,name:plan?(nm||"Plano"):"Lista de materiales"+(pp.pages.length>1?" ("+(i-pp.nH+1)+" de "+pp.pages.length+")":"")};
+    var lg=plan?null:pp.pages[i-pp.nH],nu=ufCount(pp.pages),nl=pp.pages.length-nu;
+    out={svg:sv,w:w,h:hh,plan:plan,ppm:plan?S.ppm:0,name:plan?(nm||"Plano"):(lg&&lg.uni?"Diagrama unifilar"+(lg.n>1?" ("+(lg.k+1)+" de "+lg.n+")":""):"Lista de materiales"+(nl>1?" ("+(i-pp.nH-nu+1)+" de "+nl+")":""))};
   });
   return out;
 }

@@ -51,7 +51,7 @@ function openCirc(ctx){
   var d=$("dlg"),prev=d.hidden?null:d.querySelector(".box[data-circ]"),sc=prev?prev.scrollTop:0;
   d.textContent="";
   var R=recResult(),refs=computeRefs();
-  function volver(){if(ctx.back==="rec")openRec();else{d.hidden=true;if(ctx.back==="car"&&listMode==="car")refreshList()}}
+  function volver(){if(ctx.back==="rec")openRec();else{d.hidden=true;if((ctx.back==="car"&&listMode==="car")||(ctx.back==="uni"&&listMode==="uni"))refreshList()}}
   if(!R.ok){
     d.appendChild(h("div",{class:"box"},[h("h3",{text:"Circuitos"}),
       h("p",{class:"msg bad",text:"Todavía no hay circuitos. Pon el símbolo «Tablero» en el plano y salen solos."}),

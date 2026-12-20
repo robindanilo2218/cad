@@ -118,6 +118,7 @@ function boot(){
   $("segPre").addEventListener("click",function(){setListMode("prec")});
   $("segCar").addEventListener("click",function(){setListMode("car")});
   $("segMed").addEventListener("click",function(){setListMode("meas")});
+  $("segUni").addEventListener("click",function(){setListMode("uni")});
   $("bUndo").addEventListener("click",function(){undo()});
   $("bRedo").addEventListener("click",function(){redo()});
   $("bMenu").addEventListener("click",function(e){e.stopPropagation();openMenu()});
@@ -236,6 +237,8 @@ function boot(){
     lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.querySelectorAll(":scope > :not(.ejg)").length:0,gg:lupaG?lupaG.querySelectorAll(".ejg").length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},
     techoEn:function(i,x,y){return rmCeilAt(i,x,y)},
     rcoords:function(){var D=measData();return{rows:D.rec,lines:D.recLines,csv:measCSV(D),sections:measSections(D,false).map(function(q){return{k:q.k,title:q.title,head:q.head,rows:q.rows}})}},
+    unifilar:function(){var D=ufData();return JSON.parse(JSON.stringify({ok:D.ok,noPanel:D.noPanel,svc:D.svc,text:ufText(D),panels:D.panels.map(function(Q){return{ref:Q.ref,title:Q.title,tot:Q.tot,ft:Q.ft,farm:Q.farm,rows:Q.rows.map(function(r){return{name:r.name,amp:r.amp,poles:r.poles,lv:r.lv,l1:r.l1,l2:r.l2,l3:r.l3}})}})}))},
+    uniPages:function(){return ufPages().map(function(p){return{k:p.k,n:p.n,blocks:p.bl.map(function(e){return e.b.k})}})},
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDefAt(s),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},

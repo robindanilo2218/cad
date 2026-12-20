@@ -1055,6 +1055,7 @@ function openMenu(){
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
   else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
+  item("Diagrama unifilar",function(){listMode="uni";showTab("list")});
   item("Recorrido de tubería…",function(){openRec()});
   item("Hojas y tamaño del papel…",function(){openHojas()});
   item("Cajetín y hoja…",function(){openCajetin()});
