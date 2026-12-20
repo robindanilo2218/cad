@@ -45,8 +45,8 @@ function winDup(v){
   }
   off=mejor(10,false);if(off==null)off=mejor(0,true);
   if(off==null){toast("No cabe otra igual en esta pared. Hazla más corta o cámbiala de pared.");return}
-  c={id:newId("v"),w:v.w,off:off,len:r1(len)};winCopyExtra(v,c);
-  S.wins.push(c);normWins();commit();selectObj({kind:"win",id:c.id});
+  c={id:newId("v"),w:v.w,off:off,len:r1(len)};winCopyExtra(v,c);lyrCopy(v,c);
+  S.wins.push(c);normWins();lyrSeqReset();commit();selectObj({kind:"win",id:c.id});
 }
 /* deja una abertura con valores válidos (se usa al cargar un plano de afuera) */
 function winClean(v){

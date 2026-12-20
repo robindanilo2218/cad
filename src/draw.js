@@ -163,9 +163,9 @@ function drawPlan(g,screen){
   /* capas propias (grupos con nombre): en pantalla, lo de un grupo oculto no se dibuja y lo de uno bloqueado se ve tenue */
   var gdim={};
   function split(list){
-    if(!screen||!Object.keys(LAY.grp).length)return{show:list,dim:[]};
+    if(!screen||!(Object.keys(LAY.grp).length||lyrAny()))return{show:list,dim:[]};
     var show=[],dim=[];
-    list.forEach(function(o){var r=o.g?grpFlag(o.g):null;if(!r)show.push(o);else if(!r.h)dim.push(o)});
+    list.forEach(function(o){var r=objFlag(o);if(!r)show.push(o);else if(!r.h)dim.push(o)});
     return{show:show,dim:dim};
   }
   function dimOf(gl,key){
@@ -177,6 +177,7 @@ function drawPlan(g,screen){
     sp.show.forEach(function(o){fn(gl,o)});
     if(sp.dim.length){var gd=dimOf(gl,key);sp.dim.forEach(function(o){fn(gd,o)})}
   }
+  hshDraw(g,screen,refs,layer,each);       // piezas de otras hojas que se ven también en esta: debajo de todo lo de esta hoja
   var gl=layer("wall");
   if(gl){
     var sw=split(S.walls);

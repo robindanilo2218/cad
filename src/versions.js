@@ -86,7 +86,7 @@ function vRemove(id){
 /* reemplaza todo el plano (con copia automática del de ahora y botón Deshacer) */
 function replacePlan(st,msg,all){
   vAuto();
-  S=st;sel=null;ms=null;calib=false;cancelAlign();
+  S=st;lyrSeqReset();sel=null;ms=null;calib=false;cancelAlign();
   commit();resetObjHist();
   showTab("plan");
   if(all)fitBox({x0:0,y0:0,x1:PW,y1:PH},10);else fitBox(planBox());

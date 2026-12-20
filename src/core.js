@@ -64,7 +64,7 @@ function circ(g,cx,cy,r,col,w,op){
 
 /* ---------- texto: en pantalla es <text>; al exportar se junta aparte y se dibuja en el lienzo ---------- */
 var TXSINK=null;
-var LAY={lock:{},hide:{},grp:{}};   // capas bloqueadas u ocultas (solo para trabajar en pantalla); grp: grupos con nombre ocultos o bloqueados
+var LAY={lock:{},hide:{},grp:{},lyr:{},lyr0:{},act:null};   // capas bloqueadas u ocultas (solo para trabajar en pantalla); grp: grupos con nombre ocultos o bloqueados
 function tx(g,x,y,s,o){
   o=o||{};
   var size=o.size||17,anchor=o.anchor||"start";

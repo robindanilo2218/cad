@@ -593,10 +593,14 @@ function onUp(){
   if(d.fd==="cal"){fondoPunto(down.p);return}
   if(d.kind==="pan"&&d.tapDeselect&&TOOL==="select"){
     var lh=pickObj(down.p,true);
-    var ll=lh&&objLayer(lh.kind,lh.id),lo=lh&&objOf(lh.kind,lh.id),gl=lo&&lo.g?grpFlag(lo.g):null;
+    var ll=lh&&objLayer(lh.kind,lh.id),lo=lh&&objOf(lh.kind,lh.id),gl=lo&&lo.g?grpFlag(lo.g):null,yl=lo&&lyrAny()?lyrFlagOf(lyrOf(lo)):null;
     if(ll&&LAY.lock[ll])toast("«"+layerName(ll)+"» está bloqueada. Suéltala en Capas para editarla.");
     else if(gl&&gl.l)toast("El grupo «"+gl.n+"» está bloqueado. Suéltalo en Capas para editarlo.");
-    else if(!lh){var rl=roomLabelAt(down.p);if(rl){selectObj(null);roomDlg(rl.id);return}}
+    else if(yl&&yl.l)toast("La capa «"+lyrName(lyrOf(lo))+"» está bloqueada. Suéltala en Capas para editarla.");
+    else if(!lh){
+      var rl=roomLabelAt(down.p);if(rl){selectObj(null);roomDlg(rl.id);return}
+      var gh=hshHit(down.p);if(gh){selectObj(null);hshTap(gh);return}
+    }
     selectObj(null);return;
   }
   if(TOOL!=="select"&&d.kind==="pan"&&down)tapTool(down.p);
@@ -716,15 +720,15 @@ function deleteSel(){
 function dupSel(){
   var o=selObj();if(!o)return;
   if(sel.kind==="sym"){
-    var c=JSON.parse(JSON.stringify(o));c.id=newId("s");delete c.g;c.x=r1(o.x+25);c.y=r1(o.y+25);S.syms.push(c);commit();selectObj({kind:"sym",id:c.id});
+    var c=JSON.parse(JSON.stringify(o));c.id=newId("s");delete c.g;hshStrip(c);lyrCopy(o,c);c.x=r1(o.x+25);c.y=r1(o.y+25);S.syms.push(c);lyrSeqReset();commit();selectObj({kind:"sym",id:c.id});
   }else if(sel.kind==="txt"){
-    var c2=JSON.parse(JSON.stringify(o));c2.id=newId("t");delete c2.g;c2.x=o.x+10;c2.y=o.y+20;c2.ch=0;S.txts.push(c2);commit();selectObj({kind:"txt",id:c2.id});
+    var c2=JSON.parse(JSON.stringify(o));c2.id=newId("t");delete c2.g;hshStrip(c2);lyrCopy(o,c2);c2.x=o.x+10;c2.y=o.y+20;c2.ch=0;S.txts.push(c2);lyrSeqReset();commit();selectObj({kind:"txt",id:c2.id});
   }else if(sel.kind==="obj"){objDup(o)}
   else if(sel.kind==="pipe"){pipeDup(o)}
   else if(sel.kind==="dim"){
-    var c3=JSON.parse(JSON.stringify(o));c3.id=newId("d");delete c3.g;
+    var c3=JSON.parse(JSON.stringify(o));c3.id=newId("d");delete c3.g;lyrCopy(o,c3);
     c3.x1=r1(o.x1+25);c3.y1=r1(o.y1+25);c3.x2=r1(o.x2+25);c3.y2=r1(o.y2+25);
-    S.dims.push(c3);commit();selectObj({kind:"dim",id:c3.id});
+    S.dims.push(c3);lyrSeqReset();commit();selectObj({kind:"dim",id:c3.id});
   }
   else if(sel.kind==="wall")wallDup(o);
   else if(sel.kind==="win")winDup(o);
@@ -734,12 +738,12 @@ function dupSel(){
 function wallDup(o){
   var A=S.nodes[o.a],B=S.nodes[o.b];if(!A||!B)return;
   var c={id:newId("w"),a:newNode(A.x+25,A.y+25),b:newNode(B.x+25,B.y+25)};
-  S.walls.push(c);
+  lyrCopy(o,c);S.walls.push(c);
   S.wins.slice().forEach(function(v){
     if(v.w!==o.id)return;
-    var q={id:newId("v"),w:c.id,off:v.off,len:v.len};winCopyExtra(v,q);S.wins.push(q);
+    var q={id:newId("v"),w:c.id,off:v.off,len:v.len};winCopyExtra(v,q);lyrCopy(v,q);S.wins.push(q);
   });
-  commit();selectObj({kind:"wall",id:c.id});
+  lyrSeqReset();commit();selectObj({kind:"wall",id:c.id});
 }
 function setWallLen(w,meters){
   var g=wallGeom(w);if(!g||!(meters>0))return;
@@ -959,6 +963,7 @@ function renderInspBase(){
     if(rk==="int")box.appendChild(mkBtn("Luces que prende","",function(){startLink({link:o.id})},"Elegir qué luces prende este interruptor"));
     else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
     if(o.on!==0&&circKind(o.t)&&recResult().ok)box.appendChild(mkBtn("Circuito","",function(){openCirc({ids:[o.id]})},"Ver el circuito de esta pieza y pasarla a otro"));
+    hshBtn(box);
     box.appendChild(mkBtn("Duplicar","",dupSel));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -1009,6 +1014,7 @@ function renderInspBase(){
     box.appendChild(mkBtn("A+","sq",function(){var c=selObj();if(c){c.sz=Math.min(64,c.sz+2);commit()}},"Más grande"));
     box.appendChild(mkBtn(o.col==="red"?"Rojo":"Azul",o.col==="red"?"red":"on",function(){var c=selObj();if(c){c.col=c.col==="red"?"ink":"red";commit()}}));
     box.appendChild(rotBtn());
+    hshBtn(box);
     box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de este texto"));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));

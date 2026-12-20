@@ -235,6 +235,14 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: capas propias y piezas compartidas
+
+- Mis capas (Capas › «Mis capas», `src/capasy.js`): hasta 24 capas con nombre dentro del plano (`S.lyr`, `o.ly` en la pieza y `S.lyg` para los grupos); oculta, bloqueada y activa se guardan por aparato; puntito de capa activa, chip «Capa: X» arriba del plano, «Aquí», «Solo» y «Borrar» con Deshacer; lo nuevo toma la capa activa y las copias la de su origen; un grupo entero puede estar en una capa (manda el grupo)
+- Piezas compartidas entre hojas (`src/entrehojas.js`): símbolo, texto o mueble con «En otras hojas» (`o.sh` = hojas donde también se ve); sigue siendo una sola pieza, no se cuenta doble en la lista, circuitos ni materiales; en las otras hojas sale tenue en pantalla y normal en el PDF, obedece a las capas y al tocarla avisa de qué hoja viene con «Ir»; borrar una hoja limpia las referencias; Duplicar, hoja copiada y machotes no las llevan
+- Pruebas: `tests/t_capasy.py` (93) y `tests/t_entrehojas.py` (54)
+
+---
+
 ## Ya hecho antes
 
 - Machote con IA: instrucciones para la IA, pegar el JSON en metros y abrirlo como plano
@@ -254,7 +262,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - El PDF sigue siendo una imagen por hoja con el texto encima; para que pese menos y se vea nítido al ampliar habría que dibujarlo en vectores
 - Un cuarto es el espacio cerrado por sus paredes: si dos paredes casi coinciden (menos de 6 cm) se juntan, y dos cuartos encimados se pelean el nombre
 - El grueso de pared es uno solo; si el plano real tiene paredes de distinto grueso, las áreas salen con unos pocos por ciento de diferencia
-- La foto de fondo y las marcas de «Capas» viven en el aparato: no viajan en la copia del plano
+- La foto de fondo y las marcas de «Capas» viven en el aparato: no viajan en la copia del plano (las capas propias con su nombre y sus piezas sí viajan; si están ocultas, bloqueadas o activas, no)
 - La foto de fondo no sale en el PDF salvo que se pida
 - El tamaño fijo y las marcas solo cambian lo que ves en la pantalla: el PDF, la Lista y las hojas vecinas salen al tamaño del plano
 - Cada pestaña del navegador es un plano (hasta 4); la nube guarda solo el plano 1, y los planos de las demás casillas viven en el aparato (ocupan espacio hasta que los borres en «Guardar y abrir › Abrir»); si dos ventanas tienen la misma casilla (navegador sin Web Locks) se vuelven a pisar como antes
@@ -288,6 +296,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Girar una sola pieza aunque el material tenga veta (casos especiales) y piezas sueltas con su propia lámina
 - Más módulos para revisar: los que armes con «Diseñar símbolos y muebles…» y exportes
 - Tubería en selección múltiple y en grupos
+- Capas propias: imprimir o no por capa, guardar en el plano cuál está oculta o bloqueada, «Solo» también para las capas de tipo, exportarlas al DXF como capas, y que cuartos, muebles, tubería y terreno puedan entrar en ellas
+- Piezas compartidas: llevarlas también al DXF y poder compartir paredes, medidas, cuartos y tubería (hoy solo símbolos, textos y muebles)
 - Una nota de la acometida dibujada junto al medidor en el plano
 
 ---

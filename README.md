@@ -257,6 +257,31 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Mis capas y la capa activa
+
+- Capas › «Mis capas» › «+ Capa nueva»: hasta 24 capas con nombre (el nombre no se repite)
+- El puntito marca la capa activa: lo que dibujes queda en ella. Arriba del plano sale «Capa: X» (con ✕ para quitarla)
+- «Aquí» pone en la capa lo que tengas elegido; «Solo» deja visible solo esa capa; «Borrar» la quita y sus piezas pasan a «Sin capa» (con Deshacer)
+- Cada capa se oculta o se bloquea sola. «Todo libre» también las suelta
+- Una capa puede tener varios grupos: si la pieza es de un grupo, vale la capa del grupo
+- Duplicar deja la copia en la capa de la pieza de origen; una hoja nueva o copiada no trae capa activa
+- Entran en capas propias los símbolos, textos, medidas, paredes, puertas y ventanas; los cuartos, muebles, tubería y terreno no
+- Qué capa está oculta, bloqueada o activa se guarda en este aparato; las capas y sus piezas viajan en el plano (.json)
+
+---
+
+## Piezas compartidas entre hojas
+
+- Elige un símbolo, texto o mueble (o varios) › «En otras hojas» › enciende las hojas donde también debe verse: la escalera, una columna o el tablero en cada nivel
+- Sigue siendo una sola pieza: no se cuenta doble en la lista, los circuitos ni los materiales
+- En las otras hojas sale tenue en pantalla y normal en el PDF y al imprimir; obedece a las capas
+- Ahí no se toca: al tocarla avisa de qué hoja viene y ofrece «Ir» a ella
+- Si la mueves o la borras en su hoja, cambia en todas
+- Duplicar, copiar una hoja y los machotes no llevan lo compartido; borrar una hoja la quita de la lista de las demás
+- No se comparten paredes, medidas, cuartos, tubería ni terreno
+
+---
+
 ## Solo el plano: bloquear el título y moverlo
 
 - «Título» es una capa aparte: el título, el subtítulo, las notas y la firma de la hoja. «Textos» son los demás textos
@@ -857,7 +882,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
-- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia); `tests/t_rcoord.py`, las coordenadas del recorrido (vueltas, cajas, registros, techo, piso y pared, la tabla en Medidas y en el CSV); `tests/t_unifilar.py`, el diagrama unifilar (la cadena del servicio, los circuitos, tocar para editar, dos tableros, el PDF y la impresión)
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia); `tests/t_rcoord.py`, las coordenadas del recorrido (vueltas, cajas, registros, techo, piso y pared, la tabla en Medidas y en el CSV); `tests/t_unifilar.py`, el diagrama unifilar (la cadena del servicio, los circuitos, tocar para editar, dos tableros, el PDF y la impresión); `tests/t_capasy.py`, las capas propias y la capa activa (crear, nombrar, activar, «Aquí», «Solo», ocultar y bloquear, copias, guardado por aparato); `tests/t_entrehojas.py`, las piezas compartidas entre hojas (la referencia tenue, tocarla, que no se cuente doble, PDF, copiar y borrar hoja)
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)

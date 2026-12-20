@@ -244,7 +244,7 @@ function mcPlace(f,o){
   function X(x){return r1(ox+(x-f.bx)*k)}
   function Y(y){return r1(oy+(y-f.by)*k)}
   var nm={},wm={},gm={},out=[];
-  function cl(q){return JSON.parse(JSON.stringify(q))}
+  function cl(q){var c=JSON.parse(JSON.stringify(q));delete c.ly;delete c.sh;return c}       // la capa es del plano donde se hizo el machote: no viaja
   function G(q,c){if(q.g){if(!gm[q.g])gm[q.g]=newId("g");c.g=gm[q.g]}else delete c.g}
   Object.keys(f.nodes).forEach(function(id){var n=f.nodes[id];nm[id]=newNode(X(n.x),Y(n.y))});
   f.walls.forEach(function(w){

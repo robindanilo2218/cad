@@ -19,6 +19,15 @@ function loadLayers(){
         var x=r.grp[g];
         if(x&&typeof x.n==="string"&&x.n&&(x.h||x.l))LAY.grp[g]={n:x.n.slice(0,40),h:x.h?1:0,l:x.l?1:0};
       });
+      /* capas propias: lo oculto o bloqueado de cada una y cuál está activa (valen solo si el plano abierto las tiene con ese nombre) */
+      LAY.lyr={};LAY.lyr0={};LAY.act=null;
+      if(r.lyr&&typeof r.lyr==="object")Object.keys(r.lyr).slice(0,LYRMAX).forEach(function(id){
+        var x=r.lyr[id];
+        if(x&&typeof x.n==="string"&&x.n&&(x.h||x.l))LAY.lyr[id]={n:x.n.slice(0,40),h:x.h?1:0,l:x.l?1:0};
+      });
+      if(r.lyr0&&(r.lyr0.h||r.lyr0.l))LAY.lyr0={h:r.lyr0.h?1:0,l:r.lyr0.l?1:0};
+      if(r.act&&typeof r.act.i==="string"&&typeof r.act.n==="string")LAY.act={i:r.act.i.slice(0,40),n:r.act.n.slice(0,40)};
+      LYRV++;
     }
   }catch(_){}
 }
@@ -33,7 +42,7 @@ function grpFlag(g){
   return r&&S.gn&&S.gn[g]===r.n&&(r.h||r.l)?r:null;
 }
 /* ¿se ve (any) o se puede tocar la pieza, según su grupo? */
-function grpOn(o,any){var r=o&&o.g?grpFlag(o.g):null;return!r||(!r.h&&(any||!r.l))}
+function grpOn(o,any){var r=objFlag(o);return!r||(!r.h&&(any||!r.l))}
 /* ¿se ve y se puede tocar esta pieza de tipo k, por su capa y por su grupo? */
 function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):(k==="dim"&&o.ar?"fle":(k==="txt"&&o.ch?"tit":k)),any)&&grpOn(o,any)}
 function grpActive(){
@@ -60,10 +69,11 @@ function grpFree(g){
 }
 function layerCount(){
   var n=0;LAYERS.forEach(function(L){if(LAY.lock[L[0]]||LAY.hide[L[0]])n++});
-  return n+grpActive().length;
+  return n+grpActive().length+lyrFlagCount();
 }
 /* la cifra del botón «Capas» */
 function layBadge(){
+  lyrChip();
   var b=$("layBtn");if(!b)return;
   var n=layerCount(),bd=b.querySelector("b");
   b.classList.toggle("on",n>0);bd.textContent=n?String(n):"";bd.hidden=!n;
@@ -89,7 +99,7 @@ function layerPreset(only){
     var k=L[0],libre=only==="plano"?(k!=="tit"&&k!=="room"):(!only||k===only||(only==="sym"&&k==="box")||(only==="txt"&&k==="tit")||!layerListed(k));   // «plano»: solo el título y los cuartos quedan bloqueados
     LAY.lock[k]=libre?0:1;LAY.hide[k]=0;
   });
-  if(!only)LAY.grp={};   // «Todo libre» también suelta los grupos
+  if(!only){LAY.grp={};LAY.lyr={};LAY.lyr0={};LYRV++}   // «Todo libre» también suelta los grupos y las capas tuyas
   layersChanged();
 }
 function closeLayers(){var p=$("layers");if(p)p.hidden=true}
@@ -108,6 +118,7 @@ function layersUI(){
     ]));
   });
   grpRows(pn);
+  lyrRows(pn);
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Números P y V"}),
     mkTog("Mostrar",showNums,function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar los números de paredes (P) y ventanas (V) sobre el plano")

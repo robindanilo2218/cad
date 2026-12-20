@@ -27,6 +27,7 @@ function blankContent(){
   function Tx(x,y,s,sz,hand,ul,jit){t.push({id:newId("t"),x:x,y:y,s:s,sz:sz,an:"start",col:"ink",hand:hand?1:0,rot:0,ch:1,ul:ul?1:0,jit:jit})}
   Tx(108,78,"Plano eléctrico",46,1,1,.4);
   Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en "+unName(),15.5,0,0,.7);
+  lyrSeqReset();           // el título de la hoja nueva no toma la capa activa
   return{nodes:{},walls:[],wins:[],syms:[],txts:t,dims:[]};
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
@@ -38,6 +39,7 @@ function cloneContent(){
   c.walls.forEach(function(w){var n=newId("w");wm[w.id]=n;w.id=n;w.a=nm[w.a];w.b=nm[w.b]});
   c.wins.forEach(function(v){v.id=newId("v");v.w=wm[v.w]});
   var sm={};
+  HSH_KEYS.forEach(function(k){(c[k]||[]).forEach(hshStrip)});       // la hoja copiada no comparte nada con las demás
   c.syms.forEach(function(o){var n=newId("s");sm[o.id]=n;o.id=n});
   c.smap=sm;
   c.txts.forEach(function(o){o.id=newId("t")});
@@ -48,7 +50,8 @@ function cloneContent(){
   if(c.terr)c.terr.forEach(function(o){o.id=newId("l")});
   var gm={};
   [c.syms,c.txts,c.dims,c.walls,c.wins].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
-  Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}});
+  Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}if(S.lyg&&S.lyg[g])S.lyg[gm[g]]=S.lyg[g]});
+  lyrSeqReset();           // lo copiado no es «lo nuevo que se dibuja»: no toma la capa activa
   return c;
 }
 function dropSel(){sel=null;ms=null;calib=false;cancelAlign()}

@@ -33,7 +33,7 @@ with sync_playwright() as p:
     # ---------- 1. sin grupos con nombre el panel solo da la pista ----------
     abre_capas(pg)
     chk('sin grupos: no hay filas de grupos', pg.locator('#layers .lr[data-g]').count()==0)
-    chk('sin grupos: el panel queda como siempre (sin pistas de más)', 'ponle nombre' not in pg.inner_text('#layers').lower() and pg.locator('#layers .lsec').count()==0)
+    chk('sin grupos: el panel queda como siempre (sin pistas de más)', 'ponle nombre' not in pg.inner_text('#layers').lower() and pg.locator('#layers .lsec:text-is("Mis grupos")').count()==0)
     cierra_capas(pg)
     # un grupo SIN nombre tampoco sale
     e.tool('multi'); e.drag(150,548,262,680,steps=10)
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     abre_capas(pg)
     chk('aparece la fila Cocina', fila(pg,'Cocina').count()==1)
     chk('con sus dos botones', fila(pg,'Cocina').locator('.bt').count()==2 and 'Oculto' in fila(pg,'Cocina').inner_text() and 'Bloqueado' in fila(pg,'Cocina').inner_text(), fila(pg,'Cocina').inner_text())
-    chk('hay una etiqueta Mis grupos', pg.locator('#layers .lsec').count()==1)
+    chk('hay una etiqueta Mis grupos', pg.locator('#layers .lsec:text-is("Mis grupos")').count()==1)
     chk('sin marcas todavía', gl(pg)['flags']=={} and gl(pg)['count']==0, gl(pg))
     e.shot('capasprop_panel')
     n_txt0=n_txt(pg); n_all0=n_all(pg); n_dim0=n_dim(pg)

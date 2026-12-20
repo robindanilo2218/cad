@@ -230,27 +230,28 @@ function msDuplicate(){
   if(ng&&gName(ms.g))gSetName(ng,gName(ms.g)+" (copia)");
   function dn(id){if(!nodeMap[id]){var q=S.nodes[id];nodeMap[id]=newNode(q.x+DX,q.y+DY)}return nodeMap[id]}
   function tag(o){if(ng)o.g=ng;else delete o.g}
-  function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);return c}
+  function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);hshStrip(c);return c}
+  if(ng&&S.lyg&&S.lyg[ms.g])S.lyg[ng]=S.lyg[ms.g];       // el grupo copiado queda en la misma capa
   objs.forEach(function(x){
     var o=x.o,c;
-    if(x.kind==="sym"){c=clone(o,"s");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);S.syms.push(c);out.push({kind:"sym",id:c.id})}
-    else if(x.kind==="txt"){c=clone(o,"t");c.x=r1(o.x+DX);c.y=r1(o.y+DY);c.ch=0;tag(c);S.txts.push(c);out.push({kind:"txt",id:c.id})}
-    else if(x.kind==="dim"){c=clone(o,"d");c.x1=r1(o.x1+DX);c.y1=r1(o.y1+DY);c.x2=r1(o.x2+DX);c.y2=r1(o.y2+DY);tag(c);S.dims.push(c);out.push({kind:"dim",id:c.id})}
+    if(x.kind==="sym"){c=clone(o,"s");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);lyrCopy(o,c);S.syms.push(c);out.push({kind:"sym",id:c.id})}
+    else if(x.kind==="txt"){c=clone(o,"t");c.x=r1(o.x+DX);c.y=r1(o.y+DY);c.ch=0;tag(c);lyrCopy(o,c);S.txts.push(c);out.push({kind:"txt",id:c.id})}
+    else if(x.kind==="dim"){c=clone(o,"d");c.x1=r1(o.x1+DX);c.y1=r1(o.y1+DY);c.x2=r1(o.x2+DX);c.y2=r1(o.y2+DY);tag(c);lyrCopy(o,c);S.dims.push(c);out.push({kind:"dim",id:c.id})}
     else if(x.kind==="wall"){
       if(!S.nodes[o.a]||!S.nodes[o.b])return;
-      c={id:newId("w"),a:dn(o.a),b:dn(o.b)};tag(c);S.walls.push(c);wallMap[o.id]=c.id;out.push({kind:"wall",id:c.id});
+      c={id:newId("w"),a:dn(o.a),b:dn(o.b)};tag(c);lyrCopy(o,c);S.walls.push(c);wallMap[o.id]=c.id;out.push({kind:"wall",id:c.id});
     }
   });
   /* las ventanas de las paredes copiadas viajan con la copia */
   S.wins.slice().forEach(function(v){
     if(!wallMap[v.w])return;
-    var c={id:newId("v"),w:wallMap[v.w],off:v.off,len:v.len};winCopyExtra(v,c);tag(c);S.wins.push(c);out.push({kind:"win",id:c.id});
+    var c={id:newId("v"),w:wallMap[v.w],off:v.off,len:v.len};winCopyExtra(v,c);tag(c);lyrCopy(v,c);S.wins.push(c);out.push({kind:"win",id:c.id});
   });
   if(!out.length){toast("Las ventanas se copian junto con su pared");return}
   /* los cuartos completos copian también su nombre y sus muebles */
   ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id);if(!r)return;var c=clone(r,"r");c.x=r1(r.x+DX);c.y=r1(r.y+DY);S.rooms.push(c)});
   ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(!o)return;var c=clone(o,"o");c.x=r1(o.x+DX);c.y=r1(o.y+DY);delete c.g;S.objs.push(c)});
-  commit();
+  lyrSeqReset();commit();
   selectMulti(out);
   toast("Copia hecha ("+out.length+(out.length===1?" pieza":" piezas")+")","Deshacer",undo);
 }
@@ -317,6 +318,7 @@ function gAll(){
 function gElegir(x){
   var lib=grpFree(x.g);   // un grupo oculto o bloqueado se suelta para poder elegirlo
   if(lib)toast("Grupo «"+lib.n+"» activado para poder elegirlo");
+  var lyn=lyrFreeGroup(x.g);if(lyn&&!lib)toast("Capa «"+lyn+"» activada para poder elegirlo");
   if(listOn)showTab("plan");
   setTool("select");
   selectMulti(x.items,true);
@@ -359,7 +361,9 @@ function openGrupos(){
   ];
   if(!L.length)kids.push(h("div",{class:"msg",text:"Todavía no hay grupos en esta hoja."}));
   L.forEach(function(x){
-    var fl=grpFlag(x.g),est=fl?(fl.h?" · oculto":" · bloqueado"):"";
+    var fl=grpFlag(x.g),yid=S.lyg&&S.lyg[x.g]?S.lyg[x.g]:"",yfl=yid?lyrFlagOf(yid):null,est=fl?(fl.h?" · oculto":" · bloqueado"):"";
+    if(!est&&yfl)est=yfl.h?" · capa oculta":" · capa bloqueada";
+    if(yid&&lyrById(yid))est+=" · capa «"+lyrName(yid)+"»";
     var row=h("div",{class:"vi","data-g":x.g},[h("b",{text:x.name||"Sin nombre"}),h("small",{text:x.resumen+est})]);
     row.appendChild(h("div",{class:"acts l"},[
       mkBtn("Elegir","on",function(){d.hidden=true;gElegir(x)},"Elegir este grupo en el plano"),
@@ -374,7 +378,7 @@ function openGrupos(){
     h("li",{text:"Con 2 o más elegidas, toca «Agrupar». Desde ahí se mueven juntas. «Nombre» le pone nombre."}),
     h("li",{text:"Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez."}),
     h("li",{text:"Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo»."}),
-    h("li",{text:"Los grupos con nombre salen en «Capas»: ahí los ocultas o los bloqueas mientras trabajas en otra cosa."})
+    h("li",{text:"Los grupos con nombre salen en «Capas»: ahí los ocultas o los bloqueas mientras trabajas en otra cosa. Y en «Mis capas» puedes meter varios grupos en una misma capa."})
   ]));
   kids.push(h("div",{class:"acts"},[mkBtn("Cerrar","on",function(){d.hidden=true})]));
   d.appendChild(h("div",{class:"box"},kids));d.hidden=false;
@@ -471,6 +475,7 @@ function renderMultiInsp(box){
   gb.disabled=!ms.g&&n<2;
   box.appendChild(gb);
   box.appendChild(mkBtn("↻ Girar","",function(){msRotate(90)},"Girar todo 90 grados a la derecha"));
+  hshBtn(box);
   box.appendChild(mkBtn("Duplicar","",msDuplicate,"Hacer una copia de todo lo elegido"));
   /* la altura de todos los símbolos elegidos a la vez (vacío si no están todos a la misma) */
   function msSyms(){return ms.items.filter(function(it){return it.kind==="sym"}).map(function(it){return symById(it.id)}).filter(Boolean)}

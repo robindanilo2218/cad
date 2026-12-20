@@ -75,8 +75,10 @@ with sync_playwright() as p:
     btn(pg,'Todas').click(); pg.wait_for_timeout(100)
     ids=msids(e); kinds=set(k.split(':')[0] for k in ids)
     S=e.S()
-    chk('Todas skips locked layers', 'txt' not in kinds and 'wall' not in kinds, kinds)
-    chk('Todas count = symbols+dims+windows', len(ids)==len(S['syms'])+len(S['dims'])+len(S['wins']), (len(ids),len(S['syms']),len(S['dims']),len(S['wins'])))
+    # el título y las notas de la hoja son otra capa («Título»): con «Textos» bloqueada, Todas solo suma esos
+    tt=[i for i in ids if i.startswith('txt:')]
+    chk('Todas skips locked layers', 'wall' not in kinds and all(by(e,'txts',i.split(':')[1]).get('ch') for i in tt), kinds)
+    chk('Todas count = symbols+dims+windows (+ title texts)', len(ids)==len(S['syms'])+len(S['dims'])+len(S['wins'])+len(tt), (len(ids),len(S['syms']),len(S['dims']),len(S['wins']),len(tt)))
     pg.click('#layBtn'); pg.wait_for_timeout(60)
     pg.locator('#layers .lp .bt:has-text("Todo libre")').click(); pg.wait_for_timeout(60)
     pg.click('#layers .lh .bt'); pg.wait_for_timeout(60)

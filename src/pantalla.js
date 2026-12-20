@@ -109,6 +109,7 @@ function renderInsp(){
   panInsp();
   if(tj)tjBuild();
   recFSync();                 // el «Ver» del recorrido sigue a la pieza elegida
+  lyrHere();                  // «Aquí» de Mis capas se activa o no según lo elegido
 }
 function panInsp(){
   var box=$("insp");if(!box)return;

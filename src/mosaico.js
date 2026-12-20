@@ -142,7 +142,7 @@ function mosBuild(j){
 function mosFp(v){return HKEYS.map(function(k){var a=v[k];return a?(Array.isArray(a)?a.length:Object.keys(a).length):0}).join(".")}
 function mosEntry(j,hv){
   var v=hv[j],id=v.id,fa=S.fd&&S.fd[id||"1"],
-      key=[mosVer[id]||0,mosSig()[id]||"",lenText(1234.5),v.n,j,hv.length,v.pw,v.ph,v.ppm,mosFp(v),mosGlob(),JSON.stringify(LAY),
+      key=[mosVer[id]||0,mosSig()[id]||"",lenText(1234.5),v.n,j,hv.length,v.pw,v.ph,v.ppm,mosFp(v),mosGlob(),hshSig(),JSON.stringify(LAY),
            fa&&FDI[fa.i]?1:0,S.par&&S.par.rv?mosGen:0].join("|"),c=mosCache[id];
   if(c&&c.S===S&&c.key===key)return c;
   c={S:S,key:key,g:mosBuild(j)};

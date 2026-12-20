@@ -171,6 +171,18 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #layers .lm input.num{width:56px;height:34px;padding:0 4px;text-align:center;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:15px;color:var(--text)}
 #layers .lm .un{font-size:13px;color:var(--mut);margin-right:4px}
 #layers .fine{font-size:12px;color:var(--mut);margin:2px 0 0;line-height:1.35}
+#layers .lyr{display:flex;flex-direction:column;gap:4px;padding:6px 0 4px;border-top:1px dashed var(--line)}
+#layers .lyr.act{background:#eef3ff;border-radius:10px;padding:6px 6px 4px;margin:0 -6px;border-top-color:transparent}
+#layers .lyr .lyn{flex:1;min-width:0;height:34px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:#fff;font:600 14px/1 var(--ui);color:var(--text)}
+#layers .lyr .lys{flex:1;min-width:0;font-size:12px;color:var(--mut)}
+#layers .lyr .bt.lyd{flex:none;width:32px;height:32px;min-width:0;padding:0;border-radius:50%;border:2px solid var(--acc);background:#fff;position:relative}
+#layers .lyr .bt.lyd.on::after{content:"";position:absolute;left:6px;top:6px;right:6px;bottom:6px;border-radius:50%;background:var(--acc)}
+#layers .lyr .bt:disabled{opacity:.4}
+#dlg .hshrows{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:10px 0}
+#layAct{position:absolute;left:8px;top:104px;display:flex;align-items:center;max-width:calc(100% - 16px);border:1px solid var(--acc);border-radius:16px;background:#e6ebff;box-shadow:0 2px 8px rgba(20,30,50,.18);overflow:hidden}
+#layAct[hidden]{display:none}
+#layAct .bt{height:30px;border:0;background:transparent;color:var(--acc);font-weight:700;font-size:13px;padding:0 10px;border-radius:0}
+#layAct .bt.lyx{padding:0 10px 0 4px;color:#5d667c}
 #insp{position:absolute;left:8px;right:56px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px rgba(20,30,50,.22)}
 #insp[hidden],#hint[hidden],#dlg textarea[hidden],#toast[hidden],#menu[hidden],#dlg[hidden],#viewList[hidden],#viewPlan[hidden],#tools[hidden]{display:none}
 #insp .ti{flex:1 1 100%;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;min-width:0}
@@ -487,7 +499,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.solo #insp:not(.top){bottom:calc(40px + env(safe-area-inset-bottom))}
 #app.solo #zoomBtns{bottom:calc(8px + env(safe-area-inset-bottom))}
 #viewPlan #zoomBtns,#viewPlan #recBtn,#viewPlan #soloBtn,#viewPlan #layBtn,#viewPlan #hint,#viewPlan #soloBar,#viewPlan #insp{transition:opacity .18s}
-#viewPlan.busy #zoomBtns,#viewPlan.busy #recBtn,#viewPlan.busy #soloBtn,#viewPlan.busy #layBtn,#viewPlan.busy #hint,#viewPlan.busy #soloBar{opacity:.15}
+#viewPlan.busy #zoomBtns,#viewPlan.busy #recBtn,#viewPlan.busy #soloBtn,#viewPlan.busy #layBtn,#viewPlan.busy #hint,#viewPlan.busy #soloBar,#viewPlan.busy #layAct{opacity:.15}
 #viewPlan.busy #insp{opacity:.4}
 /* ---------- barra mínima: píldora de abajo con categorías y píldora de arriba ---------- */
 #dockWrap,#dockT{display:none}
@@ -789,6 +801,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
       <div id="pillsL"><button id="soloBtn" type="button" aria-pressed="false" aria-label="Solo plano: esconde las barras para ver más plano">Solo plano</button><button id="recBtn" type="button" aria-label="Recorrido de tubería: circuitos desde el tablero y metros reales de tubo y cable">Recorrido</button></div>
       <button id="layBtn" type="button" aria-label="Capas: bloquear u ocultar tipos de piezas">Capas<b hidden></b></button>
       <div id="layers" hidden></div>
+      <div id="layAct" hidden></div>
       <div id="hint" hidden></div>
       <div id="toast" hidden></div>
       <div id="zoomBtns">
@@ -921,7 +934,7 @@ function circ(g,cx,cy,r,col,w,op){
 
 /* ---------- texto: en pantalla es <text>; al exportar se junta aparte y se dibuja en el lienzo ---------- */
 var TXSINK=null;
-var LAY={lock:{},hide:{},grp:{}};   // capas bloqueadas u ocultas (solo para trabajar en pantalla); grp: grupos con nombre ocultos o bloqueados
+var LAY={lock:{},hide:{},grp:{},lyr:{},lyr0:{},act:null};   // capas bloqueadas u ocultas (solo para trabajar en pantalla); grp: grupos con nombre ocultos o bloqueados
 function tx(g,x,y,s,o){
   o=o||{};
   var size=o.size||17,anchor=o.anchor||"start";
@@ -1304,6 +1317,8 @@ function cleanGroupsIn(st){
   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
   cleanGroupNames(st);
+  cleanLyrIn(st);
+  cleanShIn(st);
   cleanCircIn(st);
   cleanTrIn(st);
   cleanCalcIn(st);
@@ -1492,9 +1507,9 @@ var SYMNAME={t120:"Toma 120 V",t240:"Toma 240 V",luz:"Luz",sw:"Interruptor",tab:
 
 /* ---------- historial (deshacer / rehacer) ---------- */
 function snapshot(){return JSON.stringify(S)}
-function resetHistory(){syncSheet();hist=[snapshot()];hi=0;resetObjHist();mosGen++}
+function resetHistory(){syncSheet();lyrSeqReset();hist=[snapshot()];hi=0;resetObjHist();mosGen++}
 function commit(){
-  cleanGroups();syncSheet();
+  cleanGroups();lyrTagNew();syncSheet();
   var j=snapshot();
   if(hist[hi]===j){onChange(false);return false}
   hist=hist.slice(0,hi+1);hist.push(j);
@@ -1511,12 +1526,12 @@ function focusHoja(id){
 }
 function undo(){
   if(hi<=0)return false;
-  var from=snapHoja(hist[hi]),live=mosLive();hi--;S=JSON.parse(hist[hi]);mosBack(live);simRegPlan();focusHoja(from);syncSheet();
+  var from=snapHoja(hist[hi]),live=mosLive();hi--;S=JSON.parse(hist[hi]);mosBack(live);simRegPlan();focusHoja(from);syncSheet();lyrSeqReset();
   observeAll(false);onChange(true);return true;
 }
 function redo(){
   if(hi>=hist.length-1)return false;
-  var live=mosLive();hi++;S=JSON.parse(hist[hi]);var tgt=curHojaId(S);mosBack(live);if(live)focusHoja(tgt);simRegPlan();syncSheet();
+  var live=mosLive();hi++;S=JSON.parse(hist[hi]);var tgt=curHojaId(S);mosBack(live);if(live)focusHoja(tgt);simRegPlan();syncSheet();lyrSeqReset();
   observeAll(false);onChange(true);return true;
 }
 
@@ -2041,9 +2056,9 @@ function drawPlan(g,screen){
   /* capas propias (grupos con nombre): en pantalla, lo de un grupo oculto no se dibuja y lo de uno bloqueado se ve tenue */
   var gdim={};
   function split(list){
-    if(!screen||!Object.keys(LAY.grp).length)return{show:list,dim:[]};
+    if(!screen||!(Object.keys(LAY.grp).length||lyrAny()))return{show:list,dim:[]};
     var show=[],dim=[];
-    list.forEach(function(o){var r=o.g?grpFlag(o.g):null;if(!r)show.push(o);else if(!r.h)dim.push(o)});
+    list.forEach(function(o){var r=objFlag(o);if(!r)show.push(o);else if(!r.h)dim.push(o)});
     return{show:show,dim:dim};
   }
   function dimOf(gl,key){
@@ -2055,6 +2070,7 @@ function drawPlan(g,screen){
     sp.show.forEach(function(o){fn(gl,o)});
     if(sp.dim.length){var gd=dimOf(gl,key);sp.dim.forEach(function(o){fn(gd,o)})}
   }
+  hshDraw(g,screen,refs,layer,each);       // piezas de otras hojas que se ven también en esta: debajo de todo lo de esta hoja
   var gl=layer("wall");
   if(gl){
     var sw=split(S.walls);
@@ -2138,8 +2154,8 @@ function winDup(v){
   }
   off=mejor(10,false);if(off==null)off=mejor(0,true);
   if(off==null){toast("No cabe otra igual en esta pared. Hazla más corta o cámbiala de pared.");return}
-  c={id:newId("v"),w:v.w,off:off,len:r1(len)};winCopyExtra(v,c);
-  S.wins.push(c);normWins();commit();selectObj({kind:"win",id:c.id});
+  c={id:newId("v"),w:v.w,off:off,len:r1(len)};winCopyExtra(v,c);lyrCopy(v,c);
+  S.wins.push(c);normWins();lyrSeqReset();commit();selectObj({kind:"win",id:c.id});
 }
 /* deja una abertura con valores válidos (se usa al cargar un plano de afuera) */
 function winClean(v){
@@ -3071,7 +3087,7 @@ function objAdd(t,p){
   return o;
 }
 function objDup(o){
-  var c=JSON.parse(JSON.stringify(o));c.id=newId("o");delete c.g;c.x=r1(o.x+25);c.y=r1(o.y+25);
+  var c=JSON.parse(JSON.stringify(o));c.id=newId("o");delete c.g;hshStrip(c);c.x=r1(o.x+25);c.y=r1(o.y+25);
   S.objs.push(c);commit();selectObj({kind:"obj",id:c.id});
 }
 function objDel(o){
@@ -3173,6 +3189,7 @@ function objInsp(box,o){
     box.appendChild(mkSeg("",[[0,"Sube →","La escalera sube hacia la derecha"],[1,"Sube ←","La escalera sube hacia la izquierda"]],o.fl?1:0,function(v){var c=selObj();if(c){if(v)c.fl=1;else delete c.fl;commit()}}));
   }
   box.appendChild(rotBtn());
+  hshBtn(box);
   box.appendChild(mkBtn("Duplicar","",dupSel));
   box.appendChild(adjToggle());
   box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -9947,10 +9964,14 @@ function onUp(){
   if(d.fd==="cal"){fondoPunto(down.p);return}
   if(d.kind==="pan"&&d.tapDeselect&&TOOL==="select"){
     var lh=pickObj(down.p,true);
-    var ll=lh&&objLayer(lh.kind,lh.id),lo=lh&&objOf(lh.kind,lh.id),gl=lo&&lo.g?grpFlag(lo.g):null;
+    var ll=lh&&objLayer(lh.kind,lh.id),lo=lh&&objOf(lh.kind,lh.id),gl=lo&&lo.g?grpFlag(lo.g):null,yl=lo&&lyrAny()?lyrFlagOf(lyrOf(lo)):null;
     if(ll&&LAY.lock[ll])toast("«"+layerName(ll)+"» está bloqueada. Suéltala en Capas para editarla.");
     else if(gl&&gl.l)toast("El grupo «"+gl.n+"» está bloqueado. Suéltalo en Capas para editarlo.");
-    else if(!lh){var rl=roomLabelAt(down.p);if(rl){selectObj(null);roomDlg(rl.id);return}}
+    else if(yl&&yl.l)toast("La capa «"+lyrName(lyrOf(lo))+"» está bloqueada. Suéltala en Capas para editarla.");
+    else if(!lh){
+      var rl=roomLabelAt(down.p);if(rl){selectObj(null);roomDlg(rl.id);return}
+      var gh=hshHit(down.p);if(gh){selectObj(null);hshTap(gh);return}
+    }
     selectObj(null);return;
   }
   if(TOOL!=="select"&&d.kind==="pan"&&down)tapTool(down.p);
@@ -10070,15 +10091,15 @@ function deleteSel(){
 function dupSel(){
   var o=selObj();if(!o)return;
   if(sel.kind==="sym"){
-    var c=JSON.parse(JSON.stringify(o));c.id=newId("s");delete c.g;c.x=r1(o.x+25);c.y=r1(o.y+25);S.syms.push(c);commit();selectObj({kind:"sym",id:c.id});
+    var c=JSON.parse(JSON.stringify(o));c.id=newId("s");delete c.g;hshStrip(c);lyrCopy(o,c);c.x=r1(o.x+25);c.y=r1(o.y+25);S.syms.push(c);lyrSeqReset();commit();selectObj({kind:"sym",id:c.id});
   }else if(sel.kind==="txt"){
-    var c2=JSON.parse(JSON.stringify(o));c2.id=newId("t");delete c2.g;c2.x=o.x+10;c2.y=o.y+20;c2.ch=0;S.txts.push(c2);commit();selectObj({kind:"txt",id:c2.id});
+    var c2=JSON.parse(JSON.stringify(o));c2.id=newId("t");delete c2.g;hshStrip(c2);lyrCopy(o,c2);c2.x=o.x+10;c2.y=o.y+20;c2.ch=0;S.txts.push(c2);lyrSeqReset();commit();selectObj({kind:"txt",id:c2.id});
   }else if(sel.kind==="obj"){objDup(o)}
   else if(sel.kind==="pipe"){pipeDup(o)}
   else if(sel.kind==="dim"){
-    var c3=JSON.parse(JSON.stringify(o));c3.id=newId("d");delete c3.g;
+    var c3=JSON.parse(JSON.stringify(o));c3.id=newId("d");delete c3.g;lyrCopy(o,c3);
     c3.x1=r1(o.x1+25);c3.y1=r1(o.y1+25);c3.x2=r1(o.x2+25);c3.y2=r1(o.y2+25);
-    S.dims.push(c3);commit();selectObj({kind:"dim",id:c3.id});
+    S.dims.push(c3);lyrSeqReset();commit();selectObj({kind:"dim",id:c3.id});
   }
   else if(sel.kind==="wall")wallDup(o);
   else if(sel.kind==="win")winDup(o);
@@ -10088,12 +10109,12 @@ function dupSel(){
 function wallDup(o){
   var A=S.nodes[o.a],B=S.nodes[o.b];if(!A||!B)return;
   var c={id:newId("w"),a:newNode(A.x+25,A.y+25),b:newNode(B.x+25,B.y+25)};
-  S.walls.push(c);
+  lyrCopy(o,c);S.walls.push(c);
   S.wins.slice().forEach(function(v){
     if(v.w!==o.id)return;
-    var q={id:newId("v"),w:c.id,off:v.off,len:v.len};winCopyExtra(v,q);S.wins.push(q);
+    var q={id:newId("v"),w:c.id,off:v.off,len:v.len};winCopyExtra(v,q);lyrCopy(v,q);S.wins.push(q);
   });
-  commit();selectObj({kind:"wall",id:c.id});
+  lyrSeqReset();commit();selectObj({kind:"wall",id:c.id});
 }
 function setWallLen(w,meters){
   var g=wallGeom(w);if(!g||!(meters>0))return;
@@ -10313,6 +10334,7 @@ function renderInspBase(){
     if(rk==="int")box.appendChild(mkBtn("Luces que prende","",function(){startLink({link:o.id})},"Elegir qué luces prende este interruptor"));
     else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
     if(o.on!==0&&circKind(o.t)&&recResult().ok)box.appendChild(mkBtn("Circuito","",function(){openCirc({ids:[o.id]})},"Ver el circuito de esta pieza y pasarla a otro"));
+    hshBtn(box);
     box.appendChild(mkBtn("Duplicar","",dupSel));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -10363,6 +10385,7 @@ function renderInspBase(){
     box.appendChild(mkBtn("A+","sq",function(){var c=selObj();if(c){c.sz=Math.min(64,c.sz+2);commit()}},"Más grande"));
     box.appendChild(mkBtn(o.col==="red"?"Rojo":"Azul",o.col==="red"?"red":"on",function(){var c=selObj();if(c){c.col=c.col==="red"?"ink":"red";commit()}}));
     box.appendChild(rotBtn());
+    hshBtn(box);
     box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de este texto"));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -11085,7 +11108,7 @@ function vRemove(id){
 /* reemplaza todo el plano (con copia automática del de ahora y botón Deshacer) */
 function replacePlan(st,msg,all){
   vAuto();
-  S=st;sel=null;ms=null;calib=false;cancelAlign();
+  S=st;lyrSeqReset();sel=null;ms=null;calib=false;cancelAlign();
   commit();resetObjHist();
   showTab("plan");
   if(all)fitBox({x0:0,y0:0,x1:PW,y1:PH},10);else fitBox(planBox());
@@ -11186,6 +11209,15 @@ function loadLayers(){
         var x=r.grp[g];
         if(x&&typeof x.n==="string"&&x.n&&(x.h||x.l))LAY.grp[g]={n:x.n.slice(0,40),h:x.h?1:0,l:x.l?1:0};
       });
+      /* capas propias: lo oculto o bloqueado de cada una y cuál está activa (valen solo si el plano abierto las tiene con ese nombre) */
+      LAY.lyr={};LAY.lyr0={};LAY.act=null;
+      if(r.lyr&&typeof r.lyr==="object")Object.keys(r.lyr).slice(0,LYRMAX).forEach(function(id){
+        var x=r.lyr[id];
+        if(x&&typeof x.n==="string"&&x.n&&(x.h||x.l))LAY.lyr[id]={n:x.n.slice(0,40),h:x.h?1:0,l:x.l?1:0};
+      });
+      if(r.lyr0&&(r.lyr0.h||r.lyr0.l))LAY.lyr0={h:r.lyr0.h?1:0,l:r.lyr0.l?1:0};
+      if(r.act&&typeof r.act.i==="string"&&typeof r.act.n==="string")LAY.act={i:r.act.i.slice(0,40),n:r.act.n.slice(0,40)};
+      LYRV++;
     }
   }catch(_){}
 }
@@ -11200,7 +11232,7 @@ function grpFlag(g){
   return r&&S.gn&&S.gn[g]===r.n&&(r.h||r.l)?r:null;
 }
 /* ¿se ve (any) o se puede tocar la pieza, según su grupo? */
-function grpOn(o,any){var r=o&&o.g?grpFlag(o.g):null;return!r||(!r.h&&(any||!r.l))}
+function grpOn(o,any){var r=objFlag(o);return!r||(!r.h&&(any||!r.l))}
 /* ¿se ve y se puede tocar esta pieza de tipo k, por su capa y por su grupo? */
 function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):(k==="dim"&&o.ar?"fle":(k==="txt"&&o.ch?"tit":k)),any)&&grpOn(o,any)}
 function grpActive(){
@@ -11227,10 +11259,11 @@ function grpFree(g){
 }
 function layerCount(){
   var n=0;LAYERS.forEach(function(L){if(LAY.lock[L[0]]||LAY.hide[L[0]])n++});
-  return n+grpActive().length;
+  return n+grpActive().length+lyrFlagCount();
 }
 /* la cifra del botón «Capas» */
 function layBadge(){
+  lyrChip();
   var b=$("layBtn");if(!b)return;
   var n=layerCount(),bd=b.querySelector("b");
   b.classList.toggle("on",n>0);bd.textContent=n?String(n):"";bd.hidden=!n;
@@ -11256,7 +11289,7 @@ function layerPreset(only){
     var k=L[0],libre=only==="plano"?(k!=="tit"&&k!=="room"):(!only||k===only||(only==="sym"&&k==="box")||(only==="txt"&&k==="tit")||!layerListed(k));   // «plano»: solo el título y los cuartos quedan bloqueados
     LAY.lock[k]=libre?0:1;LAY.hide[k]=0;
   });
-  if(!only)LAY.grp={};   // «Todo libre» también suelta los grupos
+  if(!only){LAY.grp={};LAY.lyr={};LAY.lyr0={};LYRV++}   // «Todo libre» también suelta los grupos y las capas tuyas
   layersChanged();
 }
 function closeLayers(){var p=$("layers");if(p)p.hidden=true}
@@ -11275,6 +11308,7 @@ function layersUI(){
     ]));
   });
   grpRows(pn);
+  lyrRows(pn);
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Números P y V"}),
     mkTog("Mostrar",showNums,function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar los números de paredes (P) y ventanas (V) sobre el plano")
@@ -11350,6 +11384,449 @@ function moveUnlocked(d){
   if(terrAny()&&layerOn("ter",false)){terrShift(dx,dy);n++}
   if(!n){toast("Todo está bloqueado u oculto: no hay nada que mover. Revisa «Capas»");return}
   if(commit())toast("Plano movido hacia "+(d==="l"?"la izquierda":d==="r"?"la derecha":d==="u"?"arriba":"abajo"),"Deshacer",undo);
+}
+
+/* ================= CAPAS PROPIAS: una capa con nombre que junta piezas y grupos, y una capa activa =================
+   Una capa tuya («Existente», «Nuevo», «Cocina»…) se oculta o se bloquea de una vez con todo lo que lleva dentro. Una capa puede tener
+   varios grupos y piezas sueltas. Lo que no está en ninguna capa tuya está en «Sin capa».
+   En el plano se guarda: S.lyr = [{id, n}] (las capas), S.lyg = {id del grupo: id de la capa} y, en cada pieza suelta, o.ly = id de la capa.
+   Un grupo va entero en una capa: si tiene capa, esa es la de todas sus piezas.
+   Lo oculto y lo bloqueado de cada capa se guarda en este aparato (como lo de los grupos) y no cambia el PDF ni la lista.
+   La capa activa es donde se pone lo nuevo que se dibuja; no puede estar oculta ni bloqueada. Vale para lo que se puede agrupar:
+   símbolos, textos, medidas, paredes y ventanas. */
+var LYRMAX=24,LYR_SEQ=0,LYR_KEYS=["syms","txts","dims","walls","wins"],LYRC={v:-1,a:null,any:false},LYRV=0;
+
+function lyrList(){return S.lyr||[]}
+function lyrIdx(id){var L=lyrList();for(var i=0;i<L.length;i++)if(L[i].id===id)return i;return-1}
+function lyrById(id){var i=lyrIdx(id);return i<0?null:S.lyr[i]}
+function lyrName(id){var L=id?lyrById(id):null;return L?L.n:"Sin capa"}
+/* la capa de una pieza: la de su grupo si el grupo tiene una; si no, la suya; si no, ninguna ("") */
+function lyrOf(o){
+  if(!o)return"";
+  var g=o.g&&S.lyg?S.lyg[o.g]:"";
+  return g||o.ly||"";
+}
+/* lo oculto o bloqueado de una capa ({h, l}) si vale: el nombre guardado tiene que ser el de la capa del plano abierto */
+function lyrFlagOf(id){
+  if(!id){var z=LAY.lyr0;return z&&(z.h||z.l)?z:null}
+  var r=LAY.lyr[id],L=lyrById(id);
+  return r&&L&&r.n===L.n&&(r.h||r.l)?r:null;
+}
+/* ¿alguna capa de este plano está oculta o bloqueada? (así lo de siempre no gasta nada cuando no hay capas propias) */
+function lyrAny(){
+  if(LYRC.v===LYRV&&LYRC.a===S.lyr)return LYRC.any;
+  var any=false;
+  if(S.lyr&&S.lyr.length){
+    if(lyrFlagOf(""))any=true;
+    else S.lyr.forEach(function(L){if(lyrFlagOf(L.id))any=true});
+  }
+  LYRC.v=LYRV;LYRC.a=S.lyr;LYRC.any=any;
+  return any;
+}
+/* lo oculto o bloqueado de una pieza por su grupo y por su capa, junto */
+function objFlag(o){
+  var a=o&&o.g?grpFlag(o.g):null,b=lyrAny()?lyrFlagOf(lyrOf(o)):null;
+  if(!b)return a;
+  if(!a)return b;
+  return{n:a.n,h:(a.h||b.h)?1:0,l:(a.l||b.l)?1:0};
+}
+/* la capa activa (id), o "" si ninguna */
+function lyrActive(){
+  var a=LAY.act;
+  if(!a||!a.i)return"";
+  var L=lyrById(a.i);
+  return L&&L.n===a.n?a.i:"";
+}
+function lyrFlagCount(){
+  var n=0;
+  if(!S.lyr||!S.lyr.length)return 0;
+  if(lyrFlagOf(""))n++;
+  S.lyr.forEach(function(L){if(lyrFlagOf(L.id))n++});
+  return n;
+}
+/* ---------- lo nuevo que se dibuja va en la capa activa ---------- */
+function lyrSeqReset(){LYR_SEQ=(S&&S.seq>0)?S.seq:0}
+/* una copia queda en la misma capa que el original (aunque el original esté en un grupo con capa) y no toma la capa activa:
+   se llama justo antes del commit() de la copia, después de ponerle id */
+function lyrCopy(src,dst){
+  var y=lyrOf(src);
+  if(y)dst.ly=y;else delete dst.ly;
+  return dst;
+}
+function lyrTagNew(){
+  var a=lyrActive();
+  if(a&&S.seq>LYR_SEQ){
+    var lo=LYR_SEQ;
+    LYR_KEYS.forEach(function(k){
+      (S[k]||[]).forEach(function(o){
+        if(o.ly||(o.g&&S.lyg&&S.lyg[o.g]))return;
+        var m=/(\d+)$/.exec(o.id||"");
+        if(m&&Number(m[1])>=lo)o.ly=a;
+      });
+    });
+  }
+  LYR_SEQ=S.seq;
+}
+/* ---------- limpieza al abrir y en cada cambio: capas válidas, piezas con capa que existe, grupos con capa ---------- */
+function cleanLyrIn(st){
+  var ok={},L=[];
+  if(Array.isArray(st.lyr))st.lyr.forEach(function(x){
+    if(!x||typeof x!=="object"||typeof x.id!=="string"||!x.id||x.id.length>=40||ok[x.id]||L.length>=LYRMAX)return;
+    var n=typeof x.n==="string"?x.n.trim().slice(0,30):"";
+    if(!n)return;
+    ok[x.id]=1;L.push({id:x.id,n:n});
+  });
+  if(L.length)st.lyr=L;else delete st.lyr;
+  var gs={};
+  [st].concat(Array.isArray(st.hojas)?st.hojas:[]).forEach(function(c){
+    if(!c||typeof c!=="object")return;
+    LYR_KEYS.forEach(function(k){
+      (Array.isArray(c[k])?c[k]:[]).forEach(function(o){
+        if(!o||typeof o!=="object")return;
+        if(o.ly!==undefined&&(typeof o.ly!=="string"||!ok[o.ly]))delete o.ly;
+        if(o.g)gs[o.g]=1;
+      });
+    });
+  });
+  var src=(st.lyg&&typeof st.lyg==="object"&&!Array.isArray(st.lyg))?st.lyg:null,out={};
+  if(src&&L.length)Object.keys(src).forEach(function(g){if(gs[g]&&typeof src[g]==="string"&&ok[src[g]])out[g]=src[g]});
+  if(Object.keys(out).length)st.lyg=out;else delete st.lyg;
+}
+
+/* ---------- lo que se hace con las capas ---------- */
+function lyrSave(){LYRV++;saveLayers()}
+function lyrNextFree(except){
+  var ids=[""].concat(lyrList().map(function(x){return x.id}));
+  for(var i=0;i<ids.length;i++)if(ids[i]!==except&&!lyrFlagOf(ids[i]))return ids[i];
+  return null;
+}
+function lyrActivate(id,quiet){
+  var L=id?lyrById(id):null;
+  if(id&&!L)return;
+  /* la capa activa tiene que verse y poderse tocar */
+  if(id){var r=LAY.lyr[id];if(r&&(r.h||r.l))delete LAY.lyr[id]}
+  else if(LAY.lyr0&&(LAY.lyr0.h||LAY.lyr0.l))LAY.lyr0={};
+  LAY.act=id?{i:id,n:L.n}:null;
+  LYRV++;layersChanged();
+  if(!quiet)toast(id?"Capa «"+L.n+"» activa: lo nuevo que dibujes va en ella":"Sin capa activa: lo nuevo no va en ninguna capa tuya");
+}
+function lyrSetFlag(id,field,val){
+  var L=id?lyrById(id):null;
+  if(id&&!L)return;
+  /* la capa activa no se oculta ni se bloquea: la activa pasa a otra que esté libre */
+  if(val&&lyrActive()===id){
+    var nx=lyrNextFree(id);
+    if(nx===null){toast("Deja una capa libre para poder dibujar");layersUI();return}
+    lyrActivate(nx,true);
+  }
+  if(id){
+    var r=LAY.lyr[id];
+    if(!r||r.n!==L.n)r=LAY.lyr[id]={n:L.n,h:0,l:0};
+    r[field]=val?1:0;
+    if(!r.h&&!r.l)delete LAY.lyr[id];
+  }else{
+    LAY.lyr0=LAY.lyr0||{};LAY.lyr0[field]=val?1:0;
+    if(!LAY.lyr0.h&&!LAY.lyr0.l)LAY.lyr0={};
+  }
+  LYRV++;layersChanged();
+}
+function lyrAdd(){
+  if(!S.lyr)S.lyr=[];
+  if(S.lyr.length>=LYRMAX){toast("Ya son "+LYRMAX+" capas, que es el máximo");return}
+  var n=S.lyr.length+1,nm;
+  function usado(t){return S.lyr.some(function(x){return x.n.toLowerCase()===t.toLowerCase()})}
+  do{nm="Capa "+n;n++}while(usado(nm));
+  S.lyr.push({id:newId("y"),n:nm});
+  LYRV++;commit();layersUI();
+  toast("Capa «"+nm+"» creada. Cámbiale el nombre, actívala o mete piezas con «Aquí».");
+}
+function lyrRename(id,t){
+  var L=lyrById(id);if(!L)return;
+  t=String(t||"").trim().slice(0,30);
+  if(!t||t===L.n){layersUI();return}
+  if(lyrList().some(function(x){return x.id!==id&&x.n.toLowerCase()===t.toLowerCase()})){toast("Ya hay una capa con ese nombre");layersUI();return}
+  var r=LAY.lyr[id];if(r&&r.n===L.n)r.n=t;
+  if(LAY.act&&LAY.act.i===id&&LAY.act.n===L.n)LAY.act.n=t;
+  L.n=t;
+  lyrSave();commit();layersUI();
+}
+function lyrDelete(id){
+  var i=lyrIdx(id);if(i<0)return;
+  var nm=S.lyr[i].n;
+  S.lyr.splice(i,1);if(!S.lyr.length)delete S.lyr;
+  delete LAY.lyr[id];
+  if(LAY.act&&LAY.act.i===id)LAY.act=null;
+  lyrSave();commit();layersChanged();
+  toast("Capa «"+nm+"» borrada: lo que tenía queda sin capa","Deshacer",undo);
+}
+/* lo elegido (una pieza o varias) pasa a la capa; un grupo se va entero */
+function lyrSelItems(){
+  var r=[];
+  if(ms)msObjs().forEach(function(x){if(MKINDS.indexOf(x.kind)>=0)r.push(x)});
+  else if(sel&&MKINDS.indexOf(sel.kind)>=0){var o=selObj();if(o)r.push({kind:sel.kind,id:sel.id,o:o})}
+  return r;
+}
+function lyrAssign(id){
+  var it=lyrSelItems();
+  if(!it.length){toast("Elige primero las piezas que quieres poner en la capa");return}
+  var gs={},grp=0;
+  it.forEach(function(x){
+    var o=x.o;
+    if(o.g){gs[o.g]=1;return}
+    if(id)o.ly=id;else delete o.ly;
+  });
+  Object.keys(gs).forEach(function(g){
+    grp++;
+    if(id){if(!S.lyg)S.lyg={};S.lyg[g]=id}
+    else if(S.lyg){delete S.lyg[g];if(!Object.keys(S.lyg).length)delete S.lyg}
+  });
+  LYRV++;
+  if(commit()){
+    toast(it.length+" "+(it.length===1?"pieza":"piezas")+" en «"+lyrName(id)+"»"+(grp?(grp===1?" (el grupo va entero)":" (los grupos van enteros)"):""),"Deshacer",undo);
+  }
+  layersChanged();
+}
+/* solo se ve esta capa: las demás se ocultan (y también «Sin capa»); «Todo libre» las muestra otra vez */
+function lyrIsolate(id){
+  LAY.lyr={};LAY.lyr0={};
+  lyrList().forEach(function(L){if(L.id!==id)LAY.lyr[L.id]={n:L.n,h:1,l:0}});
+  if(id)LAY.lyr0={h:1,l:0};
+  var L0=id?lyrById(id):null;
+  LAY.act=id?{i:id,n:L0.n}:null;
+  LYRV++;layersChanged();
+  toast("Solo se ve «"+lyrName(id)+"». «Todo libre» las muestra todas.");
+}
+/* cuántas piezas y grupos lleva una capa (en todas las hojas) */
+function lyrCounts(id){
+  var n=0,gs={};
+  hojaViews().forEach(function(v){
+    LYR_KEYS.forEach(function(k){
+      (v[k]||[]).forEach(function(o){
+        if(lyrOf(o)!==id)return;
+        n++;if(o.g)gs[o.g]=1;
+      });
+    });
+  });
+  return{n:n,g:Object.keys(gs).length};
+}
+/* un grupo que está en una capa oculta o bloqueada se suelta para poder elegirlo desde la lista de grupos */
+function lyrFreeGroup(g){
+  var id=S.lyg?S.lyg[g]:"";
+  if(!id||!lyrFlagOf(id))return"";
+  var nm=lyrName(id);
+  delete LAY.lyr[id];
+  lyrSave();layersUI();render();
+  return nm;
+}
+
+/* ---------- el panel de Capas: «Mis capas» ---------- */
+function lyrPieces(n){return n+" "+(n===1?"pieza":"piezas")}
+function lyrRows(pn){
+  var L=lyrList();
+  pn.appendChild(h("div",{class:"lsec",text:"Mis capas"}));
+  if(!L.length){
+    pn.appendChild(h("p",{class:"fine",text:"Una capa tuya junta piezas y grupos (por ejemplo «Existente» y «Nuevo») para ocultarlos o bloquearlos de una vez. Lo que dibujes con una capa activa queda en ella."}));
+    pn.appendChild(h("div",{class:"lp"},[mkBtn("+ Capa nueva","mini lyadd",lyrAdd,"Crear una capa nueva")]));
+    return;
+  }
+  var act=lyrActive();
+  pn.appendChild(h("p",{class:"fine lyfine",text:act?"Dibujas en «"+lyrName(act)+"»: lo nuevo que pongas va en ella. Toca el punto de otra capa para cambiar.":"Toca el punto de una capa para dibujar en ella: lo nuevo que pongas irá en esa capa."}));
+  var hasSel=lyrSelItems().length>0;
+  [{id:"",n:"Sin capa"}].concat(L).forEach(function(x){
+    var id=x.id,r=lyrFlagOf(id),hid=!!(r&&r.h),lck=!!(r&&r.l),cn=lyrCounts(id),box=h("div",{class:"lyr"+(act===id?" act":""),"data-y":id}),top=h("div",{class:"lr"});
+    var dot=mkBtn("","lyd"+(act===id?" on":""),function(){if(act!==id)lyrActivate(id)},"Dibujar en la capa "+x.n);
+    dot.setAttribute("aria-pressed",act===id?"true":"false");dot.title=act===id?"Capa activa":"Dibujar en esta capa";
+    top.appendChild(dot);
+    if(id){
+      var ni=h("input",{type:"text",class:"lyn",maxlength:"30","aria-label":"Nombre de la capa"});
+      ni.value=x.n;
+      ni.addEventListener("change",function(){lyrRename(id,ni.value)});
+      ni.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ni.blur()}});
+      top.appendChild(ni);
+    }else top.appendChild(h("span",{class:"ln",text:x.n}));
+    var ab=mkBtn("Aquí","mini lyhere",function(){lyrAssign(id)},"Poner lo elegido en la capa "+x.n);
+    ab.disabled=!hasSel;ab.title=hasSel?"Poner lo elegido en esta capa":"Elige primero una pieza o un grupo";
+    top.appendChild(ab);
+    box.appendChild(top);
+    box.appendChild(h("div",{class:"lr"},[
+      mkTog("Oculta",hid,function(){lyrSetFlag(id,"h",!hid)},"Ocultar la capa "+x.n),
+      mkTog("Bloqueada",lck,function(){lyrSetFlag(id,"l",!lck)},"Bloquear la capa "+x.n)
+    ]));
+    var bot=h("div",{class:"lr lyb"},[h("span",{class:"lys",text:(cn.g?cn.g+" "+(cn.g===1?"grupo":"grupos")+" · ":"")+lyrPieces(cn.n)})]);
+    bot.appendChild(mkBtn("Solo","mini lyso",function(){lyrIsolate(id)},"Ver solo la capa "+x.n));
+    if(id)bot.appendChild(mkBtn("Borrar","mini lydel",function(){lyrDelete(id)},"Borrar la capa "+x.n));
+    box.appendChild(bot);
+    pn.appendChild(box);
+  });
+  if(L.length<LYRMAX)pn.appendChild(h("div",{class:"lp"},[mkBtn("+ Capa nueva","mini lyadd",lyrAdd,"Crear una capa nueva")]));
+  lyrHere();
+}
+/* «Aquí» solo se puede tocar si hay algo elegido (se vuelve a mirar cada vez que cambia lo elegido) */
+function lyrHere(){
+  var p=$("layers");if(!p||p.hidden)return;
+  var has=lyrSelItems().length>0;
+  [].forEach.call(p.querySelectorAll(".lyhere"),function(b){
+    b.disabled=!has;b.title=has?"Poner lo elegido en esta capa":"Elige primero una pieza o un grupo";
+  });
+}
+/* la etiqueta de arriba: qué capa está activa */
+function lyrChip(){
+  var c=$("layAct");if(!c)return;
+  var a=lyrActive(),nm=a?lyrName(a):"";
+  if(c.getAttribute("data-k")===nm&&c.hidden===!a)return;
+  c.setAttribute("data-k",nm);c.textContent="";
+  if(!a){c.hidden=true;return}
+  c.hidden=false;
+  c.appendChild(mkBtn("Capa: "+nm,"lyc",function(){toggleLayers()},"Capa activa: "+nm+". Abrir Capas"));
+  c.appendChild(mkBtn("✕","lyx",function(){lyrActivate("")},"Dejar de usar la capa activa"));
+}
+
+/* ================= PIEZAS COMPARTIDAS ENTRE HOJAS =================
+   Una pieza (símbolo, texto o mueble y escalera) se dibuja una sola vez, en su hoja, y se puede mostrar también en otras hojas
+   (la escalera, una columna o el tablero en cada nivel). Sigue siendo UNA sola pieza: no se cuenta doble en la lista, en los
+   circuitos ni en los materiales, y si la mueves o la borras en su hoja, cambia en todas. En las otras hojas se ve como referencia
+   (tenue en pantalla, normal en el PDF y al imprimir) y ahí no se toca: al tocarla avisa de qué hoja viene y ofrece ir a ella.
+   En el plano se guarda solo o.sh = [ids de las hojas donde también se ve]. No viaja con Duplicar, con una hoja copiada ni con un machote. */
+var HSH_KEYS=["syms","txts","objs"];
+function hshMulti(){return!!(S.hojas&&S.hojas.length>1)}
+/* la pieza de otra hoja, puesta en la escala de esta (si las hojas tienen escala distinta) */
+function hshPlace(o,k){
+  if(k===1)return o;
+  var c=shallow(o);
+  c.x=o.x*k;c.y=o.y*k;
+  if(o.w>0)c.w=o.w*k;
+  if(o.h>0)c.h=o.h*k;
+  return c;
+}
+/* las piezas de las otras hojas que se ven en esta: {syms, txts, objs, from: id de la pieza → número de hoja} */
+function hshVisitors(){
+  var out={syms:[],txts:[],objs:[],from:{}};
+  if(!hshMulti())return out;
+  var me=curHojaId(),ppm=S.ppm>0?S.ppm:1;
+  hojaViews().forEach(function(v){
+    if(v.act)return;
+    var k=v.ppm>0?ppm/v.ppm:1;
+    HSH_KEYS.forEach(function(key){
+      (v[key]||[]).forEach(function(o){
+        if(!o.sh||o.sh.indexOf(me)<0)return;
+        if(key==="txts"&&o.ch)return;       // el título, el subtítulo y las notas de cada hoja son de esa hoja
+        out[key].push(hshPlace(o,k));out.from[o.id]=v.i;
+      });
+    });
+  });
+  return out;
+}
+/* huella de lo compartido (cuál pieza, dónde está y con qué hojas): las hojas que se ven al lado (carrete) se vuelven a dibujar cuando cambia */
+function hshSig(){
+  if(mos.hk===mosGen&&mos.hs!==undefined)return mos.hs;
+  var a=[];
+  hojaViews().forEach(function(v){
+    HSH_KEYS.forEach(function(key){
+      (v[key]||[]).forEach(function(o){if(o.sh&&o.sh.length)a.push(v.id+":"+JSON.stringify(o))});
+    });
+  });
+  mos.hk=mosGen;mos.hs=a.length?mosHash(a.join("|"))+":"+a.length:"";
+  return mos.hs;
+}
+/* se llama desde drawPlan: lo de otras hojas va debajo de todo lo de esta hoja y respeta las capas (símbolos, textos, muebles) */
+function hshDraw(g,screen,refs,layer,each){
+  var V=hshVisitors();
+  if(!V.syms.length&&!V.txts.length&&!V.objs.length)return;
+  function host(gl){return el(gl,"g",screen?{opacity:.5}:{})}
+  var gl,ss=V.syms.filter(function(s){return symLay(s.t)==="sym"}),sb=V.syms.filter(function(s){return symLay(s.t)==="box"});
+  function sym(q,s){
+    symDraw(q,s,refs,screen);
+    var w=q.lastChild;if(w&&w.removeAttribute)w.removeAttribute("data-sy");    // el mismo id no puede estar dos veces en el dibujo
+  }
+  if(V.objs.length){gl=layer("obj");if(gl)each(host(gl),"shobj",V.objs,function(q,o){srand(hashStr(o.id));drawObj(q,o)})}
+  if(V.txts.length){gl=layer("txt");if(gl)each(host(gl),"shtxt",V.txts,function(q,t){drawText(q,t)})}
+  if(ss.length){gl=layer("sym");if(gl)each(host(gl),"shsym",ss,sym)}
+  if(sb.length){gl=layer("box");if(gl)each(host(gl),"shbox",sb,sym)}
+}
+/* ¿se tocó una pieza de otra hoja? (solo las que se ven) */
+function hshHit(p){
+  if(!hshMulti())return null;
+  var V=hshVisitors(),k=view.k,best=null,bd=1e9,r=18/k;
+  V.syms.forEach(function(s){
+    if(!objOn("sym",s,true))return;
+    var d=Math.hypot(p.x-s.x,p.y-s.y);
+    if(d<=r&&d<bd){bd=d;best={kind:"sym",o:s}}
+  });
+  if(!best)V.txts.forEach(function(t){if(!best&&objOn("txt",t,true)&&hitTxt(t,p,4/k))best={kind:"txt",o:t}});
+  if(!best)V.objs.forEach(function(o){if(!best&&objOn("obj",o,true)&&obHit(o,p,2/k))best={kind:"obj",o:o}});
+  if(!best)return null;
+  var i=V.from[best.o.id];
+  return{kind:best.kind,id:best.o.id,hoja:i,name:S.hojas[i].n};
+}
+function hshTap(hit){
+  toast("Esa pieza viene de «"+hit.name+"»: ahí se mueve o se borra.","Ir",function(){
+    if(goHoja(hit.hoja))selectObj({kind:hit.kind,id:hit.id});
+  });
+}
+/* ---------- elegir en qué otras hojas se ve lo elegido ---------- */
+function hshItems(){
+  var r=[];
+  if(ms)msObjs().forEach(function(x){if(x.kind==="sym"||x.kind==="txt")r.push(x)});
+  else if(sel&&(sel.kind==="sym"||sel.kind==="txt"||sel.kind==="obj")){var o=selObj();if(o)r.push({kind:sel.kind,id:sel.id,o:o})}
+  return r;
+}
+function hshCount(it){
+  var ids={};
+  it.forEach(function(x){(x.o.sh||[]).forEach(function(id){ids[id]=1})});
+  return Object.keys(ids).length;
+}
+function hshSet(it,hid,val){
+  it.forEach(function(x){
+    var o=x.o,a=(o.sh||[]).filter(function(id){return id!==hid});
+    if(val)a.push(hid);
+    if(a.length)o.sh=a;else delete o.sh;
+  });
+  commit();render();renderInsp();
+}
+function hshDlg(){
+  var it=hshItems();
+  if(!it.length||!hshMulti())return;
+  var d=$("dlg");d.textContent="";
+  var rows=[];
+  S.hojas.forEach(function(H,i){
+    if(i===S.cur)return;
+    var n=0;it.forEach(function(x){if(x.o.sh&&x.o.sh.indexOf(H.id)>=0)n++});
+    var on=n===it.length;
+    rows.push(mkTog(H.n,on,function(){hshSet(it,H.id,!on);hshDlg()},"Mostrar también en "+H.n,""));
+  });
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:it.length===1?"Verla en otras hojas":"Verlas en otras hojas"}),
+    h("p",{text:"La pieza sigue siendo una sola: no se cuenta doble en la lista ni en los circuitos. En las otras hojas se ve como referencia (tenue en pantalla, normal en el PDF) y se mueve o se borra solo en su hoja."}),
+    h("div",{class:"vrow hshrows"},rows),
+    h("div",{class:"acts"},[mkBtn("Listo","on",function(){d.hidden=true})])
+  ]));
+  d.hidden=false;
+}
+/* el botón de la tarjeta: solo sale si el plano tiene más de una hoja */
+function hshBtn(box){
+  if(!hshMulti())return;
+  var it=hshItems();if(!it.length)return;
+  var n=hshCount(it);
+  box.appendChild(mkBtn(n?"En otras hojas · "+n:"En otras hojas",n?"on":"",hshDlg,"Mostrar esta pieza también en otras hojas"));
+}
+/* las copias (duplicar, hoja copiada, machote) no comparten: empiezan solo en su hoja */
+function hshStrip(o){if(o&&o.sh!==undefined)delete o.sh;return o}
+/* limpieza al abrir y en cada cambio: solo valen hojas que existen, distintas de la propia y sin repetir */
+function cleanShIn(st){
+  var hs=Array.isArray(st.hojas)?st.hojas:null,ids={};
+  if(hs)hs.forEach(function(H){if(H&&typeof H.id==="string")ids[H.id]=1});
+  [st].concat(hs||[]).forEach(function(c){
+    if(!c||typeof c!=="object")return;
+    var own=c===st?(hs&&hs[st.cur]?hs[st.cur].id:""):(c.id||"");
+    HSH_KEYS.forEach(function(k){
+      (Array.isArray(c[k])?c[k]:[]).forEach(function(o){
+        if(!o||typeof o!=="object"||o.sh===undefined)return;
+        var a=[];
+        if(hs&&Array.isArray(o.sh))o.sh.forEach(function(id){if(typeof id==="string"&&id!==own&&ids[id]&&a.indexOf(id)<0)a.push(id)});
+        if(a.length)o.sh=a;else delete o.sh;
+      });
+    });
+  });
 }
 
 /* ================= TUBERÍA: agua fría y caliente, drenaje, pluvial y ventilación =================
@@ -11915,27 +12392,28 @@ function msDuplicate(){
   if(ng&&gName(ms.g))gSetName(ng,gName(ms.g)+" (copia)");
   function dn(id){if(!nodeMap[id]){var q=S.nodes[id];nodeMap[id]=newNode(q.x+DX,q.y+DY)}return nodeMap[id]}
   function tag(o){if(ng)o.g=ng;else delete o.g}
-  function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);return c}
+  function clone(o,p){var c=JSON.parse(JSON.stringify(o));c.id=newId(p);hshStrip(c);return c}
+  if(ng&&S.lyg&&S.lyg[ms.g])S.lyg[ng]=S.lyg[ms.g];       // el grupo copiado queda en la misma capa
   objs.forEach(function(x){
     var o=x.o,c;
-    if(x.kind==="sym"){c=clone(o,"s");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);S.syms.push(c);out.push({kind:"sym",id:c.id})}
-    else if(x.kind==="txt"){c=clone(o,"t");c.x=r1(o.x+DX);c.y=r1(o.y+DY);c.ch=0;tag(c);S.txts.push(c);out.push({kind:"txt",id:c.id})}
-    else if(x.kind==="dim"){c=clone(o,"d");c.x1=r1(o.x1+DX);c.y1=r1(o.y1+DY);c.x2=r1(o.x2+DX);c.y2=r1(o.y2+DY);tag(c);S.dims.push(c);out.push({kind:"dim",id:c.id})}
+    if(x.kind==="sym"){c=clone(o,"s");c.x=r1(o.x+DX);c.y=r1(o.y+DY);tag(c);lyrCopy(o,c);S.syms.push(c);out.push({kind:"sym",id:c.id})}
+    else if(x.kind==="txt"){c=clone(o,"t");c.x=r1(o.x+DX);c.y=r1(o.y+DY);c.ch=0;tag(c);lyrCopy(o,c);S.txts.push(c);out.push({kind:"txt",id:c.id})}
+    else if(x.kind==="dim"){c=clone(o,"d");c.x1=r1(o.x1+DX);c.y1=r1(o.y1+DY);c.x2=r1(o.x2+DX);c.y2=r1(o.y2+DY);tag(c);lyrCopy(o,c);S.dims.push(c);out.push({kind:"dim",id:c.id})}
     else if(x.kind==="wall"){
       if(!S.nodes[o.a]||!S.nodes[o.b])return;
-      c={id:newId("w"),a:dn(o.a),b:dn(o.b)};tag(c);S.walls.push(c);wallMap[o.id]=c.id;out.push({kind:"wall",id:c.id});
+      c={id:newId("w"),a:dn(o.a),b:dn(o.b)};tag(c);lyrCopy(o,c);S.walls.push(c);wallMap[o.id]=c.id;out.push({kind:"wall",id:c.id});
     }
   });
   /* las ventanas de las paredes copiadas viajan con la copia */
   S.wins.slice().forEach(function(v){
     if(!wallMap[v.w])return;
-    var c={id:newId("v"),w:wallMap[v.w],off:v.off,len:v.len};winCopyExtra(v,c);tag(c);S.wins.push(c);out.push({kind:"win",id:c.id});
+    var c={id:newId("v"),w:wallMap[v.w],off:v.off,len:v.len};winCopyExtra(v,c);tag(c);lyrCopy(v,c);S.wins.push(c);out.push({kind:"win",id:c.id});
   });
   if(!out.length){toast("Las ventanas se copian junto con su pared");return}
   /* los cuartos completos copian también su nombre y sus muebles */
   ow.rooms.forEach(function(id){var r=byId(S.rooms||[],id);if(!r)return;var c=clone(r,"r");c.x=r1(r.x+DX);c.y=r1(r.y+DY);S.rooms.push(c)});
   ow.objs.forEach(function(id){var o=byId(S.objs||[],id);if(!o)return;var c=clone(o,"o");c.x=r1(o.x+DX);c.y=r1(o.y+DY);delete c.g;S.objs.push(c)});
-  commit();
+  lyrSeqReset();commit();
   selectMulti(out);
   toast("Copia hecha ("+out.length+(out.length===1?" pieza":" piezas")+")","Deshacer",undo);
 }
@@ -12002,6 +12480,7 @@ function gAll(){
 function gElegir(x){
   var lib=grpFree(x.g);   // un grupo oculto o bloqueado se suelta para poder elegirlo
   if(lib)toast("Grupo «"+lib.n+"» activado para poder elegirlo");
+  var lyn=lyrFreeGroup(x.g);if(lyn&&!lib)toast("Capa «"+lyn+"» activada para poder elegirlo");
   if(listOn)showTab("plan");
   setTool("select");
   selectMulti(x.items,true);
@@ -12044,7 +12523,9 @@ function openGrupos(){
   ];
   if(!L.length)kids.push(h("div",{class:"msg",text:"Todavía no hay grupos en esta hoja."}));
   L.forEach(function(x){
-    var fl=grpFlag(x.g),est=fl?(fl.h?" · oculto":" · bloqueado"):"";
+    var fl=grpFlag(x.g),yid=S.lyg&&S.lyg[x.g]?S.lyg[x.g]:"",yfl=yid?lyrFlagOf(yid):null,est=fl?(fl.h?" · oculto":" · bloqueado"):"";
+    if(!est&&yfl)est=yfl.h?" · capa oculta":" · capa bloqueada";
+    if(yid&&lyrById(yid))est+=" · capa «"+lyrName(yid)+"»";
     var row=h("div",{class:"vi","data-g":x.g},[h("b",{text:x.name||"Sin nombre"}),h("small",{text:x.resumen+est})]);
     row.appendChild(h("div",{class:"acts l"},[
       mkBtn("Elegir","on",function(){d.hidden=true;gElegir(x)},"Elegir este grupo en el plano"),
@@ -12059,7 +12540,7 @@ function openGrupos(){
     h("li",{text:"Con 2 o más elegidas, toca «Agrupar». Desde ahí se mueven juntas. «Nombre» le pone nombre."}),
     h("li",{text:"Para sumarle piezas: elige el grupo, toca «Varias» abajo, toca las piezas nuevas y «Agrupar» otra vez."}),
     h("li",{text:"Para sacar una: tócala dos veces (la segunda la elige sola) y «Sacar del grupo»."}),
-    h("li",{text:"Los grupos con nombre salen en «Capas»: ahí los ocultas o los bloqueas mientras trabajas en otra cosa."})
+    h("li",{text:"Los grupos con nombre salen en «Capas»: ahí los ocultas o los bloqueas mientras trabajas en otra cosa. Y en «Mis capas» puedes meter varios grupos en una misma capa."})
   ]));
   kids.push(h("div",{class:"acts"},[mkBtn("Cerrar","on",function(){d.hidden=true})]));
   d.appendChild(h("div",{class:"box"},kids));d.hidden=false;
@@ -12156,6 +12637,7 @@ function renderMultiInsp(box){
   gb.disabled=!ms.g&&n<2;
   box.appendChild(gb);
   box.appendChild(mkBtn("↻ Girar","",function(){msRotate(90)},"Girar todo 90 grados a la derecha"));
+  hshBtn(box);
   box.appendChild(mkBtn("Duplicar","",msDuplicate,"Hacer una copia de todo lo elegido"));
   /* la altura de todos los símbolos elegidos a la vez (vacío si no están todos a la misma) */
   function msSyms(){return ms.items.filter(function(it){return it.kind==="sym"}).map(function(it){return symById(it.id)}).filter(Boolean)}
@@ -13323,7 +13805,7 @@ function mcPlace(f,o){
   function X(x){return r1(ox+(x-f.bx)*k)}
   function Y(y){return r1(oy+(y-f.by)*k)}
   var nm={},wm={},gm={},out=[];
-  function cl(q){return JSON.parse(JSON.stringify(q))}
+  function cl(q){var c=JSON.parse(JSON.stringify(q));delete c.ly;delete c.sh;return c}       // la capa es del plano donde se hizo el machote: no viaja
   function G(q,c){if(q.g){if(!gm[q.g])gm[q.g]=newId("g");c.g=gm[q.g]}else delete c.g}
   Object.keys(f.nodes).forEach(function(id){var n=f.nodes[id];nm[id]=newNode(X(n.x),Y(n.y))});
   f.walls.forEach(function(w){
@@ -13674,6 +14156,7 @@ function blankContent(){
   function Tx(x,y,s,sz,hand,ul,jit){t.push({id:newId("t"),x:x,y:y,s:s,sz:sz,an:"start",col:"ink",hand:hand?1:0,rot:0,ch:1,ul:ul?1:0,jit:jit})}
   Tx(108,78,"Plano eléctrico",46,1,1,.4);
   Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en "+unName(),15.5,0,0,.7);
+  lyrSeqReset();           // el título de la hoja nueva no toma la capa activa
   return{nodes:{},walls:[],wins:[],syms:[],txts:t,dims:[]};
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
@@ -13685,6 +14168,7 @@ function cloneContent(){
   c.walls.forEach(function(w){var n=newId("w");wm[w.id]=n;w.id=n;w.a=nm[w.a];w.b=nm[w.b]});
   c.wins.forEach(function(v){v.id=newId("v");v.w=wm[v.w]});
   var sm={};
+  HSH_KEYS.forEach(function(k){(c[k]||[]).forEach(hshStrip)});       // la hoja copiada no comparte nada con las demás
   c.syms.forEach(function(o){var n=newId("s");sm[o.id]=n;o.id=n});
   c.smap=sm;
   c.txts.forEach(function(o){o.id=newId("t")});
@@ -13695,7 +14179,8 @@ function cloneContent(){
   if(c.terr)c.terr.forEach(function(o){o.id=newId("l")});
   var gm={};
   [c.syms,c.txts,c.dims,c.walls,c.wins].forEach(function(a){a.forEach(function(o){if(o.g){if(!gm[o.g])gm[o.g]=newId("g");o.g=gm[o.g]}})});
-  Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}});
+  Object.keys(gm).forEach(function(g){if(S.gn&&S.gn[g]){S.gn[gm[g]]=S.gn[g]}if(S.lyg&&S.lyg[g])S.lyg[gm[g]]=S.lyg[g]});
+  lyrSeqReset();           // lo copiado no es «lo nuevo que se dibuja»: no toma la capa activa
   return c;
 }
 function dropSel(){sel=null;ms=null;calib=false;cancelAlign()}
@@ -14099,7 +14584,7 @@ function mosBuild(j){
 function mosFp(v){return HKEYS.map(function(k){var a=v[k];return a?(Array.isArray(a)?a.length:Object.keys(a).length):0}).join(".")}
 function mosEntry(j,hv){
   var v=hv[j],id=v.id,fa=S.fd&&S.fd[id||"1"],
-      key=[mosVer[id]||0,mosSig()[id]||"",lenText(1234.5),v.n,j,hv.length,v.pw,v.ph,v.ppm,mosFp(v),mosGlob(),JSON.stringify(LAY),
+      key=[mosVer[id]||0,mosSig()[id]||"",lenText(1234.5),v.n,j,hv.length,v.pw,v.ph,v.ppm,mosFp(v),mosGlob(),hshSig(),JSON.stringify(LAY),
            fa&&FDI[fa.i]?1:0,S.par&&S.par.rv?mosGen:0].join("|"),c=mosCache[id];
   if(c&&c.S===S&&c.key===key)return c;
   c={S:S,key:key,g:mosBuild(j)};
@@ -20830,6 +21315,7 @@ function renderInsp(){
   panInsp();
   if(tj)tjBuild();
   recFSync();                 // el «Ver» del recorrido sigue a la pieza elegida
+  lyrHere();                  // «Aquí» de Mis capas se activa o no según lo elegido
 }
 function panInsp(){
   var box=$("insp");if(!box)return;
@@ -23359,7 +23845,7 @@ function boot(){
     arLast:function(){return JSON.parse(JSON.stringify(arLast))},
     arSetLast:function(o){arLast=arClean(o)},
     arGeom:function(id){var d=objOf("dim",id),G=d&&arGeom(d);return G?{L:G.L,sh:G.sh,cv:G.cv,P1:G.P1,P2:G.P2}:null},
-    symw:function(){return SYMW.map(function(w){return{id:w.id,mk:w.mk,sym:w.sym,d:w.e.getAttribute("display"),t:(w.e.getAttribute("transform")||"").slice(0,24)}})},
+    symw:function(){return SYMW.map(function(w){return{id:w.id,mk:w.mk,sym:w.sym,x:w.x,y:w.y,d:w.e.getAttribute("display"),t:(w.e.getAttribute("transform")||"").slice(0,24)}})},
     snOn:function(){return snOn()},snSet:function(v){snSet(v);render()},snForma:function(){return snF()},snFormaSet:function(v){snFSet(v);render()},snLead:function(id){for(var i=0;i<SNL.length;i++)if(SNL[i].id===id&&SNL[i].ld)return{fm:SNL[i].ld.fm,pts:SNL[i].ld.pts,L:SNL[i].ld.L,hs:SNL[i].hs};return null},
     pwFace:function(){return PW_FACE},dock:function(){return{on:dockOn(),lv:DK.lv,cat:DK.cat,top:DK.top,mode:PAN.dock,strip:DKEL?[].map.call(DKEL.strip.querySelectorAll(".db"),function(b){return(b.getAttribute("data-tool")||"")+"|"+b.textContent}):[]}},dockSet:function(v){dockSet(v)},dockLevel:function(l,c){dockLevel(l,c)},sn:function(){return SNL.map(function(it){return{id:it.id,px:it.s.x,py:it.s.y,bx:it.bx,by:it.by,lx:it.lx,ly:it.ly,r:it.r,hs:it.hs,fl:it.flush?1:0,rot:it.rot,hidden:it.w.e.getAttribute("display")==="none"}})},
     dimAng:function(id){var d=objOf("dim",id);return d?dimAngOf(d):null},
@@ -23390,6 +23876,7 @@ function boot(){
     lupa:function(){return lupaEl?{err:lupaErr,hidden:lupaEl.hidden,vb:lupaSvg.getAttribute("viewBox"),tf:lupaEl.style.transform,w:lupaEl.style.width,uses:lupaSvg.querySelectorAll("use").length,refs:Array.prototype.map.call(lupaSvg.querySelectorAll("use"),function(u){return u.getAttribute("href")}),nox:lupaEl.className==="nox",info:lupaLast,gn:lupaG?lupaG.querySelectorAll(":scope > :not(.ejg)").length:0,gg:lupaG?lupaG.querySelectorAll(".ejg").length:0,lbl:lupaLb&&!lupaLb.hidden?lupaLb.textContent:"",lbc:lupaLb?lupaLb.className:"",lbt:lupaLb?lupaLb.style.transform:""}:null},
     techoEn:function(i,x,y){return rmCeilAt(i,x,y)},
     rcoords:function(){var D=measData();return{rows:D.rec,lines:D.recLines,csv:measCSV(D),sections:measSections(D,false).map(function(q){return{k:q.k,title:q.title,head:q.head,rows:q.rows}})}},
+    capas:function(){var eff={};LYR_KEYS.forEach(function(k){(S[k]||[]).forEach(function(o){var y=lyrOf(o);if(y)eff[o.id]=y})});return JSON.parse(JSON.stringify({lyr:S.lyr||[],lyg:S.lyg||{},act:lyrActive(),flags:{lyr:LAY.lyr,lyr0:LAY.lyr0,act:LAY.act},any:lyrAny(),n:layerCount(),eff:eff,stored:localStorage.getItem(LKEY)}))},
     unifilar:function(){var D=ufData();return JSON.parse(JSON.stringify({ok:D.ok,noPanel:D.noPanel,svc:D.svc,text:ufText(D),panels:D.panels.map(function(Q){return{ref:Q.ref,title:Q.title,tot:Q.tot,ft:Q.ft,farm:Q.farm,rows:Q.rows.map(function(r){return{name:r.name,amp:r.amp,poles:r.poles,lv:r.lv,l1:r.l1,l2:r.l2,l3:r.l3}})}})}))},
     uniPages:function(){return ufPages().map(function(p){return{k:p.k,n:p.n,blocks:p.bl.map(function(e){return e.b.k})}})},
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDefAt(s),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},

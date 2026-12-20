@@ -322,6 +322,8 @@ function cleanGroupsIn(st){
   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
   cleanGroupNames(st);
+  cleanLyrIn(st);
+  cleanShIn(st);
   cleanCircIn(st);
   cleanTrIn(st);
   cleanCalcIn(st);
@@ -510,9 +512,9 @@ var SYMNAME={t120:"Toma 120 V",t240:"Toma 240 V",luz:"Luz",sw:"Interruptor",tab:
 
 /* ---------- historial (deshacer / rehacer) ---------- */
 function snapshot(){return JSON.stringify(S)}
-function resetHistory(){syncSheet();hist=[snapshot()];hi=0;resetObjHist();mosGen++}
+function resetHistory(){syncSheet();lyrSeqReset();hist=[snapshot()];hi=0;resetObjHist();mosGen++}
 function commit(){
-  cleanGroups();syncSheet();
+  cleanGroups();lyrTagNew();syncSheet();
   var j=snapshot();
   if(hist[hi]===j){onChange(false);return false}
   hist=hist.slice(0,hi+1);hist.push(j);
@@ -529,12 +531,12 @@ function focusHoja(id){
 }
 function undo(){
   if(hi<=0)return false;
-  var from=snapHoja(hist[hi]),live=mosLive();hi--;S=JSON.parse(hist[hi]);mosBack(live);simRegPlan();focusHoja(from);syncSheet();
+  var from=snapHoja(hist[hi]),live=mosLive();hi--;S=JSON.parse(hist[hi]);mosBack(live);simRegPlan();focusHoja(from);syncSheet();lyrSeqReset();
   observeAll(false);onChange(true);return true;
 }
 function redo(){
   if(hi>=hist.length-1)return false;
-  var live=mosLive();hi++;S=JSON.parse(hist[hi]);var tgt=curHojaId(S);mosBack(live);if(live)focusHoja(tgt);simRegPlan();syncSheet();
+  var live=mosLive();hi++;S=JSON.parse(hist[hi]);var tgt=curHojaId(S);mosBack(live);if(live)focusHoja(tgt);simRegPlan();syncSheet();lyrSeqReset();
   observeAll(false);onChange(true);return true;
 }
 

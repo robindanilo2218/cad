@@ -230,7 +230,7 @@ function objAdd(t,p){
   return o;
 }
 function objDup(o){
-  var c=JSON.parse(JSON.stringify(o));c.id=newId("o");delete c.g;c.x=r1(o.x+25);c.y=r1(o.y+25);
+  var c=JSON.parse(JSON.stringify(o));c.id=newId("o");delete c.g;hshStrip(c);c.x=r1(o.x+25);c.y=r1(o.y+25);
   S.objs.push(c);commit();selectObj({kind:"obj",id:c.id});
 }
 function objDel(o){
@@ -332,6 +332,7 @@ function objInsp(box,o){
     box.appendChild(mkSeg("",[[0,"Sube →","La escalera sube hacia la derecha"],[1,"Sube ←","La escalera sube hacia la izquierda"]],o.fl?1:0,function(v){var c=selObj();if(c){if(v)c.fl=1;else delete c.fl;commit()}}));
   }
   box.appendChild(rotBtn());
+  hshBtn(box);
   box.appendChild(mkBtn("Duplicar","",dupSel));
   box.appendChild(adjToggle());
   box.appendChild(mkBtn("Borrar","red",deleteSel));
