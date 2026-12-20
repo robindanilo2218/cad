@@ -79,13 +79,15 @@ PB += [
     mueble('aereo_escurridor', (467.1, 752.2, 550.1, 788.5), 'N', 'Escurridor', BLANCO),
     mueble('aereo_campana', (550.1, 752.2, 613.1, 788.5), 'N', 'Campana', BLANCO),
     mueble('aereo_abatible', (613.1, 752.2, 696.1, 788.5), 'N', 'Abatible', BLANCO),
+    # y el aéreo esquinero en L en la esquina, sobre el esquinero de abajo (los dos giran igual)
+    mueble('aereo_esquinero_l', (727.4, 752.2, 793.4, 818.2), 'N', 'Aéreo en L', BLANCO),
 ]
 # comedor y sala
 PB += [
     mueble('mesa', (508.3, 945.0, 582.7, 1018.3), 'N', 'Mesa', {'tab': 'mel-blanca-25'}),
     mueble('baul', (448.2, 938.2, 498.6, 1078.5), 'O', 'Banca', {'mel': 'mel-nativa', 'mdf': RES}),
     mueble('baul', (498.6, 1029.8, 590.2, 1067.0), 'S', 'Banca', {'mel': 'mel-nativa', 'mdf': RES}),
-    mueble('mueble_tv', (316.0, 1044.0, 448.0, 1088.0), 'S', 'Mueble de TV', NOGAL),
+    mueble('panel_tv', (316.0, 1044.0, 448.0, 1088.0), 'S', 'Panel de TV', NOGAL),
 ]
 # lo de agua en el patio: cisterna y cajas de registro (las medidas salen de la plantilla; aquí solo dónde van)
 PB_AGUA = [('h-cisterna', 640.0, 1262.0, 0), ('h-registro', 330.0, 1200.0, 0), ('h-registro', 330.0, 1300.0, 0),
@@ -137,7 +139,7 @@ TP += fila(['closet_repisas'] * 2, (501.4, 618.5, 635.9, 661.5), 'N', ['Repisas'
 TP += [mueble('closet_colgador', (720.0, 670.0, 768.7, 750.2), 'E', 'Colgador', SEDA)]
 # dormitorio: base de cama con tablillas, cabecera, mesas de noche y mueble de TV
 TP += [
-    mueble('cama_base', (463.0, 773.3, 676.0, 996.6), 'N', 'Cama', None),
+    mueble('cama_cajones', (463.0, 773.3, 676.0, 996.6), 'N', 'Cama con cajones', None),
     mueble('cabecera', (463.0, 766.7, 676.0, 773.3), 'N', 'Cabecera', NOGAL),
     mueble('mesa_noche', (413.5, 766.7, 463.0, 810.7), 'N', 'M. noche', NOGAL),
     mueble('mesa_noche', (676.0, 766.7, 725.5, 810.7), 'N', 'M. noche', NOGAL),

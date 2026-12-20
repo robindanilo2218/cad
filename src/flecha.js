@@ -9,7 +9,9 @@ var AR_COLS=[["vd","Verde","#17a64f"],["rj","Rojo","#d3202f"],["az","Azul","#1f2
 var AR_W=[1.6,2.4,3.4,4.8,6.6];
 var AR_TH=.2113;                    // en la onda, el punto que se agarra para doblarla: donde más se aparta de la recta
 var AR_CV={c:.16,o:.11,z:.14};      // cuánto se dobla de entrada una curva, una onda o una zeta
-var AR_ZS=.64;                      // en la zeta: lo que miden el primer y el último tramo (fracción del largo); iguales, así invertirla no la cambia
+var AR_ZS=.64;                      // en la zeta: lo que medirían el primer y el último tramo (fracción del largo) antes de acortar la diagonal; iguales, así invertirla no la cambia
+var AR_ZD=.25;                      // en la zeta: cuánto de su largo conserva la diagonal del medio (las dos esquinas se acercan al centro): sutil, un quiebre chico y no una raya larga
+var AR_ZP=.7;                       // en la zeta: dónde queda esa diagonal a lo largo de la flecha, como fracción del largo desde la cola (.5 = justo en el medio): más cerca de la punta, un tramo largo y uno corto
 var ARKEY=KEY+"-flecha";
 var arLast={sh:"c",cv:.16,w:3.4,hd:1,ac:"vd"};   // cómo salen las flechas nuevas: lo último que elegiste (se guarda en este aparato)
 
@@ -53,15 +55,21 @@ function arNew(a,b){
    punto que se agarra (en el medio de la curva, o en la primera joroba de la onda), como fracción del largo.
    Zeta: dos tramos largos, parejos entre sí, unidos por una diagonal que vuelve hacia atrás, como la letra. Los tramos van
    inclinados un ángulo φ respecto de la recta que une las puntas (sen φ = cv): así el primero sale de la cola y el último llega
-   a la punta, y la diagonal une sus extremos (P1 y P2 son las dos esquinas). */
+   a la punta, y la diagonal une sus extremos (P1 y P2 son las dos esquinas). Después las dos esquinas se acercan al centro de la recta
+   (AR_ZD = lo que queda del largo de la diagonal): los tramos siguen parejos y paralelos, y la diagonal queda corta.
+   Por último las dos esquinas corren juntas, a lo largo de los tramos, hasta que la diagonal queda a AR_ZP del largo (más cerca de la punta
+   que del medio): el primer tramo se alarga y el último se acorta lo mismo, y siguen paralelos. */
+function arZLam(cs){return(AR_ZP-.5)/((1-AR_ZD)/2+AR_ZD*AR_ZS*cs)}      // cuánto del tramo se corre la diagonal: lo que falta para llegar a AR_ZP, entre lo que avanza un tramo sobre la recta
 function arGeom(d){
   var dx=d.x2-d.x1,dy=d.y2-d.y1,L=Math.hypot(dx,dy);
   if(!(L>=.5))return null;
   var ux=dx/L,uy=dy/L,nx=-uy,ny=ux,sh=arSh(d),cv=sh==="r"?0:clamp(+d.cv||(sh==="z"?AR_CV.z:0),-.8,.8);   // una zeta sin doblez (de un archivo hecho a mano) sale con el de siempre
   if(sh==="z"){
-    var sn=cv,cs=Math.sqrt(1-sn*sn),wx=ux*cs-nx*sn,wy=uy*cs-ny*sn,sz=AR_ZS*L,
-        C1={x:d.x1+wx*sz,y:d.y1+wy*sz},C2={x:d.x2-wx*sz,y:d.y2-wy*sz};
-    return{L:L,Lp:sz*2+Math.hypot(C2.x-C1.x,C2.y-C1.y),ux:ux,uy:uy,nx:nx,ny:ny,sh:sh,cv:cv,A:{x:d.x1,y:d.y1},B:{x:d.x2,y:d.y2},P1:C1,P2:C2};
+    var sn=cv,cs=Math.sqrt(1-sn*sn),wx=ux*cs-nx*sn,wy=uy*cs-ny*sn,sz=AR_ZS*L,mx=(d.x1+d.x2)/2,my=(d.y1+d.y2)/2,
+        C1={x:mx+(d.x1+wx*sz-mx)*AR_ZD,y:my+(d.y1+wy*sz-my)*AR_ZD},C2={x:mx+(d.x2-wx*sz-mx)*AR_ZD,y:my+(d.y2-wy*sz-my)*AR_ZD},
+        lm=arZLam(cs),lx=(C1.x-d.x1)*lm,ly=(C1.y-d.y1)*lm;
+    C1.x+=lx;C1.y+=ly;C2.x+=lx;C2.y+=ly;                       // las dos esquinas, juntas, hacia la punta
+    return{L:L,Lp:Math.hypot(C1.x-d.x1,C1.y-d.y1)+Math.hypot(C2.x-C1.x,C2.y-C1.y)+Math.hypot(d.x2-C2.x,d.y2-C2.y),ux:ux,uy:uy,nx:nx,ny:ny,sh:sh,cv:cv,A:{x:d.x1,y:d.y1},B:{x:d.x2,y:d.y2},P1:C1,P2:C2};
   }
   var o=sh==="c"?cv*L/.75:(sh==="o"?cv*L/.2887:0),s2=sh==="o"?-1:1;
   return{L:L,ux:ux,uy:uy,nx:nx,ny:ny,sh:sh,cv:cv,A:{x:d.x1,y:d.y1},B:{x:d.x2,y:d.y2},
@@ -108,7 +116,11 @@ function arBendTo(d,p,keep){
   if(!(L>=1))return;
   var sh=arSh(d);if(sh==="r")sh=keep&&keep!=="r"?keep:"c";      // una recta empieza a doblarse como curva; si venía de otra forma y solo pasó por la recta, vuelve a ser esa (una zeta no se vuelve curva)
   var cv=clamp(((p.x-d.x1)*(-dy)+(p.y-d.y1)*dx)/(L*L),-.8,.8);
-  if(sh==="z")cv=clamp(-cv/AR_ZS,-.8,.8);                        // la esquina que se agarra queda a AR_ZS·cv del largo, del lado contrario
+  if(sh==="z"){                                                  // la esquina que se agarra queda a (1+λ)·AR_ZS·AR_ZD·cv del largo, del lado contrario; λ depende un poco de cv: se afina en tres vueltas
+    var cz=clamp(-cv/(AR_ZS*AR_ZD),-.8,.8),k;
+    for(k=0;k<3;k++)cz=clamp(-cv/(AR_ZS*AR_ZD*(1+arZLam(Math.sqrt(1-cz*cz)))),-.8,.8);
+    cv=cz;
+  }
   if(Math.abs(cv)<.03){delete d.sh;delete d.cv;return}           // casi recta: queda recta
   d.sh=sh;
   d.cv=Math.round(cv*1000)/1000;

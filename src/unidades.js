@@ -264,6 +264,11 @@ function openAjustes(){
     mkBtn("Mínima","mini"+(PAN.dock===1?" on":""),function(){dockSet(true);openAjustes()},"Un engranaje y cinco iconos abajo que se deslizan: se ve casi todo el plano"),
     mkBtn("Completa","mini"+(PAN.dock===0?" on":""),function(){dockSet(false);openAjustes()},"La barra de arriba y las herramientas de abajo de siempre")
   ]));
+  kids.push(seg("Atajos junto al engranaje (en este aparato)",[
+    mkBtn("Con atajos","mini"+(dkqOn()?" on":""),function(){dkqSet(true);openAjustes()},"La flecha de seleccionar y los botones que más usas, a la derecha del engranaje"),
+    mkBtn("Sin atajos","mini"+(!dkqOn()?" on":""),function(){dkqSet(false);openAjustes()},"Solo las cinco categorías y el engranaje"),
+    mkBtn("Borrar lo aprendido","mini",function(){dkqReset();toast("Los atajos volvieron al orden de siempre");openAjustes()},"Olvida lo que más usas: vuelve el orden de siempre (toma, luz, interruptor, pared…)")
+  ]));
   kids.push(seg("Solo el plano (en este aparato)",[
     mkBtn("Esconder las barras","mini"+(PAN.solo?" on":""),function(){soloSet(true);cerrar()},"Dejar solo el plano; para volver, toca la rayita de abajo o desliza hacia arriba"),
     mkBtn("Con barras","mini"+(!PAN.solo?" on":""),function(){soloSet(false);openAjustes()},"Mostrar las barras")

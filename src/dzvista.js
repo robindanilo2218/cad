@@ -162,15 +162,21 @@ function dzListUI(box,items,o){
     if(G.hw.length){
       var hc=h("div",{class:"dzg"});hc.appendChild(h("h4",{text:"Herrajes"}));
       var hu=h("ul",{class:"dzhw"});
+      var dlt=h("datalist",{id:"mtiendas"});matTiendas().forEach(function(t){dlt.appendChild(h("option",{value:t}))});hc.appendChild(dlt);
       G.hw.forEach(function(x){
-        var li=h("li",{class:"dzhl"}),p=matHwPrice(x),pi;
+        var li=h("li",{class:"dzhl"}),p=matHwPrice(x),pi,si,own=matHwStoreOwn(x.n),ef=matHwStore(x);
         li.appendChild(h("span",{text:x.q+" "+x.u+" · "+x.n+(x.nt?" ("+x.nt+")":"")}));
+        li.appendChild(mkBtn("Buscar precio","mini",function(){catApplyHw(x,draw)},"Buscar el precio de «"+x.n+"» en los catálogos de las tiendas"));
         pi=matInp(p>0?p:"",function(v,t){if(t===""){matHwSet(x.n,null)}else if(isFinite(v)&&v>=0)matHwSet(x.n,v);else return;draw()},"Precio de «"+x.n+"» por "+x.u,"num mtp");
         pi.placeholder="precio";
-        li.appendChild(h("label",{class:"mtpl"},[matMon(),pi]));
+        si=h("input",{type:"text",class:"num mtt",list:"mtiendas",maxlength:"30",placeholder:ef||"tienda","aria-label":"Tienda de «"+x.n+"»",autocomplete:"off",spellcheck:"false"});
+        si.value=own?ef:"";
+        si.addEventListener("change",function(){matHwSetStore(x.n,si.value);draw()});
+        si.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();si.blur()}});
+        li.appendChild(h("span",{class:"mtpg"},[si,h("label",{class:"mtpl"},[matMon(),pi])]));
         hu.appendChild(li);
       });
-      hc.appendChild(hu);hc.appendChild(h("small",{class:"fine",text:"Escribe el precio de cada uno para sumarlo en «Para comprar»; queda guardado por nombre."}));wrap.appendChild(hc);
+      hc.appendChild(hu);hc.appendChild(h("small",{class:"fine",text:"Escribe el precio de cada uno y la tienda donde lo compras (San Miguel, CELASA, Novex, EPA, Cemaco u otra que escribas), o toca «Buscar precio» para sacarlo de los catálogos de las tiendas. Queda guardado por nombre y «Para comprar» suma por tienda."}));wrap.appendChild(hc);
     }
     var B=dzBuy(G);
     if(B.lines.some(function(l){return!l.info&&(l.k!=="hw"||l.p>0)})){
@@ -179,6 +185,7 @@ function dzListUI(box,items,o){
       B.lines.forEach(function(l){if(l.k==="hw"&&!(l.p>0))return;bu.appendChild(h("li",{text:l.s+dzBuyPrice(l)}))});
       bc.appendChild(bu);
       bc.appendChild(h("p",{class:"dzt",text:"Total aproximado: "+matQ(B.tot)+(B.miss.length?" · sin precio: "+B.miss.join(", "):"")}));
+      var tts=dzBuyStores(B);if(tts)bc.appendChild(h("p",{class:"fine",text:tts}));
       bc.appendChild(h("small",{class:"fine",text:"Precios de referencia (Maderas San Miguel, dic 2026; el de un tablero es por lámina). Cámbialos en «Materiales y precios». El canto lleva 10 % de sobra."}));
       wrap.appendChild(bc);
     }

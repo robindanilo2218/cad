@@ -42,7 +42,13 @@ Sitio previsto: **plano.crgm.systems**
 - Lo pegas en la misma pantalla y se abre como plano nuevo: escoge el papel y la escala, une las paredes, abre las puertas y pega tomas e interruptores a la pared
 - Sirve con o sin el bloque de código; si algo falla, te dice qué y puedes copiar el aviso para que la IA lo corrija
 - Varios pisos: «niveles» arma una hoja por piso
-- «Probar con el ejemplo» te enseña el formato
+- Los muebles pueden ser módulos con despiece: `{"modulo":"gabinete_bajo","x":2,"y":1}`, o una fila que se acomoda sola contra una pared (`"fila"`, `"cuarto"`, `"pared"`, `"desde"`, `"hacia"`), con huecos entre módulos para la estufa o el refrigerador
+- Cada módulo se pide por su id o su nombre (`gabinete_bajo`, «gabinete bajo», `m-gabinete_bajo`), con `ancho`, `fondo` y `alto`, un `material` («gris humo», «negra 19») o uno por pieza en `materiales`, y `parametros` (por ejemplo, 3 puertas)
+- Los muebles en L llevan `atras` y `brazo` (hacia dónde sale el brazo corto); el fondo de una fila no encoge a un esquinero
+- Los símbolos traen sus datos (altura, el interruptor que prende cada luz, hp, fases, voltaje y convertidor del motor, medidas del tablero), y también hay `tuberias`, `terreno` y `acometida`
+- Las instrucciones que copias traen la lista de módulos y de materiales de la biblioteca, y un ejemplo con despiece; lo que no entiende se salta con un aviso que dice dónde
+- «Probar con el ejemplo» te enseña el formato y trae doce muebles con despiece
+- Pruebas: `tests/t_facil_mod.py`
 
 ---
 
@@ -152,7 +158,7 @@ Sitio previsto: **plano.crgm.systems**
 
 - Último botón de la barra de abajo: «Flecha». Arrastra de la cola a la punta y queda elegida para ajustarla
 - El rombo naranja del medio dobla la línea: arrástralo y la recta se vuelve curva; si lo dejas casi al centro, vuelve a recta
-- Forma: «Recta», «Curva», «Onda» (la S) o «Z» (dos tramos largos parejos unidos por una diagonal que regresa, como la de un marcador; el rombo agarra la primera esquina: arrástralo para inclinarla o pasarla al otro lado). Punta: → al final, ↔ en las dos o — sin punta; «Invertir» cambia el sentido
+- Forma: «Recta», «Curva», «Onda» (la S) o «Z» (dos tramos largos paralelos unidos por una diagonal corta que regresa, como la de un marcador: mide un cuarto de lo que medía y queda a un 70 % del largo, hacia la punta, no en el medio; el rombo agarra la primera esquina: arrástralo para inclinarla o pasarla al otro lado; al «Invertir», el quiebre sigue a la punta). En `src/flecha.js`, `AR_ZD` (largo de la diagonal) y `AR_ZP` (dónde queda) se cambian si la quieres de otro modo. Punta: → al final, ↔ en las dos o — sin punta; «Invertir» cambia el sentido
 - Ocho colores (verde de inicio), grosor «−» y «+», y una nota escrita a mano junto a la cola
 - La flecha nueva sale con el último estilo que usaste (se recuerda en este aparato)
 - Capa propia «Flechas» (aparece en Capas cuando hay flechas): se oculta o se bloquea sin tocar lo demás, y va encima de todo el dibujo
@@ -207,6 +213,8 @@ Sitio previsto: **plano.crgm.systems**
 - Hacia abajo baja todo; otra vez hacia abajo la esconde (queda la rayita de «Solo plano», que la saca)
 - Tocar el plano baja la barra, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo; con la tira cerrada y una herramienta en uso, un punto en su icono y una etiqueta «Toma ✕» la sueltan
 - Engranaje: solo plano, cuadrícula, tamaño fijo, ver todo, origen 0,0, hojas, cajetín, foto de fondo, compartir, PDF, versiones, ajustes y ayuda
+- Atajos a la derecha del engranaje: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover) y después, hasta cinco, los botones que más usas; cada uso suma un punto (lo que buscas en una ventana suma doble), los puntos se olvidan de a poco (la mitad cada 14 días) y un botón solo sube o baja si le gana con claridad al de al lado, para que la mano se acostumbre
+- Con poco uso mandan las importancias de siempre (toma, luz, interruptor, pared, puerta, ventana, medida); en Ajustes › «Atajos junto al engranaje» se apagan o se borra lo aprendido (se guarda en el aparato)
 - Arriba, otra píldora opaca con Atrás, Adelante, Hojas (también deslizándola hacia abajo), Lista y el menú ⋯
 - La tarjeta de la pieza queda arriba de la barra, sin encimarse
 - Sin columna de botones a la derecha en la barra mínima: Acercar, Alejar, Ver todo, Origen 0,0, Cuadrícula y Tam. fijo están en la tira del engranaje (la tira se queda abierta al acercar, alejar, cuadrícula y tamaño fijo); solo se asoma «Volver a la hoja» cuando te sales de la hoja, y las tarjetas y la píldora usan todo el ancho
@@ -233,6 +241,28 @@ Sitio previsto: **plano.crgm.systems**
 - La Lista de materiales enseña el precio junto a cada material y el total al pie
 - En el PDF solo salen si activas «Poner los precios en el PDF»
 - Se guardan en el aparato (sin servidor), sirven para todos tus planos y viajan en «Copia del plano»
+
+---
+
+## Tienda por herraje y zócalo
+
+- Cada herraje del despiece (tornillos, bisagras, correderas, patas…) lleva su precio y su tienda; salen de partida Maderas San Miguel, CELASA, Novex, EPA y Cemaco, y puedes escribir otra
+- La Lista de compras del mueble agrupa por tienda y dice cuánto es en cada una («Por tienda: …»)
+- Los muebles que van en el piso traen zócalo (catorce módulos lo tenían de menos): su alto se cambia y el cuerpo sube lo que el zócalo baja, así que el alto total no cambia
+- Pruebas: `tests/t_zocalo.py` y `tests/t_tienda.py`
+
+---
+
+## Catálogos de tiendas
+
+- En «Materiales y precios» está «Catálogos de tiendas»: un catálogo por tienda, con sus productos, precios, unidad y cantidad por paquete
+- Formatos: JSON (`{"catalogo":1,"tienda":…,"items":[…]}`), CSV o TSV (con `,` `;` o tabulador, con o sin comillas) y Excel (.xlsx, la primera hoja visible); también se pega el texto
+- Antes de guardar sale «Catálogo leído» con lo que se entendió (productos, filas sin precio, filas de ejemplo ignoradas, cantidades tomadas del nombre) y se corrigen la tienda, la moneda y la fecha
+- Los catálogos propios se guardan en el aparato; los de la carpeta `catalogos/` del sitio (con su `index.json`) se leen solos cuando la página se sirve por http(s); «Maderas San Miguel» viene incluido
+- En el despiece, «Buscar precio» en un herraje busca por nombre en todos los catálogos y pone el precio por unidad y la tienda; si el catálogo está en otra moneda que el plano, avisa
+- La carpeta trae `plantilla.csv`, `plantilla.json` y `LEEME.md`; CELASA, Novex, EPA y Cemaco los llenas tú (o se los pasas a la IA con el texto «Para la IA»)
+- Para pedirle a la IA el JSON de una tienda: el botón «Para la IA» da las instrucciones
+- Pruebas: `tests/t_catalogos.py`
 
 ---
 
@@ -885,7 +915,7 @@ Parte de `tools/casa_base.json` (paredes, puertas, ventanas, cuartos y muebles d
 
 ## Qué trae el plano de ejemplo
 
-- Muebles con despiece en las cuatro plantas (cocina con esquinero en L, baño, dormitorio con cama y mesas de noche, estudio y taller), con materiales de la biblioteca
+- Muebles con despiece en las cuatro plantas (52 muebles de 32 tipos: cocina con esquinero en L y su aéreo en L, panel de TV, baño, dormitorio con cama con cajones y mesas de noche, estudio y taller), con materiales de la biblioteca
 - Instalación eléctrica con circuitos, tablero con su medida (para «¿Cabe?»), medidor y dos motores, uno trifásico de 3 hp con variador
 - Tubería de agua fría y caliente, drenaje, pluvial y ventilación, con cisterna, bomba y símbolos de agua
 - Flechas con nota a mano (esquinero en L, cisterna, cama y motor) y el terreno con linderos en la planta baja

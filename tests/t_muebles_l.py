@@ -53,7 +53,7 @@ with sync_playwright() as p:
     by = {x['id']: x for x in scan}
     ok('los cuatro muebles en L existen', all(i in by for i in L4), [i for i in L4 if i not in by])
     nt = sorted(x['id'] for x in scan if x.get('nt'))
-    ok('solo los muebles en L tienen una huella con rincón vacío (los demás son rectángulos o llenos)', nt == sorted(L4), nt)
+    ok('solo los muebles en L tienen una huella con rincón vacío (los demás son rectángulos o llenos)', nt == sorted(L4 + ['aereo_esquinero_l']), nt)
     for i in L4:
         x = by[i]
         ok('%s: su huella es una L de 6 esquinas, el hueco va adelante a la izquierda y no lleva rectángulo de contorno' % i, x['nv'] == 6 and x['corner'] == {'x': 'l', 'y': 'f'} and x['base'] == 'none', x)

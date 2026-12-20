@@ -1,0 +1,22 @@
+{
+ "catalogo": 1,
+ "tienda": "Nombre de la tienda",
+ "moneda": "Q",
+ "fecha": "2026-12-20",
+ "items": [
+  {
+   "nombre": "EJEMPLO Tornillo confirmat 7 × 50 (caja de 100)",
+   "precio": 45,
+   "unidad": "caja",
+   "cantidad": 100,
+   "categoria": "tornillos"
+  },
+  {
+   "nombre": "EJEMPLO Bisagra cazoleta 35 mm cierre suave",
+   "precio": 12.5,
+   "unidad": "pza",
+   "cantidad": 1,
+   "categoria": "bisagras"
+  }
+ ]
+}

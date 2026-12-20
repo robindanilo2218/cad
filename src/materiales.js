@@ -140,11 +140,15 @@ function matMerge(st,r){
     var v=Number(r.hp[n]),k=matHwKey(n);
     if(k&&isFinite(v)&&v>=0&&v<=1e6)st.hp[k]=Math.round(v*100)/100;
   });
+  if(r.hl&&typeof r.hl==="object"&&!Array.isArray(r.hl))Object.keys(r.hl).slice(0,300).forEach(function(n){
+    var k=matHwKey(n),v=matTiendaCanon(r.hl[n],MAT_TIENDAS||[]);
+    if(k&&v)st.hl[k]=v;
+  });
 }
 function matStore(){
   if(MAT_ST)return MAT_ST;
   var r=null;
-  MAT_ST={ed:{},ad:[],de:{},mon:"Q",cn:{},hp:{}};
+  MAT_ST={ed:{},ad:[],de:{},mon:"Q",cn:{},hp:{},hl:{}};
   try{r=JSON.parse(localStorage.getItem(MAT_KEY)||"null")}catch(_){r=null}
   matMerge(MAT_ST,r);
   return MAT_ST;
@@ -193,14 +197,14 @@ function matDel(id){
   st.de[id]=1;delete st.ed[id];matSave();
 }
 function matUndo(id){var st=matStore();delete st.ed[id];matSave()}
-function matResetAll(){var st=matStore();st.ed={};st.de={};st.cn={};st.hp={};matSave()}
-function matEdited(){var st=matStore();return Object.keys(st.ed).length+Object.keys(st.de).length+st.ad.length+Object.keys(st.cn).length+Object.keys(st.hp).length}
-function matExport(){var st=matStore();return JSON.stringify({materiales:1,mon:st.mon,ed:st.ed,ad:st.ad,de:st.de,cn:st.cn,hp:st.hp},null,1)}
+function matResetAll(){var st=matStore();st.ed={};st.de={};st.cn={};st.hp={};st.hl={};matSave()}
+function matEdited(){var st=matStore();return Object.keys(st.ed).length+Object.keys(st.de).length+st.ad.length+Object.keys(st.cn).length+Object.keys(st.hp).length+Object.keys(st.hl).length}
+function matExport(){var st=matStore();return JSON.stringify({materiales:1,mon:st.mon,ed:st.ed,ad:st.ad,de:st.de,cn:st.cn,hp:st.hp,hl:st.hl},null,1)}
 function matImport(txt){
   var r;
   try{r=JSON.parse(String(txt||"").trim())}catch(_){return"Eso no se lee: pega el archivo de materiales completo."}
   if(!r||typeof r!=="object"||!r.materiales)return"No parece un archivo de materiales de este editor.";
-  MAT_ST={ed:{},ad:[],de:{},mon:"Q",cn:{},hp:{}};
+  MAT_ST={ed:{},ad:[],de:{},mon:"Q",cn:{},hp:{},hl:{}};
   matMerge(MAT_ST,r);
   matSave();
   return"";
@@ -318,6 +322,45 @@ function matHwSet(n,p){
   if(!k)return;
   if(p===""||p==null){delete st.hp[k]}
   else{p=Number(p);if(!isFinite(p)||p<0)return;st.hp[k]=Math.round(Math.min(p,1e6)*100)/100}
+  matSave();
+}
+
+/* ---------- la tienda donde compras un herraje o un tornillo (por nombre, como su precio) ----------
+   La que escribiste; si no escribiste ninguna y el precio sale de la biblioteca (el catálogo es de Maderas San Miguel), esa; si no, ninguna. */
+var MAT_TIENDAS=["Maderas San Miguel","CELASA","Novex","EPA","Cemaco"];
+/* la tienda escrita como la conocemos: sin espacios de más, de 30 letras como mucho y con la escritura de la que ya existe (novex → Novex) */
+function matTiendaCanon(t,L){
+  var i,k;
+  t=simStr(String(t==null?"":t).replace(/\s+/g," "),30).replace(/^ | $/g,"");if(!t)return"";
+  for(i=0;i<L.length;i++)if(L[i].toLowerCase()===t.toLowerCase())return L[i];
+  k=matNorm(t).replace(/[^a-z0-9]/g,"");
+  if(k==="sanmiguel"||k==="maderassanmiguel"||k==="maderasanmiguel")return MAT_TIENDAS[0];     // «San Miguel» es la misma tienda que «Maderas San Miguel»
+  return t;
+}
+function matHwStoreOwn(n){var st=matStore();return st.hl.hasOwnProperty(matHwKey(n))}
+function matHwStore(x){
+  var st=matStore(),k=matHwKey(x.n),it;
+  if(st.hl.hasOwnProperty(k))return st.hl[k];
+  if(st.hp.hasOwnProperty(k))return"";
+  it=x.lib?matGet(x.lib):null;
+  if(it&&it.p>0)return MAT_TIENDAS[0];
+  if(/^bisagra/.test(k)){it=matGet("her-bisagra");if(it&&it.p>0)return MAT_TIENDAS[0]}
+  return"";
+}
+/* las tiendas que conoce: las de siempre, las de tus catálogos y las que has escrito (sin repetir aunque cambien las mayúsculas) */
+function matTiendas(){
+  var st=matStore(),out=MAT_TIENDAS.slice();
+  function add(v){var i;for(i=0;i<out.length;i++)if(out[i].toLowerCase()===v.toLowerCase())return;out.push(v)}
+  Object.keys(st.hl).forEach(function(k){add(st.hl[k])});
+  if(typeof catList==="function")catList().forEach(function(c){add(c.tienda)});      // y las de los catálogos
+  return out;
+}
+function matHwSetStore(n,t){
+  var st=matStore(),k=matHwKey(n);
+  if(!k)return;
+  t=matTiendaCanon(t,matTiendas());
+  if(t)st.hl[k]=t;
+  else delete st.hl[k];
   matSave();
 }
 

@@ -65,6 +65,17 @@ self.addEventListener("fetch", function (e) {
   if (url.origin !== self.location.origin) return;
   if (req.mode === "navigate") { e.respondWith(pagina()); return; }
   if (/\/sw\.js$/.test(url.pathname)) return;
+  /* los catálogos de las tiendas (carpeta «catalogos»): primero la red, así llegan los precios nuevos; sin internet, la última copia */
+  if (/\/catalogos\//.test(url.pathname)) {
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(function (r) {
+      if (r && r.ok && r.type === "basic") {
+        var copia = r.clone();
+        caches.open(CACHE).then(function (ca) { ca.put(req, copia); });
+      }
+      return r;
+    }).catch(function () { return caches.match(req, { ignoreSearch: true }); }));
+    return;
+  }
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (c) {
       return c || fetch(req).then(function (r) {

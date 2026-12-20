@@ -234,6 +234,7 @@ function matMgrView(root){
     more.textContent=items.length>MAXV?"Hay "+(items.length-MAXV)+" más: escribe arriba para buscar.":(items.length?"":"Ninguno con eso.");
   }
   q.addEventListener("input",function(){st.q=q.value;draw()});
+  body.appendChild(h("div",{class:"sdrow"},[mkBtn("Catálogos de tiendas","on",function(){sdGo(catMgrView)},"Listas de productos y precios de cada tienda (San Miguel, CELASA, Novex, EPA…): subirlas, buscar y usar el precio")]));
   body.appendChild(chips);body.appendChild(q);body.appendChild(list);body.appendChild(more);
   var row=h("div",{class:"sdrow"});
   row.appendChild(mkBtn("＋ Material nuevo","on",function(){matEditSheet(null,st.t||"mel",draw)}));

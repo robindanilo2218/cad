@@ -26,25 +26,26 @@ var SIM_GEO={
     "Fondo de cajón":["yxz","e+13","0","z+h+i*(hf+h)+(hf-hc-ef)/2"]}},
   torre_horno:{g:{"Lateral":["zyx","i*(an-e)","0","z"],"Base":["xyz","e","0","z"],"Tapa":["xyz","e","0","al-e"],"Divisor fijo":["xyz","e","0","z+e+hb+i*e+(i>=1)*hm+(i>=2)*hw"],
     "Zócalo":["xzy","0","50","0"],"Fondo":["zxy","0","fo-ef","z"],"Puerta de abajo":["zxy","h","-e","z+h/2",1],"Puerta de arriba":["zxy","h","-e","al-h/2-hps",1]}},
-  ropero:{g:{"Lateral":["zyx","i*(an-e)","0","0"],"Tapa":["xyz","e","0","al-e"],"Base":["xyz","e","0","0"],"Divisor":["zyx","(an-e)/2","0","e"],
-    "Repisa":["xyz","e+1","20","e+(i+1)*(al-2*e-nr*e)/(nr+1)+i*e"],"Fondo":["zxy","0","fo-ef","0"],"Puerta":["zxy",GXD,"-e","h/2",1]}},
-  cajonera:{p:[["hf","Alto del frente del cajón","l","(al-(nc+1)*h)/nc"]],g:{"Lateral":["zyx","i*(an-e)","0","0"],"Tapa":["xyz","0","0","al-e"],"Base":["xyz","e","0","0"],
-    "Fondo":["zxy","0","fo-ef","0"],"Frente de cajón":["xzy","h","-e","h+i*(hf+h)",1],
-    "Costado de cajón":["yzx","e+13+(i-2*floor(i/2))*(an-2*e-26-ec)","0","h+floor(i/2)*(hf+h)+(hf-hc+ef)/2"],
-    "Frente y trasera de caja":["xzy","e+13+ec","(i-2*floor(i/2))*(cr-ec)","h+floor(i/2)*(hf+h)+(hf-hc+ef)/2"],
-    "Fondo de cajón":["yxz","e+13","0","h+i*(hf+h)+(hf-hc-ef)/2"]}},
-  librero:{g:{"Lateral":["zyx","i*(an-e)","0","0"],"Tapa y base":["xyz","e","0","i*(al-e)"],"Entrepaño":["xyz","e+1","10","e+(i+1)*(al-2*e-ne*e)/(ne+1)+i*e"],"Fondo":["zxy","0","fo-ef","0"]}},
+  ropero:{g:{"Lateral":["zyx","i*(an-e)","0","z"],"Tapa":["xyz","e","0","al-e"],"Base":["xyz","e","0","z"],"Divisor":["zyx","(an-e)/2","0","z+e"],
+    "Repisa":["xyz","e+1","20","z+e+(i+1)*(al-z-2*e-nr*e)/(nr+1)+i*e"],"Zócalo":["xzy","0","50","0"],"Fondo":["zxy","0","fo-ef","z"],"Puerta":["zxy",GXD,"-e","z+h/2",1]}},
+  cajonera:{p:[["hf","Alto del frente del cajón","l","(al-z-(nc+1)*h)/nc"]],g:{"Lateral":["zyx","i*(an-e)","0","z"],"Tapa":["xyz","0","0","al-e"],"Base":["xyz","e","0","z"],
+    "Zócalo":["xzy","0","50","0"],"Fondo":["zxy","0","fo-ef","z"],"Frente de cajón":["xzy","h","-e","z+h+i*(hf+h)",1],
+    "Costado de cajón":["yzx","e+13+(i-2*floor(i/2))*(an-2*e-26-ec)","0","z+h+floor(i/2)*(hf+h)+(hf-hc+ef)/2"],
+    "Frente y trasera de caja":["xzy","e+13+ec","(i-2*floor(i/2))*(cr-ec)","z+h+floor(i/2)*(hf+h)+(hf-hc+ef)/2"],
+    "Fondo de cajón":["yxz","e+13","0","z+h+i*(hf+h)+(hf-hc-ef)/2"]}},
+  librero:{g:{"Lateral":["zyx","i*(an-e)","0","z"],"Tapa y base":["xyz","e","0","z+i*(al-z-e)"],"Entrepaño":["xyz","e+1","10","z+e+(i+1)*(al-z-2*e-ne*e)/(ne+1)+i*e"],
+    "Zócalo":["xzy","0","50","0"],"Fondo":["zxy","0","fo-ef","z"]}},
   mesa:{g:{"Tapa":["xyz","0","0","al-et"],"Pata":["zxy","50+(i-2*floor(i/2))*(an-ep-100)","50+floor(i/2)*(fo-ep-100)","0"],
     "Travesaño largo":["xzy","50+ep","50+i*(fo-ep-100)+(ep-er)/2","al-et-80"],"Travesaño corto":["yzx","50+(ep-er)/2+i*(an-ep-100)","50+ep","al-et-80"]}},
-  mesa_noche:{g:{"Lateral":["zyx","i*(an-e)","0","z"],"Tapa":["xyz","0","0","al-e"],"Base":["xyz","e","0","z"],"Fondo":["zxy","0","fo-ef","z"],
+  mesa_noche:{g:{"Zócalo":["xzy","0","50","0"],"Lateral":["zyx","i*(an-e)","0","z"],"Tapa":["xyz","0","0","al-e"],"Base":["xyz","e","0","z"],"Fondo":["zxy","0","fo-ef","z"],
     "Frente de cajón":["xzy","e+h","0","al-e-h-hf-i*(hf+h)",1],
     "Costado de cajón":["yzx","e+13+(i-2*floor(i/2))*(an-2*e-26-ec)","e","al-e-h-hf-floor(i/2)*(hf+h)+(hf-hc+ef)/2"],
     "Frente y trasera de caja":["xzy","e+13+ec","e+(i-2*floor(i/2))*(cr-ec)","al-e-h-hf-floor(i/2)*(hf+h)+(hf-hc+ef)/2"],
     "Fondo de cajón":["yxz","e+13","e","al-e-h-hf-i*(hf+h)+(hf-hc-ef)/2"]}},
   escritorio:{g:{"Tapa":["xyz","0","0","al-et"],"Lateral":["zyx","rt+i*(an-2*rt-e)","20","0"],"Faldón trasero":["xzy","e","fo-rt","al-et-hf"]}},
-  mueble_tv:{g:{"Lateral":["zyx","i*(an-e)","0","z"],"Tapa":["xyz","0","0","al-e"],"Base":["xyz","e","0","z"],
+  mueble_tv:{g:{"Zócalo":["xzy","0","50","0"],"Lateral":["zyx","i*(an-e)","0","z"],"Tapa":["xyz","0","0","al-e"],"Base":["xyz","e","0","z"],
     "Divisor vertical":["zyx","e+(i+1)*(an-2*e-nd*e)/(nd+1)+i*e","0","z+e"],"Fondo":["zxy","0","fo-ef","z"],"Puerta":["zxy",GXD,"-e","z+h/2",1]}},
-  mueble_bano:{g:{"Lateral":["zyx","i*(an-e)","0","z"],"Base":["xyz","e","0","z"],"Travesaño del frente":["xyz","e","0","al-e"],"Travesaño de atrás":["xyz","e","fo-ef-80","al-e"],
+  mueble_bano:{g:{"Zócalo":["xzy","0","50","0"],"Lateral":["zyx","i*(an-e)","0","z"],"Base":["xyz","e","0","z"],"Travesaño del frente":["xyz","e","0","al-e"],"Travesaño de atrás":["xyz","e","fo-ef-80","al-e"],
     "Repisa":["xyz","e+1","20","z+e+(i+1)*(al-z-2*e-nr*e)/(nr+1)+i*e"],"Fondo":["zxy","0","fo-ef","z"],"Puerta":["zxy",GXD,"-e","z+h/2",1]}},
   tablero:{g:{"Tablero":["xyz","0","0","0"]}}
 };
@@ -291,21 +292,21 @@ simModulo({id:"aereo_esquinero_l",n:"Aéreo esquinero en L (dos puertas)",cat:"C
 /* el rincón ciego: un mueble de 90 con la puerta de un solo lado (la otra mitad queda detrás del mueble de la esquina); adentro va el herraje de esquina */
 simModulo({id:"bajo_rincon_ciego",n:"Bajo de rincón ciego (con herraje de esquina)",cat:"Cocina",ancho:.9,fondo:.58,alto:.86,
   gen:{z:100,tapa:"trav",zonas:[{t:"h"}],
-    pa:[["h","Holgura de la puerta","l","3"],["wp","Ancho de la puerta","l","450"]],
+    pa:[["h","Holgura de la puerta","l","3"],["wp","Ancho de la puerta","l","min(450,an-200)"]],
     pz:[simDzZ("Puerta","1","al-z-h","wp-2*h","e","mel",2,2,"Canto en los cuatro lados",{o:"zxy",x:"h",y:"-e",z:"z+h/2",fr:1,ct:"g",bs:simBisF("al-z-h")}),
       simDzZ("Frente fijo del lado ciego","1","al-z-h","an-wp-h","e","mel",2,2,"Va fijo: lo tapa el mueble de la esquina",{o:"zxy",x:"wp",y:"-e",z:"z+h/2",fr:1,ct:"g"})],
     hw:[["Bisagras",simBisF("al-z-h")],["Jaladeras","1"],["Herraje de esquina extraíble","1","pza","Carrusel o Magic Corner: elígelo antes de cortar, define el ancho de la puerta"]]}});
 /* ---------- CLOSET ---------- */
 simModulo({id:"closet_colgador",n:"Módulo colgador (barra para ropa)",cat:"Closet",ancho:.8,fondo:.55,alto:2.2,
-  gen:{z:0,tapa:"tapa",zonas:[{t:"h",r:1}],hw:[["Barra para colgar ropa","1","pza","Cortarla al ancho interior"],["Soportes de la barra","2"]]}});
+  gen:{z:100,tapa:"tapa",zonas:[{t:"h",r:1}],hw:[["Barra para colgar ropa","1","pza","Cortarla al ancho interior"],["Soportes de la barra","2"]]}});
 simModulo({id:"closet_repisas",n:"Módulo de repisas (para ropa doblada)",cat:"Closet",ancho:.6,fondo:.5,alto:2.2,
-  gen:{z:0,tapa:"tapa",zonas:[{t:"h",r:7}]}});
+  gen:{z:100,tapa:"tapa",zonas:[{t:"h",r:7}]}});
 simModulo({id:"closet_cajones",n:"Módulo de cajones para closet",cat:"Closet",ancho:.8,fondo:.55,alto:1,
   gen:{z:100,tapa:"tapa",zonas:[{t:"c",n:4,hc:"hf-50"}]}});
 simModulo({id:"zapatero_puertas",n:"Zapatero con puertas",cat:"Closet",ancho:.8,fondo:.3,alto:1.1,
   gen:{z:60,tapa:"tapa",zonas:[{t:"p",n:2,r:4}]}});
 simModulo({id:"zapatero_abierto",n:"Zapatero abierto",cat:"Closet",ancho:.8,fondo:.3,alto:.9,
-  gen:{z:0,tapa:"tapa",zonas:[{t:"h",r:4}]}});
+  gen:{z:60,tapa:"tapa",zonas:[{t:"h",r:4}]}});
 simModulo({id:"maletero",n:"Maletero (sobre el closet)",cat:"Closet",ancho:1.2,fondo:.55,alto:.6,col:1,
   gen:{z:0,col:1,tapa:"tapa",zonas:[{t:"p",n:"si(an>800,3,2)",r:1}]}});
 /* el closet combinado: a un lado el colgador y al otro cajones y repisas, con el maletero arriba. Un divisor central parte el mueble y el frente se parte en la mitad del divisor */
@@ -342,7 +343,7 @@ simModulo({id:"closet_combinado",n:"Closet combinado (colgador, cajones y malete
       simDzH("Soportes de repisa","nr*4"),simDzH("Patas niveladoras","si(z>0,6,0)")],
     materiales:[SIM_M18,SIM_M6,{k:"caja",n:"Tablero de la caja del cajón",h:[2440,1220]}]}}});
 simModulo({id:"closet_pantalonero",n:"Pantalonero extraíble (con puerta)",cat:"Closet",ancho:.5,fondo:.55,alto:1.2,
-  gen:{z:0,tapa:"tapa",zonas:[{t:"p",n:1}],hw:[["Pantalonero extraíble de barras","1","pza","Con sus guías; mide el hueco antes de comprarlo: ancho interior de 400 a 450"]]}});
+  gen:{z:100,tapa:"tapa",zonas:[{t:"p",n:1}],hw:[["Pantalonero extraíble de barras","1","pza","Con sus guías; mide el hueco antes de comprarlo: ancho interior de 400 a 450"]]}});
 /* ---------- DORMITORIO ---------- */
 simModulo({id:"comoda",n:"Cómoda",cat:"Dormitorio",ancho:1,fondo:.45,alto:.9,
   gen:{z:80,tapa:"tapa",zonas:[{t:"c",n:4,hc:"hf-50"}]}});
@@ -367,7 +368,7 @@ simModulo({id:"cabecera",n:"Cabecera de cama",cat:"Dormitorio",ancho:1.5,fondo:.
 simModulo({id:"tocador",n:"Tocador con cajón",cat:"Dormitorio",ancho:1,fondo:.45,alto:.75,
   gen:{z:560,legs:true,tapa:"tapa",fondo:false,zonas:[{t:"c",n:1,hc:"hf-40"}]}});
 simModulo({id:"baul",n:"Baúl o banca con tapa",cat:"Dormitorio",ancho:1,fondo:.4,alto:.45,
-  gen:{z:0,tapa:"",base:true,lid:{n:"Tapa del baúl",nt:"Con bisagras de piano"},zonas:[{t:"h"}],
+  gen:{z:60,tapa:"",base:true,lid:{n:"Tapa del baúl",nt:"Con bisagras de piano"},zonas:[{t:"h"}],
     hw:[["Bisagra de piano","1","pza","Del largo de la tapa"],["Soporte de la tapa (par)","1","par"]]}});
 /* la cama de plataforma con cajones al pie: los cajones salen por el pie de la cama y el tablero del colchón va encima de todo */
 simModulo({id:"cama_cajones",n:"Cama con cajones al pie (base de plataforma)",cat:"Dormitorio",ancho:1.4,fondo:1.9,alto:.4,
@@ -435,9 +436,9 @@ simModulo({id:"aparador",n:"Aparador o buffet",cat:"Sala y comedor",ancho:1.6,fo
 simModulo({id:"vitrina",n:"Vitrina",cat:"Sala y comedor",ancho:.9,fondo:.4,alto:1.8,
   gen:{z:80,tapa:"tapa",zonas:[{t:"p",n:2,hz:600},{t:"v",n:2,r:3}]}});
 simModulo({id:"estanteria",n:"Estantería abierta (exhibición)",cat:"Sala y comedor",ancho:1,fondo:.4,alto:2,
-  gen:{z:0,tapa:"tapa",zonas:[{t:"h",r:5}]}});
+  gen:{z:80,tapa:"tapa",zonas:[{t:"h",r:5}]}});
 simModulo({id:"banca_entrada",n:"Banca de entrada (con zapatera)",cat:"Sala y comedor",ancho:1,fondo:.35,alto:.45,
-  gen:{z:0,tapa:"",base:true,lid:{n:"Asiento"},zonas:[{t:"h",r:1}]}});
+  gen:{z:60,tapa:"",base:true,lid:{n:"Asiento"},zonas:[{t:"h",r:1}]}});
 simModulo({id:"consola",n:"Consola de entrada",cat:"Sala y comedor",ancho:1,fondo:.3,alto:.8,
   dz:function(){return{
     param:[simDzP("e","Espesor del tablero","l","18"),simDzP("er","Alto de los travesaños","l","80")],
@@ -570,15 +571,16 @@ simModulo({id:"escritorio_l_cajonera",n:"Escritorio L con gavetas",cat:"Oficina"
 /* ---------- COMERCIO ---------- */
 simModulo({id:"mostrador",n:"Mostrador de atención",cat:"Comercio",ancho:1.5,fondo:.6,alto:1.05,
   dz:function(){return{
-    param:[simDzP("et","Espesor de las tapas","l","30"),simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("hm","Alto de la tapa de trabajo","l","750"),simDzP("vu","Fondo de la tapa alta","l","250")],
+    param:[simDzP("et","Espesor de las tapas","l","30"),simDzP("e","Espesor del tablero","l","18"),simDzP("ef","Espesor de la trasera","l","3"),simDzP("hm","Alto de la tapa de trabajo","l","750"),simDzP("vu","Fondo de la tapa alta","l","250"),simDzP("z","Altura del zócalo","l","100")],
     piezas:[
       simDzZ("Tapa alta (atención)","1","an","vu","et","tab",2,2,"El cliente se apoya aquí",{o:"xyz",x:"0",y:"0",z:"al-et",ct:"g"}),
       simDzZ("Tapa baja (trabajo)","1","an-2*e","fo-vu-ef","et","tab",2,2,"",{o:"xyz",x:"e",y:"vu",z:"hm-et",ct:"g"}),
-      simDzZ("Lateral","2","al-et","fo-ef","e","mel",1,0,"",{o:"zyx",x:"i*(an-e)",y:"0",z:"0"}),
-      simDzZ("Panel del frente","1","al-et","an-2*e","e","mel",1,0,"",{o:"zxy",x:"e",y:"0",z:"0"}),
-      simDzZ("Fondo","1","hm-et","an","ef","mdf",0,0,"",{o:"zxy",x:"0",y:"fo-ef",z:"0"}),
+      simDzZ("Lateral","2","al-et-z","fo-ef","e","mel",1,0,"",{o:"zyx",x:"i*(an-e)",y:"0",z:"z"}),
+      simDzZ("Panel del frente","1","al-et-z","an-2*e","e","mel",1,0,"",{o:"zxy",x:"e",y:"0",z:"z"}),
+      simDzZ("Fondo","1","hm-et-z","an","ef","mdf",0,0,"",{o:"zxy",x:"0",y:"fo-ef",z:"z"}),
+      simDzZ("Zócalo","si(z>0,1,0)","an","z","e","mel",1,0,"",{o:"xzy",x:"0",y:"50",z:"0"}),
       simDzZ("Repisa de trabajo","1","an-2*e-2","fo-vu-ef-20","e","mel",1,0,"",{o:"xyz",x:"e+1",y:"vu+10",z:"250"})],
-    herrajes:[simDzH("Patas niveladoras","4"),simDzH("Pasacables","1")],
+    herrajes:[simDzH("Patas niveladoras","si(z>0,si(an>900,6,4),0)"),simDzH("Pasacables","1")],
     materiales:[{k:"tab",n:"Tablero de las tapas",h:[2440,1220]},SIM_M18,SIM_M6]}}});
 
 /* ---------- PUERTAS Y MARCOS ----------

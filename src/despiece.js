@@ -516,6 +516,7 @@ function dzBuy(G){
   G.hw.forEach(function(x){
     var p=matHwPrice(x),qb=(x.u==="pza"||x.u==="par")?Math.ceil(x.q-1e-9):x.q;
     add("hw",x.n+" — "+x.q+" "+x.u,x.q,x.u,p,qb,x.n);
+    lines[lines.length-1].st=matHwStore(x);lines[lines.length-1].sx=matHwStoreOwn(x.n)?1:0;
   });
   return{lines:lines,tot:Math.round(tot*100)/100,miss:miss};
 }
@@ -523,12 +524,27 @@ function dzBuy(G){
 function dzBuyPrice(l){
   if(!(l.p>0))return"";
   var qb=Math.round(l.t/l.p*100)/100;
-  return" — "+(qb===1?matQ(l.t):qb+" × "+matQ(l.p)+" = "+matQ(l.t));
+  return" — "+(qb===1?matQ(l.t):qb+" × "+matQ(l.p)+" = "+matQ(l.t))+(l.sx&&l.st?" · "+l.st:"");
+}
+/* cuánto se compra en cada tienda: solo sale si escribiste la tienda de algún herraje; las láminas y el canto son del catálogo (Maderas San Miguel) y lo que no tiene tienda va aparte */
+function dzBuyStores(B){
+  var by={},nm={},ord=[],any=false;
+  B.lines.forEach(function(l){
+    if(l.info||!(l.t>0))return;
+    var n=l.k==="hw"?(l.st||""):MAT_TIENDAS[0],k="k:"+n.toLowerCase();
+    if(l.sx)any=true;
+    if(!by.hasOwnProperty(k)){by[k]=0;nm[k]=n;ord.push(k)}
+    by[k]+=l.t;
+  });
+  if(!any||ord.length<2)return"";
+  ord.sort(function(a,b){return((nm[a]===""?1:0)-(nm[b]===""?1:0))||by[b]-by[a]||nm[a].localeCompare(nm[b])});
+  return"Por tienda: "+ord.map(function(k){return(nm[k]||"Sin tienda")+" "+matQ(Math.round(by[k]*100)/100)}).join(" · ");
 }
 function dzBuyTxt(B){
   var L=[];
   B.lines.forEach(function(l){if(l.k==="hw"&&!(l.p>0))return;L.push("• "+l.s+dzBuyPrice(l))});
   L.push("Total aproximado: "+matQ(B.tot)+(B.miss.length?" (sin precio: "+B.miss.join(", ")+")":""));
+  var ts=dzBuyStores(B);if(ts)L.push(ts);
   return L;
 }
 function dzText(title,G){

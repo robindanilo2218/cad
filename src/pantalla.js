@@ -9,19 +9,19 @@
    · Abanico: mantener presionado medio segundo un punto vacío (dedo o lápiz) abre un círculo de opciones alrededor del dedo:
      Atrás, Mover, las 4 herramientas que más se usan y Solo plano. Se puede soltar encima de una (deslizando sin levantar el
      dedo) o levantar el dedo y tocar la que se quiera. Las herramientas de poner (toma, luz…) ponen la pieza justo ahí. */
-var PANK=KEY+"-pantalla",PAN={solo:0,cp:null,min:0,fan:[],tip:0,tipSolo:0,dock:null,tipD:0},panBusyOn=false;
+var PANK=KEY+"-pantalla",PAN={solo:0,cp:null,min:0,fan:[],tip:0,tipSolo:0,dock:null,tipD:0,q:1},panBusyOn=false;
 function panLoad(){
   try{
     var o=JSON.parse(localStorage.getItem(PANK)||"{}");
     if(o&&typeof o==="object"){
       PAN.solo=o.solo?1:0;PAN.cp=(o.cp===0||o.cp===1)?o.cp:null;PAN.min=o.min?1:0;
-      PAN.tip=o.tip?1:0;PAN.tipSolo=Math.min(2,+o.tipSolo||0);PAN.dock=(o.dock===0||o.dock===1)?o.dock:null;PAN.tipD=Math.min(2,+o.tipD||0);
+      PAN.tip=o.tip?1:0;PAN.tipSolo=Math.min(2,+o.tipSolo||0);PAN.dock=(o.dock===0||o.dock===1)?o.dock:null;PAN.tipD=Math.min(2,+o.tipD||0);PAN.q=o.q===0?0:1;
       if(Array.isArray(o.fan))PAN.fan=o.fan.filter(fanOk).slice(0,6);
     }
   }catch(_){}
 }
 function panSave(){
-  try{localStorage.setItem(PANK,JSON.stringify({solo:PAN.solo,cp:PAN.cp,min:PAN.min,fan:PAN.fan,tip:PAN.tip,tipSolo:PAN.tipSolo,dock:PAN.dock,tipD:PAN.tipD}))}catch(_){}
+  try{localStorage.setItem(PANK,JSON.stringify({solo:PAN.solo,cp:PAN.cp,min:PAN.min,fan:PAN.fan,tip:PAN.tip,tipSolo:PAN.tipSolo,dock:PAN.dock,tipD:PAN.tipD,q:PAN.q}))}catch(_){}
 }
 function panCompact(){
   if(PAN.cp!==null)return !!PAN.cp;
@@ -256,7 +256,7 @@ function fanPick(it){
   if(k==="undo"){if(!it.off)undo();return}
   if(k==="bars"){soloSet(!PAN.solo);return}
   if(k==="select"){setTool("select");return}
-  setTool(k);
+  dkqVia(1);setTool(k);
   if(FAN_PON[k]||SYMX[k]){
     var o=addSym(k,snapTo(p.x,5),snapTo(p.y,5));
     commit();setTool("select");selectObj({kind:"sym",id:o.id});

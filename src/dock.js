@@ -7,6 +7,7 @@
    · Tocar el plano la baja sola, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo.
    · Arriba: otra píldora opaca con Atrás, Adelante, Hojas, Lista y «Guardar y abrir» (las hojas salen deslizando hacia abajo).
      «Guardar y abrir» es una sola ventana con todo lo de guardar, abrir, PDF, imprimir y compartir: aquí ya no hay menú largo ⋯.
+   A la derecha del engranaje van la flecha de seleccionar (siempre primera) y los botones que más usas, en orden de uso reciente e importancia (atajos.js).
    Cada cosa sale en un solo lugar: la columna de botones de la derecha (zoom, 0,0, cuadrícula, candado) no se ve aquí, está en el engranaje;
    solo se asoma el 0,0 cuando te sales de la hoja. Los botones de siempre (barra de arriba y herramientas de abajo) quedan para las pantallas anchas
    y se pueden volver a poner en Ajustes › Pantalla. */
@@ -185,16 +186,19 @@ function dkBtn(it){
   if(id)b.setAttribute("data-tool",id);
   if(it.on)b._on=it.on;
   b.addEventListener("click",function(){
+    var q=b.classList.contains("dq");       // ¿es un atajo (junto al engranaje) y no un botón de la tira?
     if(it.kind==="a"){
+      DKQ.via=0;dkqUse(dkqId(it),q?1:1.25);
       it.fn();
       if(it.keep)dockSync();else dockLevel(0);
       return;
     }
-    if(it.kind==="t"&&it.k==="mas"){openPalette();dockLevel(0);return}
-    if(TOOL===id&&id!=="select"){setTool("select");return}
+    if(it.kind==="t"&&it.k==="mas"){DKQ.via=0;openPalette();dockLevel(0);return}
+    if(TOOL===id&&id!=="select"){DKQ.via=0;setTool("select");return}
     if(it.kind==="p")pipeArm(it.k);
     else if(it.kind==="o")objArm(it.k);
     else setTool(it.k);
+    if(q&&DK.lv===0)dockLevel(1);           // desde un atajo: la píldora se ve fuerte para ver cuál quedó en uso
   });
   return b;
 }
@@ -247,6 +251,8 @@ function dockBuild(){
     dock.appendChild(b);
     dkData(c.k).forEach(function(sec){sec.forEach(function(it){var id=dkToolId(it);if(id&&!DKMAP[id])DKMAP[id]=c.k})});
   });
+  var qsep=h("i",{class:"dsep dqs"}),qbox=h("div",{id:"dockQ"});
+  qsep.hidden=true;dock.appendChild(qsep);dock.appendChild(qbox);      // a la derecha del engranaje: la flecha de seleccionar y los atajos
   chip.addEventListener("click",function(){setTool("select")});
   wrap.appendChild(chip);wrap.appendChild(strip);wrap.appendChild(dock);vp.appendChild(wrap);
   /* arriba: Atrás, Adelante, Hojas, Lista y menú */
@@ -265,7 +271,8 @@ function dockBuild(){
   var tl=tb("dtL","Lista de materiales",dkSvg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')+'<b>0</b>',function(){showTab("list")});
   tb("dtA","Guardar y abrir: versiones, archivo, abrir, PDF, imprimir y compartir",dkSvg(DKI.sav),function(){openArchivo()});
   vp.appendChild(tp);
-  DKEL={wrap:wrap,strip:strip,dock:dock,chip:chip,top:tp};
+  DKEL={wrap:wrap,strip:strip,dock:dock,chip:chip,top:tp,q:qbox,qs:qsep};
+  dkqInit();
   layBadge();                      // la cifra de capas ocultas o bloqueadas ya sale en el botón de arriba
   if(window.MutationObserver)try{var lp=$("layers");if(lp)new MutationObserver(dkCapas).observe(lp,{attributes:true,attributeFilter:["hidden"]})}catch(_){}
   dkGest(dock,function(dir,t){
@@ -349,6 +356,8 @@ function dockSync(){
   if(bd)$("dtL").querySelector("b").textContent=bd.textContent;
   $("dtH").classList.toggle("on",on&&!!DK.top);
   dkCapas();dkPlan();
+  if(on){if(DKQ.dirty||DKQ.w!==DKEL.wrap.clientWidth)dkqRender();else dkqMark()}
+  else if(DKQ.cap||DKEL.q.firstChild){DKEL.q.textContent="";DKEL.qs.hidden=true;DKQ.cap=0;DKQ.dirty=1}     // con otras barras no hay atajos
   if(vp)vp.style.setProperty("--dkh",(on?DKEL.wrap.offsetHeight:0)+"px");
 }
 /* el aviso de cómo se usa, las primeras veces */

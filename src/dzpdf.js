@@ -46,6 +46,8 @@ function dzpBuild(G,title){
   if(BY.tot>0){
     var ts=wrapW("Total aproximado: "+matQ(BY.tot)+(BY.miss.length?" (sin precio: "+BY.miss.join(", ")+")":""),17.5,W);
     ensure(ts.length*24+8);add({t:"sl",lines:ts,b:1},ts.length*24+8);
+    var tt=dzBuyStores(BY);
+    if(tt){var ss=wrapW(tt,16,W);ensure(ss.length*22+4);add({t:"sl",lines:ss},ss.length*22+4)}
   }
   if(G.hw.length){
     var hs=wrapW("• Herrajes: "+G.hw.length+(G.hw.length===1?" tipo":" tipos")+" (al final de la lista)",16,W);

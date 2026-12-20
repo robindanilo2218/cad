@@ -125,7 +125,7 @@ with sync_playwright() as p:
 
     # ---------- los 15 módulos con despiece
     ids = api("window.__plano.simTpl()")
-    esperado = {'gabinete_bajo': 9, 'gabinete_aereo': 8, 'gabinete_alto': 12, 'gabinete_fregadero': 9, 'gabinete_cajones': 25, 'torre_horno': 11, 'ropero': 12, 'cajonera': 23, 'librero': 9, 'mesa': 9, 'mesa_noche': 11, 'escritorio': 4, 'mueble_tv': 7, 'mueble_bano': 8, 'tablero': 1}
+    esperado = {'gabinete_bajo': 9, 'gabinete_aereo': 8, 'gabinete_alto': 12, 'gabinete_fregadero': 9, 'gabinete_cajones': 25, 'torre_horno': 11, 'ropero': 13, 'cajonera': 24, 'librero': 10, 'mesa': 9, 'mesa_noche': 12, 'escritorio': 4, 'mueble_tv': 8, 'mueble_bano': 9, 'tablero': 1}
     ok('los 15 módulos de siempre siguen en la paleta (y hay más)', all(k in ids for k in esperado), [k for k in esperado if k not in ids])
     R = api("""ids=>ids.map(function(id){
       var d=window.__plano.simTemplate(id),out={id:id,errs:[],n:0,bad:[],bis:0,w:[]};
