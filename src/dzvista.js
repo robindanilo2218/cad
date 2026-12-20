@@ -589,6 +589,7 @@ function dzEditor(root,ctx){
     delete W.despiece;edited();ctx.refreshTab();
   });
   rm.appendChild(rb);box.appendChild(rm);
+  palMount(root,W,D,ctx);                  // la paleta de piezas, abajo (paleta.js)
 }
 /* las medidas con las que se prueba el despiece en el editor (mm) */
 function dzPvDims(W){

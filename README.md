@@ -360,6 +360,22 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Paleta de piezas
+
+- En la pestaña «Despiece» del editor, abajo, hay una barra con cinco tipos de pieza: «Caja», «Interior», «Frentes», «Cajones» y «Otras» (`src/paleta.js`)
+- Toca un tipo, o deslízalo hacia arriba, y salen sus variantes con el tamaño en palabras; hacia abajo o «Cerrar» la esconde
+- Caja: caja completa (dos laterales, base, tapa y fondo de una vez), laterales, laterales sobre zócalo, base, tapa, divisor, travesaño del frente y de atrás, zócalo y fondo
+- Interior: repisa regulable (con juego y soportes), repisa fija y repisas de 2 o 3 repartidas a la misma distancia
+- Frentes: una puerta, o puertas de 1 o 2 según el ancho, con sus bisagras y jaladeras; Cajones: de 2, 3 o 4, cada uno con su frente, caja y fondo, con correderas y jaladeras; frente de cajón suelto
+- Otras: tablero libre y panel de costado, para cambiarles las medidas
+- Tocar una agrega la pieza ya puesta en el mueble (orientación y lugar), con su canto y su material, y se abre sola para editarla; las medidas son fórmulas del ancho, fondo y alto, así que si cambias el mueble la pieza se acomoda
+- Lo que la pieza necesita se agrega solo si falta: espesor, trasera, zócalo, holgura, puertas o cajones, los materiales (melamina, MDF del fondo, tablero de la caja del cajón) y los herrajes, que se suman a los que ya hay
+- La tornillería sale sola de donde se tocan las piezas, y «Deshacer» quita lo último que se agregó
+- En un despiece nuevo, la «Pieza» de ejemplo se cambia por la primera que agregues; hay tope de piezas, parámetros, materiales y herrajes, y avisa cuando se llena
+- Prueba: `tests/t_paleta.py`
+
+---
+
 ## Muebles en L
 
 - Escritorio en L (con paneles), mesa o escritorio en L con patas, escritorio en L con cajonera (gavetas) y bajo esquinero de cocina en L con dos puertas: cada uno con su despiece, sus seis vistas, su tornillería y su lista para comprar
@@ -882,7 +898,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
-- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia); `tests/t_rcoord.py`, las coordenadas del recorrido (vueltas, cajas, registros, techo, piso y pared, la tabla en Medidas y en el CSV); `tests/t_unifilar.py`, el diagrama unifilar (la cadena del servicio, los circuitos, tocar para editar, dos tableros, el PDF y la impresión); `tests/t_capasy.py`, las capas propias y la capa activa (crear, nombrar, activar, «Aquí», «Solo», ocultar y bloquear, copias, guardado por aparato); `tests/t_entrehojas.py`, las piezas compartidas entre hojas (la referencia tenue, tocarla, que no se cuente doble, PDF, copiar y borrar hoja)
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas; `tests/t_techo.py`, el techo a una y a dos aguas (alto de cada punto, volumen, pintura, ventanas, bajadas y tubo del recorrido, luces, «¿cabe?», giro y copia); `tests/t_rcoord.py`, las coordenadas del recorrido (vueltas, cajas, registros, techo, piso y pared, la tabla en Medidas y en el CSV); `tests/t_unifilar.py`, el diagrama unifilar (la cadena del servicio, los circuitos, tocar para editar, dos tableros, el PDF y la impresión); `tests/t_capasy.py`, las capas propias y la capa activa (crear, nombrar, activar, «Aquí», «Solo», ocultar y bloquear, copias, guardado por aparato); `tests/t_entrehojas.py`, las piezas compartidas entre hojas (la referencia tenue, tocarla, que no se cuente doble, PDF, copiar y borrar hoja); `tests/t_paleta.py`, la paleta de piezas del despiece (abrir y cerrar cada tipo, agregar caja, puertas, cajones y repisas, lo que se agrega solo, deshacer, deslizar y el tope de piezas)
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)

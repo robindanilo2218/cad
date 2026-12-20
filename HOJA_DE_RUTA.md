@@ -239,7 +239,16 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 - Mis capas (Capas › «Mis capas», `src/capasy.js`): hasta 24 capas con nombre dentro del plano (`S.lyr`, `o.ly` en la pieza y `S.lyg` para los grupos); oculta, bloqueada y activa se guardan por aparato; puntito de capa activa, chip «Capa: X» arriba del plano, «Aquí», «Solo» y «Borrar» con Deshacer; lo nuevo toma la capa activa y las copias la de su origen; un grupo entero puede estar en una capa (manda el grupo)
 - Piezas compartidas entre hojas (`src/entrehojas.js`): símbolo, texto o mueble con «En otras hojas» (`o.sh` = hojas donde también se ve); sigue siendo una sola pieza, no se cuenta doble en la lista, circuitos ni materiales; en las otras hojas sale tenue en pantalla y normal en el PDF, obedece a las capas y al tocarla avisa de qué hoja viene con «Ir»; borrar una hoja limpia las referencias; Duplicar, hoja copiada y machotes no las llevan
-- Pruebas: `tests/t_capasy.py` (93) y `tests/t_entrehojas.py` (54)
+- Pruebas: `tests/t_capasy.py` (93) y `tests/t_entrehojas.py` (59)
+
+---
+
+## Ya hecho: paleta de piezas
+
+- Barra abajo del editor del despiece (`src/paleta.js`): Caja, Interior, Frentes, Cajones y Otras; se toca o se desliza hacia arriba y salen las variantes con el tamaño en palabras
+- Cada variante entra ya puesta en el mueble (orientación y lugar), con canto y material, y se abre sola para editarla; la tornillería sale sola de donde se tocan las piezas
+- Agrega sola lo que falta (espesor, trasera, zócalo, holgura, puertas, cajones, materiales y herrajes) y suma los herrajes repetidos
+- Pruebas: `tests/t_paleta.py` (49)
 
 ---
 
@@ -253,7 +262,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ## Siguiente: lo que pediste
 
-- Paleta que se desliza hacia arriba con tipos y tamaños de pieza (como la del plano eléctrico) y tocar una pieza para editarla sola
+- Lo que pediste hasta ahora ya está hecho; lo que sigue es lo que anotes o lo de «Anotado para después»
 
 ---
 
@@ -275,6 +284,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Módulos que faltan: aéreo esquinero en L, pantalonero extraíble, closets combinados, camas con cajones, litera y cuna, sillas y sofás, piezas curvas, gradas, panel de TV flotante y perchero
 - De la cocina: rincón ciego con carrusel o herraje de esquina, nicho de lavavajillas y cubierta (encimera)
 - Uniones con minifix y tarugos, y los puntos de taladro de bisagras y correderas
+- Más tipos en la paleta: patas y rodapiés, perfiles y jaladeras, divisores de cajón y piezas de esquina; y que el tamaño de cada variante se pueda elegir antes de agregarla
 - Despiece automático de las puertas y ventanas que ya están dibujadas en el plano
 - Adivinar la posición de las piezas por su nombre cuando un mueble propio no la trae
 
