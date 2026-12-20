@@ -1066,6 +1066,7 @@ function openMenu(){
   item("Machotes y cuartos…",function(){openMachotes()});
   item("Diseñar símbolos y muebles…",function(){sdOpenLib()});
   item("Despiece de muebles del plano…",function(){sdOpenPlanDz()});
+  item("Materiales y precios…",function(){matOpen()});
   item("Cuartos y pintura…",function(){roomsDlg()});
   item("Terreno (linderos)…",function(){openTerreno()});
   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});

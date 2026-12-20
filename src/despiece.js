@@ -173,6 +173,7 @@ function dzClean(raw){
       if(L>0&&W>0)o.h=[Math.round(Math.max(L,W)),Math.round(Math.min(L,W))];
     }
     if(dzPick(m,["v","veta"])&&o.h)o.v=1;
+    var lb=dzPick(m,["lib"]);if(matIdOk(lb))o.lib=lb;
     out.materiales.push(o);
   });
   arr(["piezas","partes","cortes"],DZ_MAXZ).forEach(function(z){
@@ -201,6 +202,7 @@ function dzClean(raw){
     var n=simStr(dzPick(x,["n","nombre"]),40);if(!n)return;
     var q=dzFx(dzPick(x,["q","cant","cantidad"]),60),o={n:n,q:q===""?"1":q,u:simStr(dzPick(x,["u","unidad"]),10)||"pza"},nt=simStr(dzPick(x,["nt","nota"]),80);
     if(nt)o.nt=nt;
+    var lh=dzPick(x,["lib"]);if(matIdOk(lh))o.lib=lh;
     out.herrajes.push(o);
   });
   if(!out.piezas.length&&!out.herrajes.length)return null;
@@ -208,7 +210,8 @@ function dzClean(raw){
 }
 
 /* ---------- calcular: medidas en mm → piezas, herrajes y avisos ---------- */
-function dzRun(dz,an,fo,al,pv){
+/* mo = {r: {material: id de la biblioteca}, p: {número de pieza: id}}: lo que se cambió en un mueble puesto en el plano (el de la pieza gana al del material) */
+function dzRun(dz,an,fo,al,pv,mo){
   var env={an:an,fo:fo,al:al},errs=[],pars=[],rows=[],hw=[],mats={};
   (dz.materiales||[]).forEach(function(m){mats[m.k]=m});
   (dz.param||[]).forEach(function(p){
@@ -229,7 +232,11 @@ function dzRun(dz,an,fo,al,pv){
     if(pz.e)e=ev(pz.e,pz,"espesor");
     if(!isFinite(l)||!isFinite(a)||!isFinite(e))return;
     if(l<=0||a<=0){errs.push("Pieza «"+pz.n+"»: con estas medidas el largo o el ancho sale "+(l<=0?l:a).toFixed(1)+" mm");return}
-    var mk=pz.m||"",mt=mats[mk]||{k:mk,n:mk?mk:"Sin material"},bs=0;
+    var mk=pz.m||"",mt=mats[mk]||{k:mk,n:mk?mk:"Sin material"},bs=0,li=null;
+    if(mo&&mo.p&&mo.p[pi])li=matBoard(mo.p[pi]);
+    if(!li&&mo&&mo.r&&mo.r[mk])li=matBoard(mo.r[mk]);
+    if(!li&&mt.lib)li=matBoard(mt.lib);
+    if(li){mt=matMt(mt,li);if(mo&&mo.p&&mo.p[pi]&&li.e>0)e=li.e}
     if(pz.bs){bs=ev(pz.bs,pz,"bisagras");bs=isFinite(bs)?Math.max(0,Math.min(12,Math.round(bs))):0}
     rows.push({n:pz.n,q:q,l:Math.round(l*10)/10,a:Math.round(a*10)/10,e:Math.round(Math.max(0,e)*10)/10,m:mk,mt:mt,cl:pz.cl||0,ca:pz.ca||0,ct:pz.ct||"",bs:bs,nt:pz.nt||"",
       ix:pi,o:pz.o||"",fx:pz.x||"",fy:pz.y||"",fz:pz.z||"",fr:pz.fr?1:0});
@@ -238,7 +245,7 @@ function dzRun(dz,an,fo,al,pv){
     var r=dzCalc(x.q||"1",env),q;
     if(r.err){errs.push("Herraje «"+x.n+"»: "+r.err);return}
     q=Math.round(r.v*100)/100;if(!(q>0))return;
-    hw.push({n:x.n,q:q,u:x.u||"pza",nt:x.nt||""});
+    hw.push({n:x.n,q:q,u:x.u||"pza",nt:x.nt||"",lib:x.lib||""});
   });
   return{pars:pars,rows:rows,hw:hw,mats:mats,errs:errs,env:env};
 }
@@ -282,17 +289,18 @@ function dzGroups(items,kerf,trim){
   if(trim==null)trim=dzTrim();
   items.forEach(function(it){
     it.res.rows.forEach(function(r){
-      var key=r.m+"|"+r.e,g=gi[key];
-      if(!g){g=gi[key]={m:r.mt,e:r.e,rows:[],ri:{},q:0,area:0,band:0};groups.push(g)}
+      var key=(r.mt.lib?"L"+r.mt.lib:"r"+r.m)+"|"+r.e,g=gi[key];
+      if(!g){g=gi[key]={m:r.mt,e:r.e,rows:[],ri:{},q:0,area:0,band:0,bd:{d:0,g:0}};groups.push(g)}
       var rk=[r.n,r.l,r.a,r.cl,r.ca,r.ct,r.bs,r.nt].join("|"),row=g.ri[rk];
       if(!row){row=g.ri[rk]={n:r.n,l:r.l,a:r.a,cl:r.cl,ca:r.ca,ct:r.ct,bs:r.bs,nt:r.nt,q:0,from:[]};g.rows.push(row)}
       row.q+=r.q;
       if(it.lab&&row.from.indexOf(it.lab)<0)row.from.push(it.lab);
-      g.q+=r.q;g.area+=r.q*r.l*r.a/1e6;g.band+=r.q*(r.cl*r.l+r.ca*r.a)/1000;
+      var bm=r.q*(r.cl*r.l+r.ca*r.a)/1000;
+      g.q+=r.q;g.area+=r.q*r.l*r.a/1e6;g.band+=bm;g.bd[r.ct==="g"?"g":"d"]+=bm;
     });
     it.res.hw.concat(dzTnRows(it.res)).forEach(function(x){
-      var k=[x.n,x.u,x.nt].join("|"),y=hwi[k];
-      if(!y){y=hwi[k]={n:x.n,u:x.u,nt:x.nt,q:0};hws.push(y)}
+      var k=[x.n,x.u,x.nt,x.lib||""].join("|"),y=hwi[k];
+      if(!y){y=hwi[k]={n:x.n,u:x.u,nt:x.nt,lib:x.lib||"",q:0};hws.push(y)}
       y.q=Math.round((y.q+x.q)*100)/100;
     });
   });
@@ -469,23 +477,69 @@ function dzSides(r){
   if(r.cl>=1)t.push("L1");if(r.cl>=2)t.push("L2");if(r.ca>=1)t.push("A1");if(r.ca>=2)t.push("A2");
   return t;
 }
-function dzCantoLet(r){return r.ct==="g"?"G":"D"}
+function dzCantoLet(r){return dzCnE(r.ct)}
 function dzCanto(r){var t=dzSides(r);return t.length?t.join(" ")+" "+dzCantoLet(r):""}
 /* abisagrado: se perfora el lado del largo y van tantas bisagras por pieza */
 function dzBis(r){return r.bs>0?r.bs+" en el lado de "+dzFmt(r.l):""}
 function dzArea(a){return(Math.round(a*100)/100).toFixed(2)}
 function dzMts(mm){return(Math.round(mm/100)/10).toFixed(1)}
+/* el canto de un material, por tipo: «8.1 m delgado (0.4 mm) y 4.2 m grueso (2 mm)» */
+function dzBandTxt(g){
+  var t=[];
+  ["d","g"].forEach(function(c){var m=g.bd?g.bd[c]:0;if(m>0.04)t.push((Math.round(m*10)/10)+" m "+MAT_CN0[c].n+" ("+dzOptNum(matCn(c).e)+" mm)")});
+  return t.join(" y ");
+}
+/* cuánto cuestan las láminas de un material: « × Q474 = Q1,422» (con una sola, « × Q329») */
+function dzPriceTxt(g){return(g.pack&&g.pack.n>0&&g.m.p>0)?" × "+matQ(g.m.p)+(g.pack.n>1?" = "+matQ(Math.round(g.pack.n*g.m.p*100)/100):""):""}
+/* lo que hay que comprar y cuánto cuesta: láminas, canto (con 10 % de sobra) y herrajes; lo que no tiene precio se avisa aparte */
+function dzBuy(G){
+  var lines=[],tot=0,miss=[],bd={d:0,g:0};
+  function add(k,s,q,u,p,qb,name){
+    var t=p>0?Math.round((qb==null?q:qb)*p*100)/100:0;
+    lines.push({k:k,s:s,q:q,u:u,p:p,t:t});tot+=t;
+    if(!(p>0))miss.push(name);
+  }
+  G.groups.forEach(function(g){
+    var m=g.m,nm=m.n+(g.e?" · "+dzOptNum(g.e)+" mm":""),n;
+    bd.d+=g.bd.d;bd.g+=g.bd.g;
+    if(g.pack&&g.pack.n>0){n=g.pack.n;add("lam",nm+" — "+n+(n===1?" lámina":" láminas")+" de "+m.h[0]+" × "+m.h[1]+" mm",n,"lámina",m.p>0?m.p:0,null,nm);lines[lines.length-1].use=Math.round(g.pack.use*100)}
+    else lines.push({k:"mat",s:nm+" — "+g.q+(g.q===1?" pieza":" piezas")+" · "+dzArea(g.area)+" m²",q:0,u:"",p:0,t:0,info:1});
+  });
+  ["d","g"].forEach(function(c){
+    var m=bd[c],cn,b;
+    if(!(m>0.04))return;
+    cn=matCn(c);b=Math.ceil(m*1.1-1e-9);
+    add("can","Canto "+cn.n+" de "+dzOptNum(cn.e)+" mm"+(cn.item?" ("+cn.item.n+")":"")+" — "+b+" m (con 10 % de sobra)",b,"m",cn.p,null,"canto "+cn.n);
+  });
+  G.hw.forEach(function(x){
+    var p=matHwPrice(x),qb=(x.u==="pza"||x.u==="par")?Math.ceil(x.q-1e-9):x.q;
+    add("hw",x.n+" — "+x.q+" "+x.u,x.q,x.u,p,qb,x.n);
+  });
+  return{lines:lines,tot:Math.round(tot*100)/100,miss:miss};
+}
+/* lo que cuesta una línea de «Para comprar»: « — Q329» (una sola) o « — 3 × Q474 = Q1,422» */
+function dzBuyPrice(l){
+  if(!(l.p>0))return"";
+  var qb=Math.round(l.t/l.p*100)/100;
+  return" — "+(qb===1?matQ(l.t):qb+" × "+matQ(l.p)+" = "+matQ(l.t));
+}
+function dzBuyTxt(B){
+  var L=[];
+  B.lines.forEach(function(l){if(l.k==="hw"&&!(l.p>0))return;L.push("• "+l.s+dzBuyPrice(l))});
+  L.push("Total aproximado: "+matQ(B.tot)+(B.miss.length?" (sin precio: "+B.miss.join(", ")+")":""));
+  return L;
+}
 function dzText(title,G){
   var L=[];
   L.push("*Despiece"+(title?" · "+title:"")+"*");
-  L.push("Medidas en "+dzUnitLab()+", largo × ancho. Canto: L1 L2 = lados largos, A1 A2 = lados anchos; D = delgado, G = grueso.");
+  L.push("Medidas en "+dzUnitLab()+", largo × ancho. Canto: L1 L2 = lados largos, A1 A2 = lados anchos; "+dzCantoLeg()+".");
   G.groups.forEach(function(g){
     L.push("");
     L.push("*"+g.m.n+(g.e?" · "+dzFmt(g.e)+(dzUnit()==="in"?" in":(dzUnit()==="cm"?" cm":" mm")):"")+"*"+(g.m.h?" ("+dzSheetTxt(g)+"; "+dzGirar(g)+")":""));
     g.rows.forEach(function(r){
       L.push("• "+r.q+" × "+r.n+" — "+dzFmt(r.l)+" × "+dzFmt(r.a)+(dzCanto(r)?" · canto "+dzCanto(r):"")+(dzBis(r)?" · bisagras: "+dzBis(r):"")+(r.nt?" ("+r.nt+")":"")+(r.from.length>1||(r.from.length===1&&G.multi)?" ["+r.from.join(", ")+"]":""));
     });
-    L.push("Total: "+g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas"):""));
+    L.push("Total: "+g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+dzBandTxt(g):"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+dzPriceTxt(g):""));
     if(g.pack&&g.pack.n){
       L.push("Sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)"+(g.pack.offList.length?" · Sobrantes: "+g.pack.offList.map(function(e){return e.id+" "+e.q+" de "+dzFmt(e.w)+" × "+dzFmt(e.h)}).join(", "):""));
     }
@@ -494,6 +548,8 @@ function dzText(title,G){
     L.push("");L.push("*Herrajes*");
     G.hw.forEach(function(x){L.push("• "+x.q+" "+x.u+" · "+x.n+(x.nt?" ("+x.nt+")":""))});
   }
+  var B=dzBuy(G);
+  if(B.tot>0){L.push("");L.push("*Para comprar*");dzBuyTxt(B).forEach(function(l){L.push(l)})}
   return L.join("\n");
 }
 /* ---------- para teclear en un optimizador de cortes en línea: cantidad, largo, ancho, descripción, girar y tapacanto (siempre en mm) ---------- */
@@ -502,7 +558,7 @@ function dzOptLados(r){
   var t=[];
   if(r.cl>0)t.push(r.cl>=2?"los 2 lados largos":"1 lado largo");
   if(r.ca>0)t.push(r.ca>=2?"los 2 lados anchos":"1 lado ancho");
-  return t.length?t.join(" y ")+(r.ct==="g"?" (canto grueso)":" (canto delgado)"):"";
+  return t.length?t.join(" y ")+" (canto "+(r.ct==="g"?"grueso":"delgado")+" de "+dzCnE(r.ct).replace(/^[DG] /,"")+" mm)":"";
 }
 function dzOptText(G){
   var L=["*Para teclear en el optimizador de cortes*","Medidas en milímetros. «Largo» es el lado que va con la veta. En cada pieza: cantidad, largo, ancho, descripción, si se puede girar y los lados con tapacanto."];
@@ -519,7 +575,7 @@ function dzOptText(G){
 }
 function dzCsvCell(v){v=String(v==null?"":v);return/[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function dzCsv(G){
-  var L=[["Mueble","Material","Espesor (mm)","Pieza","Cantidad","Largo (mm)","Ancho (mm)","Canto L1","Canto L2","Canto A1","Canto A2","Abisagrado lado (mm)","Abisagrado cantidad","Girar","Nota"].join(";")];
+  var L=[["Mueble","Material","Espesor (mm)","Pieza","Cantidad","Largo (mm)","Ancho (mm)","Canto L1 (mm)","Canto L2 (mm)","Canto A1 (mm)","Canto A2 (mm)","Abisagrado lado (mm)","Abisagrado cantidad","Girar","Nota"].join(";")];
   G.groups.forEach(function(g){
     g.rows.forEach(function(r){
       var c=dzCantoLet(r),sd=dzSides(r),mk=function(k){return sd.indexOf(k)>=0?c:""};
@@ -576,7 +632,7 @@ function dzGeoUp(ud){
   DZ_GU[ud.id]={src:dz,out:out};
   return out;
 }
-function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.an,d.fo,d.al,o.pv)}
+function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.an,d.fo,d.al,o.pv,(o.mm||o.pm)?{r:o.mm||null,p:o.pm||null}:null)}
 
 /* ---------- tornillería: donde se tocan dos piezas va un tornillo (o varios) ----------
    Se miran los pares de piezas que se tocan. La más delgada en el sentido del contacto es la que se atornilla «por la cara»; la otra recibe el tornillo por su canto.

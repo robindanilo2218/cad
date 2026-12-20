@@ -67,6 +67,20 @@ function simClean(raw){
   return d;
 }
 /* ajustes de una pieza puesta: ht (alto en m) y pv (parámetros del despiece) solo valen en los símbolos propios */
+/* los materiales de la biblioteca que se pusieron en un mueble puesto en el plano: por material del diseño (mm) o por número de pieza (pm) */
+function simCleanMm(mm,def){
+  if(!mm||typeof mm!=="object"||Array.isArray(mm))return null;
+  var ok={},o={},n=0;
+  if(def&&def.despiece&&def.despiece.materiales)def.despiece.materiales.forEach(function(m){ok[m.k]=1});
+  Object.keys(mm).slice(0,12).forEach(function(k){if(ok.hasOwnProperty(k)&&matIdOk(mm[k])){o[k]=mm[k];n++}});
+  return n?o:null;
+}
+function simCleanPm(pm,def){
+  if(!pm||typeof pm!=="object"||Array.isArray(pm))return null;
+  var nz=(def&&def.despiece&&def.despiece.piezas)?def.despiece.piezas.length:0,o={},n=0;
+  Object.keys(pm).slice(0,DZ_MAXZ).forEach(function(k){var i=+k;if(i>=0&&i<nz&&Math.floor(i)===i&&matIdOk(pm[k])){o[String(i)]=pm[k];n++}});
+  return n?o:null;
+}
 function simCleanPv(pv,def){
   if(!pv||typeof pv!=="object"||Array.isArray(pv))return null;
   /* solo valen los parámetros que el símbolo tiene (sin despiece no hay parámetros) */

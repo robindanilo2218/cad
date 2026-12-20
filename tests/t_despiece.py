@@ -141,18 +141,18 @@ with sync_playwright() as p:
         return {rows:r.rows.map(function(x){return {n:x.n,cl:x.cl,ca:x.ca,ct:x.ct,bs:x.bs,c:window.__plano.dzCanto(x),b:window.__plano.dzBis(x)}}),
                 text:window.__plano.dzText('Cocina',g),csv:window.__plano.dzCsv(g)}}""")
     xr = {r['n']: r for r in X['rows']}
-    ok('el lateral lleva canto delgado solo en un lado largo: «L1 D»', xr['Lateral']['c'] == 'L1 D', xr['Lateral'])
-    ok('la puerta lleva los cuatro lados en canto grueso: «L1 L2 A1 A2 G»', xr['Puerta']['c'] == 'L1 L2 A1 A2 G' and xr['Puerta']['ct'] == 'g', xr['Puerta'])
+    ok('el lateral lleva canto delgado solo en un lado largo: «L1 0.4» (el espesor del delgado)', xr['Lateral']['c'] == 'L1 0.4', xr['Lateral'])
+    ok('la puerta lleva los cuatro lados en canto grueso: «L1 L2 A1 A2 2» (el espesor del grueso)', xr['Puerta']['c'] == 'L1 L2 A1 A2 2' and xr['Puerta']['ct'] == 'g', xr['Puerta'])
     ok('la trasera y el travesaño de atrás no llevan canto', xr['Travesaño de atrás']['c'] == '' and xr['Fondo']['c'] == '')
     ok('la puerta de 757 mm lleva 2 bisagras en el lado de 757', xr['Puerta']['bs'] == 2 and xr['Puerta']['b'].startswith('2 en el lado de'), xr['Puerta']['b'])
     ok('solo la puerta se abisagra', [n for n, r in xr.items() if r['bs'] > 0] == ['Puerta'])
-    ok('el texto dice los lados del canto y dónde van las bisagras', 'canto L1 L2 A1 A2 G' in X['text'] and 'bisagras: 2 en el lado de' in X['text'] and 'D = delgado, G = grueso' in X['text'], X['text'][:400])
+    ok('el texto dice los lados del canto y dónde van las bisagras', 'canto L1 L2 A1 A2 2' in X['text'] and 'bisagras: 2 en el lado de' in X['text'] and '0.4 mm = canto delgado, 2 mm = canto grueso' in X['text'], X['text'][:400])
     hd = X['csv'].split('\r\n')[0].lstrip('\ufeff')
-    ok('el CSV trae las columnas Canto L1 L2 A1 A2 y Abisagrado lado y cantidad', hd.split(';')[7:13] == ['Canto L1', 'Canto L2', 'Canto A1', 'Canto A2', 'Abisagrado lado (mm)', 'Abisagrado cantidad'], hd)
+    ok('el CSV trae las columnas Canto L1 L2 A1 A2 y Abisagrado lado y cantidad', hd.split(';')[7:13] == ['Canto L1 (mm)', 'Canto L2 (mm)', 'Canto A1 (mm)', 'Canto A2 (mm)', 'Abisagrado lado (mm)', 'Abisagrado cantidad'], hd)
     pu = next(l for l in X['csv'].split('\r\n') if ';Puerta;' in l).split(';')
-    ok('la fila de la puerta del CSV: G G G G, lado 757 y 2 bisagras', pu[7:13] == ['G', 'G', 'G', 'G', '757', '2'], pu)
+    ok('la fila de la puerta del CSV: 2 2 2 2 (mm del grueso), lado 757 y 2 bisagras', pu[7:13] == ['2', '2', '2', '2', '757', '2'], pu)
     la = next(l for l in X['csv'].split('\r\n') if ';Lateral;' in l).split(';')
-    ok('la fila del lateral del CSV: D en L1 y nada más', la[7:13] == ['D', '', '', '', '', ''], la)
+    ok('la fila del lateral del CSV: 0.4 en L1 y nada más', la[7:13] == ['0.4', '', '', '', '', ''], la)
     # el mismo nombre con distinto canto o bisagras NO se junta en una sola fila
     M = pg.evaluate("""()=>{var a={piezas:[{n:'P',q:1,l:'100',a:'50',e:'18',m:'m',cl:1,ca:0},{n:'P',q:1,l:'100',a:'50',e:'18',m:'m',cl:2,ca:0},{n:'P',q:1,l:'100',a:'50',e:'18',m:'m',cl:2,ca:0,bs:'2'}],materiales:[{k:'m',n:'M',h:[2440,1220]}]};
         var r=window.__plano.dzRun(a,100,100,100,null);var g=window.__plano.dzGroups([{lab:'',res:r}],3,10);return g.groups[0].rows.map(function(x){return [x.q,x.cl,x.bs]})}""")

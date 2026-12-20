@@ -263,7 +263,7 @@ function sdLibView(root){
     body.appendChild(tp);
     /* despiece de lo que hay en el plano */
     var n=dzPlacedAll().length;
-    body.appendChild(h("div",{class:"sdrow end"},[dzGuiaBtn(""),mkBtn("Despiece de los muebles del plano"+(n?" ("+n+")":""),"",function(){sdGo(dzPlanView)},"Lista de cortes de todos los muebles propios que están en el plano")]));
+    body.appendChild(h("div",{class:"sdrow end"},[dzGuiaBtn(""),mkBtn("Materiales y precios","",function(){sdGo(matMgrView)},"Biblioteca de materiales con precio, color, espesor y lámina"),mkBtn("Despiece de los muebles del plano"+(n?" ("+n+")":""),"",function(){sdGo(dzPlanView)},"Lista de cortes de todos los muebles propios que están en el plano")]));
     body.appendChild(h("p",{class:"fine",text:"Los símbolos se guardan en este aparato. Para respaldarlos o pasarlos a otro, usa Exportar. Cada plano lleva además una copia de los que usa."}));
   }
   draw();

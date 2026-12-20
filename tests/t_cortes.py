@@ -87,7 +87,7 @@ with sync_playwright() as p:
     ok('el texto dice que es para el optimizador y que va en milímetros aunque la unidad sea pulgadas', 'Para teclear en el optimizador de cortes' in o and 'Medidas en milímetros' in o and '"' not in o.split('\n')[2].replace('5/8"', ''), o[:200])
     ok('trae la lámina, su medida refilada y la sierra', 'lámina 2400 × 1220 mm (medida refilada 2390 × 1210), sierra 3 mm' in o, o)
     ok('cada pieza: número, cantidad, largo, ancho, descripción, girar y tapacanto', '1) Cantidad 10 · Largo 650 · Ancho 325 · Lateral xxx · Girar: sí · Tapacanto: ninguno' in o and o.index('Chapa con veta') < o.index('TABLERO PINO'), o)
-    ok('con veta dice Girar: no, y el canto en palabras (lados largos y anchos, grueso)', '1) Cantidad 2 · Largo 716.5 · Ancho 297 · Puerta · Girar: no · Tapacanto: los 2 lados largos y 1 lado ancho (canto grueso)' in o, o)
+    ok('con veta dice Girar: no, y el canto en palabras (lados largos y anchos, grueso)', '1) Cantidad 2 · Largo 716.5 · Ancho 297 · Puerta · Girar: no · Tapacanto: los 2 lados largos y 1 lado ancho (canto grueso de 2 mm)' in o, o)
     ok('el texto de la lista suma los cortes de sierra y los sobrantes', 'Sierra: ' in T['txt'] and ' cortes (≈ ' in T['txt'] and 'Sobrantes: S1' in T['txt'], T['txt'])
 
     # ---------- en pantalla: los cuatro gabinetes de la cocina

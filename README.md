@@ -573,6 +573,50 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Materiales y precios
+
+- Menú ⋯ › «Materiales y precios…» (también en el diseñador y en la lista de cortes): unos cien materiales con precio, color, espesor y tamaño de lámina
+- De partida trae lo de Maderas San Miguel (diciembre 2026): melaminas, MDF, aglomerado, plywood, respaldos, maderas, tapas, tapacantos, puertas, marcos y herrajes; el precio de un tablero es por lámina
+- Los colores salen de las fotos del catálogo cuando se pudo; si no, se pusieron por el nombre y puedes cambiarlos
+- Todo se cambia, se agrega o se quita; se guarda en el aparato y se pasa a otro con «Exportar o importar»
+
+---
+
+## Espesor en mm y en pulgadas
+
+- Cada espesor se ve con las dos medidas: «5/8″ (16 mm)», «3/4″ (19 mm)», «1″ (25 mm)»
+- Va primero la que anuncia el catálogo; si no cae en fracción exacta se marca con ≈ («18 mm (≈ 23/32″)»)
+- En la ficha lo escribes en cualquiera (16, 16 mm, 5/8, 5/8″, 0.75) y la otra se llena sola
+- La búsqueda entiende los dos: «5/8» y «16» traen los mismos tableros
+
+---
+
+## Material por pieza y por mueble
+
+- Un material del diseño se vincula a uno de la biblioteca («Biblioteca» en Materiales del editor)
+- En un mueble puesto en el plano, «Materiales de este mueble» cambia el tablero de todas las piezas de ese material sin tocar el diseño
+- Una sola pieza también puede tener el suyo (en las vistas, «Material solo de esta pieza»)
+- Si el tablero mide distinto a lo que usa el mueble sale un aviso con el botón «Usar N mm»
+
+---
+
+## Canto delgado y grueso: a qué equivalen
+
+- «Canto delgado y grueso» dice cuánto mide cada uno (de partida 0.4 y 2 mm), qué tapacanto es y cuánto cuesta el metro
+- Las listas, el PDF, el texto y el CSV muestran ese espesor en vez de D o G, con la leyenda «0.4 mm = canto delgado, 2 mm = canto grueso»
+- Los metros de canto se suman por tipo
+
+---
+
+## Para comprar
+
+- Láminas por precio de lámina, canto por tipo (con 10 % de sobra, redondeado hacia arriba) y herrajes por su precio
+- Lo que no tiene precio se avisa aparte; las bisagras toman el de la biblioteca (Q15)
+- Sale en la lista de cortes, en el texto y en el PDF, con el total aproximado
+- Los precios son de referencia: confírmalos en la tienda
+
+---
+
 ## Qué sigue
 
 - La hoja de ruta está en HOJA_DE_RUTA.md: lo que ya se hizo y lo anotado para después (la nube)

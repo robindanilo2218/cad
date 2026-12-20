@@ -133,6 +133,15 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: materiales y precios
+
+- Biblioteca de unos cien materiales con precio por lámina, color, espesor (mm y pulgadas) y tamaño de lámina, de Maderas San Miguel (dic 2026)
+- Colores medidos de las fotos del usuario donde se pudo (aproximados por nombre en el resto)
+- Material por pieza y por mueble, canto delgado y grueso con su equivalencia, y «Para comprar» con total
+- Falta: precio por metro de los tapacantos y ancho de la tira por confirmar en la tienda; puertas y marcos varían de precio con el ancho
+
+---
+
 ## Ya hecho: dibujar más cómodo
 
 - Foto de fondo para calcar un boceto, con calibración a escala
@@ -201,7 +210,8 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Techo a una o dos aguas en el cálculo de bajadas (altura en el primer borde y al centro)
 - Tubo siguiendo las paredes en vez de cruzar por el medio de la habitación
 - Paleta que se desliza hacia arriba con tipos y tamaños de pieza (como la del plano eléctrico) y tocar una pieza para editarla sola
-- Materiales con precio, color, medida de lámina y espesor, elegibles pieza por pieza (falta bajar el catálogo de Maderas San Miguel; sus medidas de puertas y marcos se ajustan con él)
+- Muebles en L: el símbolo del plano dibujado como la vista de arriba, con el lado del brazo largo y del corto a elegir
+- Tamaño fijo de pantalla también en tableros y los demás objetos eléctricos
 
 ---
 

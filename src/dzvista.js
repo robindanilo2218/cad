@@ -3,7 +3,7 @@
    dzListUI: la lista de cortes (por material y espesor, con cantos, láminas y herrajes) y cómo mandarla.
    dzInstView: el despiece de un mueble puesto en el plano, con su alto y sus parámetros.
    dzPlanView: el de todos los muebles del plano juntos. */
-var DZ_OPEN={vw:true,par:true,pz:true,hw:false,mt:false,res:true},DZ_PV={an:null,fo:null,al:null},DZ_PX=-1,DZ_GO=false;
+var DZ_OPEN={vw:true,par:true,pz:true,hw:false,mt:false,res:true,mi:false},DZ_PV={an:null,fo:null,al:null},DZ_PX=-1,DZ_GO=false;
 
 function dzFxIn(val,cb,ph,cls,aria,live){
   var i=h("input",{type:"text",class:cls||"num",placeholder:ph||"","aria-label":aria||ph||"Fórmula",autocomplete:"off",autocapitalize:"off",spellcheck:"false",inputmode:"text"}),t=0;
@@ -31,7 +31,7 @@ function dzHelpSheet(){
       h("li",{text:"Ejemplo: ancho de cada puerta = (an-(np+1)*h)/np"}),
       h("li",{text:"si(condición, entonces, si no): si(an>650, 2, 1) son 2 puertas cuando el mueble pasa de 650 mm."}),
       h("li",{text:"También min(a,b), max(a,b), round(x) y abs(x). Decimales con punto: 2.5"}),
-      h("li",{text:"Cantos: L = los lados del largo, A = los del ancho (0, 1 o 2 de cada uno)."})
+      h("li",{text:"Cantos: L = los lados del largo, A = los del ancho (0, 1 o 2 de cada uno). El tipo (delgado o grueso) se elige en cada pieza y a qué equivale cada uno, en «Materiales y precios»."})
     ])
   ]);
 }
@@ -119,11 +119,13 @@ function dzListUI(box,items,o){
     bar.appendChild(h("label",{class:"dzk"},["Refilado (mm)",tin]));
     bar.appendChild(mkTog("Tornillería",dzTornOn(),function(){dzTornSet(!dzTornOn());draw()},"Sumar a los herrajes los tornillos que salen de donde se tocan las piezas del mueble armado"));
     bar.appendChild(dzGuiaBtn());
+    bar.appendChild(mkBtn("Materiales y precios","",function(){matOpen()},"Abrir la biblioteca de materiales con sus precios"));
+    if(G.groups.some(function(g){return g.band>0}))bar.appendChild(mkBtn("Canto: delgado "+dzOptNum(matCn("d").e)+" mm · grueso "+dzOptNum(matCn("g").e)+" mm","",function(){matCantoSheet(draw)},"Cambiar a qué equivale el canto delgado y el grueso"));
     wrap.appendChild(bar);
     if(!G.groups.length&&!G.hw.length){wrap.appendChild(h("p",{class:"sdinfo",text:"Todavía no hay piezas que cortar con estas medidas."}));return}
     G.groups.forEach(function(g,gi){
       var card=h("div",{class:"dzg"}),tb=h("table",{class:"rmt"}),th=h("tr");
-      card.appendChild(h("h4",{text:g.m.n+(g.e?" · "+dzFmt(g.e)+" "+dzUnit():"")}));
+      var hh4=h("h4");if(g.m.c)hh4.appendChild(matSw(g.m.c));hh4.appendChild(document.createTextNode(g.m.n+(g.e?" · "+dzFmt(g.e)+" "+dzUnit():"")));card.appendChild(hh4);
       if(g.m.h)card.appendChild(h("small",{class:"fine",text:dzSheetTxt(g).replace(/^l/,"L")+" · "+dzGirar(g)}));
       var hasC=g.rows.some(function(r){return r.cl||r.ca}),hasB=g.rows.some(function(r){return r.bs>0}),cols=[["#","n"],["Cant.","n"],["Largo","n"],["Ancho","n"],["Pieza",""]];
       if(hasC)cols=cols.concat([["L1","cs"],["L2","cs"],["A1","cs"],["A2","cs"]]);
@@ -145,8 +147,8 @@ function dzListUI(box,items,o){
         tb.appendChild(tr);
       });
       var sc=h("div",{class:"dzscroll"});sc.appendChild(tb);card.appendChild(sc);
-      if(hasC||hasB)card.appendChild(h("small",{class:"fine",text:(hasC?"Canto: L1 L2 = lados largos, A1 A2 = lados anchos; D delgado, G grueso. ":"")+(hasB?"Bisag.: bisagras por pieza, en el lado largo.":"")}));
-      card.appendChild(h("p",{class:"dzt",text:g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+" (aprovecha "+Math.round(g.pack.use*100)+" %)":"")+(g.pack&&g.pack.n?" · sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)":"")}));
+      if(hasC||hasB)card.appendChild(h("small",{class:"fine",text:(hasC?"Canto: L1 L2 = lados largos, A1 A2 = lados anchos; "+dzCantoLeg()+". ":"")+(hasB?"Bisag.: bisagras por pieza, en el lado largo.":"")}));
+      card.appendChild(h("p",{class:"dzt",text:g.q+" piezas · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+dzBandTxt(g):"")+(g.pack?" · ≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+dzPriceTxt(g)+" (aprovecha "+Math.round(g.pack.use*100)+" %)":"")+(g.pack&&g.pack.n?" · sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)":"")}));
       if(g.pack&&g.pack.over.length)card.appendChild(h("p",{class:"sdinfo bad",text:"No caben en la lámina: "+g.pack.over.join(", ")}));
       if(g.pack&&g.pack.n){
         var sb=mkTog("Ver los cortes",!!shows[gi],function(){shows[gi]=!shows[gi];draw()},"Ver cómo se cortan las piezas en cada lámina");
@@ -159,8 +161,25 @@ function dzListUI(box,items,o){
     if(G.hw.length){
       var hc=h("div",{class:"dzg"});hc.appendChild(h("h4",{text:"Herrajes"}));
       var hu=h("ul",{class:"dzhw"});
-      G.hw.forEach(function(x){hu.appendChild(h("li",{text:x.q+" "+x.u+" · "+x.n+(x.nt?" ("+x.nt+")":"")}))});
-      hc.appendChild(hu);wrap.appendChild(hc);
+      G.hw.forEach(function(x){
+        var li=h("li",{class:"dzhl"}),p=matHwPrice(x),pi;
+        li.appendChild(h("span",{text:x.q+" "+x.u+" · "+x.n+(x.nt?" ("+x.nt+")":"")}));
+        pi=matInp(p>0?p:"",function(v,t){if(t===""){matHwSet(x.n,null)}else if(isFinite(v)&&v>=0)matHwSet(x.n,v);else return;draw()},"Precio de «"+x.n+"» por "+x.u,"num mtp");
+        pi.placeholder="precio";
+        li.appendChild(h("label",{class:"mtpl"},[matMon(),pi]));
+        hu.appendChild(li);
+      });
+      hc.appendChild(hu);hc.appendChild(h("small",{class:"fine",text:"Escribe el precio de cada uno para sumarlo en «Para comprar»; queda guardado por nombre."}));wrap.appendChild(hc);
+    }
+    var B=dzBuy(G);
+    if(B.lines.some(function(l){return!l.info&&(l.k!=="hw"||l.p>0)})){
+      var bc=h("div",{class:"dzg"}),bu=h("ul",{class:"dzhw"});
+      bc.appendChild(h("h4",{text:"Para comprar"}));
+      B.lines.forEach(function(l){if(l.k==="hw"&&!(l.p>0))return;bu.appendChild(h("li",{text:l.s+dzBuyPrice(l)}))});
+      bc.appendChild(bu);
+      bc.appendChild(h("p",{class:"dzt",text:"Total aproximado: "+matQ(B.tot)+(B.miss.length?" · sin precio: "+B.miss.join(", "):"")}));
+      bc.appendChild(h("small",{class:"fine",text:"Precios de referencia (Maderas San Miguel, dic 2026; el de un tablero es por lámina). Cámbialos en «Materiales y precios». El canto lleva 10 % de sobra."}));
+      wrap.appendChild(bc);
     }
     txt=dzText(o.title||"",G);var otx=dzOptText(G);
     function say(m,b){msg.textContent=m;msg.className="msg"+(b?" bad":"")}
@@ -224,12 +243,13 @@ function dzInstView(root,oid){
     });
     holder.appendChild(grid);
     if(o.pv&&Object.keys(o.pv).length)holder.appendChild(h("div",{class:"sdrow"},[mkBtn("Volver a los valores del símbolo","mini",function(){delete o.pv;commit();drawAll()})]));
+    holder.appendChild(dzMatsSec(o,ud,res,drawAll));
     if(res.rows.some(function(r){return r.o})){
       var vd=h("details",{class:"sdsec"});
       vd.appendChild(h("summary",{text:"Vistas del mueble"}));
       if(DZ_OPEN.vw)vd.setAttribute("open","");
       vd.addEventListener("toggle",function(){DZ_OPEN.vw=vd.open});
-      dzvPanel(vd,{key:"i"+oid,get:function(){return{res:res,lab:obName(o)}}});
+      dzvPanel(vd,{key:"i"+oid,get:function(){return{res:res,lab:obName(o)}},mat:dzMatPieceUI(o,ud,res,drawAll)});
       holder.appendChild(vd);
     }
     var lh=h("div");holder.appendChild(lh);
@@ -245,7 +265,7 @@ function dzInstView(root,oid){
 /* ---------- el despiece de todo lo que hay en el plano ---------- */
 function dzPlanView(root){
   root.appendChild(sdHead("Despiece del plano",{back:sdBack}));
-  var body=h("div",{class:"sdb"}),mode="all";root.appendChild(body);
+  var body=h("div",{class:"sdb"}),mode="all",openIx=-1;root.appendChild(body);
   var all=dzPlacedAll();
   if(!all.length){
     body.appendChild(h("p",{class:"sdi",text:"Todavía no hay muebles con despiece en el plano. Pon uno de «Mis símbolos» (por ejemplo, una plantilla de gabinete) y aquí sale la lista de cortes de todos juntos."}));
@@ -262,10 +282,13 @@ function dzPlanView(root){
     holder.appendChild(seg);
     holder.appendChild(h("p",{class:"sdi",text:all.length+(all.length===1?" mueble":" muebles")+" con despiece. «Todo junto» suma las piezas iguales para cortar de una vez."}));
     if(mode==="all")dzListUI(holder,items,{title:"el plano",multi:true});
-    else items.forEach(function(it){
+    else items.forEach(function(it,ix){
       var dt=h("details",{class:"sdsec"});
       dt.appendChild(h("summary",{text:it.lab}));
-      if(it.res.rows.some(function(r){return r.o}))dzvPanel(dt,{key:"p"+it.lab,get:function(){return{res:it.res,lab:it.lab}}});
+      if(openIx===ix)dt.setAttribute("open","");
+      dt.addEventListener("toggle",function(){if(dt.open)openIx=ix;else if(openIx===ix)openIx=-1});
+      if(it.res.rows.some(function(r){return r.o}))dzvPanel(dt,{key:"p"+it.lab,get:function(){return{res:it.res,lab:it.lab}},mat:dzMatPieceUI(it.o,it.ud,it.res,draw)});
+      dt.appendChild(dzMatsSec(it.o,it.ud,it.res,draw));
       dzListUI(dt,[it],{title:it.lab});
       holder.appendChild(dt);
     });
@@ -417,9 +440,22 @@ function dzEditor(root,ctx){
           f.appendChild(fx("Largo","l","ej. al-z"));
           f.appendChild(fx("Ancho","a","ej. fo-ef"));
           f.appendChild(fx("Espesor","e","ej. e"));
-          f.appendChild(h("label",{class:"rf"},[h("span",{text:"Material"}),dzSel(mats,z.m||"",function(v){if(v)z.m=v;else delete z.m;edited();later()},"Material")]));
-          f.appendChild(h("label",{class:"rf"},[h("span",{text:"Canto en los lados del largo"}),dzSel([["0","Ninguno"],["1","1 lado"],["2","2 lados"]],String(z.cl||0),function(v){z.cl=+v;edited();later()},"Cantos del largo")]));
-          f.appendChild(h("label",{class:"rf"},[h("span",{text:"Canto en los lados del ancho"}),dzSel([["0","Ninguno"],["1","1 lado"],["2","2 lados"]],String(z.ca||0),function(v){z.ca=+v;edited();later()},"Cantos del ancho")]));
+          var matSel=dzSel(mats.concat([["+lib","＋ Del catálogo…"]]),z.m||"",function(v){
+            if(v==="+lib"){
+              matSel.value=z.m||"";
+              matPick({title:"Material de «"+z.n+"»",boards:true,cur:(D.materiales.filter(function(m){return m.k===z.m})[0]||{}).lib,onPick:function(it){
+                var r=dzRoleFor(D,it);
+                if(!r){sdSay("Son muchos materiales: quita alguno en «Materiales».",true);return}
+                z.m=r.k;edited();draw();later();
+              }});
+              return;
+            }
+            if(v)z.m=v;else delete z.m;edited();draw();later();
+          },"Material");
+          f.appendChild(h("label",{class:"rf"},[h("span",{text:"Material"}),matSel]));
+          f.appendChild(h("label",{class:"rf"},[h("span",{text:"Canto en los lados del largo"}),dzSel([["0","Ninguno"],["1","1 lado"],["2","2 lados"]],String(z.cl||0),function(v){z.cl=+v;edited();draw();later()},"Cantos del largo")]));
+          f.appendChild(h("label",{class:"rf"},[h("span",{text:"Canto en los lados del ancho"}),dzSel([["0","Ninguno"],["1","1 lado"],["2","2 lados"]],String(z.ca||0),function(v){z.ca=+v;edited();draw();later()},"Cantos del ancho")]));
+          if((z.cl||0)+(z.ca||0)>0)f.appendChild(h("label",{class:"rf"},[h("span",{text:"Tipo de canto"}),dzSel([["","Delgado · "+dzOptNum(matCn("d").e)+" mm"],["g","Grueso · "+dzOptNum(matCn("g").e)+" mm"]],z.ct==="g"?"g":"",function(v){if(v==="g")z.ct="g";else delete z.ct;edited();later()},"Tipo de canto")]));
           f.appendChild(h("label",{class:"rf"},[h("span",{text:"Nota"}),dzFxIn(z.nt||"",function(v){var t=v.trim().slice(0,80);if(t)z.nt=t;else delete z.nt;edited();later()},"opcional","num","Nota")]));
           f.appendChild(h("label",{class:"rf"},[h("span",{text:"Cómo está puesta en el mueble"}),dzSel([["","(sin lugar todavía)"],["xyz","Acostada · largo a lo ancho"],["yxz","Acostada · largo a lo fondo"],["xzy","De frente · largo a lo ancho"],["zxy","De frente · largo a lo alto"],["yzx","De costado · largo a lo fondo"],["zyx","De costado · largo a lo alto"]],z.o||"",function(v){if(v)z.o=v;else{delete z.o;delete z.x;delete z.y;delete z.z;delete z.fr}edited();draw();later()},"Orientación de la pieza")]));
           if(z.o){
@@ -429,6 +465,15 @@ function dzEditor(root,ctx){
             f.appendChild(h("label",{class:"rf"},[h("span",{text:"Es puerta o frente (se puede quitar al dibujar)"}),dzSel([["0","No"],["1","Sí"]],z.fr?"1":"0",function(v){if(v==="1")z.fr=1;else delete z.fr;edited();later()},"Puerta o frente")]));
           }
           card.appendChild(f);
+          (function(){
+            var role=D.materiales.filter(function(m){return m.k===z.m})[0],li=role&&role.lib?matGet(role.lib):null,d0=dzPvDims(W),rr=li?dzRun(D,d0.an,d0.fo,d0.al,null).rows.filter(function(r){return r.ix===i})[0]:null,wn;
+            if(li&&li.e>0&&rr&&Math.abs(rr.e-li.e)>0.05){
+              wn=h("div",{class:"mtwarn"});
+              wn.appendChild(document.createTextNode("El tablero mide "+dzOptNum(li.e)+" mm y esta pieza sale de "+dzOptNum(rr.e)+" mm. "));
+              wn.appendChild(mkBtn("Usar "+dzOptNum(li.e)+" mm en esta pieza","mini",function(){z.e=String(li.e);edited();draw();later()}));
+              card.appendChild(wn);
+            }
+          })();
           card.appendChild(rowBtns(D.piezas,i,function(){DZ_PX=-1;draw();later()}));
         }
         lst.appendChild(card);
@@ -466,7 +511,14 @@ function dzEditor(root,ctx){
     sec.appendChild(h("div",{class:"sdrow"},[mkBtn("＋ Herraje","mini",function(){
       if(D.herrajes.length>=DZ_MAXH){sdSay("Son muchos herrajes.",true);return}
       D.herrajes.push({n:"Herraje",q:"1",u:"pza"});edited();draw();
-    })]));
+    }),mkBtn("＋ Del catálogo…","mini",function(){
+      if(D.herrajes.length>=DZ_MAXH){sdSay("Son muchos herrajes.",true);return}
+      matPick({title:"Agregar a los herrajes",nob:true,onPick:function(it){
+        var x={n:matName(it).slice(0,40),q:"1",u:it.u==="lámina"?"pza":it.u};
+        if(it.p>0)x.lib=it.id;
+        D.herrajes.push(x);edited();draw();later();
+      }});
+    },"Agregar un herraje, puerta, marco o tapa de la biblioteca, con su precio")]));
   });
   /* ----- materiales ----- */
   secOpen("mt","Materiales",D.materiales.length,function(sec){
@@ -497,7 +549,14 @@ function dzEditor(root,ctx){
         var vt=h("input",{type:"checkbox","aria-label":"Tiene veta: el largo va con la veta"});vt.checked=!!m.v;vt.disabled=!m.h;
         vt.addEventListener("change",function(){if(vt.checked)m.v=1;else delete m.v;edited();later()});
         r.appendChild(h("label",{class:"cpck"},[vt,"Con veta"]));
+        var lib=m.lib?matGet(m.lib):null;
+        r.appendChild(mkBtn(lib?"Biblioteca ✓":"Biblioteca","mini",function(){
+          matPick({title:"Material «"+m.n+"»",boards:true,cur:m.lib,clear:m.lib?"Quitar el vínculo":"",
+            onPick:function(it){dzLinkRole(D,m,it);edited();draw();later()},
+            onClear:function(){delete m.lib;edited();draw();later()}});
+        },"Elegir el material de la biblioteca (precio, color, espesor y lámina)"));
         lst.appendChild(r);
+        if(lib)lst.appendChild(h("small",{class:"fine",text:"De la biblioteca: "+matSpec(lib)}));
       });
       if(!D.materiales.length)lst.appendChild(h("p",{class:"fine",text:"Sin materiales: las piezas salen todas juntas. Agrega la lámina para saber cuántas necesitas."}));
     }

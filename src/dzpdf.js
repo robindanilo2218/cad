@@ -37,14 +37,16 @@ function dzpBuild(G,title){
   nueva();
   /* para comprar */
   add({t:"h1",s:"Para comprar"},40);
-  G.groups.forEach(function(g){
-    var t=dzpMat(g)+" — ",ls;
-    if(g.pack&&g.pack.n)t+="≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+" de "+g.m.h[0]+" × "+g.m.h[1]+" mm (aprovecha "+Math.round(g.pack.use*100)+" %)";
-    else t+=g.q+(g.q===1?" pieza":" piezas")+" · "+dzArea(g.area)+" m²";
-    if(g.band>0)t+=" · canto "+(Math.round(g.band*10)/10)+" m";
-    ls=wrapW("• "+t,16,W);
+  var BY=dzBuy(G);
+  BY.lines.forEach(function(l){
+    if(l.k==="hw"&&!(l.p>0))return;
+    var ls=wrapW("• "+l.s+(l.use!=null?" (aprovecha "+l.use+" %)":"")+dzBuyPrice(l),16,W);
     ensure(ls.length*22+4);add({t:"sl",lines:ls},ls.length*22+4);
   });
+  if(BY.tot>0){
+    var ts=wrapW("Total aproximado: "+matQ(BY.tot)+(BY.miss.length?" (sin precio: "+BY.miss.join(", ")+")":""),17.5,W);
+    ensure(ts.length*24+8);add({t:"sl",lines:ts,b:1},ts.length*24+8);
+  }
   if(G.hw.length){
     var hs=wrapW("• Herrajes: "+G.hw.length+(G.hw.length===1?" tipo":" tipos")+" (al final de la lista)",16,W);
     ensure(hs.length*22+4);add({t:"sl",lines:hs},hs.length*22+4);
@@ -71,8 +73,8 @@ function dzpBuild(G,title){
       if(y+x.need>DZP_LIM){nueva();cab(true)}
       add({t:"row",x:x,lay:lay,last:x===rows[rows.length-1]},x.need);
     });
-    var lines=[],tl=[g.q+(g.q===1?" pieza":" piezas")+" · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+(Math.round(g.band*10)/10)+" m":"")];
-    if(g.pack&&g.pack.n)tl.push("≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+" · aprovecha "+Math.round(g.pack.use*100)+" % · sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)");
+    var lines=[],tl=[g.q+(g.q===1?" pieza":" piezas")+" · "+dzArea(g.area)+" m²"+(g.band>0?" · canto "+dzBandTxt(g):"")];
+    if(g.pack&&g.pack.n)tl.push("≈ "+g.pack.n+(g.pack.n===1?" lámina":" láminas")+dzPriceTxt(g)+" · aprovecha "+Math.round(g.pack.use*100)+" % · sierra: "+g.pack.cuts+" cortes (≈ "+dzMts(g.pack.len)+" m)");
     tl.forEach(function(t){wrapW(t,15.5,W).forEach(function(l){lines.push({s:l})})});
     if(g.pack&&g.pack.over.length)wrapW("No caben en la lámina: "+g.pack.over.join(", "),15.5,W).forEach(function(l){lines.push({s:l,bad:1})});
     if(g.pack&&g.pack.offList&&g.pack.offList.length)wrapW("Sobrantes que sirven: "+g.pack.offList.map(function(e){return e.id+" ("+e.q+") "+dzFmt(e.w)+" × "+dzFmt(e.h)}).join(" · "),15.5,W).forEach(function(l){lines.push({s:l})});
@@ -118,7 +120,7 @@ function dzpCab(g,pg,big,sub){
 function dzpLista(g,pg,i,P){
   var y=DZP_TOP;
   dzpCab(g,pg,"Despiece",P.tit);
-  if(pg.first)wrapW("Medidas en "+dzUnitLab()+", largo × ancho. Canto: L1 L2 = lados largos, A1 A2 = lados anchos; D = delgado, G = grueso.",13.5,730).forEach(function(l,k){tx(g,60,138+k*17,l,{size:13.5,op:.85,jit:0})});
+  if(pg.first)wrapW("Medidas en "+dzUnitLab()+", largo × ancho. Canto: L1 L2 = lados largos, A1 A2 = lados anchos; "+dzCantoLeg()+".",13.5,730).forEach(function(l,k){tx(g,60,138+k*17,l,{size:13.5,op:.85,jit:0})});
   pg.its.forEach(function(it){
     var t=it.t,k;
     if(t==="h1")tx(g,60,y+28,it.s,{size:27,cls:"hand",fill:RED,jit:0});

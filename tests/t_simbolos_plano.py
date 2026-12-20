@@ -86,7 +86,7 @@ with sync_playwright() as p:
     ok('«Todo junto» suma las piezas iguales (4 laterales)', row.split()[1] == '4', repr(row))
     ok('y dice de cuáles muebles vienen', '[' in row and 'Gabinete' in row, repr(row))
     pg.click('#sdg button:has-text("Por mueble")'); pg.wait_for_timeout(250)
-    ok('«Por mueble» da una sección para cada uno', pg.locator('#sdg details.sdsec').count() == 2, pg.locator('#sdg details.sdsec').count())
+    ok('«Por mueble» da una sección para cada uno (y dentro de cada una, la de sus materiales)', pg.locator('#sdg details.sdsec').count() == 4 and pg.locator('#sdg details.sdsec > summary', has_text='Materiales de este mueble').count() == 2, pg.locator('#sdg details.sdsec').count())
     pg.click('#sdg button:has-text("Todo junto")'); pg.wait_for_timeout(200)
     pg.click('#sdg .sdx'); pg.wait_for_timeout(250)
 
