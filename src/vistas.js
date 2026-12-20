@@ -558,6 +558,15 @@ function dzSideSeg(o,ud,fn){
 }
 /* el símbolo del plano de un mueble con piezas cuando su huella no es un rectángulo (una L): sale de las piezas tal como están puestas, con su medida, sus parámetros y su espejo.
    Devuelve un símbolo para dibujar ({base:"none", formas}) o null si la huella es un rectángulo y vale el dibujo de siempre. Se guarda lo calculado por diseño y medida. */
+/* dónde va el nombre de una L: en el centro del brazo que cruza todo el ancho (el del lado contrario al hueco), no en el hueco. Da x, y normalizados (-0.5 a 0.5) */
+function dzLabAt(fp){
+  var lp=fp.loops[0],i,p,yr=null,ya,yb;
+  if(!lp)return null;
+  for(i=0;i<lp.length;i++){p=lp[i];if(Math.abs(p[0]-fp.x1)>1.5&&Math.abs(p[0]-fp.x2)>1.5&&Math.abs(p[1]-fp.y1)>1.5&&Math.abs(p[1]-fp.y2)>1.5){yr=p[1];break}}
+  if(yr==null)return null;
+  ya=fp.corner.y==="f"?yr:fp.y1;yb=fp.corner.y==="f"?fp.y2:yr;
+  return[0,simR4(.5-((ya+yb)/2-fp.y1)/fp.D)];
+}
 var SIM_DYS=[];
 function simDynSym(o,ud){
   var ce=null,i,key,res,fp,f,r=null;
@@ -569,7 +578,7 @@ function simDynSym(o,ud){
   try{
     res=dzRunOf(o,ud);fp=dzFoot(res);
     /* una L de verdad, o un mueble cuyo símbolo ya no lleva rectángulo (base «none») y cuya huella ya no es un rectángulo: p. ej. un esquinero angosto con el hueco chico */
-    if(fp&&(fp.nt||(ud.base==="none"&&fp.loops.length===1&&fp.loops[0].length>4))){f=dzvFormas(res,{force:1});if(f&&f.length)r={id:ud.id,nombre:ud.nombre,base:"none",formas:f,despiece:ud.despiece,rotulo:ud.rotulo}}
+    if(fp&&(fp.nt||(ud.base==="none"&&fp.loops.length===1&&fp.loops[0].length>4))){f=dzvFormas(res,{force:1});if(f&&f.length)r={id:ud.id,nombre:ud.nombre,base:"none",formas:f,despiece:ud.despiece,rotulo:ud.rotulo,lab:fp.nt?dzLabAt(fp):null}}
   }catch(_){r=null}
   ce.c[key]=r;ce.n++;
   return r;

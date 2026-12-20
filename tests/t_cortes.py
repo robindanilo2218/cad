@@ -129,7 +129,10 @@ with sync_playwright() as p:
     ok('los 15 módulos de siempre siguen en la paleta (y hay más)', all(k in ids for k in esperado), [k for k in esperado if k not in ids])
     R = api("""ids=>ids.map(function(id){
       var d=window.__plano.simTemplate(id),out={id:id,errs:[],n:0,bad:[],bis:0,w:[]};
+      /* los muebles en L tienen brazos del fondo «pr»: a menos de pr + 20 cm de ancho no caben (la app avisa con un error), así que solo se prueban anchos posibles */
+      var prp=(d.despiece.param||[]).filter(function(p){return p.k==='pr'})[0],mn=prp?(parseFloat(prp.v)||0)+200:0;
       [300,450,500,600,800,900,1200,1600].forEach(function(an){
+        if(an<mn)return;
         var r=window.__plano.dzRun(d.despiece,an,Math.round(d.fondo*1000),Math.round(d.alto*1000),null);
         r.errs.forEach(function(x){out.errs.push(an+': '+x)});
         r.rows.forEach(function(p){if(!(p.l>0&&p.a>0))out.bad.push(p.n+' '+an)});

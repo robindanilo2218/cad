@@ -199,6 +199,7 @@ function drawObj(g,o,pv){
   while(sz>8&&textW(s,sz,true)>(o.n?Math.max(w,h):(t==="lav"||t==="sec"?br*.4:w-6)))sz-=1;
   if(!o.n&&textW(s,sz,true)>(t==="lav"||t==="sec"?br*.42:w-6))return;
   var at=t==="gra"?M(0,-hh*.55):(t==="lav"||t==="sec"?M(0,sz*.32):M(0,sz*.32+((t==="cama"||t==="camas")?h*.16:0)));
+  if(ud&&ud.lab)at=M(ud.lab[0]*w,ud.lab[1]*h+sz*.32);       // una L: el nombre en su brazo largo
   tx(g,at[0],at[1],s,{size:sz,anchor:"middle",cls:"hand",fill:col,rot:lr,jit:.2,halo:2.5});
 }
 function drawObjs(g){

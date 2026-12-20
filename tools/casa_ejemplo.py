@@ -4,7 +4,8 @@
   python3 tools/casa_ejemplo.py          ->  src/ejemplo.js  (y out/casa_ejemplo.json para revisarlo)
 
 Parte de tools/casa_base.json (paredes, ventanas, cuartos y muebles de la casa, sin símbolos eléctricos) y le pone
-medidor, tablero, luces, interruptores, tomas y equipos. Las coordenadas están en unidades del plano (110 por metro);
+medidor, tablero, luces, interruptores, tomas y equipos; y, de tools/ejemplo_muebles.py y tools/ejemplo_defs.json, los muebles
+con despiece y su material, la tubería de agua y drenaje y los motores del taller (tools/ejemplo_defs.py saca esos diseños de la app). Las coordenadas están en unidades del plano (110 por metro);
 las paredes están a 5.5 de su eje, así que lo que va pegado a una pared se pone a ~11 de la cara interior.
 """
 import json, pathlib, re, sys
@@ -105,7 +106,7 @@ A('med', 240, 1356, key='med')
 A('timb', 310, 1356)
 A('ref', 340, 1114, key='r1'); A('ref', 870, 1114, key='r2'); A('ref', 610, 1355, key='r3')
 A('gfci', 203, 1240)
-A('bomba', 930, 1335, R)
+A('bomba', 930, 1316, R)
 pb.grupo('ks2', 'r1', 'r3'); pb.grupo('ks3', 'r2')
 
 # ---------------------------------------------------------------- segundo piso
@@ -198,6 +199,84 @@ so.grupo('s', *['l%d' % i for i in range(6)])
 A('gfci', 400, 197, [14, 22, 'start']); A('gfci', 740, 197, [14, 22, 'start']); A('gfci', 400, 510); A('gfci', 740, 510)
 A('t120', 913, 440, R)
 A('bomba', 885, 330, R)
+
+# ---------------------------------------------------------------- muebles con despiece, agua, motores y tablero
+# (los datos están en tools/ejemplo_muebles.py y los diseños en tools/ejemplo_defs.json, que saca tools/ejemplo_defs.py de la app)
+sys.path.insert(0, str(root / 'tools'))
+import ejemplo_muebles as EM
+D = json.loads((root / 'tools' / 'ejemplo_defs.json').read_text(encoding='utf-8'))
+assert st['ppm'] == EM.PPM
+
+
+def lista(i, clave):
+    return st.setdefault(clave, []) if i == 0 else st['hojas'][i].setdefault(clave, [])
+
+
+usados = set()
+for i in range(4):
+    objs = lista(i, 'objs')
+    quitar = set(EM.QUITAR.get(i, []))
+    n0 = len(objs)
+    objs[:] = [o for o in objs if o['id'] not in quitar]
+    assert n0 - len(objs) == len(quitar), (i, quitar)          # los genéricos que se cambian por muebles con despiece
+    for it in EM.MUEBLES.get(i, []):
+        seq[0] += 1
+        o = EM.objeto(it)
+        o['id'] = 'o%d' % seq[0]
+        if it['n']:
+            o['n'] = it['n']
+        if it['k'] == 'm':
+            sid = 'm-' + it['t']
+            o['t'] = sid
+            usados.add(sid)
+            if it['fl']:
+                o['fl'] = 1
+            roles = D['roles'][sid]
+            mm, pv = {}, dict(it['pv'] or {})
+            for rk, mid in it['mm'].items():
+                if rk not in roles:
+                    continue
+                mm[rk] = mid
+                bp, e = roles[rk], D['mat'][mid]['e']
+                if bp and e > 0:
+                    pv[bp] = str(e)                              # como «Cambiar» en los materiales del mueble: el espesor sigue al tablero
+            if mm:
+                o['mm'] = mm
+            if pv:
+                o['pv'] = pv
+            if it['ht']:
+                o['ht'] = it['ht']
+        objs.append(o)
+    for (t, x, y, rot) in EM.AGUA.get(i, []):
+        seq[0] += 1
+        w, h = D['tam'][t]
+        o = {'id': 'o%d' % seq[0], 't': t, 'x': x, 'y': y, 'w': round(w * EM.PPM, 1), 'h': round(h * EM.PPM, 1)}
+        if rot:
+            o['rot'] = rot
+        objs.append(o)
+        usados.add(t)
+    for (k, d, (x1, y1, x2, y2)) in EM.TUBOS.get(i, []):
+        seq[0] += 1
+        lista(i, 'pipes').append({'id': 'p%d' % seq[0], 'k': k, 'd': d, 'x1': x1, 'y1': y1, 'x2': x2, 'y2': y2})
+st['defs'] = {k: D['defs'][k] for k in sorted(usados)}
+# flechas a mano con su nota (naranja, delgadas): cada una señala algo que se puede tocar y abrir
+for i, lst in EM.FLECHAS.items():
+    for (x1, y1, x2, y2, nota) in lst:
+        seq[0] += 1
+        lista(i, 'dims').append({'id': 'd%d' % seq[0], 'x1': x1, 'y1': y1, 'x2': x2, 'y2': y2, 's': nota, 'sz': 15,
+                                 'ar': 1, 'sh': 'c', 'cv': 0.14, 'w': 2.4, 'ac': 'nj'})
+# el taller: un motor trifásico de 3 hp con variador y uno monofásico de 1 hp a 230 V
+for (t, x, y, datos) in EM.SO_MOT:
+    A_so = so.add(t, x, y)
+    A_so.update(datos)
+# el tablero principal dice cuánto mide, para que «¿Cabe?» lo revise contra su pared
+pb.k['tab'].update(tw=0.38, th=0.5, td=0.1)
+# el terreno (linderos) de la planta baja: un lote un poco torcido y con la esquina de arriba a la izquierda ochavada
+# (cortada en diagonal, como los lotes de esquina), para que se vean el largo y el ángulo de cada lado.
+# Termina justo detrás del patio, antes de la leyenda y del cajetín de la hoja; sin nombre ni área en el dibujo (ar: 0)
+# porque no queda un hueco libre adentro del lote para escribirlos (el área sale en «Terreno…» y en la lista de medidas)
+seq[0] += 1
+st['terr'] = [{'id': 'l%d' % seq[0], 'n': 'Terreno', 'ar': 0, 'pts': [[72, 190], [240, 124], [1036, 124], [1028, 1418], [84, 1410]]}]
 
 # ---------------------------------------------------------------- se acomoda en el plano
 # el subtítulo de cada hoja dice que es el ejemplo con su instalación

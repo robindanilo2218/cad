@@ -326,6 +326,19 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Cocina: medidas de taller
+
+- Los 28 módulos de cocina siguen medidas comunes de taller y de fabricantes; no son una norma oficial, y la «Guía de estándares» lo dice
+- Bajo: 860 mm con el zócalo de 100 (el cuerpo mide 760) y fondo de 560 a 600; aéreo: fondo de 300 a 350 y hasta 900 de alto; torre: de 2000 a 2200
+- Bisagras según el alto de la puerta (2 hasta 900, 3 hasta 1600, 4 hasta 2000, 5 si pasa) y repisas de hasta 80 cm de claro, o con un aviso para apoyarlas
+- Huecos de aparatos: horno de 560 de ancho × 595 de alto × 550 de fondo como mínimo (el módulo da 564 × 606 × 577), microondas de unos 380 de alto, refrigerador con 50 de aire
+- Cajones con corredera de bolas de largo real (de 250 a 600, de 50 en 50): con 580 de fondo usa la de 500; se cambia en «Largo de la corredera»
+- Veta: puertas con la veta parada y frentes de cajón con la veta acostada, también en el esquinero en L
+- Puerta de vidrio con marco: «Ancho del marco de la puerta», de 50 por defecto
+- `tests/t_cocina_estandar.py` vuelve a medir los 28 módulos
+
+---
+
 ## Tubería de agua y drenaje
 
 - En «Más», la herramienta de tubería (se llama «Tubo» mientras la usas): agua fría, agua caliente, drenaje (WC y aguas grises), drenaje pluvial o ventilación
@@ -760,7 +773,17 @@ El plano que sale al abrir por primera vez (la casa de cuatro niveles) se arma c
 python3 tools/casa_ejemplo.py
 ```
 
-Parte de `tools/casa_base.json` (paredes, puertas, ventanas, cuartos y muebles de los cuatro niveles), le pone la instalación eléctrica y escribe `src/ejemplo.js` y `out/casa_ejemplo.json`. Después hay que volver a correr `python3 build.py`. Las pruebas viejas piden el croquis chico con `window.__planoDefault="croquis"` (ya lo hace `tests/common.py`).
+Parte de `tools/casa_base.json` (paredes, puertas, ventanas, cuartos y muebles de los cuatro niveles), le pone la instalación eléctrica, los muebles con despiece (`tools/ejemplo_muebles.py`, con los diseños de `tools/ejemplo_defs.json`), la tubería, los motores, las flechas y el terreno, y escribe `src/ejemplo.js` y `out/casa_ejemplo.json`. Después hay que volver a correr `python3 build.py`. Las pruebas viejas piden el croquis chico con `window.__planoDefault="croquis"` (ya lo hace `tests/common.py`).
+
+---
+
+## Qué trae el plano de ejemplo
+
+- Muebles con despiece en las cuatro plantas (cocina con esquinero en L, baño, dormitorio con cama y mesas de noche, estudio y taller), con materiales de la biblioteca
+- Instalación eléctrica con circuitos, tablero con su medida (para «¿Cabe?»), medidor y dos motores, uno trifásico de 3 hp con variador
+- Tubería de agua fría y caliente, drenaje, pluvial y ventilación, con cisterna, bomba y símbolos de agua
+- Flechas con nota a mano (esquinero en L, cisterna, cama y motor) y el terreno con linderos en la planta baja
+- Si cambias las plantillas de los módulos: `python3 tools/ejemplo_defs.py`, luego `python3 tools/casa_ejemplo.py` y `python3 build.py`
 
 ---
 
@@ -787,7 +810,7 @@ python3 tests/t_pared.py
 ```
 
 - `tests/run_all.sh` corre todas (tarda varios minutos: conviene correr solo la que toca lo que cambiaste)
-- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas
+- `tests/t_vistas.py` y `tests/t_vistas_ui.py` revisan las vistas del mueble, la tornillería y el panel en el celular; `tests/t_modulos.py`, los 78 módulos; `tests/t_cocina_estandar.py`, las medidas de taller de los 28 módulos de cocina; `tests/t_muebles_l.py`, los muebles en L (símbolo, lado, espejo y despiece); `tests/t_tamfijo_todo.py`, que el tamaño fijo sirve igual en tableros, medidor, luces y tomas
 - `tests/t_pwa.py` revisa instalación, sin internet y actualizaciones
 - Con otro Chrome: `CHROME=/ruta/a/chrome python3 tests/t_ios.py`
 - Algunas usan `pdftoppm` y `pdfinfo` (paquete poppler)

@@ -137,6 +137,26 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: cocina con medidas de taller
+
+- Revisión de los 28 módulos de cocina contra medidas comunes de taller y de fabricantes (Arauco, Salice, Hettich, Nobilia, sistema 32); no es una norma oficial
+- Corregido: zócalo del bajo del horno (80 → 100), veta de las puertas del esquinero en L, repisa de 86 cm de la campana, fondos de 28 en aéreos (ahora 30 y 33), alacena de 105 de alto (ahora 90) y marco de la puerta de vidrio de 45 (ahora 50)
+- Cajones con corredera de largo real (de 50 en 50), también en escritorios, cajonera y mesa de noche
+- La «Guía de estándares» trae ahora los huecos de aparatos y la veta, y `tests/t_cocina_estandar.py` vigila las medidas
+- Excepciones a propósito: el aéreo sobre el refrigerador (a ras con él), el del microondas y el especiero de pared
+- Falta: rincón ciego con carrusel o herraje de esquina, nicho de lavavajillas y la cubierta (encimera)
+
+---
+
+## Ya hecho: plano de ejemplo completo
+
+- Muebles con despiece en las cuatro plantas (cocina con esquinero en L, baño, dormitorio, estudio y taller), con materiales de la biblioteca
+- Tubería de agua fría y caliente, drenaje, pluvial y ventilación con símbolos de agua; dos motores y un tablero con su medida
+- Flechas con nota a mano y el terreno con linderos en la planta baja
+- Se rehace con `tools/ejemplo_defs.py` y `tools/casa_ejemplo.py`; los muebles están en `tools/ejemplo_muebles.py`
+
+---
+
 ## Ya hecho: se entiende y se ve igual
 
 - Interruptores con nombre fijo y color de encendido o apagado, en vez de textos que cambian («Con tornillería» / «Sin tornillería»)
@@ -240,6 +260,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 ## Anotado para después: muebles y módulos
 
 - Módulos que faltan: aéreo esquinero en L, pantalonero extraíble, closets combinados, camas con cajones, litera y cuna, sillas y sofás, piezas curvas, gradas, panel de TV flotante y perchero
+- De la cocina: rincón ciego con carrusel o herraje de esquina, nicho de lavavajillas y cubierta (encimera)
 - Uniones con minifix y tarugos, y los puntos de taladro de bisagras y correderas
 - Despiece automático de las puertas y ventanas que ya están dibujadas en el plano
 - Adivinar la posición de las piezas por su nombre cuando un mueble propio no la trae

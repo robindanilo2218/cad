@@ -27,9 +27,10 @@ var DZ_GUIA=[
     ["Zócalo y patas","100 mm es lo normal (de 70 a 150), unos 50 a 70 mm hacia adentro del frente. En la app es un parámetro."]
   ]},
   {t:"Medidas típicas",l:[
-    ["Mueble bajo de cocina","cuerpo de 720 mm de alto, más 100 de zócalo y 30 a 40 de cubierta: unos 86 a 90 cm en total. Fondo de 560 a 600 mm. Anchos de 30, 35, 40, 45, 50, 60, 70, 80 o 90 cm."],
+    ["Mueble bajo de cocina","860 mm de alto contando el zócalo de 100 (el cuerpo mide 760), más 30 a 40 de cubierta: unos 89 a 90 cm en total. Fondo de 560 a 600 mm. Anchos de 15 y 20 (extraíbles), 30, 40, 45, 50, 60, 80 o 90 cm."],
     ["Mueble aéreo","fondo de 300 a 350 mm y alto de 700 mm (hasta 900). La parte de abajo queda a unos 140 a 150 cm del piso, o sea 55 a 65 cm sobre la cubierta."],
     ["Despensero o torre","alto de 2000 a 2200 mm y el mismo fondo del bajo."],
+    ["Huecos para aparatos","horno de empotrar: 560 mm de ancho × 590 a 600 de alto × 550 de fondo, con aire atrás; microondas empotrado: unos 380 de alto; refrigerador: el alto del aparato más 50 mm de aire arriba (el hueco de la torre es de 1800). Pide siempre la hoja de medidas del aparato."],
     ["Closet o ropero","fondo de 550 a 600 mm. Puertas batientes de hasta unos 500 mm de ancho cada una (más anchas se pandean). Barra de colgar a unos 1.7 a 1.8 m del piso para ropa larga; con dos barras, la de arriba a 1.8 m y la de abajo a 0.9 o 1 m."],
     ["Repisas y entrepaños","separación de 300 a 350 mm para ropa doblada o libros. Claro máximo sin apoyo: unos 800 mm en 18 mm y 600 en 15 (con libros, menos); si pasa, pon una división o un travesaño."],
     ["Mueble de baño","alto de 800 a 850 mm hasta el lavamanos y fondo de 450 a 550 mm."],
@@ -44,7 +45,8 @@ var DZ_GUIA=[
     ["Puertas sobrepuestas","cada puerta mide (ancho − (n + 1) × 3 mm) / n de ancho, y alto − zócalo − 3 mm de alto. Holgura entre puertas y alrededor: 2 a 3 mm."],
     ["Bisagras de 35 mm","según el alto de la puerta: hasta 900 mm, 2; hasta 1600, 3; hasta 2000, 4; hasta 2400, 5. Con 3 o más, repartidas parejo. Más si la puerta es muy pesada."],
     ["Sistema 32","fila de agujeros de 5 mm cada 32 mm, a 37 mm del frente y 37 mm de atrás, para soportes de repisa y placas de bisagra. Si el taller lo usa, se lo pides así."],
-    ["Cajones con corredera de bolas","la caja mide 25.4 mm (media pulgada por lado) menos de ancho que el hueco, y su largo es el de la corredera (de 250 a 600 mm, de 50 en 50). Revisa la ficha de tu corredera."],
+    ["Cajones con corredera de bolas","la caja mide 25.4 mm (media pulgada por lado) menos de ancho que el hueco, y su largo es el de la corredera (de 250 a 600 mm, de 50 en 50; en pulgadas, de 10 a 24, de 2 en 2). La app lo redondea hacia abajo dejando unos 40 mm de aire: en un mueble de 580 de fondo sale de 500. Está en el parámetro «Largo de la corredera»; revisa la ficha de la tuya."],
+    ["Veta","las puertas llevan la veta parada (a lo alto) y los frentes de cajón acostada (a lo ancho); por eso en una puerta el largo es el alto."],
     ["Frente de cajón","ancho del mueble − 2 × holgura; alto = (alto − (cajones + 1) × holgura) / cajones."],
     ["Patas y soportes","4 patas niveladoras hasta 90 cm de ancho y 6 si pasa; 4 soportes por repisa."]
   ]},
