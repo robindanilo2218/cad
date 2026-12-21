@@ -796,6 +796,17 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Mayús + U o E: muebles sin despiece
+
+- Cama, sofá, closet, mesa, refri, estufa, inodoro, gradas… (las piezas de «Gradas y muebles» de «Más») tienen su propio buscador, con la misma forma de trabajar que el de despiece
+- Mayús + U (o Mayús + E) lo abre con el cursor listo; escribes, ↑ ↓ eliges y Enter deja la pieza armada: un toque en el plano la pone y escribes su ancho y largo
+- Busca en el nombre, en el grupo (Cocina, Baño…) y en otras formas de decirlo: `nevera` es el refri, `sanitario` el inodoro, `regadera` la ducha, `armario` el closet
+- Tocar una tarjeta la arma de una vez; arriba hay un botón por grupo
+- Mis símbolos que no llevan despiece salen también; los que sí llevan, en U o E
+- El código está en `src/objpick.js`
+
+---
+
 ## Ctrl y la hoja de teclas
 
 - Ctrl+A elige todo lo que no está bloqueado; Ctrl+G agrupa y Ctrl+Mayús+G desagrupa; Ctrl+D duplica lo elegido

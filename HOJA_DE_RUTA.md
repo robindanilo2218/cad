@@ -333,6 +333,17 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: buscador de muebles sin despiece (Mayús + U o E)
+
+- `src/objpick.js`: `opPick` se arma como `mpPick` (mismo campo, mismas teclas: ↑ ↓, Enter, Esc, una letra pasa al campo) y reutiliza el buscador (`mpToks`, `mpHas`, `mpNorm`); `opOpen` abre en limpio
+- Las piezas salen de `OB_G` y `OB_T` (`muebles.js`), más `Mis símbolos` que no llevan despiece (`UD[id].despiece`); `OP_SIN` guarda otras formas de decir cada una (nevera, sanitario, regadera, armario…)
+- Orden: nombre, y después grupo u otra forma de decirlo (`opFind`); los botones de grupo salen solo de lo que hay
+- Enter y el toque en una tarjeta cierran y arman `objArm(id)`: un toque en el plano la pone y se le escribe el valor, igual que antes
+- Tecla: `S-u` y `S-e` en `TK_LISTA`, acción `mueble` (`tkFn` → `opOpen`); sale en la hoja de teclas y en la ayuda
+- Pruebas: `tests/t_mueblesin.py` (44); también corren con ella `t_teclas`, `t_despiece_buscar`, `t_mueblepick` y `t_pistas`
+
+---
+
 ## Ya hecho: escribir el valor al trazar o poner
 
 - `src/largo.js`: un número (`4.5`, `150cm`, `12' 6"`, `3x4`) empieza a escribir el valor y Enter lo pone; lo llama `tkKey` antes que el resto de las teclas, así que solo toma el número si hay algo a lo que ponerle valor
