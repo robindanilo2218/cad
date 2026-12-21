@@ -324,6 +324,15 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: zoom con + y − de a poco
+
+- `tkKey` manda `zoom+` y `zoom-` a `tkZoom(dir,rep)`: un toque es un paso (`TK_ZS`, ×1,25); en cada repetición del teclado avanza lo que pasó desde la anterior (`TK_ZV`, 5 pasos por segundo, tope de 120 ms por repetición), así que va igual con 10 o con 30 repeticiones por segundo
+- Las teclas numéricas dan `+` y `-` en `e.key`, así que valen sin tocar nada más; los botones Acercar y Alejar siguen en ×1,35 por toque (son para el dedo)
+- Zoom hacia el centro de la vista (`zoomAt` sin punto); la rueda sigue hacia el cursor
+- Pruebas: `tests/t_zoomteclas.py` (14); `t_dockpc` ahora espera ×1,25
+
+---
+
 ## Ya hecho: escribir el valor al trazar o poner
 
 - `src/largo.js`: un número (`4.5`, `150cm`, `12' 6"`, `3x4`) empieza a escribir el valor y Enter lo pone; lo llama `tkKey` antes que el resto de las teclas, así que solo toma el número si hay algo a lo que ponerle valor

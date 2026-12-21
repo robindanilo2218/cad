@@ -53,8 +53,8 @@ var TK_LISTA=[
     [[],"Ctrl + Y","Rehacer (también Ctrl + Mayús + Z)",null]
   ]],
   ["Ver",[
-    [["+","="],"+","Acercar",["f","zoom+"]],
-    [["-","_"],"−","Alejar",["f","zoom-"]],
+    [["+","="],"+","Acercar (también la + del teclado numérico): un toque es un paso; si la mantienes, sigue acercando, unos 5 pasos por segundo",["f","zoom+"]],
+    [["-","_"],"−","Alejar (también la − del teclado numérico): un toque es un paso; si la mantienes, sigue alejando",["f","zoom-"]],
     [["0"],"0","Ver todo el plano",["f","ver"]],
     [["home"],"Inicio","Volver al origen 0,0",["f","origen"]],
     [["pageup"],"RePág","Hoja anterior",["f","hoja-"]],
@@ -114,8 +114,18 @@ function tkKey(e){
   e.preventDefault();
   if(e.repeat&&!TK_REP[n])return true;
   if(n===" "&&tg==="BUTTON"){try{t.blur()}catch(_){}}
+  if(a[0]==="f"&&(a[1]==="zoom+"||a[1]==="zoom-")){tkZoom(a[1]==="zoom+"?1:-1,e.repeat);return true}
   tkRun(a);
   return true;
+}
+/* + y − (también las del teclado numérico): un toque es un solo paso (×1,25); mantenida, sigue pareja, unos 5 pasos por segundo, sin importar qué tan
+   rápido repita el teclado (cada repetición avanza lo que pasó desde la anterior, hasta 120 ms) */
+var TK_ZS=1.25,TK_ZV=5,TKZ={t:0};
+function tkZoom(dir,rep){
+  var now=Date.now(),n=1;
+  if(rep)n=TK_ZV*Math.min(now-TKZ.t,120)/1000;
+  TKZ.t=now;
+  zoomAt(Math.pow(TK_ZS,dir*n));
 }
 function tkRun(a){
   if(a[0]==="t"||a[0]==="o"){
@@ -138,8 +148,8 @@ function tkFn(n){
     case"todo":msAll();break;
     case"agrupar":msGroup();break;
     case"desagrupar":if(ms)msUngroup();else toast("Elige las piezas que quieres desagrupar");break;
-    case"zoom+":zoomAt(1.35);break;
-    case"zoom-":zoomAt(1/1.35);break;
+    case"zoom+":tkZoom(1,0);break;
+    case"zoom-":tkZoom(-1,0);break;
     case"ver":fitBox(planBox());break;
     case"origen":$("zHome").click();break;
     case"hoja-":tkHoja(-1);break;

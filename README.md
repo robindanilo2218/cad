@@ -816,6 +816,15 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Zoom con + y −
+
+- Un toque de + o − (también las del teclado numérico) da un solo paso: ×1,25
+- Si la mantienes, sigue acercando o alejando parejo, unos 5 pasos por segundo, vaya el teclado rápido o lento
+- Se detiene al soltar; con una ventana abierta o escribiendo en un campo no tocan el plano
+- Acercan y alejan hacia el centro de lo que ves; la rueda del ratón sigue yendo hacia donde está el cursor
+
+---
+
 ## Escribir el valor al trazar o poner
 
 - Con el ordenador: pones algo, escribes el valor (`4.5`, `150cm`, `12' 6"`, `3x4`) y Enter, y queda con ese valor
