@@ -25,9 +25,9 @@ var TK_LISTA=[
     [["g"],"G","Gradas",["o","gra"]],
     [["h"],"H","Tubería (otra vez H cambia el tipo: agua fría, caliente, drenaje…)",["f","tuberia"]]
   ]],
-  ["Al trazar una pared, un tubo o una medida",[
-    [[],"Un número","Escribe el largo (4.5, 150cm, 12' 6\") mientras arrastras o justo al soltar: la punta queda a ese largo",null],
-    [[],"Enter","Pone el largo escrito (sin escribir nada, suelta como siempre)",null],
+  ["Escribir el valor al trazar o poner",[
+    [[],"Un número","Escribe el valor (4.5, 150cm, 12' 6\") justo después de poner algo, o con el botón apretado: el largo de una pared, un tubo, una medida o una flecha; el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo); la altura de un símbolo",null],
+    [[],"Enter","Pone lo escrito. Un arrastre muy corto solo marca hacia dónde y el largo escrito pone la pared, el tubo, la medida o la flecha",null],
     [[],"Retroceso o Esc","Borra o cancela lo escrito",null]
   ]],
   ["Eléctrico",[

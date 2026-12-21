@@ -782,15 +782,25 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
-## Escribir el largo al trazar
+## Escribir el valor al trazar o poner
 
-- Con Pared, Tubería o Medida armada: arrastras y, sin soltar, escribes el largo (`4.5`, `150cm`, `12' 6"`) y Enter
-- La pieza queda de ese largo, desde tu primer punto y en la dirección en que arrastrabas; mientras escribes, la cápsula dice «4.5▍ = 4.5 m» y la punta sigue al ratón en esa dirección
-- O la trazas normal y, justo después de soltar, escribes otro largo y Enter: cambia el largo de la pared o del tubo recién puesto
-- Es un solo paso de Deshacer: trazarla y ponerle el largo
+- Con el ordenador: pones algo, escribes el valor (`4.5`, `150cm`, `12' 6"`, `3x4`) y Enter, y queda con ese valor
+- Pared, tubo, medida y flecha: arrastras y escribes el largo, sin soltar o justo después de soltar; queda desde tu primer punto y en la dirección en que arrastrabas
+- Un arrastre muy corto, que no alcanza para poner nada, solo marca hacia dónde: el largo escrito pone la pieza
+- Puerta, ventana, mueble, gradas y símbolo: los pones con un toque y escribes el valor justo después
+- Es un solo paso de Deshacer: ponerlo y escribirle el valor
 - Retroceso borra una cifra; Esc cancela solo lo escrito; otro clic o otra herramienta lo suelta
-- Los números solo empiezan a escribir cuando hay algo a lo que ponerle largo: sin eso, el 0 sigue siendo «Ver todo» y las letras, herramientas
-- Con la flecha no se escribe largo; con una medida vale solo mientras arrastras
+
+---
+
+## Qué valor se escribe en cada pieza
+
+- Pared, tubo, medida y flecha: el largo
+- Puerta y ventana: el ancho (el centro se queda donde la pusiste)
+- Mueble: el ancho, o `3x4` para el ancho por el largo; en las gradas, el largo, o `4x1` para el largo por el ancho
+- Símbolo (toma, luz, interruptor, tablero…): la altura a la que se monta
+- Un número solo vale en la unidad del plano (pies en el plano de ejemplo); con `m`, `cm`, `mm`, `ft` o `in` escribes la unidad
+- Un número que empieza en 0 se escribe completo (`0.4`); para «Ver todo» presiona Esc y luego 0
 - El código está en `src/largo.js`
 
 ---

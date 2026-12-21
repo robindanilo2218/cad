@@ -301,15 +301,17 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
-## Ya hecho: escribir el largo al trazar
+## Ya hecho: escribir el valor al trazar o poner
 
-- `src/largo.js`: con Pared, Tubería o Medida armada, un número (`4.5`, `150cm`, `12' 6"`) empieza a escribir el largo y Enter lo pone; lo llama `tkKey` antes que el resto de las teclas, así que solo toma el número si hay algo a lo que ponerle largo (si no, el 0 sigue siendo «Ver todo»)
-- Con el botón apretado (`drag`): la punta queda a ese largo del primer punto, en la dirección del ratón (`lgFollow` desde `onMove`, `lgAim`); Enter es lo mismo que soltar (`onUp`) y soltar pone lo escrito
-- Justo después de soltar (`fresh`, solo Pared y Tubería): `lgFreshWall` y `lgFreshPipe` guardan el primer punto y la dirección; escribir otro largo reemplaza la pared (se borra y se vuelve a poner, para no mover las puntas que comparte con otras) o cambia el tubo (`setPipeLen`), en un solo paso de Deshacer (se amenda la entrada del historial)
+- `src/largo.js`: un número (`4.5`, `150cm`, `12' 6"`, `3x4`) empieza a escribir el valor y Enter lo pone; lo llama `tkKey` antes que el resto de las teclas, así que solo toma el número si hay algo a lo que ponerle valor
+- Qué valor: el largo en pared, tubo, medida y flecha; el ancho en puerta y ventana (`winVals` y `setWinVals`, el centro se queda); el ancho, o ancho por largo con `x`, en muebles y gradas; la altura en símbolos (`symSetAltura`, hasta 6 m, el 0 vale)
+- Con el botón apretado (`drag`, pared, tubo, medida y flecha): la punta queda a ese largo del primer punto, en la dirección del ratón (`lgFollow` desde `onMove`, `lgAim`); Enter es lo mismo que soltar (`onUp`)
+- Justo después de soltar o poner (`fresh`): `lgFreshWall`, `lgFreshPipe`, `lgFreshDim`, `lgFreshWin`, `lgFreshObj` y `lgFreshSym` guardan la pieza; `lgApply` la cambia en un solo paso de Deshacer (se amenda la entrada del historial); la pared se borra y se vuelve a poner, para no mover las puntas que comparte con otras
+- Arrastre muy corto (`pending`, de 3 px hasta el mínimo de la pieza): `lgPending` guarda el primer punto y la dirección (una rayita y «Escribe el largo»); el largo escrito pone la pieza con `lgApplyNew`
 - Vale mientras el plano no cambie (se compara el estado guardado del historial), la herramienta sea la misma y no se haga otro clic; un campo con el cursor, una ventana o la lista no lo reciben
-- La cápsula dice «4.5▍ = 4.5 m» (o «no cabe en la hoja»); la ayuda y la tarjeta de la herramienta avisan solo con ratón y pantalla ancha; Esc, en `atEsc`, cancela solo lo escrito
-- La flecha no escribe largo; la Medida solo mientras se arrastra
-- Pruebas: `tests/t_largo.py` (63); también corren con ella `t_teclas`, `t_atras`, `t_eje`, `t_tuberia`, `t_flecha`, `t_iman`, `t_pared`, `t_dockpc` y `t_atajos`
+- El 0 empieza a escribir cuando hay algo a lo que ponerle valor (para poder escribir `0.4`); Esc con algo escrito lo cancela y suelta la pieza (en `atEsc`), y entonces el 0 vuelve a ser «Ver todo»
+- La cápsula dice «4.5▍ = 4.5 m» (o «no cabe en la hoja»); la ayuda de cada herramienta avisa solo con ratón y pantalla ancha (`lgFine`, `lgPlus`)
+- Pruebas: `tests/t_largo.py` (118); también corren con ella `t_teclas`, `t_atras`, `t_eje`, `t_tuberia`, `t_flecha`, `t_pared`, `t_puerta`, `t_muebles`, `t_altura` y `t_atajos`
 
 ---
 

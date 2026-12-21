@@ -219,14 +219,14 @@ function objMark(o,multi){
 function objArm(t){
   if(LAY.lock.obj||LAY.hide.obj){LAY.lock.obj=0;LAY.hide.obj=0;layersChanged()}
   setTool("o:"+t);
-  setHint("Toca el plano para poner: "+obT(t).n.toLowerCase());
+  setHint(lgPlus("o:"+t,"Toca el plano para poner: "+obT(t).n.toLowerCase()));
 }
 function objAdd(t,p){
   var d=obT(t),o={id:newId("o"),t:t,x:clamp(snapTo(p.x,5),0,PW),y:clamp(snapTo(p.y,5),0,PH),w:r1(d.w*S.ppm),h:r1(d.h*S.ppm)};
   if(!S.objs)S.objs=[];
   S.objs.push(o);
   if(UD[t])simPlan(t);
-  TOOL="select";setTool("select");commit();selectObj({kind:"obj",id:o.id});
+  TOOL="select";setTool("select");commit();selectObj({kind:"obj",id:o.id});lgFreshObj(o);
   return o;
 }
 function objDup(o){
