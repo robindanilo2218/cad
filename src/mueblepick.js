@@ -124,7 +124,7 @@ function mpFind(list,q){
   return out.map(function(o){return o.x});
 }
 /* ¿hay teclado y ratón (ordenador)? en el celular no se abre el teclado solo ni se elige el primero */
-function mpKb(){try{return!!(window.matchMedia&&matchMedia("(any-pointer:fine)").matches)}catch(_){return false}}
+function mpKb(){return tkPc()}
 function mpWide(){try{return!!(window.matchMedia&&matchMedia("(min-width:860px)").matches)}catch(_){return false}}
 
 function mpPick(root){

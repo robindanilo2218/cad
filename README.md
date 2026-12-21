@@ -801,8 +801,18 @@ Sitio previsto: **plano.crgm.systems**
 - Ctrl+A elige todo lo que no está bloqueado; Ctrl+G agrupa y Ctrl+Mayús+G desagrupa; Ctrl+D duplica lo elegido
 - Ctrl+S abre «Guardar», Ctrl+O «Abrir» y Ctrl+P «Hojas del plano» (vista previa, imprimir y PDF); valen aunque estés escribiendo y el navegador no abre sus ventanas
 - En Mac, Ctrl es Cmd
-- «?» o F1 abren la hoja «Teclas del ordenador», con todas agrupadas
+- «?» o F1 abren la hoja «Teclas del ordenador», con todas agrupadas; con ratón también está en ⋯ › «Teclas del ordenador…»
 - La hoja, las teclas y la pista de cada botón salen de una sola lista (`TK_LISTA` en `src/teclas.js`)
+
+---
+
+## La tecla en la burbuja de cada botón
+
+- Con ratón, al dejar el cursor un momento sobre un botón sale su burbuja con la tecla: «Pared (W o P)», «Acercar (+)», «Ver todo (0)», «Origen 0,0 (Inicio)», «Con despiece (U o E)»
+- También dicen su tecla: Atrás y Adelante (Ctrl+Z y Ctrl+Y), Duplicar, Agrupar y Desagrupar, Guardar y abrir, Hojas, y los iconos de duplicar y borrar de la tarjeta de la pieza
+- Salen en los botones de siempre, en la barra mínima y en el menú ⋯
+- En el celular no hay cursor: no se pone burbuja ni la entrada «Teclas del ordenador…»
+- En «Mis símbolos» (el diseñador) esas teclas del plano no actúan, y ahí tampoco se pone la tecla
 
 ---
 

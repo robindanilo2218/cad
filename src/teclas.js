@@ -79,6 +79,15 @@ var TKMAP={},TK_IDX={},TK_GLOBAL={guardar:1,abrir:1,hojas:1},TK_REP={"+":1,"=":1
 })();
 /* la tecla de una herramienta para su pista: « (W o P)», o nada si no tiene */
 function tkSuf(id){var k=id&&TK_IDX[id];return k?" ("+k+")":""}
+/* ¿hay ratón (ordenador)? en el celular no hay cursor: ni burbujas ni hace falta la lista de teclas en el menú */
+function tkPc(){try{return!!(window.matchMedia&&matchMedia("(any-pointer:fine)").matches)}catch(_){return false}}
+/* la burbuja con la tecla de los botones que ya están en la página (los de herramientas, el menú y la barra mínima la ponen al armarse) */
+function tkTips(){
+  [["zIn","Acercar","zoom+"],["zOut","Alejar","zoom-"],["zFit","Ver todo el plano","ver"]].forEach(function(r){
+    var b=$(r[0]);if(b&&tkSuf(r[2]))b.title=r[1]+tkSuf(r[2]);
+  });
+  [["bUndo","Atrás: deshace lo último"," (Ctrl + Z)"],["bRedo","Adelante: vuelve a poner lo que deshiciste"," (Ctrl + Y)"]].forEach(function(r){var b=$(r[0]);if(b)b.title=r[1]+r[2]});
+}
 /* cómo se llama lo que se oprimió: «t», «S-o», «c-s», «c-S-g», «home», «pageup», «?», « » */
 function tkName(e){
   var k=String(e.key||"").toLowerCase(),m=e.ctrlKey||e.metaKey;

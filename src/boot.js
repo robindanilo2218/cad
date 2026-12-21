@@ -186,6 +186,7 @@ function boot(){
   atInit();   // el botón atrás del teléfono cierra de a una lo que esté abierto
   atEscInit();   // y Esc, en el ordenador
   lgInit();   // el largo que se escribe al trazar vale hasta que se toque otra cosa
+  tkTips();   // la tecla de acercar, alejar, ver todo, atrás y adelante, en su burbuja
   initCaps();
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){

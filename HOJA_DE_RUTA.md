@@ -313,6 +313,17 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: la tecla en la burbuja de cada botón
+
+- Solo con ratón (`tkPc()`: `any-pointer:fine`); en el celular no se pone burbuja ni la entrada del menú
+- `tkSuf(id)` da « (W o P)» desde `TK_IDX`; los botones de herramienta ya lo traían; ahora también `tkTips()` (se llama en `boot.js`) para Acercar, Alejar, Ver todo, Atrás y Adelante
+- `dkA(n,ic,fn,o)` guarda `tk` y la barra mínima lo pone en la burbuja (Acercar, Alejar, Ver todo, Origen, Hojas, Con despiece)
+- `MKB_TK` en `ui.js`: Duplicar, Agrupar y Desagrupar de la tarjeta (no dentro del diseñador de símbolos, `sdOpen`); `tjBuild` en `tarjeta.js` pone la burbuja a los iconos de duplicar y borrar
+- El menú ⋯: `item(txt,fn,keep,tk)` y la entrada «Teclas del ordenador…» (`openTeclas`); `homeSync()` pone la tecla del 0,0 porque repone su burbuja en cada dibujo
+- Pruebas: `tests/t_pistas.py` (18); también corren con ella `t_teclas`, `t_tarjeta`, `t_dup`, `t_atajos`, `t_dock`, `t_dockpc`, `t_atras`, `t_mueblepick` y `t_despiece_buscar`
+
+---
+
 ## Ya hecho: escribir el valor al trazar o poner
 
 - `src/largo.js`: un número (`4.5`, `150cm`, `12' 6"`, `3x4`) empieza a escribir el valor y Enter lo pone; lo llama `tkKey` antes que el resto de las teclas, así que solo toma el número si hay algo a lo que ponerle valor

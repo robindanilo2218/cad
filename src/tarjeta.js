@@ -189,6 +189,7 @@ function tjBuild(){
       if(t==="Duplicar"||t==="Borrar"){
         k.innerHTML=tjIcon(t==="Borrar"?"del":"dup");k.classList.add("ic");
         if(!k.getAttribute("aria-label"))k.setAttribute("aria-label",t==="Borrar"?"Borrar esta pieza":"Duplicar esta pieza");
+        if(!k.title)k.title=t==="Borrar"?"Borrar (Supr)":"Duplicar"+tkSuf("duplicar");      // solo con el icono: la burbuja dice qué es y su tecla
         hb.appendChild(k);return;
       }
       if(/^Ajustar [▾▴]/.test(t)||k.classList.contains("szb")){box.removeChild(k);return}

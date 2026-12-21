@@ -10827,7 +10827,7 @@ function homeSync(){
   var zh=$("zHome");if(!zh)return;
   var out=!!dibujoFuera();
   zh.classList.toggle("lost",out||viewLost());zh.classList.toggle("fuera",out);
-  var tt=out?"Traer el dibujo a la hoja":"Volver al punto 0,0 de la hoja";
+  var tt=(out?"Traer el dibujo a la hoja":"Volver al punto 0,0 de la hoja")+tkSuf("origen");      // la tecla Inicio hace lo mismo que este botón
   if(zh.title!==tt){
     zh.title=tt;
     zh.setAttribute("aria-label",out?"Traer el dibujo a la hoja: mueve todo lo dibujado junto para que quede dentro del papel":"Volver al punto 0,0 de la hoja (esquina de arriba a la izquierda) y ver la hoja entera");
@@ -11481,8 +11481,10 @@ function mkNum(val,cb,label,kind){
   i.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();i.blur()}});
   return i;
 }
+var MKB_TK={Duplicar:"duplicar",Agrupar:"agrupar",Desagrupar:"desagrupar"};      // botones de las tarjetas del plano que también tienen tecla
 function mkBtn(txt,cls,fn,label){
   var b=h("button",{type:"button",class:"bt"+(cls?" "+cls:""),text:txt});if(label)b.setAttribute("aria-label",label);
+  if(!sdOpen&&MKB_TK[txt]&&tkSuf(MKB_TK[txt]))b.title=txt+tkSuf(MKB_TK[txt]);      // la burbuja con su tecla (en el diseñador de símbolos las teclas del plano no valen)
   b.addEventListener("click",fn);return b;
 }
 /* un interruptor: el nombre no cambia nunca; encendido va de verde con la bolita a la derecha y apagado en gris con la bolita a la izquierda.
@@ -11764,8 +11766,8 @@ function openMenu(){
   var m=$("menu");
   if(!m.hidden){m.hidden=true;return}
   m.textContent="";resetArmed=false;blankArmed=false;
-  function item(txt,fn,keep){var b=h("button",{type:"button",text:txt});b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
-  item("Guardar y abrir…",function(){openArchivo()});
+  function item(txt,fn,keep,tk){var b=h("button",{type:"button",text:txt});if(tk&&tkSuf(tk))b.title=txt+tkSuf(tk);b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
+  item("Guardar y abrir…",function(){openArchivo()},0,"guardar");
   item("Compartir…",function(){openCompartir()});
   item("Vista previa e imprimir…",function(){openVista()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
@@ -11773,7 +11775,7 @@ function openMenu(){
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
   item("Diagrama unifilar",function(){listMode="uni";showTab("list")});
   item("Recorrido de tubería…",function(){openRec()});
-  item("Hojas y tamaño del papel…",function(){openHojas()});
+  item("Hojas y tamaño del papel…",function(){openHojas()},0,"hojas");
   item("Cajetín y hoja…",function(){openCajetin()});
   item("Solo el plano (esconder las barras)",function(){showTab("plan");soloSet(true)});
   item("Ajustes…",function(){unAviso="";openAjustes()});
@@ -11788,6 +11790,7 @@ function openMenu(){
   item("Terreno (linderos)…",function(){openTerreno()});
   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
   item("Cómo se usa",function(){openHelp()});
+  if(tkPc())item("Teclas del ordenador…",function(){openTeclas()},0,"teclas");
   if(SITE&&!isStandalone())item("Instalar en este aparato",openInstall);
   item("Ver toda la hoja",function(){showTab("plan");fitBox({x0:0,y0:0,x1:PW,y1:PH},10)});
   item("Traer el dibujo a la hoja",function(){traerDibujo()});
@@ -11841,7 +11844,7 @@ function openHelp(){
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir»: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo. Tu plano ya se guarda solo; esto es para sacar copias y volver a versiones."),
-    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» ves todas."),
+    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» (o en ⋯ › «Teclas del ordenador…») ves todas, y al dejar el cursor sobre un botón sale una burbuja con su tecla."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
     li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. Arriba hay un buscador: escribes una palabra (cama, closet, cajones, bisagras…) y salen solo los muebles que la llevan en el nombre, el grupo o las piezas; no importan los acentos ni las mayúsculas, y «cajones» vale igual que «cajón» y «2» que «dos». En el ordenador, la tecla U o E abre esta pantalla con el cursor ya en el buscador: ↑ ↓ te mueven por lo que salió, Enter pone el elegido en el plano y Esc borra lo escrito (otro Esc cierra). Los que van en el piso traen su zócalo (con su alto, que se cambia), y cada herraje (tornillos, bisagras, correderas) lleva su precio y su tienda. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
@@ -23437,14 +23440,14 @@ function dkData(cat){
       [dkA("Para CAD",DKI.cad,function(){showTab("list");setListMode("meas")})]
     ];
     default:return[
-      [dkA("Acercar",dkDom("zIn"),function(){$("zIn").click()},{keep:1}),
-       dkA("Alejar",dkDom("zOut"),function(){$("zOut").click()},{keep:1}),
-       dkA("Ver todo",dkDom("zFit"),function(){$("zFit").click()}),
-       dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()}),
+      [dkA("Acercar",dkDom("zIn"),function(){$("zIn").click()},{keep:1,tk:"zoom+"}),
+       dkA("Alejar",dkDom("zOut"),function(){$("zOut").click()},{keep:1,tk:"zoom-"}),
+       dkA("Ver todo",dkDom("zFit"),function(){$("zFit").click()},{tk:"ver"}),
+       dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()},{tk:"origen"}),
        dkA("Cuadrícula",dkDom("zGrid"),function(){$("zGrid").click()},{keep:1,on:function(){return $("zGrid").classList.contains("on")}}),
        dkA("Tam. fijo",dkDom("zLock"),function(){lockToggle()},{keep:1,on:function(){return sfOn()}}),
        dkA("Solo plano",DKI.solo,function(){soloSet(true)})],
-      [dkA("Hojas",dkHojaIc(dkHojaN()),function(){openHojas()}),
+      [dkA("Hojas",dkHojaIc(dkHojaN()),function(){openHojas()},{tk:"hojas"}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
        dkA("Foto fondo",DKI.fot,function(){openFondo()})],
       [dkA("Ajustes",DKI.aju,function(){unAviso="";openAjustes()}),
@@ -24035,6 +24038,7 @@ function tjBuild(){
       if(t==="Duplicar"||t==="Borrar"){
         k.innerHTML=tjIcon(t==="Borrar"?"del":"dup");k.classList.add("ic");
         if(!k.getAttribute("aria-label"))k.setAttribute("aria-label",t==="Borrar"?"Borrar esta pieza":"Duplicar esta pieza");
+        if(!k.title)k.title=t==="Borrar"?"Borrar (Supr)":"Duplicar"+tkSuf("duplicar");      // solo con el icono: la burbuja dice qué es y su tecla
         hb.appendChild(k);return;
       }
       if(/^Ajustar [▾▴]/.test(t)||k.classList.contains("szb")){box.removeChild(k);return}
@@ -24231,7 +24235,7 @@ function mpFind(list,q){
   return out.map(function(o){return o.x});
 }
 /* ¿hay teclado y ratón (ordenador)? en el celular no se abre el teclado solo ni se elige el primero */
-function mpKb(){try{return!!(window.matchMedia&&matchMedia("(any-pointer:fine)").matches)}catch(_){return false}}
+function mpKb(){return tkPc()}
 function mpWide(){try{return!!(window.matchMedia&&matchMedia("(min-width:860px)").matches)}catch(_){return false}}
 
 function mpPick(root){
@@ -24814,6 +24818,15 @@ var TKMAP={},TK_IDX={},TK_GLOBAL={guardar:1,abrir:1,hojas:1},TK_REP={"+":1,"=":1
 })();
 /* la tecla de una herramienta para su pista: « (W o P)», o nada si no tiene */
 function tkSuf(id){var k=id&&TK_IDX[id];return k?" ("+k+")":""}
+/* ¿hay ratón (ordenador)? en el celular no hay cursor: ni burbujas ni hace falta la lista de teclas en el menú */
+function tkPc(){try{return!!(window.matchMedia&&matchMedia("(any-pointer:fine)").matches)}catch(_){return false}}
+/* la burbuja con la tecla de los botones que ya están en la página (los de herramientas, el menú y la barra mínima la ponen al armarse) */
+function tkTips(){
+  [["zIn","Acercar","zoom+"],["zOut","Alejar","zoom-"],["zFit","Ver todo el plano","ver"]].forEach(function(r){
+    var b=$(r[0]);if(b&&tkSuf(r[2]))b.title=r[1]+tkSuf(r[2]);
+  });
+  [["bUndo","Atrás: deshace lo último"," (Ctrl + Z)"],["bRedo","Adelante: vuelve a poner lo que deshiciste"," (Ctrl + Y)"]].forEach(function(r){var b=$(r[0]);if(b)b.title=r[1]+r[2]});
+}
 /* cómo se llama lo que se oprimió: «t», «S-o», «c-s», «c-S-g», «home», «pageup», «?», « » */
 function tkName(e){
   var k=String(e.key||"").toLowerCase(),m=e.ctrlKey||e.metaKey;
@@ -26621,6 +26634,7 @@ function boot(){
   atInit();   // el botón atrás del teléfono cierra de a una lo que esté abierto
   atEscInit();   // y Esc, en el ordenador
   lgInit();   // el largo que se escribe al trazar vale hasta que se toque otra cosa
+  tkTips();   // la tecla de acercar, alejar, ver todo, atrás y adelante, en su burbuja
   initCaps();
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){

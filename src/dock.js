@@ -155,14 +155,14 @@ function dkData(cat){
       [dkA("Para CAD",DKI.cad,function(){showTab("list");setListMode("meas")})]
     ];
     default:return[
-      [dkA("Acercar",dkDom("zIn"),function(){$("zIn").click()},{keep:1}),
-       dkA("Alejar",dkDom("zOut"),function(){$("zOut").click()},{keep:1}),
-       dkA("Ver todo",dkDom("zFit"),function(){$("zFit").click()}),
-       dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()}),
+      [dkA("Acercar",dkDom("zIn"),function(){$("zIn").click()},{keep:1,tk:"zoom+"}),
+       dkA("Alejar",dkDom("zOut"),function(){$("zOut").click()},{keep:1,tk:"zoom-"}),
+       dkA("Ver todo",dkDom("zFit"),function(){$("zFit").click()},{tk:"ver"}),
+       dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()},{tk:"origen"}),
        dkA("Cuadrícula",dkDom("zGrid"),function(){$("zGrid").click()},{keep:1,on:function(){return $("zGrid").classList.contains("on")}}),
        dkA("Tam. fijo",dkDom("zLock"),function(){lockToggle()},{keep:1,on:function(){return sfOn()}}),
        dkA("Solo plano",DKI.solo,function(){soloSet(true)})],
-      [dkA("Hojas",dkHojaIc(dkHojaN()),function(){openHojas()}),
+      [dkA("Hojas",dkHojaIc(dkHojaN()),function(){openHojas()},{tk:"hojas"}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
        dkA("Foto fondo",DKI.fot,function(){openFondo()})],
       [dkA("Ajustes",DKI.aju,function(){unAviso="";openAjustes()}),
