@@ -310,8 +310,9 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Arrastre muy corto (`pending`, de 3 px hasta el mínimo de la pieza): `lgPending` guarda el primer punto y la dirección (una rayita y «Escribe el largo»); el largo escrito pone la pieza con `lgApplyNew`
 - Vale mientras el plano no cambie (se compara el estado guardado del historial), la herramienta sea la misma y no se haga otro clic; un campo con el cursor, una ventana o la lista no lo reciben
 - El 0 empieza a escribir cuando hay algo a lo que ponerle valor (para poder escribir `0.4`); Esc con algo escrito lo cancela y suelta la pieza (en `atEsc`), y entonces el 0 vuelve a ser «Ver todo»
+- Enter sin escribir nada (`lgAccept`, `lgFinish`): con el botón apretado hace `onUp`; deja la pieza como quedó, suelta lo guardado y vuelve a Mover (si ya estaba en Mover, avisa «Listo»); un arrastre muy corto avisa «Muy corta» y sigue esperando el largo; con un valor ya puesto, la herramienta sigue armada hasta el Enter siguiente; se ignoran las repeticiones de tecla
 - La cápsula dice «4.5▍ = 4.5 m» (o «no cabe en la hoja»); la ayuda de cada herramienta avisa solo con ratón y pantalla ancha (`lgFine`, `lgPlus`)
-- Pruebas: `tests/t_largo.py` (118); también corren con ella `t_teclas`, `t_atras`, `t_eje`, `t_tuberia`, `t_flecha`, `t_pared`, `t_puerta`, `t_muebles`, `t_altura` y `t_atajos`
+- Pruebas: `tests/t_largo.py` (135); también corren con ella `t_teclas`, `t_atras`, `t_eje`, `t_tuberia`, `t_flecha`, `t_pared`, `t_puerta`, `t_muebles`, `t_altura` y `t_atajos`
 
 ---
 

@@ -793,6 +793,16 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Enter sin escribir nada
+
+- Si no quieres escribir el valor, Enter deja la pieza como la diste y termina: la herramienta vuelve a Mover
+- Con el botón todavía apretado, Enter la pone donde está el ratón, igual que soltar
+- Después de escribir un valor y Enter, la herramienta sigue armada para la siguiente pieza; un Enter más, sin escribir nada, la termina
+- Una puerta, una ventana o un mueble recién puestos quedan elegidos para seguir con su tarjeta
+- Un arrastre tan corto que no pone nada avisa «Muy corta»: escribe el largo o arrastra un poco más
+
+---
+
 ## Qué valor se escribe en cada pieza
 
 - Pared, tubo, medida y flecha: el largo

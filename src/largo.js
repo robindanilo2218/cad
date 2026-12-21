@@ -178,10 +178,12 @@ function lgKey(e){
   ctx=lgCtx();
   if(LG.on&&!ctx){lgClose();return false}
   if(!LG.on){
-    if(!ctx||!/^[0-9.,]$/.test(k))return false;
+    if(!ctx)return false;
+    if(k==="Enter"){if(!e.repeat)lgAccept(ctx);return true}      // Enter sin escribir nada: la pieza queda como está y termina
+    if(!/^[0-9.,]$/.test(k))return false;
     lgOpen(ctx);
   }else{
-    if(k==="Enter"){lgEnter();return true}
+    if(k==="Enter"){if(!e.repeat)lgEnter();return true}
     if(k==="Escape"){lgCancel(1);return true}
     if(k==="Backspace"){
       LG.txt=LG.txt.slice(0,-1);
@@ -204,6 +206,22 @@ function lgKey(e){
   LG.txt+=k;
   lgUpdate();
   return true;
+}
+/* Enter sin escribir nada: la pieza queda como la diste y termina (con el botón apretado, donde está el ratón, igual que soltar) */
+function lgAccept(ctx){
+  var f;
+  if(ctx==="drag"){lgOff();if(down)down.moved=true;onUp()}
+  f=LG.fresh;
+  if(f&&f.pending){toast("Muy corta: escribe el largo, o arrastra un poco más");return}      // un arrastre tan corto no pone nada
+  lgFinish();
+}
+/* termina: ya no se le escribe valor a lo último que se puso y la herramienta suelta (lo puesto se queda, y elegido si lo estaba) */
+function lgFinish(){
+  var t=String(TOOL);
+  lgOff();LG.fresh=null;
+  if(t!=="select"&&t!=="multi")setTool("select");
+  else toast("Listo");
+  renderOverlay();
 }
 function lgParse(t){var m=parseLen(t);return m!=null?m:null}
 function lgUpdate(){
