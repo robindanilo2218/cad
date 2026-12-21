@@ -741,6 +741,17 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## El teclado en el ordenador
+
+- Esc cierra lo de más arriba, una cosa por toque: la ventana, el menú, las capas, la lista (vuelve al plano) y los modos; sin nada abierto suelta lo elegido y la herramienta y esconde las barras
+- Dentro de un campo donde ya escribiste algo, Esc solo sale del campo (el siguiente Esc cierra la ventana); en un campo sin tocar la cierra de una vez
+- Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido (con Mayús, más)
+- Ctrl+D duplica lo elegido; Ctrl+S abre «Guardar» (en vez de la ventana de guardar página del navegador)
+- + y − acercan y alejan; 0 muestra todo el plano (con una ventana abierta no hacen nada)
+- Todo esto está también en Ayuda, en «Teclado (ordenador)»
+
+---
+
 ## Hojas de otro plano, al lado
 
 - En «Mis planos», cada otro plano trae «Ver al lado:» con un botón por hoja: al tocarlo, esa hoja se dibuja junto a las de este plano en la vista de 2, 3 o más hojas (hasta 6 hojas de otros planos)

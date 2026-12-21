@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.click('#tools [data-tool="mas"]'); pg.wait_for_timeout(250)
     tp = pg.inner_text('#dlg')
     ok('«Mis símbolos» no sale en la paleta mientras no haya ninguno, pero sí el botón para diseñarlos', 'Mis símbolos' not in tp and 'Diseñar mis símbolos' in tp, tp[-120:])
-    pg.keyboard.press('Escape'); pg.click('#dlg button:has-text("Cerrar")'); pg.wait_for_timeout(150)
+    pg.click('#dlg button:has-text("Cerrar")'); pg.wait_for_timeout(150)      # (Esc ya cierra la ventana: aquí se prueba su botón)
 
     # ---- abrir el diseñador desde el menú y desde «Más»
     pg.click('#bMenu'); pg.wait_for_timeout(200)

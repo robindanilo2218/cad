@@ -290,6 +290,16 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: Esc y el teclado del ordenador
+
+- Esc cierra lo de más arriba, una cosa por toque (`atEsc` en `src/atras.js`, en captura para que ningún otro Esc reaccione en el mismo toque): ventana, menú, capas, abanico, lista y modos; el diseñador de símbolos tiene su propio Esc
+- Sin nada de eso abierto, Esc hace lo de siempre (soltar lo elegido y la herramienta, esconder las barras); en un campo con algo escrito solo sale del campo y el siguiente Esc cierra
+- Ctrl+S abre «Guardar» (si ya está abierta no la arma de nuevo, para no perder lo escrito), Ctrl+D duplica, y + − 0 acercan, alejan y muestran todo (`src/ui.js`)
+- Pruebas: `tests/t_dockpc.py` (49); una prueba vieja del diseñador ya no oprime Esc antes de «Cerrar»
+- Anotado: letras para elegir herramienta (por ejemplo V y P) y Espacio para desplazar con el ratón
+
+---
+
 ## Ya hecho: la barra mínima también en el ordenador
 
 - `dockOn()` ya no depende del ancho: la barra mínima sale en todas partes y solo «Completa» (Ajustes › Pantalla) vuelve a las barras de siempre; «Sola» se quitó

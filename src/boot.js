@@ -184,6 +184,7 @@ function boot(){
     render();updateUndo();updateBadge();
   }
   atInit();   // el botón atrás del teléfono cierra de a una lo que esté abierto
+  atEscInit();   // y Esc, en el ordenador
   initCaps();
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){

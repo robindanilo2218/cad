@@ -7,7 +7,9 @@
    algo y se pone la guarda otra vez. Si no había nada que cerrar, la guarda se queda sin poner hasta que pase el aviso: el segundo atrás
    ya cae en lo de antes (en la app instalada de Android, cierra la app; en el navegador, regresa a la página de antes). En iPhone con la
    app instalada no hay atrás para salir: ahí atrás solo cierra lo abierto y no avisa nada.
-   La guarda se pone con el primer toque (no al abrir) porque el navegador ignora las entradas que una página pone sin que nadie la toque. */
+   La guarda se pone con el primer toque (no al abrir) porque el navegador ignora las entradas que una página pone sin que nadie la toque.
+   En el ordenador, Esc hace lo mismo con lo que se mete encima del plano (la ventana, el menú, las capas, el abanico, la lista y los modos), de a una cosa por toque;
+   sin nada de eso abierto, Esc suelta lo elegido y la herramienta y esconde las barras, como siempre (el diseñador de símbolos tiene su propio Esc). */
 var AT={on:false,has:false,t:0,ios:false};
 function atPush(){try{history.pushState({cad:"guard"},"");AT.has=true}catch(_){}}
 function atTouch(){
@@ -49,6 +51,22 @@ function atDock(){
   return false;
 }
 function atSel(){if(sel||ms){selectObj(null);return true}return false}
+/* Esc en el ordenador: cierra lo de más arriba (ventana, menú, capas, abanico, lista, modos), una cosa por toque, y ahí se queda: no suelta lo elegido ni baja las barras en el mismo toque.
+   En un campo donde ya escribiste algo, Esc solo sale del campo (el siguiente Esc cierra); en uno sin tocar, cierra de una vez */
+var ATF={el:null,v:""};
+function atEsc(e){
+  var t=e.target,tg=t&&t.tagName,txt=tg==="INPUT"||tg==="TEXTAREA",f=[atDlg,atMenu,atLay,atFan,atTab,atMods],i,ok;
+  if(e.key!=="Escape"||e.defaultPrevented||sdOpen||tg==="SELECT")return;
+  if(txt&&ATF.el===t&&t.value!==ATF.v){try{t.blur()}catch(_){}e.preventDefault();e.stopPropagation();return}
+  for(i=0;i<f.length;i++){
+    ok=false;try{ok=f[i]()}catch(_){}
+    if(ok){if(txt){try{t.blur()}catch(_){}}e.preventDefault();e.stopPropagation();return}
+  }
+}
+function atEscInit(){
+  document.addEventListener("focusin",function(e){var t=e.target,tg=t&&t.tagName;if(tg==="INPUT"||tg==="TEXTAREA"){ATF.el=t;ATF.v=t.value}},true);
+  document.addEventListener("keydown",atEsc,true);
+}
 function atTool(){if(TOOL!=="select"){setTool("select");return true}return false}
 function atSolo(){if(PAN.solo){soloSet(false);return true}return false}
 function atPop(e){

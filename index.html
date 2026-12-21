@@ -11818,6 +11818,7 @@ function openHelp(){
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir»: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo. Tu plano ya se guarda solo; esto es para sacar copias y volver a versiones."),
+    li("Teclado (ordenador): ","Esc cierra lo de más arriba (la ventana, el menú, las capas, la lista), una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta; Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido (con Mayús, más); Ctrl+D lo duplica; Ctrl+S abre «Guardar»; + y − acercan y alejan; 0 muestra todo el plano."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
     li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. Los que van en el piso traen su zócalo (con su alto, que se cambia), y cada herraje (tornillos, bisagras, correderas) lleva su precio y su tienda. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
@@ -11963,12 +11964,19 @@ function updateBadge(){var n=0;allSyms().forEach(function(s){if(s.on!==0&&isSali
 function bindKeys(){
   document.addEventListener("keydown",function(e){
     if(sdOpen)return;
-    var tg=e.target&&e.target.tagName;
+    var tg=e.target&&e.target.tagName,mod=e.ctrlKey||e.metaKey,key=String(e.key||"").toLowerCase();
+    /* Ctrl+S abre «Guardar» (y no la ventana de guardar página del navegador), también con el cursor en un campo; con «Guardar y abrir» ya abierta no la vuelve a armar (se perdería lo escrito) */
+    if(mod&&!e.altKey&&key==="s"){e.preventDefault();var dl=$("dlg");if(dl.hidden||!dl.querySelector(".arseg"))openArchivo("g");return}
     if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
-    var mod=e.ctrlKey||e.metaKey;
-    if(mod&&e.key.toLowerCase()==="z"){e.preventDefault();if(e.shiftKey)redo();else undo();return}
+    if(mod&&key==="z"){e.preventDefault();if(e.shiftKey)redo();else undo();return}
     if(mod&&e.key.toLowerCase()==="y"){e.preventDefault();redo();return}
     if(e.key==="Delete"||e.key==="Backspace"){if(sel){e.preventDefault();deleteSel()}else if(ms){e.preventDefault();msDelete()}return}
+    if(mod&&key==="d"){if(sel){e.preventDefault();dupSel()}return}                                  // Ctrl+D duplica lo elegido
+    if(!mod&&!e.altKey&&$("dlg").hidden&&!listOn){                                                  // + y − acercan y alejan; 0 muestra todo el plano
+      if(e.key==="+"||e.key==="="){e.preventDefault();zoomAt(1.35);return}
+      if(e.key==="-"||e.key==="_"){e.preventDefault();zoomAt(1/1.35);return}
+      if(e.key==="0"){e.preventDefault();fitBox(planBox());return}
+    }
     if(e.key==="Escape"){selectObj(null);setTool("select");closeMenu();return}
     var o=selObj(),st=e.shiftKey?25:5;
     if(o&&(sel.kind==="sym"||sel.kind==="txt")&&e.key.indexOf("Arrow")===0){
@@ -24471,7 +24479,9 @@ function openArchivo(tab){
    algo y se pone la guarda otra vez. Si no había nada que cerrar, la guarda se queda sin poner hasta que pase el aviso: el segundo atrás
    ya cae en lo de antes (en la app instalada de Android, cierra la app; en el navegador, regresa a la página de antes). En iPhone con la
    app instalada no hay atrás para salir: ahí atrás solo cierra lo abierto y no avisa nada.
-   La guarda se pone con el primer toque (no al abrir) porque el navegador ignora las entradas que una página pone sin que nadie la toque. */
+   La guarda se pone con el primer toque (no al abrir) porque el navegador ignora las entradas que una página pone sin que nadie la toque.
+   En el ordenador, Esc hace lo mismo con lo que se mete encima del plano (la ventana, el menú, las capas, el abanico, la lista y los modos), de a una cosa por toque;
+   sin nada de eso abierto, Esc suelta lo elegido y la herramienta y esconde las barras, como siempre (el diseñador de símbolos tiene su propio Esc). */
 var AT={on:false,has:false,t:0,ios:false};
 function atPush(){try{history.pushState({cad:"guard"},"");AT.has=true}catch(_){}}
 function atTouch(){
@@ -24513,6 +24523,22 @@ function atDock(){
   return false;
 }
 function atSel(){if(sel||ms){selectObj(null);return true}return false}
+/* Esc en el ordenador: cierra lo de más arriba (ventana, menú, capas, abanico, lista, modos), una cosa por toque, y ahí se queda: no suelta lo elegido ni baja las barras en el mismo toque.
+   En un campo donde ya escribiste algo, Esc solo sale del campo (el siguiente Esc cierra); en uno sin tocar, cierra de una vez */
+var ATF={el:null,v:""};
+function atEsc(e){
+  var t=e.target,tg=t&&t.tagName,txt=tg==="INPUT"||tg==="TEXTAREA",f=[atDlg,atMenu,atLay,atFan,atTab,atMods],i,ok;
+  if(e.key!=="Escape"||e.defaultPrevented||sdOpen||tg==="SELECT")return;
+  if(txt&&ATF.el===t&&t.value!==ATF.v){try{t.blur()}catch(_){}e.preventDefault();e.stopPropagation();return}
+  for(i=0;i<f.length;i++){
+    ok=false;try{ok=f[i]()}catch(_){}
+    if(ok){if(txt){try{t.blur()}catch(_){}}e.preventDefault();e.stopPropagation();return}
+  }
+}
+function atEscInit(){
+  document.addEventListener("focusin",function(e){var t=e.target,tg=t&&t.tagName;if(tg==="INPUT"||tg==="TEXTAREA"){ATF.el=t;ATF.v=t.value}},true);
+  document.addEventListener("keydown",atEsc,true);
+}
 function atTool(){if(TOOL!=="select"){setTool("select");return true}return false}
 function atSolo(){if(PAN.solo){soloSet(false);return true}return false}
 function atPop(e){
@@ -25902,6 +25928,7 @@ function boot(){
     render();updateUndo();updateBadge();
   }
   atInit();   // el botón atrás del teléfono cierra de a una lo que esté abierto
+  atEscInit();   // y Esc, en el ordenador
   initCaps();
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
