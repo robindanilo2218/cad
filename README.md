@@ -772,6 +772,30 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## U o E: muebles con despiece con el buscador listo
+
+- Con el ordenador, U o E abren «Muebles con despiece» con el cursor ya en el buscador (D es la puerta, por eso la letra es otra)
+- Escribes una palabra (`cama`, `closet`, `cajones`, `bisagras`) y salen solo los muebles que la llevan: en el nombre, en el grupo o en las piezas
+- No importan los acentos ni las mayúsculas; `cajones` vale igual que `cajón` y `2` igual que `dos`
+- Los que la dicen en el nombre salen primero, luego los del grupo y al final los de las piezas y herrajes
+- Con 2 letras busca solo en los nombres; con 3 o más busca también en las piezas
+- Un mueble tuyo y la plantilla de la que salió no se repiten: sale solo el tuyo
+
+---
+
+## Elegir y poner con el teclado
+
+- ↑ ↓ pasan por lo que salió y se ven sus piezas (en pantalla ancha, a la derecha, siempre a la vista)
+- Enter pone el elegido: queda guardado en «Mis muebles» y armado; un toque en el plano lo pone y puedes escribir el ancho y Enter
+- Al cambiar lo escrito vuelve a valer el primero: escribes y Enter
+- Esc borra lo escrito; otro Esc cierra
+- Una letra con el cursor fuera del campo pasa al buscador
+- En el celular el teclado no sube solo ni se elige uno por ti; «Buscar» del teclado solo lo baja para ver la lista
+- El botón «Con despiece» de la barra mínima abre lo mismo y dice «(U o E)» al pasar el cursor
+- El código está en `src/mueblepick.js`
+
+---
+
 ## Ctrl y la hoja de teclas
 
 - Ctrl+A elige todo lo que no está bloqueado; Ctrl+G agrupa y Ctrl+Mayús+G desagrupa; Ctrl+D duplica lo elegido

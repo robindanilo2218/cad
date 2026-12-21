@@ -740,6 +740,20 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #sdg .dzm .dzr .n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sdg .dzm .dzr .s{flex:none;color:var(--mut);font-variant-numeric:tabular-nums}
 #sdg .sdsel.mps{padding:10px}
+#sdg .mpq{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 12px 0}
+#sdg .mpf{position:relative;flex:1 1 100%;min-width:0}
+#sdg input.mpi{display:block;width:100%;min-width:0;height:42px;padding:0 44px 0 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:16px var(--ui);color:var(--text)}
+#sdg .mpf .sdx{position:absolute;top:5px;right:5px;width:32px;height:32px;border:0;border-radius:8px;background:transparent;font-size:16px;color:var(--mut)}
+#sdg input.mpi:focus{border-color:var(--acc);outline:none}
+#sdg .mpq .fine{flex:0 0 100%;margin:0}
+#sdg .mpq .fine:empty{display:none}
+#sdg .mpph{display:none}
+@media (min-width:860px){
+  #sdg .mpw{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+  #sdg .mpw>.sdgrid,#sdg .mpw>.sdi{grid-column:1;grid-row:1}
+  #sdg .mpw>.sdsel{grid-column:2;grid-row:1;position:sticky;top:0;max-height:calc(100vh - 170px);overflow:auto;margin:8px 0}
+  #sdg div.sdsel.mpph{display:block;border:1.5px dashed var(--line);color:var(--mut);font-size:14px}
+}
 #sdg .sdcard .bd{position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:8px;background:#e3f3ea;color:#14532d;font-size:10px;font-style:normal;font-weight:700}
 #sdg div.sdsel{margin:10px 0;padding:10px 12px;border:1.5px solid var(--acc);border-radius:12px;background:#fff}
 #sdg div.sdsel b{display:block;font-size:15px}
@@ -11827,10 +11841,10 @@ function openHelp(){
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir»: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo. Tu plano ya se guarda solo; esto es para sacar copias y volver a versiones."),
-    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» ves todas."),
+    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» ves todas."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
-    li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. Los que van en el piso traen su zócalo (con su alto, que se cambia), y cada herraje (tornillos, bisagras, correderas) lleva su precio y su tienda. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
+    li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. Arriba hay un buscador: escribes una palabra (cama, closet, cajones, bisagras…) y salen solo los muebles que la llevan en el nombre, el grupo o las piezas; no importan los acentos ni las mayúsculas, y «cajones» vale igual que «cajón» y «2» que «dos». En el ordenador, la tecla U o E abre esta pantalla con el cursor ya en el buscador: ↑ ↓ te mueven por lo que salió, Enter pone el elegido en el plano y Esc borra lo escrito (otro Esc cierra). Los que van en el piso traen su zócalo (con su alto, que se cambia), y cada herraje (tornillos, bisagras, correderas) lleva su precio y su tienda. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
     li("Más pantalla: ","el botón «Solo plano» (arriba a la derecha del plano, junto a «Recorrido» y «Capas»; también en el menú ⋯ o deslizando la barra de herramientas hacia abajo) esconde las barras; para volver, toca «Ver barras» (el mismo botón), la rayita de abajo o deslízala hacia arriba. Mantén presionado medio segundo un punto vacío y se abre un abanico alrededor del dedo con Atrás, Mover, tus herramientas más usadas y Solo plano: suelta encima de una, o levanta el dedo y toca la que quieras. La tarjeta de una pieza se recoge con la flechita de su título, y en Ajustes puedes poner las barras compactas."),
     li("Línea guía y eje fijo: ","al dibujar una pared o medida, cuando la punta queda a la altura de una esquina (en x o en y) sale una línea punteada desde esa esquina: ahí ves a qué punto de la pared cae. Si te quedas quieto un momento sale una cruz y el punto queda fijado; al mover el dedo recto (arriba o abajo, o a los lados) la x o la y no se mueve aunque el dedo tiemble, hasta que te desvías de lado más de un 60% de lo que avanzas. Quieto otra vez, se fija de nuevo. Se apaga con el botón «Eje» de la barra de Pared o Medida, o en Ajustes."),
     li("Varias hojas a la vez: ","con dos o más hojas, la tira de hojas trae los botones «Ver 1 · 2 · 3 · 4 · Todas». Las hojas se ven juntas en una sola vista, una al lado de la otra (en fila, en columna o en cuadro, según lo que quepa mejor), cada una con sus colores. La hoja de trabajo lleva un marco azul; toca otra para trabajar en ella, igual que tocar su pestaña, y la pantalla no se mueve. Arrastrar sobre otra hoja solo mueve la vista. El zoom y el desplazamiento valen para todas; el botón de la esquina 0,0 las vuelve a mostrar todas."),
@@ -23383,7 +23397,7 @@ function dockSet(v){
 function dkT(k){return{kind:"t",k:k}}
 function dkP(k){return{kind:"p",k:k}}
 function dkO(t){return{kind:"o",k:t}}
-function dkA(n,ic,fn,o){o=o||{};return{kind:"a",n:n,ic:ic,fn:fn,keep:!!o.keep,on:o.on||null}}
+function dkA(n,ic,fn,o){o=o||{};return{kind:"a",n:n,ic:ic,fn:fn,keep:!!o.keep,on:o.on||null,tk:o.tk||""}}
 var DKOB={gra:"Gradas",cama:"Cama",camas:"Individual",arm:"Closet",mesa:"Mesa",sofa:"Sofá",escr:"Escritorio",banca:"Banca",ref:"Refri",est:"Estufa",gab:"Gabinete",sec:"Secadora",mue:"Mueble",inod:"Inodoro",lava:"Lavamanos",duch:"Ducha",tina:"Tina",fre:"Fregadero",lav:"Lavadora",pila:"Pila"};
 function dkData(cat){
   function ex(k){return!!(ICO[k]||SYMX[k])}
@@ -23411,7 +23425,7 @@ function dkData(cat){
     ];
     case"mue":return[
       ["cama","camas","arm","mesa","sofa","escr","banca","ref","est","gab","sec","mue"].map(dkO),
-      [dkA("Con despiece",DKI.dz,function(){mpOpen()}),
+      [dkA("Con despiece",DKI.dz,function(){mpOpen()},{tk:"despiece"}),
        dkA("Diseñar",DKI.dis,function(){mpOpenNew()}),
        dkA("Mis muebles",DKI.lib,function(){sdOpenLib()}),
        dkA("Despiece plano",DKI.dz,function(){sdOpenPlanDz()}),
@@ -23455,6 +23469,7 @@ function dkBtn(it){
   b.setAttribute("aria-label",it.kind==="a"?nm:(it.kind==="p"?"Tubería: "+P.lw:(it.kind==="o"?nm:(it.k==="mas"?"Más símbolos":fanName(it.k)))));
   if(id)b.setAttribute("data-tool",id);
   if(id&&tkSuf(id))b.title=(it.kind==="p"?"Tubería: "+P.lw:nm)+tkSuf(id);      // al pasar el cursor se ve su tecla
+  else if(it.tk&&tkSuf(it.tk))b.title=nm+tkSuf(it.tk);
   if(it.on)b._on=it.on;
   b.addEventListener("click",function(){
     var q=b.classList.contains("dq");       // ¿es un atajo (junto al engranaje) y no un botón de la tira?
@@ -24090,11 +24105,14 @@ function tjBuild(){
   body.addEventListener("pointercancel",function(){p0=null});
 }
 
-/* ================= MUEBLES CON DESPIECE: ver las piezas antes de poner el mueble, clonarlo y editarlo =================
-   «Con despiece» (categoría Muebles de la barra mínima, y también en Mis símbolos) enseña los muebles de fábrica (plantillas) y los tuyos
-   con su lista de cortes corta: material, cantidad, pieza y largo × ancho. Desde ahí se pone en el plano, se clona para editarlo sin tocar
-   el original o se edita. En un mueble ya puesto, «Clonar y editar» hace lo mismo: este mueble pasa a usar la copia y se abre para cambiarla. */
-var MPK={sel:"",col:"all",tpl:{},made:{}};   // lo elegido ("lib:id" o "tpl:id"), el filtro, las plantillas ya vistas (para que guarden siempre el mismo id) y las ya copiadas a la biblioteca
+/* ================= MUEBLES CON DESPIECE: buscar, ver las piezas antes de poner el mueble, clonarlo y editarlo =================
+   «Con despiece» (categoría Muebles de la barra mínima, la tecla U o E del ordenador, y también en Mis símbolos) enseña los muebles de fábrica
+   (plantillas) y los tuyos con su lista de cortes corta: material, cantidad, pieza y largo × ancho. Arriba hay un buscador: escribes una
+   palabra (cama, closet, cajones, bisagras…) y salen solo los que la llevan; sin acentos, sin importar mayúsculas, con «cajones» o «cajón»
+   y con «2» o «dos». En el ordenador se abre con el cursor listo: ↑ ↓ te mueven por lo que salió, Enter pone el elegido en el plano y Esc
+   borra lo escrito (otra vez Esc cierra). Desde ahí también se clona para editarlo sin tocar el original o se edita. En un mueble ya
+   puesto, «Clonar y editar» hace lo mismo: este mueble pasa a usar la copia y se abre para cambiarla. */
+var MPK={sel:"",col:"all",q:"",tpl:{},made:{},cnt:{},txt:{}};   // lo elegido ("lib:id" o "tpl:id"), el filtro, lo buscado, las plantillas ya vistas (para que guarden siempre el mismo id), las ya copiadas a la biblioteca, y lo que ya se contó y se leyó de cada plantilla
 
 /* el despiece de un símbolo con sus medidas de fábrica, en tabla corta */
 function mpRes(d){return dzRun(d.despiece,Math.round(d.ancho*10000)/10,Math.round(d.fondo*10000)/10,Math.round((d.alto||0)*10000)/10,null)}
@@ -24148,58 +24166,191 @@ function mpKeep(it){
   var c=simClean(JSON.parse(JSON.stringify(it.d)));if(!c)return null;
   var d=simPut(c,true);MPK.made[it.tpl]=d.id;MPK.sel="lib:"+d.id;return d;
 }
+/* cuántas piezas tiene: el de una plantilla no cambia, así que se cuenta una sola vez (son 89 y el buscador redibuja con cada letra) */
+function mpCnt(x){
+  if(x.lib)return mpCount(x.d);
+  if(MPK.cnt[x.tpl]==null)MPK.cnt[x.tpl]=mpCount(x.d);
+  return MPK.cnt[x.tpl];
+}
+
+/* ---------- el buscador: sin acentos ni mayúsculas; cada palabra tiene que aparecer (también en singular, o con el número en letra) ---------- */
+var MPK_NUM={"2":"dos","3":"tres","4":"cuatro","5":"cinco","6":"seis","7":"siete","8":"ocho","9":"nueve"},MPK_NUMR={dos:"2",tres:"3",cuatro:"4",cinco:"5",seis:"6",siete:"7",ocho:"8",nueve:"9"};
+function mpNorm(s){return matNorm(s).replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim()}
+/* cada palabra buscada se vuelve una lista de formas que valen: «cajones» → cajones, cajon; «puertas» → puertas, puerta; «2» → 2, dos */
+function mpToks(q){
+  var out=[];
+  mpNorm(q).split(" ").forEach(function(w){
+    if(!w)return;
+    var c=[w];
+    if(w.length>3&&w.slice(-2)==="es")c.push(w.slice(0,-2));
+    if(w.length>3&&w.slice(-1)==="s")c.push(w.slice(0,-1));
+    if(MPK_NUM[w])c.push(MPK_NUM[w]);
+    if(MPK_NUMR[w])c.push(MPK_NUMR[w]);
+    out.push(c);
+  });
+  return out;
+}
+function mpHas(hay,toks){
+  var i,j,ok;
+  for(i=0;i<toks.length;i++){
+    ok=false;
+    for(j=0;j<toks[i].length;j++)if(hay.indexOf(toks[i][j])>=0){ok=true;break}
+    if(!ok)return false;
+  }
+  return true;
+}
+/* el grupo de un mueble (Cocina, Closet…); la copia tuya de una plantilla sigue dando el grupo de la plantilla */
+function mpGrupo(x){
+  if(!x.lib)return SIM_CAT[x.tpl]||"Otros";
+  var c=x.d.categoria||"";
+  SIM_TPL.forEach(function(t){if(t.n===x.d.nombre&&SIM_CAT[t.id])c+=" "+SIM_CAT[t.id]});
+  return c;
+}
+/* el nombre de sus piezas y herrajes, ya normalizado (el de una plantilla se lee una sola vez) */
+function mpPzs(x){
+  if(!x.lib&&MPK.txt[x.tpl]!=null)return MPK.txt[x.tpl];
+  var s="";
+  try{var r=mpRes(x.d);r.rows.forEach(function(p){s+=" "+p.n});r.hw.forEach(function(p){s+=" "+p.n})}catch(_){}
+  s=mpNorm(s);if(!x.lib)MPK.txt[x.tpl]=s;
+  return s;
+}
+/* 0: está en el nombre; 1: en su grupo; 2: en sus piezas o herrajes (solo si cada palabra trae 3 letras o más: con «ca» saldría casi todo); -1: no sale */
+function mpRank(x,toks,deep){
+  var h0=mpNorm(x.d.nombre),h1;
+  if(mpHas(h0,toks))return 0;
+  h1=h0+" "+mpNorm(mpGrupo(x)+(x.lib?" mis muebles":" plantilla"));
+  if(mpHas(h1,toks))return 1;
+  return deep&&mpHas(h1+" "+mpPzs(x),toks)?2:-1;
+}
+/* lo que coincide, primero por el nombre, luego por el grupo y al final por las piezas (en cada grupo, en el orden de siempre) */
+function mpFind(list,q){
+  var toks=mpToks(q),out=[],deep=toks.every(function(c){return c[0].length>=3});
+  if(!toks.length)return list;
+  list.forEach(function(x,i){var r=mpRank(x,toks,deep);if(r>=0)out.push({x:x,r:r,i:i})});
+  out.sort(function(a,b){return a.r-b.r||a.i-b.i});
+  return out.map(function(o){return o.x});
+}
+/* ¿hay teclado y ratón (ordenador)? en el celular no se abre el teclado solo ni se elige el primero */
+function mpKb(){try{return!!(window.matchMedia&&matchMedia("(any-pointer:fine)").matches)}catch(_){return false}}
+function mpWide(){try{return!!(window.matchMedia&&matchMedia("(min-width:860px)").matches)}catch(_){return false}}
+
 function mpPick(root){
-  var body=h("div",{class:"sdb"});
+  var body=h("div",{class:"sdb"}),kb=mpKb(),cards={},shown=[],
+      inp=h("input",{type:"text",class:"mpi",placeholder:"Buscar: gabinete, closet, cajones…","aria-label":"Buscar un mueble con despiece",autocomplete:"off",autocapitalize:"off",spellcheck:"false",enterkeyhint:"search"}),
+      clr=h("button",{type:"button",class:"sdx","aria-label":"Borrar la búsqueda",text:"✕"}),
+      fin=h("p",{class:"fine",role:"status"}),
+      bar=h("div",{class:"mpq"},[h("div",{class:"mpf"},[inp,clr]),fin]);
+  inp.value=MPK.q;clr.hidden=!MPK.q;
   root.appendChild(sdHead("Muebles con despiece",{back:sdExit,backTxt:"✕",backLabel:"Cerrar"}));
+  root.appendChild(bar);
   root.appendChild(body);
-  function draw(){
-    body.textContent="";
-    var all=mpItems(),list=all.filter(function(x){return MPK.col==="all"||(MPK.col==="lib"?x.lib:(MPK.col==="tpl"?!x.lib:(!x.lib&&(SIM_CAT[x.tpl]||"Otros")===MPK.col)))}),sel=null;
+  /* el elegido (con teclado, al buscar, siempre hay uno); si no hay ninguno, el primero de lo que salió */
+  function cur(){var r=null;shown.forEach(function(x){if(x.k===MPK.sel)r=x});return r||(MPK.q&&shown.length?shown[0]:null)}
+  function put(x){var d=mpKeep(x);if(d)sdPlace(d.id);else sdSay("No se pudo poner ese mueble",1)}
+  function setQ(v){
+    if(v!==MPK.q)MPK.sel="";                                           // al cambiar lo escrito, vuelve a valer el primero que salga (Enter lo pone)
+    MPK.q=v;if(inp.value!==v)inp.value=v;clr.hidden=!v;draw();body.scrollTop=0;
+  }
+  function step(d){
+    var i=-1;shown.forEach(function(x,j){if(x.k===MPK.sel)i=j});
+    i=i<0?(d>0?0:shown.length-1):(i+d+shown.length)%shown.length;
+    MPK.sel=shown[i].k;draw(1);
+  }
+  function draw(mv){
+    body.textContent="";cards={};
+    var all=mpItems(),q=MPK.q,list=all.filter(function(x){return MPK.col==="all"||(MPK.col==="lib"?x.lib:(MPK.col==="tpl"?!x.lib:(!x.lib&&(SIM_CAT[x.tpl]||"Otros")===MPK.col)))}),sel=null,wrap,t="";
+    if(q)list=mpFind(list,q);
     all.forEach(function(x){if(x.k===MPK.sel)sel=x});
     if(!sel)MPK.sel="";
-    body.appendChild(h("p",{class:"sdi",text:"Toca un mueble para ver sus piezas antes de ponerlo en el plano. Las piezas se ajustan al ancho, fondo y alto que tenga."}));
-    var acts=h("div",{class:"sdrow"});
-    acts.appendChild(mkBtn("＋ Diseñar uno nuevo","on",function(){sdNew()},"Dibujar un mueble nuevo desde cero"));
-    acts.appendChild(mkBtn("Mis símbolos","",function(){sdGo(sdLibView)},"Abrir toda tu biblioteca de símbolos"));
-    acts.appendChild(mkBtn("Despiece del plano","",function(){sdGo(dzPlanView)},"Lista de cortes de los muebles que ya están en el plano"));
-    body.appendChild(acts);
+    if(q){
+      if(sel&&list.indexOf(sel)<0)sel=null;                               // lo que estaba elegido no sale en esta búsqueda: sin vista previa
+      if(!sel&&list.length&&kb){sel=list[0];MPK.sel=sel.k}                // con teclado, el primero queda elegido: Enter lo pone
+    }
+    shown=list;
+    if(q)t=list.length?list.length+(list.length===1?" mueble":" muebles"):"Ningún mueble";
+    if(kb)t+=(t?" · ":"")+(list.length?"↑ ↓ para moverte · Enter lo pone en el plano · Esc cierra":(q?"Esc borra lo escrito":"Esc cierra"));
+    fin.textContent=t;
+    if(!q)body.appendChild(h("p",{class:"sdi",text:"Toca un mueble para ver sus piezas antes de ponerlo en el plano. Las piezas se ajustan al ancho, fondo y alto que tenga."}));
+    if(!q){                                 // mientras se busca, lo que sale queda arriba (y en el celular, a la vista con el teclado puesto)
+      var acts=h("div",{class:"sdrow"});
+      acts.appendChild(mkBtn("＋ Diseñar uno nuevo","on",function(){sdNew()},"Dibujar un mueble nuevo desde cero"));
+      acts.appendChild(mkBtn("Mis símbolos","",function(){sdGo(sdLibView)},"Abrir toda tu biblioteca de símbolos"));
+      acts.appendChild(mkBtn("Despiece del plano","",function(){sdGo(dzPlanView)},"Lista de cortes de los muebles que ya están en el plano"));
+      body.appendChild(acts);
+    }
     var chips=h("div",{class:"sdchips"});
     [["all","Todos"],["lib","Mis muebles"],["tpl","Plantillas"]].concat(simCatList().map(function(c){return[c,c]})).forEach(function(c){
       var b=h("button",{type:"button",class:"sdchip"+(MPK.col===c[0]?" on":""),text:c[1]});
       b.addEventListener("click",function(){MPK.col=c[0];draw()});chips.appendChild(b);
     });
     body.appendChild(chips);
+    wrap=h("div",{class:"mpw"});            // en pantalla ancha: los muebles a la izquierda y las piezas del elegido a la derecha, fijas
     if(sel){
       var d=sel.d,pan=h("div",{class:"sdsel mps"}),ac=h("div",{class:"sdrow"});
       pan.appendChild(h("b",{text:d.nombre}));
       pan.appendChild(h("small",{text:sdSizeTxt(d)+(d.alto?" × "+dzFmt(d.alto*1000):"")+" "+dzUnit()+" · "+(sel.lib?"tuyo":"plantilla")}));
-      pan.appendChild(mpMini(d));
-      ac.appendChild(mkBtn("Poner en el plano","on",function(){var x=mpKeep(sel);if(x)sdPlace(x.id)}));
+      ac.appendChild(mkBtn("Poner en el plano","on",function(){put(sel)}));
       if(sel.lib){
         ac.appendChild(mkBtn("Clonar y editar","",function(){var c=simDup(sel.d.id);if(c){MPK.sel="lib:"+c.id;sdEditId(c.id)}},"Hacer una copia de este mueble y abrirla para cambiarla sin tocar el original"));
         ac.appendChild(mkBtn("Editar","",function(){sdEditId(sel.d.id)},"Cambiar este mueble (se actualiza en el plano)"));
       }else{
         ac.appendChild(mkBtn("Editar una copia","",function(){var c=simTemplate(sel.tpl);if(c)sdGo(function(r2){return sdEditView(r2,c,true)})},"Abrir una copia de esta plantilla para cambiarla; se guarda en Mis muebles cuando le des Guardar"));
       }
-      pan.appendChild(ac);
-      body.appendChild(pan);
+      pan.appendChild(ac);                  // los botones arriba de las piezas: «Poner en el plano» se ve sin bajar
+      pan.appendChild(mpMini(d));
+      wrap.appendChild(pan);
+    }else wrap.appendChild(h("div",{class:"sdsel mps mpph",text:"Elige un mueble para ver aquí sus piezas."}));
+    if(!list.length){
+      wrap.appendChild(h("p",{class:"sdi",text:q?"No hay muebles con «"+q+"»"+(MPK.col!=="all"?" en este grupo. Toca «Todos» para buscar en todos.":". Prueba con otra palabra (cama, closet, cajones…) o borra la búsqueda."):(MPK.col==="lib"?"Todavía no tienes muebles con despiece. Elige una plantilla y ponla o edita una copia, o diseña uno nuevo.":"No hay muebles aquí.")}));
+    }else{
+      var grid=h("div",{class:"sdgrid"});
+      list.forEach(function(x){
+        var b=h("button",{type:"button",class:"sdcard"+(MPK.sel===x.k?" on":""),"aria-label":x.d.nombre});
+        b.appendChild(simThumbSvg(x.d));
+        b.appendChild(h("span",{class:"n",text:x.d.nombre}));
+        b.appendChild(h("small",{text:sdSizeTxt(x.d)}));
+        b.appendChild(h("i",{class:"bd",text:mpCnt(x)+" pzas"}));
+        b.addEventListener("click",function(){MPK.sel=(MPK.sel===x.k&&!(MPK.q&&kb))?"":x.k;draw();if(!mpWide())body.scrollTop=0});
+        cards[x.k]=b;grid.appendChild(b);
+      });
+      wrap.appendChild(grid);
     }
-    if(!list.length){body.appendChild(h("p",{class:"sdi",text:MPK.col==="lib"?"Todavía no tienes muebles con despiece. Elige una plantilla y ponla o edita una copia, o diseña uno nuevo.":"No hay muebles aquí."}));return}
-    var grid=h("div",{class:"sdgrid"});
-    list.forEach(function(x){
-      var b=h("button",{type:"button",class:"sdcard"+(MPK.sel===x.k?" on":""),"aria-label":x.d.nombre});
-      b.appendChild(simThumbSvg(x.d));
-      b.appendChild(h("span",{class:"n",text:x.d.nombre}));
-      b.appendChild(h("small",{text:sdSizeTxt(x.d)}));
-      b.appendChild(h("i",{class:"bd",text:mpCount(x.d)+" pzas"}));
-      b.addEventListener("click",function(){MPK.sel=(MPK.sel===x.k)?"":x.k;draw();body.scrollTop=0});
-      grid.appendChild(b);
-    });
-    body.appendChild(grid);
+    body.appendChild(wrap);
+    if(mv&&sel&&cards[sel.k]&&cards[sel.k].scrollIntoView){try{cards[sel.k].scrollIntoView({block:"nearest"})}catch(_){}}
   }
+  /* las teclas valen en toda la pantalla (no solo con el cursor en el buscador): al escribir una letra donde sea, pasa al buscador */
+  function onKey(e){
+    if(!sdOpen||SDG.stack[SDG.stack.length-1]!==mpPick||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||(SDG.el&&SDG.el.querySelector(".sdsh")))return;
+    var t=e.target,tg=t&&t.tagName,k=e.key,mine=t===inp;
+    if(!mine&&(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(t&&t.isContentEditable)))return;
+    if(k==="Escape"){
+      e.preventDefault();e.stopPropagation();
+      if(mine&&inp.value)setQ("");else sdExit();           // lo escrito: el primer Esc lo borra; sin nada escrito, cierra
+      return;
+    }
+    if(k==="ArrowDown"||k==="ArrowUp"||(!mine&&(k==="ArrowRight"||k==="ArrowLeft"))){
+      if(!shown.length)return;
+      e.preventDefault();step(k==="ArrowDown"||k==="ArrowRight"?1:-1);
+      return;
+    }
+    if(k==="Enter"&&(mine||(tg!=="BUTTON"&&tg!=="A"))){
+      e.preventDefault();e.stopPropagation();
+      if(!kb&&mine){try{inp.blur()}catch(_){}return}              // en el celular, «Buscar» del teclado solo lo baja para ver lo que salió
+      var x=cur();
+      if(x)put(x);else sdSay(MPK.q?"No hay ningún mueble con eso":"Escribe para buscar o elige uno con ↑ ↓",!!MPK.q);
+      return;
+    }
+    if(!mine&&k&&k.length===1&&/\S/.test(k)){try{inp.focus()}catch(_){}}      // la letra se escribe en el buscador
+  }
+  inp.addEventListener("input",function(){setQ(inp.value)});
+  clr.addEventListener("click",function(){setQ("");try{inp.focus()}catch(_){}});
+  document.addEventListener("keydown",onKey);
   draw();
+  if(kb){try{inp.focus();inp.select()}catch(_){}}
+  return function(){document.removeEventListener("keydown",onKey)};
 }
-function mpOpen(){SDG.stack=[];sdGo(mpPick)}
+/* se abre en limpio: sin lo buscado ni lo elegido la vez anterior */
+function mpOpen(){MPK.q="";MPK.sel="";MPK.col="all";SDG.stack=[];sdGo(mpPick)}
 function mpOpenNew(){SDG.stack=[];sdNew()}
 
 /* un mueble ya puesto: se clona su símbolo, este mueble pasa a usar la copia y se abre para editarla */
@@ -24609,6 +24760,9 @@ var TK_LISTA=[
     [["g"],"G","Gradas",["o","gra"]],
     [["h"],"H","Tubería (otra vez H cambia el tipo: agua fría, caliente, drenaje…)",["f","tuberia"]]
   ]],
+  ["Muebles",[
+    [["u","e"],"U o E","Muebles con despiece: se abre el buscador con el cursor listo; escribes (cama, closet, cajones…), ↑ ↓ para moverte y Enter lo pone en el plano",["f","despiece"]]
+  ]],
   ["Escribir el valor al trazar o poner",[
     [[],"Un número","Escribe el valor (4.5, 150cm, 12' 6\") justo después de poner algo, o con el botón apretado: el largo de una pared, un tubo, una medida o una flecha; el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo); la altura de un símbolo",null],
     [[],"Enter","Pone lo escrito. Un arrastre muy corto solo marca hacia dónde y el largo escrito pone la pared, el tubo, la medida o la flecha",null],
@@ -24701,6 +24855,7 @@ function tkPill(){try{if(dockOn()&&DKEL&&DK.lv===0)dockLevel(1)}catch(_){}}
 function tkFn(n){
   switch(n){
     case"cuarto":openMachotes({room:1});break;
+    case"despiece":closeMenu();mpOpen();break;
     case"mas":openPalette();break;
     case"tuberia":tkTubo();break;
     case"duplicar":

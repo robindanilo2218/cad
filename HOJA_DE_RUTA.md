@@ -301,6 +301,18 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: buscador de muebles con despiece
+
+- `src/mueblepick.js`: `mpPick` trae un campo de búsqueda fijo arriba, fuera de la parte que se redibuja (así no se pierde el cursor); `mpFind` filtra sin acentos (`matNorm`), con cada palabra y su singular (`cajones` → `cajon`) y el número en letra (`2` ↔ `dos`)
+- Orden: nombre, grupo y al final piezas y herrajes (`mpRank`; las piezas solo cuando cada palabra trae 3 letras o más); `mpCnt` y `mpPzs` guardan lo leído de cada plantilla porque son 89 y se redibuja con cada letra
+- La tecla U o E (`TK_LISTA`, acción `despiece` → `mpOpen`, que abre en limpio: sin lo escrito, lo elegido ni el grupo de la vez anterior); el botón «Con despiece» de la barra mínima dice «(U o E)» (`dkA` con `tk`)
+- Teclado (`onKey`, en `document` mientras el selector es la pantalla de arriba): ↑ ↓ cambian el elegido (← → también si el cursor no está en el campo), Enter lo pone (`mpKeep` y `sdPlace`), Esc borra o cierra, y una letra con el cursor fuera del campo pasa al buscador
+- Al cambiar lo escrito el elegido vuelve a ser el primero, solo con ratón (`mpKb`); en el celular no se elige solo, el teclado no sube solo y «Buscar» del teclado solo lo baja
+- Pantalla ancha (860 px o más): los muebles a la izquierda y las piezas del elegido a la derecha, fijas (`.mpw`); los botones del panel van arriba de las piezas; mientras se busca se esconden el párrafo y los botones de abajo
+- Pruebas: `tests/t_despiece_buscar.py` (59); también corren con ella `t_mueblepick`, `t_teclas`, `t_atras`, `t_dock` y `t_dockpc`
+
+---
+
 ## Ya hecho: escribir el valor al trazar o poner
 
 - `src/largo.js`: un número (`4.5`, `150cm`, `12' 6"`, `3x4`) empieza a escribir el valor y Enter lo pone; lo llama `tkKey` antes que el resto de las teclas, así que solo toma el número si hay algo a lo que ponerle valor

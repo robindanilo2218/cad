@@ -115,7 +115,7 @@ function dockSet(v){
 function dkT(k){return{kind:"t",k:k}}
 function dkP(k){return{kind:"p",k:k}}
 function dkO(t){return{kind:"o",k:t}}
-function dkA(n,ic,fn,o){o=o||{};return{kind:"a",n:n,ic:ic,fn:fn,keep:!!o.keep,on:o.on||null}}
+function dkA(n,ic,fn,o){o=o||{};return{kind:"a",n:n,ic:ic,fn:fn,keep:!!o.keep,on:o.on||null,tk:o.tk||""}}
 var DKOB={gra:"Gradas",cama:"Cama",camas:"Individual",arm:"Closet",mesa:"Mesa",sofa:"Sofá",escr:"Escritorio",banca:"Banca",ref:"Refri",est:"Estufa",gab:"Gabinete",sec:"Secadora",mue:"Mueble",inod:"Inodoro",lava:"Lavamanos",duch:"Ducha",tina:"Tina",fre:"Fregadero",lav:"Lavadora",pila:"Pila"};
 function dkData(cat){
   function ex(k){return!!(ICO[k]||SYMX[k])}
@@ -143,7 +143,7 @@ function dkData(cat){
     ];
     case"mue":return[
       ["cama","camas","arm","mesa","sofa","escr","banca","ref","est","gab","sec","mue"].map(dkO),
-      [dkA("Con despiece",DKI.dz,function(){mpOpen()}),
+      [dkA("Con despiece",DKI.dz,function(){mpOpen()},{tk:"despiece"}),
        dkA("Diseñar",DKI.dis,function(){mpOpenNew()}),
        dkA("Mis muebles",DKI.lib,function(){sdOpenLib()}),
        dkA("Despiece plano",DKI.dz,function(){sdOpenPlanDz()}),
@@ -187,6 +187,7 @@ function dkBtn(it){
   b.setAttribute("aria-label",it.kind==="a"?nm:(it.kind==="p"?"Tubería: "+P.lw:(it.kind==="o"?nm:(it.k==="mas"?"Más símbolos":fanName(it.k)))));
   if(id)b.setAttribute("data-tool",id);
   if(id&&tkSuf(id))b.title=(it.kind==="p"?"Tubería: "+P.lw:nm)+tkSuf(id);      // al pasar el cursor se ve su tecla
+  else if(it.tk&&tkSuf(it.tk))b.title=nm+tkSuf(it.tk);
   if(it.on)b._on=it.on;
   b.addEventListener("click",function(){
     var q=b.classList.contains("dq");       // ¿es un atajo (junto al engranaje) y no un botón de la tira?

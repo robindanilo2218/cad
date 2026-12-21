@@ -25,6 +25,9 @@ var TK_LISTA=[
     [["g"],"G","Gradas",["o","gra"]],
     [["h"],"H","Tubería (otra vez H cambia el tipo: agua fría, caliente, drenaje…)",["f","tuberia"]]
   ]],
+  ["Muebles",[
+    [["u","e"],"U o E","Muebles con despiece: se abre el buscador con el cursor listo; escribes (cama, closet, cajones…), ↑ ↓ para moverte y Enter lo pone en el plano",["f","despiece"]]
+  ]],
   ["Escribir el valor al trazar o poner",[
     [[],"Un número","Escribe el valor (4.5, 150cm, 12' 6\") justo después de poner algo, o con el botón apretado: el largo de una pared, un tubo, una medida o una flecha; el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo); la altura de un símbolo",null],
     [[],"Enter","Pone lo escrito. Un arrastre muy corto solo marca hacia dónde y el largo escrito pone la pared, el tubo, la medida o la flecha",null],
@@ -117,6 +120,7 @@ function tkPill(){try{if(dockOn()&&DKEL&&DK.lv===0)dockLevel(1)}catch(_){}}
 function tkFn(n){
   switch(n){
     case"cuarto":openMachotes({room:1});break;
+    case"despiece":closeMenu();mpOpen();break;
     case"mas":openPalette();break;
     case"tuberia":tkTubo();break;
     case"duplicar":
