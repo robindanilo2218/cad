@@ -260,8 +260,7 @@ function openAjustes(){
     mkBtn("Normales","mini"+(!panCompact()?" on":""),function(){panCompactSet(false);openAjustes()},"Barras con botones más grandes")
   ]));
   kids.push(seg("Pantalla (en este aparato)",[
-    mkBtn("Sola","mini"+(PAN.dock===null?" on":""),function(){dockSet(null);openAjustes()},"Barra mínima en el celular y barras completas en pantallas anchas"),
-    mkBtn("Mínima","mini"+(PAN.dock===1?" on":""),function(){dockSet(true);openAjustes()},"Un engranaje y cinco iconos abajo que se deslizan: se ve casi todo el plano"),
+    mkBtn("Mínima","mini"+(PAN.dock!==0?" on":""),function(){dockSet(true);openAjustes()},"Un engranaje y cinco iconos que se deslizan, en el celular y en el ordenador (ahí más extendida y con nombres): se ve casi todo el plano"),
     mkBtn("Completa","mini"+(PAN.dock===0?" on":""),function(){dockSet(false);openAjustes()},"La barra de arriba y las herramientas de abajo de siempre")
   ]));
   kids.push(seg("Atajos junto al engranaje (en este aparato)",[

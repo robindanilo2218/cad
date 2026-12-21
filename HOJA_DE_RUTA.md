@@ -234,7 +234,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Eje fijo por pausa + líneas guía: quieto ~0.45 s al dibujar pared o medida fija el punto; al mover recto se conserva la x (o la y) hasta desviarte >60 % de lo avanzado (mín. 18 px); guías punteadas desde la esquina a la que se alinea (también en puntas de medida y de pared ya puestas); botón «Eje» y ajuste en Ajustes. Pendiente (no pedido): guías fijas puestas a mano como objeto propio
 - Varias hojas a la vez (carrete): botones «Ver 1 · 2 · 3 · 4 · Todas» en la tira de hojas (pegados al borde derecho); las hojas se acomodan en fila, columna o cuadro según lo que quepa más grande; la hoja de trabajo no cambia de medidas (las otras se dibujan corridas a su lado, guardadas ya armadas) y lleva marco azul; tocar otra la activa sin mover la pantalla, arrastrar sobre ella mueve la vista; zoom y límites valen para todo el conjunto; las otras hojas respetan capas ocultas, papel, cuadrícula y fotos de fondo
 - Altura de cada pieza en la Lista
-- Barra mínima para el celular: píldora opaca con engranaje y cinco categorías (Eléctrico, Obra civil, Plomería, Muebles, Dibujo) que se deslizan; cada categoría abre su tira con todo lo suyo; píldora de arriba con Atrás, Adelante, Hojas, Capas, Lista y «Guardar y abrir»; Ajustes › Pantalla (Sola / Mínima / Completa)
+- Barra mínima (celular y ordenador): píldora opaca con engranaje y cinco categorías (Eléctrico, Obra civil, Plomería, Muebles, Dibujo) que se deslizan; cada categoría abre su tira con todo lo suyo; píldora de arriba con Atrás, Adelante, Hojas, Capas, Lista y «Guardar y abrir»; Ajustes › Pantalla (Mínima / Completa)
 - Vista previa de impresión con zoom fijo (25–300 %, 100 % = papel real), hoja por hoja, papel, escala 1:NN, tamaño de símbolos en el papel y botones Guardar PDF / Compartir / Imprimir
 - Escala de la hoja (1:20 a 1:500, otra escrita de 1:10 a 1:1000, o «Meter todo en la hoja»): el dibujo se achica o se agranda y las medidas no cambian; cada hoja tiene la suya
 - Terreno (linderos): menú ⋯ › «Terreno (linderos)…» u Obra civil › Terreno; frente × fondo y se crea centrado en lo dibujado; línea café de raya y punto con el largo de cada lado por fuera y el nombre con el área (m² y varas²) adentro; arrastrar esquinas, «+» en el medio de cada lado para quebrarlo (terreno en L), arrastrar un lado lo mueve entero; «Esquinas y lados…» con la distancia de cada esquina al 0,0 (con signo menos si queda antes del papel), largo y ángulo de cada lado, mover todo escribiendo cuánto; «Que quepa todo» pone la hoja a la escala redonda en la que entran el terreno y lo dibujado, sin pisar la leyenda; un terreno por hoja, se copia con la hoja, capa «Terreno», sale en el PDF, en las medidas para dibujar y en el DXF (capa TERRENO)
@@ -290,6 +290,16 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: la barra mínima también en el ordenador
+
+- `dockOn()` ya no depende del ancho: la barra mínima sale en todas partes y solo «Completa» (Ajustes › Pantalla) vuelve a las barras de siempre; «Sola» se quitó
+- `dockWide()` (700 px o más, el mismo corte del CSS) la hace más extendida: centrada, con el nombre bajo cada icono (`.dl`), hasta nueve atajos (`dkqMax`) y la tarjeta de la pieza de hasta 800 px
+- Con el ratón: clic o arrastrar hacia arriba, rueda sobre la tira (`wheel` en `src/dock.js`), degradados `.ml` y `.mr` en la orilla y Esc; con el ratón encima la píldora se ve fuerte
+- Tamaños fluidos (`clamp`) para que en tabletas (768 px) también quepan atajos; el aviso y el cartel bajan a 84 px para no tapar la píldora de arriba
+- Pruebas: `tests/t_dockpc.py` (32); `tests/common.py` deja «Completa» de fábrica en pantallas anchas para las pruebas viejas (`full=False` lo quita)
+
+---
+
 ## Ya hecho: el segundo atajo es lo último que usaste
 
 - Junto al engranaje: la flecha de seleccionar primero, de segundo siempre lo último que usaste (pese lo que pese) y después los de más peso, sin repetirlos (`dkqShown` en `src/atajos.js`)
@@ -306,7 +316,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Ya no hay pestaña «Mover» aparte ni el botón «↻ Girar» repetido; la pared queda en una sola página, sin pestañas
 - Cada pieza nueva abre en la primera página; la misma pieza conserva la página en que estaba
 - En pies y pulgadas el rótulo queda en «Largo» y el cuadro mide 106 px: la fracción cabe completa
-- Las barras completas (pantalla grande) siguen con «Ajustar ▾» como siempre
+- Las barras completas (Ajustes › Pantalla › Completa) siguen con «Ajustar ▾» como siempre
 - Pruebas: `tests/t_tarjeta.py` (40)
 
 ---

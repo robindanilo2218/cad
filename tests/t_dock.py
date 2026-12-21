@@ -242,7 +242,8 @@ with sync_playwright() as p:
     api("window.__plano.dockLevel(2,'eng')"); pg.wait_for_timeout(200)
     stripclick('Ajustes')
     row = api("[].map.call(document.querySelectorAll('#dlg button'),b=>b.textContent).filter(t=>['Sola','Mínima','Completa'].indexOf(t)>=0)")
-    ok('Ajustes trae la fila «Pantalla» con Sola, Mínima y Completa', row == ['Sola', 'Mínima', 'Completa'], row)
+    ok('Ajustes trae la fila «Pantalla» con Mínima y Completa (ya no hay «Sola»: el ordenador también usa la mínima)', row == ['Mínima', 'Completa'], row)
+    ok('con la pantalla de fábrica la fila marca «Mínima»', api("[].find.call(document.querySelectorAll('#dlg button'),b=>b.textContent==='Mínima').className").find('on') >= 0)
     pg.evaluate("[].find.call(document.querySelectorAll('#dlg button'),b=>b.textContent==='Completa').click()"); pg.wait_for_timeout(300)
     ok('«Completa» vuelve a poner las barras de siempre', D()['on'] is False and D()['mode'] == 0 and R('#tools')['d'] != 'none' and R('#top')['d'] != 'none' and R('#dockWrap')['d'] == 'none', D())
     ok('con «Completa» vuelven los seis botones de la derecha', api("[].every.call(document.querySelectorAll('#zoomBtns .ib'),b=>getComputedStyle(b).display!=='none')"))
@@ -251,12 +252,12 @@ with sync_playwright() as p:
     ok('«Mínima» la saca aunque la pantalla fuera ancha', D()['on'] is True and D()['mode'] == 1 and api("JSON.parse(localStorage.getItem('plano-editor-v1-pantalla')).dock") == 1)
     api("document.getElementById('dlg').hidden=true")
 
-    # ---------- en una pantalla ancha, «Sola» deja las barras de siempre ----------
+    # ---------- en una pantalla ancha, sin elegir nada, sale la misma barra mínima (más extendida; el detalle está en t_dockpc) ----------
     pg.set_viewport_size({'width': 900, 'height': 700}); pg.wait_for_timeout(300)
     api("window.__plano.dockSet(null)"); pg.wait_for_timeout(300)
-    ok('en una pantalla ancha (900 px) y en «Sola», quedan las barras de siempre', D()['on'] is False and R('#tools')['d'] != 'none' and R('#top')['d'] != 'none' and R('#dockWrap')['d'] == 'none', D())
+    ok('en una pantalla ancha (900 px) y sin elegir nada, sale la barra mínima y se esconden las barras de siempre', D()['on'] is True and D()['wide'] is True and R('#dockWrap')['d'] == 'flex' and R('#tools')['d'] == 'none' and R('#top')['d'] == 'none', D())
     pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
-    ok('y al volver a una pantalla angosta sale la barra mínima', D()['on'] is True and R('#dockWrap')['d'] == 'flex', D())
+    ok('y al volver a una pantalla angosta sigue la barra mínima, ya sin letreros', D()['on'] is True and D()['wide'] is False and R('#dockWrap')['d'] == 'flex' and api("document.querySelectorAll('#dock .dl').length") == 6 and R('#dock .dl')['d'] == 'none', D())
 
     ok('sin errores en la consola', not [x for x in e.errs if 'accounts.google' not in str(x)], e.errs[:3])
     e.close()

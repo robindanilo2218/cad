@@ -198,6 +198,7 @@ with sync_playwright() as p:
 
     # ---------- 10. pantalla ancha: la tira de siempre también lleva el botón del plano
     pw = ctx.new_page(); pw.set_viewport_size({'width': 1280, 'height': 800}); pw.add_init_script(STUB); pw.goto(URL); pw.wait_for_timeout(1000)
+    pw.evaluate("window.__plano.dockSet(false)"); pw.wait_for_timeout(300)   # «la tira de siempre» = barras completas (el ordenador ya arranca con la mínima, donde la tira se abre con «Hojas»)
     pw.evaluate("document.getElementById('dlg').hidden=true")
     ok('10: en pantalla ancha la ficha del plano se queda fija a la izquierda', pw.evaluate("getComputedStyle(document.getElementById('planChip')).position") == 'sticky')
     ok('10: en pantalla ancha la tira de hojas empieza con la ficha del plano', pw.evaluate("(function(){var c=document.querySelector('#hojas .pc');return !!c&&c.getBoundingClientRect().width>40&&document.querySelector('#hojas').firstChild===c})()") is True)

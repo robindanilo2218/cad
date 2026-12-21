@@ -208,7 +208,7 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Más plano en la pantalla
 
-- Barra mínima (celular, pantallas de hasta 600 px; en Ajustes › Pantalla: Sola / Mínima / Completa): abajo queda una píldora opaca con un engranaje y cinco iconos: Eléctrico (un interruptor), Obra civil (ladrillos), Plomería (una gota), Muebles (un sofá) y Dibujo (un lápiz)
+- Barra mínima (celular y ordenador; en Ajustes › Pantalla: Mínima / Completa): abajo queda una píldora opaca con un engranaje y cinco iconos: Eléctrico (un interruptor), Obra civil (ladrillos), Plomería (una gota), Muebles (un sofá) y Dibujo (un lápiz)
 - Un deslizamiento hacia arriba sobre la píldora la muestra fuerte; deslizar hacia arriba sobre un icono saca arriba su tira, con todo lo de esa categoría y nada de otra (tocar un icono hace lo mismo)
 - Hacia abajo baja todo; otra vez hacia abajo la esconde (queda la rayita de «Solo plano», que la saca)
 - Tocar el plano baja la barra, salvo que haya una herramienta en uso o una pieza elegida: ahí se queda hasta deslizarla hacia abajo; con la tira cerrada y una herramienta en uso, un punto en su icono y una etiqueta «Toma ✕» la sueltan
@@ -668,7 +668,7 @@ Sitio previsto: **plano.crgm.systems**
 
 - El primer botón de abajo a la derecha (un punto con dos flechas) te lleva a la esquina 0,0 y muestra la hoja entera
 - Si te sales de la hoja se pone azul y dice «Volver a la hoja»
-- Con la barra mínima del celular ese botón está en el engranaje («Origen 0,0») y «Volver a la hoja» aparece solo, a la derecha, cuando te sales
+- Con la barra mínima (celular y ordenador) ese botón está en el engranaje («Origen 0,0») y «Volver a la hoja» aparece solo, a la derecha, cuando te sales
 - «Ver todo el plano» (el de las cuatro esquinas) te lleva a donde está lo dibujado
 
 ---
@@ -699,7 +699,7 @@ Sitio previsto: **plano.crgm.systems**
 
 - Arriba, al empezar la tira de hojas, una ficha verde dice «Plano 2 · Casa Pérez» y, si hay más de un plano en el aparato, cuántos son (②): siempre sabes de qué plano son las hojas que ves
 - Tocarla abre «Mis planos»: la lista de los planos de este aparato, con el de ahora marcado «● Abierto aquí» en verde
-- En la barra mínima del celular sale, entre Hojas y Capas, un botón «Plano 2» con la misma cuenta (solo si hay más de un plano o esta pestaña trabaja el 2, 3 o 4)
+- En la barra mínima sale, entre Hojas y Capas, un botón «Plano 2» con la misma cuenta (solo si hay más de un plano o esta pestaña trabaja el 2, 3 o 4)
 - Guardar y abrir › Abrir muestra la misma lista cuando hay otros planos
 - Con un solo plano la ficha dice «Plano 1 · nombre» sin cuenta, y «Mis planos» explica cómo tener otro
 - En pantalla ancha la ficha se queda fija a la izquierda de la tira; en el celular se desplaza con ella para no quitarle lugar a las hojas
@@ -726,6 +726,18 @@ Sitio previsto: **plano.crgm.systems**
 - Lo demás va en pestañitas: Pieza, Tamaño, Estilo, Altura, Cabe y Recorrido
 - Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas
 - En pies y pulgadas el cuadro ya no se corta: «10' 8 3/8"» se ve completo
+
+---
+
+## La barra mínima también en el ordenador
+
+- Es la misma barra del celular, pero más extendida: la píldora de abajo queda centrada y cada icono lleva su nombre (Eléctrico, Obra civil, Plomería, Muebles, Dibujo y Pantalla)
+- Junto al engranaje caben hasta diez botones: la flecha «Mover», lo último que usaste y los que más usas (de partida, toma, luz, interruptor, pared, puerta, ventana, medida, tablero y texto)
+- Arriba, Atrás, Adelante, Hojas, Capas, Lista y «Guardar y abrir» también con su nombre
+- Con el ratón: un clic en el icono (o arrastrarlo hacia arriba) saca la tira; la rueda la corre de lado a lado, un degradado en la orilla dice que sigue y Esc la esconde
+- La tarjeta de la pieza no se estira de lado a lado: queda centrada, con un ancho cómodo
+- Desde 700 px de ancho (ordenador y tableta) sale la extendida; con menos, la del celular; los atajos son los que quepan
+- «Completa» (Ajustes › Pantalla) vuelve a poner las barras de siempre; la opción «Sola» ya no existe
 
 ---
 
