@@ -116,5 +116,6 @@ function toolInsp(box){
   box.appendChild(mkTog("Lupa",lupaOn(),function(){lupaSet(!lupaOn());renderInsp()},"Lupa: una lupa arriba del dedo para acomodar con precisión"));
   box.appendChild(mkTog("Eje",ejOn(),function(){ejSet(!ejOn());renderInsp()},"Eje: quédate quieto un momento y se fija el punto; al mover recto, la x o la y no se mueve"));
   var ft=(dim?(imanOn()?"Se pega a esquinas, bordes y centros.":"Sin imán: la punta cae donde sueltas."):"")+(ejOn()?(dim?" ":"")+"Quieto un momento: fija el eje.":"");
+  if(!ar&&lgFine())ft+=(ft?" ":"")+"Escribe el largo y Enter.";
   if(ft&&!ar)box.appendChild(h("div",{class:"fine",text:ft}));
 }

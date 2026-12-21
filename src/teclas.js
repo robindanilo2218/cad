@@ -25,6 +25,11 @@ var TK_LISTA=[
     [["g"],"G","Gradas",["o","gra"]],
     [["h"],"H","Tubería (otra vez H cambia el tipo: agua fría, caliente, drenaje…)",["f","tuberia"]]
   ]],
+  ["Al trazar una pared, un tubo o una medida",[
+    [[],"Un número","Escribe el largo (4.5, 150cm, 12' 6\") mientras arrastras o justo al soltar: la punta queda a ese largo",null],
+    [[],"Enter","Pone el largo escrito (sin escribir nada, suelta como siempre)",null],
+    [[],"Retroceso o Esc","Borra o cancela lo escrito",null]
+  ]],
   ["Eléctrico",[
     [["l"],"L","Luz",["t","luz"]],
     [["o"],"O","Toma 120 V",["t","t120"]],
@@ -85,10 +90,12 @@ function tkBtnFoco(t){
 /* true si la tecla era de las de esta lista y ya se atendió */
 function tkKey(e){
   if(e.defaultPrevented||e.altKey||e.isComposing)return false;
-  var n=tkName(e),r=Object.prototype.hasOwnProperty.call(TKMAP,n)?TKMAP[n]:null,a=r&&r[3],t=e.target,tg=t&&t.tagName,d=$("dlg"),glob,typing;
+  var n=tkName(e),r=Object.prototype.hasOwnProperty.call(TKMAP,n)?TKMAP[n]:null,a=r&&r[3],t=e.target,tg=t&&t.tagName,d=$("dlg"),glob,
+      typing=tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||!!(t&&t.isContentEditable);
+  /* con una pared, un tubo o una medida a medio trazar (o recién trazada), un número empieza a escribir su largo (largo.js) */
+  if(!typing&&d.hidden&&!listOn&&lgKey(e)){e.preventDefault();return true}
   if(!a)return false;
   glob=a[0]==="f"&&!!TK_GLOBAL[a[1]];
-  typing=tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||!!(t&&t.isContentEditable);
   if(!glob&&(typing||drag||!d.hidden||(listOn&&!(a[0]==="f"&&a[1]==="teclas"))))return false;      // con un arrastre en curso no se cambia de herramienta a media mano
   if(n===" "&&tkBtnFoco(t))return false;
   e.preventDefault();

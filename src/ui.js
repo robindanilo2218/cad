@@ -34,7 +34,7 @@ function buildTools(){
 }
 var TOOLLAYER={t120:"sym",t240:"sym",luz:"sym",sw:"sym",tab:"sym",win:"win",door:"win",wall:"wall",room:"room",dim:"dim",txt:"txt",arrow:"fle"};
 function setTool(k){
-  dkqTool(k);TOOL=k;cancelAlign();imanHover=null;lupaHide();fanNote(k);
+  dkqTool(k);TOOL=k;cancelAlign();imanHover=null;lupaHide();fanNote(k);lgReset(1);
   var tl=TOOLLAYER[k];
   if(tl&&(LAY.lock[tl]||LAY.hide[tl])){LAY.lock[tl]=0;LAY.hide[tl]=0;layersChanged();toast("Capa «"+layerName(tl)+"» activada para poder poner")}
   var bs=$("tools").querySelectorAll(".tl");
@@ -46,7 +46,7 @@ function setTool(k){
     sel=null;msSyncG();
   }else if(k!=="select"){sel=null;ms=null}
   renderInsp();
-  setHint(HINTS[k]||"");
+  setHint(lgHint(k));
   panSync();
   renderOverlay();
 }
@@ -259,7 +259,7 @@ function renderOverlay(){
     el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
     el(gOv,"circle",{cx:drag.a.x,cy:drag.a.y,r:5/k,fill:SELC});el(gOv,"circle",{cx:drag.b.x,cy:drag.b.y,r:5/k,fill:SELC});
     var Lm=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
-    if(Lm>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lenText(Lm));
+    if(Lm>8||LG.on)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lgTxt(lenText(Lm)));
   }
   if(drag&&drag.kind==="newdim"){
     if(drag.b&&drag.ar){
@@ -267,11 +267,12 @@ function renderOverlay(){
     }else if(drag.b){
       el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":2/k});
       var Ld=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
-      if(Ld>8)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lenText(Ld));
+      if(Ld>8||LG.on)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lgTxt(lenText(Ld)));
     }
     magMark(drag.a,!drag.b);magMark(drag.b,true);
   }
   if(drag&&drag.kind==="newpipe")pipeDragMark(drag);
+  lgGhost(gOv,k);
   if(drag&&drag.kind==="pipeend")pipeSnapMark(drag.mag);
   if(drag&&drag.kind==="tvert")terrDragMark(drag);
   if(drag&&drag.kind==="dimend")magMark(drag.mag,true);
@@ -409,7 +410,7 @@ function restoreGeo(s0){var c=JSON.parse(JSON.stringify(s0));S.nodes=c.nodes;S.w
 function panDrag(tapDeselect){return{kind:"pan",c0:{cx:view.cx,cy:view.cy},tapDeselect:!!tapDeselect}}
 function onDown(e){
   var p=toWorld(e.clientX,e.clientY);
-  down={x:e.clientX,y:e.clientY,p:p,moved:false};drag=null;
+  down={x:e.clientX,y:e.clientY,p:p,moved:false};drag=null;lgReset();
   if(e.pointerType==="mouse"&&(e.button===1||e.button===2)){drag=panDrag(false);if(e.button===2)drag.rc=true;return}
   if(fdEdit){drag=fondoDown(p);return}
   if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
@@ -527,9 +528,9 @@ function onMove(e){
       o.x1=drag.s.x1+pdx;o.y1=drag.s.y1+pdy;o.x2=drag.s.x2+pdx;o.y2=drag.s.y2+pdy;schedule();break;
     case "tvert":terrDragVert(drag,p);schedule();break;
     case "tmove":terrDragMove(drag,p);schedule();break;
-    case "newpipe":drag.b=pipeSnap(p,drag.a);renderOverlay();break;
-    case "newwall":q=snapEnd(drag.a,p);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
-    case "newdim":q=dimEndSnap(drag.a,p,e.pointerType);drag.b=ejOn()?ejMove(drag,p,q,e):q;renderOverlay();break;
+    case "newpipe":drag.b=pipeSnap(p,drag.a);lgFollow(drag);renderOverlay();break;
+    case "newwall":q=snapEnd(drag.a,p);drag.b=ejOn()?ejMove(drag,p,q,e):q;lgFollow(drag);renderOverlay();break;
+    case "newdim":q=dimEndSnap(drag.a,p,e.pointerType);drag.b=ejOn()?ejMove(drag,p,q,e):q;lgFollow(drag);renderOverlay();break;
     case "multimove":
       var mdx=snapTo(p.x-drag.p0.x,5),mdy=snapTo(p.y-drag.p0.y,5);
       if(mdx!==drag.lx||mdy!==drag.ly){drag.lx=mdx;drag.ly=mdy;msApply(drag.sn,mdx,mdy,afOn());schedule()}break;
@@ -541,7 +542,7 @@ function onMove(e){
 function onUp(){
   fanDisarm();panBusy(false);
   if(drag&&drag.kind==="fan"){drag=null;fanUp();return}
-  var d=drag;drag=null;lupaHide();
+  var d=drag;drag=null;lupaHide();lgRelease();
   if(d&&d.ej)clearTimeout(d.ej.tm);
   if(!d||!down)return;
   if(d.kind==="hold"){
@@ -563,7 +564,7 @@ function onUp(){
   if(d.kind==="newwall"||d.kind==="newdim"){
     var b=d.b;renderOverlay();
     if(moved&&b&&dist(d.a.x,d.a.y,b.x,b.y)>=(d.a.lb&&b.lb?4:12)){
-      if(d.kind==="newwall"){addWall(d.a.x,d.a.y,b.x,b.y);commit();toast("Pared agregada ("+lenText(dist(d.a.x,d.a.y,b.x,b.y))+")","Deshacer",undo)}
+      if(d.kind==="newwall"){var lgo={},lgw;S.walls.forEach(function(w){lgo[w.id]=1});lgw=addWall(d.a.x,d.a.y,b.x,b.y);commit();lgFreshWall(lgw,lgo);toast("Pared agregada ("+lenText(dist(d.a.x,d.a.y,b.x,b.y))+")","Deshacer",undo)}
       else{
         var dm=d.ar?arNew(d.a,b):{id:newId("d"),x1:d.a.x,y1:d.a.y,x2:b.x,y2:b.y,s:lenText(dist(d.a.x,d.a.y,b.x,b.y)),sz:16};
         S.dims.push(dm);TOOL="select";setTool("select");commit();selectObj({kind:"dim",id:dm.id});
@@ -575,7 +576,7 @@ function onUp(){
     var pb=d.b;renderOverlay();
     if(moved&&pb&&dist(d.a.x,d.a.y,pb.x,pb.y)>=10){
       var po=pipeAdd(String(TOOL).slice(5),d.a,pb);
-      if(po){commit();toast("Tubo agregado ("+lenText(dist(d.a.x,d.a.y,pb.x,pb.y))+" · "+pipeDiaTxt(po.d)+")","Deshacer",undo)}
+      if(po){commit();lgFreshPipe(po);toast("Tubo agregado ("+lenText(dist(d.a.x,d.a.y,pb.x,pb.y))+" · "+pipeDiaTxt(po.d)+")","Deshacer",undo)}
       else toast("Ya hay "+PIPE_MAX+" tramos de tubería: no caben más");
     }else if(!moved){
       var pk=pipePick(down.p,false);   // tocar un tubo ya trazado lo elige para cambiarle el diámetro, la pendiente o borrarlo
@@ -695,7 +696,7 @@ function bindStage(){
     if(!ptrs[e.pointerId])return;
     delete ptrs[e.pointerId];
     if(gest){if(Object.keys(ptrs).length<2){if(gest.fd)commit();gest=null}return}
-    if(e.type==="pointercancel"){endHold();drag=null;lupaHide();renderOverlay();return}
+    if(e.type==="pointercancel"){endHold();drag=null;lupaHide();lgReset();renderOverlay();return}
     onUp();
   }
   stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
@@ -1132,7 +1133,7 @@ function openHelp(){
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir»: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo. Tu plano ya se guarda solo; esto es para sacar copias y volver a versiones."),
-    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería… Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo. Con «?» ves todas."),
+    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería… Al trazar una pared, un tubo o una medida escribes el largo (4.5, 150cm, 12' 6\") y Enter: queda de ese largo desde tu primer punto, con el botón apretado o justo al soltar (con una pared o un tubo recién puesto, escribir otro largo lo cambia). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo. Con «?» ves todas."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
     li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. Los que van en el piso traen su zócalo (con su alto, que se cambia), y cada herraje (tornillos, bisagras, correderas) lleva su precio y su tienda. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),

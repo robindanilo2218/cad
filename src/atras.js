@@ -57,6 +57,7 @@ var ATF={el:null,v:""};
 function atEsc(e){
   var t=e.target,tg=t&&t.tagName,txt=tg==="INPUT"||tg==="TEXTAREA",f=[atDlg,atMenu,atLay,atFan,atTab,atMods],i,ok;
   if(e.key!=="Escape"||e.defaultPrevented||sdOpen||tg==="SELECT")return;
+  if(LG.on&&!txt&&$("dlg").hidden){lgCancel();e.preventDefault();e.stopPropagation();return}      // el largo que se estaba escribiendo: Esc solo borra eso
   if(txt&&ATF.el===t&&t.value!==ATF.v){try{t.blur()}catch(_){}e.preventDefault();e.stopPropagation();return}
   for(i=0;i<f.length;i++){
     ok=false;try{ok=f[i]()}catch(_){}

@@ -301,6 +301,18 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: escribir el largo al trazar
+
+- `src/largo.js`: con Pared, Tubería o Medida armada, un número (`4.5`, `150cm`, `12' 6"`) empieza a escribir el largo y Enter lo pone; lo llama `tkKey` antes que el resto de las teclas, así que solo toma el número si hay algo a lo que ponerle largo (si no, el 0 sigue siendo «Ver todo»)
+- Con el botón apretado (`drag`): la punta queda a ese largo del primer punto, en la dirección del ratón (`lgFollow` desde `onMove`, `lgAim`); Enter es lo mismo que soltar (`onUp`) y soltar pone lo escrito
+- Justo después de soltar (`fresh`, solo Pared y Tubería): `lgFreshWall` y `lgFreshPipe` guardan el primer punto y la dirección; escribir otro largo reemplaza la pared (se borra y se vuelve a poner, para no mover las puntas que comparte con otras) o cambia el tubo (`setPipeLen`), en un solo paso de Deshacer (se amenda la entrada del historial)
+- Vale mientras el plano no cambie (se compara el estado guardado del historial), la herramienta sea la misma y no se haga otro clic; un campo con el cursor, una ventana o la lista no lo reciben
+- La cápsula dice «4.5▍ = 4.5 m» (o «no cabe en la hoja»); la ayuda y la tarjeta de la herramienta avisan solo con ratón y pantalla ancha; Esc, en `atEsc`, cancela solo lo escrito
+- La flecha no escribe largo; la Medida solo mientras se arrastra
+- Pruebas: `tests/t_largo.py` (63); también corren con ella `t_teclas`, `t_atras`, `t_eje`, `t_tuberia`, `t_flecha`, `t_iman`, `t_pared`, `t_dockpc` y `t_atajos`
+
+---
+
 ## Ya hecho: Esc y el teclado del ordenador
 
 - Esc cierra lo de más arriba, una cosa por toque (`atEsc` en `src/atras.js`, en captura para que ningún otro Esc reaccione en el mismo toque): ventana, menú, capas, abanico, lista y modos; el diseñador de símbolos tiene su propio Esc

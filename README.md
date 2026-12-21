@@ -782,6 +782,19 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Escribir el largo al trazar
+
+- Con Pared, Tubería o Medida armada: arrastras y, sin soltar, escribes el largo (`4.5`, `150cm`, `12' 6"`) y Enter
+- La pieza queda de ese largo, desde tu primer punto y en la dirección en que arrastrabas; mientras escribes, la cápsula dice «4.5▍ = 4.5 m» y la punta sigue al ratón en esa dirección
+- O la trazas normal y, justo después de soltar, escribes otro largo y Enter: cambia el largo de la pared o del tubo recién puesto
+- Es un solo paso de Deshacer: trazarla y ponerle el largo
+- Retroceso borra una cifra; Esc cancela solo lo escrito; otro clic o otra herramienta lo suelta
+- Los números solo empiezan a escribir cuando hay algo a lo que ponerle largo: sin eso, el 0 sigue siendo «Ver todo» y las letras, herramientas
+- Con la flecha no se escribe largo; con una medida vale solo mientras arrastras
+- El código está en `src/largo.js`
+
+---
+
 ## Hojas de otro plano, al lado
 
 - En «Mis planos», cada otro plano trae «Ver al lado:» con un botón por hoja: al tocarlo, esa hoja se dibuja junto a las de este plano en la vista de 2, 3 o más hojas (hasta 6 hojas de otros planos)

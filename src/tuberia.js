@@ -134,7 +134,7 @@ function pipeDragMark(d){
   if(d.b&&P){
     el(gOv,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:P.c,"stroke-width":pipeW(PIPE.d[kk]||P.d0),"stroke-opacity":.6,"stroke-linecap":"round"});
     var Lp=dist(d.a.x,d.a.y,d.b.x,d.b.y);
-    if(Lp>8)pill(gOv,(d.a.x+d.b.x)/2,(d.a.y+d.b.y)/2-18/k,lenText(Lp)+" · "+pipeDiaTxt(PIPE.d[kk]||P.d0));
+    if(Lp>8||LG.on)pill(gOv,(d.a.x+d.b.x)/2,(d.a.y+d.b.y)/2-18/k,lgTxt(lenText(Lp))+" · "+pipeDiaTxt(PIPE.d[kk]||P.d0));
   }
   pipeSnapMark(d.a);pipeSnapMark(d.b);
 }
