@@ -108,6 +108,7 @@ function matCleanF(f,full){
   }
   if(f.v!==undefined)o.v=f.v?1:0;
   if(f.p!==undefined)o.p=matNum(f.p,0,1e6,0,100);
+  if(f.pc!==undefined)o.pc=f.pc?1:0;                  // 1 = ese precio lo puso «Actualizar mis precios» con un catálogo (no lo cambiaste tú)
   if(f.u!==undefined)o.u=simStr(f.u,8)||"pza";
   if(f.c!==undefined){if(matHex(f.c))o.c=f.c.toLowerCase();else if(f.c===""||full)o.c=""}
   if(f.cm!==undefined)o.cm=f.cm?1:0;
@@ -144,11 +145,17 @@ function matMerge(st,r){
     var k=matHwKey(n),v=matTiendaCanon(r.hl[n],MAT_TIENDAS||[]);
     if(k&&v)st.hl[k]=v;
   });
+  if(r.hr&&typeof r.hr==="object"&&!Array.isArray(r.hr))Object.keys(r.hr).slice(0,300).forEach(function(n){
+    var k=matHwKey(n),x=r.hr[n],c,i,nm;
+    if(!k||!x||typeof x!=="object"||Array.isArray(x)||!st.hp.hasOwnProperty(k))return;
+    c=typeof x.c==="string"&&/^[a-z0-9-]{1,30}$/.test(x.c)?x.c:"";i=simStr(x.i,24);nm=simStr(x.n,120);
+    if(c&&(i||nm))st.hr[k]={c:c,i:i,n:nm,h:simStr(x.h,60)};
+  });
 }
 function matStore(){
   if(MAT_ST)return MAT_ST;
   var r=null;
-  MAT_ST={ed:{},ad:[],de:{},mon:"Q",cn:{},hp:{},hl:{}};
+  MAT_ST={ed:{},ad:[],de:{},mon:"Q",cn:{},hp:{},hl:{},hr:{}};
   try{r=JSON.parse(localStorage.getItem(MAT_KEY)||"null")}catch(_){r=null}
   matMerge(MAT_ST,r);
   return MAT_ST;
@@ -178,6 +185,7 @@ function matSet(id,f){
   var st=matStore(),it=matGet(id),k,i;
   f=matCleanF(f,false);
   if(!it||!f)return false;
+  if(f.pc===undefined&&f.p!==undefined&&it.pc&&f.p!==it.p)f.pc=0;     // cambiaste el precio a mano: ya no es el del catálogo
   if(f.c!==undefined&&f.cm===undefined)f.cm=0;
   if(it.own){for(i=0;i<st.ad.length;i++)if(st.ad[i].id===id){for(k in f)st.ad[i][k]=f[k];break}}
   else{if(!st.ed[id])st.ed[id]={};for(k in f)st.ed[id][k]=f[k]}
@@ -197,14 +205,14 @@ function matDel(id){
   st.de[id]=1;delete st.ed[id];matSave();
 }
 function matUndo(id){var st=matStore();delete st.ed[id];matSave()}
-function matResetAll(){var st=matStore();st.ed={};st.de={};st.cn={};st.hp={};st.hl={};matSave()}
+function matResetAll(){var st=matStore();st.ed={};st.de={};st.cn={};st.hp={};st.hl={};st.hr={};matSave()}
 function matEdited(){var st=matStore();return Object.keys(st.ed).length+Object.keys(st.de).length+st.ad.length+Object.keys(st.cn).length+Object.keys(st.hp).length+Object.keys(st.hl).length}
-function matExport(){var st=matStore();return JSON.stringify({materiales:1,mon:st.mon,ed:st.ed,ad:st.ad,de:st.de,cn:st.cn,hp:st.hp,hl:st.hl},null,1)}
+function matExport(){var st=matStore();return JSON.stringify({materiales:1,mon:st.mon,ed:st.ed,ad:st.ad,de:st.de,cn:st.cn,hp:st.hp,hl:st.hl,hr:st.hr},null,1)}
 function matImport(txt){
   var r;
   try{r=JSON.parse(String(txt||"").trim())}catch(_){return"Eso no se lee: pega el archivo de materiales completo."}
   if(!r||typeof r!=="object"||!r.materiales)return"No parece un archivo de materiales de este editor.";
-  MAT_ST={ed:{},ad:[],de:{},mon:"Q",cn:{},hp:{},hl:{}};
+  MAT_ST={ed:{},ad:[],de:{},mon:"Q",cn:{},hp:{},hl:{},hr:{}};
   matMerge(MAT_ST,r);
   matSave();
   return"";
@@ -322,6 +330,7 @@ function matHwSet(n,p){
   if(!k)return;
   if(p===""||p==null){delete st.hp[k]}
   else{p=Number(p);if(!isFinite(p)||p<0)return;st.hp[k]=Math.round(Math.min(p,1e6)*100)/100}
+  delete st.hr[k];                                      // lo que escribes a mano ya no sigue a un catálogo
   matSave();
 }
 
@@ -359,8 +368,16 @@ function matHwSetStore(n,t){
   var st=matStore(),k=matHwKey(n);
   if(!k)return;
   t=matTiendaCanon(t,matTiendas());
+  delete st.hr[k];
   if(t)st.hl[k]=t;
   else delete st.hl[k];
+  matSave();
+}
+/* el herraje se acuerda del producto de catálogo de donde salió su precio, para ponerle el nuevo cuando ese catálogo cambie */
+function matHwSetRef(n,c,it){
+  var st=matStore(),k=matHwKey(n);
+  if(!k||!c||!it||!st.hp.hasOwnProperty(k))return;
+  st.hr[k]={c:String(c.id||"").slice(0,30),i:simStr(it.k,24),n:simStr(it.n,120),h:simStr(n,60)};
   matSave();
 }
 

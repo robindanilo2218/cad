@@ -283,10 +283,11 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Machote con IA con módulos de despiece (`src/facil.js`): `modulo`, filas contra una pared con huecos, material por mueble o por pieza, parámetros, muebles en L con `brazo`, y símbolos con datos, tuberías, terreno y acometida; las instrucciones traen la lista de módulos y materiales
 - Zócalo en todos los muebles del piso (14 módulos lo tenían de menos) con alto editable; tienda por herraje (Maderas San Miguel, CELASA, Novex, EPA, Cemaco) y totales por tienda
 - Catálogos de precios por tienda (`src/catalogos.js`): JSON, CSV o Excel, pegar texto, carpeta `catalogos/` del sitio y «Buscar precio» en el despiece
+- «Actualizar mis precios»: vuelve a leer la carpeta, muestra la lista de cambios y pone los precios nuevos en los herrajes ligados y en las maderas de San Miguel, respetando lo escrito a mano; «Bajar JSON» de San Miguel con tus precios
 - Atajos junto al engranaje (`src/atajos.js`): la flecha de seleccionar, lo último que usaste de segundo y los botones que más usas, ordenados por uso
 - Flecha en Z más sutil: diagonal de un cuarto y hacia la punta
 - Casa de ejemplo con aéreo en L, panel de TV y cama con cajones (52 muebles de 32 tipos con despiece)
-- Pruebas: `tests/t_facil_mod.py` (83), `tests/t_catalogos.py` (82), `tests/t_tienda.py` (32), `tests/t_zocalo.py`, `tests/t_atajos.py` (58), `tests/t_flechaz.py` (33)
+- Pruebas: `tests/t_facil_mod.py` (83), `tests/t_catalogos.py` (82), `tests/t_catact.py` (32), `tests/t_tienda.py` (32), `tests/t_zocalo.py`, `tests/t_atajos.py` (58), `tests/t_flechaz.py` (33)
 
 ---
 

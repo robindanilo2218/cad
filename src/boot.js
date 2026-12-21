@@ -327,7 +327,8 @@ function boot(){
   };
   window.__plano.catApi={num:catNum,csv:catCsv,parse:catParse,parseRows:catParseRows,xlsx:catXlsx,text:catText,tok:catTok,hit:catHit,search:function(q,o){return catSearch(q,o).map(function(r){return{n:r.it.n,p:r.it.p,q:r.it.q,u:r.it.u,t:r.c.tienda,o:r.c.origen,s:r.s,up:r.u}})},
     list:function(){return catList().map(function(c){return{id:c.id,tienda:c.tienda,n:c.items.length,o:c.origen,mo:c.moneda,f:c.fecha}})},put:function(c){return catPut(c)},remove:catRemove,json:function(id){var L=catList(),i;for(i=0;i<L.length;i++)if(L[i].id===id)return catJson(L[i]);return""},
-    build:catBuild,tplCsv:catTplCsv,tplJson:catTplJson,ai:catAiTexto,folder:function(done){catFolderLoad(done)},folderState:function(){return{st:CAT_FST,n:CAT_FOLDER.length}},unit:catUnitP,priceTxt:catPriceTxt,guess:catGuessStore,pack:catPackName};
+    setHw:function(n,id,iname){var L=catList(),i,j,c=null,it=null;for(i=0;i<L.length;i++)if(L[i].id===id)c=L[i];if(!c)return"sin catálogo";for(j=0;j<c.items.length;j++)if(c.items[j].n===iname)it=c.items[j];if(!it)return"sin producto";var p=Math.round(catUnitP(it)*100)/100;matHwSet(n,p);matHwSetStore(n,c.tienda);matHwSetRef(n,c,it);return p},changes:function(){var o=catChanges();return{hw:o.hw.length,lib:o.lib.length,keep:o.keep,gone:o.gone,mon:o.mon,linked:o.linked}},
+    build:catBuild,tplCsv:catTplCsv,tplJson:catTplJson,ai:catAiTexto,folder:function(done){catFolderLoad(done)},folderState:function(){return{st:CAT_FST,n:CAT_FOLDER.length}},folderBad:function(){return CAT_FBAD},unit:catUnitP,priceTxt:catPriceTxt,guess:catGuessStore,pack:catPackName};
   catFolderLoad();
   window.__booted=true;
 }

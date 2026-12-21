@@ -68,6 +68,26 @@ En el editor: Materiales y precios, luego Catálogos de tiendas, luego Subir cat
 
 ---
 
+## Actualizar los precios
+
+Cuando cambies un archivo de esta carpeta y lo subas al repositorio, en el editor entra a Catálogos de tiendas y toca «Actualizar mis precios». Muestra lo que cambia y tú aceptas.
+
+---
+
+## Qué se actualiza
+
+- Los herrajes a los que pusiste el precio con «Buscar precio».
+- Las maderas de la biblioteca, con el catálogo de Maderas San Miguel.
+- Lo que escribiste a mano no se toca.
+
+---
+
+## Bajar el archivo con tus precios
+
+En cada tienda, «Bajar JSON» guarda su archivo. El de Maderas San Miguel sale con los precios que cambiaste a mano. Ponlo en esta carpeta para que todos tus aparatos lo lean.
+
+---
+
 ## Con ayuda de una IA
 
 En ese mismo lugar, «Instrucciones para la IA» da el texto para pedirle que convierta una lista de precios (texto, foto o PDF) a este formato.

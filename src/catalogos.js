@@ -9,7 +9,7 @@
    Se busca un producto en todos y se le pone su precio y su tienda a un herraje del despiece. Lo que viene en un archivo es solo
    información: los nombres se muestran siempre como texto. Todo es ES5 y sin bibliotecas (el Excel se abre con lo que trae el navegador). */
 var CAT_KEY=KEY+"-cat",CAT_MAXN=6000,CAT_MAXB=1500000,CAT_ZMAX=30e6,CAT_MAXC=12;
-var CAT_OWN=null,CAT_FOLDER=[],CAT_FST="",CAT_BI=null,CAT_ON=null;
+var CAT_OWN=null,CAT_FOLDER=[],CAT_FST="",CAT_FBAD=0,CAT_BI=null,CAT_ON=null;
 /* los nombres que puede tener cada columna (sin tildes, sin espacios ni signos) */
 var CAT_COLS={
   n:["nombre","producto","descripcion","articulo","detalle","name","description"],
@@ -361,7 +361,7 @@ function catFolderLoad(done){
       },function(){return null});
     }));
   }).then(function(L){
-    CAT_FOLDER=(L||[]).filter(Boolean);CAT_FST="ok";
+    CAT_FOLDER=(L||[]).filter(Boolean);CAT_FST="ok";CAT_FBAD=(L||[]).length-CAT_FOLDER.length;
   },function(){CAT_FST="no"}).then(function(){if(CAT_ON)CAT_ON();if(done)done()});
 }
 
@@ -444,7 +444,22 @@ function catPriceTxt(it,c){
   if(it.q>1)return catQ(it.p,mo)+" por "+(u==="pza"?"paquete":u)+" de "+it.q+" → "+catQ(it.p/it.q,mo)+" c/u";
   return catQ(it.p,mo)+(u==="pza"?" c/u":" por "+u);
 }
+/* el archivo de una tienda con TUS precios: en el de Maderas San Miguel (el de la carpeta o el que subiste) salen con el precio que tú
+   escribiste a mano en «Materiales y precios»; lo demás queda como lo trae el catálogo, y si algo cambió la fecha es la de hoy */
+function catMine(c){
+  var st,n=0;
+  if(c.tienda!==MAT_TIENDAS[0]||c.origen==="incluido")return c;
+  st=matStore();matList();
+  c=JSON.parse(JSON.stringify(c));
+  c.items.forEach(function(x){
+    var m=x.k?matGet(x.k):null,f=m&&!m.own?st.ed[m.id]:null;
+    if(f&&f.p!==undefined&&!f.pc&&f.p>0&&(x.q||1)===1&&Math.abs(f.p-x.p)>=0.004){x.p=f.p;n++}
+  });
+  if(n)c.fecha=catHoy();
+  return c;
+}
 function catJson(c){
+  c=catMine(c);
   return JSON.stringify({catalogo:1,tienda:c.tienda,moneda:c.moneda,fecha:c.fecha||"",web:c.web||"",nota:c.nota||"",items:c.items.map(function(x){
     var o={nombre:x.n,precio:x.p,unidad:x.u||"pza",cantidad:x.q||1};
     if(x.c)o.categoria=x.c;
@@ -535,6 +550,7 @@ function catPreview(res,fname,after){
     if(e){msg.textContent=e;msg.className="msg bad";return}
     sh.close();catSay("Guardé el catálogo de "+tn+" ("+catNp(c.items.length)+").");
     if(after)after();
+    catOffer(after);
   },"Guardar este catálogo en este aparato")])]);
 }
 function catAiSheet(){
@@ -593,10 +609,86 @@ function catCard(c,setQ,redraw){
   d.appendChild(a);
   return d;
 }
+/* ---------- actualizar mis precios con los catálogos ----------
+   Los herrajes a los que pusiste el precio con «Buscar precio» se acuerdan de su producto (matHwSetRef), y las maderas de la biblioteca se
+   ponen al día con el catálogo de Maderas San Miguel que tengas (el tuyo o el de la carpeta) por su código. Antes de cambiar nada se ve la lista,
+   y lo que escribiste o cambiaste a mano no se toca. */
+function catFind(c,r){
+  var i,key;
+  if(r.i)for(i=0;i<c.items.length;i++)if(c.items[i].k===r.i)return c.items[i];
+  key=catHKey(r.n);
+  if(key)for(i=0;i<c.items.length;i++)if(catHKey(c.items[i].n)===key)return c.items[i];
+  return null;
+}
+function catChanges(){
+  var st=matStore(),by={},o={hw:[],lib:[],gone:0,mon:0,keep:0,linked:0},sm=null;
+  catList().forEach(function(c){by[c.id]=c;if(!sm&&c.tienda===MAT_TIENDAS[0]&&c.origen!=="incluido")sm=c});
+  Object.keys(st.hr).forEach(function(k){
+    var r=st.hr[k],c=by[r.c],it=c?catFind(c,r):null,p;
+    o.linked++;
+    if(!it){o.gone++;return}
+    if(c.moneda!==matMon()){o.mon++;return}
+    p=Math.round(catUnitP(it)*100)/100;
+    if(Math.abs(p-(st.hp[k]||0))>0.004)o.hw.push({k:k,n:r.h||r.n||k,old:st.hp[k]||0,p:p,t:c.tienda});
+  });
+  if(sm){
+    if(sm.moneda!==matMon())o.mon++;
+    else sm.items.forEach(function(x){
+      var m=x.k?matGet(x.k):null,f;
+      if(!m||m.own||!(x.p>0)||Math.abs(x.p-(m.p||0))<0.004)return;
+      f=st.ed[m.id];
+      if(f&&f.p!==undefined&&!f.pc){o.keep++;return}                   // el precio lo cambiaste tú: se queda
+      o.lib.push({id:m.id,n:m.n+(m.e>0?" "+dzOptNum(m.e)+" mm":""),old:m.p||0,p:x.p,t:sm.tienda});
+    });
+  }
+  return o;
+}
+function catApplyChanges(o){
+  var st=matStore();
+  o.hw.forEach(function(x){st.hp[x.k]=x.p});
+  matSave();
+  o.lib.forEach(function(x){matSet(x.id,{p:x.p,pc:1})});
+}
+function catUpdSheet(o,after){
+  var n=o.hw.length+o.lib.length,all=o.lib.concat(o.hw),mo=matMon(),box=h("div"),t=[],sh,np=n===1?"1 precio":n+" precios";
+  box.appendChild(h("p",{text:(n===1?"1 precio cambia":n+" precios cambian")+" con los catálogos de tus tiendas:"}));
+  all.slice(0,24).forEach(function(x){box.appendChild(h("small",{class:"fine",text:"· "+x.n+": "+catQ(x.old,mo)+" → "+catQ(x.p,mo)+" ("+x.t+")"}))});
+  if(all.length>24)box.appendChild(h("small",{class:"fine",text:"… y "+(all.length-24)+" más."}));
+  if(o.keep)t.push(o.keep===1?"Dejo 1 madera como la pusiste tú.":"Dejo "+o.keep+" maderas como las pusiste tú.");
+  if(o.mon)t.push("Un catálogo que está en otra moneda que el plano ("+mo+") no se usó.");
+  if(o.gone)t.push(o.gone===1?"1 producto ya no está en su catálogo: se queda como está.":o.gone+" productos ya no están en su catálogo: se quedan como están.");
+  if(t.length)box.appendChild(h("small",{class:"fine",text:t.join(" ")}));
+  sh=sdSheet("Actualizar mis precios",[box,h("div",{class:"sdrow"},[
+    mkBtn("Actualizar "+np,"on",function(){catApplyChanges(o);sh.close();catSay("Actualicé "+np+".");if(after)after()},"Poner estos precios nuevos")])]);
+}
+/* justo después de guardar un catálogo: si con él cambia algún precio tuyo, se ofrece de una vez */
+function catOffer(after){var o=catChanges();if(o.hw.length+o.lib.length)catUpdSheet(o,after)}
+/* vuelve a leer la carpeta del sitio y muestra lo que cambiaría */
+function catSayOff(){var m=SDG.el&&SDG.el.querySelector(".sdmsg");if(m&&m.parentNode)m.parentNode.removeChild(m)}
+function catUpdate(after){
+  catSay("Buscando precios nuevos…");
+  catFolderLoad(function(){
+    var o=catChanges(),n=o.hw.length+o.lib.length,m;
+    if(n){catSayOff();catUpdSheet(o,after);return}
+    if(!o.linked&&!o.keep)m="No hay nada que actualizar todavía. Los herrajes a los que pongas el precio con «Buscar precio» quedan ligados a su producto; cuando cambie el catálogo de esa tienda, aquí se actualizan de un toque.";
+    else m="Tus precios ya están al día con los catálogos."+(o.keep?(o.keep===1?" Dejé 1 madera como la pusiste tú.":" Dejé "+o.keep+" maderas como las pusiste tú."):"");
+    catSay(m);
+    if(after)after();
+  });
+}
+function catFolderTxt(){
+  var s,o=catChanges(),n=o.hw.length+o.lib.length;
+  if(CAT_FST==="ok")s=CAT_FOLDER.length?"Carpeta del sitio: "+CAT_FOLDER.map(function(c){return c.tienda}).join(", ")+".":"Carpeta del sitio: sin catálogos.";
+  else if(CAT_FST==="no")s="Carpeta del sitio: no se pudo leer (sin internet, o esta copia no viene del sitio).";
+  else s="Carpeta del sitio: leyendo…";
+  if(CAT_FST==="ok"&&CAT_FBAD)s+=" "+(CAT_FBAD===1?"1 archivo no se pudo leer.":CAT_FBAD+" archivos no se pudieron leer.");
+  if(n)s+=" Hay "+(n===1?"1 precio nuevo":n+" precios nuevos")+" para tus herrajes y maderas: toca «Actualizar mis precios».";
+  return s;
+}
 function catMgrView(root){
   root.appendChild(sdHead("Catálogos de tiendas",{back:sdBack}));
   var body=h("div",{class:"sdb"}),cards=h("div",{class:"mtl"}),res=h("div",{class:"mtl"}),info=h("small",{class:"fine"}),
-      q=h("input",{type:"search",class:"num mtq",placeholder:"Buscar en todas las tiendas: tornillo, bisagra…","aria-label":"Buscar en los catálogos",autocomplete:"off"}),row,row2;
+      q=h("input",{type:"search",class:"num mtq",placeholder:"Buscar en todas las tiendas: tornillo, bisagra…","aria-label":"Buscar en los catálogos",autocomplete:"off"}),fold=h("small",{class:"fine"}),row,row2;
   root.appendChild(body);
   q.value=CAT_UI.q||"";
   body.appendChild(h("p",{class:"sdi",text:"La lista de productos y precios de cada tienda, en un mismo formato: JSON, CSV o Excel. Sube la de cada tienda que usas y busca aquí; desde «Buscar precio», en los herrajes del despiece, se pone el precio y la tienda con un toque."}));
@@ -604,6 +696,8 @@ function catMgrView(root){
   row.appendChild(catFileBtn("Subir catálogo","on",function(){draw()}));
   row.appendChild(mkBtn("Pegar texto","",function(){catPasteSheet(draw)},"Pegar un catálogo copiado de Excel o un JSON"));
   body.appendChild(row);
+  body.appendChild(h("div",{class:"sdrow"},[mkBtn("Actualizar mis precios","",function(){catUpdate(draw)},"Volver a leer la carpeta del sitio y poner los precios nuevos de los catálogos en tus herrajes y en las maderas de la biblioteca")]));
+  body.appendChild(fold);
   body.appendChild(cards);body.appendChild(q);body.appendChild(res);body.appendChild(info);
   row2=h("div",{class:"sdrow"});
   row2.appendChild(mkBtn("Plantilla CSV","mini",function(){saveFile(simFileName("Plantilla de catalogo",".csv"),catTplCsv(),catSay,"Archivo guardado. Ábrelo en Excel, escribe los productos y súbelo.")},"Guardar una plantilla para llenar en Excel"));
@@ -615,6 +709,7 @@ function catMgrView(root){
   function draw(){
     var t=q.value.trim(),r=t?catSearch(t,{all:true,limit:40}):[];
     cards.textContent="";
+    fold.textContent=catFolderTxt();
     catList().forEach(function(c){cards.appendChild(catCard(c,setQ,draw))});
     res.textContent="";
     r.forEach(function(x){res.appendChild(catRow(x,null))});
@@ -629,7 +724,7 @@ var CAT_UI={q:""};
 function catApplyHw(x,redraw){
   catPickSheet({title:"Precio de «"+x.n+"»",q:x.n,onPick:function(it,c){
     var p=Math.round(catUnitP(it)*100)/100;
-    matHwSet(x.n,p);matHwSetStore(x.n,c.tienda);
+    matHwSet(x.n,p);matHwSetStore(x.n,c.tienda);matHwSetRef(x.n,c,it);
     sdSay("«"+x.n+"»: "+catQ(p,c.moneda)+" c/u en "+c.tienda+"."+(c.moneda!==matMon()?" Ojo: ese catálogo está en "+c.moneda+" y el plano usa "+matMon()+".":""),c.moneda!==matMon());
     redraw();
   }});

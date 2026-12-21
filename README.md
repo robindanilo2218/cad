@@ -267,6 +267,18 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Actualizar mis precios
+
+- En «Catálogos de tiendas», «Actualizar mis precios» vuelve a leer la carpeta `catalogos/` del sitio y muestra la lista de lo que cambia (precio de antes → precio nuevo, con la tienda); solo cambia algo al tocar «Actualizar N precios»
+- Los herrajes a los que pusiste el precio con «Buscar precio» se acuerdan de su producto (`hr` en el archivo de materiales); las maderas de la biblioteca se ponen al día con el catálogo de Maderas San Miguel (el de la carpeta o el que subiste) por su código
+- Lo que escribes a mano se respeta: un precio de herraje o de tienda escrito por ti suelta el vínculo, y una madera que cambiaste tú se queda como la pusiste (la lista dice cuántas dejó); un catálogo en otra moneda que el plano no se usa
+- Al guardar un catálogo que subes o pegas, si con él cambia algún precio tuyo la lista sale de una vez
+- La pantalla dice qué se leyó de la carpeta del sitio (o que no se pudo leer) y cuántos archivos venían mal
+- «Bajar JSON» de Maderas San Miguel sale con los precios que escribiste a mano en «Materiales y precios» y la fecha de hoy; el archivo sirve para ponerlo en `catalogos/` y que todos los aparatos lo lean
+- Pruebas: `tests/t_catact.py`
+
+---
+
 ## Grupos con nombre
 
 - «Varias» elige piezas (símbolos, textos, medidas, paredes) tocándolas o con un recuadro
