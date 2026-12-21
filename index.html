@@ -276,6 +276,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg .help li{margin:0 0 6px}
 #dlg .sec{margin:12px 0 6px;font-weight:700;font-size:14px;color:var(--text)}
 #dlg .fine{font-size:12.5px;margin:8px 0 0}
+#dlg .tkl{display:grid;grid-template-columns:max-content 1fr;gap:7px 12px;align-items:baseline;margin:6px 0 6px;font-size:14px;line-height:1.35}
+#dlg .tkl .sec{grid-column:1/-1;margin:10px 0 0}
+@media (max-width:480px){#dlg .tkl{grid-template-columns:1fr;gap:3px 0}#dlg .tkl kbd{justify-self:start;margin-top:6px}#dlg .tkl .sec{margin-top:12px}}
+#dlg .tkl kbd{justify-self:end;display:inline-block;min-width:24px;padding:2px 8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:#fff;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;text-align:center;white-space:nowrap}
 #insp .cmodo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-basis:100%;margin:2px 0 6px}
 #insp .cmodo .lb{font-size:13px;color:var(--mut);min-width:48px}
 #insp .cmodo .un{font-size:13px;color:var(--mut)}
@@ -10714,6 +10718,7 @@ function buildTools(){
     if(!t){nav.appendChild(h("div",{class:"sep"}));return}
     var b=h("button",{type:"button",class:"tl"+(t[0]===TOOL?" on":""),"data-tool":t[0],"aria-label":t[1]});
     b.innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true">'+ICO[t[0]]+'</svg><span>'+t[1]+'</span>';
+    if(tkSuf(t[0]))b.title=t[1]+tkSuf(t[0]);              // en el ordenador, al pasar el cursor se ve su tecla («Pared (W o P)»)
     b.addEventListener("click",function(){if(t[0]==="mas")openPalette();else setTool(t[0])});
     nav.appendChild(b);
   });
@@ -11818,7 +11823,7 @@ function openHelp(){
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir»: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo. Tu plano ya se guarda solo; esto es para sacar copias y volver a versiones."),
-    li("Teclado (ordenador): ","Esc cierra lo de más arriba (la ventana, el menú, las capas, la lista), una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta; Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido (con Mayús, más); Ctrl+D lo duplica; Ctrl+S abre «Guardar»; + y − acercan y alejan; 0 muestra todo el plano."),
+    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería… Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo. Con «?» ves todas."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
     li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. Los que van en el piso traen su zócalo (con su alto, que se cambia), y cada herraje (tornillos, bisagras, correderas) lleva su precio y su tienda. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
@@ -11846,7 +11851,7 @@ function openHelp(){
     li("Cargas: ","en la pestaña Lista, toca «Cargas». Con un tablero en el plano, cada circuito muestra su carga en VA y amperios contra su pastilla, la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase en que queda y el diámetro del tubo; abajo, la potencia que se supone por pieza, que puedes cambiar (por ejemplo, un aire de 2 toneladas). Con «Editar» cambias la pastilla, el cable o repartes las piezas. Sale también en el PDF, sección E."),
     li("Precios de referencia: ","en la pestaña Lista, toca «Precios». Escribe dónde cotizas (una tienda) y el precio de cada material; si cambias de tienda puedes comparar, y el total te dice cuánto sale todo en cada una. En «Materiales y precios» está «Catálogos de tiendas»: cada tienda (Maderas San Miguel viene incluida; CELASA, Novex, EPA, Cemaco…) es un archivo con sus productos y precios, que subes en JSON, CSV o Excel, pegas como texto o lees de la carpeta «catalogos» del sitio; en el despiece, «Buscar precio» en un herraje lo busca ahí y le pone el precio y la tienda. Los precios se guardan en tu aparato, sirven para todos tus planos y se pasan en «Copia del plano». En el PDF solo salen si activas «Poner los precios en el PDF»."),
     li("Medidas para dibujar: ","en la pestaña Lista, toca «Medidas». Trae el plano con números (P = pared, V = ventana), tablas con las coordenadas en metros, cm o mm desde la esquina de abajo a la izquierda, y «Guardar DXF» para abrirlo en AutoCAD o SketchUp Pro.")
-  ]),h("div",{class:"acts"},[mkBtn("Entendido","on",function(){d.hidden=true})])]));
+  ]),h("div",{class:"acts"},[mkBtn("Ver todas las teclas","",openTeclas),mkBtn("Entendido","on",function(){d.hidden=true})])]));
   d.hidden=false;
 }
 /* ---------- copia del plano en archivo (.json) o en texto ---------- */
@@ -11965,18 +11970,12 @@ function bindKeys(){
   document.addEventListener("keydown",function(e){
     if(sdOpen)return;
     var tg=e.target&&e.target.tagName,mod=e.ctrlKey||e.metaKey,key=String(e.key||"").toLowerCase();
-    /* Ctrl+S abre «Guardar» (y no la ventana de guardar página del navegador), también con el cursor en un campo; con «Guardar y abrir» ya abierta no la vuelve a armar (se perdería lo escrito) */
-    if(mod&&!e.altKey&&key==="s"){e.preventDefault();var dl=$("dlg");if(dl.hidden||!dl.querySelector(".arseg"))openArchivo("g");return}
+    /* primero la lista de teclas de teclas.js (Espacio, T, R, W…; Ctrl+S, O, P, D, A, G; + − 0; Inicio, RePág…); Ctrl+S, Ctrl+O y Ctrl+P valen también con el cursor en un campo, para que el navegador no abra sus ventanas */
+    if(tkKey(e))return;
     if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
     if(mod&&key==="z"){e.preventDefault();if(e.shiftKey)redo();else undo();return}
     if(mod&&e.key.toLowerCase()==="y"){e.preventDefault();redo();return}
     if(e.key==="Delete"||e.key==="Backspace"){if(sel){e.preventDefault();deleteSel()}else if(ms){e.preventDefault();msDelete()}return}
-    if(mod&&key==="d"){if(sel){e.preventDefault();dupSel()}return}                                  // Ctrl+D duplica lo elegido
-    if(!mod&&!e.altKey&&$("dlg").hidden&&!listOn){                                                  // + y − acercan y alejan; 0 muestra todo el plano
-      if(e.key==="+"||e.key==="="){e.preventDefault();zoomAt(1.35);return}
-      if(e.key==="-"||e.key==="_"){e.preventDefault();zoomAt(1/1.35);return}
-      if(e.key==="0"){e.preventDefault();fitBox(planBox());return}
-    }
     if(e.key==="Escape"){selectObj(null);setTool("select");closeMenu();return}
     var o=selObj(),st=e.shiftKey?25:5;
     if(o&&(sel.kind==="sym"||sel.kind==="txt")&&e.key.indexOf("Arrow")===0){
@@ -15276,7 +15275,7 @@ function openMachotes(o){
   /* armar un cuarto: nombre, medidas, techo y las puertas y ventanas con su pared, su lugar y su medida */
   var IM=unTecladoTexto()?"text":"decimal";
   var inName=h("input",{type:"text",maxlength:"30",placeholder:"Nombre (ej. Dormitorio)","aria-label":"Nombre del cuarto",class:"mcname"}),
-      iw=h("input",{type:"text",inputmode:IM,"aria-label":"Ancho del cuarto, en "+unName(),class:"mcnum"}),
+      iw=h("input",{type:"text",inputmode:IM,"aria-label":"Ancho del cuarto, en "+unName()+" (o escribe 4x3 para el ancho y el largo)",class:"mcnum"}),
       il=h("input",{type:"text",inputmode:IM,"aria-label":"Largo del cuarto, en "+unName(),class:"mcnum"}),
       iht=h("input",{type:"text",inputmode:IM,"aria-label":"Alto del techo, en "+unName(),class:"mcnum"}),
       cbEx=h("input",{type:"checkbox","aria-label":"Es exterior, un patio o un balcón: sin techo"});
@@ -15350,6 +15349,7 @@ function openMachotes(o){
     return msg?{msg:msg}:{ab:out};
   }
   function doRoom(){
+    splitMed();
     var rr=readRows();
     if(rr.msg){mRoom.say(rr.msg,true);return}
     var ht=null;
@@ -15361,7 +15361,16 @@ function openMachotes(o){
     if(!r.ok){mRoom.say(r.msg,true);return}
     close();
   }
-  [inName,iw,il,iht].forEach(function(inp){enter(inp,doRoom)});
+  /* «4x3» (también «4 × 3») en Ancho llena el ancho y el largo; Enter pasa de Nombre a Ancho, de Ancho a Largo y en Largo arma el cuarto */
+  function splitMed(){
+    var m=String(iw.value).match(/^\s*(.+?)\s*[x×*]\s*(.+?)\s*$/i);
+    if(!m)return false;
+    iw.value=m[1];il.value=m[2];return true;
+  }
+  function irA(inp){try{inp.focus();inp.select()}catch(_){}}
+  enter(inName,function(){irA(iw)});
+  enter(iw,function(){if(splitMed())doRoom();else irA(il)});
+  enter(il,doRoom);enter(iht,doRoom);
   var roomBox=[
     h("div",{class:"sec",text:"Armar un cuarto"}),
     inName,
@@ -15449,6 +15458,7 @@ function openMachotes(o){
   drawList();syncBtn();
   d.hidden=false;
   if(o.save){setTimeout(function(){try{nameInp.scrollIntoView({block:"center"});nameInp.focus()}catch(_){}},60)}
+  if(o.room)setTimeout(function(){irA(iw)},60);      // la tecla R: cae en el ancho, con lo que había ya elegido, para escribir y listo
 }
 
 /* ================= HOJAS (NIVELES) Y TAMAÑO DEL PAPEL ================= */
@@ -23439,6 +23449,7 @@ function dkBtn(it){
   if(it.kind==="o"){var th=objThumb(it.k);th.setAttribute("class","ob");b.insertBefore(th,b.firstChild)}
   b.setAttribute("aria-label",it.kind==="a"?nm:(it.kind==="p"?"Tubería: "+P.lw:(it.kind==="o"?nm:(it.k==="mas"?"Más símbolos":fanName(it.k)))));
   if(id)b.setAttribute("data-tool",id);
+  if(id&&tkSuf(id))b.title=(it.kind==="p"?"Tubería: "+P.lw:nm)+tkSuf(id);      // al pasar el cursor se ve su tecla
   if(it.on)b._on=it.on;
   b.addEventListener("click",function(){
     var q=b.classList.contains("dq");       // ¿es un atajo (junto al engranaje) y no un botón de la tira?
@@ -23769,8 +23780,8 @@ function dkqRender(){
   ids.forEach(function(id){
     var it=id==="select"?{kind:"t",k:"select"}:reg.map[id],b=dkBtn(it),sp=b.querySelector("span");
     b.className="dq";b.setAttribute("data-q",id);
-    if(sp){b.title=sp.textContent;if(wide)sp.className="dl";else b.removeChild(sp)}      // en pantalla ancha el nombre se queda debajo del icono
-    if(id==="select"){b.title="Mover y seleccionar";b.setAttribute("aria-label","Mover y seleccionar (la flecha): suelta la herramienta en uso")}
+    if(sp){b.title=sp.textContent+tkSuf(b.getAttribute("data-tool"));if(wide)sp.className="dl";else b.removeChild(sp)}      // en pantalla ancha el nombre se queda debajo del icono
+    if(id==="select"){b.title="Mover y seleccionar"+tkSuf("select");b.setAttribute("aria-label","Mover y seleccionar (la flecha): suelta la herramienta en uso")}
     else if(lastOn&&id===DKQ.l){b.setAttribute("data-last","1");b.title=(b.title||"")+" (lo último que usaste)";b.setAttribute("aria-label",(b.getAttribute("aria-label")||"")+": lo último que usaste")}
     q.appendChild(b);
   });
@@ -24563,6 +24574,175 @@ function atInit(){
     document.addEventListener("keydown",atTouch,true);
     AT.on=true;
   }catch(_){}
+}
+
+/* ================= TECLAS DEL ORDENADOR =================
+   Una tecla por herramienta y combinaciones con Ctrl, al estilo de SketchUp y AutoCAD: Espacio mueve y elige, T mide, R arma un cuarto
+   con solo escribir sus medidas, W pared, D puerta, V ventana… TK_LISTA es la única lista: de ella salen las teclas que se atienden,
+   la hoja «Teclas» (con «?») y la pista de cada botón («Pared (W o P)»). Cada renglón es
+     [las teclas que se atienden, cómo se rotula, qué hace, acción]
+   y la acción es ["t", herramienta], ["o", mueble o grada], ["f", función] o null (la atiende otra parte y solo se muestra en la hoja).
+   Las teclas con Ctrl se escriben «c-a» (en Mac vale Cmd) y las de Mayús + letra «S-o».
+   Con un campo donde escribes, una ventana, la lista o el diseñador de símbolos delante, las teclas no tocan el plano (Ctrl+S, Ctrl+O y Ctrl+P
+   valen siempre, para que el navegador no abra sus ventanas). Espacio sobre un botón que elegiste con Tab lo oprime, como siempre. */
+var TK_LISTA=[
+  ["Herramientas",[
+    [[" "],"Espacio","Mover: elegir y mover piezas",["t","select"]],
+    [["m"],"M","Varias piezas a la vez",["t","multi"]],
+    [["t"],"T","Medir (cotas)",["t","dim"]],
+    [["x","n"],"X o N","Texto (una nota)",["t","txt"]],
+    [["f"],"F","Flecha",["t","arrow"]],
+    [[],"Esc","Cierra lo de más arriba; sin nada abierto suelta lo elegido y la herramienta",null]
+  ]],
+  ["Obra civil",[
+    [["w","p"],"W o P","Pared",["t","wall"]],
+    [["d"],"D","Puerta",["t","door"]],
+    [["v"],"V","Ventana",["t","win"]],
+    [["c"],"C","Cuarto: tocar uno cerrado para ponerle nombre",["t","room"]],
+    [["r"],"R","Armar un cuarto: escribes el ancho y el largo (con «4x3» y Enter basta)",["f","cuarto"]],
+    [["g"],"G","Gradas",["o","gra"]],
+    [["h"],"H","Tubería (otra vez H cambia el tipo: agua fría, caliente, drenaje…)",["f","tuberia"]]
+  ]],
+  ["Eléctrico",[
+    [["l"],"L","Luz",["t","luz"]],
+    [["o"],"O","Toma 120 V",["t","t120"]],
+    [["S-o"],"Mayús + O","Toma 240 V",["t","t240"]],
+    [["s","i"],"S o I","Interruptor",["t","sw"]],
+    [["b"],"B","Tablero",["t","tab"]],
+    [["a"],"A","Más símbolos",["f","mas"]]
+  ]],
+  ["Con lo elegido",[
+    [[],"Flechas","Mover lo elegido (con Mayús, más)",null],
+    [[],"Supr","Borrar",null],
+    [["c-d"],"Ctrl + D","Duplicar",["f","duplicar"]],
+    [["c-a"],"Ctrl + A","Elegir todo lo que no esté bloqueado",["f","todo"]],
+    [["c-g"],"Ctrl + G","Agrupar",["f","agrupar"]],
+    [["c-S-g"],"Ctrl + Mayús + G","Desagrupar",["f","desagrupar"]],
+    [[],"Ctrl + Z","Deshacer",null],
+    [[],"Ctrl + Y","Rehacer (también Ctrl + Mayús + Z)",null]
+  ]],
+  ["Ver",[
+    [["+","="],"+","Acercar",["f","zoom+"]],
+    [["-","_"],"−","Alejar",["f","zoom-"]],
+    [["0"],"0","Ver todo el plano",["f","ver"]],
+    [["home"],"Inicio","Volver al origen 0,0",["f","origen"]],
+    [["pageup"],"RePág","Hoja anterior",["f","hoja-"]],
+    [["pagedown"],"AvPág","Hoja siguiente",["f","hoja+"]],
+    [[],"Rueda del ratón","Acercar y alejar hacia donde está el cursor",null]
+  ]],
+  ["Archivo y ayuda",[
+    [["c-s"],"Ctrl + S","Guardar",["f","guardar"]],
+    [["c-o"],"Ctrl + O","Abrir",["f","abrir"]],
+    [["c-p"],"Ctrl + P","Hojas: vista previa, imprimir y PDF",["f","hojas"]],
+    [["?","f1"],"?","Esta hoja de teclas",["f","teclas"]]
+  ]]
+];
+var TKMAP={},TK_IDX={},TK_GLOBAL={guardar:1,abrir:1,hojas:1},TK_REP={"+":1,"=":1,"-":1,"_":1};
+(function(){
+  TK_LISTA.forEach(function(g){g[1].forEach(function(r){
+    r[0].forEach(function(k){if(!TKMAP[k])TKMAP[k]=r});
+    var a=r[3];
+    if(a&&!TK_IDX[(a[0]==="o"?"o:":"")+a[1]])TK_IDX[(a[0]==="o"?"o:":"")+a[1]]=r[1];
+  })});
+  PIPE_K.forEach(function(q){TK_IDX["pipe:"+q.k]="H"});
+})();
+/* la tecla de una herramienta para su pista: « (W o P)», o nada si no tiene */
+function tkSuf(id){var k=id&&TK_IDX[id];return k?" ("+k+")":""}
+/* cómo se llama lo que se oprimió: «t», «S-o», «c-s», «c-S-g», «home», «pageup», «?», « » */
+function tkName(e){
+  var k=String(e.key||"").toLowerCase(),m=e.ctrlKey||e.metaKey;
+  if(m)return"c-"+(e.shiftKey?"S-":"")+k;
+  if(e.shiftKey&&k.length===1&&k>="a"&&k<="z")return"S-"+k;
+  return k;
+}
+/* ¿es un botón al que se llegó con Tab? entonces Espacio lo oprime en vez de elegir Mover */
+function tkBtnFoco(t){
+  if(!t||!(t.tagName==="BUTTON"||t.tagName==="A"||(t.getAttribute&&t.getAttribute("role")==="button")))return false;
+  try{return!!t.matches(":focus-visible")}catch(_){return false}
+}
+/* true si la tecla era de las de esta lista y ya se atendió */
+function tkKey(e){
+  if(e.defaultPrevented||e.altKey||e.isComposing)return false;
+  var n=tkName(e),r=Object.prototype.hasOwnProperty.call(TKMAP,n)?TKMAP[n]:null,a=r&&r[3],t=e.target,tg=t&&t.tagName,d=$("dlg"),glob,typing;
+  if(!a)return false;
+  glob=a[0]==="f"&&!!TK_GLOBAL[a[1]];
+  typing=tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||!!(t&&t.isContentEditable);
+  if(!glob&&(typing||drag||!d.hidden||(listOn&&!(a[0]==="f"&&a[1]==="teclas"))))return false;      // con un arrastre en curso no se cambia de herramienta a media mano
+  if(n===" "&&tkBtnFoco(t))return false;
+  e.preventDefault();
+  if(e.repeat&&!TK_REP[n])return true;
+  if(n===" "&&tg==="BUTTON"){try{t.blur()}catch(_){}}
+  tkRun(a);
+  return true;
+}
+function tkRun(a){
+  if(a[0]==="t"||a[0]==="o"){
+    closeMenu();
+    if(a[0]==="t")setTool(a[1]);else objArm(a[1]);
+    if(a[1]!=="select")tkPill();
+  }else tkFn(a[1]);
+}
+/* con la barra mínima, al elegir algo la píldora se ve fuerte para que se vea qué quedó en uso (igual que al tocar un atajo) */
+function tkPill(){try{if(dockOn()&&DKEL&&DK.lv===0)dockLevel(1)}catch(_){}}
+function tkFn(n){
+  switch(n){
+    case"cuarto":openMachotes({room:1});break;
+    case"mas":openPalette();break;
+    case"tuberia":tkTubo();break;
+    case"duplicar":
+      if(sel)dupSel();else if(ms)msDuplicate();else toast("Elige una pieza para duplicarla");
+      break;
+    case"todo":msAll();break;
+    case"agrupar":msGroup();break;
+    case"desagrupar":if(ms)msUngroup();else toast("Elige las piezas que quieres desagrupar");break;
+    case"zoom+":zoomAt(1.35);break;
+    case"zoom-":zoomAt(1/1.35);break;
+    case"ver":fitBox(planBox());break;
+    case"origen":$("zHome").click();break;
+    case"hoja-":tkHoja(-1);break;
+    case"hoja+":tkHoja(1);break;
+    case"guardar":tkArchivo("g");break;
+    case"abrir":tkArchivo("a");break;
+    case"hojas":if($("dlg").hidden)openHojas();break;      // con una ventana abierta solo se evita que el navegador imprima la página (no se pisa lo que escribes)
+    case"teclas":openTeclas();break;
+  }
+}
+/* H: la tubería; si ya hay una elegida, la siguiente (agua fría, caliente, drenaje, pluvial, ventilación y vuelve a la primera) */
+function tkTubo(){
+  var ks=PIPE_K.map(function(q){return q.k}),i=-1,k;
+  if(String(TOOL).indexOf("pipe:")===0)i=ks.indexOf(String(TOOL).slice(5));
+  k=ks[(i+1)%ks.length];
+  closeMenu();pipeArm(k);tkPill();
+  toast("Tubería: "+pipeKind(k).lw);
+}
+function tkHoja(d){
+  var n=S.hojas?S.hojas.length:1,j=S.cur+d;
+  if(n<2){toast("Este plano tiene una sola hoja");return}
+  if(j<0){toast("Ya estás en la primera hoja");return}
+  if(j>=n){toast("Ya estás en la última hoja");return}
+  if(goHoja(j))toast("Hoja "+(j+1)+" de "+n+": "+(S.hojas[j].n||""));
+}
+/* «Guardar y abrir» ya abierta: solo cambia de pestaña (no se arma de nuevo, para no perder lo escrito) */
+function tkArchivo(tab){
+  var dl=$("dlg"),seg=dl.hidden?null:dl.querySelector(".arseg"),b;
+  if(seg){b=seg.querySelector('button[data-t="'+tab+'"]');if(b&&AR.tab!==tab)b.click();return}
+  openArchivo(tab);
+}
+/* la hoja de teclas: sale con «?» (una sola cuadrícula, para que la columna de teclas tenga el mismo ancho en todas las secciones) */
+function openTeclas(){
+  var d=$("dlg");d.textContent="";
+  var t=h("div",{class:"tkl"});
+  TK_LISTA.forEach(function(g){
+    t.appendChild(h("div",{class:"sec",text:g[0]}));
+    g[1].forEach(function(r){t.appendChild(h("kbd",{text:r[1]}));t.appendChild(h("span",{text:r[2]}))});
+  });
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:"Teclas del ordenador"}),
+    h("p",{class:"fine",text:"Valen con el plano a la vista: no cuando escribes en un campo ni con una ventana abierta (Ctrl+S, Ctrl+O y Ctrl+P valen siempre). En Mac, Ctrl es Cmd. Pasa el cursor sobre un botón de las barras para ver su tecla."}),
+    t,
+    h("div",{class:"acts"},[mkBtn("Entendido","on",function(){d.hidden=true})])
+  ]));
+  d.hidden=false;
 }
 
 /* ================= PLANO DE EJEMPLO: la casa de cuatro niveles con su instalación eléctrica =================

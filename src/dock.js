@@ -186,6 +186,7 @@ function dkBtn(it){
   if(it.kind==="o"){var th=objThumb(it.k);th.setAttribute("class","ob");b.insertBefore(th,b.firstChild)}
   b.setAttribute("aria-label",it.kind==="a"?nm:(it.kind==="p"?"Tubería: "+P.lw:(it.kind==="o"?nm:(it.k==="mas"?"Más símbolos":fanName(it.k)))));
   if(id)b.setAttribute("data-tool",id);
+  if(id&&tkSuf(id))b.title=(it.kind==="p"?"Tubería: "+P.lw:nm)+tkSuf(id);      // al pasar el cursor se ve su tecla
   if(it.on)b._on=it.on;
   b.addEventListener("click",function(){
     var q=b.classList.contains("dq");       // ¿es un atajo (junto al engranaje) y no un botón de la tira?

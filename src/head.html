@@ -271,6 +271,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg .help li{margin:0 0 6px}
 #dlg .sec{margin:12px 0 6px;font-weight:700;font-size:14px;color:var(--text)}
 #dlg .fine{font-size:12.5px;margin:8px 0 0}
+#dlg .tkl{display:grid;grid-template-columns:max-content 1fr;gap:7px 12px;align-items:baseline;margin:6px 0 6px;font-size:14px;line-height:1.35}
+#dlg .tkl .sec{grid-column:1/-1;margin:10px 0 0}
+@media (max-width:480px){#dlg .tkl{grid-template-columns:1fr;gap:3px 0}#dlg .tkl kbd{justify-self:start;margin-top:6px}#dlg .tkl .sec{margin-top:12px}}
+#dlg .tkl kbd{justify-self:end;display:inline-block;min-width:24px;padding:2px 8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:#fff;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;text-align:center;white-space:nowrap}
 #insp .cmodo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-basis:100%;margin:2px 0 6px}
 #insp .cmodo .lb{font-size:13px;color:var(--mut);min-width:48px}
 #insp .cmodo .un{font-size:13px;color:var(--mut)}

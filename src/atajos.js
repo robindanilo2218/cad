@@ -130,8 +130,8 @@ function dkqRender(){
   ids.forEach(function(id){
     var it=id==="select"?{kind:"t",k:"select"}:reg.map[id],b=dkBtn(it),sp=b.querySelector("span");
     b.className="dq";b.setAttribute("data-q",id);
-    if(sp){b.title=sp.textContent;if(wide)sp.className="dl";else b.removeChild(sp)}      // en pantalla ancha el nombre se queda debajo del icono
-    if(id==="select"){b.title="Mover y seleccionar";b.setAttribute("aria-label","Mover y seleccionar (la flecha): suelta la herramienta en uso")}
+    if(sp){b.title=sp.textContent+tkSuf(b.getAttribute("data-tool"));if(wide)sp.className="dl";else b.removeChild(sp)}      // en pantalla ancha el nombre se queda debajo del icono
+    if(id==="select"){b.title="Mover y seleccionar"+tkSuf("select");b.setAttribute("aria-label","Mover y seleccionar (la flecha): suelta la herramienta en uso")}
     else if(lastOn&&id===DKQ.l){b.setAttribute("data-last","1");b.title=(b.title||"")+" (lo último que usaste)";b.setAttribute("aria-label",(b.getAttribute("aria-label")||"")+": lo último que usaste")}
     q.appendChild(b);
   });

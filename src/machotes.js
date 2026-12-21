@@ -391,7 +391,7 @@ function openMachotes(o){
   /* armar un cuarto: nombre, medidas, techo y las puertas y ventanas con su pared, su lugar y su medida */
   var IM=unTecladoTexto()?"text":"decimal";
   var inName=h("input",{type:"text",maxlength:"30",placeholder:"Nombre (ej. Dormitorio)","aria-label":"Nombre del cuarto",class:"mcname"}),
-      iw=h("input",{type:"text",inputmode:IM,"aria-label":"Ancho del cuarto, en "+unName(),class:"mcnum"}),
+      iw=h("input",{type:"text",inputmode:IM,"aria-label":"Ancho del cuarto, en "+unName()+" (o escribe 4x3 para el ancho y el largo)",class:"mcnum"}),
       il=h("input",{type:"text",inputmode:IM,"aria-label":"Largo del cuarto, en "+unName(),class:"mcnum"}),
       iht=h("input",{type:"text",inputmode:IM,"aria-label":"Alto del techo, en "+unName(),class:"mcnum"}),
       cbEx=h("input",{type:"checkbox","aria-label":"Es exterior, un patio o un balcón: sin techo"});
@@ -465,6 +465,7 @@ function openMachotes(o){
     return msg?{msg:msg}:{ab:out};
   }
   function doRoom(){
+    splitMed();
     var rr=readRows();
     if(rr.msg){mRoom.say(rr.msg,true);return}
     var ht=null;
@@ -476,7 +477,16 @@ function openMachotes(o){
     if(!r.ok){mRoom.say(r.msg,true);return}
     close();
   }
-  [inName,iw,il,iht].forEach(function(inp){enter(inp,doRoom)});
+  /* «4x3» (también «4 × 3») en Ancho llena el ancho y el largo; Enter pasa de Nombre a Ancho, de Ancho a Largo y en Largo arma el cuarto */
+  function splitMed(){
+    var m=String(iw.value).match(/^\s*(.+?)\s*[x×*]\s*(.+?)\s*$/i);
+    if(!m)return false;
+    iw.value=m[1];il.value=m[2];return true;
+  }
+  function irA(inp){try{inp.focus();inp.select()}catch(_){}}
+  enter(inName,function(){irA(iw)});
+  enter(iw,function(){if(splitMed())doRoom();else irA(il)});
+  enter(il,doRoom);enter(iht,doRoom);
   var roomBox=[
     h("div",{class:"sec",text:"Armar un cuarto"}),
     inName,
@@ -564,4 +574,5 @@ function openMachotes(o){
   drawList();syncBtn();
   d.hidden=false;
   if(o.save){setTimeout(function(){try{nameInp.scrollIntoView({block:"center"});nameInp.focus()}catch(_){}},60)}
+  if(o.room)setTimeout(function(){irA(iw)},60);      // la tecla R: cae en el ancho, con lo que había ya elegido, para escribir y listo
 }

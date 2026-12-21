@@ -249,7 +249,6 @@ with sync_playwright() as p:
 
     # ---- reemplazar con el mismo nombre ----
     pg.evaluate("window.__plano.load(%s)"%json.dumps(json.dumps(base))); pg.wait_for_timeout(100)
-    pg.keyboard.press('Escape')
     pg.fill('#dlg .vname','cuarto 3.5X4'); pg.click('#dlg .vrow .bt'); pg.wait_for_timeout(250)
     m=mc(pg)
     chk('replace keeps one item', len(m['items'])==1 and m['items'][0]['name']=='cuarto 3.5X4' and 'reemplazado' in pg.inner_text('#dlg'), ([x['name'] for x in m['items']],pg.inner_text('#dlg')[-200:]))

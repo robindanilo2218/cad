@@ -290,13 +290,24 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: una letra por herramienta y la hoja de teclas
+
+- `src/teclas.js` tiene una sola lista (`TK_LISTA`): de ella salen las teclas que se atienden (`tkKey`, llamada primero desde el teclado de `src/ui.js`), la hoja «Teclas del ordenador» (`openTeclas`, con «?» o F1) y la tecla en la pista de cada botón (`tkSuf`)
+- Espacio es Mover (como en SketchUp), T mide, W o P pared, D puerta, V ventana, C cuarto, M varias, X o N texto, F flecha, L luz, O toma (Mayús+O 240 V), S o I interruptor, B tablero, G gradas, A «Más símbolos»; H arma la tubería y cada H siguiente cambia el tipo
+- R abre «Armar un cuarto» con el cursor en «Ancho» (`openMachotes({room:1})`); Enter pasa de Ancho a Largo y arma, y «4x3» en Ancho llena las dos medidas
+- Ctrl+A, Ctrl+G, Ctrl+Mayús+G, Ctrl+D, Ctrl+S, Ctrl+O y Ctrl+P (estas tres valen también escribiendo, para que el navegador no abra sus ventanas); Inicio, RePág y AvPág
+- No valen escribiendo en un campo, con una ventana abierta ni en la lista; Espacio sobre un botón al que llegaste con Tab lo aprieta como siempre
+- Pruebas: `tests/t_teclas.py` (47); en `tests/t_machote.py` se quitó un Esc que daba por hecho que no cerraba la ventana
+
+---
+
 ## Ya hecho: Esc y el teclado del ordenador
 
 - Esc cierra lo de más arriba, una cosa por toque (`atEsc` en `src/atras.js`, en captura para que ningún otro Esc reaccione en el mismo toque): ventana, menú, capas, abanico, lista y modos; el diseñador de símbolos tiene su propio Esc
 - Sin nada de eso abierto, Esc hace lo de siempre (soltar lo elegido y la herramienta, esconder las barras); en un campo con algo escrito solo sale del campo y el siguiente Esc cierra
 - Ctrl+S abre «Guardar» (si ya está abierta no la arma de nuevo, para no perder lo escrito), Ctrl+D duplica, y + − 0 acercan, alejan y muestran todo (`src/ui.js`)
 - Pruebas: `tests/t_dockpc.py` (49); una prueba vieja del diseñador ya no oprime Esc antes de «Cerrar»
-- Anotado: letras para elegir herramienta (por ejemplo V y P) y Espacio para desplazar con el ratón
+- Después vino lo de abajo: una letra por herramienta, R para armar un cuarto y la hoja de teclas
 
 ---
 

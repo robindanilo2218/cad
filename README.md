@@ -746,9 +746,39 @@ Sitio previsto: **plano.crgm.systems**
 - Esc cierra lo de más arriba, una cosa por toque: la ventana, el menú, las capas, la lista (vuelve al plano) y los modos; sin nada abierto suelta lo elegido y la herramienta y esconde las barras
 - Dentro de un campo donde ya escribiste algo, Esc solo sale del campo (el siguiente Esc cierra la ventana); en un campo sin tocar la cierra de una vez
 - Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido (con Mayús, más)
-- Ctrl+D duplica lo elegido; Ctrl+S abre «Guardar» (en vez de la ventana de guardar página del navegador)
-- + y − acercan y alejan; 0 muestra todo el plano (con una ventana abierta no hacen nada)
+- + y − acercan y alejan; 0 muestra todo el plano; Inicio vuelve al origen 0,0; RePág y AvPág cambian de hoja
 - Todo esto está también en Ayuda, en «Teclado (ordenador)»
+
+---
+
+## Una letra por herramienta
+
+- Espacio es Mover (elegir y mover piezas, como en SketchUp); T mide; X o N es Texto; F es Flecha; M es Varias piezas
+- W o P es Pared; D Puerta; V Ventana; C Cuarto (tocar uno cerrado para ponerle nombre); G Gradas
+- L es Luz; O Toma 120 V y Mayús+O Toma 240 V; S o I Interruptor; B Tablero; A abre «Más símbolos»
+- H arma la tubería y cada H siguiente cambia el tipo (agua fría, caliente, drenaje, pluvial, ventilación)
+- Al pasar el cursor por un botón de las barras se ve su tecla («Pared (W o P)»)
+- No valen escribiendo en un campo ni con una ventana abierta; con Ctrl o Alt no cambian nada
+
+---
+
+## R: armar un cuarto solo escribiendo medidas
+
+- R abre «Armar un cuarto» con el cursor en «Ancho», lo que había ya elegido, para escribir encima
+- Escribes el ancho, Enter, escribes el largo, Enter: se arman las cuatro paredes con su cuarto y sus medidas
+- O escribes «4x3» (también «4 × 3») en «Ancho» y Enter: llena las dos medidas y arma el cuarto de una vez
+- El cuarto queda elegido para arrastrarlo a su lugar; Ctrl+Z lo quita
+- Las medidas son en la unidad del plano (metros, pies o pulgadas, con fracciones)
+
+---
+
+## Ctrl y la hoja de teclas
+
+- Ctrl+A elige todo lo que no está bloqueado; Ctrl+G agrupa y Ctrl+Mayús+G desagrupa; Ctrl+D duplica lo elegido
+- Ctrl+S abre «Guardar», Ctrl+O «Abrir» y Ctrl+P «Hojas del plano» (vista previa, imprimir y PDF); valen aunque estés escribiendo y el navegador no abre sus ventanas
+- En Mac, Ctrl es Cmd
+- «?» o F1 abren la hoja «Teclas del ordenador», con todas agrupadas
+- La hoja, las teclas y la pista de cada botón salen de una sola lista (`TK_LISTA` en `src/teclas.js`)
 
 ---
 
