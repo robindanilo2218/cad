@@ -209,7 +209,7 @@ function drawObjs(g){
 function objMark(o,multi){
   var k=view.k,cn=obCorners(o,3);
   el(gOv,"polygon",{points:cn.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:SELC,"fill-opacity":.1,stroke:SELC,"stroke-width":2/k,"stroke-dasharray":(5/k)+" "+(4/k)});
-  if(!multi){
+  if(!multi&&!(drag&&drag.kind==="move"&&drag.obs)){
     var top=Math.min(cn[0][1],cn[1][1],cn[2][1],cn[3][1]),cx=(cn[0][0]+cn[2][0])/2;
     pill(gOv,cx,top-16/k,lenText(o.w)+" × "+lenText(o.h));
   }
@@ -226,6 +226,7 @@ function objAdd(t,p){
   if(!S.objs)S.objs=[];
   S.objs.push(o);
   if(UD[t])simPlan(t);
+  pimAlPoner(o,p);
   TOOL="select";setTool("select");commit();selectObj({kind:"obj",id:o.id});lgFreshObj(o);
   return o;
 }
@@ -333,6 +334,7 @@ function objInsp(box,o){
   }
   box.appendChild(rotBtn());
   hshBtn(box);
+  box.appendChild(mkTog("Imán",imanOn(),function(){imanSet(!imanOn());renderInsp()},"Imán: al arrastrarlo se pega a las paredes, a los otros muebles y al borde de las puertas"));
   box.appendChild(mkBtn("Ver pared","",function(){alzFromSel()},"Ver este mueble en su pared, de frente, con su altura"));
   box.appendChild(mkBtn("Duplicar","",dupSel));
   box.appendChild(adjToggle());

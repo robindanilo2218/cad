@@ -302,6 +302,7 @@ function renderOverlay(){
     el(gOv,"circle",{cx:p.x,cy:p.y,r:10/k,fill:"#fff",stroke:SELC,"stroke-width":2.6/k});
     el(gOv,"circle",{cx:p.x,cy:p.y,r:3/k,fill:SELC});
   });
+  if(drag&&drag.kind==="move"&&drag.k==="obj")pimMarca(gOv,drag);      // guías, lo que quedó tocando y lo libre a cada lado
 }
 
 /* ---------- selección ---------- */
@@ -499,6 +500,7 @@ function onMove(e){
       view.cx=drag.c0.cx-dxs/view.k;view.cy=drag.c0.cy-dys/view.k;clampView();applyView();renderOverlay();break;
     case "fdmove":fondoMove(p);break;
     case "move":
+      if(drag.k==="obj"){pimArrastra(drag,p,e);break}       // los muebles tienen su imán (muebiman.js)
       var nx=snapTo(p.x+drag.ox,drag.step),ny=snapTo(p.y+drag.oy,drag.step);
       if(nx!==o.x||ny!==o.y){o.x=nx;o.y=ny;schedule()}break;
     case "winmove":

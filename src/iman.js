@@ -2,7 +2,8 @@
    Al poner una medida (o arrastrar la punta de una), el punto se pega al sitio notable más cercano: las esquinas de las
    paredes por dentro y por fuera, las puntas de pared (así se toman los bordes de una puerta, que es un hueco entre dos
    paredes), los bordes de las ventanas, los ejes, el centro de los símbolos y las puntas de otras medidas.
-   Un círculo y una etiqueta dicen a qué se pegó. Se prende y se apaga (en este aparato) en la barra de Medida o en Ajustes. */
+   Un círculo y una etiqueta dicen a qué se pegó. Se prende y se apaga (en este aparato) en la barra de Medida o en la de un mueble:
+   es el mismo botón para los muebles que se arrastran (muebiman.js). */
 var IMKEY=KEY+"-iman",imanV=null,imanHover=null,MAGC="#0b9a5b";
 function imanOn(){
   if(imanV==null){try{imanV=localStorage.getItem(IMKEY)}catch(_){}imanV=imanV==="0"?"0":"1"}
@@ -111,7 +112,7 @@ function toolInsp(box){
   box.appendChild(ti);
   if(ar)arToolInsp(box);
   if(dim){
-    box.appendChild(mkTog("Imán",imanOn(),function(){imanSet(!imanOn());renderInsp()},"Imán: que la medida se pegue a esquinas, bordes de puertas y ventanas"));
+    box.appendChild(mkTog("Imán",imanOn(),function(){imanSet(!imanOn());renderInsp()},"Imán: que la medida se pegue a esquinas, bordes de puertas y ventanas (y los muebles, a las paredes y entre sí)"));
   }
   box.appendChild(mkTog("Lupa",lupaOn(),function(){lupaSet(!lupaOn());renderInsp()},"Lupa: una lupa arriba del dedo para acomodar con precisión"));
   box.appendChild(mkTog("Eje",ejOn(),function(){ejSet(!ejOn());renderInsp()},"Eje: quédate quieto un momento y se fija el punto; al mover recto, la x o la y no se mueve"));

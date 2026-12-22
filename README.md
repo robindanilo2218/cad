@@ -982,6 +982,17 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## El imán en el plano
+
+- Al arrastrar un mueble en el plano (o al ponerlo cerca) se pega a las paredes, a los otros muebles y al borde de las puertas
+- Las paredes hacen de tope: empujando un poco se queda en su cara; empujando más de medio mueble, pasa al otro lado
+- Mientras se arrastra: línea punteada donde se alineó, verde donde quedó tocando, rojo donde se encima y cuánto queda libre a cada lado
+- Respeta el «Espacio que pide» de cada mueble; un aéreo se alinea sobre el de abajo sin empujarlo
+- Se apaga con «Imán» en la tarjeta del mueble (es el mismo de las medidas)
+- Actúa con muebles rectos (0, 90, 180 o 270°) y paredes horizontales o verticales; pruebas en `tests/t_imanmueb.py`
+
+---
+
 ## Materiales y precios
 
 - Menú ⋯ › «Materiales y precios…» (también en el diseñador y en la lista de cortes): unos cien materiales con precio, color, espesor y tamaño de lámina
