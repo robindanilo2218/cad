@@ -2,9 +2,9 @@
  "catalogo": 1,
  "tienda": "Maderas San Miguel",
  "moneda": "Q",
- "fecha": "2026-12-20",
+ "fecha": "2026-12-22",
  "web": "sanmiguelmadera.com",
- "nota": "Precios de referencia de sanmiguelmadera.com (diciembre 2026), con tus cambios en «Materiales y precios».",
+ "nota": "Precios de referencia de sanmiguelmadera.com (diciembre 2026), con tus cambios en «Materiales y precios». Los herrajes traen el código de la tienda; la página no dice si algunos (rieles, bisagras) se venden por pieza o por par: confírmalo en la tienda.",
  "items": [
   {
    "nombre": "Melamina Nativa 16 mm",
@@ -847,6 +847,1469 @@
    "cantidad": 1,
    "categoria": "Herrajes",
    "codigo": "her-suave"
+  },
+  {
+   "nombre": "Bisagra de canto escondido push",
+   "precio": 31.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Ducasse",
+   "codigo": "F2-0803"
+  },
+  {
+   "nombre": "Bisagra de cierre suave, canto visto",
+   "precio": 25.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Ducasse",
+   "codigo": "F2-1606"
+  },
+  {
+   "nombre": "Bisagra de cierre suave, medio canto",
+   "precio": 25.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Ducasse",
+   "codigo": "F2-1604"
+  },
+  {
+   "nombre": "Bisagra de cierre suave, canto escondido",
+   "precio": 45.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Ducasse",
+   "codigo": "F2-0405"
+  },
+  {
+   "nombre": "Bisagra clásica de ángulo ciego",
+   "precio": 22.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Ducasse",
+   "codigo": "F2-1608"
+  },
+  {
+   "nombre": "Bisagra clásica de 165°",
+   "precio": 48.25,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Ducasse",
+   "codigo": "F2-2003"
+  },
+  {
+   "nombre": "Bisagra clásica de 48°",
+   "precio": 50.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Ducasse",
+   "codigo": "F2-2004"
+  },
+  {
+   "nombre": "Bisagra champi de 180°",
+   "precio": 15.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Indaux",
+   "codigo": "F2-0320"
+  },
+  {
+   "nombre": "Bisagra secreter de 90°",
+   "precio": 15.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Indaux",
+   "codigo": "F2-0317"
+  },
+  {
+   "nombre": "Bisagra de canto visto (sencilla)",
+   "precio": 7.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "codigo": "F2-0104"
+  },
+  {
+   "nombre": "Bisagra de medio canto (sencilla)",
+   "precio": 7.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "codigo": "F2-0101"
+  },
+  {
+   "nombre": "Bisagra de canto escondido (sencilla)",
+   "precio": 7.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0103"
+  },
+  {
+   "nombre": "Bisagra esquinera de 45° (Dimacsa)",
+   "precio": 18.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0501"
+  },
+  {
+   "nombre": "Bisagra esquinera de 45° (Cerrajes)",
+   "precio": 31.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Cerrajes",
+   "codigo": "F2-0204"
+  },
+  {
+   "nombre": "Bisagra de 175° (Cerrajes)",
+   "precio": 31.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Cerrajes",
+   "codigo": "F2-0102"
+  },
+  {
+   "nombre": "Bisagra para gabinete con trabador 503-A, bronce",
+   "precio": 7.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-2101",
+   "nota": "También en cobre viejo (F2-2102) y dorado (F2-2103), mismo precio"
+  },
+  {
+   "nombre": "Bisagra dorada de 1 1/2″ × 3″",
+   "precio": 10.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0603"
+  },
+  {
+   "nombre": "Bisagra dorada de 1 1/2″ × 2 1/2″",
+   "precio": 5.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0601"
+  },
+  {
+   "nombre": "Bisagra dorada de 1 1/2″ × 2″",
+   "precio": 6.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0602"
+  },
+  {
+   "nombre": "Bisagra dorada de 1 1/4″ × 1 1/2″",
+   "precio": 3.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0604"
+  },
+  {
+   "nombre": "Bisagra cromada de 1 1/2″ × 3″",
+   "precio": 8.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0314"
+  },
+  {
+   "nombre": "Bisagra cromada de 1 1/2″ × 2 1/2″",
+   "precio": 6.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0316"
+  },
+  {
+   "nombre": "Bisagra cromada de 1 1/2″ × 2″",
+   "precio": 4.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-1201"
+  },
+  {
+   "nombre": "Bisagra de bronce de 1 1/2″ × 3″",
+   "precio": 11.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0303"
+  },
+  {
+   "nombre": "Bisagra de bronce de 1 1/2″ × 2 1/2″",
+   "precio": 6.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0301"
+  },
+  {
+   "nombre": "Bisagra de bronce de 1 1/2″ × 2″",
+   "precio": 4.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0302"
+  },
+  {
+   "nombre": "Bisagra negro satín de 3″ × 3″ (par)",
+   "precio": 13.5,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-1303"
+  },
+  {
+   "nombre": "Bisagra latón antiguo de 3″ × 3″ (par)",
+   "precio": 12.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0401"
+  },
+  {
+   "nombre": "Bisagra de piano dorada de 3.5 m",
+   "precio": 74.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Dimacsa",
+   "codigo": "F2-0903"
+  },
+  {
+   "nombre": "Riel de extensión cromado de 12″",
+   "precio": 29.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "codigo": "F13-010102"
+  },
+  {
+   "nombre": "Riel de extensión cromado de 16″",
+   "precio": 38.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "codigo": "F13-040008"
+  },
+  {
+   "nombre": "Riel de extensión cromado de 18″",
+   "precio": 43.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "codigo": "F13-050000"
+  },
+  {
+   "nombre": "Riel de extensión cromado de 20″",
+   "precio": 52.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "codigo": "F13-060304"
+  },
+  {
+   "nombre": "Riel de extensión negro de 12″",
+   "precio": 20.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Dimacsa",
+   "codigo": "F13-040001"
+  },
+  {
+   "nombre": "Riel de extensión negro de 16″",
+   "precio": 28.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Dimacsa",
+   "codigo": "F13-040003"
+  },
+  {
+   "nombre": "Riel de extensión negro de 18″",
+   "precio": 31.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Dimacsa",
+   "codigo": "F13-040004"
+  },
+  {
+   "nombre": "Riel de extensión negro de 20″",
+   "precio": 36.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Dimacsa",
+   "codigo": "F13-040005"
+  },
+  {
+   "nombre": "Riel para gaveta blanco de 12″",
+   "precio": 10.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Dimacsa",
+   "codigo": "F13-060201"
+  },
+  {
+   "nombre": "Riel para gaveta blanco de 16″",
+   "precio": 13.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Dimacsa",
+   "codigo": "F13-060203"
+  },
+  {
+   "nombre": "Riel para gaveta blanco de 18″",
+   "precio": 14.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Dimacsa",
+   "codigo": "F13-060204"
+  },
+  {
+   "nombre": "Riel para gaveta blanco de 20″",
+   "precio": 16.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Dimacsa",
+   "codigo": "F13-060205"
+  },
+  {
+   "nombre": "Riel de cierre suave de 12″",
+   "precio": 55.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-060400"
+  },
+  {
+   "nombre": "Riel de cierre suave de 14″",
+   "precio": 66.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-060403"
+  },
+  {
+   "nombre": "Riel de cierre suave de 16″",
+   "precio": 71.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-060406"
+  },
+  {
+   "nombre": "Riel de cierre suave de 18″",
+   "precio": 76.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-070001"
+  },
+  {
+   "nombre": "Riel de cierre suave de 20″",
+   "precio": 87.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-070002"
+  },
+  {
+   "nombre": "Riel push open de 12″",
+   "precio": 50.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-090001"
+  },
+  {
+   "nombre": "Riel push open de 14″",
+   "precio": 66.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-090002"
+  },
+  {
+   "nombre": "Riel push open de 16″",
+   "precio": 69.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-090003"
+  },
+  {
+   "nombre": "Riel push open de 18″",
+   "precio": 76.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-090004"
+  },
+  {
+   "nombre": "Riel push open de 20″",
+   "precio": 82.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-090005"
+  },
+  {
+   "nombre": "Riel Komplet de 14″",
+   "precio": 76.5,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Indaux",
+   "codigo": "F13-110235"
+  },
+  {
+   "nombre": "Kit de riel oculto para gaveta de 12″",
+   "precio": 153.0,
+   "unidad": "juego",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-110234"
+  },
+  {
+   "nombre": "Kit de riel oculto para gaveta de 16″",
+   "precio": 163.5,
+   "unidad": "juego",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-110236"
+  },
+  {
+   "nombre": "Kit de riel oculto para gaveta de 18″",
+   "precio": 173.5,
+   "unidad": "juego",
+   "categoria": "Correderas y rieles",
+   "marca": "Ducasse",
+   "codigo": "F13-110237"
+  },
+  {
+   "nombre": "Halador metálico uñero cuadrado SM-308 de 128 mm",
+   "precio": 11.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150051",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico uñero cuadrado SM-308 de 160 mm",
+   "precio": 13.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150052",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico de sobreponer ST-8329 de 150 mm",
+   "precio": 6.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150069",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico de sobreponer ST-8330 de 200 mm",
+   "precio": 8.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150070",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico de sobreponer ST-8331 de 250 mm",
+   "precio": 9.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150071",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico de sobreponer ST-8332 de 300 mm",
+   "precio": 10.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150072",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra L ST-8329 de 150 mm",
+   "precio": 8.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150026",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra L ST-8329 de 200 mm",
+   "precio": 10.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150027",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra L ST-8329 de 250 mm",
+   "precio": 12.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150028",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra L ST-8329 de 300 mm",
+   "precio": 14.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150029",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra L ST-8329 de 350 mm",
+   "precio": 17.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150030",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra L ST-8329 de 400 mm",
+   "precio": 20.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150031",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra C ST-8332 de 148 mm",
+   "precio": 10.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150044",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra C ST-8332 de 180 mm",
+   "precio": 12.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150045",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra C ST-8332 de 244 mm",
+   "precio": 15.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150046",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra C ST-8332 de 308 mm",
+   "precio": 17.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150047",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra C ST-8332 de 500 mm",
+   "precio": 31.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150048",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra C ST-8332 de 600 mm",
+   "precio": 37.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150049",
+   "nota": "Satín silver; también en negro mate y dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico botón plano de 30 mm",
+   "precio": 6.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150061",
+   "nota": "Negro mate; también dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico concha de 94 mm",
+   "precio": 19.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150063",
+   "nota": "Negro mate; también dorado, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico paleta de 115 mm",
+   "precio": 12.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150059",
+   "nota": "Negro mate; también dorado satín, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico media luna de 77 mm",
+   "precio": 8.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150057",
+   "nota": "Negro mate; también dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico hexágono plano de 28 mm",
+   "precio": 7.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150065",
+   "nota": "Negro mate; también dorado mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico barra cuadrada de 107 mm",
+   "precio": 7.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150067",
+   "nota": "Satín silver; también en negro mate, mismo precio"
+  },
+  {
+   "nombre": "Halador metálico embutido redondo SM-166L de 500 mm",
+   "precio": 9.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-150050"
+  },
+  {
+   "nombre": "Halador de madera grande de 40 mm",
+   "precio": 7.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-120004"
+  },
+  {
+   "nombre": "Halador sobrepuesto de aluminio satinado",
+   "precio": 11.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "F5-000011"
+  },
+  {
+   "nombre": "Halador dorado 139",
+   "precio": 7.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-150009",
+   "nota": "También en cobre (F5-030058) y bronce (F5-030057), mismo precio"
+  },
+  {
+   "nombre": "Halador dorado 123",
+   "precio": 7.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-030044",
+   "nota": "También en cobre (F5-030043) y bronce (F5-030042), mismo precio"
+  },
+  {
+   "nombre": "Halador bronce 108",
+   "precio": 7.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-150008"
+  },
+  {
+   "nombre": "Halador C antiguo arco 76 cc 129 de 3″",
+   "precio": 4.75,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-030009"
+  },
+  {
+   "nombre": "Halador B pulido corazón 76 cc 105",
+   "precio": 4.75,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-030008"
+  },
+  {
+   "nombre": "Halador botón satinado 4005Z23 de 31 mm",
+   "precio": 15.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-000058"
+  },
+  {
+   "nombre": "Halador botón satinado 4004Z22 de 25 mm",
+   "precio": 13.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-000050"
+  },
+  {
+   "nombre": "Halador de barra plástica ST3779-96",
+   "precio": 3.25,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-000003"
+  },
+  {
+   "nombre": "Halador plástico blanco de 64 mm",
+   "precio": 3.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-010007"
+  },
+  {
+   "nombre": "Halador plástico blanco de 76 mm",
+   "precio": 3.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-080125"
+  },
+  {
+   "nombre": "Halador plástico blanco de 96 mm",
+   "precio": 3.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-080119"
+  },
+  {
+   "nombre": "Halador dorado para madera TIR213M",
+   "precio": 2.25,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-080113"
+  },
+  {
+   "nombre": "Halador de barra curvo satinado 4000Z22 de 80 mm",
+   "precio": 8.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Dimacsa",
+   "codigo": "F5-000026"
+  },
+  {
+   "nombre": "Pata para mueble delgada de 152 mm",
+   "precio": 30.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-070805"
+  },
+  {
+   "nombre": "Pata para mueble delgada de 102 mm",
+   "precio": 25.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-070800"
+  },
+  {
+   "nombre": "Pata para mueble dorada clásica de 150 mm",
+   "precio": 10.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-090000"
+  },
+  {
+   "nombre": "Pata de mueble dorada de 150 mm, sin tornillos",
+   "precio": 20.15,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-360009"
+  },
+  {
+   "nombre": "Pata de mueble cruzada imitación madera de 145 mm, con tornillos",
+   "precio": 60.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-110000"
+  },
+  {
+   "nombre": "Pata de mueble negra de 145 mm, sin tornillos",
+   "precio": 45.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-080104"
+  },
+  {
+   "nombre": "Pata de mueble dorada de 180 mm, sin tornillos",
+   "precio": 80.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-070806"
+  },
+  {
+   "nombre": "Pata de sofá cromada 25 × 25 × 150 mm, con tornillos",
+   "precio": 9.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-090002"
+  },
+  {
+   "nombre": "Pata de sofá negra 25 × 25 × 100 mm, con tornillos",
+   "precio": 7.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-080105"
+  },
+  {
+   "nombre": "Pata de sofá satín plata 25 × 25 × 100 mm, con tornillos",
+   "precio": 7.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "F12-090007"
+  },
+  {
+   "nombre": "Pata de mueble cromada de 80 mm",
+   "precio": 5.5,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "marca": "Dimacsa",
+   "codigo": "F12-250401"
+  },
+  {
+   "nombre": "Pata de mueble cromada nacional de 10 cm",
+   "precio": 10.5,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "marca": "Dimacsa",
+   "codigo": "F12-250406"
+  },
+  {
+   "nombre": "Pata de mueble cromada de 200 mm",
+   "precio": 15.5,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "marca": "Dimacsa",
+   "codigo": "F12-250405"
+  },
+  {
+   "nombre": "Pata de mueble plástica de 10 cm",
+   "precio": 7.65,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "marca": "Dimacsa",
+   "codigo": "F12-250403"
+  },
+  {
+   "nombre": "Pata de mesa cromo brillo 68000",
+   "precio": 51.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "marca": "Dimacsa",
+   "codigo": "F12-250302"
+  },
+  {
+   "nombre": "Pata de mesa cromo mate",
+   "precio": 51.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "marca": "Dimacsa",
+   "codigo": "F12-250304"
+  },
+  {
+   "nombre": "Pata de mesa níquel 68028",
+   "precio": 61.5,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "marca": "Dimacsa",
+   "codigo": "F12-250303"
+  },
+  {
+   "nombre": "Clip para pata plástica",
+   "precio": 0.5,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "marca": "Dimacsa",
+   "codigo": "F12-120200"
+  },
+  {
+   "nombre": "Ménsula cromada Spacewall de 8″ (SW-8KB)",
+   "precio": 20.5,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-20002"
+  },
+  {
+   "nombre": "Ménsula cromada Spacewall de 10″ (SW-10KB)",
+   "precio": 23.0,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-20005"
+  },
+  {
+   "nombre": "Ménsula cromada Spacewall de 12″ (SW-12KB)",
+   "precio": 25.5,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-20008"
+  },
+  {
+   "nombre": "Ménsula blanca de 4″ × 5″ (par)",
+   "precio": 10.5,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-210003"
+  },
+  {
+   "nombre": "Ménsula blanca de 5″ × 6″ (par)",
+   "precio": 13.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-210004"
+  },
+  {
+   "nombre": "Ménsula blanca de 6″ × 8″ (par)",
+   "precio": 15.5,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-210005"
+  },
+  {
+   "nombre": "Ménsula blanca de 8″ × 10″ (par)",
+   "precio": 20.5,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-210006"
+  },
+  {
+   "nombre": "Ménsula blanca de 10″ × 12″ (par)",
+   "precio": 25.5,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-210000"
+  },
+  {
+   "nombre": "Ménsula blanca de 12″ × 14″ (par)",
+   "precio": 31.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-210001"
+  },
+  {
+   "nombre": "Ménsula blanca SGD de 17 cm (par)",
+   "precio": 18.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "marca": "Ducasse",
+   "codigo": "F12-210300",
+   "nota": "También negra (F12-120300), mismo precio"
+  },
+  {
+   "nombre": "Ménsula blanca SGD de 22 cm (par)",
+   "precio": 20.5,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "marca": "Ducasse",
+   "codigo": "F12-210301",
+   "nota": "También negra (F12-160305), mismo precio"
+  },
+  {
+   "nombre": "Ménsula blanca SGD de 27 cm (par)",
+   "precio": 23.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "marca": "Ducasse",
+   "codigo": "F12-210302",
+   "nota": "También negra (F12-160306), mismo precio"
+  },
+  {
+   "nombre": "Ménsula blanca SGD de 32 cm (par)",
+   "precio": 25.5,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Soportes de repisa",
+   "marca": "Ducasse",
+   "codigo": "F12-210303",
+   "nota": "También negra (F12-170000), mismo precio"
+  },
+  {
+   "nombre": "Soporte de repisa Tenti-8 de 1″",
+   "precio": 15.5,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "marca": "Indaux",
+   "codigo": "F12-040002"
+  },
+  {
+   "nombre": "Ménsula para pilar doble cromo de 30 cm",
+   "precio": 10.5,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "codigo": "F12-060900"
+  },
+  {
+   "nombre": "Esquinera cromada de 60 × 60 mm (escuadra)",
+   "precio": 2.5,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones",
+   "marca": "Dimacsa",
+   "codigo": "F12-180005"
+  },
+  {
+   "nombre": "Esquinera cromada de 50 × 50 mm (escuadra)",
+   "precio": 2.0,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones",
+   "marca": "Dimacsa",
+   "codigo": "F12-180001"
+  },
+  {
+   "nombre": "Esquinera cromada de 40 × 40 mm (escuadra)",
+   "precio": 1.5,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones",
+   "marca": "Dimacsa",
+   "codigo": "F12-180000"
+  },
+  {
+   "nombre": "Esquinera cromada de 25 × 25 mm (escuadra)",
+   "precio": 1.0,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones",
+   "marca": "Dimacsa",
+   "codigo": "F12-180003"
+  },
+  {
+   "nombre": "Pasacable negro de 60 mm",
+   "precio": 3.0,
+   "unidad": "pza",
+   "categoria": "Pasacables",
+   "marca": "Dimacsa",
+   "codigo": "F12-230003"
+  },
+  {
+   "nombre": "Pasacable blanco de 60 mm",
+   "precio": 5.0,
+   "unidad": "pza",
+   "categoria": "Pasacables",
+   "marca": "Dimacsa",
+   "codigo": "F12-230101"
+  },
+  {
+   "nombre": "Pasacable blanco de 80 mm",
+   "precio": 7.0,
+   "unidad": "pza",
+   "categoria": "Pasacables",
+   "codigo": "F12-230001"
+  },
+  {
+   "nombre": "Soporte central para tubo de closet, satinado ovalado",
+   "precio": 6.0,
+   "unidad": "pza",
+   "categoria": "Soportes de barra",
+   "marca": "Dimacsa",
+   "codigo": "F12-310302"
+  },
+  {
+   "nombre": "Kit Scarpi-4 colgador de gabinetes aéreos",
+   "precio": 16.0,
+   "unidad": "juego",
+   "categoria": "Herrajes para colgar",
+   "marca": "Indaux"
+  },
+  {
+   "nombre": "Tarugo plástico verde de 9/32″",
+   "precio": 0.2,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "F4-350005"
+  },
+  {
+   "nombre": "Tarugo plástico azul de 3/8″",
+   "precio": 0.3,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "F4-350003"
+  },
+  {
+   "nombre": "Tarugo de nylon Fisher S-10 mm",
+   "precio": 0.8,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "F4-340100"
+  },
+  {
+   "nombre": "Tarugo de impacto ABC de 6 × 40",
+   "precio": 0.68,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "F4-330000"
+  },
+  {
+   "nombre": "Tarugo de impacto ABC de 6 × 60",
+   "precio": 0.9,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "F4-330001"
+  },
+  {
+   "nombre": "Tarugo de impacto ABC de 8 × 60",
+   "precio": 1.2,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "F4-330002"
+  },
+  {
+   "nombre": "Tarugo de impacto ABC de 8 × 80",
+   "precio": 1.29,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "F4-330003"
+  },
+  {
+   "nombre": "Tarugo para tablayeso HLD 2 Hilti",
+   "precio": 1.0,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "marca": "Hilti",
+   "codigo": "F4-360200"
+  },
+  {
+   "nombre": "Tarugo para tablayeso HLD 3 Hilti",
+   "precio": 3.95,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "marca": "Hilti",
+   "codigo": "F4-360201"
+  },
+  {
+   "nombre": "Tarugo para tablayeso Hilti diente de tiburón",
+   "precio": 2.8,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "marca": "Hilti",
+   "codigo": "F4-360100"
+  },
+  {
+   "nombre": "Tarugo de ensamble para madera de 1/4″ × 1 1/4″",
+   "precio": 0.15,
+   "unidad": "pza",
+   "categoria": "Tarugos de madera",
+   "codigo": "F4-420029"
+  },
+  {
+   "nombre": "Tarugo de ensamble para madera de 5/16″ × 1 1/2″",
+   "precio": 0.15,
+   "unidad": "pza",
+   "categoria": "Tarugos de madera",
+   "codigo": "F4-420014"
+  },
+  {
+   "nombre": "Tarugo de ensamble para madera de 3/8″ × 1 1/2″",
+   "precio": 0.5,
+   "unidad": "pza",
+   "categoria": "Tarugos de madera",
+   "codigo": "F4-270002"
+  },
+  {
+   "nombre": "Tarugo de ensamble para madera de 1/2″ × 2″",
+   "precio": 0.5,
+   "unidad": "pza",
+   "categoria": "Tarugos de madera",
+   "codigo": "F4-270000"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 3.5 × 16 mm",
+   "precio": 0.25,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480009"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 3.5 × 25 mm",
+   "precio": 0.35,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480011"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 3.5 × 40 mm",
+   "precio": 0.45,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480013"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 3.5 × 50 mm",
+   "precio": 0.75,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480014"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 4 × 30 mm",
+   "precio": 0.5,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480017"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 4 × 40 mm",
+   "precio": 0.75,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480019"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 4 × 50 mm",
+   "precio": 0.8,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480020"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 4.5 × 40 mm",
+   "precio": 0.6,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480024"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 4.5 × 50 mm",
+   "precio": 0.85,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480025"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 4.5 × 60 mm",
+   "precio": 1.25,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480026"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 5 × 50 mm",
+   "precio": 0.95,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480029"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 5 × 60 mm",
+   "precio": 1.25,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480030"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 5 × 80 mm",
+   "precio": 2.25,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480032"
+  },
+  {
+   "nombre": "Tornillo Spax-S dorado de 6 × 70 mm",
+   "precio": 2.75,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "marca": "Spax-S",
+   "codigo": "F4-480036"
+  },
+  {
+   "nombre": "Tornillo para tablayeso de 1″ (ciento)",
+   "precio": 6.5,
+   "unidad": "ciento",
+   "cantidad": 100,
+   "categoria": "Tornillos para tablayeso",
+   "codigo": "F4-490003"
+  },
+  {
+   "nombre": "Tornillo para tablayeso de 1 1/4″ (ciento)",
+   "precio": 7.5,
+   "unidad": "ciento",
+   "cantidad": 100,
+   "categoria": "Tornillos para tablayeso",
+   "codigo": "F4-490001"
+  },
+  {
+   "nombre": "Tornillo para tablayeso de 1 1/2″ (ciento)",
+   "precio": 10.0,
+   "unidad": "ciento",
+   "cantidad": 100,
+   "categoria": "Tornillos para tablayeso",
+   "codigo": "F4-490000"
+  },
+  {
+   "nombre": "Tornillo para tablayeso de 2″ (ciento)",
+   "precio": 12.5,
+   "unidad": "ciento",
+   "cantidad": 100,
+   "categoria": "Tornillos para tablayeso",
+   "codigo": "F4-490006"
+  },
+  {
+   "nombre": "Tornillo para tablayeso de 2 1/2″ (ciento)",
+   "precio": 15.0,
+   "unidad": "ciento",
+   "cantidad": 100,
+   "categoria": "Tornillos para tablayeso",
+   "codigo": "F4-490005"
+  },
+  {
+   "nombre": "Tornillo para tablayeso de 3″ (ciento)",
+   "precio": 18.0,
+   "unidad": "ciento",
+   "cantidad": 100,
+   "categoria": "Tornillos para tablayeso",
+   "codigo": "F4-490007"
+  },
+  {
+   "nombre": "Tornillo minifix",
+   "precio": 1.5,
+   "unidad": "pza",
+   "categoria": "Conectores y minifix",
+   "codigo": "F4-430000"
+  },
+  {
+   "nombre": "Chapeta lateral para tubo oval con tornillo (soporte de la barra)",
+   "precio": 2.5,
+   "unidad": "pza",
+   "categoria": "Soportes de barra",
+   "codigo": "F12-100200"
+  },
+  {
+   "nombre": "Silicón Duramaster interior blanco de 10.1 oz",
+   "precio": 35.0,
+   "unidad": "pza",
+   "categoria": "Silicón y selladores",
+   "marca": "Titebond",
+   "codigo": "F6-130313"
+  },
+  {
+   "nombre": "Silicón Duramaster interior negro de 10.1 oz",
+   "precio": 35.0,
+   "unidad": "pza",
+   "categoria": "Silicón y selladores",
+   "marca": "Titebond",
+   "codigo": "F9-430000"
+  },
+  {
+   "nombre": "Adhesivo Titebond Original para madera, 8 oz",
+   "precio": 17.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040006"
+  },
+  {
+   "nombre": "Adhesivo Titebond Original para madera, 16 oz",
+   "precio": 34.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040007"
+  },
+  {
+   "nombre": "Adhesivo Titebond Original para madera, 1/4 de galón",
+   "precio": 58.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040008"
+  },
+  {
+   "nombre": "Adhesivo Titebond Original para madera, galón",
+   "precio": 152.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040009"
+  },
+  {
+   "nombre": "Adhesivo Titebond II Premium para madera, 8 oz",
+   "precio": 25.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040027"
+  },
+  {
+   "nombre": "Adhesivo Titebond II Premium para madera, 16 oz",
+   "precio": 43.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040014"
+  },
+  {
+   "nombre": "Adhesivo Titebond II Premium para madera, 1/4 de galón",
+   "precio": 69.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040026"
+  },
+  {
+   "nombre": "Adhesivo Titebond II Premium para madera, galón",
+   "precio": 173.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040010"
+  },
+  {
+   "nombre": "Adhesivo Titebond III Ultimate para madera, 1/4 de galón",
+   "precio": 90.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040012"
+  },
+  {
+   "nombre": "Adhesivo Titebond III Ultimate para madera, galón",
+   "precio": 199.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Titebond",
+   "codigo": "F6-040013"
+  },
+  {
+   "nombre": "Tubo cortinero ovalado de 3 m",
+   "precio": 38.5,
+   "unidad": "pza",
+   "categoria": "Barras para colgar ropa",
+   "marca": "Dimacsa",
+   "codigo": "F12-340100"
   }
  ]
 }

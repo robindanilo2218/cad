@@ -1,0 +1,342 @@
+{
+ "catalogo": 1,
+ "tienda": "Cemaco",
+ "moneda": "Q",
+ "fecha": "2026-12-22",
+ "web": "cemaco.com",
+ "nota": "Precios de referencia de cemaco.com (22 dic 2026), tomados de lo que muestra el buscador. Donde dice «set» o «bolsa» el precio es por todo el paquete. Son precios de referencia: confírmalos en la tienda antes de comprar.",
+ "items": [
+  {
+   "nombre": "Riel de gaveta estándar de 50 cm",
+   "precio": 124.99,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Knape & Vogt",
+   "codigo": "47788"
+  },
+  {
+   "nombre": "Set de 2 rieles de acero para gaveta de 2.5 x 30 cm (par)",
+   "precio": 41.99,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "marca": "Hermex",
+   "codigo": "103464854"
+  },
+  {
+   "nombre": "Set de 2 rieles de acero para gaveta de 2.5 x 35 cm (par)",
+   "precio": 41.99,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "marca": "Hermex",
+   "codigo": "103464855"
+  },
+  {
+   "nombre": "Riel para gaveta lateral de 22 pulgadas",
+   "precio": 90.99,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Knape & Vogt",
+   "codigo": "103478438"
+  },
+  {
+   "nombre": "Riel de cojinete gris de 35 cm",
+   "precio": 104.99,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Knape & Vogt"
+  },
+  {
+   "nombre": "Riel de cojinete gris de 40 cm",
+   "precio": 104.99,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Knape & Vogt"
+  },
+  {
+   "nombre": "Riel de cojinete gris de 50 cm",
+   "precio": 116.99,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "marca": "Knape & Vogt"
+  },
+  {
+   "nombre": "Esquinera interna de 3 1/2 x 3/4 pulgadas, zinc",
+   "precio": 56.99,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones",
+   "marca": "Ace"
+  },
+  {
+   "nombre": "Bisagra de cobertura completa de 110°",
+   "precio": 13.99,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Hermex",
+   "codigo": "863384",
+   "nota": "Niquelada, modelo 43157"
+  },
+  {
+   "nombre": "Bisagra tipo libro de 3″ acero dorado opaco",
+   "precio": 36.99,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Premium",
+   "codigo": "988456"
+  },
+  {
+   "nombre": "Bisagra cromada tipo libro de 3 × 3″",
+   "precio": 20.5,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Fanal",
+   "codigo": "1127857"
+  },
+  {
+   "nombre": "Bisagra cuadrada de acero inoxidable latón antiguo, cabeza plana, de 3″ (2 unidades)",
+   "precio": 19.99,
+   "unidad": "juego",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "codigo": "1190047B"
+  },
+  {
+   "nombre": "Bisagra cuadrada de acero latonado de 3″ y 1.4 mm (bolsa de 2)",
+   "precio": 17.99,
+   "unidad": "juego",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "marca": "Hermex",
+   "codigo": "956345"
+  },
+  {
+   "nombre": "Set de 2 bisagras bidimensionales de 165°",
+   "precio": 29.99,
+   "unidad": "juego",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "marca": "Handy",
+   "codigo": "1168986"
+  },
+  {
+   "nombre": "Bisagra en T de 2″",
+   "precio": 15.99,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Ace",
+   "codigo": "685466"
+  },
+  {
+   "nombre": "Pata para sofá y mueble cromada de 100 mm",
+   "precio": 23.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "1160332"
+  },
+  {
+   "nombre": "Pata para sofá y mueble cromada de 120 mm",
+   "precio": 24.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "1160331"
+  },
+  {
+   "nombre": "Pata cromada para sofá B140 de 100 mm",
+   "precio": 16.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble"
+  },
+  {
+   "nombre": "Pata para mueble cilíndrica negra de 100 mm",
+   "precio": 19.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "103528201"
+  },
+  {
+   "nombre": "Pata para altura de muebles negra de 15 cm",
+   "precio": 24.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble"
+  },
+  {
+   "nombre": "Pata para mueble de acero inoxidable satinado de 100 mm",
+   "precio": 39.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble"
+  },
+  {
+   "nombre": "Pata para mueble de acero inoxidable satinado de 150 mm",
+   "precio": 49.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble"
+  },
+  {
+   "nombre": "Pata para mueble de acero inoxidable satinado de 200 mm",
+   "precio": 59.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble"
+  },
+  {
+   "nombre": "Pata para mueble Handy 3368 cromada de 100 mm",
+   "precio": 64.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "marca": "Handy"
+  },
+  {
+   "nombre": "Pata de madera para mueble de 6″",
+   "precio": 34.99,
+   "unidad": "pza",
+   "categoria": "Patas de mueble"
+  },
+  {
+   "nombre": "Halador diseño arco 125118 de níquel, 96 mm",
+   "precio": 20.99,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Rish",
+   "codigo": "892604"
+  },
+  {
+   "nombre": "Halador para mueble cilíndrico tipo barra de 96 mm (96 GT)",
+   "precio": 27.29,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Rish",
+   "codigo": "974866"
+  },
+  {
+   "nombre": "Halador para mueble cilíndrico tipo barra de 128 mm negro (128 NT)",
+   "precio": 34.99,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Rish",
+   "codigo": "974869"
+  },
+  {
+   "nombre": "Halador de barra de latón 110630, 76 mm",
+   "precio": 18.99,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Rish",
+   "codigo": "892526"
+  },
+  {
+   "nombre": "Halador de barra de cromo 123417, 128 mm",
+   "precio": 25.99,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Rish",
+   "codigo": "892461"
+  },
+  {
+   "nombre": "Cola blanca para madera de 1/4 de galón",
+   "precio": 60.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Sherwin Williams",
+   "codigo": "907216"
+  },
+  {
+   "nombre": "Cola blanca para madera de 1 galón",
+   "precio": 190.0,
+   "unidad": "pza",
+   "categoria": "Cola blanca para madera",
+   "marca": "Sherwin Williams",
+   "codigo": "907215"
+  },
+  {
+   "nombre": "Ménsula metálica de 4 × 5″",
+   "precio": 4.99,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "marca": "Ace",
+   "codigo": "866009"
+  },
+  {
+   "nombre": "Ménsula reforzada gris de 8 × 12″",
+   "precio": 32.99,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "marca": "Fiero",
+   "codigo": "863378"
+  },
+  {
+   "nombre": "Pata plástica ajustable (niveladora) para mueble de cocina de 12 a 14 cm",
+   "precio": 3.49,
+   "unidad": "pza",
+   "categoria": "Patas niveladoras",
+   "marca": "Hexibo",
+   "codigo": "103539799"
+  },
+  {
+   "nombre": "Tarugos de madera de 8 × 30 mm (100 unidades)",
+   "precio": 9.99,
+   "unidad": "paquete",
+   "cantidad": 100,
+   "categoria": "Tarugos de madera",
+   "marca": "Hexibo",
+   "codigo": "103548017"
+  },
+  {
+   "nombre": "Tarugos de madera de 10 × 40 mm (100 unidades)",
+   "precio": 14.99,
+   "unidad": "paquete",
+   "cantidad": 100,
+   "categoria": "Tarugos de madera",
+   "marca": "Hexibo",
+   "codigo": "103548015"
+  },
+  {
+   "nombre": "Tarugos de madera de 12 × 50 mm (100 unidades)",
+   "precio": 19.99,
+   "unidad": "paquete",
+   "cantidad": 100,
+   "categoria": "Tarugos de madera",
+   "marca": "Hexibo"
+  },
+  {
+   "nombre": "Tarugos plásticos de 9/32″ verdes, para instalación (100 unidades)",
+   "precio": 17.0,
+   "unidad": "paquete",
+   "cantidad": 100,
+   "categoria": "Tacos y tarugos de pared"
+  },
+  {
+   "nombre": "Tarugos Fischer plásticos de 9/32″ (100 unidades)",
+   "precio": 20.4,
+   "unidad": "paquete",
+   "cantidad": 100,
+   "categoria": "Tacos y tarugos de pared",
+   "marca": "Fischer"
+  },
+  {
+   "nombre": "Tarugos plásticos de 5/16″ celestes (100 unidades)",
+   "precio": 42.5,
+   "unidad": "paquete",
+   "cantidad": 100,
+   "categoria": "Tacos y tarugos de pared"
+  },
+  {
+   "nombre": "Tarugos plásticos de 3/8″ azules (100 unidades)",
+   "precio": 45.9,
+   "unidad": "paquete",
+   "cantidad": 100,
+   "categoria": "Tacos y tarugos de pared"
+  },
+  {
+   "nombre": "Tarugos plásticos de 1/4″ amarillos (100 unidades)",
+   "precio": 11.9,
+   "unidad": "paquete",
+   "cantidad": 100,
+   "categoria": "Tacos y tarugos de pared"
+  },
+  {
+   "nombre": "Tarugos tipo tiburón para tablaroca No. 6 (10 unidades)",
+   "precio": 27.5,
+   "unidad": "paquete",
+   "cantidad": 10,
+   "categoria": "Tacos y tarugos de pared"
+  }
+ ]
+}

@@ -1,0 +1,333 @@
+{
+ "catalogo": 1,
+ "tienda": "CELASA",
+ "moneda": "Q",
+ "fecha": "2026-12-22",
+ "web": "celasa.com.gt",
+ "nota": "Precios de referencia de celasa.com.gt (22 dic 2026): material eléctrico y de fijación, tomados de lo que muestra el buscador. Los precios de esta tienda cambian seguido y pueden diferir unos centavos entre consultas. Son precios de referencia: confírmalos en la tienda antes de comprar.",
+ "items": [
+  {
+   "nombre": "Tornillo para madera #8 de 1 pulgada",
+   "precio": 0.2,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "codigo": "TOR02"
+  },
+  {
+   "nombre": "Tornillo para madera #8 de 1 1/2 pulgadas",
+   "precio": 0.23,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "codigo": "TOR03"
+  },
+  {
+   "nombre": "Tarugo plástico naranja #5 (unidad)",
+   "precio": 0.15,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "TAG21"
+  },
+  {
+   "nombre": "Tarugo plástico verde #7 (unidad)",
+   "precio": 0.17,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "TAG23"
+  },
+  {
+   "nombre": "Tarugo plástico amarillo (unidad)",
+   "precio": 0.19,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "TAG24"
+  },
+  {
+   "nombre": "Tarugo plástico #7 de 1/4 pulgada gris (S-8) tipo Fischer",
+   "precio": 0.44,
+   "unidad": "pza",
+   "categoria": "Tacos y tarugos de pared",
+   "codigo": "TAG15"
+  },
+  {
+   "nombre": "Abrazadera Ducton/EMT de 1/2 pulgada",
+   "precio": 0.45,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "AD001"
+  },
+  {
+   "nombre": "Cincho plástico de 6 pulgadas negro 3M",
+   "precio": 0.52,
+   "unidad": "pza",
+   "categoria": "Cinchos y amarres",
+   "marca": "3M",
+   "codigo": "CCH18"
+  },
+  {
+   "nombre": "Tomacorriente doble 2P+T 16 A 127 V blanco",
+   "precio": 19.06,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "marca": "A. Devices",
+   "codigo": "AR00335"
+  },
+  {
+   "nombre": "Tomacorriente doble 2P+T 16 A 127 V marfil",
+   "precio": 18.45,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "marca": "A. Devices",
+   "codigo": "AR00345"
+  },
+  {
+   "nombre": "Switch triple 15 A 125 V blanco",
+   "precio": 43.73,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "marca": "Luzica Bticino",
+   "codigo": "LUZ0005"
+  },
+  {
+   "nombre": "Switch doble 3 way 15 A 125 V blanco",
+   "precio": 62.21,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "marca": "Luzica Bticino",
+   "codigo": "LUZ0004"
+  },
+  {
+   "nombre": "Switch doble sencillo + 3 way 15 A 125 V blanco",
+   "precio": 65.68,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "marca": "Luzica Bticino",
+   "codigo": "LUZ0020"
+  },
+  {
+   "nombre": "Placa ciega blanca",
+   "precio": 22.78,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "marca": "Luzica Bticino",
+   "codigo": "LUZ0017"
+  },
+  {
+   "nombre": "Flipón 1×15 A THQL",
+   "precio": 60.08,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "marca": "ABB",
+   "codigo": "FLX01"
+  },
+  {
+   "nombre": "Flipón 1×20 A THQL",
+   "precio": 58.39,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "marca": "ABB",
+   "codigo": "FLX02"
+  },
+  {
+   "nombre": "Flipón 1×50 A THQL",
+   "precio": 60.95,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "marca": "ABB",
+   "codigo": "FLX05"
+  },
+  {
+   "nombre": "Flipón 2×20 A THQL",
+   "precio": 149.39,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "marca": "ABB",
+   "codigo": "FLX07"
+  },
+  {
+   "nombre": "Flipón 1×20 A THQP Twin",
+   "precio": 61.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "marca": "ABB",
+   "codigo": "FLX24"
+  },
+  {
+   "nombre": "Flipón 1×20 A BR/THQL",
+   "precio": 54.55,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "marca": "Eaton",
+   "codigo": "FLX52"
+  },
+  {
+   "nombre": "Caja octagonal pesada de 1/2″ × 3/4″",
+   "precio": 13.57,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas"
+  },
+  {
+   "nombre": "Caja octagonal plástica gris de 1/2″ × 3/4″",
+   "precio": 6.33,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "marca": "Tuboformas"
+  },
+  {
+   "nombre": "Caja octagonal plástica gris de 1/2″ × 3/4″, Durman",
+   "precio": 5.22,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "marca": "Durman"
+  },
+  {
+   "nombre": "Caja octagonal embutida de 1/2″ × 3/4″",
+   "precio": 3.45,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas"
+  },
+  {
+   "nombre": "Caja octagonal de 4″ en PVC gris (entradas de 1/2″ y 3/4″)",
+   "precio": 5.71,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "marca": "Amanco"
+  },
+  {
+   "nombre": "Caja rectangular plástica blanca de 1/2″ × 3/4″",
+   "precio": 2.8,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "codigo": "CAR30"
+  },
+  {
+   "nombre": "Caja rectangular embutida de 1/2″ × 3/4″",
+   "precio": 2.57,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "codigo": "CAR23"
+  },
+  {
+   "nombre": "Caja rectangular plástica gris de 1/2″ × 3/4″",
+   "precio": 4.08,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "marca": "Tuboformas",
+   "codigo": "CAR09"
+  },
+  {
+   "nombre": "Caja rectangular plástica gris de 1/2″ × 3/4″, Durman",
+   "precio": 5.64,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "marca": "Durman",
+   "codigo": "CAR39"
+  },
+  {
+   "nombre": "Caja rectangular pesada de 3/4″ (2 × 4)",
+   "precio": 9.08,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "codigo": "CAR12"
+  },
+  {
+   "nombre": "Cable THHN #14 (metro)",
+   "precio": 3.77,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "codigo": "CHW17",
+   "nota": "El precio es por metro; cambia seguido"
+  },
+  {
+   "nombre": "Cable THHN #12 (metro)",
+   "precio": 5.99,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "codigo": "CHW18",
+   "nota": "El precio es por metro; cambia seguido"
+  },
+  {
+   "nombre": "Cable THHN #10 (metro)",
+   "precio": 8.96,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "codigo": "CHW19",
+   "nota": "El precio es por metro; cambia seguido"
+  },
+  {
+   "nombre": "Cable THHN #8 (metro)",
+   "precio": 13.99,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "codigo": "CHW20",
+   "nota": "El precio es por metro; cambia seguido"
+  },
+  {
+   "nombre": "Cable THHN #6 (metro)",
+   "precio": 20.6,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "codigo": "CHW21",
+   "nota": "El precio es por metro; cambia seguido"
+  },
+  {
+   "nombre": "Tubo PVC gris de 1/2″ × 3 m",
+   "precio": 9.36,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "TVC10"
+  },
+  {
+   "nombre": "Tubo PVC gris de 3/4″ × 3 m",
+   "precio": 12.84,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores"
+  },
+  {
+   "nombre": "Tubo EMT de 1/2″ × 3 m",
+   "precio": 21.39,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores"
+  },
+  {
+   "nombre": "Conector PVC de 1/2″ con tuerca, para tubo gris",
+   "precio": 1.74,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "CDD53"
+  },
+  {
+   "nombre": "Conector PVC de 3/4″ con tuerca, para tubo gris",
+   "precio": 1.83,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "CDD54"
+  },
+  {
+   "nombre": "Conector PVC de 1/2″ con tuerca, para tubo naranja",
+   "precio": 1.88,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "CDD13"
+  },
+  {
+   "nombre": "Conector BX recto de 1/2″",
+   "precio": 3.43,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "CBX02"
+  },
+  {
+   "nombre": "Conector Ducto/EMT de compresión de 3/4″",
+   "precio": 8.9,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores"
+  },
+  {
+   "nombre": "Abrazadera Ducton/EMT de 1 1/4″",
+   "precio": 2.16,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "AD004"
+  }
+ ]
+}

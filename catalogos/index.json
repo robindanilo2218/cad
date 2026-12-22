@@ -3,6 +3,22 @@
   {
    "archivo": "maderas-san-miguel.json",
    "tienda": "Maderas San Miguel"
+  },
+  {
+   "archivo": "novex.json",
+   "tienda": "Novex"
+  },
+  {
+   "archivo": "epa.json",
+   "tienda": "EPA"
+  },
+  {
+   "archivo": "cemaco.json",
+   "tienda": "Cemaco"
+  },
+  {
+   "archivo": "celasa.json",
+   "tienda": "CELASA"
   }
  ]
 }

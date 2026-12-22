@@ -1,0 +1,210 @@
+{
+ "catalogo": 1,
+ "tienda": "EPA",
+ "moneda": "Q",
+ "fecha": "2026-12-22",
+ "web": "gt.epaenlinea.com",
+ "nota": "Precios de referencia de gt.epaenlinea.com (22 dic 2026), tomados de lo que muestra el buscador (la tienda no deja leer su página directamente). Donde el paquete trae varias piezas, el precio es por el paquete. Son precios de referencia: confírmalos en la tienda antes de comprar.",
+ "items": [
+  {
+   "nombre": "Bisagra dorada 3 x 3 pulgadas (2 unidades)",
+   "precio": 14.5,
+   "unidad": "paquete",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "marca": "Century",
+   "codigo": "GT-1957098"
+  },
+  {
+   "nombre": "Bisagras galvanizadas 3 x 3 pulgadas (3 piezas)",
+   "precio": 25.5,
+   "unidad": "paquete",
+   "cantidad": 3,
+   "categoria": "Bisagras",
+   "marca": "Dexter",
+   "codigo": "GT-1957121"
+  },
+  {
+   "nombre": "Bisagra para mueble 1 pulgada níquel satín (2 piezas)",
+   "precio": 9.15,
+   "unidad": "paquete",
+   "cantidad": 2,
+   "categoria": "Bisagras"
+  },
+  {
+   "nombre": "Bisagra para mueble 2 pulgadas dorada brillante (2 piezas)",
+   "precio": 12.95,
+   "unidad": "paquete",
+   "cantidad": 2,
+   "categoria": "Bisagras"
+  },
+  {
+   "nombre": "Bisagras dorado brillante 3 x 3 pulgadas (3 piezas)",
+   "precio": 21.95,
+   "unidad": "paquete",
+   "cantidad": 3,
+   "categoria": "Bisagras"
+  },
+  {
+   "nombre": "Jalador básico de 4 7/8″, negro",
+   "precio": 22.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)"
+  },
+  {
+   "nombre": "Manija Mobile semicurva aluminio níquel cepillado, 96 mm",
+   "precio": 10.95,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Mobile"
+  },
+  {
+   "nombre": "Jalador Centauro 76 níquel satín cepillado (zamac)",
+   "precio": 18.95,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "nota": "Estaba en liquidación al consultar (Q13.50)"
+  },
+  {
+   "nombre": "Jalador Jerusalem 96 latón europeo (zamac)",
+   "precio": 23.95,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "nota": "Estaba en liquidación al consultar (Q16.95)"
+  },
+  {
+   "nombre": "Manija Mobile recta acero inoxidable cromo mate, 256 mm",
+   "precio": 17.95,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Mobile"
+  },
+  {
+   "nombre": "Jalador Diaz 160 níquel satín cepillado (aluminio)",
+   "precio": 36.5,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)"
+  },
+  {
+   "nombre": "Riel cajón sencillo de 400 mm, acero blanco",
+   "precio": 16.95,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "nota": "No dice si el precio es por pieza o por par"
+  },
+  {
+   "nombre": "Soporte para repisa simple de 4″ × 6″, acero blanco o gris (30 kg)",
+   "precio": 5.5,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa"
+  },
+  {
+   "nombre": "Soporte para repisa simple de 8″ × 10″, acero gris (30 kg)",
+   "precio": 8.6,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa"
+  },
+  {
+   "nombre": "Soporte para repisa simple de 10″ × 12″, acero blanco o gris (30 kg)",
+   "precio": 12.95,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa"
+  },
+  {
+   "nombre": "Escuadra de 30 cm",
+   "precio": 29.95,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones"
+  },
+  {
+   "nombre": "Placa unión de acero de 3″ × 3/4″ (4 unidades)",
+   "precio": 39.5,
+   "unidad": "juego",
+   "cantidad": 4,
+   "categoria": "Escuadras y uniones"
+  },
+  {
+   "nombre": "Soportes de resina para tubo colgador, blancos (paquete de 2)",
+   "precio": 42.5,
+   "unidad": "juego",
+   "cantidad": 2,
+   "categoria": "Soportes de barra"
+  },
+  {
+   "nombre": "Soporte de plástico para tubo de 14.6 × 2.7 × 10 cm, blanco",
+   "precio": 19.95,
+   "unidad": "pza",
+   "categoria": "Soportes de barra"
+  },
+  {
+   "nombre": "Tubo colgador de 240 cm (barra para colgar ropa)",
+   "precio": 199.0,
+   "unidad": "pza",
+   "categoria": "Barras para colgar ropa"
+  },
+  {
+   "nombre": "Espuma expansiva de poliuretano Sika Boom de 300 ml",
+   "precio": 85.95,
+   "unidad": "pza",
+   "categoria": "Espuma de poliuretano",
+   "marca": "Sika"
+  },
+  {
+   "nombre": "Espuma expansiva de poliuretano Sika Boom de 500 ml",
+   "precio": 145.0,
+   "unidad": "pza",
+   "categoria": "Espuma de poliuretano",
+   "marca": "Sika",
+   "nota": "Estaba en oferta al consultar (Q130.49)"
+  },
+  {
+   "nombre": "Espuma expansiva de poliuretano Poly Foam de 750 ml",
+   "precio": 165.0,
+   "unidad": "pza",
+   "categoria": "Espuma de poliuretano",
+   "marca": "Lanco"
+  },
+  {
+   "nombre": "Sellador de silicón uso general de 70 ml transparente",
+   "precio": 29.95,
+   "unidad": "pza",
+   "categoria": "Silicón y selladores"
+  },
+  {
+   "nombre": "Sellador y adhesivo de poliuretano Sikaflex Universal, cartucho de 300 ml blanco",
+   "precio": 63.5,
+   "unidad": "pza",
+   "categoria": "Silicón y selladores",
+   "marca": "Sika"
+  },
+  {
+   "nombre": "Sellador de poliuretano Sikaflex 1A Purform, cartucho de 300 ml (blanco, gris o negro)",
+   "precio": 82.5,
+   "unidad": "pza",
+   "categoria": "Silicón y selladores",
+   "marca": "Sika"
+  },
+  {
+   "nombre": "Tornillo para madera de 6 × 1/2″ (50 unidades)",
+   "precio": 5.4,
+   "unidad": "paquete",
+   "cantidad": 50,
+   "categoria": "Tornillos para madera"
+  },
+  {
+   "nombre": "Tornillo para madera de 8 × 3/4″ (50 unidades)",
+   "precio": 8.55,
+   "unidad": "paquete",
+   "cantidad": 50,
+   "categoria": "Tornillos para madera",
+   "codigo": "GT-1852009"
+  },
+  {
+   "nombre": "Tornillo para madera de 8 × 3″ (10 unidades)",
+   "precio": 4.95,
+   "unidad": "paquete",
+   "cantidad": 10,
+   "categoria": "Tornillos para madera"
+  }
+ ]
+}

@@ -53,6 +53,28 @@ Los archivos de esta carpeta los lee la página solos. El archivo index.json dic
 
 ---
 
+## Lo que ya trae
+
+- maderas-san-miguel.json: maderas, tableros, tapacanto y puertas, más herrajes con el código de la tienda.
+- novex.json, epa.json y cemaco.json: herrajes, tornillos, tarugos y selladores.
+- celasa.json: material eléctrico (tomas, flipones, cajas, cable, tubo) y fijaciones.
+
+---
+
+## De dónde salen estos precios
+
+Son precios de referencia del 22 de diciembre de 2026. Los de San Miguel se leyeron de su página. Los de Novex, EPA, Cemaco y CELASA salieron de lo que muestra su buscador, y pueden haber cambiado.
+
+---
+
+## Qué revisar
+
+- Algunas páginas no dicen si el precio es por pieza o por par: confírmalo en la tienda.
+- Si un producto estaba en oferta, el archivo trae el precio normal y la nota lo dice.
+- Si el precio de la tienda es otro, corrígelo a mano: lo tuyo siempre gana.
+
+---
+
 ## Agregar una tienda
 
 1. Copia plantilla.csv (o plantilla.json) y llénala con los precios de la tienda.

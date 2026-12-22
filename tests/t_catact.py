@@ -39,7 +39,7 @@ def sanmiguel(mel=None):
     d = json.load(open(os.path.join(ROOT, 'catalogos', 'maderas-san-miguel.json'), encoding='utf-8'))
     for it in d['items']:
         for cod, v in (mel or {}).items():
-            if it['codigo'] == cod:
+            if it.get('codigo') == cod:
                 it['precio'] = v
     return d
 
@@ -128,11 +128,11 @@ try:
         hoy = pg.evaluate("(function(){var d=new Date(),z=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())})()")
         js = json.loads(P("return C.json('maderas-san-miguel')"))
         by = {i.get('codigo'): i for i in js['items']}
-        ok('H1 «Bajar JSON» de Maderas San Miguel (el de la carpeta) sale con los precios que escribiste a mano (mdf-negro 111, mel-nativa 520) y lo demás como el catálogo (mel-jerez 474); 99 productos, con la fecha de hoy',
-           len(js['items']) == 99 and by['mdf-negro']['precio'] == 111 and by['mel-nativa']['precio'] == 520 and by['mel-jerez']['precio'] == 474 and js['tienda'] == 'Maderas San Miguel' and js['fecha'] == hoy, (js['fecha'], by['mdf-negro']['precio'], by['mel-nativa']['precio'], by['mel-jerez']['precio']))
+        ok('H1 «Bajar JSON» de Maderas San Miguel (el de la carpeta) sale con los precios que escribiste a mano (mdf-negro 111, mel-nativa 520) y lo demás como el catálogo (mel-jerez 474); todos sus productos, con la fecha de hoy',
+           len(js['items']) == len(sanmiguel()['items']) and by['mdf-negro']['precio'] == 111 and by['mel-nativa']['precio'] == 520 and by['mel-jerez']['precio'] == 474 and js['tienda'] == 'Maderas San Miguel' and js['fecha'] == hoy, (js['fecha'], by['mdf-negro']['precio'], by['mel-nativa']['precio'], by['mel-jerez']['precio']))
         P("P.matUndo('mdf-negro');P.matUndo('mel-nativa')")
         js = json.loads(P("return C.json('maderas-san-miguel')"))
-        ok('H2 sin precios escritos a mano el archivo sale igual que el de la carpeta (sin cambiar la fecha)', {i['codigo']: i['precio'] for i in js['items']} == {i['codigo']: i['precio'] for i in sanmiguel({'mel-nativa': 530, 'mdf-negro': 222})['items']} and js['fecha'] == '2026-12-20', js['fecha'])
+        ok('H2 sin precios escritos a mano el archivo sale igual que el de la carpeta (sin cambiar la fecha)', {i.get('codigo') or i['nombre']: i['precio'] for i in js['items']} == {i.get('codigo') or i['nombre']: i['precio'] for i in sanmiguel({'mel-nativa': 530, 'mdf-negro': 222})['items']} and js['fecha'] == sanmiguel()['fecha'], js['fecha'])
         P("P.matSet('mdf-negro',{p:111});P.matSet('mel-nativa',{p:520})")                   # como estaban antes de seguir
 
         # ---------- 5) guardar y abrir ----------

@@ -261,9 +261,9 @@ Sitio previsto: **plano.crgm.systems**
 - Antes de guardar sale «Catálogo leído» con lo que se entendió (productos, filas sin precio, filas de ejemplo ignoradas, cantidades tomadas del nombre) y se corrigen la tienda, la moneda y la fecha
 - Los catálogos propios se guardan en el aparato; los de la carpeta `catalogos/` del sitio (con su `index.json`) se leen solos cuando la página se sirve por http(s); «Maderas San Miguel» viene incluido
 - En el despiece, «Buscar precio» en un herraje busca por nombre en todos los catálogos y pone el precio por unidad y la tienda; si el catálogo está en otra moneda que el plano, avisa
-- La carpeta trae `plantilla.csv`, `plantilla.json` y `LEEME.md`; CELASA, Novex, EPA y Cemaco los llenas tú (o se los pasas a la IA con el texto «Para la IA»)
+- La carpeta trae `plantilla.csv`, `plantilla.json` y `LEEME.md`, y precios de referencia (22 dic 2026) de cinco tiendas: Maderas San Miguel (99 maderas, tableros y puertas más ≈186 herrajes con su código), Novex (48), Cemaco (44), CELASA (44, material eléctrico y fijaciones) y EPA (29); los de San Miguel salen de su página y los demás de lo que muestra el buscador de cada tienda, así que se confirman en la tienda; la categoría de cada producto lleva las palabras que usa el despiece (hasta 24 letras) para que «Buscar precio» los encuentre
 - Para pedirle a la IA el JSON de una tienda: el botón «Para la IA» da las instrucciones
-- Pruebas: `tests/t_catalogos.py`
+- Pruebas: `tests/t_catalogos.py`, `tests/t_catdatos.py` (los archivos de la carpeta: válidos, la página los lee y «Buscar precio» encuentra herrajes en cada tienda)
 
 ---
 

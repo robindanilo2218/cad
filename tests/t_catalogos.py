@@ -377,7 +377,7 @@ with sync_playwright() as p:
         ok('F1 con el sitio servido por http la página lee la carpeta sola: 4 catálogos (San Miguel, Novex, Cemaco y el Excel de EPA); no lee «../», subcarpetas, .exe ni archivos que faltan',
            fs == {'st': 'ok', 'n': 4} and set(by) == {'Maderas San Miguel', 'Novex', 'Cemaco', 'EPA'} and 'NoDebeLeerse' not in by, (fs, L))
         ok('F2 los de la carpeta dicen «carpeta»; el de San Miguel de la carpeta reemplaza al que trae la biblioteca; el Excel se leyó (3 productos)',
-           all(by[t]['o'] == 'carpeta' for t in by) and by['Maderas San Miguel']['n'] == 99 and by['EPA']['n'] == 3 and by['Novex']['n'] == 2 and by['Cemaco']['n'] == 1, by)
+           all(by[t]['o'] == 'carpeta' for t in by) and by['Maderas San Miguel']['n'] == len(json.load(open(os.path.join(ROOT, 'catalogos', 'maderas-san-miguel.json'), encoding='utf-8'))['items']) and by['EPA']['n'] == 3 and by['Novex']['n'] == 2 and by['Cemaco']['n'] == 1, by)
         ok('F3 el CSV de la carpeta con BOM y «;» se leyó bien (Novex: Q46 por caja de 100)', any('Q46' in x['n'] or x['p'] == 46 for x in P2("return C.search('tornillo confirmat',{all:true})")))
         P2("var r=C.parse(a,'novex-propio.csv');return C.put(r.cat)", 'nombre,precio\nTornillo confirmat 7 × 50 (caja de 100),50\n')
         L = P2("return C.list()")

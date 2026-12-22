@@ -1,0 +1,377 @@
+{
+ "catalogo": 1,
+ "tienda": "Novex",
+ "moneda": "Q",
+ "fecha": "2026-12-22",
+ "web": "novex.com.gt",
+ "nota": "Precios de referencia de novex.com.gt (22 dic 2026), tomados de lo que muestra el buscador de la tienda: su página no deja bajar la lista completa. Donde dice «par» el precio es por el par. Son precios de referencia: confírmalos en la tienda antes de comprar.",
+ "items": [
+  {
+   "nombre": "Bisagra tipo T de 4 pulgadas, zincada",
+   "precio": 12.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "AMIG",
+   "codigo": "40564"
+  },
+  {
+   "nombre": "Bisagra alcayate níquel satinado para mueble 2 pulgadas (par)",
+   "precio": 10.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "marca": "INDUMA",
+   "codigo": "109457"
+  },
+  {
+   "nombre": "Bisagra 1 pulgada dorada cabeza plana con tornillo (par)",
+   "precio": 5.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "marca": "INDUMA",
+   "codigo": "166023"
+  },
+  {
+   "nombre": "Pata cromada para mueble de 100 mm",
+   "precio": 18.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "111796",
+   "nota": "Modelo FE.1020"
+  },
+  {
+   "nombre": "Patas para mueble gris",
+   "precio": 8.0,
+   "unidad": "pza",
+   "categoria": "Patas de mueble",
+   "codigo": "163582",
+   "nota": "Modelo FE.1280. Estaba en oferta al consultar (Q6.80)"
+  },
+  {
+   "nombre": "Tornillo nivelador para gabinete de 3/8″ × 1″ (plástico negro)",
+   "precio": 6.5,
+   "unidad": "pza",
+   "categoria": "Patas niveladoras",
+   "codigo": "107057",
+   "nota": "Sirve para nivelar gabinetes de cocina, baño y muebles modulares"
+  },
+  {
+   "nombre": "Halador de barra níquel satinado de 96 mm",
+   "precio": 12.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Rish",
+   "codigo": "105029"
+  },
+  {
+   "nombre": "Halador de barra acero satinado de 160 mm",
+   "precio": 15.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)"
+  },
+  {
+   "nombre": "Halador de barra acero satinado de 192 mm",
+   "precio": 18.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)"
+  },
+  {
+   "nombre": "Halador de barra acero inoxidable de 320 mm",
+   "precio": 32.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Rish"
+  },
+  {
+   "nombre": "Halador pomo níquel cepillado de 20 mm",
+   "precio": 17.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Amig",
+   "codigo": "166415"
+  },
+  {
+   "nombre": "Halador botón de 30 mm tipo huevo",
+   "precio": 10.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "marca": "Rish",
+   "codigo": "90152"
+  },
+  {
+   "nombre": "Halador botón de metal de 1 1/4″ bronce antiguo",
+   "precio": 4.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "27824"
+  },
+  {
+   "nombre": "Halador botón cobre antiguo de 35 × 20 mm",
+   "precio": 5.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)"
+  },
+  {
+   "nombre": "Halador botón negro plástico de 33 × 28 mm",
+   "precio": 8.0,
+   "unidad": "pza",
+   "categoria": "Jaladeras (haladores)",
+   "codigo": "58344"
+  },
+  {
+   "nombre": "Riel negro para gaveta de 12″ × 45 mm (par)",
+   "precio": 35.0,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "codigo": "106233"
+  },
+  {
+   "nombre": "Riel negro para gaveta de 14″ × 45 mm (par)",
+   "precio": 40.0,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "codigo": "106234"
+  },
+  {
+   "nombre": "Riel negro para gaveta de 16″ × 45 mm (par)",
+   "precio": 44.0,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "codigo": "106235"
+  },
+  {
+   "nombre": "Riel negro para gaveta de 18″ × 45 mm (par)",
+   "precio": 49.0,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "codigo": "106236"
+  },
+  {
+   "nombre": "Riel para gaveta blanco de 12″ (par)",
+   "precio": 16.0,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "marca": "Soprano",
+   "codigo": "27223"
+  },
+  {
+   "nombre": "Riel para gaveta blanco de 16″ (par)",
+   "precio": 25.0,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "codigo": "13010"
+  },
+  {
+   "nombre": "Riel para gaveta de 14″",
+   "precio": 30.0,
+   "unidad": "pza",
+   "categoria": "Correderas y rieles",
+   "codigo": "93028",
+   "nota": "Dice «pieza»; no aclara si es un riel o el par"
+  },
+  {
+   "nombre": "Riel para gaveta zincado de 450 mm, cierre suave (par)",
+   "precio": 70.0,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "codigo": "163570",
+   "nota": "Extensión completa, 35 kg"
+  },
+  {
+   "nombre": "Riel para gaveta zincado de 500 mm, cierre suave (par)",
+   "precio": 75.0,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "codigo": "163571",
+   "nota": "Extensión completa"
+  },
+  {
+   "nombre": "Riel para gaveta zincado de 500 mm, apertura a presión (par)",
+   "precio": 85.0,
+   "unidad": "par",
+   "categoria": "Correderas y rieles",
+   "codigo": "163576",
+   "nota": "Extensión completa, 35 kg"
+  },
+  {
+   "nombre": "Tornillo para madera cabeza plana zinc de 5 × 5/8″",
+   "precio": 0.25,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "codigo": "38632"
+  },
+  {
+   "nombre": "Tornillo para madera cabeza plana zinc de 6 × 1″",
+   "precio": 0.35,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "codigo": "38638"
+  },
+  {
+   "nombre": "Tornillo para madera cabeza plana zinc de 10 × 1″",
+   "precio": 0.25,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "codigo": "38651"
+  },
+  {
+   "nombre": "Tornillo para madera cabeza plana zinc de 12 × 2 1/2″",
+   "precio": 1.5,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "codigo": "38660"
+  },
+  {
+   "nombre": "Tornillo para madera cabeza plana zinc de 12 × 3 1/2″",
+   "precio": 3.5,
+   "unidad": "pza",
+   "categoria": "Tornillos para madera",
+   "codigo": "38662"
+  },
+  {
+   "nombre": "Bisagra común de 2 1/2″ (par)",
+   "precio": 5.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "marca": "Induma",
+   "codigo": "37492",
+   "nota": "Estaba en oferta al consultar (Q4.25)"
+  },
+  {
+   "nombre": "Bisagra cromada de 3 × 3″ (par)",
+   "precio": 30.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "marca": "National Hardware",
+   "codigo": "1862"
+  },
+  {
+   "nombre": "Bisagra tipo T de 5″",
+   "precio": 18.0,
+   "unidad": "pza",
+   "categoria": "Bisagras",
+   "marca": "Amig",
+   "codigo": "61732",
+   "nota": "Estaba en oferta al consultar (Q14.40)"
+  },
+  {
+   "nombre": "Bisagra dorada doble acción de 4″ (par)",
+   "precio": 75.0,
+   "unidad": "par",
+   "cantidad": 2,
+   "categoria": "Bisagras",
+   "codigo": "64065"
+  },
+  {
+   "nombre": "Soporte para repisa (bandeja) de 7 mm niquelado",
+   "precio": 1.5,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "marca": "Häfele",
+   "codigo": "18291",
+   "nota": "Sirve para repisas ajustables dentro del mueble"
+  },
+  {
+   "nombre": "Ménsula blanca de 8 × 10″",
+   "precio": 15.0,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "marca": "Stanley",
+   "codigo": "23116",
+   "nota": "Estaba en oferta al consultar (Q12)"
+  },
+  {
+   "nombre": "Ménsula gris de 8 × 10″",
+   "precio": 12.0,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "marca": "Stanley",
+   "codigo": "5915"
+  },
+  {
+   "nombre": "Ménsula negra epoxy de 200 × 150 mm",
+   "precio": 28.0,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "marca": "Amig",
+   "codigo": "165566"
+  },
+  {
+   "nombre": "Soporte oculto para repisa de 190 mm",
+   "precio": 12.0,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "marca": "Amig",
+   "codigo": "110011"
+  },
+  {
+   "nombre": "Ménsula decorativa latonada de 6 × 5″",
+   "precio": 25.0,
+   "unidad": "pza",
+   "categoria": "Soportes de repisa",
+   "marca": "Amig",
+   "codigo": "23129"
+  },
+  {
+   "nombre": "Escuadra negra para repisa de 3 × 4″",
+   "precio": 4.0,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones"
+  },
+  {
+   "nombre": "Escuadra negra para repisa de 4 × 5″",
+   "precio": 5.0,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones"
+  },
+  {
+   "nombre": "Escuadra negra para repisa de 6 × 8″",
+   "precio": 9.0,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones"
+  },
+  {
+   "nombre": "Escuadra negra para repisa de 8 × 10″",
+   "precio": 13.0,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones",
+   "codigo": "109919"
+  },
+  {
+   "nombre": "Escuadra negra para repisa de 10 × 12″",
+   "precio": 22.0,
+   "unidad": "pza",
+   "categoria": "Escuadras y uniones",
+   "codigo": "109920",
+   "nota": "Estaba en oferta al consultar (Q12.10)"
+  },
+  {
+   "nombre": "Sellador de poliuretano de 300 ml blanco",
+   "precio": 72.0,
+   "unidad": "pza",
+   "categoria": "Silicón y selladores",
+   "marca": "Fester",
+   "codigo": "419642"
+  },
+  {
+   "nombre": "Espuma de poliuretano de 500 ml",
+   "precio": 75.0,
+   "unidad": "pza",
+   "categoria": "Espuma de poliuretano",
+   "marca": "Evans",
+   "codigo": "451637",
+   "nota": "Estaba en oferta al consultar (Q60)"
+  },
+  {
+   "nombre": "Espuma de poliuretano de 750 ml",
+   "precio": 99.0,
+   "unidad": "pza",
+   "categoria": "Espuma de poliuretano",
+   "marca": "Evans",
+   "codigo": "451636"
+  }
+ ]
+}
