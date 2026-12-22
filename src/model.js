@@ -200,13 +200,14 @@ function ensureShape(st){
       o.n=typeof o.n==="string"?o.n.trim().slice(0,24):"";if(!o.n)delete o.n;
       if(o.t==="gra"&&typeof o.ns==="number"&&o.ns>=2&&o.ns<=60)o.ns=Math.round(o.ns);else delete o.ns;
       if((o.t==="gra"||(UD[o.t]&&UD[o.t].despiece))&&o.fl)o.fl=1;else delete o.fl;
+      if(okN(o.ht)&&o.ht>=.005&&o.ht<=6)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;      // alto del mueble (m); az: a qué altura del piso va colgado (m)
+      if(okN(o.az)&&o.az>=0&&o.az<=6)o.az=Math.round(o.az*100)/100;else delete o.az;
       if(UD[o.t]){
-        if(okN(o.ht)&&o.ht>=.005&&o.ht<=6)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;
         var pvc=simCleanPv(o.pv,UD[o.t]);if(pvc)o.pv=pvc;else delete o.pv;
         var mmc=simCleanMm(o.mm,UD[o.t]),pmc=simCleanPm(o.pm,UD[o.t]);
         if(mmc)o.mm=mmc;else delete o.mm;
         if(pmc)o.pm=pmc;else delete o.pm;
-      }else{delete o.ht;delete o.pv;delete o.mm;delete o.pm}
+      }else{delete o.pv;delete o.mm;delete o.pm}
     });
     if(!st.objs.length)delete st.objs;
   }

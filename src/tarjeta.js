@@ -34,6 +34,7 @@ function tjPage(c){
   }
   if(tn==="BUTTON"){
     if(/^Altura normal/.test(t))return"h";
+    if(/^Ver pared/.test(t))return sel&&sel.kind==="sym"?"h":"m";               // en una pieza va con su altura; en las demás, en la primera página
     if(/^(Luces que prende|Su interruptor|Circuito|Edificio aparte)/.test(t))return"r";
     if(/Girar/.test(t))return"v";
     if(/^(Enderezar|Calibrar|Medir|Ajustar el dibujo|Escalones solos|Gira desde)/.test(t))return"m";

@@ -776,7 +776,7 @@ function mkNum(val,cb,label,kind){
   i.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();i.blur()}});
   return i;
 }
-var MKB_TK={Duplicar:"duplicar",Agrupar:"agrupar",Desagrupar:"desagrupar"};      // botones de las tarjetas del plano que también tienen tecla
+var MKB_TK={"Ver pared":"vistapared",Duplicar:"duplicar",Agrupar:"agrupar",Desagrupar:"desagrupar"};      // botones de las tarjetas del plano que también tienen tecla
 function mkBtn(txt,cls,fn,label){
   var b=h("button",{type:"button",class:"bt"+(cls?" "+cls:""),text:txt});if(label)b.setAttribute("aria-label",label);
   if(!sdOpen&&MKB_TK[txt]&&tkSuf(MKB_TK[txt]))b.title=txt+tkSuf(MKB_TK[txt]);      // la burbuja con su tecla (en el diseñador de símbolos las teclas del plano no valen)
@@ -971,6 +971,7 @@ function renderInspBase(){
     else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
     if(o.on!==0&&circKind(o.t)&&recResult().ok)box.appendChild(mkBtn("Circuito","",function(){openCirc({ids:[o.id]})},"Ver el circuito de esta pieza y pasarla a otro"));
     hshBtn(box);
+    box.appendChild(mkBtn("Ver pared","",function(){alzFromSel()},"Ver esta pieza en su pared, de frente, con su altura"));
     box.appendChild(mkBtn("Duplicar","",dupSel));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -986,6 +987,7 @@ function renderInspBase(){
     box.appendChild(h("label",{class:"f"},["Largo ("+unAb()+")",inspRefs.wlen]));
     box.appendChild(h("label",{class:"f"},[(vv.horiz?"Desde la izquierda (":"Desde arriba (")+unAb()+")",inspRefs.wfrom]));
     winInsp(box,o);
+    box.appendChild(mkBtn("Ver pared","",function(){var c=selObj();if(c)alzOpen(c.w,null,{k:"win",id:c.id})},"Ver la pared de esta abertura de frente, con las alturas"));
     box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer otra igual en esta pared"));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
@@ -1007,6 +1009,7 @@ function renderInspBase(){
     }
     var cb=mkTog("Calibrar",!!calib,function(){calib=!calib;renderInsp()},"Calibrar: escribir cuánto mide en realidad esta pared","");
     box.appendChild(cb);
+    if(!calib)box.appendChild(mkBtn("Ver pared","",function(){var c=selObj();if(c)alzOpen(c.id)},"Ver esta pared de frente, por dentro y por fuera, con las alturas de todo"));
     if(!calib)box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de esta pared con sus puertas y ventanas"));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));

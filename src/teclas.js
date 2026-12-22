@@ -50,6 +50,7 @@ var TK_LISTA=[
     [["c-a"],"Ctrl + A","Elegir todo lo que no esté bloqueado",["f","todo"]],
     [["c-g"],"Ctrl + G","Agrupar",["f","agrupar"]],
     [["c-S-g"],"Ctrl + Mayús + G","Desagrupar",["f","desagrupar"]],
+    [["S-v"],"Mayús + V","Ver de frente la pared elegida (o la de la puerta, ventana o pieza elegida): por dentro y por fuera, con las alturas",["f","vistapared"]],
     [[],"Ctrl + Z","Deshacer",null],
     [[],"Ctrl + Y","Rehacer (también Ctrl + Mayús + Z)",null]
   ]],
@@ -149,6 +150,7 @@ function tkFn(n){
       break;
     case"todo":msAll();break;
     case"agrupar":msGroup();break;
+    case"vistapared":alzFromSel();break;
     case"desagrupar":if(ms)msUngroup();else toast("Elige las piezas que quieres desagrupar");break;
     case"zoom+":tkZoom(1,0);break;
     case"zoom-":tkZoom(-1,0);break;

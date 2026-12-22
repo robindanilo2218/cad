@@ -243,7 +243,7 @@ function objSetType(o,t){
   if(Math.abs(o.w-a.w*S.ppm)<1.5&&Math.abs(o.h-a.h*S.ppm)<1.5){o.w=r1(b.w*S.ppm);o.h=r1(b.h*S.ppm)}
   o.t=t;
   if(t!=="gra"){delete o.ns;delete o.fl}
-  delete o.ht;delete o.pv;
+  delete o.ht;delete o.pv;delete o.az;
   if(UD[t])simPlan(t);
 }
 
@@ -333,6 +333,7 @@ function objInsp(box,o){
   }
   box.appendChild(rotBtn());
   hshBtn(box);
+  box.appendChild(mkBtn("Ver pared","",function(){alzFromSel()},"Ver este mueble en su pared, de frente, con su altura"));
   box.appendChild(mkBtn("Duplicar","",dupSel));
   box.appendChild(adjToggle());
   box.appendChild(mkBtn("Borrar","red",deleteSel));
