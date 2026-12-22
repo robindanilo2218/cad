@@ -415,11 +415,14 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 ## Ya hecho: ver una pared de frente
 
 - «Ver pared» en la tarjeta de la pared, de la abertura, de la pieza y del mueble (y Mayús + V) abre `src/alzado.js`: la pared de frente, por dentro o por fuera, en 2D recto o isométrica
+- También en el engranaje «Pantalla» (`src/dock.js`); sin nada elegido entra en el modo «toca la pared» (`alignMode.pared`, mismo mecanismo que alinear: Esc, Atrás y «Cancelar» lo cierran)
+- «Tubos»: bajadas del tubo (del techo o del piso) hasta cada caja, del color del circuito, con sus metros; salen de `recResult()` (circuitos del recorrido) y siguen la altura de la pieza mientras se arrastra
 - Regla de alturas, techo del cuarto, persona de 1.70 m y guías (tomas, interruptores, tablero, mesón, puerta) con la altura de cada pieza escrita
 - Se elige la pieza con un toque y se arrastra: arriba o abajo cambia su altura, a los lados la corre por la pared (un solo paso para Atrás y Adelante)
 - Muebles: altura del tope (`ht`) y, si cuelgan, del piso a su base (`az`); se guardan en el plano
 - En el celular acostado y en el ordenador el panel va al costado; en el celular, un dedo solo desplaza y las piezas se toman con intención
-- Pruebas: `tests/t_alzado.py` (72, sobre la casa de ejemplo)
+- Pruebas: `tests/t_alzado.py` (103, sobre la casa de ejemplo)
+- Falta: los tubos que van por la pared (horizontales) todavía no se dibujan en la vista; solo las bajadas
 
 ---
 

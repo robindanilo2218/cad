@@ -50,7 +50,7 @@ var TK_LISTA=[
     [["c-a"],"Ctrl + A","Elegir todo lo que no esté bloqueado",["f","todo"]],
     [["c-g"],"Ctrl + G","Agrupar",["f","agrupar"]],
     [["c-S-g"],"Ctrl + Mayús + G","Desagrupar",["f","desagrupar"]],
-    [["S-v"],"Mayús + V","Ver de frente la pared elegida (o la de la puerta, ventana o pieza elegida): por dentro y por fuera, con las alturas",["f","vistapared"]],
+    [["S-v"],"Mayús + V","Ver de frente la pared elegida (o la de la puerta, ventana o pieza elegida): por dentro y por fuera, con las alturas; sin nada elegido, toca la pared que quieres ver",["f","vistapared"]],
     [[],"Ctrl + Z","Deshacer",null],
     [[],"Ctrl + Y","Rehacer (también Ctrl + Mayús + Z)",null]
   ]],

@@ -150,12 +150,50 @@ with sync_playwright() as p:
     ok('y se vuelve a prender', alz(pg)['tg']['per'] == 1 and pg.evaluate("document.querySelectorAll('svg.alzsv [data-pk=per]').length") >= 1)
     cierra(pg)
     ok('Esc cierra la vista', alz(pg) is None and pg.evaluate("document.getElementById('sdg').hidden"))
+    # ---- de una pieza a su pared (para «Ver pared» sin elegir la pared): la más cercana; una pieza de pared lejos de toda pared no es de ninguna
+    c2 = cuarto(base); c2['syms'].append({'id': 'f1', 't': 't120', 'x': 300, 'y': 250, 'on': 1})
+    pg.evaluate("(s)=>window.__plano.load(s)", c2); pg.wait_for_timeout(250)
+    def pk(k, i): return pg.evaluate("([k,i])=>window.__plano.alzPickOf(k,i)", [k, i])
+    ok('un toma pegado a una pared elige esa pared', (pk('sym', 't1') or {}).get('wid') == 'w1', pk('sym', 't1'))
+    ok('una luz del techo elige la pared más cercana aunque esté lejos', (pk('sym', 'l1') or {}).get('wid') is not None, pk('sym', 'l1'))
+    ok('un toma a 1.5 m de toda pared no elige ninguna (entonces se pide tocar la pared)', pk('sym', 'f1') is None, pk('sym', 'f1'))
+    ok('una ventana elige su pared y se queda elegida', (pk('win', 'v1') or {}).get('wid') == 'w1' and pk('win', 'v1')['item'] == {'k': 'win', 'id': 'v1'}, pk('win', 'v1'))
+    ok('un mueble elige la pared más cercana', (pk('obj', 'o1') or {}).get('wid') in ('w1', 'w4'), pk('obj', 'o1'))
+    ok('lo que no existe no elige nada', pk('sym', 'nope') is None)
     ok('sin errores en la consola (cuarto)', not e.errs, e.errs[:3])
     e.close()
 
     # ================================================================ la casa de ejemplo
     e = Ed(p, mobile=True, w=390, h=844, croquis=False).open(1200)
     pg = e.pg
+
+    # ---- desde el engranaje «Pantalla»: «Ver pared»; sin nada elegido se toca la pared que se quiere ver
+    pg.wait_for_timeout(300)
+    PIDE = 'Toca la pared que quieres ver de frente'
+    def txt(): return pg.evaluate("document.body.innerText")
+    def engranaje():
+        pg.evaluate("window.__plano.dockLevel(2,'eng')"); pg.wait_for_timeout(250)
+        return pg.locator('#dockStrip .db', has_text='Ver pared')
+    ok('al entrar no hay nada elegido', e.st()['sel'] is None, e.st()['sel'])
+    bp = engranaje()
+    ok('el engranaje «Pantalla» trae «Ver pared»', bp.count() == 1, bp.count())
+    e.shot('alz_engranaje')
+    bp.first.click(); pg.wait_for_timeout(350)
+    ok('sin nada elegido pide tocar la pared y no abre nada todavía', alz(pg) is None and PIDE in txt(), txt()[:80])
+    e.shot('alz_pedir_pared')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
+    ok('Esc cancela el aviso', alz(pg) is None and PIDE not in txt())
+    pg.keyboard.press('Shift+V'); pg.wait_for_timeout(300)
+    ok('Mayús + V sin nada elegido pide lo mismo', alz(pg) is None and PIDE in txt())
+    pg.locator('#insp button', has_text='Cancelar').first.click(); pg.wait_for_timeout(250)
+    ok('«Cancelar» también lo cierra', PIDE not in txt())
+    S = e.S(); wq = [x for x in S['walls'] if x['id'] == 'w32'][0]; na = S['nodes'][wq['a']]; nb = S['nodes'][wq['b']]
+    engranaje().first.click(); pg.wait_for_timeout(350)
+    e.tap((na['x'] + nb['x']) / 2, (na['y'] + nb['y']) / 2); pg.wait_for_timeout(500)
+    a = alz(pg)
+    ok('tocar una pared en el plano abre su vista de frente', a is not None and a['wid'] == 'w32', a and a['wid'])
+    ok('y el aviso ya no está', PIDE not in txt())
+    cierra(pg)
     abre(pg, 'w32')
     a = alz(pg)
     ok('la pared w32 de la casa trae 3 aberturas, 4 piezas y 5 muebles', len(a['ops']) == 3 and len(a['sy']) == 4 and len(a['ob']) == 5, [len(a['ops']), len(a['sy']), len(a['ob'])])
@@ -184,6 +222,8 @@ with sync_playwright() as p:
     a2 = [s for s in alz(pg)['sy'] if s['id'] == sid][0]
     ok('arrastrarla medio metro hacia arriba la sube (~+0.5 m)', near(a2['z'], sw['z'] + .5, .1) and a2['own'], [sw['z'], a2['z']])
     ok('no se corrió a los lados', near(a2['x'], sw['x'], .03), [sw['x'], a2['x']])
+    Hc = alz(pg)['top'][0][1]
+    ok('al subirlo su bajada se acorta lo mismo (techo − altura)', a2['dr'] is not None and sw['dr'] is not None and near(a2['dr']['L'], Hc - a2['z'], .02) and near(a2['dr']['L'], sw['dr']['L'] - .5, .12), [sw['dr'], a2['dr'], Hc])
     ok('quedó guardado en el plano (altura propia) y como un solo paso de Atrás', altura(pg, sid)['own'] is not None and hist(pg) == h0 + 1, [altura(pg, sid), hist(pg), h0])
     pg.locator('#sdg button[aria-label^="Atrás"]').click(); pg.wait_for_timeout(300)
     a3 = [s for s in alz(pg)['sy'] if s['id'] == sid][0]
@@ -288,6 +328,54 @@ with sync_playwright() as p:
     a = alz(pg)
     ok('el botón de un mueble abre su pared con el mueble elegido', a is not None and a['sel'] == {'k': 'obj', 'id': oid}, a and [a['wid'], a['sel']])
     cierra(pg)
+
+    # ---- las bajadas de tubo: del techo (o del piso) hasta cada caja, del color de su circuito
+    abre(pg, 'w32')
+    a = alz(pg); Hc = a['top'][0][1]
+    sw = [s for s in a['sy'] if s['t'] == 'sw'][0]; sid = sw['id']
+    t1 = [s for s in a['sy'] if s['t'] == 't120'][0]
+    ok('el interruptor baja del techo: trae circuito, tablero y los metros (techo − altura)', sw['dr'] is not None and re.match(r'^C\d+$', sw['dr']['c']) is not None and bool(sw['dr']['pn']) and sw['dr']['up'] is False and near(sw['dr']['L'], Hc - sw['z'], .02), [sw['dr'], Hc, sw['z']])
+    ok('el toma también baja del techo, de otro circuito', t1['dr'] is not None and near(t1['dr']['L'], Hc - t1['z'], .02) and t1['dr']['c'] != sw['dr']['c'], t1['dr'])
+    sin = [s for s in a['sy'] if s['t'] in ('tv', 'dat')]
+    ok('las piezas que alimenta la pared (TV, datos) no tienen bajada', len(sin) == 2 and all(s['dr'] is None for s in sin), [(s['t'], s['dr']) for s in sin])
+    n = len([s for s in a['sy'] if s['dr']])
+    def q(sel): return pg.evaluate("(s)=>document.querySelectorAll(s).length", sel)
+    ok('en 2D recto hay una línea de bajada por cada pieza que baja', n == 2 and q('svg.alzsv [data-dr]') == n, [n, q('svg.alzsv [data-dr]')])
+    col = pg.evaluate(r"""(id)=>{const g=document.querySelector('svg.alzsv [data-dr="'+id+'"]');const l=g&&g.querySelector('[stroke]');return l?l.getAttribute('stroke'):null}""", sid)
+    ok('y es del color de su circuito', col == sw['dr']['col'], [col, sw['dr']['col']])
+    tx = pg.evaluate("[].map.call(document.querySelectorAll('svg.alzsv [data-drl]'),g=>g.textContent)")
+    ok('con Medidas prendidas cada una trae sus metros con la flecha ↓', len(tx) == n and all('↓' in t for t in tx), tx)
+    e.shot('alz_bajadas')
+    pg.locator('#sdg .alzpn button', has_text='Medidas').click(); pg.wait_for_timeout(250)
+    ok('sin «Medidas» la línea se queda y los metros se van', q('svg.alzsv [data-dr]') == n and q('svg.alzsv [data-drl]') == 0)
+    pg.locator('#sdg .alzpn button', has_text='Medidas').click(); pg.wait_for_timeout(250)
+    pg.locator('#sdg .alzpn button', has_text='Tubos').click(); pg.wait_for_timeout(250)
+    ok('«Tubos» se apaga: sin líneas ni metros de bajada', alz(pg)['tg']['tub'] == 0 and q('svg.alzsv [data-dr]') == 0 and q('svg.alzsv [data-drl]') == 0)
+    gd = json.loads(pg.evaluate("localStorage.getItem(Object.keys(localStorage).filter(k=>k.endsWith('-alz'))[0])"))
+    ok('se recuerda en este aparato', gd.get('tub') == 0, gd)
+    pg.locator('#sdg .alzpn button', has_text='Tubos').click(); pg.wait_for_timeout(250)
+    ok('y se vuelve a prender', alz(pg)['tg']['tub'] == 1 and q('svg.alzsv [data-dr]') == n)
+    pg.locator('#sdg .alzbar button', has_text='Isométrica').click(); pg.wait_for_timeout(350)
+    ok('en isométrica también se dibujan las bajadas', alz(pg)['v'] == 'iso' and q('svg.alzsv [data-dr]') == n, [alz(pg)['v'], q('svg.alzsv [data-dr]')])
+    e.shot('alz_bajadas_iso')
+    pg.locator('#sdg .alzbar button', has_text='2D recto').click(); pg.wait_for_timeout(350)
+    pg.evaluate("(id)=>window.__plano.alzSet('sel',{k:'sym',id:id})", sid); pg.evaluate("window.__plano.alzDraw()"); pg.evaluate("window.__plano.alzRender()"); pg.wait_for_timeout(300)
+    ct = pg.inner_text('#sdg .alzdr') if q('#sdg .alzdr') else ''
+    ok('con el interruptor elegido su tarjeta dice por dónde baja el tubo y de qué circuito', 'Baja del techo' in ct and sw['dr']['c'] in ct and sw['dr']['pn'] in ct, ct)
+    cierra(pg)
+    # con el tubo por el piso, el toma sube del piso y el interruptor sigue bajando del techo
+    S2 = e.S(); S2['par']['pt'] = 'p'
+    pg.evaluate("(s)=>window.__plano.load(s)", S2); pg.wait_for_timeout(300)
+    abre(pg, 'w32')
+    a = alz(pg); t1 = [s for s in a['sy'] if s['t'] == 't120'][0]; sw = [s for s in a['sy'] if s['t'] == 'sw'][0]
+    ok('con el tubo por el piso el toma sube del piso (↑) con su altura y el interruptor sigue bajando', t1['dr'] is not None and t1['dr']['up'] is True and near(t1['dr']['L'], t1['z'], .02) and sw['dr'] is not None and sw['dr']['up'] is False, [t1['dr'], t1['z'], sw['dr']])
+    ln = pg.evaluate(r"""(id)=>{const l=document.querySelector('svg.alzsv [data-dr="'+id+'"] line'),c=document.querySelector('svg.alzsv [data-dr="'+id+'"] circle');return l?{y1:+l.getAttribute('y1'),y2:+l.getAttribute('y2'),cy:+c.getAttribute('cy')}:null}""", t1['id'])
+    ok('y su línea arranca en el piso (abajo) y sube hasta el toma, con el punto en el piso', ln is not None and ln['y1'] > ln['y2'] and abs(ln['cy'] - ln['y1']) < .6, ln)
+    pg.evaluate("(id)=>window.__plano.alzSet('sel',{k:'sym',id:id})", t1['id']); pg.evaluate("window.__plano.alzDraw()"); pg.evaluate("window.__plano.alzRender()"); pg.wait_for_timeout(300)
+    ct = pg.inner_text('#sdg .alzdr') if q('#sdg .alzdr') else ''
+    ok('la tarjeta del toma dice «Sube del piso»', 'Sube del piso' in ct, ct)
+    cierra(pg)
+    ok('sin errores en la consola (casa: engranaje y bajadas)', not e.errs, e.errs[:3])
 
     # ---- pantalla ancha (o el teléfono acostado): el panel va al lado
     e.close()

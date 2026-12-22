@@ -914,11 +914,13 @@ Sitio previsto: **plano.crgm.systems**
 ## Ver una pared de frente
 
 - Elige una pared, una puerta, una ventana, una pieza o un mueble y toca «Ver pared» en su tarjeta (o presiona Mayús + V): se abre esa pared de frente, como un alzado
+- También está en el engranaje «Pantalla»: desliza la tira hasta «Ver pared». Si no hay nada elegido, el editor pide «Toca la pared que quieres ver de frente»: toca la pared (o una puerta, una ventana o una pieza que esté en ella) y se abre; Esc o «Cancelar» lo deja como estaba
 - Arriba eliges el lado, «Por dentro · Sala» (el cuarto desde donde se mira) o «Por fuera», y la vista, «2D recto» o «Isométrica» (en volumen, con «Girar» para ver otro lado)
 - Se dibuja con regla de alturas, el techo del cuarto, una persona de 1.70 m (se arrastra a un lado para compararla) y las puertas y ventanas con su alto y su antepecho
 - Tomas, interruptores, tableros y demás piezas salen con su altura; los muebles de piso, con la altura de su tope; los colgados (aéreos, panel de TV), del piso a su base
 - «Guías» marca las alturas de siempre: tomas, interruptores y tablero (las de Ajustes), el mesón a 0.90 m y la puerta a 2.10 m; «Medidas» escribe la altura de cada pieza
 - «Muebles» elige cuáles se ven: «Pegados» (hasta 0.90 m de la pared), «Cerca» (hasta 2.50 m) o «Todo»
+- «Tubos» dibuja la bajada del tubo: una línea punteada del techo (o del piso, si el tubo va por el piso) hasta cada caja, del color de su circuito y, con «Medidas», con los metros («↓ 1.24 m»); la tarjeta de la pieza dice «Baja del techo … de tubo (circuito C2 · tablero TC1)». Las piezas que alimenta la pared (TV, datos) no llevan bajada
 - Abajo, el panel de la pieza elegida: Altura, «Desde la izquierda» y, en un mueble colgado, «Del piso a su base» (con «Altura normal» y «Sin colgar» para volver a lo de siempre); en puertas y ventanas, Alto, Antepecho y «Desde la izquierda»
 
 ---
@@ -932,7 +934,7 @@ Sitio previsto: **plano.crgm.systems**
 - Se acerca con dos dedos o con la rueda; + y − de a poco, 0 o Inicio muestra toda la pared; Esc sale
 - Acostado el teléfono, o en el ordenador, el panel se pone a un lado
 - La altura de un mueble se guarda en el plano (`ht` y, si cuelga, `az`) y los botones de la vista se recuerdan en este aparato
-- Pruebas: `tests/t_alzado.py` (72)
+- Pruebas: `tests/t_alzado.py` (103)
 
 ---
 

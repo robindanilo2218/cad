@@ -1,6 +1,6 @@
 /* ================= BARRA MÍNIMA (celular y ordenador): un engranaje y cinco categorías que se deslizan =================
    Abajo del plano queda una píldora chiquita y opaca con seis iconos: Eléctrico (un interruptor), Obra civil (ladrillos),
-   Plomería (una gota), Muebles (un sofá), Dibujo (un lápiz) y, aparte, el engranaje (zoom, ver todo, 0,0, cuadrícula, tamaño fijo, capas, hojas, cajetín, ajustes).
+   Plomería (una gota), Muebles (un sofá), Dibujo (un lápiz) y, aparte, el engranaje (zoom, ver todo, 0,0, cuadrícula, tamaño fijo, ver una pared de frente, capas, hojas, cajetín, ajustes).
    · Nivel 0: opaca. Nivel 1: se deslizó una vez hacia arriba y se ve fuerte. Nivel 2: se deslizó hacia arriba sobre uno de los
      iconos (o se tocó): arriba de la píldora sale su tira, con todo lo de esa categoría y nada de otra.
    · Hacia abajo baja todo; otra vez hacia abajo la esconde (queda la rayita de «Solo plano», que la saca de nuevo).
@@ -27,6 +27,7 @@ var DKI={
   cad:'<path d="M3 8v8M21 8v8M3 12h18"/><path d="M6 9.5L3 12l3 2.5M18 9.5L21 12l-3 2.5"/>',
   cap:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
   solo:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9h16M4 15h16"/>',
+  alz:'<rect x="3" y="4" width="18" height="16" rx="1.2"/><rect x="6" y="8" width="6" height="5" rx=".6"/><path d="M15 20v-5h3.5v5"/>',  /* la pared de frente: con su ventana y su puerta */
   sha:'<path d="M12 4v11M8 8l4-4 4 4M5 13v6h14v-6"/>',
   pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 15.5h6M9 19h3"/>',
   ver:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
@@ -161,7 +162,8 @@ function dkData(cat){
        dkA("Origen 0,0",dkDom("zHome"),function(){$("zHome").click()},{tk:"origen"}),
        dkA("Cuadrícula",dkDom("zGrid"),function(){$("zGrid").click()},{keep:1,on:function(){return $("zGrid").classList.contains("on")}}),
        dkA("Tam. fijo",dkDom("zLock"),function(){lockToggle()},{keep:1,on:function(){return sfOn()}}),
-       dkA("Solo plano",DKI.solo,function(){soloSet(true)})],
+       dkA("Solo plano",DKI.solo,function(){soloSet(true)}),
+       dkA("Ver pared",DKI.alz,function(){alzFromSel()},{tk:"vistapared"})],
       [dkA("Hojas",dkHojaIc(dkHojaN()),function(){openHojas()},{tk:"hojas"}),
        dkA("Cajetín",DKI.caj,function(){openCajetin()}),
        dkA("Foto fondo",DKI.fot,function(){openFondo()})],

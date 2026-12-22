@@ -10,7 +10,7 @@
    Ejes: x hacia la derecha de quien mira (el largo de la pared), z hacia arriba. En el isométrico, y = distancia a la cara de la pared:
    la pared va de 0 a su grueso, el cuarto está adelante (y < 0), como el frente de un mueble en el despiece. */
 var ALZ_KEY=KEY+"-alz";
-var ALZ={wid:null,sg:1,v:"2d",dp:.9,m:1,tg:{per:1,gui:1,med:1},sel:null,cam:null,cam2:null,px:null,ld:0,sc:null,sv:null,pn:null,ptr:null,dr:null,dis:null};
+var ALZ={wid:null,sg:1,v:"2d",dp:.9,m:1,tg:{per:1,gui:1,med:1,tub:1},sel:null,cam:null,cam2:null,px:null,ld:0,sc:null,sv:null,pn:null,ptr:null,dr:null,dis:null};
 /* hasta dónde llegan los muebles que se ven (distancia a la pared, en metros) */
 var ALZ_DPS=[[.9,"Pegados"],[2.5,"Cerca"],[99,"Todo"]];
 /* alto de siempre de los muebles que no traen el suyo (m); los símbolos propios y los módulos traen el alto en su definición */
@@ -32,11 +32,11 @@ function alzLoad(){
       if(r.v==="iso")ALZ.v="iso";
       if(r.dp===2.5||r.dp===99)ALZ.dp=r.dp;
       if(r.m===-1)ALZ.m=-1;
-      ["per","gui","med"].forEach(function(k){if(r[k]===0)ALZ.tg[k]=0});
+      ["per","gui","med","tub"].forEach(function(k){if(r[k]===0)ALZ.tg[k]=0});
     }
   }catch(_){}
 }
-function alzSave(){try{localStorage.setItem(ALZ_KEY,JSON.stringify({v:ALZ.v,dp:ALZ.dp,m:ALZ.m,per:ALZ.tg.per,gui:ALZ.tg.gui,med:ALZ.tg.med}))}catch(_){}}
+function alzSave(){try{localStorage.setItem(ALZ_KEY,JSON.stringify({v:ALZ.v,dp:ALZ.dp,m:ALZ.m,per:ALZ.tg.per,gui:ALZ.tg.gui,med:ALZ.tg.med,tub:ALZ.tg.tub}))}catch(_){}}
 
 /* ---------- alturas de los muebles ---------- */
 /* ¿es un módulo colgado (aéreo, botiquín, panel…)? devuelve su id de plantilla o null */
@@ -127,6 +127,31 @@ function alzHAt(sc,x){
 function alzSymWH(s){
   return ALZ_SYM[s.t]||[.12,.12];
 }
+/* la bajada de tubo de una caja, según el recorrido: de dónde viene (techo o piso), de qué circuito y de qué color. Los metros se sacan de la altura de ahora (así se mueven al arrastrar);
+   el recorrido solo dice si la caja tiene bajada: una que se alimenta por la pared no la tiene, y una que no está en ningún circuito tampoco */
+function alzDrop(s,R){
+  var n,c,pp=false,cs,up;
+  if(!R||!R.ok||s.on===0)return null;
+  if(s.t==="tab"){
+    cs=R.circuits.filter(function(q){return q.pid===s.id&&q.pd>.005});
+    if(!cs.length)return null;
+    return{up:!!(R.P&&R.P.piso&&cs[0].kind!=="luz"),c:"",col:cs[0].col,pn:cs[0].panel,lb:cs.length+(cs.length===1?" circuito":" circuitos")};
+  }
+  n=R.cOf[s.id];c=n?R.circuits[n-1]:null;if(!c)return null;
+  (c.ed||[]).forEach(function(e){if(!e.sh&&e.ln&&e.v&&e.v!=="t"&&e.b&&e.b.id===s.id)pp=true});
+  if(pp)return null;
+  up=!!(R.P&&R.P.piso&&c.kind!=="luz"&&recKind(s.t)!=="int");
+  return{up:up,c:c.name,col:c.col,pn:c.panel,lb:"circuito "+c.name+" · tablero "+c.panel};
+}
+/* de qué altura a qué altura va la línea de la bajada (m) y cuántos metros de tubo son; null si no hay bajada */
+function alzDropZ(sc,s){
+  var d=s.dr,zc,hh,c,L;
+  if(!d||s.unk)return null;
+  zc=s.tec&&!s.own?s.z-s.h/2:s.z;hh=Math.max(s.h,.06);
+  if(d.up){L=s.z;return L>.005&&zc-hh/2>.01?{za:0,zb:zc-hh/2,L:L}:null}
+  c=alzHAt(sc,s.x);L=c-s.z;
+  return L>.005&&c-(zc+hh/2)>.01?{za:c,zb:zc+hh/2,L:L}:null;
+}
 
 /* ---------- la pared con todo lo que se ve desde el lado sg ---------- */
 function alzScene(wid,sg){
@@ -156,6 +181,7 @@ function alzScene(wid,sg){
   });
   sc.ops.sort(function(a,b){return a.x0-b.x0});
   /* símbolos de pared (toma, interruptor, tablero…) y de techo (luces, cajas de paso) */
+  var Rr=null;try{Rr=recResult()}catch(_){Rr=null}
   walls=S.walls;
   S.syms.forEach(function(s){
     var f=alzFr(g,s.x,s.y),dd=f.d*sg,tec=symTecho(s.t),wh=alzSymWH(s),z,unk=false,best=null,bd=1e9,q,A,B,ok;
@@ -175,7 +201,7 @@ function alzScene(wid,sg){
     z=symAltura(s);
     if(z==null){z=1;unk=true}
     sc.sy.push({k:"sym",id:s.id,s:s,x:xv(f.s),z:z,w:wh[0],h:wh[1],tec:tec,own:typeof s.ah==="number",unk:unk,off:s.on===0,
-      ref:refs[s.id]||"",d:Math.max(0,dd-hw)/ppm,both:Math.abs(dd)<=hw,name:SYMNAME[s.t]||s.t});
+      ref:refs[s.id]||"",d:Math.max(0,dd-hw)/ppm,both:Math.abs(dd)<=hw,name:SYMNAME[s.t]||s.t,dr:alzDrop(s,Rr)});
   });
   /* muebles: los que están delante de esta pared, hasta la distancia elegida */
   S.objs.forEach(function(o){
@@ -265,8 +291,8 @@ function alzOpen(wid,sg,selItem){
   return true;
 }
 /* de lo que está elegido en el plano: su pared (una puerta o ventana, una pared, o la pared más cercana a una pieza o a un mueble) */
-function alzPick(){
-  var o=selObj(),k=sel&&sel.kind,best=null,bd=1e9,res,g,f;
+function alzPickOf(k,id){
+  var o=objOf(k,id),best=null,bd=1e9,g,f;
   if(!o)return null;
   if(k==="wall")return{wid:o.id};
   if(k==="win")return{wid:o.w,item:{k:"win",id:o.id}};
@@ -276,16 +302,34 @@ function alzPick(){
       q=distSeg(o.x,o.y,A.x,A.y,B.x,B.y).d;if(q<bd){bd=q;best=w}
     });
     if(!best)return null;
+    if(k==="sym"&&!symTecho(o.t)&&bd>cotaHalf()+.25*S.ppm)return null;       // una pieza de pared que está lejos de toda pared no es de ninguna
     g=wallGeom(best);f=alzFr(g,o.x,o.y);
     return{wid:best.id,sg:f.d>=0?1:-1,item:{k:k,id:o.id}};
   }
   return null;
 }
-/* el botón «Ver pared» y la tecla Mayús + V */
+function alzPick(){return sel?alzPickOf(sel.kind,sel.id):null}
+/* el botón «Ver pared» (en las tarjetas y en el engranaje «Pantalla») y la tecla Mayús + V: la pared de lo elegido; sin nada elegido, se toca la pared que se quiere ver */
 function alzFromSel(){
   var p=alzPick();
-  if(!p){toast("Elige una pared (o una puerta, ventana o pieza que esté en una pared) y vuelve a tocar «Ver pared»");return false}
-  return alzOpen(p.wid,p.sg,p.item);
+  if(p)return alzOpen(p.wid,p.sg,p.item);
+  alzEspera();
+  return false;
+}
+/* el modo «toca la pared»: el mismo de enlazar luces o alinear, así Esc y el botón atrás de siempre lo cancelan */
+function alzEspera(){
+  closeMenu();setTool("select");
+  alignMode={pared:1};renderInsp();render();
+}
+function alzPickInsp(box){
+  box.appendChild(h("div",{class:"alt",text:"Toca la pared que quieres ver de frente (o una puerta, una ventana o una pieza que esté en ella)."}));
+  box.appendChild(mkBtn("Cancelar","",function(){cancelAlign()}));
+}
+function alzApplyPick(p){
+  var hit=pickObj(p,true),q=hit?alzPickOf(hit.kind,hit.id):null;
+  if(!q){toast("Toca una pared, una puerta, una ventana o una pieza que esté en una pared");return}
+  cancelAlign();selectObj({kind:hit.kind,id:hit.id},true);
+  alzOpen(q.wid,q.sg,q.item);
 }
 
 /* ---------- mover y cambiar ---------- */
@@ -468,7 +512,7 @@ function alzOcc(){
 }
 function alzDraw2(sv,W,Hh,sc){
   var cam=ALZ.cam,k=cam.k,tg=ALZ.tg,sel=ALZ.sel,X=function(x){return cam.ox+x*k},Z=function(z){return cam.oy-z*k},y0=Z(0),
-      g=el(sv,"g",{}),df=el(sv,"defs",{}),pt,top=[],i,it,gi,sl2,sl=alzFind(sc,sel),per=tg.per,oc=alzOcc(),LB={sy:{},ob:{},gd:[]},
+      g=el(sv,"g",{}),df=el(sv,"defs",{}),pt,top=[],i,it,gi,sl2,sl=alzFind(sc,sel),per=tg.per,oc=alzOcc(),LB={sy:{},ob:{},gd:[],dr:{}},
       gds=tg.gui?alzGuides(sc):[],pcx=X(alzPx(sc,k)),tz=Z(sc.top[0].h),r,t,st,z;
   pt=el(df,"pattern",{id:"alzh",width:7,height:7,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"});
   el(pt,"line",{x1:0,y1:0,x2:0,y2:7,stroke:"#8f98ad","stroke-width":1.2});
@@ -502,6 +546,21 @@ function alzDraw2(sv,W,Hh,sc){
   sc.ops.forEach(function(op){var b=alzOpBox(sc,op,X,Z);blk.push([b.x0,b.yb,b.x1,b.ya])});
   sc.ob.forEach(function(ob){blk.push([X(ob.x0),Z(ob.az+ob.ht),X(ob.x1),Z(ob.az)])});
   function onShape(q){for(var m=0;m<blk.length;m++)if(q[0]<blk[m][2]&&q[2]>blk[m][0]&&q[1]<blk[m][3]&&q[3]>blk[m][1])return true;return false}
+  /* los metros de cada bajada, al lado de su línea: en el primer lugar libre, y primero sin tapar ninguna pieza */
+  if(tg.tub&&tg.med)[false,true].forEach(function(ok){sc.sy.forEach(function(s){
+    var e=alzDropZ(sc,s),ya,yb,y1,y2,cx,j,m,q,tt,y;
+    if(!e||LB.dr[s.id])return;
+    ya=Z(e.za);yb=Z(e.zb);y1=Math.min(ya,yb);y2=Math.max(ya,yb);if(y2-y1<26)return;
+    cx=X(s.x);tt=(e.up?"↑":"↓")+lenNumM(e.L);
+    for(j=0;j<7&&!LB.dr[s.id];j++){
+      y=ya+(yb-ya)*[.5,.36,.64,.22,.78,.1,.9][j]+4;
+      if(y-10<y1||y+3>y2)continue;
+      for(m=0;m<2&&!LB.dr[s.id];m++){
+        q=m?[cx-5,y,"end"]:[cx+5,y,"start"];r=oc.box(q[0],q[1],tt,10,q[2]);
+        if(r[0]>=48&&r[2]<=W-2&&(ok||!onShape(r))&&oc.put(r))LB.dr[s.id]=[q[0],q[1],q[2],tt];
+      }
+    }
+  })});
   /* cada guía busca dónde rotularse: primero con su número y sin tapar nada, luego solo el nombre, y al final solo el nombre aunque pase por encima de una pieza */
   [[true,false],[true,true],[false,true]].forEach(function(cd){
     gds.forEach(function(q,j){
@@ -521,6 +580,16 @@ function alzDraw2(sv,W,Hh,sc){
   /* la pared */
   alzPoly(g,[[X(0),y0]].concat(top).concat([[X(sc.L),y0]]),ALZ_C.wall,ALZ_C.wallS,1.6,{"pointer-events":"none"});
   alzLn(g,X(-.25),y0,X(sc.L+.25),y0,"#363d52",2.4);
+  /* las bajadas de tubo: del techo (o del piso) hasta cada caja, del color de su circuito; van debajo de todo porque el tubo está dentro de la pared */
+  if(tg.tub)sc.sy.forEach(function(s){
+    var e=alzDropZ(sc,s),ya,yb,cx,isS;
+    if(!e)return;
+    ya=Z(e.za);yb=Z(e.zb);if(Math.abs(yb-ya)<3)return;
+    cx=X(s.x);isS=sel&&sel.k==="sym"&&sel.id===s.id;
+    gi=el(g,"g",{"data-dr":s.id,"pointer-events":"none"});
+    alzLn(gi,cx,ya,cx,yb,s.dr.col,isS?2.6:1.7,"5 3");
+    el(gi,"circle",{cx:f1(cx),cy:f1(ya),r:isS?3.2:2.6,fill:s.dr.col});
+  });
   alzTx(g,X(0)+4,tz+14,"Techo "+lenNumM(sc.top[0].h),{an:"start",fs:10.5,col:ALZ_C.mut});
   if(sc.Hmax-sc.Hmin>.02)alzTx(g,X(sc.L)-4,Z(sc.top[sc.top.length-1].h)+14,lenNumM(sc.top[sc.top.length-1].h),{an:"end",fs:10.5,col:ALZ_C.mut});
   /* puertas y ventanas */
@@ -589,6 +658,11 @@ function alzDraw2(sv,W,Hh,sc){
     if(isSel)alzRect(gi,cx-pw/2-4,cy-ph/2-4,pw+8,ph+8,"none",ALZ_C.sel,2.4,{rx:4});
     if(q.ref||isSel&&s.ref)alzTx(gi,cx,cy-ph/2-6,s.ref,{fs:10.5,fw:700,col:ALZ_C.red});
     if(q.med)alzTx(gi,q.med[0],cy+4,q.med[2],{an:q.med[1],fs:10,col:ALZ_C.red,fw:700});
+  });
+  /* los metros de las bajadas, encima de todo */
+  if(tg.tub)sc.sy.forEach(function(s){
+    var q=LB.dr[s.id];
+    if(q)alzTx(el(g,"g",{"data-drl":s.id,"pointer-events":"none"}),q[0],q[1],q[3],{an:q[2],fs:10,col:s.dr.col,fw:700});
   });
   /* la persona */
   if(per)alzPerson(g,pcx,y0,k,1.7);
@@ -706,6 +780,15 @@ function alzDrawIso(sv,W,Hh,sc){
   for(i=0;i<top.length-1;i++)alzPoly(g,[Q(top[i].x,0,top[i].h),Q(top[i+1].x,0,top[i+1].h),Q(top[i+1].x,T,top[i+1].h),Q(top[i].x,T,top[i].h)],dzvShade(ALZ_C.wall,1.3),ALZ_C.wallS,1,{"pointer-events":"none"});
   var ex=m>0?L:0,eh=m>0?top[top.length-1].h:top[0].h;
   alzPoly(g,[Q(ex,0,0),Q(ex,T,0),Q(ex,T,eh),Q(ex,0,eh)],dzvShade(ALZ_C.wall,.82),ALZ_C.wallS,1.2,{"pointer-events":"none"});
+  /* las bajadas de tubo, pegadas a la cara de la pared (lo de adelante las tapa) */
+  if(ALZ.tg.tub)sc.sy.forEach(function(s){
+    var e=alzDropZ(sc,s),a,b,gd;
+    if(!e)return;
+    a=Q(s.x,-.012,e.za);b=Q(s.x,-.012,e.zb);
+    gd=el(g,"g",{"data-dr":s.id,"pointer-events":"none"});
+    alzLn(gd,a[0],a[1],b[0],b[1],s.dr.col,1.6,"4 3");
+    el(gd,"circle",{cx:f1(a[0]),cy:f1(a[1]),r:2.4,fill:s.dr.col});
+  });
   /* lo que está adelante: muebles, símbolos y la persona, del más lejano al más cercano */
   sc.ob.forEach(function(ob){
     var b={x1:ob.x0,x2:ob.x1,y1:-ob.d1,y2:-ob.d0,z1:ob.az,z2:ob.az+ob.ht};
@@ -757,13 +840,15 @@ function alzField(txt,inp){return sdField(txt,inp)}
 function alzNum(m,cb,label){return mkNum(lenNumM(m),function(n){cb(n);commit();alzRender()},label,"len")}
 /* la tarjeta de lo elegido: sus números, para escribirlos */
 function alzCard(box,sc,it){
-  var card=h("div",{class:"alzcard"}),gr=h("div",{class:"rgrid"}),acts=h("div",{class:"sdrow"}),a,txt;
+  var card=h("div",{class:"alzcard"}),gr=h("div",{class:"rgrid"}),acts=h("div",{class:"sdrow"}),a,txt,e,dtxt="";
   card.appendChild(h("div",{class:"alzct"},[h("b",{text:alzItemName(it)}),h("span",{text:alzItemSub(sc,it)})]));
   if(it.k==="sym"){
     a=it.s;
     gr.appendChild(alzField("Altura ("+unAb()+")",alzNum(it.z,function(n){if(n>6)toast("La altura va de 0 a "+lenTextM(6));symSetAltura(a,n)},"Altura de la pieza en "+unName())));
     gr.appendChild(alzField("Desde la izquierda ("+unAb()+")",alzNum(it.x,function(n){alzSymShift(a,sc,a.x,a.y,(clamp(n,0,sc.L)-it.x)*(ALZ.sg>0?1:-1)*sc.ppm)},"Distancia desde la esquina izquierda, en "+unName())));
     if(it.own)acts.appendChild(mkBtn("Altura normal","mini",function(){delete a.ah;commit();alzRender()},"Volver a la altura de siempre ("+lenTextM(symAlturaDefAt(a)||0)+")"));
+    e=alzDropZ(sc,it);
+    if(e)dtxt=(it.dr.up?"Sube del piso ":"Baja del techo ")+lenTextM(e.L)+" de tubo ("+it.dr.lb+")";
   }else if(it.k==="win"){
     a=it.v;
     gr.appendChild(alzField("Alto ("+unAb()+")",alzNum(it.al,function(n){winSetAl(a,n)},"Alto de la abertura en "+unName())));
@@ -779,6 +864,7 @@ function alzCard(box,sc,it){
     if(UD[a.t]&&UD[a.t].despiece)acts.appendChild(mkBtn("Despiece","mini",function(){var id=a.id;sdClose();sdOpenInst(id)},"Lista de cortes de este mueble"));
   }
   card.appendChild(gr);
+  if(dtxt)card.appendChild(h("div",{class:"fine alzdr",text:dtxt}));
   acts.appendChild(mkBtn("Elegir en el plano","mini",function(){var k=it.k,id=it.id;sdClose();setTool("select");selectObj({kind:k,id:id})},"Cerrar esta vista y dejarla elegida en el plano"));
   txt=h("div",{class:"fine",text:"Arrástrala hacia arriba o abajo para cambiar su altura, o a los lados para correrla por la pared."});
   if(it.k==="obj"&&!it.col)txt.textContent="Arrástralo a los lados para correrlo por la pared. Su alto se escribe aquí.";
@@ -807,6 +893,7 @@ function alzPanel(){
   r2.appendChild(mkTog("Persona",!!ALZ.tg.per,function(){ALZ.tg.per=ALZ.tg.per?0:1;alzSave();ALZ.cam=null;ALZ.cam2=null;alzRender()},"Mostrar una persona de 1.70 m para comparar"));
   r2.appendChild(mkTog("Guías",!!ALZ.tg.gui,function(){ALZ.tg.gui=ALZ.tg.gui?0:1;alzSave();alzRender()},"Líneas con las alturas de siempre: tomas, interruptores, mesón, puerta"));
   r2.appendChild(mkTog("Medidas",!!ALZ.tg.med,function(){ALZ.tg.med=ALZ.tg.med?0:1;alzSave();alzRender()},"Escribir la altura de cada pieza"));
+  r2.appendChild(mkTog("Tubos",!!ALZ.tg.tub,function(){ALZ.tg.tub=ALZ.tg.tub?0:1;alzSave();alzRender()},"Mostrar la bajada del tubo del techo (o del piso) a cada caja, del color de su circuito"));
   pn.appendChild(r2);
   if(sl)alzCard(pn,sc,sl);
   else pn.appendChild(h("div",{class:"fine",text:"Toca una pieza, una puerta o una ventana para ver su altura."}));

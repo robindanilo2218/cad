@@ -77,8 +77,8 @@ with sync_playwright() as p:
     labs = D()['strip']
     api("c=>window.__plano.dockLevel(2,c)", 'eng'); pg.wait_for_timeout(150)
     labs = [re.sub(r'^\|', '', x) for x in D()['strip']]
-    ok('el engranaje trae acercar, alejar, ver todo, origen, cuadrícula, tamaño fijo, solo plano, hojas, cajetín, foto, ajustes y ayuda',
-       all(any(w in l for l in labs) for w in ['Acercar', 'Alejar', 'Ver todo', 'Origen', 'Cuadrícula', 'Tam. fijo', 'Solo plano', 'Hojas', 'Cajetín', 'Foto', 'Ajustes', 'Cómo se usa']), labs)
+    ok('el engranaje trae acercar, alejar, ver todo, origen, cuadrícula, tamaño fijo, solo plano, ver pared, hojas, cajetín, foto, ajustes y ayuda',
+       all(any(w in l for l in labs) for w in ['Acercar', 'Alejar', 'Ver todo', 'Origen', 'Cuadrícula', 'Tam. fijo', 'Solo plano', 'Ver pared', 'Hojas', 'Cajetín', 'Foto', 'Ajustes', 'Cómo se usa']), labs)
     ok('«Capas» ya no está en el engranaje: vive solo arriba, junto a Hojas', not any('Capas' in l for l in labs), labs)
     ok('y los seis de la columna de antes salen primero, en el mismo orden de siempre (zoom, ver todo, 0,0, cuadrícula, candado)', [l.split('|')[0] for l in labs][:6] == ['Acercar', 'Alejar', 'Ver todo', 'Origen 0,0', 'Cuadrícula', 'Tam. fijo'], labs)
     ok('el engranaje ya no repite compartir, PDF ni versiones: eso está en «Guardar y abrir»', not any(w in l for l in labs for w in ['Compartir', 'PDF', 'Versiones']), labs)
