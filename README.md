@@ -50,6 +50,20 @@ Sitio previsto: **plano.crgm.systems**
 - «Probar con el ejemplo» te enseña el formato y trae doce muebles con despiece
 - Pruebas: `tests/t_facil_mod.py`
 
+## El archivo para la IA (cambiar o revisar tu plano)
+
+La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
+
+- Menú ⋯ › «Machote con IA» › «Tu plano → la IA»: escribes lo que quieres (o tocas «Revísalo», «Luces y tomas» o «Amuebla») y usas «Descargar archivo» o «Compartir»
+- Es un solo `.json` con las instrucciones, tu pedido y el plano en metros; cada pared, puerta, símbolo, mueble, tubo y texto lleva su `id`
+- Lo adjuntas a la IA que quieras y en el chat escribes «Sigue las instrucciones del archivo»
+- La IA contesta solo los cambios (`{"tipo":"cambios-plano","agregar","cambiar","borrar"}`); los pegas o los abres con «Abrir archivo»
+- Antes de tocar nada ves la lista de lo que se agrega, cambia y borra, con las notas de la IA y los avisos; «Aplicar cambios» lo pone y lo deja marcado, y «Deshacer» lo quita
+- Si la IA repite datos que no cambiaron, no se mueve nada; lo que no existe o cae fuera de la hoja se salta y se avisa
+- Con varias hojas van todas, y cada cambio va a la hoja que le toca
+- Algunos teléfonos no dejan compartir un `.json`: entonces «Compartir» manda el mismo contenido como `.txt`
+- Código: `src/iaarchivo.js`. Pruebas: `tests/t_iaarchivo.py`
+
 ---
 
 ## Armar un cuarto con sus puertas y ventanas

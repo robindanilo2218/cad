@@ -159,7 +159,7 @@ function openCompartir(){
     var tipos=[
       ["pdf","PDF del plano y la lista","Las hojas del plano y la lista de materiales, listas para imprimir."],
       ["lista","Lista de materiales (texto)","Para pegar en un mensaje: cantidades, tubo, cable y tablero."],
-      ["copia","Copia del plano","Todo tu plano en un archivo, para abrirlo en otro teléfono o dárselo a la IA."]];
+      ["copia","Copia del plano","Todo tu plano en un archivo, para abrirlo en otro teléfono. Para la IA usa «Machote con IA»."]];
     var grp=h("div",{role:"radiogroup","aria-label":"Qué quieres mandar"});
     tipos.forEach(function(t){
       var b=h("button",{type:"button",class:"cpo",role:"radio","aria-checked":opt===t[0]?"true":"false","data-o":t[0]},[h("b",{text:t[1]}),h("small",{text:t[2]})]);

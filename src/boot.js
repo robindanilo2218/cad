@@ -306,6 +306,8 @@ function boot(){
     openRec:openRec,
     facil:function(t){var r=planDesdeTexto(t);return r.st?{ok:1,plano:JSON.stringify(r.st),avisos:r.avisos,resumen:r.resumen}:{ok:0,err:r.err,errores:r.errores}},
     facilTexto:facilTexto,
+    iaTexto:iaArchivoTexto,
+    iaProbar:function(t){var x=iaLeer(t);if(!x)return{ok:0,no:1};var r=iaCambios(x);return r.st?{ok:1,plano:JSON.stringify(r.st),lineas:r.lineas,avisos:r.avisos,notas:r.notas,items:r.items}:{ok:0,err:r.err,avisos:r.avisos,notas:r.notas}},
     selMulti:function(k,keep){if(!keep)setTool("multi");selectMulti(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},
     msAdd:function(k){msAddItems(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},
     selOne:function(s){var a=s.split(":");setTool("select");selectObj({kind:a[0],id:a[1]})},

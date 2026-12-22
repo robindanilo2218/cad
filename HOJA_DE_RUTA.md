@@ -441,6 +441,7 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 - `src/alzmover.js`: arrastre en cuatro direcciones en «Desde arriba», imán con líneas guía, «Pegar», lo libre a cada lado, «Ancho» y «Fondo», y el espacio que pide cada mueble (`o.sp`, en metros)
 - Las medidas de uso común están en `ALZ_SP`; son para orientar, no una norma
+- El archivo para la IA (`src/iaarchivo.js`): el plano sale en un `.json` con instrucciones y pedido; la respuesta trae solo los cambios y se aplican con vista previa y «Deshacer». Sin IA ni API dentro de la app
 - El imán está en la vista de la pared y también en el plano (`src/muebiman.js`): al arrastrar y al poner un mueble
 
 ---

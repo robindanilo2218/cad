@@ -199,8 +199,9 @@ function fcMuebles(){
   add("h-calentador",["calentador de agua"]);add("h-medidor",["medidor de agua"]);
   FC_MUE=m;return m;
 }
-function fcLeer(o,tag,av){
-  var R={segs:[],rooms:[],ops:[],syms:[],txts:[],cotas:[],notas:[],objs:[],pipes:[],terr:[],nombre:"",inter:false,gr:.147},top=FC_TOP,k;
+/* rooms0: cuartos que el plano ya tiene (para poner filas de muebles en ellos al agregar a un plano) */
+function fcLeer(o,tag,av,rooms0){
+  var R={segs:[],rooms:rooms0?rooms0.slice():[],ops:[],syms:[],txts:[],cotas:[],notas:[],objs:[],pipes:[],terr:[],nombre:"",inter:false,gr:.147},top=FC_TOP,k;
   var md=fcSin(fcKey(o,"medidas")!=null?fcKey(o,"medidas"):top.medidas);
   R.inter=md==="interiores"||md==="interior"||md==="libres"||md==="adentro"||md==="cara a cara";
   var gv=fcLen(fcKey(o,"grueso")!=null?fcKey(o,"grueso"):top.grueso);
@@ -1060,18 +1061,25 @@ function facilFallo(lista){
 }
 function openFacil(){
   var d=$("dlg");d.textContent="";
-  var msg=h("p",{class:"msg"}),av=h("div",{class:"fcav"}),vista=h("textarea",{readonly:"readonly",class:"sm","aria-label":"Instrucciones para la IA"});
+  /* cada parte dice lo suyo junto a sus botones */
+  var msg=h("p",{class:"msg","data-m":"resp"}),msgA=h("p",{class:"msg","data-m":"plano"}),msgC=h("p",{class:"msg","data-m":"copiar"}),av=h("div",{class:"fcav"}),prev=h("div",{class:"fcav","data-ia":"prev"}),
+    vista=h("textarea",{readonly:"readonly",class:"sm","aria-label":"Instrucciones para la IA"});
   vista.hidden=true;
+  var ped=h("textarea",{class:"sm",placeholder:"¿Qué quieres que haga? Ej.: pon luces y tomas en la cocina","aria-label":"Qué le pides a la IA"});
+  ped.value=IA.pedido;ped.addEventListener("input",function(){IA.pedido=ped.value});
   var inp=h("textarea",{class:"sm",placeholder:"Pega aquí el JSON que te dio la IA","aria-label":"JSON que te dio la IA"});
-  function say(t,bad){msg.textContent=t;msg.className="msg"+(bad?" bad":"")}
-  function copiar(txt,ok,mostrar){
+  function dice(el,t,bad){el.textContent=t;el.className="msg"+(bad?" bad":"")}
+  function say(t,bad){dice(msg,t,bad)}
+  function sayA(t,bad){dice(msgA,t,bad)}
+  function copiar(txt,ok,mostrar,el){
+    el=el||msg;
     function fb(){
       var done=false;
       if(mostrar){vista.value=txt;vista.hidden=false;vista.focus();vista.select();try{vista.setSelectionRange(0,txt.length)}catch(_){}}
       try{done=document.execCommand("copy")}catch(_){}
-      say(done?ok:"Mantén presionado el texto de abajo y elige Copiar.",!done);
+      dice(el,done?ok:"Mantén presionado el texto de abajo y elige Copiar.",!done);
     }
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){say(ok)},fb);else fb();
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){dice(el,ok)},fb);else fb();
   }
   function pinta(lista,esError){
     av.textContent="";
@@ -1081,32 +1089,104 @@ function openFacil(){
     av.appendChild(ul);
     av.appendChild(h("div",{class:"acts l"},[mkBtn("Copiar esto para la IA","",function(){copiar(facilFallo(lista),"Copiado. Pégaselo a la IA para que lo corrija.")})]));
   }
+
+  /* ----- tu plano → la IA ----- */
+  var frase="Guardado. Adjúntalo en tu chat con la IA y escribe: «Sigue las instrucciones del archivo».";
+  var bBaja=mkBtn("Descargar archivo","on",function(){
+    saveFile(cpName("Plano para la IA","json"),iaArchivoTexto(IA.pedido),sayA,frase,"Aquí no se pueden guardar archivos. Usa «Compartir».");
+  });
+  var bComp=mkBtn("Compartir","",function(){
+    var txt=iaArchivoTexto(IA.pedido),f=null,p;
+    /* algunos teléfonos no dejan compartir .json: entonces va el mismo contenido como .txt */
+    [["json","application/json"],["txt","text/plain"]].forEach(function(q){
+      if(f)return;
+      try{var x=new File([txt],cpName("Plano para la IA",q[0]),{type:q[1]});if(cpFiles([x]))f=x}catch(_){}
+    });
+    if(!f){sayA("Este navegador no deja compartir archivos. Usa «Descargar archivo».",true);return}
+    try{p=navigator.share({files:[f],title:"Plano para la IA"})}catch(err){p=Promise.reject(err)}
+    Promise.resolve(p).then(function(){sayA("Listo. En el chat escribe: «Sigue las instrucciones del archivo».")},function(err){
+      if(!err||err.name!=="AbortError")sayA("No se pudo compartir. Usa «Descargar archivo».",true);
+    });
+  });
+  var chips=IA_IDEAS.map(function(q){return mkBtn(q[0],"",function(){ped.value=IA.pedido=q[1];sayA("")})});
+
+  /* ----- lo que devolvió la IA ----- */
+  function verCambios(x){
+    var r=iaCambios(x);
+    prev.textContent="";av.textContent="";say("");
+    function lista(t,l,cls){
+      if(!l||!l.length)return;
+      prev.appendChild(h("p",{class:"fine",text:t}));
+      var ul=h("ul",{class:cls||"fl"});l.slice(0,30).forEach(function(n){ul.appendChild(h("li",{text:n}))});
+      if(l.length>30)ul.appendChild(h("li",{text:"…y "+(l.length-30)+" más."}));
+      prev.appendChild(ul);
+    }
+    prev.appendChild(h("div",{class:"sec",text:r.st?"Esto va a cambiar en tu plano":"No se aplicó nada"}));
+    if(r.st)prev.appendChild(h("ul",{class:"fl n"},r.lineas.map(function(t){return h("li",{},[h("b",{text:t})])})));
+    else prev.appendChild(h("p",{class:"msg bad",text:r.err}));
+    lista("Notas de la IA:",r.notas,"fl n");
+    lista("Avisos (eso no se hizo):",r.avisos);
+    var acts=[];
+    if(r.st)acts.push(mkBtn("Aplicar cambios","on",function(){
+      d.hidden=true;iaAplicar(r);
+    }),mkBtn("Cancelar","",function(){prev.textContent="";say("No se cambió nada.")}));
+    if(r.avisos&&r.avisos.length)acts.push(mkBtn("Copiar esto para la IA","",function(){copiar(facilFallo(r.avisos),"Copiado. Pégaselo a la IA para que lo corrija.")}));
+    prev.appendChild(h("div",{class:"acts l"},acts));
+    try{prev.scrollIntoView({block:"nearest"})}catch(_){}
+  }
   function abrir(){
+    var x=iaLeer(inp.value);
+    if(x){verCambios(x);return}
+    prev.textContent="";
+    var t=inp.value.trim();
+    if(t&&t.indexOf("{")<0){say("Ahí no vienen cambios ni un plano: si la IA solo te contestó con texto, no hay nada que abrir.",true);return}
+    if(/"tipo"\s*:\s*"plano-para-ia"/.test(t)){say("Ese es el archivo que se le manda a la IA. Aquí va lo que ella te responde.",true);return}
     var r=planDesdeTexto(inp.value);
     if(!r.st){say(r.err,true);pinta(r.errores&&r.errores.length?r.errores:[r.err],true);return}
     FACIL.last={avisos:r.avisos||[]};
     d.hidden=true;
     replacePlan(r.st,"Machote abierto"+(r.resumen?": "+r.resumen:"")+(r.avisos&&r.avisos.length?" · "+r.avisos.length+(r.avisos.length===1?" aviso":" avisos")+" ("+(dockOn()?"Obra civil › Machote IA":"menú ⋯ › Machote con IA")+")":""));
   }
-  var bCopy=mkBtn("Copiar instrucciones","on",function(){copiar(facilTexto(),"Instrucciones copiadas. Pégalas en tu chat con la IA y manda la foto del plano.",true)});
+  var bCopy=mkBtn("Copiar instrucciones","",function(){copiar(facilTexto(),"Instrucciones copiadas. Pégalas en tu chat con la IA y manda la foto del plano.",true,msgC)});
+  var bAbre=mkBtn("Abrir plano","on",abrir);
+  /* el botón dice lo que va a pasar: un machote se abre como plano nuevo; unos cambios primero se muestran */
+  function mira(){var c=!!iaLeer(inp.value);bAbre.textContent=c?"Ver cambios":"Abrir plano";if(!c)prev.textContent="";return c}
+  inp.addEventListener("input",mira);
+  function poner(t){inp.value=t;if(mira()){say("");verCambios(iaLeer(t))}else say("Puesto. Toca «Abrir plano».")}
   var bPega=mkBtn("Pegar","",function(){
-    if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){inp.value=t;say("Pegado. Toca «Abrir plano».")},function(){say("Mantén presionado el recuadro y elige Pegar.",true)});
+    if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(poner,function(){say("Mantén presionado el recuadro y elige Pegar.",true)});
     else say("Mantén presionado el recuadro y elige Pegar.",true);
   });
-  var bEj=mkBtn("Probar con el ejemplo","",function(){inp.value=FACIL_EJEMPLO;say("Ejemplo puesto. Toca «Abrir plano».")});
-  var bAbre=mkBtn("Abrir plano","on",abrir);
+  var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt,.md","aria-label":"Archivo que te dio la IA"});
+  fi.hidden=true;
+  fi.addEventListener("change",function(){
+    var f=fi.files&&fi.files[0];if(!f)return;
+    if(f.size>700000){say("Ese archivo es demasiado grande.",true);return}
+    var rd=new FileReader();
+    rd.onload=function(){poner(String(rd.result||""));fi.value=""};
+    rd.onerror=function(){say("No se pudo leer el archivo.",true)};
+    rd.readAsText(f);
+  });
+  var bArch=mkBtn("Abrir archivo","",function(){fi.click()});
+  var bEj=mkBtn("Probar con el ejemplo","",function(){inp.value=FACIL_EJEMPLO;mira();say("Ejemplo puesto. Toca «Abrir plano».")});
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Machote con IA"}),
-    h("p",{text:"La IA arma el plano en un JSON y aquí lo abres. Todo se hace en tu aparato, sin servidor."}),
-    h("div",{class:"sec",text:"1 · Instrucciones para la IA"}),
-    h("p",{class:"fine",text:"Cópialas y pégalas en tu chat con la IA, junto con la foto del plano. Traen el formato en metros y un ejemplo."}),
+    h("p",{text:"La app no usa IA ni internet: tú le pasas un archivo a la IA que quieras y traes lo que te responda."}),
+    h("div",{class:"sec",text:"Tu plano → la IA (cambiarlo o revisarlo)"}),
+    ped,
+    h("div",{class:"acts l"},chips),
+    h("div",{class:"acts l"},[bBaja,bComp]),
+    h("p",{class:"fine",text:"Es un solo .json con las instrucciones, tu pedido y el plano. Adjúntalo y escribe: «Sigue las instrucciones del archivo»."}),
+    msgA,
+    h("div",{class:"sec",text:"Plano nuevo desde una foto · Instrucciones para la IA"}),
+    h("p",{class:"fine",text:"Cópialas y pégalas en el chat con la foto o el PDF del plano."}),
     h("div",{class:"acts l"},[bCopy]),
-    vista,
-    h("div",{class:"sec",text:"2 · Lo que te devolvió la IA"}),
+    msgC,vista,
+    h("div",{class:"sec",text:"Lo que te devolvió la IA"}),
     inp,
-    h("div",{class:"acts l"},[bPega,bEj,bAbre]),
-    h("p",{class:"fine",text:"Sirve con o sin el bloque de código. Se abre como plano nuevo; antes se guarda el de ahora y puedes tocar Deshacer."}),
-    msg,av,
+    h("div",{class:"acts l"},[bPega,bArch,bAbre,bEj]),fi,
+    h("p",{class:"fine",text:"Los cambios se muestran antes de aplicarlos. Un plano nuevo se abre aparte y el de ahora se guarda. En los dos casos puedes tocar Deshacer."}),
+    msg,prev,av,
     h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])
   ]));
   if(FACIL.last&&FACIL.last.avisos&&FACIL.last.avisos.length)pinta(FACIL.last.avisos,false);
