@@ -942,7 +942,7 @@ Sitio previsto: **plano.crgm.systems**
 - Se acerca con dos dedos o con la rueda; + y − de a poco, 0 o Inicio muestra toda la pared; Esc sale
 - Acostado el teléfono, o en el ordenador, el panel se pone a un lado
 - La altura de un mueble se guarda en el plano (`ht` y, si cuelga, `az`) y los botones de la vista se recuerdan en este aparato
-- Pruebas: `tests/t_alzado.py` (132)
+- Pruebas: `tests/t_alzado.py` (167)
 
 ---
 
@@ -954,6 +954,31 @@ Sitio previsto: **plano.crgm.systems**
 - «Visto desde arriba» (solo en «2D recto», botón «Desde arriba»): una franja bajo la pared con la huella de cada mueble, su fondo y las puertas y ventanas; los colgados van punteados. Se toca o se arrastra ahí mismo para correr el mueble de lado
 - La tarjeta del mueble tiene «Frente» (el dibujo de frente con sus medidas y las puertas puestas) y «Despiece»; con ← se vuelve a la pared
 - Quedan como caja: «Mueble» genérico, los dibujados sin despiece y los que están en un ángulo raro respecto a la pared
+
+---
+
+## Mover y pegar un mueble en la pared
+
+- En «Desde arriba» arrastra el mueble a donde quieras: de lado, hacia la pared o hacia afuera. En el dibujo de frente se corre de lado (y, si va colgado, sube o baja)
+- Tiene imán: cerca de otro mueble, de una pared o de una puerta se le pega solo; una línea punteada muestra dónde, y una raya verde dónde quedó pegado
+- En la tarjeta, «Mover» (← →, «A la pared», «Hacia afuera», la cantidad que escribas) y «Pegar» (izquierda, derecha, pared) de un toque; en la computadora, Mayús + flechas
+- El elegido no desaparece aunque lo alejes más de lo que muestra «Pegados»; cada arrastre es un paso de Atrás
+
+---
+
+## Cuánto ocupa y cuánto queda libre
+
+- La tarjeta dice «ocupa ancho × fondo» y «Libre»: cuánto hay a la izquierda, a la derecha, al frente y atrás; en rojo si se encima o tapa el paso de una puerta
+- «Ancho» y «Fondo» se escriben ahí mismo: el lado que está pegado no se mueve
+- Arriba de la franja: cuánto ocupan los muebles arrimados y cuánta pared queda libre
+
+---
+
+## El espacio que pide cada mueble
+
+- Cada mueble trae el espacio que conviene dejarle según lo que es (inodoro, ducha, estufa, refri, lavadora, cama, gabinetes…): se ve sombreado en la franja y, si falta, sale en rojo con un aviso
+- Son medidas de uso común para orientarte, no una norma: en «Espacio que pide» las cambias por lado o vuelves a «Como viene»
+- «Pegar» deja ese espacio solo; el imán se detiene ahí o pegado, según dónde lo sueltes. Entre estufa y refri pide 15 cm por el calor
 
 ---
 

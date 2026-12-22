@@ -495,6 +495,125 @@ with sync_playwright() as p:
     ok('todas las piezas sueltas se dibujan con su forma, menos «Mueble»', len(np_) == len(tipos) and sin == ['mue'], [len(np_), sin])
     ok('sin errores en la consola (muebles en la pared)', not e.errs, e.errs[:3])
 
+    # ================================================================ mover en cuatro direcciones, pegar y el espacio de cada mueble
+    e.close()
+    e = Ed(p, mobile=True, w=390, h=844, croquis=False).open(900)
+    pg = e.pg
+    pg.evaluate("window.__plano.blank()"); pg.wait_for_timeout(150)
+    base = e.S()
+    S = cuarto(base); S['syms'] = []; S['wins'] = []
+    S['objs'] = [{'id': 'a', 't': 'mue', 'x': 200, 'y': 136, 'w': 60, 'h': 60}, {'id': 'b', 't': 'mue', 'x': 330, 'y': 136, 'w': 50, 'h': 60}]
+    pg.evaluate("(s)=>window.__plano.load(s)", S); pg.wait_for_timeout(300)
+    abre(pg, 'w1', 1)
+    def elige(i):
+        pg.evaluate("(i)=>window.__plano.alzSet('sel',{k:'obj',id:i})", i); pg.evaluate("window.__plano.alzRender()"); pg.wait_for_timeout(350)
+    def ob(i): return [o for o in alz(pg)['ob'] if o['id'] == i][0]
+    def huella(i):
+        r = pg.evaluate("(i)=>{const r=document.querySelector('svg.alzsv g[data-plan][data-id=\"'+i+'\"] polygon').getBoundingClientRect();return[r.left,r.top,r.width,r.height]}", i)
+        return r[0] + r[2] / 2, r[1] + r[3] * .6
+    def arrastra(i, dx, dd, pt='touch'):              # dx, dd en metros: a lo largo y hacia afuera
+        k = alz(pg)['cam']['k']; x, y = huella(i)
+        gesto(pg, x, y, x + dx * k, y + dd * k, pt=pt); pg.wait_for_timeout(250)
+    def libre(): return pg.inner_text('#sdg .alzlibre').replace('\n', ' ')
+    def pide(t): return pg.locator('#sdg details.alzsp label.rf', has_text=t).locator('input')
+    def pega(t): pg.locator('#sdg .alzpg button', has_text=t).click(); pg.wait_for_timeout(350)
+    def atras(): pg.locator('#sdg button[aria-label^="Atrás"]').click(); pg.wait_for_timeout(300)
+
+    elige('b')
+    ok('arriba de la franja: cuánto ocupan los muebles y cuánto queda libre en la pared', 'muebles 1.1 · libre 2.78' in pg.inner_html('svg.alzsv'), re.findall(r'muebles [^<]*', pg.inner_html('svg.alzsv')))
+    ok('la tarjeta del mueble dice cuánto ocupa de verdad', 'ocupa 0.5 m × 0.6 m' in pg.inner_text('#sdg .alzct'), pg.inner_text('#sdg .alzct'))
+    ok('y lo libre a cada lado: 75 cm hasta el vecino, 139 hasta la pared', 'izq. 0.75' in libre() and 'der. 1.39' in libre(), libre())
+    h0 = hi(pg)
+    arrastra('b', -.72, 0)
+    ok('arrastrar en «Desde arriba» hasta casi tocar al vecino lo deja pegado (imán)', near(ob('b')['x0'], 1.3, .002) and near(ob('b')['d0'], 0, .002) and hi(pg) == h0 + 1, [ob('b')['x0'], ob('b')['d0'], hi(pg), h0])
+    ok('«Libre» izq. 0 y la raya verde de pegado', 'izq. 0 ' in libre() + ' ' and pg.locator('svg.alzsv line[stroke="#1f9d55"]').count() >= 1, libre())
+    arrastra('b', 0, .5)
+    ok('hacia abajo en la franja lo aleja de la pared sin correrlo de lado', near(ob('b')['d0'], .5, .03) and near(ob('b')['x0'], 1.3, .002), [ob('b')['d0'], ob('b')['x0']])
+    arrastra('b', 0, -.45)
+    ok('y al volver cerca de la pared se pega a ella', near(ob('b')['d0'], 0, .002), ob('b')['d0'])
+    arrastra('b', .4, 1.0)
+    ok('aunque quede a más de 90 cm (filtro «Pegados») el elegido no desaparece', alz(pg)['sel'] == {'k': 'obj', 'id': 'b'} and ob('b')['d0'] > .9, ob('b'))
+    ok('y la franja se acomoda para que se vea entera', pg.evaluate("(()=>{const s=document.querySelector('svg.alzsv').getBoundingClientRect();return [...document.querySelectorAll('svg.alzsv g[data-plan] polygon')].every(p=>p.getBoundingClientRect().bottom<=s.bottom+.5)})()"))
+    arrastra('b', 0, -3)
+    ok('no se mete en la pared', near(ob('b')['d0'], 0, .002), ob('b')['d0'])
+    arrastra('b', 3.94 - .03 - ob('b')['x1'], 0)
+    ok('a la derecha se para y se pega en la cara de la pared de al lado (no en la esquina de afuera)', near(ob('b')['x1'], 3.94, .002), ob('b')['x1'])
+    ok('y lo dice: der. 0', 'der. 0 ' in libre() + ' ', libre())
+
+    # ---- «Pegar» y las flechas
+    pega('Izquierda')
+    ok('«Pegar · Izquierda» lo junta con el vecino', near(ob('b')['x0'], 1.3, .002), ob('b')['x0'])
+    pega('Izquierda')
+    ok('si ya está pegado lo dice', 'Ya está pegado' in pg.inner_text('#toast'), pg.inner_text('#toast'))
+    pega('Derecha')
+    ok('«Pegar · Derecha» lo lleva contra la pared', near(ob('b')['x1'], 3.94, .002), ob('b')['x1'])
+    pg.locator('#sdg .alzmv input').fill('25'); pg.locator('#sdg .alzmv button', has_text='Hacia afuera').click(); pg.wait_for_timeout(350)
+    ok('«Hacia afuera» lo aleja lo escrito (25 cm)', near(ob('b')['d0'], .25, .003), ob('b')['d0'])
+    pega('Pared')
+    ok('«Pegar · Pared» lo arrima al fondo', near(ob('b')['d0'], 0, .002), ob('b')['d0'])
+    ok('contra la pared «A la pared» queda apagado', pg.locator('#sdg .alzmv button', has_text='A la pared').is_disabled())
+    pg.keyboard.press('Shift+ArrowLeft'); pg.wait_for_timeout(350)
+    ok('Mayús + flecha también lo mueve', near(ob('b')['x1'], 3.69, .003), ob('b')['x1'])
+
+    # ---- cambiar el tamaño: se queda quieto el lado que está pegado
+    pega('Izquierda')
+    c = campo(pg, 'Ancho'); c.fill('0.8'); c.dispatch_event('change'); pg.wait_for_timeout(350)
+    ok('«Ancho» 0.8 m: crece hacia el lado libre, sigue pegado al vecino', near(ob('b')['x0'], 1.3, .003) and near(ob('b')['x1'], 2.1, .003), [ob('b')['x0'], ob('b')['x1']])
+    c = campo(pg, 'Fondo'); c.fill('0.4'); c.dispatch_event('change'); pg.wait_for_timeout(350)
+    ok('«Fondo» 0.4 m: la espalda sigue en la pared', near(ob('b')['d0'], 0, .002) and near(ob('b')['d1'], .4, .003), [ob('b')['d0'], ob('b')['d1']])
+
+    # ---- encimarse se avisa
+    arrastra('b', -.45, 0)
+    ok('si se monta sobre otro sale en rojo y lo dice', 'se encima' in libre() and 'Se encima con «Mueble»' in libre(), libre())
+    atras()
+
+    # ---- el espacio que pide
+    pg.locator('#sdg details.alzsp summary').click(); pg.wait_for_timeout(200)
+    c = pide('Izquierda'); c.fill('0.1'); c.dispatch_event('change'); pg.wait_for_timeout(350)
+    ok('lo que pide se guarda con el mueble (su lado izquierdo)', objs(pg)['b'].get('sp') == {'i': .1, 'd': 0, 'f': 0, 'a': 0}, objs(pg)['b'].get('sp'))
+    ok('y avisa que falta, con la zona en rojo', 'Pide 0.1 m a la izquierda y hay 0' in libre() and pg.locator('svg.alzsv rect[data-pide="L"]').get_attribute('fill') == '#d3202f', libre())
+    ok('el desplegable sigue abierto después de escribir', pg.locator('#sdg details.alzsp').get_attribute('open') is not None)
+    pega('Izquierda')
+    ok('«Pegar» ahora deja los 10 cm que pide', near(ob('b')['x0'], 1.4, .002) and 'pide' in pg.inner_text('#toast'), [ob('b')['x0'], pg.inner_text('#toast')])
+    arrastra('b', .5, 0); arrastra('b', -.47, 0)
+    ok('y el imán también se detiene ahí', near(ob('b')['x0'], 1.4, .002), ob('b')['x0'])
+    pg.locator('#sdg details.alzsp button', has_text='Como viene').click(); pg.wait_for_timeout(350)
+    ok('«Como viene» quita lo escrito', 'sp' not in objs(pg)['b'])
+
+    # ---- de frente también se pega (con el ratón)
+    elige('b'); arrastra('b', .45, 0)
+    r = ob('b'); k = alz(pg)['cam']['k']; pt = pto(pg, 'obj', 'b', r['x0'], r['x1'], r['az'], r['az'] + r['ht'])
+    x, y = pt; gesto(pg, x, y, x + (1.33 - r['x0']) * k, y, pt='mouse'); pg.wait_for_timeout(250)
+    ok('en el dibujo de frente, arrastrado de lado, también se pega al vecino', near(ob('b')['x0'], 1.3, .002), ob('b')['x0'])
+    cierra(pg)
+
+    # ---- medidas de uso común según lo que es, y la estufa lejos del refri
+    S['objs'] = [{'id': 'r', 't': 'ref', 'x': 200, 'y': 141, 'w': 70, 'h': 70}, {'id': 's', 't': 'est', 'x': 340, 'y': 139, 'w': 76, 'h': 66}, {'id': 'i', 't': 'inod', 'x': 450, 'y': 141, 'w': 40, 'h': 70}]
+    pg.evaluate("(s)=>window.__plano.load(s)", S); pg.wait_for_timeout(300)
+    abre(pg, 'w1', 1); elige('i')
+    pg.locator('#sdg details.alzsp').evaluate("d=>d.open=true"); pg.wait_for_timeout(150)
+    ok('un inodoro pide de fábrica 38 cm desde su centro a cada lado y 53 al frente', pide('Izquierda').input_value() == '0.18' and pide('Derecha').input_value() == '0.18' and pide('Al frente').input_value() == '0.53',
+       [pide('Izquierda').input_value(), pide('Al frente').input_value()])
+    ok('y se ve sombreado en la franja', pg.locator('svg.alzsv rect[data-pide]').count() == 3, pg.locator('svg.alzsv rect[data-pide]').count())
+    elige('s'); pega('Izquierda')
+    ok('la estufa junto al refrigerador deja 15 cm', near(ob('s')['x0'] - ob('r')['x1'], .15, .003), [ob('r')['x1'], ob('s')['x0']])
+    cierra(pg)
+
+    # ---- delante de una puerta: «Pared» igual lo arrima, y avisa que la tapa
+    S2 = cuarto(base); S2['syms'] = []; S2['wins'] = [{'id': 'd9', 'w': 'w1', 'off': 100, 'len': 90, 'k': 'd'}]
+    S2['objs'] = [{'id': 'm', 't': 'mue', 'x': 245, 'y': 206, 'w': 50, 'h': 60}]
+    pg.evaluate("(s)=>window.__plano.load(s)", S2); pg.wait_for_timeout(300)
+    abre(pg, 'w1', 1); elige('m'); pega('Pared')
+    ok('delante de una puerta, «Pegar · Pared» lo arrima y avisa que tapa el paso', near(ob('m')['d0'], 0, .002) and 'Tapa el paso de una puerta' in libre() and 'se encima' not in libre(), [ob('m')['d0'], libre()])
+    cierra(pg)
+
+    # ---- lo guardado: medidas absurdas se descartan
+    S['objs'] = [{'id': 'r', 't': 'ref', 'x': 200, 'y': 141, 'w': 70, 'h': 70, 'sp': {'i': 9, 'd': 'x', 'f': .7}}, {'id': 's', 't': 'est', 'x': 340, 'y': 139, 'w': 76, 'h': 66, 'sp': 'hola'}]
+    pg.evaluate("(s)=>window.__plano.load(s)", S); pg.wait_for_timeout(300)
+    o = objs(pg)
+    ok('de «lo que pide» solo se guarda lo que tiene sentido', o['r'].get('sp') == {'f': .7} and 'sp' not in o['s'], [o['r'].get('sp'), o['s'].get('sp')])
+    ok('sin errores en la consola (mover y pegar)', not e.errs, e.errs[:3])
+
     # ---- pantalla ancha (o el teléfono acostado): el panel va al lado
     e.close()
     e = Ed(p, mobile=True, w=844, h=390, croquis=False).open(1200)

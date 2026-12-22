@@ -245,6 +245,8 @@ function alzPlanD(sc){
   var d=0;
   if(!ALZ.tg.top||!sc.ob.length)return 0;
   sc.ob.forEach(function(ob){d=Math.max(d,ob.d1)});
+  if(ALZ.dr&&ALZ.dr.plan&&ALZ.dr.dm)return ALZ.dr.dm;                        // arrastrando, la franja no cambia de tamaño bajo el dedo
+  if(ALZ.sel&&ALZ.sel.k==="obj")return clamp(d+.4,.7,2.6);                    // con uno elegido, sitio para alejarlo de la pared (y ver a su vecino de adelante)
   return clamp(d,.3,2.2);
 }
 function alzDrawPlan(g,sc,X,k,yw){
@@ -252,26 +254,38 @@ function alzDrawPlan(g,sc,X,k,yw){
   if(!dm)return;
   pg=el(g,"g",{"data-plan":"1"});
   var oc=alzOcc();                                   // ningún rótulo de la franja se monta sobre otro
-  function Y(d){return yw+Math.min(d,dm)*k}
+  var lim=ALZ.dr&&ALZ.dr.plan?9:dm;                  // arrastrando en la franja, la pieza no se achata en el borde
+  function Y(d){return yw+Math.min(d,lim)*k}
   alzTx(pg,x0,yw-9,"Visto desde arriba",{an:"start",fs:10.5,fw:700,col:ALZ_C.mut,halo:0});
   alzRect(pg,x0,yw-4,x1-x0,4,ALZ_C.wallS,"none",0);
   sc.ops.forEach(function(op){
     alzRect(pg,X(Math.max(0,op.x0)),yw-4,X(Math.min(sc.L,op.x1))-X(Math.max(0,op.x0)),4,op.door?ALZ_C.door:(op.kd==="h"?"#fffefb":ALZ_C.glass),"none",0);
   });
   /* primero lo que está en el piso y encima, punteado, lo colgado (como en el plano) */
-  var tx=[];
+  var tx=[],se=sel&&sel.k==="obj"?alzFind(sc,sel):null,G=se?alzGaps(sc,se.o):null,choca=se?alzTapa(sc,se.o).length>0:false;
+  var oq=alzOcupado(sc);
+  if(oq){
+    var tq="muebles "+lenNumM(oq.usa)+" · libre "+lenNumM(oq.libre),xr=Math.max(x1,(ALZ.cw||0)-6),ini=x0+alzW("Visto desde arriba",10.5,700)+12;
+    if(ini+alzW(tq,10,600)>xr)tq="libre "+lenNumM(oq.libre);       // en el teléfono puede no caber todo
+    if(ini+alzW(tq,10,600)<=xr)alzTx(pg,xr,yw-9,tq,{an:"end",fs:10,fw:600,col:ALZ_C.mut,halo:0});
+  }
   sc.ob.slice().sort(function(a,b){return(a.az>=.9?1:0)-(b.az>=.9?1:0)||(a.id===(sel&&sel.id)?1:0)-(b.id===(sel&&sel.id)?1:0)}).forEach(function(ob){
     var hung=ob.az>=.9,isSel=sel&&sel.k==="obj"&&sel.id===ob.id,gi=el(pg,"g",{"data-pk":"obj","data-id":ob.id,"data-plan":"1",style:"cursor:grab"}),
         loops=ob.foot||[[[ob.x0,ob.d0],[ob.x1,ob.d0],[ob.x1,ob.d1],[ob.x0,ob.d1]]],ex=hung?{"stroke-dasharray":"4 3","fill-opacity":0}:{"fill-opacity":.45};
-    loops.forEach(function(lp){alzPoly(gi,lp.map(function(c){return[X(c[0]),Y(c[1])]}),ALZ_C.ob,isSel?ALZ_C.sel:ALZ_C.obS,isSel?2.4:1.2,ex)});
-    if(!hung)tx.push({ob:ob,g:gi,loops:loops});
+    loops.forEach(function(lp){alzPoly(gi,lp.map(function(c){return[X(c[0]),Y(c[1])]}),ALZ_C.ob,isSel?(choca?ALZ_C.red:ALZ_C.sel):ALZ_C.obS,isSel?2.4:1.2,ex)});
+    if(!hung||isSel)tx.push({ob:ob,g:gi,loops:loops,sel:isSel});
   });
+  if(G){alzVecinos(pg,sc,G,X,Y,lim,oc);alzDrawEspacio(pg,sc,G,X,Y,lim,oc)}
   /* los rótulos van después, de izquierda a derecha: así el que se omite por falta de lugar es el del medio y no los de los lados */
   tx.sort(function(a,b){return a.ob.x0-b.ob.x0}).forEach(function(q){
     var ob=q.ob,w=X(ob.x1)-X(ob.x0),cx=(X(ob.x0)+X(ob.x1))/2,nm;
     if(w>28&&Y(ob.d1)-Y(ob.d0)>30){
       nm=alzShort(ob.name,w-2,9.5);
       if(alzW(nm,9.5,600)<=w-2&&oc.put(oc.box(cx,Y(ob.d0)+13,nm,9.5,"middle")))alzTx(q.g,cx,Y(ob.d0)+13,nm,{fs:9.5,fw:600,col:"#33407a"});
+    }
+    if(q.sel&&G&&Y(ob.d1)-Y(ob.d0)>44){                // del elegido, lo que de verdad ocupa: ancho × fondo
+      nm=lenNumM(G.A.w)+" × "+lenNumM(G.A.h);
+      if(alzW(nm,9.5,700)<=w+6&&oc.put(oc.box(cx,Y(ob.d0)+25,nm,9.5,"middle")))alzTx(q.g,cx,Y(ob.d0)+25,nm,{fs:9.5,fw:700,col:"#33407a"});
     }
     /* cuánto sale de la pared cada frente (en una L, los dos brazos) */
     if(ALZ.tg.med)q.loops.forEach(function(lp){
@@ -284,4 +298,9 @@ function alzDrawPlan(g,sc,X,k,yw){
       }
     });
   });
+  /* el imán: dónde se pegó */
+  if(ALZ.dr&&ALZ.dr.plan&&ALZ.dr.moved){
+    if(ALZ.dr.gx!=null)alzLn(pg,X(ALZ.dr.gx),yw-4,X(ALZ.dr.gx),Y(Math.min(lim,dm)),ALZ_C.sel,1.4,"5 4");
+    if(ALZ.dr.gd!=null)alzLn(pg,x0,Y(ALZ.dr.gd),x1,Y(ALZ.dr.gd),ALZ_C.sel,1.4,"5 4");
+  }
 }

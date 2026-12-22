@@ -202,6 +202,7 @@ function ensureShape(st){
       if((o.t==="gra"||(UD[o.t]&&UD[o.t].despiece))&&o.fl)o.fl=1;else delete o.fl;
       if(okN(o.ht)&&o.ht>=.005&&o.ht<=6)o.ht=Math.round(o.ht*1000)/1000;else delete o.ht;      // alto del mueble (m); az: a qué altura del piso va colgado (m)
       if(okN(o.az)&&o.az>=0&&o.az<=6)o.az=Math.round(o.az*100)/100;else delete o.az;
+      if(o.sp!=null){var spo=null;["i","d","f","a"].forEach(function(k){var v=o.sp[k];if(okN(v)&&v>=0&&v<=3){(spo=spo||{})[k]=Math.round(v*1000)/1000}});if(spo)o.sp=spo;else delete o.sp}   // lo libre que pide por cada lado (m)
       if(UD[o.t]){
         var pvc=simCleanPv(o.pv,UD[o.t]);if(pvc)o.pv=pvc;else delete o.pv;
         var mmc=simCleanMm(o.mm,UD[o.t]),pmc=simCleanPm(o.pm,UD[o.t]);
