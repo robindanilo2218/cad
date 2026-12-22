@@ -799,6 +799,10 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #sdg .rf input,#sdg .rf select{width:100%}
 #sdg .num{min-width:0;max-width:100%;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:16px;color:var(--text)}
 #sdg .rf .num{text-align:center}
+#sdg .alzmv{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:2px 0 8px}
+#sdg .alzmv .lb{flex:none;min-width:42px;font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+#sdg .alzmv .un{font-size:13px;color:var(--mut);margin-right:4px}
+#sdg .alzmv input.num.sm{width:64px;height:36px;padding:0 4px;text-align:center}
 #sdg input.num.sdk{width:68px;height:34px;text-align:center}
 #sdg .cpck{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px}
 #sdg .cpck input{width:20px;height:20px;flex:none}
@@ -27583,6 +27587,41 @@ function alzItemName(it){
   return it.name;
 }
 function alzField(txt,inp){return sdField(txt,inp)}
+/* dónde está lo elegido (en m desde la izquierda de quien mira) y hasta dónde puede correrse */
+function alzSpan(sc,it){return it.k==="sym"?{x:it.x,lo:0,hi:sc.L}:{x:it.x0,lo:0,hi:Math.max(0,sc.L-(it.x1-it.x0))}}
+/* correr lo elegido a la izquierda (−1) o a la derecha (+1) de como se ve la pared, la cantidad escrita (la misma de «Mover» en el plano) */
+function alzNudge(dir){
+  var sc=ALZ.sc,it=sc&&alzFind(sc,ALZ.sel),cm=parseCm(adjAmt),sp,n,sg=ALZ.sg>0?1:-1,o,bx,by,bo,d;
+  if(!it)return;
+  if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
+  sp=alzSpan(sc,it);n=clamp(sp.x+dir*cm/100,sp.lo,sp.hi);
+  o=it.k==="sym"?it.s:(it.k==="win"?it.v:it.o);bx=o.x;by=o.y;bo=o.off;
+  if(it.k==="sym")alzSymShift(o,sc,bx,by,(n-it.x)*sg*sc.ppm);
+  else if(it.k==="win"){alzSetWinX(o,sc,n);normWins()}
+  else alzShiftObj(o,sc,(n-it.x0)*sg*sc.ppm,bx,by);
+  d=it.k==="win"?Math.abs(o.off-bo):Math.hypot(o.x-bx,o.y-by);
+  /* en el tope de la pared puede quedar un sobrante de milímetros (redondeo): eso no es moverse */
+  if(d<sc.ppm*Math.min(.004,cm/200)){
+    if(it.k==="win")o.off=bo;else{o.x=bx;o.y=by}
+    toast("No se puede mover más hacia ese lado");return;
+  }
+  commit();alzRender();
+}
+/* la fila «Mover»: cuánto y hacia dónde (izquierda o derecha, como se ve la pared) */
+function alzMover(sc,it){
+  var w=h("div",{class:"alzmv"}),ai=h("input",{type:"text",inputmode:"decimal",class:"num sm","aria-label":"Cuánto mover, en "+unSmallName()}),sp=alzSpan(sc,it),b;
+  ai.value=adjAmt;
+  ai.addEventListener("input",function(){adjAmt=ai.value});
+  ai.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ai.blur()}});
+  w.appendChild(h("span",{class:"lb",text:"Mover"}));
+  w.appendChild(ai);
+  w.appendChild(h("span",{class:"un",text:unSmall()}));
+  b=mkBtn("← Izquierda","mini",function(){alzNudge(-1)},"Correr hacia la izquierda, como se ve la pared");
+  b.disabled=!(sp.x>sp.lo+.0005);b.setAttribute("data-d","l");w.appendChild(b);
+  b=mkBtn("Derecha →","mini",function(){alzNudge(1)},"Correr hacia la derecha, como se ve la pared");
+  b.disabled=!(sp.x<sp.hi-.0005);b.setAttribute("data-d","r");w.appendChild(b);
+  return w;
+}
 function alzNum(m,cb,label){return mkNum(lenNumM(m),function(n){cb(n);commit();alzRender()},label,"len")}
 /* la tarjeta de lo elegido: sus números, para escribirlos */
 function alzCard(box,sc,it){
@@ -27610,11 +27649,12 @@ function alzCard(box,sc,it){
     if(UD[a.t]&&UD[a.t].despiece)acts.appendChild(mkBtn("Despiece","mini",function(){var id=a.id;sdClose();sdOpenInst(id)},"Lista de cortes de este mueble"));
   }
   card.appendChild(gr);
+  card.appendChild(alzMover(sc,it));
   if(dtxt)card.appendChild(h("div",{class:"fine alzdr",text:dtxt}));
   acts.appendChild(mkBtn("Elegir en el plano","mini",function(){var k=it.k,id=it.id;sdClose();setTool("select");selectObj({kind:k,id:id})},"Cerrar esta vista y dejarla elegida en el plano"));
-  txt=h("div",{class:"fine",text:"Arrástrala hacia arriba o abajo para cambiar su altura, o a los lados para correrla por la pared."});
-  if(it.k==="obj"&&!it.col)txt.textContent="Arrástralo a los lados para correrlo por la pared. Su alto se escribe aquí.";
-  if(it.k==="win"&&it.door)txt.textContent="Arrástrala a los lados para correrla por la pared. El alto se escribe aquí.";
+  txt=h("div",{class:"fine",text:"Arrástrala hacia arriba o abajo para cambiar su altura, o a los lados para correrla; o escribe cuánto moverla y toca Izquierda o Derecha."});
+  if(it.k==="obj"&&!it.col)txt.textContent="Arrástralo a los lados para correrlo; o escribe cuánto moverlo y toca Izquierda o Derecha. Su alto se escribe aquí.";
+  if(it.k==="win"&&it.door)txt.textContent="Arrástrala a los lados para correrla; o escribe cuánto moverla y toca Izquierda o Derecha. El alto se escribe aquí.";
   card.appendChild(acts);card.appendChild(txt);
   box.appendChild(card);
 }

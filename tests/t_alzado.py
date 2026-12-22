@@ -24,6 +24,7 @@ def alz(pg): return pg.evaluate("window.__plano.alz()")
 def abre(pg, wid, sg=None, it=None):
     pg.evaluate("([a,b,c])=>window.__plano.alzOpen(a,b,c)", [wid, sg, it]); pg.wait_for_timeout(350)
 def hist(pg): return pg.evaluate("window.__plano.get().hist")
+def hi(pg): return pg.evaluate("window.__plano.get().hi")
 def altura(pg, id): return pg.evaluate("(i)=>window.__plano.altura(i)", id)
 def objs(pg): return {o['id']: o for o in e_state(pg)['objs']}
 def e_state(pg): return json.loads(pg.evaluate("window.__plano.state()"))
@@ -327,6 +328,56 @@ with sync_playwright() as p:
     pg.locator('#insp button', has_text='Ver pared').first.evaluate("b=>b.click()"); pg.wait_for_timeout(450)
     a = alz(pg)
     ok('el botón de un mueble abre su pared con el mueble elegido', a is not None and a['sel'] == {'k': 'obj', 'id': oid}, a and [a['wid'], a['sel']])
+    cierra(pg)
+
+    # ---- «Mover»: cuánto y hacia dónde (izquierda o derecha, como se ve la pared)
+    abre(pg, 'w32')
+    a = alz(pg); sw = [s for s in a['sy'] if s['t'] == 'sw'][0]; sid = sw['id']
+    def elige(k, i):
+        pg.evaluate("([k,i])=>window.__plano.alzSet('sel',{k:k,id:i})", [k, i]); pg.evaluate("window.__plano.alzRender()"); pg.wait_for_timeout(300)
+    def campo_mv(): return pg.locator('#sdg .alzmv input')
+    def boton(t): return pg.locator('#sdg .alzmv button', has_text=t)
+    def pos(k, i):
+        lst = alz(pg)['sy' if k == 'sym' else ('ops' if k == 'win' else 'ob')]
+        it = [q for q in lst if q['id'] == i][0]
+        return it['x'] if k == 'sym' else it['x0']
+    elige('sym', sid)
+    bt = pg.locator('#sdg .alzmv button')
+    ok('la tarjeta trae «Mover»: cuánto, con los botones Izquierda y Derecha', campo_mv().count() == 1 and bt.count() == 2 and 'Izquierda' in bt.nth(0).inner_text() and 'Derecha' in bt.nth(1).inner_text())
+    ok('la cantidad empieza en 10 (la de «Mover» del plano), en la unidad del plano (pulgadas)', campo_mv().input_value() == '10' and pg.inner_text('#sdg .alzmv .un').strip() == 'in', [campo_mv().input_value()])
+    h0 = hi(pg); x0 = pos('sym', sid)
+    boton('Derecha').click(); pg.wait_for_timeout(300)
+    ok('«Derecha» la corre 10 pulgadas hacia la derecha como se ve la pared', near(pos('sym', sid) - x0, .254, .01), [x0, pos('sym', sid)])
+    ok('y es un solo paso de Atrás', hi(pg) == h0 + 1, [hi(pg), h0])
+    boton('Izquierda').click(); pg.wait_for_timeout(300)
+    ok('«Izquierda» la devuelve', near(pos('sym', sid), x0, .01), [x0, pos('sym', sid)])
+    campo_mv().fill('1 ft'); boton('Derecha').click(); pg.wait_for_timeout(300)
+    ok('se puede escribir «1 ft»: corre 30.5 cm', near(pos('sym', sid) - x0, .3048, .01), [x0, pos('sym', sid)])
+    campo_mv().fill(''); h1 = hi(pg); boton('Derecha').click(); pg.wait_for_timeout(300)
+    ok('sin cantidad avisa y no mueve', 'Escribe cuánto mover' in pg.inner_text('#toast') and hi(pg) == h1, pg.inner_text('#toast'))
+    campo_mv().fill('2000'); boton('Derecha').click(); pg.wait_for_timeout(300)
+    lim = pos('sym', sid); h2 = hi(pg)
+    ok('con una cantidad enorme se queda al final de la pared, sin salirse', alz(pg)['L'] - .45 <= lim <= alz(pg)['L'], [lim, alz(pg)['L']])
+    if boton('Derecha').is_enabled(): boton('Derecha').click(); pg.wait_for_timeout(300)
+    ok('y ahí ya no se mueve más ni agrega pasos de Atrás', near(pos('sym', sid), lim, .001) and hi(pg) == h2, [pos('sym', sid), lim, hi(pg), h2])
+    campo_mv().fill('10')
+    # la puerta y un mueble también se corren; del otro lado de la pared, «Derecha» sigue siendo la derecha de quien mira
+    pta = [o for o in alz(pg)['ops'] if o['kd'] == 'd'][0]; elige('win', pta['id']); d0 = pos('win', pta['id'])
+    boton('Izquierda').click(); pg.wait_for_timeout(300)
+    ok('la puerta se corre a la izquierda', near(d0 - pos('win', pta['id']), .254, .01), [d0, pos('win', pta['id'])])
+    mb = [o for o in alz(pg)['ob'] if o['x1'] < alz(pg)['L'] - .3 and o['x0'] > .3][0]; elige('obj', mb['id']); m0 = pos('obj', mb['id'])
+    boton('Derecha').click(); pg.wait_for_timeout(300)
+    ok('un mueble se corre a la derecha', near(pos('obj', mb['id']) - m0, .254, .01), [mb['name'], m0, pos('obj', mb['id'])])
+    pg.locator('#sdg .alzbar button', has_text='Patio').click(); pg.wait_for_timeout(350)
+    ok('desde el otro lado', alz(pg)['sg'] == -1, alz(pg)['sg'])
+    elige('win', pta['id']); d1 = pos('win', pta['id'])
+    boton('Derecha').click(); pg.wait_for_timeout(300)
+    ok('por fuera «Derecha» mueve hacia la derecha de quien mira (y en el plano va al otro sentido)', near(pos('win', pta['id']) - d1, .254, .01), [d1, pos('win', pta['id'])])
+    for _ in range(12):
+        if hi(pg) <= h0: break
+        pg.locator('#sdg button[aria-label^="Atrás"]').click(); pg.wait_for_timeout(200)
+    pg.locator('#sdg .alzbar button', has_text='Cocina').click(); pg.wait_for_timeout(350)
+    ok('con Atrás todo vuelve a su lugar', near(pos('sym', sid), x0, .001) and near(pos('obj', mb['id']), m0, .001), [pos('sym', sid), x0, pos('obj', mb['id']), m0])
     cierra(pg)
 
     # ---- las bajadas de tubo: del techo (o del piso) hasta cada caja, del color de su circuito
