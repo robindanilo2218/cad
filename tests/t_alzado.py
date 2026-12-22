@@ -428,6 +428,73 @@ with sync_playwright() as p:
     cierra(pg)
     ok('sin errores en la consola (casa: engranaje y bajadas)', not e.errs, e.errs[:3])
 
+    # ================================================================ los muebles en la pared: frentes, forma en L y vista desde arriba
+    e.close()
+    e = Ed(p, mobile=True, w=390, h=844, croquis=False).open(1200)
+    pg = e.pg
+    abre(pg, 'w25', -1)
+    a = alz(pg); byn = {x['name']: x for x in a['ob']}
+    def qn(sel): return pg.evaluate("(s)=>document.querySelectorAll(s).length", sel)
+    ok('cada mueble de la cocina se dibuja con sus piezas', len(a['ob']) >= 8 and all(x['np'] > 0 for x in a['ob']), [(x['name'], x['np']) for x in a['ob']])
+    ok('los dos esquineros conservan su forma de L (6 esquinas) y los demás no', byn['Esquinero en L']['fp'] == [6] and byn['Aéreo en L']['fp'] == [6] and byn['Estufa']['fp'] is None and byn['Cajones']['fp'] is None)
+    lid, est, cam = byn['Esquinero en L']['id'], byn['Estufa']['id'], byn['Campana']['id']
+    frente = lambda i: qn('svg.alzsv g[data-pk="obj"][data-id="%s"]:not([data-plan]) rect' % i)
+    ok('bajo la pared está la franja «visto desde arriba», una huella por mueble', 'Visto desde arriba' in pg.inner_text('#sdg') + pg.evaluate("document.querySelector('svg.alzsv').textContent")
+       and qn('svg.alzsv g[data-plan][data-pk="obj"]') == len(a['ob']), qn('svg.alzsv g[data-plan][data-pk="obj"]'))
+    ok('en la franja la L del esquinero tiene sus 6 esquinas', pg.evaluate("(i)=>document.querySelector('svg.alzsv g[data-plan][data-id=\"'+i+'\"] polygon').getAttribute('points').trim().split(' ').length", lid) == 6)
+    n_on = frente(lid)
+    pg.locator('#sdg .alzpn button', has_text='Frentes').click(); pg.wait_for_timeout(300)
+    n_off = frente(lid)
+    ok('«Frentes» dibuja puertas y piezas; apagado queda la caja', n_on >= 10 and n_off <= 2, [n_on, n_off])
+    pg.locator('#sdg .alzpn button', has_text='Frentes').click(); pg.wait_for_timeout(300)
+    pg.locator('#sdg .alzpn button', has_text='Desde arriba').click(); pg.wait_for_timeout(300)
+    gd = json.loads(pg.evaluate("localStorage.getItem(Object.keys(localStorage).filter(k=>k.endsWith('-alz'))[0])"))
+    ok('«Desde arriba» quita la franja y se recuerda', qn('svg.alzsv [data-plan]') == 0 and gd.get('top') == 0, gd)
+    pg.locator('#sdg .alzpn button', has_text='Desde arriba').click(); pg.wait_for_timeout(300)
+
+    def huella(i, fy=.85):
+        r = pg.evaluate("(i)=>{const r=document.querySelector('svg.alzsv g[data-plan][data-id=\"'+i+'\"] polygon').getBoundingClientRect();return[r.left,r.top,r.width,r.height]}", i)
+        return r[0] + r[2] / 2, r[1] + r[3] * fy
+    x, y = huella(est)
+    gesto(pg, x, y, x, y)
+    ok('tocar su huella en la franja elige el mueble', alz(pg)['sel'] == {'k': 'obj', 'id': est}, alz(pg)['sel'])
+    c0 = [o for o in alz(pg)['ob'] if o['id'] == cam][0]
+    x, y = huella(cam, .5)
+    gesto(pg, x, y, x + 30, y - 40, pt='mouse')
+    c1 = [o for o in alz(pg)['ob'] if o['id'] == cam][0]
+    ok('arrastrar en la franja corre el mueble de lado sin cambiarle la altura', c1['x0'] > c0['x0'] + .05 and near(c1['az'], c0['az'], .001), [c0['x0'], c1['x0'], c0['az'], c1['az']])
+
+    pg.evaluate("(id)=>window.__plano.alzSet('sel',{k:'obj',id:id})", lid); pg.evaluate("window.__plano.alzRender()"); pg.wait_for_timeout(300)
+    entera = pg.evaluate("(()=>{const s=document.querySelector('svg.alzsv').getBoundingClientRect();return [...document.querySelectorAll('svg.alzsv g[data-plan] polygon')].every(p=>p.getBoundingClientRect().bottom<=s.bottom+.5)})()")
+    ok('con la tarjeta abierta la franja de abajo se ve entera', entera)
+    pg.locator('#sdg .alzbar button', has_text='Isométrica').click(); pg.wait_for_timeout(400)
+    ni = qn('svg.alzsv g[data-pk="obj"][data-id="%s"]' % lid)
+    ok('en isométrica el esquinero se arma pieza por pieza, con lo elegido marcado', ni >= 10 and qn('svg.alzsv polygon[stroke="#f59e0b"]') >= 3, [ni, qn('svg.alzsv polygon[stroke="#f59e0b"]')])
+    ok('en isométrica no sale el interruptor «Desde arriba»', pg.locator('#sdg .alzpn button', has_text='Desde arriba').count() == 0)
+    e.shot('alz_muebles_iso')
+    pg.locator('#sdg .alzbar button', has_text='2D recto').click(); pg.wait_for_timeout(300)
+    e.shot('alz_muebles_2d')
+    pg.locator('#sdg .alzcard button:text-is("Frente")').click(); pg.wait_for_timeout(600)
+    t = pg.evaluate("(()=>{const c=[...document.querySelectorAll('#sdg .sdchips button')].find(b=>b.textContent==='Frente');return c?c.className:''})()")
+    ok('«Frente» en la tarjeta abre el dibujo de frente del mueble', 'on' in t.split() and qn('#sdg svg.dzvsv') > 0 and 'Vista frente' in pg.inner_text('#sdg'), t)
+    pg.locator('#sdg .sdh .sdx').first.click(); pg.wait_for_timeout(400)
+    ok('y con ← se vuelve a la pared, con el mismo mueble elegido', qn('#sdg svg.alzsv') == 1 and alz(pg)['sel'] == {'k': 'obj', 'id': lid}, alz(pg)['sel'])
+    cierra(pg)
+
+    # las piezas sueltas (sin despiece) también tienen su frente; «Mueble» no se sabe cómo es y queda como caja
+    pg.evaluate("window.__plano.blank()"); pg.wait_for_timeout(150)
+    S = e.S(); ppm = S['ppm']
+    tipos = ['gra', 'ref', 'est', 'fre', 'gab', 'inod', 'lava', 'duch', 'tina', 'lav', 'sec', 'pila', 'cama', 'camas', 'arm', 'mesa', 'sofa', 'escr', 'banca', 'mue']
+    S['nodes'] = {'n1': {'x': 100, 'y': 300}, 'n2': {'x': 100 + 22 * ppm, 'y': 300}}; S['walls'] = [{'id': 'w1', 'a': 'n1', 'b': 'n2'}]
+    S['objs'] = [{'id': 'p%d' % i, 't': t, 'x': 100 + (.7 + i * 1.05) * ppm, 'y': 300 + 10 + .3 * ppm, 'w': .7 * ppm, 'h': .6 * ppm} for i, t in enumerate(tipos)]
+    pg.evaluate("(s)=>window.__plano.load(s)", S); pg.wait_for_timeout(300)
+    abre(pg, 'w1', 1)
+    if not alz(pg)['ob']: abre(pg, 'w1', -1)
+    np_ = {o['id']: o['np'] for o in alz(pg)['ob']}
+    sin = [tipos[i] for i in range(len(tipos)) if not np_.get('p%d' % i)]
+    ok('todas las piezas sueltas se dibujan con su forma, menos «Mueble»', len(np_) == len(tipos) and sin == ['mue'], [len(np_), sin])
+    ok('sin errores en la consola (muebles en la pared)', not e.errs, e.errs[:3])
+
     # ---- pantalla ancha (o el teléfono acostado): el panel va al lado
     e.close()
     e = Ed(p, mobile=True, w=844, h=390, croquis=False).open(1200)

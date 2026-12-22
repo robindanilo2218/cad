@@ -422,8 +422,18 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - «Mover» en la tarjeta (`alzNudge`): cuánto y hacia dónde, con la cantidad compartida `adjAmt` del plano
 - Muebles: altura del tope (`ht`) y, si cuelgan, del piso a su base (`az`); se guardan en el plano
 - En el celular acostado y en el ordenador el panel va al costado; en el celular, un dedo solo desplaza y las piezas se toman con intención
-- Pruebas: `tests/t_alzado.py` (117, sobre la casa de ejemplo)
+- Pruebas: `tests/t_alzado.py` (132, sobre la casa de ejemplo)
 - Falta: los tubos que van por la pared (horizontales) todavía no se dibujan en la vista; solo las bajadas
+
+---
+
+## Ya hecho: los muebles con su forma en la pared
+
+- `src/alzmueble.js`: cada mueble se arma con cajas en volumen, desde su despiece (`dzBoxes`, con jaladeras en puertas y cajones) o con un modelo sencillo por tipo de pieza suelta
+- Revisados los 89 muebles con despiece y las 20 piezas sueltas: todos se dibujan con su forma menos «Mueble» (no se sabe cómo es)
+- La L de los esquineros, escritorios y mesa se ve en isométrica y en la franja «Visto desde arriba» (2D)
+- Botones «Frentes» y «Desde arriba» (se recuerdan en el aparato) y «Frente» / «Despiece» en la tarjeta, con ← de regreso a la pared
+- Los muebles bajos se ven abiertos por arriba si no se agrega el módulo «Cubierta»; en ángulo raro respecto a la pared se ven como caja
 
 ---
 

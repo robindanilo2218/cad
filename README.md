@@ -935,7 +935,18 @@ Sitio previsto: **plano.crgm.systems**
 - Se acerca con dos dedos o con la rueda; + y − de a poco, 0 o Inicio muestra toda la pared; Esc sale
 - Acostado el teléfono, o en el ordenador, el panel se pone a un lado
 - La altura de un mueble se guarda en el plano (`ht` y, si cuelga, `az`) y los botones de la vista se recuerdan en este aparato
-- Pruebas: `tests/t_alzado.py` (117)
+- Pruebas: `tests/t_alzado.py` (132)
+
+---
+
+## Los muebles en la vista de la pared
+
+- Con «Frentes» prendido cada mueble se dibuja con su forma: puertas, cajones, jaladeras, patas, repisas, quemadores, lavamanos, camas, gradas…; apagado, queda la caja sencilla
+- Los muebles con despiece salen de sus propias piezas, así que lo que cambies en el despiece se ve en la pared; si no tienen cubierta, se ven abiertos por arriba
+- Los que van en L (bajo y aéreo esquineros, escritorios y mesa) se ven en L en «Isométrica» y en la franja de abajo
+- «Visto desde arriba» (solo en «2D recto», botón «Desde arriba»): una franja bajo la pared con la huella de cada mueble, su fondo y las puertas y ventanas; los colgados van punteados. Se toca o se arrastra ahí mismo para correr el mueble de lado
+- La tarjeta del mueble tiene «Frente» (el dibujo de frente con sus medidas y las puertas puestas) y «Despiece»; con ← se vuelve a la pared
+- Quedan como caja: «Mueble» genérico, los dibujados sin despiece y los que están en un ángulo raro respecto a la pared
 
 ---
 

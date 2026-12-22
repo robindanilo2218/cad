@@ -10,7 +10,7 @@
    Ejes: x hacia la derecha de quien mira (el largo de la pared), z hacia arriba. En el isométrico, y = distancia a la cara de la pared:
    la pared va de 0 a su grueso, el cuarto está adelante (y < 0), como el frente de un mueble en el despiece. */
 var ALZ_KEY=KEY+"-alz";
-var ALZ={wid:null,sg:1,v:"2d",dp:.9,m:1,tg:{per:1,gui:1,med:1,tub:1},sel:null,cam:null,cam2:null,px:null,ld:0,sc:null,sv:null,pn:null,ptr:null,dr:null,dis:null};
+var ALZ={wid:null,sg:1,v:"2d",dp:.9,m:1,tg:{per:1,gui:1,med:1,tub:1,fre:1,top:1},sel:null,cam:null,cam2:null,px:null,ld:0,sc:null,sv:null,pn:null,ptr:null,dr:null,dis:null};
 /* hasta dónde llegan los muebles que se ven (distancia a la pared, en metros) */
 var ALZ_DPS=[[.9,"Pegados"],[2.5,"Cerca"],[99,"Todo"]];
 /* alto de siempre de los muebles que no traen el suyo (m); los símbolos propios y los módulos traen el alto en su definición */
@@ -32,11 +32,11 @@ function alzLoad(){
       if(r.v==="iso")ALZ.v="iso";
       if(r.dp===2.5||r.dp===99)ALZ.dp=r.dp;
       if(r.m===-1)ALZ.m=-1;
-      ["per","gui","med","tub"].forEach(function(k){if(r[k]===0)ALZ.tg[k]=0});
+      ["per","gui","med","tub","fre","top"].forEach(function(k){if(r[k]===0)ALZ.tg[k]=0});
     }
   }catch(_){}
 }
-function alzSave(){try{localStorage.setItem(ALZ_KEY,JSON.stringify({v:ALZ.v,dp:ALZ.dp,m:ALZ.m,per:ALZ.tg.per,gui:ALZ.tg.gui,med:ALZ.tg.med,tub:ALZ.tg.tub}))}catch(_){}}
+function alzSave(){try{localStorage.setItem(ALZ_KEY,JSON.stringify({v:ALZ.v,dp:ALZ.dp,m:ALZ.m,per:ALZ.tg.per,gui:ALZ.tg.gui,med:ALZ.tg.med,tub:ALZ.tg.tub,fre:ALZ.tg.fre,top:ALZ.tg.top}))}catch(_){}}
 
 /* ---------- alturas de los muebles ---------- */
 /* ¿es un módulo colgado (aéreo, botiquín, panel…)? devuelve su id de plantilla o null */
@@ -219,6 +219,7 @@ function alzScene(wid,sg){
       if(o.fl)q=-q;
       if(Math.abs(q)>.9){it.steps=obSteps(o);it.up=(q>0?1:-1)*(sg>0?1:-1);if(!(o.ht>0))it.ht=sc.Hmax+.15}
     }
+    var pl=alzPlace(o,az,it.ht,g,sg,xv);it.parts=pl&&pl.p;it.foot=pl&&pl.f;
     sc.ob.push(it);sc.dMax=Math.max(sc.dMax,it.d1);
   });
   sc.ob.sort(function(a,b){return b.d0-a.d0||b.d1-a.d1});            // primero los más lejanos
@@ -421,9 +422,16 @@ function alzPoly(g,pts,fill,stroke,sw,extra){
   if(extra)for(var q in extra)a[q]=extra[q];
   return el(g,"polygon",a);
 }
+/* el ancho de un rótulo de esta vista: aquí se escribe con la letra de la app, más ancha que la del plano (textW) */
+var ALZ_TW=null;
+function alzW(s,fs,fw){
+  if(!ALZ_TW){ALZ_TW={c:document.createElement("canvas").getContext("2d"),f:getComputedStyle(document.body).fontFamily||"sans-serif"}}
+  ALZ_TW.c.font=(fw||700)+" "+fs+"px "+ALZ_TW.f;
+  return ALZ_TW.c.measureText(String(s)).width;
+}
 /* una medida con una rayita y su número en una etiqueta */
 function alzBadge(g,x,y,s,col){
-  var fs=11,w=textW(s,fs)+8;
+  var fs=11,w=alzW(s,fs)+8;
   alzRect(g,x-w/2,y-8,w,16,"#fffefb",col||ALZ_C.sel,1,{rx:4,"fill-opacity":.95,"pointer-events":"none"});
   alzTx(g,x,y+4,s,{fs:fs,col:ALZ_C.ink,halo:0,fw:700});
 }
@@ -488,9 +496,9 @@ function alzGuides(sc){
   return q;
 }
 function alzFit2(sc,W,Hh){
-  var mL=52,mR=ALZ.tg.per?46:12,mT=24,mB=64,x0=-.15,x1=sc.L+.15,z0=-.12,z1=Math.max(sc.Hmax,ALZ.tg.per?1.7:0)+.3,k;
-  k=clamp(Math.min((W-mL-mR)/(x1-x0),(Hh-mT-mB)/(z1-z0)),8,900);
-  ALZ.cam={k:k,ox:mL+(W-mL-mR-(x1-x0)*k)/2-x0*k,oy:mT+(Hh-mT-mB-(z1-z0)*k)/2+z1*k};
+  var mL=52,mR=ALZ.tg.per?46:12,mT=24,mB=64,x0=-.15,x1=sc.L+.15,z0=-.12,z1=Math.max(sc.Hmax,ALZ.tg.per?1.7:0)+.3,dm=alzPlanD(sc),ex=dm?36:0,k;   // dm: el fondo de la franja «desde arriba»
+  k=clamp(Math.min((W-mL-mR)/(x1-x0),(Hh-mT-mB-ex)/(z1-z0+dm)),8,900);
+  ALZ.cam={k:k,ox:mL+(W-mL-mR-(x1-x0)*k)/2-x0*k,oy:mT+(Hh-mT-mB-ex-(z1-z0+dm)*k)/2+z1*k,w:W,h:Hh};
 }
 function alzSymBox(s,X,Z,k){
   var zc=s.tec&&!s.own?s.z-s.h/2:s.z;
@@ -507,7 +515,7 @@ function alzOcc(){
   return{
     put:function(r){if(!free(r))return false;a.push(r);return true},
     take:function(r){a.push(r)},
-    box:function(x,y,s,fs,an){var w=textW(s,fs),x0=an==="end"?x-w:(an==="start"?x:x-w/2);return[x0-2,y-fs*.9,x0+w+2,y+fs*.3]}
+    box:function(x,y,s,fs,an){var w=alzW(s,fs),x0=an==="end"?x-w:(an==="start"?x:x-w/2);return[x0-2,y-fs*.9,x0+w+2,y+fs*.3]}
   };
 }
 function alzDraw2(sv,W,Hh,sc){
@@ -519,7 +527,7 @@ function alzDraw2(sv,W,Hh,sc){
   g.parentNode.insertBefore(df,g);
   /* dónde va cada rótulo: primero lo que siempre se dibuja, luego los números por orden de importancia */
   oc.take([0,0,48,Hh]);
-  oc.take([X(0)+2,tz+2,X(0)+8+textW("Techo "+lenNumM(sc.top[0].h),10.5),tz+18]);
+  oc.take([X(0)+2,tz+2,X(0)+8+alzW("Techo "+lenNumM(sc.top[0].h),10.5),tz+18]);
   sc.sy.forEach(function(s){var b=alzSymBox(s,X,Z,k);oc.take([b.cx-b.pw/2-1,b.cy-b.ph/2-1,b.cx+b.pw/2+1,b.cy+b.ph/2+1])});
   if(per)oc.take([pcx-.34*k,y0-1.7*k-18,pcx+.34*k,y0]);
   sc.ops.forEach(function(op){
@@ -564,7 +572,7 @@ function alzDraw2(sv,W,Hh,sc){
   /* cada guía busca dónde rotularse: primero con su número y sin tapar nada, luego solo el nombre, y al final solo el nombre aunque pase por encima de una pieza */
   [[true,false],[true,true],[false,true]].forEach(function(cd){
     gds.forEach(function(q,j){
-      var y=Z(q[0]),s=cd[1]?q[1]:q[1]+" "+lenNumM(q[0]),w=textW(s,10),x,v,d;
+      var y=Z(q[0]),s=cd[1]?q[1]:q[1]+" "+lenNumM(q[0]),w=alzW(s,10),x,v,d;
       if(LB.gd[j])return;
       for(x=W-4;x-w>=50&&!LB.gd[j];x-=cd[1]?10:16)for(v=0;v<2&&!LB.gd[j];v++){
         d=v?[y+2,y+13]:[y-12,y-1];r=[x-w-2,d[0],x+2,d[1]];
@@ -625,7 +633,10 @@ function alzDraw2(sv,W,Hh,sc){
   sc.ob.forEach(function(ob){
     var x0=X(ob.x0),x1=X(ob.x1),yb=Z(ob.az),yt=Z(ob.az+ob.ht),w=x1-x0,isSel=sel&&sel.k==="obj"&&sel.id===ob.id,far=Math.min(.5,ob.d0*.12),fill=ob.glass?"#cfeaf4":ALZ_C.ob,q;
     gi=el(g,"g",{"data-pk":"obj","data-id":ob.id,style:"cursor:grab"});
-    if(ob.steps){
+    if(ALZ.tg.fre&&ob.parts){
+      alzFront2(el(gi,"g",{opacity:.8-far}),ob.parts,X,Z);
+      alzRect(gi,x0,yt,w,yb-yt,"transparent","none",0);                // se toca en cualquier parte del mueble, también en sus huecos
+    }else if(ob.steps){
       var pts=[[x0,yb]],n=ob.steps,hh=ob.ht*k,j,xa,xb,yy;
       for(j=0;j<n;j++){
         xa=ob.up>0?x0+w*j/n:x1-w*j/n;xb=ob.up>0?x0+w*(j+1)/n:x1-w*(j+1)/n;yy=yb-hh*(j+1)/n;
@@ -639,11 +650,11 @@ function alzDraw2(sv,W,Hh,sc){
     }
     if(ob.col&&ob.az>0)alzLn(gi,(x0+x1)/2,yb,(x0+x1)/2,y0,ALZ_C.obS,1,"2 4");
     if(isSel)alzRect(gi,x0-3,yt-3,w+6,yb-yt+6,"none",ALZ_C.sel,2.4,{rx:3});
-    if(w>34&&yb-yt>16){
+    if(w>34&&yb-yt>16&&!(ALZ.tg.fre&&ob.parts&&ALZ.tg.top&&!(isSel&&ob.az>=.9))){     // con la franja, los nombres van abajo y no tapan las puertas
       var nm=ob.name,fs=11.5;
-      while(nm.length>3&&textW(nm,fs)>w-8)nm=nm.slice(0,-2);
+      while(nm.length>3&&alzW(nm,fs)>w-8)nm=nm.slice(0,-2);
       if(nm!==ob.name)nm=nm.replace(/\s+$/,"")+"…";
-      if(textW(nm,fs)<=w-4)alzTx(gi,(x0+x1)/2,(yt+yb)/2+4,nm,{fs:fs,fw:600,col:"#33407a"});
+      if(alzW(nm,fs)<=w-4)alzTx(gi,(x0+x1)/2,(yt+yb)/2+4,nm,{fs:fs,fw:600,col:"#33407a"});
     }
     q=LB.ob[ob.id];
     if(q)alzTx(gi,q[0],q[1],q[3],{an:q[2],fs:10,col:ALZ_C.obS,fw:700});
@@ -688,10 +699,11 @@ function alzDraw2(sv,W,Hh,sc){
     alzLn(g,X(cuts[i]),yD-5,X(cuts[i]),yD+5,"#6b7690",1.2);
     if(i>0&&cuts[i]-cuts[i-1]>.005){
       alzLn(g,X(cuts[i-1]),yD,X(cuts[i]),yD,"#6b7690",1);
-      if((X(cuts[i])-X(cuts[i-1]))>textW(lenNumM(cuts[i]-cuts[i-1]),10)+6)alzTx(g,(X(cuts[i])+X(cuts[i-1]))/2,yD-4,lenNumM(cuts[i]-cuts[i-1]),{fs:10,col:ALZ_C.mut,halo:0});
+      if((X(cuts[i])-X(cuts[i-1]))>alzW(lenNumM(cuts[i]-cuts[i-1]),10)+6)alzTx(g,(X(cuts[i])+X(cuts[i-1]))/2,yD-4,lenNumM(cuts[i]-cuts[i-1]),{fs:10,col:ALZ_C.mut,halo:0});
     }
   }
   alzTx(g,(X(0)+X(sc.L))/2,yD+17,"Pared: "+lenTextM(tot),{fs:11.5,col:ALZ_C.ink,halo:0,fw:700});
+  alzDrawPlan(g,sc,X,k,yD+52);
 }
 /* las medidas de lo elegido: altura desde el piso y distancias a las esquinas */
 function alzSelDims(g,sc,it,X,Z,k){
@@ -742,7 +754,7 @@ function alzDrawIso(sv,W,Hh,sc){
   })})});
   if(!ALZ.cam2){
     k=clamp(Math.min((W-24)/(mxx-mnx),(Hh-24)/(mxy-mny)),6,900);
-    ALZ.cam2={k:k,ox:W/2-(mnx+mxx)/2*k,oy:Hh/2-(mny+mxy)/2*k};
+    ALZ.cam2={k:k,ox:W/2-(mnx+mxx)/2*k,oy:Hh/2-(mny+mxy)/2*k,w:W,h:Hh};
   }
   cam=ALZ.cam2;k=cam.k;
   SS=function(q){return[cam.ox+q[0]*k,cam.oy+q[1]*k]};
@@ -791,6 +803,10 @@ function alzDrawIso(sv,W,Hh,sc){
   });
   /* lo que está adelante: muebles, símbolos y la persona, del más lejano al más cercano */
   sc.ob.forEach(function(ob){
+    if(ALZ.tg.fre&&ob.parts){
+      ob.parts.forEach(function(p){bx.push({x1:p.x0,x2:p.x1,y1:-p.d1,y2:-p.d0,z1:p.z0,z2:p.z1,pk:"obj",id:ob.id,fill:ALZ_MC[p.k],op:p.k==="g"?.45:1,r:p.r,part:1})});
+      return;
+    }
     var b={x1:ob.x0,x2:ob.x1,y1:-ob.d1,y2:-ob.d0,z1:ob.az,z2:ob.az+ob.ht};
     if(b.y2-b.y1<.02)b.y1=b.y2-.02;
     b.pk="obj";b.id=ob.id;b.fill=ob.glass?"#cfeaf4":ALZ_C.ob;b.op=ob.glass?.45:.82;b.nm=ob.name;bx.push(b);
@@ -800,14 +816,24 @@ function alzDrawIso(sv,W,Hh,sc){
     b.pk="sym";b.id=s.id;b.fill="#f6b4ba";b.op=.95;bx.push(b);
   });
   if(ALZ.tg.per){
-    var px=alzPx(sc,0),py=-.9;
+    var px=ALZ.px!=null?ALZ.px:sc.L+.8,py=-.4;       // a la derecha de la pared, sin tapar lo de la esquina
     [{x1:px-.14,x2:px-.02,y1:py-.08,y2:py+.08,z1:0,z2:.8},{x1:px+.02,x2:px+.14,y1:py-.08,y2:py+.08,z1:0,z2:.8},{x1:px-.2,x2:px+.2,y1:py-.12,y2:py+.12,z1:.8,z2:1.45},{x1:px-.09,x2:px+.09,y1:py-.09,y2:py+.09,z1:1.5,z2:1.7}].forEach(function(b){
       b.pk="per";b.id="p";b.fill="#b9c2d6";b.op=.95;bx.push(b);
     });
   }
-  dzvIsoOrder(bx,m).forEach(function(ix){
-    var b=bx[ix],isSel=!!(sel&&b.pk===sel.k&&b.id===sel.id),f=alzIsoBox(g,Q,b,b.fill,"#4f5f93",b.op,m,b.pk,b.id,isSel),c;
+  /* el orden se calcula en milímetros: su holgura está pensada para esa medida */
+  dzvIsoOrder(bx.map(function(b){return{x1:b.x1*1000,x2:b.x2*1000,y1:b.y1*1000,y2:b.y2*1000,z1:b.z1*1000,z2:b.z2*1000}}),m).forEach(function(ix){
+    var b=bx[ix],isSel=!!(sel&&b.pk===sel.k&&b.id===sel.id),f,c;
+    if(b.r){alzIsoRound(g,Q,b,b.fill,b.op);return}
+    f=alzIsoBox(g,Q,b,b.fill,"#4f5f93",b.op,m,b.pk,b.id,isSel&&!b.part);
     if(b.nm&&dzvArea(f.fro)>1500){c=dzvCen(f.fro);alzTx(g,c[0],c[1]+4,b.nm,{fs:11,col:"#33407a",fw:600})}
+  });
+  /* la marca de lo elegido y el nombre de los muebles hechos de piezas */
+  sc.ob.forEach(function(ob){
+    if(!(ALZ.tg.fre&&ob.parts))return;
+    var fc=[Q(ob.x0,-ob.d1,ob.az),Q(ob.x1,-ob.d1,ob.az),Q(ob.x1,-ob.d1,ob.az+ob.ht),Q(ob.x0,-ob.d1,ob.az+ob.ht)],c;
+    if(sel&&sel.k==="obj"&&sel.id===ob.id)alzIsoSel(g,Q,ob.x0,ob.x1,-ob.d1,-ob.d0,ob.az,ob.az+ob.ht,m);
+    if(dzvArea(fc)>1500){c=dzvCen(fc);alzTx(g,c[0],c[1]+4,alzShort(ob.name,Math.max(70,Math.abs(fc[1][0]-fc[0][0])+24),11),{fs:11,col:"#33407a",fw:600})}
   });
   alzTx(g,W/2,Hh-8,"Pared "+lenTextM(L)+" · alto "+lenTextM(sc.Hmax),{fs:11,col:ALZ_C.mut,halo:0});
 }
@@ -822,6 +848,11 @@ function alzDraw(){
   sv.textContent="";sv.setAttribute("viewBox","0 0 "+W+" "+Hh);
   sc=ALZ.sc=alzScene(ALZ.wid,ALZ.sg);
   if(!sc){msg=el(sv,"text",{x:W/2,y:Hh/2,"text-anchor":"middle","font-size":14,fill:ALZ_C.mut},"Esta pared ya no existe");return}
+  /* si el dibujo cambió de tamaño (apareció la tarjeta) y nadie lo acercó, se vuelve a acomodar: si no, la franja de abajo queda cortada */
+  if(!ALZ.user&&!ALZ.dr){
+    if(ALZ.cam&&(ALZ.cam.w!==W||ALZ.cam.h!==Hh))ALZ.cam=null;
+    if(ALZ.cam2&&(ALZ.cam2.w!==W||ALZ.cam2.h!==Hh))ALZ.cam2=null;
+  }
   if(ALZ.v==="iso"){alzDrawIso(sv,W,Hh,sc)}
   else{if(!ALZ.cam)alzFit2(sc,W,Hh);alzDraw2(sv,W,Hh,sc)}
 }
@@ -873,6 +904,15 @@ function alzMover(sc,it){
   return w;
 }
 function alzNum(m,cb,label){return mkNum(lenNumM(m),function(n){cb(n);commit();alzRender()},label,"len")}
+/* el dibujo de frente de un mueble, con sus medidas: la vista «Frente» de su despiece (← vuelve a la pared) */
+function alzVerFrente(id){
+  DZ_OPEN.vw=true;DZV_ST.v="fre";DZV_ST.fr="on";
+  sdGo(function(root){
+    var r=dzInstView(root,id);
+    setTimeout(function(){var s=[].filter.call(root.querySelectorAll("details.sdsec"),function(d){var q=d.querySelector("summary");return q&&q.textContent==="Vistas del mueble"})[0];if(s)s.scrollIntoView({block:"start"})},60);
+    return r;
+  });
+}
 /* la tarjeta de lo elegido: sus números, para escribirlos */
 function alzCard(box,sc,it){
   var card=h("div",{class:"alzcard"}),gr=h("div",{class:"rgrid"}),acts=h("div",{class:"sdrow"}),a,txt,e,dtxt="";
@@ -896,7 +936,10 @@ function alzCard(box,sc,it){
     gr.appendChild(alzField("Desde la izquierda ("+unAb()+")",alzNum(it.x0,function(n){alzShiftObj(a,sc,(clamp(n,0,Math.max(0,sc.L-(it.x1-it.x0)))-it.x0)*(ALZ.sg>0?1:-1)*sc.ppm,a.x,a.y)},"Distancia desde la esquina izquierda a su borde, en "+unName())));
     if(it.own)acts.appendChild(mkBtn("Altura normal","mini",function(){delete a.ht;commit();alzRender()},"Volver al alto de siempre ("+lenTextM(alzObHDef(a))+")"));
     if(it.azOwn)acts.appendChild(mkBtn("Sin colgar","mini",function(){delete a.az;commit();alzRender()},"Volver a donde va de siempre"));
-    if(UD[a.t]&&UD[a.t].despiece)acts.appendChild(mkBtn("Despiece","mini",function(){var id=a.id;sdClose();sdOpenInst(id)},"Lista de cortes de este mueble"));
+    if(UD[a.t]&&UD[a.t].despiece){
+      acts.appendChild(mkBtn("Frente","mini",function(){alzVerFrente(a.id)},"Dibujo de frente de este mueble, con sus medidas"));
+      acts.appendChild(mkBtn("Despiece","mini",function(){var id=a.id;sdGo(function(root){return dzInstView(root,id)})},"Lista de cortes de este mueble"));
+    }
   }
   card.appendChild(gr);
   card.appendChild(alzMover(sc,it));
@@ -930,6 +973,8 @@ function alzPanel(){
   r2.appendChild(mkTog("Guías",!!ALZ.tg.gui,function(){ALZ.tg.gui=ALZ.tg.gui?0:1;alzSave();alzRender()},"Líneas con las alturas de siempre: tomas, interruptores, mesón, puerta"));
   r2.appendChild(mkTog("Medidas",!!ALZ.tg.med,function(){ALZ.tg.med=ALZ.tg.med?0:1;alzSave();alzRender()},"Escribir la altura de cada pieza"));
   r2.appendChild(mkTog("Tubos",!!ALZ.tg.tub,function(){ALZ.tg.tub=ALZ.tg.tub?0:1;alzSave();alzRender()},"Mostrar la bajada del tubo del techo (o del piso) a cada caja, del color de su circuito"));
+  r2.appendChild(mkTog("Frentes",!!ALZ.tg.fre,function(){ALZ.tg.fre=ALZ.tg.fre?0:1;alzSave();alzRender()},"Los muebles con sus puertas, cajones y su forma; apagado, como cajas"));
+  if(ALZ.v!=="iso")r2.appendChild(mkTog("Desde arriba",!!ALZ.tg.top,function(){ALZ.tg.top=ALZ.tg.top?0:1;alzSave();ALZ.cam=null;alzRender()},"Debajo de la pared, los muebles vistos desde arriba: su forma y cuánto salen"));
   pn.appendChild(r2);
   if(sl)alzCard(pn,sc,sl);
   else pn.appendChild(h("div",{class:"fine",text:"Toca una pieza, una puerta o una ventana para ver su altura."}));
@@ -978,6 +1023,7 @@ function alzBind(sv){
         /* con el dedo, una pieza se corre solo si ya está elegida (un dedo suelto mueve la vista); con el ratón se corre directo */
         if(ALZ.v!=="iso"&&(ya||e.pointerType==="mouse")){
           ALZ.dr=alzDragStart(pk,id,p,ALZ.sc);
+          if(ALZ.dr&&t.getAttribute("data-plan"))ALZ.dr.canZ=0;           // en la franja «desde arriba» subir el dedo no cambia la altura
           if(ALZ.dr&&!ya){ALZ.sel={k:pk,id:id};alzDraw();alzPanel()}
           return;
         }
