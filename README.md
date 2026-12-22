@@ -911,6 +911,13 @@ Sitio previsto: **plano.crgm.systems**
 
 ---
 
+## Rayas finas al acercar
+
+- Al acercar el plano, el contorno de las paredes y las rayas de puertas, ventanas y muebles no engordan: se quedan finas en la pantalla
+- El grueso de la pared sí crece, porque es su medida real; el PDF y la impresión salen igual que siempre
+
+---
+
 ## Ver una pared de frente
 
 - Elige una pared, una puerta, una ventana, una pieza o un mueble y toca «Ver pared» en su tarjeta (o presiona Mayús + V): se abre esa pared de frente, como un alzado

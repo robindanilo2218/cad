@@ -18,8 +18,8 @@ function drawWalls(g,list){
   var id="wm"+(maskN++);
   var defs=el(g,"defs",{}),mask=el(defs,"mask",{id:id,maskUnits:"userSpaceOnUse",x:-60,y:-60,width:PW+120,height:PH+120});
   el(mask,"rect",{x:-60,y:-60,width:PW+120,height:PH+120,fill:"#fff"});
-  var mg=el(mask,"g",{stroke:"#000","stroke-width":WT,fill:"none","stroke-linecap":"square"});
-  var ig=el(g,"g",{mask:"url(#"+id+")",stroke:INK,"stroke-width":WT+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
+  var mg=el(mask,"g",{class:"wlm",stroke:"#000","stroke-width":WT,fill:"none","stroke-linecap":"square"});
+  var ig=el(g,"g",{class:"wlo",mask:"url(#"+id+")",stroke:INK,"stroke-width":WT+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
   (list||S.walls).forEach(function(w){
     var gm=wallGeom(w);if(!gm)return;
     var a={x1:gm.A.x,y1:gm.A.y,x2:gm.B.x,y2:gm.B.y};
@@ -184,8 +184,8 @@ function drawPlan(g,screen){
     drawWalls(gl,sw.show);
     if(sw.dim.length)drawWalls(dimOf(gl,"wall"),sw.dim);
   }
-  gl=layer("win");if(gl)each(gl,"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
-  gl=layer("obj");if(gl)drawObjs(gl);
+  gl=layer("win");if(gl)each(el(gl,"g",{class:"wfine"}),"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
+  gl=layer("obj");if(gl)drawObjs(el(gl,"g",{class:"wfine"}));
   if(S.pipes&&S.pipes.length)PIPE_K.forEach(function(P){gl=layer("tub"+P.k);if(gl)drawPipes(gl,P.k)});
   gl=layer("dim");if(gl)each(gl,"dim",S.dims.filter(function(d){return!d.ar}),function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);

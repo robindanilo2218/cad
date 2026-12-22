@@ -41,6 +41,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #svg *{pointer-events:none}
 #svg text{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;fill:var(--ink);text-rendering:geometricPrecision}
+.wlm{stroke-width:var(--wlm,11px)}
+.wlo{stroke-width:var(--wlo,15px)}
+#svg.zfino .wfine :is(path,rect,circle,ellipse,line,polyline,polygon){vector-effect:non-scaling-stroke}
 #svg text.hand,.sheet svg text.hand{font-family:"Caveat","Segoe Script",cursive;font-weight:700}
 #holdring{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:3px solid #f59e0b;box-sizing:border-box;pointer-events:none;opacity:0;z-index:4;background:rgba(245,158,11,.12)}
 #holdring.go{animation:holdgo .27s ease-out .11s both}

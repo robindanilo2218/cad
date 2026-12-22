@@ -21,6 +21,7 @@ function lupaDShow(e,f,k,rect){
   if(!lupaDEl)lupaDBuild();
   var D=rect.width<520?116:140,K=clamp(k*2.4,.8,14),w=D/K,gap=62,cx=e.clientX,cy=e.clientY-gap-D/2;
   lupaDSvg.setAttribute("viewBox",(f.x-w/2).toFixed(2)+" "+(f.y-w/2).toFixed(2)+" "+w.toFixed(2)+" "+w.toFixed(2));
+  ["--wlo","--wlm"].forEach(function(v){lupaDSvg.style.setProperty(v,svgEl.style.getPropertyValue(v))});   // las paredes, con la misma raya que en el plano
   if(cy-D/2<rect.top+6){cx=e.clientX+(e.clientX<rect.left+rect.width/2?1:-1)*(D/2+gap);cy=e.clientY-D*.2}
   cx=clamp(cx,rect.left+D/2+4,rect.right-D/2-4);cy=clamp(cy,rect.top+D/2+4,rect.bottom-D/2-4);
   lupaDEl.style.width=lupaDEl.style.height=D+"px";

@@ -46,6 +46,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #svg *{pointer-events:none}
 #svg text{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;fill:var(--ink);text-rendering:geometricPrecision}
+.wlm{stroke-width:var(--wlm,11px)}
+.wlo{stroke-width:var(--wlo,15px)}
+#svg.zfino .wfine :is(path,rect,circle,ellipse,line,polyline,polygon){vector-effect:non-scaling-stroke}
 #svg text.hand,.sheet svg text.hand{font-family:"Caveat","Segoe Script",cursive;font-weight:700}
 #holdring{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:3px solid #f59e0b;box-sizing:border-box;pointer-events:none;opacity:0;z-index:4;background:rgba(245,158,11,.12)}
 #holdring.go{animation:holdgo .27s ease-out .11s both}
@@ -2063,8 +2066,8 @@ function drawWalls(g,list){
   var id="wm"+(maskN++);
   var defs=el(g,"defs",{}),mask=el(defs,"mask",{id:id,maskUnits:"userSpaceOnUse",x:-60,y:-60,width:PW+120,height:PH+120});
   el(mask,"rect",{x:-60,y:-60,width:PW+120,height:PH+120,fill:"#fff"});
-  var mg=el(mask,"g",{stroke:"#000","stroke-width":WT,fill:"none","stroke-linecap":"square"});
-  var ig=el(g,"g",{mask:"url(#"+id+")",stroke:INK,"stroke-width":WT+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
+  var mg=el(mask,"g",{class:"wlm",stroke:"#000","stroke-width":WT,fill:"none","stroke-linecap":"square"});
+  var ig=el(g,"g",{class:"wlo",mask:"url(#"+id+")",stroke:INK,"stroke-width":WT+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
   (list||S.walls).forEach(function(w){
     var gm=wallGeom(w);if(!gm)return;
     var a={x1:gm.A.x,y1:gm.A.y,x2:gm.B.x,y2:gm.B.y};
@@ -2229,8 +2232,8 @@ function drawPlan(g,screen){
     drawWalls(gl,sw.show);
     if(sw.dim.length)drawWalls(dimOf(gl,"wall"),sw.dim);
   }
-  gl=layer("win");if(gl)each(gl,"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
-  gl=layer("obj");if(gl)drawObjs(gl);
+  gl=layer("win");if(gl)each(el(gl,"g",{class:"wfine"}),"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
+  gl=layer("obj");if(gl)drawObjs(el(gl,"g",{class:"wfine"}));
   if(S.pipes&&S.pipes.length)PIPE_K.forEach(function(P){gl=layer("tub"+P.k);if(gl)drawPipes(gl,P.k)});
   gl=layer("dim");if(gl)each(gl,"dim",S.dims.filter(function(d){return!d.ar}),function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
@@ -7252,6 +7255,7 @@ function lupaDShow(e,f,k,rect){
   if(!lupaDEl)lupaDBuild();
   var D=rect.width<520?116:140,K=clamp(k*2.4,.8,14),w=D/K,gap=62,cx=e.clientX,cy=e.clientY-gap-D/2;
   lupaDSvg.setAttribute("viewBox",(f.x-w/2).toFixed(2)+" "+(f.y-w/2).toFixed(2)+" "+w.toFixed(2)+" "+w.toFixed(2));
+  ["--wlo","--wlm"].forEach(function(v){lupaDSvg.style.setProperty(v,svgEl.style.getPropertyValue(v))});   // las paredes, con la misma raya que en el plano
   if(cy-D/2<rect.top+6){cx=e.clientX+(e.clientX<rect.left+rect.width/2?1:-1)*(D/2+gap);cy=e.clientY-D*.2}
   cx=clamp(cx,rect.left+D/2+4,rect.right-D/2-4);cy=clamp(cy,rect.top+D/2+4,rect.bottom-D/2-4);
   lupaDEl.style.width=lupaDEl.style.height=D+"px";
@@ -10913,7 +10917,16 @@ function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
   var vw=r.width/view.k,vh=r.height/view.k;
   svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
-  symZoomSync();snSync();homeSync();
+  wallFineSync();symZoomSync();snSync();homeSync();
+}
+/* El contorno de las paredes y las rayas de puertas, ventanas y muebles se quedan finos: al acercar no engordan (a lo sumo PARED_PX en la pantalla).
+   El grueso de la pared sí crece, que es su medida real. Solo cambia la pantalla: el PDF y la impresión salen igual. */
+var PARED_PX=1.8;
+function wallFineSync(){
+  var w=Math.min(WLW,PARED_PX/view.k);        // el contorno se queda centrado donde estaba: así no se abren huecos en puertas y esquinas
+  svgEl.style.setProperty("--wlo",(WT+WLW+w).toFixed(3)+"px");
+  svgEl.style.setProperty("--wlm",(WT+WLW-w).toFixed(3)+"px");
+  svgEl.classList.toggle("zfino",view.k>1);
 }
 /* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
 function viewLost(){
