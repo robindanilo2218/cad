@@ -1120,6 +1120,7 @@ Parte de `tools/casa_base.json` (paredes, puertas, ventanas, cuartos y muebles d
 
 - Muebles con despiece en las cuatro plantas (52 muebles de 32 tipos: cocina con esquinero en L y su aéreo en L, panel de TV, baño, dormitorio con cama con cajones y mesas de noche, estudio y taller), con materiales de la biblioteca
 - Instalación eléctrica con circuitos, tablero con su medida (para «¿Cabe?»), medidor y dos motores, uno trifásico de 3 hp con variador
+- La acometida va en aluminio hasta el tablero principal (20 m del transformador al medidor): sale cable #2/0 de aluminio con tubo de 2"; en Lista › Cargas › «Acometida y medidor» se pasa a cobre y el calibre y el tubo se recalculan solos (se cambia en `tools/casa_ejemplo.py`, línea de `par['am']`)
 - Tubería de agua fría y caliente, drenaje, pluvial y ventilación, con cisterna, bomba y símbolos de agua
 - Flechas con nota a mano (esquinero en L, cisterna, cama y motor) y el terreno con linderos en la planta baja
 - Si cambias las plantillas de los módulos: `python3 tools/ejemplo_defs.py`, luego `python3 tools/casa_ejemplo.py` y `python3 build.py`

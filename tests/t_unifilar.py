@@ -162,6 +162,7 @@ with sync_playwright() as p:
     u = U()
     ok('la casa de ejemplo: un tablero con 33 circuitos', u['ok'] and len(u['panels']) == 1 and len(u['panels'][0]['rows']) == 33, len(u['panels'][0]['rows']) if u['panels'] else None)
     ok('trae el medidor y la acometida del ejemplo', u['svc']['me']['l1'].startswith('Medidor ME') and u['svc']['tr']['l2'].startswith('20 m hasta el medidor'), u['svc'])
+    ok('y el diagrama dice que el cable de la acometida del ejemplo es de aluminio', '#2/0 de aluminio' in u['svc']['tr']['l2'], u['svc']['tr'])
     pp = pages()
     ok('en el papel son dos hojas; la segunda sigue el tablero «(continuación)»', len(pp) == 2 and pp[0]['blocks'][-1] == 'cr' and pp[1]['blocks'][0] == 'pc' and pp[0]['n'] == 2, [p_['blocks'][:4] for p_ in pp])
     ok('los 33 circuitos van de dos en dos: 17 filas en total (9 + 8)', [p_['blocks'].count('cr') for p_ in pp] == [9, 8], [p_['blocks'].count('cr') for p_ in pp])

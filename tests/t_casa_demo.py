@@ -53,6 +53,8 @@ with sync_playwright() as p:
     ok('ningún circuito mal dimensionado', not calc.get('malos'), calc.get('malos'))
     aco = pg.evaluate("window.__plano.aco()")
     ok('acometida con medidor y 20 m', aco and aco['ok'] and aco['hasMet'] and abs(aco['ad'] - 20) < 0.01, (aco or {}).get('ad'))
+    ok('la acometida del ejemplo va en aluminio hasta el tablero principal (#2/0, tubo de 2")', aco['al'] is True and aco['mat'] == 'aluminio' and aco['cab'] == '2/0' and aco['dia'] == '2"' and not aco['fail'], {k: aco.get(k) for k in ('mat', 'cab', 'dia', 'fail')})
+    ok('y el plano lo guarda (par.am = «al»)', pg.evaluate("JSON.parse(window.__plano.state()).par.am") == 'al')
     bom = pg.evaluate("window.__plano.bom()")
     ok('lista de materiales con salidas', bom['salidas'] >= 100, bom['salidas'])
 

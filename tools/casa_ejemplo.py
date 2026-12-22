@@ -293,6 +293,7 @@ for i in (1, 2, 3):
 st['seq'] = seq[0]
 st['links'] = {k: v for k, v in links.items() if v}
 st['par']['ad'] = 20            # metros del transformador de la calle al medidor
+st['par']['am'] = 'al'          # la acometida va en aluminio hasta el tablero principal (en Lista › Cargas › «Acometida y medidor» se cambia a cobre)
 # el medidor se cuenta como símbolo del plano; nada más que ajustar
 
 out = root / 'out'; out.mkdir(exist_ok=True)
