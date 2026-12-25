@@ -576,7 +576,7 @@ function openMachotes(o){
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Machotes y cuartos"}),
     h("p",{text:"Un machote es un pedazo de plano (un cuarto, una pared con sus tomas…) que guardas una vez y pones en cualquier plano. Te guía para dibujarlo después en AutoCAD o SketchUp."+(dbReady?" Se guardan en este aparato y en la nube.":" Se guardan en este aparato.")})
-  ].concat([mfSeccion(close)],roomBox,saveBox,[
+  ].concat([mfSeccion(close,o&&o.fab)],roomBox,saveBox,[
     h("div",{class:"sec",id:"mcTitle",text:"Mis machotes"}),
     mList.el,list
   ],blank,[

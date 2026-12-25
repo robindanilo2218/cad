@@ -132,7 +132,7 @@ with sync_playwright() as p:
 
     # ---------- arriba: atrás, adelante, hojas, lista y guardar y abrir ----------
     load(); pg.wait_for_timeout(200)
-    ok('arriba sale la píldora con atrás, adelante, hojas, capas, lista y «Guardar y abrir» (sin el menú largo ⋯); la barra de siempre se esconde', api("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtH,dtC,dtL,dtA' and R('#top')['d'] == 'none')
+    ok('arriba sale la píldora con atrás, adelante, hojas, capas, lista, «Revisar», «Guardar y abrir» y la lupa (sin el menú largo ⋯); la barra de siempre se esconde', api("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtH,dtC,dtL,dtRv,dtA,dtB' and R('#top')['d'] == 'none')
     ok('«Atrás» y «Adelante» arrancan apagados, como en la barra de siempre', api("document.getElementById('dtU').disabled") is True and api("document.getElementById('dtR').disabled") is True)
     api("window.__plano.dockLevel(0)"); pg.wait_for_timeout(300)
     ok('arriba la píldora también está opaca mientras la de abajo lo está', R('#dockT')['o'] < .6, R('#dockT'))

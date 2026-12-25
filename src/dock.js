@@ -262,7 +262,7 @@ function dockBuild(){
   chip.addEventListener("click",function(){setTool("select")});
   wrap.appendChild(chip);wrap.appendChild(strip);wrap.appendChild(dock);vp.appendChild(wrap);
   /* arriba: Atrás, Adelante, Hojas, Lista y menú */
-  var tp=h("div",{id:"dockT",role:"toolbar","aria-label":"Atrás, adelante, hojas, capas, lista, guardar y abrir"});
+  var tp=h("div",{id:"dockT",role:"toolbar","aria-label":"Atrás, adelante, hojas, capas, lista, revisar, guardar y abrir, buscar"});
   function tb(id,label,ic,fn,lb){
     var b=h("button",{type:"button",class:"dt",id:id,"aria-label":label});b.innerHTML=ic+(lb?'<span class="dl">'+lb+'</span>':"");
     b.addEventListener("click",fn);tp.appendChild(b);return b;
@@ -277,6 +277,7 @@ function dockBuild(){
   var tl=tb("dtL","Lista de materiales",dkSvg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')+'<b>0</b>',function(){showTab("list")},"Lista");
   tb("dtRv","Revisar el plano",dkSvg('<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>')+'<b hidden></b>',function(){openRevisar()},"Revisar");
   tb("dtA","Guardar y abrir: versiones, archivo, abrir, PDF, imprimir y compartir",dkSvg(DKI.sav),function(){openArchivo()},"Guardar y abrir");
+  tb("dtB","Buscar una función",dkSvg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/>'),function(){dkTop(false);openBuscar()},"Buscar");
   vp.appendChild(tp);
   DKEL={wrap:wrap,strip:strip,dock:dock,chip:chip,top:tp,q:qbox,qs:qsep};
   dkqInit();
@@ -382,7 +383,7 @@ function dockSync(){
 }
 /* el aviso de cómo se usa, las primeras veces */
 function dockTip(force){
-  if(!dockOn()||listOn||PAN.solo)return;
+  if(!dockOn()||listOn||PAN.solo||tourOn())return;
   if(!force&&PAN.tipD>=2)return;
   if(!force&&Date.now()-SLOT_TOAST_T<6000)return;           // acaba de salir un aviso de planos: el consejo espera a la próxima vez
   if(!force){PAN.tipD=(PAN.tipD||0)+1;panSave()}

@@ -601,6 +601,26 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 .rvring{animation:rvp 1.4s ease-in-out infinite}
 @keyframes rvp{50%{fill-opacity:.35;stroke-opacity:.4}}
 #bCot{font:700 14px system-ui,sans-serif;margin:2px 0 8px}
+#dlg .acts.hlp{flex-wrap:wrap}
+.bqbox{display:flex;flex-direction:column;gap:8px;align-self:flex-start;margin-top:max(0px,env(safe-area-inset-top))}
+.bqbox h3{margin:0}
+.bqbox input{font:inherit;font-size:17px;border:2px solid var(--acc);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
+.bql{display:flex;flex-direction:column;gap:2px}
+.bqh{font-size:12.5px;color:#667089;font-weight:700;margin:2px 0}
+.bqi{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font:inherit;font-size:15px;border:0;background:transparent;border-radius:10px;padding:10px 8px;cursor:pointer;color:var(--text)}
+.bqi i{font-style:normal;font-size:11.5px;color:#667089;background:#f1f3f8;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.bqi.sel,.bqi:hover{background:#e9edff}
+#tour{position:fixed;left:12px;right:12px;margin:0 auto;max-width:360px;z-index:8;background:#1f2744;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(10,15,40,.4)}
+#tour small{display:block;opacity:.7;font-size:11.5px}
+#tour b{display:block;font-size:16px;margin:2px 0 4px}
+#tour p{margin:0 0 10px;font-size:13.5px;line-height:1.35}
+#tour .acts{justify-content:flex-end;margin:0;gap:8px}
+#tour .bt{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+#tour .bt.on{background:#fff;color:#1f2744;border-color:#fff}
+#tourR{position:fixed;z-index:8;border:3px solid #f59e0b;border-radius:20px;box-shadow:0 0 0 4px rgba(245,158,11,.28);pointer-events:none;animation:tourP 1.4s ease-in-out infinite}
+#tourR[hidden]{display:none}
+@keyframes tourP{50%{box-shadow:0 0 0 9px rgba(245,158,11,.12)}}
+@media (max-width:420px){#dockT{gap:1px;padding:3px 4px}#dockT .dt{width:36px}}
 .mfg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mfg .bt{padding:10px 4px;font-size:13.5px;line-height:1.2}
 .mfp:not(:empty){margin:8px 0 4px;padding:8px;border:1px solid var(--line);border-radius:12px}
@@ -12013,6 +12033,7 @@ function openMenu(){
   if(!m.hidden){m.hidden=true;return}
   m.textContent="";resetArmed=false;blankArmed=false;
   function item(txt,fn,keep,tk){var b=h("button",{type:"button",text:txt});if(tk&&tkSuf(tk))b.title=txt+tkSuf(tk);b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
+  item("Buscar una función…",function(){openBuscar()},0,"buscar");
   item("Guardar y abrir…",function(){openArchivo()},0,"guardar");
   item("Revisar el plano…"+(rvCuenta()?" ("+rvCuenta()+")":""),function(){openRevisar()});
   item("Compartir…",function(){openCompartir()});
@@ -12061,6 +12082,11 @@ function openHelp(){
   var d=$("dlg");d.textContent="";
   var li=function(a,b){return h("li",{},[h("b",{text:a}),b])};
   d.appendChild(h("div",{class:"box"},[h("h3",{text:"Cómo se usa"}),h("ul",{class:"help"},[
+    li("¿No encuentras algo? ","toca la lupa de arriba (en el ordenador, Ctrl + K o /) y escribe lo que quieres: «puerta», «PDF», «presupuesto», «flipón», «ducha»… Enter lo abre. Ahí mismo están «Primeros pasos»."),
+    li("Cuartos ya armados: ","en «Machotes», la parte «De fábrica» trae baño, cocina, dormitorio, sala-comedor y lavandería con puerta, ventana, muebles, luces, interruptores, tomas y tubería, ya completados según la norma. Escribes ancho y largo, ves cómo queda, qué lleva y la mano de obra con tus precios, y «Poner en el plano». «Tablero y medidor» los pone en la pared que tengas al centro, con la distancia al transformador."),
+    li("Revisar: ","el escudo de arriba compara el plano con la norma (NEC): luces e interruptores, tomas GFCI, separación en paredes y cubierta, entradas, gradas y tablero. «Ir» te lleva a cada aviso, «Arreglar» lo pone y «Omitir» lo calla. Es una ayuda, no reemplaza a quien firma la obra."),
+    li("Cotización: ","en «Guardar y abrir» (o en la pestaña Lista), «Cotización»: tu precio por punto de mano de obra, los materiales con tu ganancia, otros cobros, IVA, anticipo y vigencia. Sale en PDF para guardar o compartir, con el plano si quieres, o un resumen por WhatsApp."),
+    li("Copia de seguridad: ","si hay cambios sin copia, sale un aviso y un punto naranja; «Bajar copia» guarda el archivo .json en tu aparato. Se apaga en «Ajustes»."),
     li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),
     li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso, medidor y, en «Motores y granja», motor monofásico y trifásico, mezcladora de masa, molino de maíz, picadora de zacate y mezcladora de alimento."),
     li("Tamaño de los símbolos: ","toca un símbolo y el ícono ⤢ de su barra: con «−» y «+», «Todos» cambia el tamaño de todos los símbolos del plano (lo normal), «Tipo» el de todos los de ese tipo (todos los tomas, por ejemplo) y «Este» solo ese. Lo normal es 50 % en el celular, 70 % en una laptop de 15″ y 100 % en un monitor grande; también lo cambias en ⋯ › Ajustes. Con «Tamaño fijo» (lo normal) miden siempre lo mismo con cualquier zoom, y el candado (a la derecha, junto al zoom) los fija o los suelta; solo si al alejarte se estorban, se separan un poco de su punto con una flecha corta y, si hay muchos juntos, quedan como una marca en su punto. La cruz fina que sale al tocarlo es su punto exacto. El PDF sale con el tamaño del plano."),
@@ -12123,7 +12149,7 @@ function openHelp(){
     li("Cargas: ","en la pestaña Lista, toca «Cargas». Con un tablero en el plano, cada circuito muestra su carga en VA y amperios contra su pastilla, la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase en que queda y el diámetro del tubo; abajo, la potencia que se supone por pieza, que puedes cambiar (por ejemplo, un aire de 2 toneladas). Con «Editar» cambias la pastilla, el cable o repartes las piezas. Sale también en el PDF, sección E."),
     li("Precios de referencia: ","en la pestaña Lista, toca «Precios». Escribe dónde cotizas (una tienda) y el precio de cada material; si cambias de tienda puedes comparar, y el total te dice cuánto sale todo en cada una. En «Materiales y precios» está «Catálogos de tiendas»: cada tienda (Maderas San Miguel viene incluida; CELASA, Novex, EPA, Cemaco…) es un archivo con sus productos y precios, que subes en JSON, CSV o Excel, pegas como texto o lees de la carpeta «catalogos» del sitio; en el despiece, «Buscar precio» en un herraje lo busca ahí y le pone el precio y la tienda. Cuando una tienda cambia sus precios, «Actualizar mis precios» (en Catálogos de tiendas) los pone al día en esos herrajes y en las maderas de San Miguel, mostrando antes lo que cambia y sin tocar lo que escribiste a mano. Los precios se guardan en tu aparato, sirven para todos tus planos y se pasan en «Copia del plano». En el PDF solo salen si activas «Poner los precios en el PDF»."),
     li("Medidas para dibujar: ","en la pestaña Lista, toca «Medidas». Trae el plano con números (P = pared, V = ventana), tablas con las coordenadas en metros, cm o mm desde la esquina de abajo a la izquierda, y «Guardar DXF» para abrirlo en AutoCAD o SketchUp Pro.")
-  ]),h("div",{class:"acts"},[mkBtn("Ver todas las teclas","",openTeclas),mkBtn("Entendido","on",function(){d.hidden=true})])]));
+  ]),h("div",{class:"acts hlp"},[mkBtn("Buscar una función","",function(){openBuscar()}),mkBtn("Primeros pasos","",function(){tourStart()}),mkBtn("Ver todas las teclas","",openTeclas),mkBtn("Entendido","on",function(){d.hidden=true})])]));
   d.hidden=false;
 }
 /* ---------- copia del plano en archivo (.json) o en texto ---------- */
@@ -15733,7 +15759,7 @@ function openMachotes(o){
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Machotes y cuartos"}),
     h("p",{text:"Un machote es un pedazo de plano (un cuarto, una pared con sus tomas…) que guardas una vez y pones en cualquier plano. Te guía para dibujarlo después en AutoCAD o SketchUp."+(dbReady?" Se guardan en este aparato y en la nube.":" Se guardan en este aparato.")})
-  ].concat([mfSeccion(close)],roomBox,saveBox,[
+  ].concat([mfSeccion(close,o&&o.fab)],roomBox,saveBox,[
     h("div",{class:"sec",id:"mcTitle",text:"Mis machotes"}),
     mList.el,list
   ],blank,[
@@ -24833,7 +24859,7 @@ function dockBuild(){
   chip.addEventListener("click",function(){setTool("select")});
   wrap.appendChild(chip);wrap.appendChild(strip);wrap.appendChild(dock);vp.appendChild(wrap);
   /* arriba: Atrás, Adelante, Hojas, Lista y menú */
-  var tp=h("div",{id:"dockT",role:"toolbar","aria-label":"Atrás, adelante, hojas, capas, lista, guardar y abrir"});
+  var tp=h("div",{id:"dockT",role:"toolbar","aria-label":"Atrás, adelante, hojas, capas, lista, revisar, guardar y abrir, buscar"});
   function tb(id,label,ic,fn,lb){
     var b=h("button",{type:"button",class:"dt",id:id,"aria-label":label});b.innerHTML=ic+(lb?'<span class="dl">'+lb+'</span>':"");
     b.addEventListener("click",fn);tp.appendChild(b);return b;
@@ -24848,6 +24874,7 @@ function dockBuild(){
   var tl=tb("dtL","Lista de materiales",dkSvg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')+'<b>0</b>',function(){showTab("list")},"Lista");
   tb("dtRv","Revisar el plano",dkSvg('<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>')+'<b hidden></b>',function(){openRevisar()},"Revisar");
   tb("dtA","Guardar y abrir: versiones, archivo, abrir, PDF, imprimir y compartir",dkSvg(DKI.sav),function(){openArchivo()},"Guardar y abrir");
+  tb("dtB","Buscar una función",dkSvg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/>'),function(){dkTop(false);openBuscar()},"Buscar");
   vp.appendChild(tp);
   DKEL={wrap:wrap,strip:strip,dock:dock,chip:chip,top:tp,q:qbox,qs:qsep};
   dkqInit();
@@ -24953,7 +24980,7 @@ function dockSync(){
 }
 /* el aviso de cómo se usa, las primeras veces */
 function dockTip(force){
-  if(!dockOn()||listOn||PAN.solo)return;
+  if(!dockOn()||listOn||PAN.solo||tourOn())return;
   if(!force&&PAN.tipD>=2)return;
   if(!force&&Date.now()-SLOT_TOAST_T<6000)return;           // acaba de salir un aviso de planos: el consejo espera a la próxima vez
   if(!force){PAN.tipD=(PAN.tipD||0)+1;panSave()}
@@ -26138,6 +26165,7 @@ function atSel(){if(sel||ms){selectObj(null);return true}return false}
    En un campo donde ya escribiste algo, Esc solo sale del campo (el siguiente Esc cierra); en uno sin tocar, cierra de una vez */
 var ATF={el:null,v:""};
 function atEsc(e){
+  if(e.key==="Escape"&&tourOn()&&$("dlg").hidden){tourEnd();e.preventDefault();e.stopPropagation();return}
   var t=e.target,tg=t&&t.tagName,txt=tg==="INPUT"||tg==="TEXTAREA",f=[atDlg,atMenu,atLay,atFan,atTab,atMods],i,ok;
   if(e.key!=="Escape"||e.defaultPrevented||sdOpen||tg==="SELECT")return;
   if(LG.on&&!txt&&$("dlg").hidden){lgCancel(1);e.preventDefault();e.stopPropagation();return}      // el largo que se estaba escribiendo: Esc solo borra eso
@@ -26246,6 +26274,7 @@ var TK_LISTA=[
     [["c-s"],"Ctrl + S","Guardar",["f","guardar"]],
     [["c-o"],"Ctrl + O","Abrir",["f","abrir"]],
     [["c-p"],"Ctrl + P","Hojas: vista previa, imprimir y PDF",["f","hojas"]],
+    [["c-k","/"],"Ctrl + K o /","Buscar cualquier función: escribes lo que quieres y Enter",["f","buscar"]],
     [["?","f1"],"?","Esta hoja de teclas",["f","teclas"]]
   ]]
 ];
@@ -26320,6 +26349,7 @@ function tkPill(){try{if(dockOn()&&DKEL&&DK.lv===0)dockLevel(1)}catch(_){}}
 function tkFn(n){
   switch(n){
     case"cuarto":openMachotes({room:1});break;
+    case"buscar":closeMenu();openBuscar();break;
     case"despiece":closeMenu();mpOpen();break;
     case"mueble":closeMenu();opOpen();break;
     case"mas":openPalette();break;
@@ -30637,7 +30667,7 @@ function openCotizar(){
    en el plano como cualquier machote. Antes de poner se ve el dibujo, qué lleva y cuánto costaría con tus precios. */
 function mfSink(W){return clamp(W*.6,1.3,W-.52)}
 var MF_T=[
- {id:"bano",n:"Baño",w:1.8,l:2.4,min:[1.5,2.05],ops:[["tubos","Tubería",1],["ducha","Ducha eléctrica",0]],
+ {id:"bano",n:"Baño",w:1.8,l:2.4,ft:[6,8],min:[1.5,2.05],ops:[["tubos","Tubería",1],["ducha","Ducha eléctrica",0]],
   ab:function(W){return[{k:"d",lado:"d",from:.1,w:.7,bis:"min"},{k:"v",lado:"u",w:Math.min(.6,W-.5),al:.45,an:1.6}]},
   arma:function(A){
     var W=A.W,H=A.H,sh=H>=2.2?.9:.8,ancha=W>1.7,sw=ancha?.9:W-.04,sx=ancha?W-.47:W/2,t=sh+.38,lv=Math.max(t+.575,Math.min(H-.33,t+.75));
@@ -30651,7 +30681,7 @@ var MF_T=[
       A.tubo("ds",2,[[W-.2,lv],[W-.35,lv]]);
     }
   }},
- {id:"cocina",n:"Cocina",w:3,l:2.8,min:[2.4,2.2],ops:[["tubos","Tubería",1],["estufa","Estufa eléctrica",0]],
+ {id:"cocina",n:"Cocina",w:3,l:2.8,ft:[10,9],min:[2.4,2.2],ops:[["tubos","Tubería",1],["estufa","Estufa eléctrica",0]],
   ab:function(W){var xs=mfSink(W),v=Math.min(1.2,W-.9);return[{k:"d",lado:"d",from:.15,w:.9,bis:"min"},{k:"v",lado:"u",from:clamp(xs-v/2,.05,W-v-.05),w:v,al:1,an:1.1}]},
   arma:function(A){
     var W=A.W,H=A.H,xs=mfSink(W),g1=xs-.5-.78,g2=W-(xs+.5),ye=Math.min(1.23,H-.5),g3=ye-.38-.6,g4=Math.min(H-.1,ye+1.28)-(ye+.38);
@@ -30668,7 +30698,7 @@ var MF_T=[
     A.wsym("ext","r",ye-.26,1.9);                                   // la campana
     if(A.opt.tubos){A.tubo("af",.5,[[W+.15,.07],[xs+.1,.07],[xs+.1,.25]]);var v=Math.min(1.2,W-.9),xd=Math.min(W-.1,Math.max(clamp(xs-v/2,.05,W-v-.05)+v+.15,W-.5));A.tubo("ds",2,[[xs-.1,.3],[xd,.3],[xd,-.2]])}
   }},
- {id:"dorm",n:"Dormitorio",w:3.2,l:3.5,min:[2.6,2.8],ops:[["ac","Aire acondicionado",0],["tv","TV",0]],
+ {id:"dorm",n:"Dormitorio",w:3.2,l:3.5,ft:[10.5,11.5],min:[2.6,2.8],ops:[["ac","Aire acondicionado",0],["tv","TV",0]],
   ab:function(W){return[{k:"d",lado:"d",from:.15,w:.8,bis:"min"},{k:"v",lado:"u",w:Math.min(1.2,W-1),al:1.2,an:.9}]},
   arma:function(A){
     var W=A.W,H=A.H,bw=W>=3?1.6:1.4,bl=W>=3?2:1.9,yb=Math.max(bw/2+.5,Math.min(H*.45,H-bw/2-.75)),cw;
@@ -30683,7 +30713,7 @@ var MF_T=[
     if(A.opt.ac)A.wsym("ac","l",corto?H-.45:H*.3,2.2);
     if(A.opt.tv){A.wsym("tv","l",tvy,1.2);A.wsym("t120","l",tvy+.3,1.2)}
   }},
- {id:"sala",n:"Sala-comedor",w:4,l:5.5,min:[3,4],ops:[["tv","TV e internet",1],["ac","Aire acondicionado",0]],
+ {id:"sala",n:"Sala-comedor",w:4,l:5.5,ft:[13,18],min:[3,4],ops:[["tv","TV e internet",1],["ac","Aire acondicionado",0]],
   ab:function(W,H){return[{k:"d",lado:"d",from:.3,w:.9,bis:"min"},{k:"v",lado:"u",w:1.5,al:1.2,an:.9},{k:"v",lado:"l",from:H*.3-.6,w:1.2,al:1.2,an:.9}]},
   arma:function(A){
     var W=A.W,H=A.H,ys=H*.3;
@@ -30693,7 +30723,7 @@ var MF_T=[
     if(A.opt.tv){A.wsym("tv","r",ys-.2,1.2);A.wsym("t120","r",ys+.1,.35);A.wsym("dat","r",ys+.4,.35)}
     if(A.opt.ac)A.wsym("ac","l",H*.7,2.2);
   }},
- {id:"lavan",n:"Lavandería",w:1.8,l:2,min:[1.6,1.6],ops:[["tubos","Tubería",1],["sec","Secadora 240 V",0]],
+ {id:"lavan",n:"Lavandería",w:1.8,l:2,ft:[6,6.5],min:[1.6,1.6],ops:[["tubos","Tubería",1],["sec","Secadora 240 V",0]],
   ab:function(W,H,o){return[o.sec?{k:"d",lado:"d",from:W-.9,w:.8,bis:"max"}:{k:"d",lado:"d",from:.1,w:.8,bis:"min"},{k:"v",lado:"u",w:.6,al:.5,an:1.3}]},
   arma:function(A){
     var W=A.W,H=A.H;
@@ -30707,6 +30737,8 @@ var MF_T=[
 ];
 function mfTipo(id){for(var i=0;i<MF_T.length;i++)if(MF_T[i].id===id)return MF_T[i];return null}
 
+/* en pies o pulgadas, las medidas de partida son redondas en pies */
+function mfPies(){return/^(ft|in|fi)$/.test(unKey())}
 /* un plano en blanco con las mismas medidas de la casa, para armar ahí el cuarto */
 function mfBlanco(){var st=blankState();st.txts=[];st.ppm=S.ppm;st.par=JSON.parse(JSON.stringify(S.par||{}));return st}
 /* lo que «Revisar» sabe completar se completa aquí (tomas por pared y cubierta, GFCI, interruptor) */
@@ -30818,7 +30850,7 @@ function mfTablero(dist_){
 }
 
 /* la parte «De fábrica» de la ventana de machotes */
-function mfSeccion(cerrar){
+function mfSeccion(cerrar,pre){
   var box=h("div",{class:"mfs"}),grid=h("div",{class:"mfg"}),panel=h("div",{class:"mfp"}),cur=null,tm=0,IM=unTecladoTexto()?"text":"decimal";
   box.appendChild(h("div",{class:"sec",text:"De fábrica: ya traen muebles, luces y tomas"}));
   MF_T.forEach(function(T){
@@ -30834,14 +30866,14 @@ function mfSeccion(cerrar){
     var msg=h("p",{class:"msg"});
     if(T.tab){
       var di=h("input",{type:"text",inputmode:IM,"aria-label":"Distancia al transformador, en "+unName()});
-      di.value=lenNumM((S.par&&S.par.ad>0)?S.par.ad:20);
+      di.value=lenNumM((S.par&&S.par.ad>0)?S.par.ad:mfPies()?65*.3048:20);
       panel.appendChild(h("label",{class:"mfl"},[h("span",{text:"Distancia al transformador ("+unAb()+")"}),di]));
       panel.appendChild(h("p",{class:"fine",text:"Pone el tablero por dentro y el medidor por fuera de la pared que tengas al centro de la pantalla."}));
       panel.appendChild(h("div",{class:"mcgo"},[mkBtn("Poner en el plano","on",function(){mfTablero(parseLen(di.value)||0);cerrar()})]));
       return;
     }
     var iw=h("input",{type:"text",inputmode:IM,"aria-label":"Ancho, en "+unName()}),il=h("input",{type:"text",inputmode:IM,"aria-label":"Largo, en "+unName()});
-    iw.value=lenNumM(T.w);il.value=lenNumM(T.l);
+    iw.value=lenNumM(mfPies()?T.ft[0]*.3048:T.w);il.value=lenNumM(mfPies()?T.ft[1]*.3048:T.l);
     var opt={};T.ops.forEach(function(o){opt[o[0]]=o[2]});
     var togs=h("div",{class:"acts l mft"}),prev=h("div",{class:"mfv"}),info=h("p",{class:"mfi"}),res=null;
     function ver(){
@@ -30868,8 +30900,198 @@ function mfSeccion(cerrar){
     pinta();ver();
     try{panel.scrollIntoView({block:"nearest"})}catch(_){}
   }
+  if(pre)MF_T.forEach(function(T,i){if(T.id===pre)setTimeout(function(){elegir(T,grid.children[i])},60)});
   return box;
 }
+
+/* ================= BUSCAR UNA FUNCIÓN =================
+   Escribes lo que quieres hacer («presupuesto», «puerta», «PDF», «flipón», «ducha», «baño»…) y Enter lo abre. Salen las ventanas,
+   las herramientas, los símbolos, los muebles y los tubos, también con sus otros nombres. */
+var BQ_VACIAS={de:1,del:1,el:1,la:1,los:1,las:1,un:1,una:1,unos:1,para:1,con:1,y:1,en:1,al:1,mi:1,mis:1,que:1,como:1,quiero:1,poner:1,hacer:1};
+function bqNorm(s){s=String(s||"").toLowerCase();return s.normalize?s.normalize("NFD").replace(/[\u0300-\u036f]/g,""):s}
+/* los otros nombres de cada pieza (como se dice en la obra) */
+var BQ_SIN={select:"mover seleccionar elegir",multi:"varias seleccionar varios",t120:"tomacorriente enchufe contacto tomas",t240:"tomacorriente 220 enchufe 240",luz:"foco bombillo bombilla lampara plafon luminaria luces",
+  sw:"apagador switch suiche interruptores",tab:"centro de carga panel flipones breakers caja principal",wall:"muro tabique",door:"puertas",win:"ventanas vidrio",room:"nombre area m2 habitacion",dim:"cota medir medida distancia cinta regla",
+  txt:"nota escribir letrero leyenda",arrow:"señalar indicar",ac:"minisplit mini split aire",sw2:"apagador doble switch",sw3:"apagador tres vias escalera conmutador",gfci:"falla a tierra humedad proteccion",tv:"cable television antena",
+  dat:"internet red ethernet wifi",apl:"lampara de pared aplique exterior",ref:"luz exterior patio",emerg:"salida apagon",lin:"tira led lineal neon fluorescente tubo de luz",vent:"abanico",ext:"campana extraccion",ducha:"regadera electrica",
+  cal:"boiler termotanque",bomba:"hidroneumatico pozo cisterna",est:"cocina electrica",timb:"campanita chicharra",caja:"registro paso",cro:"octagonal registro",crr:"rectangular registro",reg:"suelo piso registro",med:"contador acometida luz empresa",
+  mot1:"motor monofasico",mot3:"motor trifasico tres fases",masa:"panaderia",moli:"nixtamal",pica:"zacate forraje",mezc:"concentrado granja"};
+var BQ_MUE={gra:"escalera escalones gradas",ref:"refri nevera refrigeradora",est:"cocina fogon hornillas",fre:"lavatrastos lavaplatos pantry",gab:"alacena mueble de cocina",inod:"sanitario water taza inodoro",lava:"lavabo lavamanos",
+  duch:"regadera",tina:"bañera",lav:"lavadora",sec:"secadora",pila:"lavadero",cama:"cama grande",camas:"cama individual",arm:"ropero closet armario",mesa:"comedor",sofa:"sillon sala",escr:"escritorio oficina",banca:"banqueta silla",mue:"mueble caja"};
+
+/* todo lo que se puede buscar: {n: nombre, k: otras palabras, g: grupo, f: qué hace} */
+function bqItems(){
+  var L=[];
+  function a(n,k,f){L.push({n:n,k:k,g:"Abrir",f:f})}
+  function lista(m){return function(){showTab("list");setListMode(m)}}
+  function plano(f){return function(){showTab("plan");f()}}
+  a("Machotes y cuartos ya armados","plantilla modelo baño cocina dormitorio sala comedor lavanderia habitacion de fabrica cuarto armado",function(){openMachotes()});
+  a("Cotización para el cliente","presupuesto precio cobrar cliente factura oferta mano de obra anticipo iva whatsapp cuanto cuesta",function(){openCotizar()});
+  a("Revisar el plano (norma)","nec errores avisos problemas gfci revision chequear normativa que falta",function(){openRevisar()});
+  a("Lista de materiales","materiales cantidades comprar ferreteria metros de cable tubo cajas",lista("mat"));
+  a("Guardar y abrir","archivo respaldo copia json descargar cargar subir exportar",function(){openArchivo()});
+  a("Vista previa e imprimir","imprimir papel pdf hoja impresora",function(){openVista()});
+  if(DL||!dlAsked)a("Guardar PDF (plano y lista)","pdf descargar documento",function(){exportPDF()});
+  a("Cargas, circuitos y acometida","flipon breaker pastilla calibre cable awg amperios carga caida de tension transformador acometida tablero watts voltios circuito",lista("car"));
+  a("Precios de materiales","precio ferreteria tienda novex epa cemaco celasa catalogo cotizar",lista("prec"));
+  a("Compartir","whatsapp enviar mandar correo",function(){openCompartir()});
+  a("Ajustes","unidades metros pies pulgadas decimales configuracion barra tamaño letra pantalla opciones",function(){unAviso="";openAjustes()});
+  a("Cómo se usa","ayuda instrucciones manual tutorial explicacion",function(){openHelp()});
+  a("Primeros pasos","tutorial guia como empezar recorrido de primera vez",function(){tourStart()});
+  a("Diagrama unifilar","unifilar diagrama tablero",lista("uni"));
+  a("Medidas para dibujar y DXF (AutoCAD)","cad dxf autocad sketchup exportar medidas coordenadas",lista("meas"));
+  a("Recorrido de tubería eléctrica","tubo conduit poliducto ducto cajas cableado metros de tubo",function(){openRec()});
+  a("Metros de agua y drenaje","plomeria agua tuberia drenaje pvc",function(){openPipes()});
+  a("Hojas, niveles y tamaño del papel","piso planta carta oficio doble carta segundo nivel",function(){openHojas()});
+  a("Cajetín: título, escala y norte","nombre del proyecto titulo escala norte autor firma",function(){openCajetin()});
+  a("Armar un cuarto por medidas","ancho largo 4x3 habitacion rectangulo",function(){openMachotes({room:1})});
+  a("Tablero y medidor","contador medidor acometida poste entrada de luz",function(){openMachotes({fab:"tab"})});
+  a("Capas: ocultar o bloquear","esconder ver ocultar bloquear",plano(function(){toggleLayers()}));
+  a("Cuartos, áreas y pintura","m2 metros cuadrados area pintura galones piso",function(){roomsDlg()});
+  a("Foto de fondo para calcar","imagen foto calcar plano viejo escanear",function(){openFondo()});
+  a("Grupos","agrupar desagrupar",function(){openGrupos()});
+  a("Ver una pared de frente","alzado elevacion altura frente pared por dentro",plano(function(){alzFromSel()}));
+  a("Muebles con despiece (carpintería)","carpinteria madera cortes melamina closet gabinetes cajones",function(){mpOpen()});
+  a("Despiece de los muebles del plano","cortes plancha lamina optimizar aserradero",function(){sdOpenPlanDz()});
+  a("Materiales de carpintería y precios","madera melamina herrajes bisagra corredera",function(){matOpen()});
+  a("Fila de muebles","gabinetes en fila",function(){openFila()});
+  a("Diseñar símbolos y muebles","mis simbolos dibujar simbolo propio",function(){sdOpenLib()});
+  a("Machote con IA","inteligencia artificial json pedir a claude chatgpt",function(){openFacil()});
+  a("Terreno (linderos)","lote linderos medidas del terreno",function(){openTerreno()});
+  a("Normas y cálculos (NEC, NFPA)","norma reglas codigo calculo motor incendio",function(){openNormas()});
+  a("Más símbolos","simbolos paleta electricos",function(){openPalette()});
+  a("Solo el plano (pantalla limpia)","pantalla completa esconder barras",plano(function(){soloSet(true)}));
+  a("Cuadrícula de apoyo","rejilla cuadricula puntos",plano(function(){gridCycle()}));
+  a("Ver todo el plano","zoom centrar encajar acercar alejar",plano(function(){fitBox(planBox())}));
+  a("Mis planos","otro plano pestañas proyectos casas",function(){openPlanos()});
+  a("Versiones guardadas","historial anterior regresar antes",function(){openVersions()});
+  a("Copia del plano (.json)","respaldo backup bajar",function(){openBackup()});
+  a("Abrir un plano de un archivo","json cargar importar",function(){pickPlanFile()});
+  if(tkPc())a("Teclas del ordenador","atajos keyboard teclado",function(){openTeclas()});
+  if(SITE&&!isStandalone())a("Instalar en este aparato","app icono pantalla de inicio",function(){openInstall()});
+  /* herramientas y símbolos: elegirlos para ponerlos */
+  function poner(id,n){L.push({n:n,k:BQ_SIN[id]||"",g:"Poner",f:function(){showTab("plan");setTool(id)}})}
+  [["select","Mover"],["t120","Toma 120 V"],["luz","Luz"],["sw","Interruptor"],["wall","Pared"],["door","Puerta"],["win","Ventana"],["tab","Tablero"],["t240","Toma 240 V"],["dim","Medida (cota)"],["room","Cuarto (nombre y área)"],["txt","Texto"],["arrow","Flecha"],["multi","Elegir varias piezas"]].forEach(function(t){poner(t[0],t[1])});
+  Object.keys(SYMX).forEach(function(k){poner(k,SYMX[k].n)});
+  Object.keys(OB_T).forEach(function(k){L.push({n:OB_T[k].n,k:BQ_MUE[k]||"",g:"Mueble",f:function(){showTab("plan");objArm(k)}})});
+  PIPE_K.forEach(function(q){L.push({n:"Tubería: "+q.lw,k:"agua drenaje pvc tubo plomeria "+q.n+" "+q.s,g:"Tubería",f:function(){showTab("plan");pipeArm(q.k)}})});
+  return L;
+}
+/* lo que sale sin escribir nada */
+var BQ_SUG=["Machotes y cuartos ya armados","Cotización para el cliente","Revisar el plano (norma)","Lista de materiales","Guardar y abrir","Vista previa e imprimir","Cargas, circuitos y acometida","Ajustes","Primeros pasos"];
+/* qué tan bien pega una palabra (menos es mejor; 9 = no pega), probando también su singular */
+function bqPalabra(w,n,k){
+  var v=[w],best=9;
+  if(w.length>4&&w.slice(-2)==="es")v.push(w.slice(0,-2));
+  if(w.length>3&&w.slice(-1)==="s")v.push(w.slice(0,-1));
+  v.forEach(function(t){
+    var s=n.indexOf(t)===0?0:(" "+n).indexOf(" "+t)>=0?1:(" "+k).indexOf(" "+t)>=0?2:n.indexOf(t)>=0?3:k.indexOf(t)>=0?4:9;
+    if(s<best)best=s;
+  });
+  return best;
+}
+function bqBuscar(q,items){
+  var w=bqNorm(q).split(/[^a-z0-9]+/).filter(Boolean),u=w.filter(function(t){return!BQ_VACIAS[t]});
+  if(!w.length)return null;
+  if(u.length)w=u;
+  var res=[];
+  (items||bqItems()).forEach(function(it,i){
+    var n=bqNorm(it.n),k=bqNorm(it.k),s=0,j,t;
+    for(j=0;j<w.length;j++){t=bqPalabra(w[j],n,k);if(t===9)return;s+=t}
+    s+=it.g==="Mueble"?1.5:it.g==="Tubería"?.5:0;          // entre iguales, primero las ventanas y las herramientas (muebles hay muchísimos)
+    res.push({it:it,s:s,i:i});
+  });
+  res.sort(function(a,b){return a.s-b.s||a.i-b.i});
+  return res.slice(0,12).map(function(r){return r.it});
+}
+function openBuscar(q){
+  closeMenu();
+  var d=$("dlg");d.textContent="";
+  var inp=h("input",{type:"search",placeholder:"Ej.: puerta, PDF, presupuesto","aria-label":"Buscar una función",autocomplete:"off",autocorrect:"off",spellcheck:"false",enterkeyhint:"go"}),
+      list=h("div",{class:"bql"}),items=bqItems(),res=[],cur=0;
+  if(q)inp.value=q;
+  function marca(){Array.prototype.forEach.call(list.querySelectorAll(".bqi"),function(b,i){b.classList.toggle("sel",i===cur)})}
+  function elegir(it){d.hidden=true;it.f()}
+  function pinta(){
+    var r=bqBuscar(inp.value,items);cur=0;list.textContent="";
+    res=r||BQ_SUG.map(function(n){return items.filter(function(it){return it.n===n})[0]}).filter(Boolean);
+    if(!r)list.appendChild(h("div",{class:"bqh",text:"Lo más usado"}));
+    else if(!r.length){list.appendChild(h("p",{class:"fine",text:"No hay nada con «"+inp.value.trim()+"». Prueba con otra palabra: luz, puerta, precio, PDF, tubo…"}));return}
+    res.forEach(function(it){
+      var b=h("button",{type:"button",class:"bqi"},[h("span",{text:it.n}),h("i",{text:it.g})]);
+      b.addEventListener("click",function(){elegir(it)});list.appendChild(b);
+    });
+    marca();
+  }
+  inp.addEventListener("input",pinta);
+  inp.addEventListener("keydown",function(e){
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(res.length){cur=(cur+(e.key==="ArrowDown"?1:-1)+res.length)%res.length;marca();var b=list.querySelectorAll(".bqi")[cur];if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest"})}}
+    else if(e.key==="Enter"){e.preventDefault();if(res[cur])elegir(res[cur])}
+  });
+  d.appendChild(h("div",{class:"box bqbox"},[h("h3",{text:"Buscar"}),inp,list,h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])]));
+  d.hidden=false;
+  pinta();
+  try{inp.focus()}catch(_){}            // en el mismo toque, para que el teclado del celular salga de una vez
+}
+
+/* ================= PRIMEROS PASOS =================
+   La primera vez, unas tarjetas señalan lo principal. No tapan nada ni traban el plano: se puede tocar lo que señalan. */
+var TOUR={i:-1,el:null,ring:null,KEY:"plano-elec-tour"};
+function tourSeen(){try{return!!localStorage.getItem(TOUR.KEY)}catch(_){return true}}
+function tourMark(){try{localStorage.setItem(TOUR.KEY,"1")}catch(_){}}
+function tourOn(){return TOUR.i>=0}
+function tourPasos(){
+  var w=dockWide(),dk=dockOn();
+  return[
+    {q:dk?["#dock"]:["#tools"],t:"Elige qué poner",x:(dk?"Abajo están las herramientas: tomas, luces, interruptores, paredes, puertas, muebles… "+(w?"Haz clic":"Desliza hacia arriba")+" en un icono para ver más.":"Abajo están las herramientas: toma, luz, interruptor, pared, puerta…")},
+    {q:[],t:"Toca el plano para ponerlo",x:w?"Clic para poner. Arrastra para mover la hoja o una pieza; la rueda acerca y aleja.":"Con un dedo mueves la hoja y con dos la acercas. Para mover una pieza, mantenla presionada y arrástrala."},
+    {q:dk?["#dtL"]:["#tabList"],t:"Lista y Revisar",x:"«Lista» cuenta los materiales y calcula los circuitos."+(dk?" El escudo revisa la norma (NEC) y arregla lo que falta.":" En el menú ⋯ está «Revisar», que ve la norma (NEC) y arregla lo que falta.")},
+    {q:dk?["#dtA","#bMenu"]:["#bMenu"],t:"Guarda y cobra",x:"Desde aquí guardas una copia, sacas el PDF, compartes y armas la cotización para tu cliente."},
+    {q:dk?["#dtB"]:["#bMenu"],t:"¿No encuentras algo?",x:(dk?"Toca la lupa":"En el menú ⋯, «Buscar una función»")+" y escribe lo que quieres: «baño», «cotización», «flipón», «DXF»… Y en «Machotes» hay cuartos completos ya armados."}
+  ];
+}
+function tourStart(){
+  tourEnd(true);
+  var d=$("dlg");d.hidden=true;showTab("plan");
+  TOUR.ring=h("div",{id:"tourR"});TOUR.el=h("div",{id:"tour",role:"dialog","aria-label":"Primeros pasos"});
+  $("app").appendChild(TOUR.ring);$("app").appendChild(TOUR.el);
+  $("toast").hidden=true;
+  TOUR.i=0;tourPaint();
+  window.addEventListener("resize",tourPaint);
+}
+function tourEnd(keep){
+  if(TOUR.i<0&&!TOUR.el)return;
+  if(!keep)tourMark();
+  TOUR.i=-1;
+  [TOUR.el,TOUR.ring].forEach(function(e){if(e&&e.parentNode)e.parentNode.removeChild(e)});
+  TOUR.el=TOUR.ring=null;
+  window.removeEventListener("resize",tourPaint);
+}
+function tourPaint(){
+  if(TOUR.i<0||!TOUR.el)return;
+  var P=tourPasos(),p=P[TOUR.i],c=TOUR.el,tg=null,r=null;
+  p.q.some(function(s){var e=document.querySelector(s);if(e&&!e.hidden&&e.getClientRects().length){tg=e;return true}return false});
+  c.textContent="";
+  c.appendChild(h("small",{text:"Paso "+(TOUR.i+1)+" de "+P.length}));
+  c.appendChild(h("b",{text:p.t}));
+  c.appendChild(h("p",{text:p.x}));
+  var last=TOUR.i===P.length-1;
+  c.appendChild(h("div",{class:"acts"},[
+    mkBtn(last?"Ver los machotes":"Saltar","",function(){tourEnd();if(last)openMachotes()}),
+    mkBtn(last?"Listo":"Siguiente","on",function(){if(last){tourEnd();return}TOUR.i++;tourPaint()})
+  ]));
+  if(tg){
+    r=tg.getBoundingClientRect();
+    TOUR.ring.hidden=false;
+    TOUR.ring.style.left=(r.left-4)+"px";TOUR.ring.style.top=(r.top-4)+"px";TOUR.ring.style.width=(r.width+8)+"px";TOUR.ring.style.height=(r.height+8)+"px";
+  }else TOUR.ring.hidden=true;
+  /* la tarjeta, del otro lado de lo que señala */
+  var vh=window.innerHeight,arriba=r&&r.top>vh/2;
+  c.style.top=arriba?"":(r?Math.min(r.bottom+14,vh*.55)+"px":Math.round(vh*.3)+"px");
+  c.style.bottom=arriba?Math.max(12,vh-r.top+14)+"px":"";
+}
+/* la primera vez en este aparato, sin plano guardado: se abre solo */
+function tourAuto(){setTimeout(function(){if($("dlg").hidden&&!listOn)tourStart()},600)}
 
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
@@ -31069,7 +31291,8 @@ function boot(){
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
   }
-  if(!st)setHint(COARSE?"Un dedo desplaza el plano. Para mover una pieza, mantenla presionada un momento":"Toca un símbolo para moverlo",6500);
+  if(!st&&SLOT===1&&!tourSeen())tourAuto();                 // la primera vez en este aparato: «Primeros pasos»
+  else if(!st)setHint(COARSE?"Un dedo desplaza el plano. Para mover una pieza, mantenla presionada un momento":"Toca un símbolo para moverlo",6500);
   window.__plano={
     state:function(){return JSON.stringify(S)},
     slot:function(){return{n:SLOT,key:PKEY,shared:SLOT_SHARED}},slotLost:function(){return SLOT_LOST},
@@ -31130,7 +31353,7 @@ function boot(){
     rvArreglar:rvArreglar,rvTodo:rvTodo,rvIr:function(i){rvCorrer();rvIr(i)},
     fabArma:function(id,w,l,o){var r=mfArma(mfTipo(id),w,l,o||{});return r.msg?{msg:r.msg}:{lleva:r.lleva,mo:r.mo,mat:r.mat,syms:r.st.syms.length,objs:(r.st.objs||[]).length,pipes:(r.st.pipes||[]).length}},
     fabPon:function(id,w,l,o){var T=mfTipo(id),r=mfArma(T,w,l,o||{});return r.msg?r.msg:mfPon(T,r)},fabTablero:mfTablero,
-    mach:function(){openMachotes()},
+    mach:function(){openMachotes()},buscar:function(q){openBuscar(q)},bq:function(q){var r=bqBuscar(q);return r&&r.map(function(x){return x.g+": "+x.n})},tour:function(){return TOUR.i},
     cot:function(){return cqCalc()},cotTexto:function(){return cqTexto(cqCalc())},cotPDF:function(){return cqPDF().then(function(r){return{n:r.paginas.length,size:r.blob.size,pdf:Array.from(new Uint8Array(r.paginas[0].jpeg))}})},
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
     buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},

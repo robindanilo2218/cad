@@ -4,7 +4,7 @@
    en el plano como cualquier machote. Antes de poner se ve el dibujo, qué lleva y cuánto costaría con tus precios. */
 function mfSink(W){return clamp(W*.6,1.3,W-.52)}
 var MF_T=[
- {id:"bano",n:"Baño",w:1.8,l:2.4,min:[1.5,2.05],ops:[["tubos","Tubería",1],["ducha","Ducha eléctrica",0]],
+ {id:"bano",n:"Baño",w:1.8,l:2.4,ft:[6,8],min:[1.5,2.05],ops:[["tubos","Tubería",1],["ducha","Ducha eléctrica",0]],
   ab:function(W){return[{k:"d",lado:"d",from:.1,w:.7,bis:"min"},{k:"v",lado:"u",w:Math.min(.6,W-.5),al:.45,an:1.6}]},
   arma:function(A){
     var W=A.W,H=A.H,sh=H>=2.2?.9:.8,ancha=W>1.7,sw=ancha?.9:W-.04,sx=ancha?W-.47:W/2,t=sh+.38,lv=Math.max(t+.575,Math.min(H-.33,t+.75));
@@ -18,7 +18,7 @@ var MF_T=[
       A.tubo("ds",2,[[W-.2,lv],[W-.35,lv]]);
     }
   }},
- {id:"cocina",n:"Cocina",w:3,l:2.8,min:[2.4,2.2],ops:[["tubos","Tubería",1],["estufa","Estufa eléctrica",0]],
+ {id:"cocina",n:"Cocina",w:3,l:2.8,ft:[10,9],min:[2.4,2.2],ops:[["tubos","Tubería",1],["estufa","Estufa eléctrica",0]],
   ab:function(W){var xs=mfSink(W),v=Math.min(1.2,W-.9);return[{k:"d",lado:"d",from:.15,w:.9,bis:"min"},{k:"v",lado:"u",from:clamp(xs-v/2,.05,W-v-.05),w:v,al:1,an:1.1}]},
   arma:function(A){
     var W=A.W,H=A.H,xs=mfSink(W),g1=xs-.5-.78,g2=W-(xs+.5),ye=Math.min(1.23,H-.5),g3=ye-.38-.6,g4=Math.min(H-.1,ye+1.28)-(ye+.38);
@@ -35,7 +35,7 @@ var MF_T=[
     A.wsym("ext","r",ye-.26,1.9);                                   // la campana
     if(A.opt.tubos){A.tubo("af",.5,[[W+.15,.07],[xs+.1,.07],[xs+.1,.25]]);var v=Math.min(1.2,W-.9),xd=Math.min(W-.1,Math.max(clamp(xs-v/2,.05,W-v-.05)+v+.15,W-.5));A.tubo("ds",2,[[xs-.1,.3],[xd,.3],[xd,-.2]])}
   }},
- {id:"dorm",n:"Dormitorio",w:3.2,l:3.5,min:[2.6,2.8],ops:[["ac","Aire acondicionado",0],["tv","TV",0]],
+ {id:"dorm",n:"Dormitorio",w:3.2,l:3.5,ft:[10.5,11.5],min:[2.6,2.8],ops:[["ac","Aire acondicionado",0],["tv","TV",0]],
   ab:function(W){return[{k:"d",lado:"d",from:.15,w:.8,bis:"min"},{k:"v",lado:"u",w:Math.min(1.2,W-1),al:1.2,an:.9}]},
   arma:function(A){
     var W=A.W,H=A.H,bw=W>=3?1.6:1.4,bl=W>=3?2:1.9,yb=Math.max(bw/2+.5,Math.min(H*.45,H-bw/2-.75)),cw;
@@ -50,7 +50,7 @@ var MF_T=[
     if(A.opt.ac)A.wsym("ac","l",corto?H-.45:H*.3,2.2);
     if(A.opt.tv){A.wsym("tv","l",tvy,1.2);A.wsym("t120","l",tvy+.3,1.2)}
   }},
- {id:"sala",n:"Sala-comedor",w:4,l:5.5,min:[3,4],ops:[["tv","TV e internet",1],["ac","Aire acondicionado",0]],
+ {id:"sala",n:"Sala-comedor",w:4,l:5.5,ft:[13,18],min:[3,4],ops:[["tv","TV e internet",1],["ac","Aire acondicionado",0]],
   ab:function(W,H){return[{k:"d",lado:"d",from:.3,w:.9,bis:"min"},{k:"v",lado:"u",w:1.5,al:1.2,an:.9},{k:"v",lado:"l",from:H*.3-.6,w:1.2,al:1.2,an:.9}]},
   arma:function(A){
     var W=A.W,H=A.H,ys=H*.3;
@@ -60,7 +60,7 @@ var MF_T=[
     if(A.opt.tv){A.wsym("tv","r",ys-.2,1.2);A.wsym("t120","r",ys+.1,.35);A.wsym("dat","r",ys+.4,.35)}
     if(A.opt.ac)A.wsym("ac","l",H*.7,2.2);
   }},
- {id:"lavan",n:"Lavandería",w:1.8,l:2,min:[1.6,1.6],ops:[["tubos","Tubería",1],["sec","Secadora 240 V",0]],
+ {id:"lavan",n:"Lavandería",w:1.8,l:2,ft:[6,6.5],min:[1.6,1.6],ops:[["tubos","Tubería",1],["sec","Secadora 240 V",0]],
   ab:function(W,H,o){return[o.sec?{k:"d",lado:"d",from:W-.9,w:.8,bis:"max"}:{k:"d",lado:"d",from:.1,w:.8,bis:"min"},{k:"v",lado:"u",w:.6,al:.5,an:1.3}]},
   arma:function(A){
     var W=A.W,H=A.H;
@@ -74,6 +74,8 @@ var MF_T=[
 ];
 function mfTipo(id){for(var i=0;i<MF_T.length;i++)if(MF_T[i].id===id)return MF_T[i];return null}
 
+/* en pies o pulgadas, las medidas de partida son redondas en pies */
+function mfPies(){return/^(ft|in|fi)$/.test(unKey())}
 /* un plano en blanco con las mismas medidas de la casa, para armar ahí el cuarto */
 function mfBlanco(){var st=blankState();st.txts=[];st.ppm=S.ppm;st.par=JSON.parse(JSON.stringify(S.par||{}));return st}
 /* lo que «Revisar» sabe completar se completa aquí (tomas por pared y cubierta, GFCI, interruptor) */
@@ -185,7 +187,7 @@ function mfTablero(dist_){
 }
 
 /* la parte «De fábrica» de la ventana de machotes */
-function mfSeccion(cerrar){
+function mfSeccion(cerrar,pre){
   var box=h("div",{class:"mfs"}),grid=h("div",{class:"mfg"}),panel=h("div",{class:"mfp"}),cur=null,tm=0,IM=unTecladoTexto()?"text":"decimal";
   box.appendChild(h("div",{class:"sec",text:"De fábrica: ya traen muebles, luces y tomas"}));
   MF_T.forEach(function(T){
@@ -201,14 +203,14 @@ function mfSeccion(cerrar){
     var msg=h("p",{class:"msg"});
     if(T.tab){
       var di=h("input",{type:"text",inputmode:IM,"aria-label":"Distancia al transformador, en "+unName()});
-      di.value=lenNumM((S.par&&S.par.ad>0)?S.par.ad:20);
+      di.value=lenNumM((S.par&&S.par.ad>0)?S.par.ad:mfPies()?65*.3048:20);
       panel.appendChild(h("label",{class:"mfl"},[h("span",{text:"Distancia al transformador ("+unAb()+")"}),di]));
       panel.appendChild(h("p",{class:"fine",text:"Pone el tablero por dentro y el medidor por fuera de la pared que tengas al centro de la pantalla."}));
       panel.appendChild(h("div",{class:"mcgo"},[mkBtn("Poner en el plano","on",function(){mfTablero(parseLen(di.value)||0);cerrar()})]));
       return;
     }
     var iw=h("input",{type:"text",inputmode:IM,"aria-label":"Ancho, en "+unName()}),il=h("input",{type:"text",inputmode:IM,"aria-label":"Largo, en "+unName()});
-    iw.value=lenNumM(T.w);il.value=lenNumM(T.l);
+    iw.value=lenNumM(mfPies()?T.ft[0]*.3048:T.w);il.value=lenNumM(mfPies()?T.ft[1]*.3048:T.l);
     var opt={};T.ops.forEach(function(o){opt[o[0]]=o[2]});
     var togs=h("div",{class:"acts l mft"}),prev=h("div",{class:"mfv"}),info=h("p",{class:"mfi"}),res=null;
     function ver(){
@@ -235,5 +237,6 @@ function mfSeccion(cerrar){
     pinta();ver();
     try{panel.scrollIntoView({block:"nearest"})}catch(_){}
   }
+  if(pre)MF_T.forEach(function(T,i){if(T.id===pre)setTimeout(function(){elegir(T,grid.children[i])},60)});
   return box;
 }

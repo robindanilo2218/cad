@@ -454,6 +454,16 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: para el día a día en obra
+
+- Aviso de copia (`src/copia.js`): barra «Bajar copia» y punto naranja cuando hay cambios sin copia; se apaga en Ajustes
+- «Revisar» (`src/revisar.js`): la norma (NEC) sobre el plano, con «Ir», «Arreglar», «Arreglar todo» y «Omitir»
+- Cotización (`src/cotizar.js`): mano de obra por punto, materiales con ganancia, otros cobros, IVA, anticipo y vigencia; PDF y WhatsApp
+- Cuartos de fábrica (`src/fabrica.js`): baño, cocina, dormitorio, sala-comedor, lavandería y tablero con medidor, con vista previa y mano de obra estimada
+- Buscador de funciones y «Primeros pasos» (`src/buscar.js`): lupa arriba, Ctrl + K o /
+
+---
+
 ## Ya hecho antes
 
 - Machote con IA: instrucciones para la IA, pegar el JSON en metros y abrirlo como plano

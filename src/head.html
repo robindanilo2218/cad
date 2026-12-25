@@ -596,6 +596,26 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 .rvring{animation:rvp 1.4s ease-in-out infinite}
 @keyframes rvp{50%{fill-opacity:.35;stroke-opacity:.4}}
 #bCot{font:700 14px system-ui,sans-serif;margin:2px 0 8px}
+#dlg .acts.hlp{flex-wrap:wrap}
+.bqbox{display:flex;flex-direction:column;gap:8px;align-self:flex-start;margin-top:max(0px,env(safe-area-inset-top))}
+.bqbox h3{margin:0}
+.bqbox input{font:inherit;font-size:17px;border:2px solid var(--acc);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
+.bql{display:flex;flex-direction:column;gap:2px}
+.bqh{font-size:12.5px;color:#667089;font-weight:700;margin:2px 0}
+.bqi{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font:inherit;font-size:15px;border:0;background:transparent;border-radius:10px;padding:10px 8px;cursor:pointer;color:var(--text)}
+.bqi i{font-style:normal;font-size:11.5px;color:#667089;background:#f1f3f8;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.bqi.sel,.bqi:hover{background:#e9edff}
+#tour{position:fixed;left:12px;right:12px;margin:0 auto;max-width:360px;z-index:8;background:#1f2744;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(10,15,40,.4)}
+#tour small{display:block;opacity:.7;font-size:11.5px}
+#tour b{display:block;font-size:16px;margin:2px 0 4px}
+#tour p{margin:0 0 10px;font-size:13.5px;line-height:1.35}
+#tour .acts{justify-content:flex-end;margin:0;gap:8px}
+#tour .bt{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+#tour .bt.on{background:#fff;color:#1f2744;border-color:#fff}
+#tourR{position:fixed;z-index:8;border:3px solid #f59e0b;border-radius:20px;box-shadow:0 0 0 4px rgba(245,158,11,.28);pointer-events:none;animation:tourP 1.4s ease-in-out infinite}
+#tourR[hidden]{display:none}
+@keyframes tourP{50%{box-shadow:0 0 0 9px rgba(245,158,11,.12)}}
+@media (max-width:420px){#dockT{gap:1px;padding:3px 4px}#dockT .dt{width:36px}}
 .mfg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mfg .bt{padding:10px 4px;font-size:13.5px;line-height:1.2}
 .mfp:not(:empty){margin:8px 0 4px;padding:8px;border:1px solid var(--line);border-radius:12px}

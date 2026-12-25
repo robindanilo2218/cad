@@ -12,6 +12,10 @@ Sitio previsto: **plano.crgm.systems**
 
 - La primera vez que abres la app sale una casa de ejemplo de cuatro niveles, con luminarias, tomas, 240 V, tableros, medidor y recorrido ya armados, para ver cómo queda un plano terminado. Para volver a ella, menú ⋯ › «Volver al plano de ejemplo»; el aparato que ya tiene un plano guardado lo conserva
 - Pones tomas, luces, interruptores, tablero, AC y más símbolos sobre el plano
+- Cuartos ya armados (baño, cocina, dormitorio, sala-comedor, lavandería) y tablero con medidor, según la norma
+- «Revisar» compara el plano con el NEC y arregla lo que falta
+- Cotización para el cliente en PDF o por WhatsApp, con tu mano de obra, materiales e IVA
+- Buscador de funciones (la lupa, Ctrl + K o /) y «Primeros pasos» la primera vez
 - Dibujos de patio y terreno: piscina rectangular, ovalada y en L, jacuzzi, chapoteadero, carro, parrilla, árbol y rancho («Más › Gradas y muebles › Piscina y exterior»)
 - Mueves paredes y ventanas, y cambias medidas escribiéndolas
 - Calcula el recorrido de la tubería desde el tablero, con metros reales de tubo y cable
@@ -32,6 +36,26 @@ Sitio previsto: **plano.crgm.systems**
 - Medidas en m, cm, mm, pies o pulgadas; imán y lupa para medir con precisión
 
 ---
+
+## Cuartos ya armados (de fábrica)
+
+«Machotes» › «De fábrica»: elige baño, cocina, dormitorio, sala-comedor o lavandería, escribe ancho y largo (por dentro), enciende lo opcional (tubería, ducha o estufa eléctrica, aire, TV, secadora) y mira cómo queda, qué lleva y la mano de obra con tus precios. Cada cuarto trae puerta, ventana, muebles, luces, interruptores, tomas y tubería, y «Revisar» le completa lo que pide la norma. «Tablero y medidor» los pone en la pared que tengas al centro y guarda la distancia al transformador para la acometida.
+
+## Revisar
+
+El escudo de arriba revisa luces, interruptores, tomas GFCI, separación en paredes y cubierta (detrás del fregadero no se exige), entradas, gradas y tablero. «Ir», «Arreglar», «Arreglar todo» y «Omitir». Es una ayuda, no reemplaza a quien firma la obra.
+
+## Cotización
+
+«Guardar y abrir» (o Lista) › «Cotización»: precio de mano de obra por punto, materiales con tu ganancia, otros cobros, IVA (incluido, desglosado o sumado), anticipo y vigencia. Sale en PDF (con el plano si quieres) o como resumen por WhatsApp. Tus datos y precios quedan en el aparato.
+
+## Copia de seguridad
+
+Si hay cambios sin copia sale un aviso y un punto naranja; «Bajar copia» guarda el `.json`. Se apaga en «Ajustes».
+
+## Buscar y primeros pasos
+
+La lupa (o Ctrl + K, o /) busca ventanas, herramientas, símbolos, muebles y tubos, también con otros nombres («flipón», «foco», «contador»). La primera vez salen cinco tarjetas de «Primeros pasos»; se vuelven a ver desde el buscador o «Cómo se usa».
 
 ## Machote con IA
 

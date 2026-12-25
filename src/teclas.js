@@ -67,6 +67,7 @@ var TK_LISTA=[
     [["c-s"],"Ctrl + S","Guardar",["f","guardar"]],
     [["c-o"],"Ctrl + O","Abrir",["f","abrir"]],
     [["c-p"],"Ctrl + P","Hojas: vista previa, imprimir y PDF",["f","hojas"]],
+    [["c-k","/"],"Ctrl + K o /","Buscar cualquier función: escribes lo que quieres y Enter",["f","buscar"]],
     [["?","f1"],"?","Esta hoja de teclas",["f","teclas"]]
   ]]
 ];
@@ -141,6 +142,7 @@ function tkPill(){try{if(dockOn()&&DKEL&&DK.lv===0)dockLevel(1)}catch(_){}}
 function tkFn(n){
   switch(n){
     case"cuarto":openMachotes({room:1});break;
+    case"buscar":closeMenu();openBuscar();break;
     case"despiece":closeMenu();mpOpen();break;
     case"mueble":closeMenu();opOpen();break;
     case"mas":openPalette();break;

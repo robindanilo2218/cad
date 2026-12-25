@@ -55,6 +55,7 @@ function atSel(){if(sel||ms){selectObj(null);return true}return false}
    En un campo donde ya escribiste algo, Esc solo sale del campo (el siguiente Esc cierra); en uno sin tocar, cierra de una vez */
 var ATF={el:null,v:""};
 function atEsc(e){
+  if(e.key==="Escape"&&tourOn()&&$("dlg").hidden){tourEnd();e.preventDefault();e.stopPropagation();return}
   var t=e.target,tg=t&&t.tagName,txt=tg==="INPUT"||tg==="TEXTAREA",f=[atDlg,atMenu,atLay,atFan,atTab,atMods],i,ok;
   if(e.key!=="Escape"||e.defaultPrevented||sdOpen||tg==="SELECT")return;
   if(LG.on&&!txt&&$("dlg").hidden){lgCancel(1);e.preventDefault();e.stopPropagation();return}      // el largo que se estaba escribiendo: Esc solo borra eso
