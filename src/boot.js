@@ -116,6 +116,7 @@ function boot(){
   $("tabList").addEventListener("click",function(){showTab("list")});
   $("segMat").addEventListener("click",function(){setListMode("mat")});
   $("segPre").addEventListener("click",function(){setListMode("prec")});
+  $("bCot").addEventListener("click",function(){openCotizar()});
   $("segCar").addEventListener("click",function(){setListMode("car")});
   $("segMed").addEventListener("click",function(){setListMode("meas")});
   $("segUni").addEventListener("click",function(){setListMode("uni")});
@@ -254,6 +255,7 @@ function boot(){
     copia:{leer:bkLeer,poner:function(o){bkPoner(o);bkSync()},set:bkSet},
     revisar:function(){return rvCorrer().map(function(o){return{k:o.k,c:o.c,sev:o.sev,t:o.hn+o.t,x:o.x,y:o.y,fix:!!o.fix}})},
     rvArreglar:rvArreglar,rvTodo:rvTodo,rvIr:function(i){rvCorrer();rvIr(i)},
+    cot:function(){return cqCalc()},cotTexto:function(){return cqTexto(cqCalc())},cotPDF:function(){return cqPDF().then(function(r){return{n:r.paginas.length,size:r.blob.size,pdf:Array.from(new Uint8Array(r.paginas[0].jpeg))}})},
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
     buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
     setDL:function(d){DL=d},

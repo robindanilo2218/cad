@@ -311,6 +311,15 @@ function ensureShape(st){
     });
     if(any)st.links=ls;else delete st.links;
   }
+  /* la cotización de este plano: cliente, número y otros cobros */
+  if(st.cot!==undefined){
+    var c=st.cot,o={},cs=function(v,n){return typeof v==="string"?v.slice(0,n):""};
+    if(c&&typeof c==="object"){
+      [["cli",80],["tel",30],["lug",120],["num",30]].forEach(function(q){var v=cs(c[q[0]],q[1]);if(v)o[q[0]]=v});
+      if(Array.isArray(c.ex)){var ex=c.ex.slice(0,30).filter(function(x){return x&&typeof x==="object"}).map(function(x){return{d:cs(x.d,120),m:+x.m>0?+x.m:0}});if(ex.length)o.ex=ex}
+    }
+    if(Object.keys(o).length)st.cot=o;else delete st.cot;
+  }
   /* avisos de «Revisar» que se omitieron */
   if(st.rv!==undefined){
     var om={},hay=false;

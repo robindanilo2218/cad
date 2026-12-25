@@ -32,7 +32,7 @@ function sheetFor(i,pages,nH,src){
     TXSINK=[];
     try{if(src)src.draw(i,g);else if(i<nH)drawPlan(g);else drawListSheet(g,i-nH,pages)}
     finally{texts=TXSINK;TXSINK=null}
-    return{svg:new XMLSerializer().serializeToString(svg),texts:texts,w:w,h:hh,k:k};
+    return{svg:new XMLSerializer().serializeToString(svg),texts:texts,w:w,h:hh,k:k,imgs:src&&src.imgs?src.imgs(i):null};
   }
   return src?withSize(src.size(i),go):withPage(i,nH,go);
 }
@@ -47,9 +47,10 @@ function rasterSheet(sh){
         ctx.fillStyle=PAPER;ctx.fillRect(0,0,EW,EH);
         ctx.drawImage(img,0,0,EW,EH);
         ctx.setTransform(EW/sh.w,0,0,EH/sh.h,0,0);
+        (sh.imgs||[]).forEach(function(m){ctx.drawImage(m.img,m.x,m.y,m.w,m.h)});
         sh.texts.forEach(function(t){
           ctx.save();ctx.translate(t.x,t.y);if(t.rot)ctx.rotate(t.rot*Math.PI/180);
-          ctx.font=(t.hand?"700 ":"400 ")+t.size+"px "+(t.hand?"Caveat":"'Patrick Hand'")+",cursive";
+          ctx.font=t.sans?(t.bold?"700 ":"400 ")+t.size+"px Helvetica, Arial, sans-serif":(t.hand?"700 ":"400 ")+t.size+"px "+(t.hand?"Caveat":"'Patrick Hand'")+",cursive";
           ctx.textAlign=t.anchor==="middle"?"center":(t.anchor==="end"?"right":"left");
           ctx.textBaseline="alphabetic";ctx.fillStyle=t.fill;ctx.globalAlpha=t.op;
           if(t.halo){ctx.lineJoin="round";ctx.lineWidth=t.halo*2;ctx.strokeStyle=PAPER;ctx.strokeText(t.s,0,0)}
@@ -89,7 +90,7 @@ function pdfTextLayer(pg){
     var hex="",hw=0,i,b;
     for(i=0;i<s.length;i++){b=pdfCode(s.charAt(i));hex+=("0"+b.toString(16)).slice(-2);hw+=helvW(s.charAt(i))}
     hw=hw*t.size/1000;                                   // ancho natural en Helvetica (px del plano)
-    var mw=textW(s,t.size,t.hand)||hw;                   // ancho de la letra que se dibujó
+    var mw=t.w||textW(s,t.size,t.hand)||hw;                   // ancho de la letra que se dibujó
     var sh=t.anchor==="middle"?mw/2:(t.anchor==="end"?mw:0),a=(t.rot||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
     var x=t.x-sh*c,y=t.y-sh*sn,z=hw>0?Math.max(20,Math.min(400,mw/hw*100)):100;
     /* matriz del texto en el PDF: y hacia arriba y .72 puntos por píxel del plano */
