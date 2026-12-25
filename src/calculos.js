@@ -50,7 +50,7 @@ function calcCompute(){
       if(s.on!==0&&motIs(s.t))ms.push(s);
       var q=calcVAs(s);if(q>0){va+=q;if(CAL_CONT[s.t])cont=true}
     });
-    var mot=ms.length&&ms.length===c.ids.length?motGrupo(ms):null;   // un circuito solo de motores se calcula con el Art. 430
+    var mot=ms.length&&ms.length===c.ids.filter(function(id){return!(by[id]&&LAYBOX[by[id].t])}).length?motGrupo(ms):null;   // un circuito solo de motores se calcula con el Art. 430
     /* el árbol del circuito: de cada caja, de cuál cuelga y cuántos metros; la corriente de un tramo es la de todo lo que queda más allá */
     var kids={},par={},sub={},mine={};
     c.ids.forEach(function(id){mine[id]=1});

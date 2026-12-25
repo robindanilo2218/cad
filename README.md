@@ -493,6 +493,9 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 - Con un tablero en el plano, toca «Recorrido» (arriba a la derecha)
 - Se arman solos los circuitos: luces de 15 A, tomas de 20 A y uno aparte por cada equipo (aire, ducha, calentador, estufa, bomba, toma 240 V)
 - El tubo va por el techo con vueltas en L y baja a cada caja; «Ver en el plano» dibuja cada circuito de un color
+- **Ordenar tocando** (tarjeta de la pieza › Recorrido, o el cuadro del circuito): toca las cajas en el orden en que va el cable; la primera sale del tablero y cada una de la anterior. Toca una ya numerada (o el tablero) para abrir una rama. «Quitar último» y «Atrás» deshacen; «Automático» vuelve al orden de siempre
+- **Cajas de registro:** la que pongas a 2 m o menos del tubo entra sola al circuito: une las salidas y de ella siguen las que quedan a mano. No cuenta como salida ni como carga. En su tarjeta: «Quitar del recorrido»
+- Para cambiar de dónde viene el tubo de una sola caja: «Tubo de esta caja…» › «Viene de»
 - En la tarjeta de cada pieza con circuito (pestaña «Recorrido»; con las barras completas, en el cuadro «Circuito»), «Ver:» muestra solo su trayecto, su circuito o todos (de un tablero: todos los suyos)
 - La Lista usa esos metros de tubo y cable y las pastillas de los circuitos; sin tablero usa metros por salida
 - Las alturas, las luces y tomas por circuito y si las tomas llegan por techo o por piso se cambian en esa misma pantalla

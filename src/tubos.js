@@ -35,12 +35,16 @@ function recTramos(R,P,pend){
     while(id&&g++<400){e=padre(u,id);if(!e)break;out.unshift(e);id=e.a.id||""}
     return out;
   }
+  var hecho={};
   function resolver(u){
     if(st[u.n])return;
     st[u.n]=1;
-    u.todos.forEach(function(d){
+    function uno(d){
+      if(hecho[d.id])return;hecho[d.id]=1;
       var t=TR[d.id];if(!t)return;
       if(!t.f&&t.v!=="p"&&t.v!=="s")return;
+      /* si la caja de donde sale también se cambió a mano, esa primero (al invertir una cadena, el orden de guardado no estorba) */
+      if(t.f&&t.f!=="p"){var q=nodoDe(u,t.f);if(q&&TR[t.f]&&TR[t.f].f)uno(q)}
       var pe=padre(u,d.id),i;
       /* sin «de dónde sale»: solo cambia por dónde va el tubo que ya llega a esa caja */
       if(!t.f){
@@ -86,7 +90,8 @@ function recTramos(R,P,pend){
         var ow=byN[e.on];if(ow&&ow.rid.indexOf(u.n)<0)ow.rid.push(u.n);
       });
       if(fu!==u&&vv!=="t"){var sr=fu.stubRid[fa.id]||(fu.stubRid[fa.id]=[]);if(sr.indexOf(u.n)<0)sr.push(u.n)}
-    });
+    }
+    u.todos.slice().forEach(uno);
     st[u.n]=2;
   }
   pend.forEach(resolver);
@@ -225,6 +230,7 @@ function cleanTrIn(st){
   if(st.tr===undefined)return;
   var ids={};allSyms(st).forEach(function(q){ids[q.id]=1});
   var out={},any=false,src=(st.tr&&typeof st.tr==="object"&&!Array.isArray(st.tr))?st.tr:{};
+  var tipo={};allSyms(st).forEach(function(q){tipo[q.id]=q.t});
   Object.keys(src).forEach(function(k){
     var t=src[k];if(!ids[k]||!t||typeof t!=="object"||Array.isArray(t))return;
     var o={},n=0,fok=typeof t.f==="string"&&(t.f==="p"||(ids[t.f]&&t.f!==k)),roto=t.f!==undefined&&t.f!==null&&!fok;
@@ -232,6 +238,7 @@ function cleanTrIn(st){
     /* si el enlace se rompió (borraste la caja de donde salía), también se va lo que dependía de él: por dónde iba y a qué altura */
     if(!roto&&(t.v==="p"||t.v==="s"||(t.v==="t"&&o.f))){o.v=t.v;n++}
     if(!roto&&typeof t.z==="number"&&isFinite(t.z)&&t.z>=0&&t.z<=12&&o.v==="p"){o.z=Math.round(t.z*100)/100;n++}
+    if(t.x===1&&LAYBOX[tipo[k]]){o.x=1;n++}            // caja de registro quitada del recorrido
     if(Array.isArray(t.o)){
       var l=t.o.filter(function(x,i){return typeof x==="string"&&ids[x]&&t.o.indexOf(x)===i}).slice(0,8);
       if(l.length>1){o.o=l;n++}
@@ -328,7 +335,7 @@ function trMerge(bid,p){
   Object.keys(p).forEach(function(k){if(p[k]==null)delete o[k];else o[k]=p[k]});
   if(o.v==="t"&&!o.f)delete o.v;
   if(o.v!=="p")delete o.z;
-  if(!o.f&&!o.v&&!o.o)delete T[bid];
+  if(!o.f&&!o.v&&!o.o&&!o.x)delete T[bid];
   if(!Object.keys(T).length)delete S.tr;
 }
 /* hace el cambio y mira si el motor lo aceptó: si no (otra hoja, otro tablero, un circuito dentro de otro…), lo deshace y dice por qué */

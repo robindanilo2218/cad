@@ -31,7 +31,7 @@ function ufCompact(ids,refs){
   }).join(", ");
 }
 function ufRow0(c,refs){
-  var pz=ufCompact(c.ids,refs);
+  var pz=ufCompact(c.ids.filter(function(id){var q=symById(id);return!(q&&LAYBOX[q.t])}),refs);
   return{c:c,name:c.name,amp:c.amps,poles:/^2p/.test(c.brk)?2:1,lv:c.lv||0,
     l1:c.name+" · "+c.label+(c.lv?" · "+c.st:""),
     l2:ctTxt(c)+" · tubo "+c.dia+" · "+calcFmt(c.va)+" VA · "+c.v+" V · fase "+c.ph,

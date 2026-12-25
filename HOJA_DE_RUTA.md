@@ -446,6 +446,13 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: el orden del recorrido y las cajas de registro
+
+- `src/ordenar.js`: «Ordenar tocando» (con ramas, «Quitar último» y «Automático») y las cajas de registro puestas a mano dentro del circuito (hasta 2 m del tubo)
+- El NEC no fija el orden ni una distancia máxima entre cajas; sí un máximo de 360° de curvas entre ellas (352.26 y 358.26), cajas accesibles (314.29) y 15 cm de cable libre en cada una (300.14)
+
+---
+
 ## Ya hecho antes
 
 - Machote con IA: instrucciones para la IA, pegar el JSON en metros y abrirlo como plano

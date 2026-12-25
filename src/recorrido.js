@@ -5,7 +5,7 @@
    tablero, recorre sus cajas por el camino más corto (árbol de mínima longitud) y el interruptor cuelga de una luz suya. */
 var REC_COL=["#0b8f8c","#d9730d","#7b2cbf","#c2185b","#2e7d32","#1565c0","#8a5a2b","#b8860b"];
 /* altura (m) a la que queda la caja de equipos de pared; las luces de techo no bajan */
-var REC_H={apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6,mot1:.6,mot3:.6,masa:.6,moli:.6,pica:.6,mezc:.6};
+var REC_H={reg:0,apl:2,ref:2.4,emerg:2.2,ext:2.3,ac:2.2,ducha:2.1,cal:1.6,est:.5,bomba:.6,mot1:.6,mot3:.6,masa:.6,moli:.6,pica:.6,mezc:.6};
 var REC_BRK={"15":"15 A","20":"20 A",d20:"20 A","30":"30 A","2p20":"2 polos 20 A","2p30":"2 polos 30 A","2p40":"2 polos 40 A","2p50":"2 polos 50 A"};
 var REC_BRKS=["15","20","30","2p20","2p30","2p40","2p50"];   // pastillas que se pueden elegir a mano
 var REC_CABS=["14","12","10","8","6"];                       // calibres THHN que se pueden elegir a mano
@@ -70,7 +70,7 @@ function recHeight(t,P,hov){
   var k=recKind(t);
   if(k==="int")return P.hs;
   if(k==="tab")return P.hp;
-  if(t==="t120"||t==="gfci"||t==="t240")return P.hc;
+  if(t==="t120"||t==="gfci"||t==="t240"||t==="crr")return P.hc;
   return REC_H[t]!=null?REC_H[t]:null;
 }
 /* metros de tubo que bajan (o suben, si va por el piso) desde el tubo principal hasta la caja */
@@ -79,6 +79,8 @@ function recDrop(t,P,porPiso,hov,ch){
   return porPiso?hh:Math.max(0,(ch!=null?ch:P.H)-hh);       // ch: el alto del techo en ese punto (si el cuarto tiene techo inclinado)
 }
 function recMan(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
+/* para armar la ruta, llegar a una caja de registro que pusiste «cuesta» un poco menos: junta a las salidas de alrededor */
+function recDist(a,b){return recMan(a,b)*(a.paso||b.paso?.75:1)}
 function recLoad(s,v,refs){return{id:s.id,t:s.t,ref:refs[s.id]||"",h:v.i,ppm:v.ppm,px:s.x,py:s.y,x:s.x/v.ppm,y:s.y/v.ppm,hh:typeof s.ah==="number"?s.ah:null,ch:rmCeilAt(v.i,s.x,s.y),sy:s}}
 function recRefKey(r){return String(r).replace(/\d+/,function(d){return("0000"+d).slice(-4)})}
 function recRefs(list){
@@ -155,11 +157,11 @@ function recSplit(items,root,cap){
 /* ---------- el recorrido de un circuito ---------- */
 function recRoute(root,boxes,leaves){
   var nodes=[root].concat(boxes),n=nodes.length,edges=[],inT=[true],d=[],par=[],i,j;
-  for(i=1;i<n;i++){d[i]=recMan(nodes[i],root);par[i]=0;inT[i]=false}
+  for(i=1;i<n;i++){d[i]=recDist(nodes[i],root);par[i]=0;inT[i]=false}
   for(var c=1;c<n;c++){
     var b=-1;for(j=1;j<n;j++)if(!inT[j]&&(b<0||d[j]<d[b]))b=j;
     inT[b]=true;edges.push({a:nodes[par[b]],b:nodes[b],leaf:false});
-    for(j=1;j<n;j++)if(!inT[j]){var dd=recMan(nodes[j],nodes[b]);if(dd<d[j]){d[j]=dd;par[j]=b}}
+    for(j=1;j<n;j++)if(!inT[j]){var dd=recDist(nodes[j],nodes[b]);if(dd<d[j]){d[j]=dd;par[j]=b}}
   }
   leaves.forEach(function(lf){
     var cand=lf.near&&lf.near.length?lf.near:boxes,best=null,bd=1e18;
@@ -285,6 +287,7 @@ function recDms(P,u){
 /* segunda etapa: metros, bajadas, cable, pastilla y tubo de un circuito, con su ruta ya definitiva */
 function recFinish(R,P,u,byN){
   var kind=u.kind,pn=u.pn,h=u.h,root=u.root,boxes=u.boxes,leaves=u.leaves,n=u.n,ov=u.ov,todos=u.todos,m=0,mw=0,segs=[],fsum=0;
+  var sals=todos.filter(function(q){return!q.paso}),cargas=boxes.filter(function(q){return!q.paso});   // las cajas de registro no son salidas ni carga
   /* cada tramo guarda de qué caja a qué caja va (a, b; "" es el tablero) y sus metros: con eso se calcula la caída de tensión.
      Los tramos marcados sh son de otro circuito: este circuito va dentro de ese tubo (sus metros cuentan para el cable, no para el tubo) */
   u.edges.forEach(function(e){
@@ -315,12 +318,12 @@ function recFinish(R,P,u,byN){
   if(kind==="luz"){cab="14";brk="15";label="Luces"}
   else if(kind==="toma"){cab="12";brk="20";label="Tomas"}
   else{
-    var t=boxes[0].t,sp=SYMX[t]||{};
+    var t=(cargas[0]||boxes[0]).t,sp=SYMX[t]||{};
     cab=t==="t240"?"10":(sp.cab||"12");brk=t==="t240"?"2p30":(sp.brk||"20");label=SYMNAME[t]||t;
     /* motores: cable y pastilla salen del NEC (Art. 430 y 455), no de la ficha del tipo */
-    if(boxes.every(function(b){return b.sy&&motIs(b.t)})){
-      var mg=motGrupo(boxes.map(function(b){return b.sy}));
-      cab=mg.cab;brk=mg.brk;if(boxes.length>1)label="Motores";
+    if(cargas.length&&cargas.every(function(b){return b.sy&&motIs(b.t)})){
+      var mg=motGrupo(cargas.map(function(b){return b.sy}));
+      cab=mg.cab;brk=mg.brk;if(cargas.length>1)label="Motores";
     }
   }
   var db=brk,dc=cab;   // lo que saldría solo
@@ -334,7 +337,7 @@ function recFinish(R,P,u,byN){
     if(ov.ct){ct=ov.ct;cn=ov.cn||"";ch=ov.ch||3}
   }
   var c={name:"C"+n,n:n,kind:kind,h:h,panel:pn.ref,pid:pn.id,label:label,cab:cab,brk:brk,col:REC_COL[(n-1)%REC_COL.length],
-    refs:recRefs(todos),sal:todos.length,m:m,drops:drops,nd:nd,pd:pdw,pdo:pdo,rz:rz,rzo:rzo,tubo:tubo,tw:tw,mw:mw,rx:rg.extra,segs:segs,reg:rg.list,
+    refs:recRefs(sals),sal:sals.length,m:m,drops:drops,nd:nd,pd:pdw,pdo:pdo,rz:rz,rzo:rzo,tubo:tubo,tw:tw,mw:mw,rx:rg.extra,segs:segs,reg:rg.list,
     root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
     tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
     dm:dm,nc:nc,dia:calcDia(cab,nc),ed:u.edges,rid:u.rid||[],srd:u.stubRid||{}};
@@ -445,6 +448,7 @@ function recCompute(){
   });
   /* ya están las rutas: se aplican los tramos que se definieron a mano (de dónde viene cada tubo y por dónde va) y recién entonces se calculan los metros */
   var pend=R.circuits,byN={};R.circuits=[];
+  recCajas(R,P,pend,views,refs);
   recTramos(R,P,pend);
   pend.forEach(function(u){byN[u.n]=u;recDms(P,u)});
   pend.forEach(function(u){R.circuits.push(recFinish(R,P,u,byN))});
@@ -520,9 +524,10 @@ function recCardSync(){
 function drawRecorrido(g,screen){
   var F=(screen&&!MOSQ)?recFiltro():null;          // el filtro solo se ve en la hoja de trabajo
   if(screen&&!MOSQ)RVF.drawn=F?F.key:"";
-  if(!F&&(!S.par||!S.par.rv))return;
+  var oc=(screen&&!MOSQ)?ordCirc():null;           // ordenando tocando: se ve ese circuito
+  if(!F&&!oc&&(!S.par||!S.par.rv))return;
   var R=recResult();if(!R.ok)return;
-  var cur=S.hojas?S.cur:0,aqui=R.circuits.filter(function(c){return c.h===cur&&(!F||F.cs.indexOf(c)>=0)});
+  var cur=S.hojas?S.cur:0,aqui=R.circuits.filter(function(c){return c.h===cur&&(oc?c.n===oc.n:(!F||F.cs.indexOf(c)>=0))});
   /* los nombres de los circuitos van en rueda alrededor del tablero, cada uno con el color de su línea */
   var rueda={};
   aqui.forEach(function(c){var k=Math.round(c.root.px)+","+Math.round(c.root.py);(rueda[k]=rueda[k]||[]).push(c)});
@@ -750,6 +755,7 @@ function openRec(){
       var rl=Object.keys(R.reg.luz).map(function(k){return R.reg.luz[k].ref}),rp=[];
       if(rl.length)rp.push(rl.length+(rl.length===1?" en la caja de la luz ":" en las cajas de las luces ")+rl.join(", "));
       if(R.reg.nuevos)rp.push(R.reg.nuevos+(R.reg.nuevos===1?" caja de registro nueva":" cajas de registro nuevas"));
+      kids.push(h("p",{class:"fine",text:"El NEC no fija una distancia máxima entre cajas; sí un máximo de 360° de curvas entre ellas (Art. 352.26 y 358.26). Los "+P.rg+" m son la práctica para poder jalar el cable."}));
       kids.push(h("p",{class:"fine",text:rp.length?"Registros (tramos de más de "+P.rg+" m): "+rp.join(" y ")+". Una luz de techo a 1,5 m o menos del recorrido sirve de registro; usa caja honda y revisa el llenado (NEC 314.16).":"Registros: ningún tramo de tubo pasa de "+P.rg+" m."}));
     }
     var av=[];

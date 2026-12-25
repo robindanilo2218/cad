@@ -98,6 +98,7 @@ function openCirc(ctx){
       circSet(cur,{nm:v});reopen();
     });
     kids.push(h("label",{class:"rf cjl"},["Nombre",nm]));
+    kids.push(mkBtn("Ordenar tocando","",function(){$("dlg").hidden=true;ordStart(cur.ids[0])},"Tocar en el plano las cajas en el orden en que va el cable"));
     function fila(rot,opts,val,dflt,ovr,etq,key){
       kids.push(h("div",{class:"sec",text:rot}));
       var acts=h("div",{class:"acts l cpa"});

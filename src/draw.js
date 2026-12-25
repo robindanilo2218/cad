@@ -198,7 +198,7 @@ function drawPlan(g,screen){
   gl=layer("box");if(gl)each(gl,"symbox",S.syms.filter(function(s){return symLay(s.t)==="box"}),function(q,s){symDraw(q,s,refs,screen)});
   /* las flechas van encima de todo, para señalar cualquier cosa */
   gl=layer("fle");if(gl&&arAny())each(gl,"fle",S.dims.filter(arIs),function(q,d){srand(hashStr(d.id));drawArrow(q,d)});
-  if(screen&&!MOSQ)drawLinkMode(g);
+  if(screen&&!MOSQ){drawLinkMode(g);drawOrden(g)}
   if(screen&&showNums&&!MOSQ)drawNums(g);
   srand(4242);drawLegend(g,refs);
   drawHojaTag(g);
