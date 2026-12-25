@@ -1081,6 +1081,7 @@ function openMenu(){
   m.textContent="";resetArmed=false;blankArmed=false;
   function item(txt,fn,keep,tk){var b=h("button",{type:"button",text:txt});if(tk&&tkSuf(tk))b.title=txt+tkSuf(tk);b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
   item("Guardar y abrir…",function(){openArchivo()},0,"guardar");
+  item("Revisar el plano…"+(rvCuenta()?" ("+rvCuenta()+")":""),function(){openRevisar()});
   item("Compartir…",function(){openCompartir()});
   item("Vista previa e imprimir…",function(){openVista()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});

@@ -275,6 +275,7 @@ function dockBuild(){
     dkTop(false);toggleLayers();
   },"Capas");
   var tl=tb("dtL","Lista de materiales",dkSvg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')+'<b>0</b>',function(){showTab("list")},"Lista");
+  tb("dtRv","Revisar el plano",dkSvg('<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>')+'<b hidden></b>',function(){openRevisar()},"Revisar");
   tb("dtA","Guardar y abrir: versiones, archivo, abrir, PDF, imprimir y compartir",dkSvg(DKI.sav),function(){openArchivo()},"Guardar y abrir");
   vp.appendChild(tp);
   DKEL={wrap:wrap,strip:strip,dock:dock,chip:chip,top:tp,q:qbox,qs:qsep};

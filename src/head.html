@@ -584,6 +584,24 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #dockT #dtP{width:auto;min-width:40px;padding:0 8px;border-radius:18px;font-size:12.5px;font-weight:700;color:#0f766e;white-space:nowrap}
 #dockT #dtP.cnt{padding-right:19px}
 #dockT #dtP b{background:#0f766e}
+#dockT #dtRv b{background:#d9480f}
+#rvBar{position:absolute;left:8px;right:8px;top:52px;max-width:520px;margin:0 auto;z-index:5;padding:8px 10px;border-radius:14px;background:var(--bar);border:1.5px solid #f59e0b;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:13.5px;line-height:1.3;color:var(--text)}
+#app.dk #rvBar{top:60px}
+#rvBar[hidden]{display:none}
+#rvBar.s1{border-color:#d9480f}
+#rvBar p{margin:0 0 4px}
+#rvBar .rvw{font-size:12px;opacity:.75}
+#rvBar .acts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;justify-content:flex-start}
+#rvBar:not([hidden])~#bkBar{display:none}
+.rvring{animation:rvp 1.4s ease-in-out infinite}
+@keyframes rvp{50%{fill-opacity:.35;stroke-opacity:.4}}
+.rvres{font-weight:700}
+.rvit{display:block;border-left:4px solid #f59e0b;border-radius:10px;background:rgba(245,158,11,.08);padding:7px 9px;margin:8px 0}
+.rvit.s1{border-left-color:#d9480f;background:rgba(217,72,15,.08)}
+.rvit p{margin:0}
+.rvit .rvt{font-weight:600}
+.rvit .rvw{font-size:12.5px;opacity:.75;margin:2px 0 0}
+.rvit .acts{margin-top:6px;justify-content:flex-start}
 #app.dk:not(.ls) #top,#app.dk #tools,#app.dk #pillsL,#app.dk #layBtn{display:none}
 #app.dk:not(.ls) #hojas{display:none}
 #app.dk:not(.ls).dkt #hojas{display:flex;position:absolute;left:8px;right:8px;top:54px;z-index:6;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(20,30,50,.28)}

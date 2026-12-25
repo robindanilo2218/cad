@@ -311,6 +311,12 @@ function ensureShape(st){
     });
     if(any)st.links=ls;else delete st.links;
   }
+  /* avisos de «Revisar» que se omitieron */
+  if(st.rv!==undefined){
+    var om={},hay=false;
+    if(st.rv&&st.rv.om&&typeof st.rv.om==="object")Object.keys(st.rv.om).slice(0,500).forEach(function(k){if(k.length<80&&st.rv.om[k]){om[k]=1;hay=true}});
+    if(hay)st.rv={om:om};else delete st.rv;
+  }
   if(st.cj!==undefined){var cjl=cjClean(st.cj);if(cjl)st.cj=cjl;else delete st.cj}
   st.v=1;
   pruneDefsIn(st);
