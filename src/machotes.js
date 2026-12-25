@@ -296,13 +296,10 @@ function mcInsert(it){
 var MC_ABW={v:1.2,f:1.2,d:.9,c:1.8,h:.9};   // ancho de siempre de cada abertura, en metros
 var MC_LADOS=[["u","Arriba"],["d","Abajo"],["l","Izquierda"],["r","Derecha"]];
 var MC_LADO_DE={u:"de arriba",d:"de abajo",l:"de la izquierda",r:"de la derecha"};
-function mcRoom(wm,hm,opt){
-  var legacy=!opt;opt=opt||{};
-  if(wm==null||hm==null||!(wm>=.5&&hm>=.5)||wm>60||hm>60)return{ok:false,msg:"Escribe el ancho y el largo en "+unName()+". Por ejemplo "+unEjemplo2()+"."};
-  var ppm=S.ppm,e=opt.inter?cotaHalf():0,W=wm*ppm,H=hm*ppm,TW=W+2*e,TH=H+2*e;
-  if(TW>PW-70||TH>PH-70)return{ok:false,msg:"No cabe en la hoja a esta escala. Lo máximo es "+lenNumM((PW-70-2*e)/ppm)+" × "+lenNumM((PH-70-2*e)/ppm)+unSuf()+"."};
-  /* las aberturas se calculan y se revisan antes de dibujar nada: si alguna se monta con otra no se crea el cuarto */
-  var ab=Array.isArray(opt.ab)?opt.ab:[],ops=[],IDX={u:0,r:1,d:2,l:3},i,j;
+/* las aberturas se calculan y se revisan antes de dibujar nada: {ops} o {msg} si alguna se monta con otra */
+function mcRoomOps(wm,hm,ab,e){
+  var ppm=S.ppm,W=wm*ppm,H=hm*ppm,ops=[],IDX={u:0,r:1,d:2,l:3},i,j;
+  ab=Array.isArray(ab)?ab:[];
   for(i=0;i<ab.length;i++){
     var a=ab[i],lado=IDX[a.lado]!=null?a.lado:"d",k=MC_ABW[a.k]?a.k:"d",horiz=lado==="u"||lado==="d",Lp=horiz?W:H;
     var wd=Math.min(Math.max((a.w>0?a.w:MC_ABW[k])*ppm,.3*ppm),Lp);
@@ -313,15 +310,14 @@ function mcRoom(wm,hm,opt){
   for(i=0;i<ops.length;i++)for(j=i+1;j<ops.length;j++){
     var p=ops[i],q=ops[j];
     if(p.idx===q.idx&&p.off<q.off+q.len-1&&q.off<p.off+p.len-1){
-      return{ok:false,msg:"«"+winKindName({k:p.k})+" "+p.n+"» y «"+winKindName({k:q.k})+" "+q.n+"» se montan en la pared "+MC_LADO_DE[p.lado]+". Cambia «Desde» o el ancho de una."};
+      return{msg:"«"+winKindName({k:p.k})+" "+p.n+"» y «"+winKindName({k:q.k})+" "+q.n+"» se montan en la pared "+MC_LADO_DE[p.lado]+". Cambia «Desde» o el ancho de una."};
     }
   }
-  showTab("plan");
-  var x0=clamp(snapTo(view.cx-TW/2,5),36,PW-36-TW),y0=clamp(snapTo(view.cy-TH/2,5),44,PH-36-TH);
-  var fr=mcFreeRect(TW+26,TH+26,x0-26,y0-26,12);   // con lugar para sus dos medidas, que van 26 afuera
-  if(fr){x0=fr[0]+26;y0=fr[1]+26}
-  else{var fs=mcFreeSpot([[0,0],[TW,0],[TW,TH],[0,TH]],x0,y0,[36,PW-36-TW,44,PH-36-TH]);x0=fs[0];y0=fs[1]}
-  var x1=r1(x0+TW),y1=r1(y0+TH);
+  return{ops:ops};
+}
+/* las paredes, sus dos medidas, las aberturas y el cuarto, con la esquina de arriba a la izquierda (de eje) en (x0,y0); sin guardar */
+function mcRoomBuild(x0,y0,wm,hm,e,ops,opt,legacy){
+  var ppm=S.ppm,TW=wm*ppm+2*e,TH=hm*ppm+2*e,x1=r1(x0+TW),y1=r1(y0+TH);
   var n1=newNode(x0,y0),n2=newNode(x1,y0),n3=newNode(x1,y1),n4=newNode(x0,y1),out=[],wl4=[];
   /* en este orden: arriba, derecha, abajo, izquierda (siempre en el sentido de las agujas del reloj) */
   [[n1,n2],[n2,n3],[n3,n4],[n4,n1]].forEach(function(pr){var w={id:newId("w"),a:pr[0],b:pr[1]};S.walls.push(w);wl4.push(w);out.push({kind:"wall",id:w.id})});
@@ -346,6 +342,21 @@ function mcRoom(wm,hm,opt){
   if(opt.ex)rm.ex=1;
   if(!legacy){if(!S.rooms)S.rooms=[];S.rooms.push(rm)}
   normWins();
+  return{out:out,rm:rm};
+}
+function mcRoom(wm,hm,opt){
+  var legacy=!opt;opt=opt||{};
+  if(wm==null||hm==null||!(wm>=.5&&hm>=.5)||wm>60||hm>60)return{ok:false,msg:"Escribe el ancho y el largo en "+unName()+". Por ejemplo "+unEjemplo2()+"."};
+  var ppm=S.ppm,e=opt.inter?cotaHalf():0,TW=wm*ppm+2*e,TH=hm*ppm+2*e;
+  if(TW>PW-70||TH>PH-70)return{ok:false,msg:"No cabe en la hoja a esta escala. Lo máximo es "+lenNumM((PW-70-2*e)/ppm)+" × "+lenNumM((PH-70-2*e)/ppm)+unSuf()+"."};
+  var R=mcRoomOps(wm,hm,opt.ab,e);
+  if(R.msg)return{ok:false,msg:R.msg};
+  showTab("plan");
+  var x0=clamp(snapTo(view.cx-TW/2,5),36,PW-36-TW),y0=clamp(snapTo(view.cy-TH/2,5),44,PH-36-TH);
+  var fr=mcFreeRect(TW+26,TH+26,x0-26,y0-26,12);   // con lugar para sus dos medidas, que van 26 afuera
+  if(fr){x0=fr[0]+26;y0=fr[1]+26}
+  else{var fs=mcFreeSpot([[0,0],[TW,0],[TW,TH],[0,TH]],x0,y0,[36,PW-36-TW,44,PH-36-TH]);x0=fs[0];y0=fs[1]}
+  var B=mcRoomBuild(x0,y0,wm,hm,e,R.ops,opt,legacy),out=B.out,rm=B.rm;
   commit();
   mcShowPlaced(out,(rm.n?"«"+rm.n+"»":"Cuarto")+" de "+lenNumM(wm)+" × "+lenNumM(hm)+unSuf()+". Arrástralo para acomodarlo.");
   return{ok:true,room:rm.id,wins:out.filter(function(x){return x.kind==="win"}).map(function(x){return x.id})};
@@ -565,7 +576,7 @@ function openMachotes(o){
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Machotes y cuartos"}),
     h("p",{text:"Un machote es un pedazo de plano (un cuarto, una pared con sus tomas…) que guardas una vez y pones en cualquier plano. Te guía para dibujarlo después en AutoCAD o SketchUp."+(dbReady?" Se guardan en este aparato y en la nube.":" Se guardan en este aparato.")})
-  ].concat(roomBox,saveBox,[
+  ].concat([mfSeccion(close)],roomBox,saveBox,[
     h("div",{class:"sec",id:"mcTitle",text:"Mis machotes"}),
     mList.el,list
   ],blank,[

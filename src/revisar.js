@@ -32,7 +32,8 @@ function rvCubierta(o){
   var n=rvObNom(o);
   return/gabinete|cajon|caj[oó]n|esquinero|bajo|fregadero/.test(n)&&!/aereo|a[eé]reo|estanter|alacena|closet|cl[oó]set|baul|ba[uú]l/.test(n);
 }
-function rvSinCubierta(o){return o.t==="est"||o.t==="ref"||/estufa|refri/.test(rvObNom(o))}
+/* lo que corta la cubierta: estufa, refri y fregadero (detrás del fregadero no se exige toma, NEC 210.52 C excepción) */
+function rvSinCubierta(o){return o.t==="est"||o.t==="ref"||o.t==="fre"||/estufa|refri|fregadero/.test(rvObNom(o))}
 function rvAgua(o){return/^(fre|lava|duch|tina|pila|lav)$/.test(o.t)||/fregadero|lavamanos|regadera/.test(rvObNom(o))}
 function rvDistOb(o,x,y){
   var a=(o.rot||0)*Math.PI/180,dx=x-o.x,dy=y-o.y,lx=dx*Math.cos(a)+dy*Math.sin(a),ly=-dx*Math.sin(a)+dy*Math.cos(a);
