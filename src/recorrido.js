@@ -214,14 +214,15 @@ function recReg(R,P,h,segs,dm,pdr){
     var pm=sg.pts.map(function(q){return[q[0]/pp,q[1]/pp]});
     var gap=T/(k+1),sl=(lim-gap)/(k>1?2:1),usadas={};                         // sl: cuánto se puede correr cada registro sin que un pedazo pase del límite
     for(var i=1;i<=k;i++){
-      var ctr=gap*i,best=null;
+      var ctr=gap*i,best=null,bp=0;
       R.lz.forEach(function(q){
         if(q.h!==h||q.id===sg.a||q.id===sg.b||usadas[q.id])return;
         var w=recNear(pm,q);
         if(w.d>REC_NEAR+1e-9)return;
         var t=da+w.t;
         if(Math.abs(t-ctr)>sl+1e-9)return;
-        if(!best||w.d<best.d-1e-9||(Math.abs(w.d-best.d)<1e-9&&Math.abs(t-ctr)<Math.abs(best.t-ctr)))best={q:q,d:w.d,t:t,x:w.x,y:w.y};
+        var pr=q.sy.rg==="s"?1:0;                                               // primero la que marcaste con «Sí»
+        if(!best||pr>bp||(pr===bp&&(w.d<best.d-1e-9||(Math.abs(w.d-best.d)<1e-9&&Math.abs(t-ctr)<Math.abs(best.t-ctr))))){best={q:q,d:w.d,t:t,x:w.x,y:w.y};bp=pr}
       });
       if(best){
         usadas[best.q.id]=1;out.luz++;out.extra+=2*best.d;                       // el tubo se desvía hasta la luz y vuelve
@@ -339,7 +340,8 @@ function recFinish(R,P,u,byN){
   var c={name:"C"+n,n:n,kind:kind,h:h,panel:pn.ref,pid:pn.id,label:label,cab:cab,brk:brk,col:REC_COL[(n-1)%REC_COL.length],
     refs:recRefs(sals),sal:sals.length,m:m,drops:drops,nd:nd,pd:pdw,pdo:pdo,rz:rz,rzo:rzo,tubo:tubo,tw:tw,mw:mw,rx:rg.extra,segs:segs,reg:rg.list,
     root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
-    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
+    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.filter(function(q){return!q.luzreg}).map(function(q){return q.id}),
+    pasan:todos.filter(function(q){return q.luzreg}).map(function(q){return q.id}),     // luminarias de otro circuito cuya caja usa de registro
     dm:dm,nc:nc,dia:calcDia(cab,nc),ed:u.edges,rid:u.rid||[],srd:u.stubRid||{}};
   var own=segs.filter(function(q){return!q.sh}),ra=recRuns(P,recCircRuns(own,dm,pdo,rzo,rg.extra));c.duc=ra.duc;c.abr=ra.abr;      // ductos (piezas de tubo) y abrazaderas de este circuito
   R.sal+=c.sal;
@@ -355,7 +357,10 @@ function recCompute(){
   var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},abr:0,abrD:{},cab:{},cabT:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[],tb:null,tr:{avisos:{}}};
   /* para los registros: la escala de cada hoja y las luces de techo (su caja octagonal puede servir de registro) */
   R.ppm=views.map(function(v){return v.ppm});R.lz=[];R.reg={nuevos:0,luz:{}};
-  views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="luz")R.lz.push(recLoad(s,v,refs))})});
+  views.forEach(function(v){v.syms.forEach(function(s){
+    /* las cajas que pueden servir de registro en un tramo largo: las luces de techo (salvo las que dicen «No») y la luminaria que diga «Sí» */
+    if(s.on!==0&&s.rg!=="n"&&(s.t==="luz"||(s.rg==="s"&&recKind(s.t)==="luz")))R.lz.push(recLoad(s,v,refs));
+  })});
   var panels=[];
   views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="tab")panels.push(recLoad(s,v,refs))})});
   R.nPan=panels.length;
@@ -450,6 +455,7 @@ function recCompute(){
   var pend=R.circuits,byN={};R.circuits=[];
   recCajas(R,P,pend,views,refs);
   recTramos(R,P,pend);
+  recLuzReg(R,P,pend,views,refs);
   pend.forEach(function(u){byN[u.n]=u;recDms(P,u)});
   pend.forEach(function(u){R.circuits.push(recFinish(R,P,u,byN))});
   tbBuild(R,P);
@@ -461,7 +467,7 @@ function recSig(){
   var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0),JSON.stringify(S.tr||0)];
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
-    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
+    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.rg?","+s.rg:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
     if((v.rooms||[]).some(rmRoofOn))a.push("techo"+mosGen);        // con techo inclinado, cualquier cambio (paredes, cuartos) puede mover el alto de una pieza
   });
   return a.join(";");

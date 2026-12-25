@@ -649,6 +649,9 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #insp .tjr .tjr3{flex:1 1 100%;font-size:12px;color:var(--text);line-height:1.3;font-weight:600}
 #insp .rvr,#dlg .rvr,#insp .tbr,#dlg .tbr{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin:2px 0 0}
 #insp .tbr,#dlg .tbr{flex-wrap:wrap}
+#insp .luzrg,#dlg .luzrg{flex:1 1 100%;margin:2px 0 0}
+#insp .luzrg .fine,#dlg .luzrg .fine{margin:3px 0 0;font-size:12px;line-height:1.3}
+#dlg .luzrg{margin:0 0 10px}
 #insp:not(.tj)>.bt.tg{flex:none}
 #insp .rvl,#dlg .rvl{flex:none;font-size:13px;font-weight:700;color:var(--mut)}
 #insp .rvs,#dlg .rvs{flex:1;margin:0;max-width:none;gap:4px}
@@ -1303,7 +1306,7 @@ function ensureShape(st){
   st.wins=arrOf(st.wins).filter(function(v){return v&&okId(v.id)&&wid[v.w]&&okN(v.off)&&okN(v.len)});
   st.wins.forEach(winClean);
   st.syms=arrOf(st.syms).filter(function(s){return s&&okId(s.id)&&SYMNAME[s.t]&&okN(s.x)&&okN(s.y)});
-  st.syms.forEach(function(s){motClean(s);tfClean(s);if(!tsOk(s.ts))delete s.ts;else s.ts=Math.round(s.ts*100)/100;if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah});
+  st.syms.forEach(function(s){motClean(s);tfClean(s);if(!tsOk(s.ts))delete s.ts;else s.ts=Math.round(s.ts*100)/100;if(s.on!==0)s.on=1;if(!okN(s.rot)||!s.rot)delete s.rot;if(typeof s.ah=="number"&&s.ah>=0&&s.ah<=6)s.ah=Math.round(s.ah*100)/100;else delete s.ah;if(s.rg!=="s"&&s.rg!=="n")delete s.rg});
   st.txts=arrOf(st.txts).filter(function(t){return t&&okId(t.id)&&typeof t.s==="string"&&okN(t.x)&&okN(t.y)});
   st.txts.forEach(function(t){
     if(!okN(t.sz)||t.sz<4||t.sz>200)t.sz=17;
@@ -12043,7 +12046,7 @@ function openHelp(){
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende». Para ver solo el trayecto de una pieza, tócala y en la pestaña «Recorrido» (con las barras completas, en «Circuito») elige «Esta pieza» (del tablero hasta ella, con los metros), «Su circuito» o «Todos» los recorridos; un tablero trae «Sus circuitos»."),
     li("Tubo, diámetro y registros: ","en Lista › «Tubo y cable» escribes el largo de cada tubo (2 m es lo normal) y la Lista cuenta piezas de ese largo. El diámetro sale solo, circuito por circuito, según el calibre y los hilos que lleva. Si un tramo de tubo pasa de «Registro cada» (15 m; 0 = ninguno) lleva un registro: lo hace la caja octagonal de una luz de techo que pase a 1,5 m o menos, y si no hay, la Lista suma una caja de registro. En «Ver en el plano» se marca como «registro». Cada tramo de tubo y cada bajada lleva como mínimo 2 abrazaderas por tubo y una cada metro; el recorrido dice los ductos y abrazaderas de cada circuito (y la tarjeta de la pieza, hasta ahí) y la Lista suma las abrazaderas con tornillo y taco. Se cambian en «Recorrido» › «Ductos y abrazaderas» o en la Lista (0 = no contarlas)."),
     li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6), el tipo de cable (hilo suelto, que es lo normal, o un cable con forro: TSJ, encauchetado, multiconductor, armado u otro que escribas, con 2, 3 o 4 hilos) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos: el cable con forro sale en su propia fila, aparte del hilo suelto THHN."),
-    li("Orden y cajas de registro: ","una caja de registro que pongas a menos de 2 m del tubo entra sola al recorrido y de ella siguen las salidas cercanas. Para elegir tú el orden, toca una luz o toma y «Ordenar tocando»: toca en orden (la primera sale del tablero) y, para abrir una rama, toca una ya numerada. «Quitar último» o «Atrás» deshacen."),
+    li("Orden y cajas de registro: ","una caja de registro que pongas a menos de 2 m del tubo entra sola al recorrido y de ella siguen las salidas cercanas. Para elegir tú el orden, toca una luz o toma y «Ordenar tocando»: toca en orden (la primera sale del tablero) y, para abrir una rama, toca una ya numerada. «Quitar último» o «Atrás» deshacen. En cada luminaria eliges «Caja de registro»: Auto (solo en tramos largos), Sí (el tubo de otro circuito que pase a 2 m o menos entra y sale por su caja) o No."),
     li("Cajas: ","la lista de materiales ya cuenta las cajas de cada pieza (octagonal por luz, rectangular 2x4 por toma e interruptor, cuadrada 4x4 por 240 V y equipos). Para verlas en el plano, abre «Capas» y toca «Mostrar» en «Caja de cada pieza»: se dibujan bajo cada símbolo y salen en el PDF y en la leyenda. En «Más» › «Cajas de registro» hay registro octagonal, rectangular, caja de paso y registro de concreto en el suelo; se ponen donde van, viven en la capa «Cajas» (se pueden ocultar o bloquear) y entran a la lista."),
     li("Cargas: ","en la pestaña Lista, toca «Cargas». Con un tablero en el plano, cada circuito muestra su carga en VA y amperios contra su pastilla, la caída de tensión hasta la caja más lejana (lo recomendado es no pasar del 3 %), la fase en que queda y el diámetro del tubo; abajo, la potencia que se supone por pieza, que puedes cambiar (por ejemplo, un aire de 2 toneladas). Con «Editar» cambias la pastilla, el cable o repartes las piezas. Sale también en el PDF, sección E."),
     li("Precios de referencia: ","en la pestaña Lista, toca «Precios». Escribe dónde cotizas (una tienda) y el precio de cada material; si cambias de tienda puedes comparar, y el total te dice cuánto sale todo en cada una. En «Materiales y precios» está «Catálogos de tiendas»: cada tienda (Maderas San Miguel viene incluida; CELASA, Novex, EPA, Cemaco…) es un archivo con sus productos y precios, que subes en JSON, CSV o Excel, pegas como texto o lees de la carpeta «catalogos» del sitio; en el despiece, «Buscar precio» en un herraje lo busca ahí y le pone el precio y la tienda. Cuando una tienda cambia sus precios, «Actualizar mis precios» (en Catálogos de tiendas) los pone al día en esos herrajes y en las maderas de San Miguel, mostrando antes lo que cambia y sin tocar lo que escribiste a mano. Los precios se guardan en tu aparato, sirven para todos tus planos y se pasan en «Copia del plano». En el PDF solo salen si activas «Poner los precios en el PDF»."),
@@ -16523,14 +16526,15 @@ function recReg(R,P,h,segs,dm,pdr){
     var pm=sg.pts.map(function(q){return[q[0]/pp,q[1]/pp]});
     var gap=T/(k+1),sl=(lim-gap)/(k>1?2:1),usadas={};                         // sl: cuánto se puede correr cada registro sin que un pedazo pase del límite
     for(var i=1;i<=k;i++){
-      var ctr=gap*i,best=null;
+      var ctr=gap*i,best=null,bp=0;
       R.lz.forEach(function(q){
         if(q.h!==h||q.id===sg.a||q.id===sg.b||usadas[q.id])return;
         var w=recNear(pm,q);
         if(w.d>REC_NEAR+1e-9)return;
         var t=da+w.t;
         if(Math.abs(t-ctr)>sl+1e-9)return;
-        if(!best||w.d<best.d-1e-9||(Math.abs(w.d-best.d)<1e-9&&Math.abs(t-ctr)<Math.abs(best.t-ctr)))best={q:q,d:w.d,t:t,x:w.x,y:w.y};
+        var pr=q.sy.rg==="s"?1:0;                                               // primero la que marcaste con «Sí»
+        if(!best||pr>bp||(pr===bp&&(w.d<best.d-1e-9||(Math.abs(w.d-best.d)<1e-9&&Math.abs(t-ctr)<Math.abs(best.t-ctr))))){best={q:q,d:w.d,t:t,x:w.x,y:w.y};bp=pr}
       });
       if(best){
         usadas[best.q.id]=1;out.luz++;out.extra+=2*best.d;                       // el tubo se desvía hasta la luz y vuelve
@@ -16648,7 +16652,8 @@ function recFinish(R,P,u,byN){
   var c={name:"C"+n,n:n,kind:kind,h:h,panel:pn.ref,pid:pn.id,label:label,cab:cab,brk:brk,col:REC_COL[(n-1)%REC_COL.length],
     refs:recRefs(sals),sal:sals.length,m:m,drops:drops,nd:nd,pd:pdw,pdo:pdo,rz:rz,rzo:rzo,tubo:tubo,tw:tw,mw:mw,rx:rg.extra,segs:segs,reg:rg.list,
     root:{px:root.px,py:root.py,remote:!!root.remote,ref:pn.ref,ph:pn.h},
-    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.map(function(q){return q.id}),
+    tag:ov?ov.tag:null,fix:!!ov,ob:ob,oc:oc,ct:ct,cn:cn,ch:ch,db:db,dc:dc,nm:(ov&&ov.nm)||"",ids:todos.filter(function(q){return!q.luzreg}).map(function(q){return q.id}),
+    pasan:todos.filter(function(q){return q.luzreg}).map(function(q){return q.id}),     // luminarias de otro circuito cuya caja usa de registro
     dm:dm,nc:nc,dia:calcDia(cab,nc),ed:u.edges,rid:u.rid||[],srd:u.stubRid||{}};
   var own=segs.filter(function(q){return!q.sh}),ra=recRuns(P,recCircRuns(own,dm,pdo,rzo,rg.extra));c.duc=ra.duc;c.abr=ra.abr;      // ductos (piezas de tubo) y abrazaderas de este circuito
   R.sal+=c.sal;
@@ -16664,7 +16669,10 @@ function recCompute(){
   var R={ok:false,P:P,circuits:[],tubo:0,tuboD:{},abr:0,abrD:{},cab:{},cabT:{},sal:0,swOf:{},luzOf:{},cOf:{},gOf:{},noPanel:false,nPan:0,sinSw:[],swVacio:[],tb:null,tr:{avisos:{}}};
   /* para los registros: la escala de cada hoja y las luces de techo (su caja octagonal puede servir de registro) */
   R.ppm=views.map(function(v){return v.ppm});R.lz=[];R.reg={nuevos:0,luz:{}};
-  views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="luz")R.lz.push(recLoad(s,v,refs))})});
+  views.forEach(function(v){v.syms.forEach(function(s){
+    /* las cajas que pueden servir de registro en un tramo largo: las luces de techo (salvo las que dicen «No») y la luminaria que diga «Sí» */
+    if(s.on!==0&&s.rg!=="n"&&(s.t==="luz"||(s.rg==="s"&&recKind(s.t)==="luz")))R.lz.push(recLoad(s,v,refs));
+  })});
   var panels=[];
   views.forEach(function(v){v.syms.forEach(function(s){if(s.on!==0&&s.t==="tab")panels.push(recLoad(s,v,refs))})});
   R.nPan=panels.length;
@@ -16759,6 +16767,7 @@ function recCompute(){
   var pend=R.circuits,byN={};R.circuits=[];
   recCajas(R,P,pend,views,refs);
   recTramos(R,P,pend);
+  recLuzReg(R,P,pend,views,refs);
   pend.forEach(function(u){byN[u.n]=u;recDms(P,u)});
   pend.forEach(function(u){R.circuits.push(recFinish(R,P,u,byN))});
   tbBuild(R,P);
@@ -16770,7 +16779,7 @@ function recSig(){
   var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0),JSON.stringify(S.tr||0)];
   hojaViews().forEach(function(v){
     a.push(v.id+"|"+v.ppm);
-    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
+    v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.rg?","+s.rg:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
     if((v.rooms||[]).some(rmRoofOn))a.push("techo"+mosGen);        // con techo inclinado, cualquier cambio (paredes, cuartos) puede mover el alto de una pieza
   });
   return a.join(";");
@@ -17293,7 +17302,7 @@ function tbBuild(R,P){
       sg.abr=rr0?rr0.abr:0;if(rr0)rr0.bid=sg.b;
     });
     /* la bajada a cada caja de pared: un tubo y un conector a la caja */
-    c.ids.forEach(function(id){
+    c.ids.concat(c.pasan).forEach(function(id){
       var L=dm[id]||0;if(!(L>.005))return;
       var sr=c.srd[id],ns2=nsStub(sr?sr:[]);
       var rb0=run(c,"bajada",L,tbDia(ns2.map(function(n){return byN[n]})),ns2,{cb:1});
@@ -17416,7 +17425,7 @@ function tbDrawTube(g,R,sg,key,k){
 function tbDrawBoxes(g,R,c,k){
   var vs={};
   c.segs.forEach(function(sg){if(!sg.sh)vs[sg.b]=1});
-  c.ids.forEach(function(id){
+  c.ids.concat(c.pasan).forEach(function(id){
     var s=symById(id);if(!s)return;
     var d=(c.dm&&c.dm[id])||0;
     if(d>.005){
@@ -17711,6 +17720,50 @@ function recCajas(R,P,pend,views,refs){
     if(!hit)break;
     meter(hit.j,hit.u);
   }
+}
+
+/* ---------- «Caja de registro: Auto · Sí · No» de cada luminaria (s.rg: "" = sola en tramos largos, "s" = sí, "n" = nunca) ----------
+   Con «Sí», el tubo de otro circuito que pasa a CAJA_CERCA o menos entra y sale por su caja. Va después de los tramos puestos a mano, partiendo en
+   dos el tramo más cercano: así nunca queda un tubo que no lleva a ninguna parte. El circuito de la luminaria no cambia. */
+function recLuzReg(R,P,pend,views,refs){
+  views.forEach(function(v){v.syms.forEach(function(s){
+    if(s.on===0||s.rg!=="s"||recKind(s.t)!=="luz")return;
+    var L=recLoad(s,v,refs),best=null;L.paso=1;L.luzreg=1;
+    pend.forEach(function(u){
+      if(u.h!==L.h||u.n===R.cOf[L.id]||(P.piso&&u.kind!=="luz"))return;
+      u.edges.forEach(function(e){
+        /* solo sus propios tubos por el techo: no los que van por pared o piso, ni los que comparte, ni la bajada a un interruptor */
+        if(e.sh||e.fu||e.leaf||(e.ln&&e.v&&e.v!=="t")||(e.src&&e.src!==e)||(e.rn&&e.rn.length))return;
+        var d=cajaDist({edges:[e]},L)+(u.kind==="ded"?.5:0);
+        if(d>CAJA_CERCA)return;
+        var p=d+.15*Math.min(Math.hypot(e.a.px-L.px,e.a.py-L.py),Math.hypot(e.b.px-L.px,e.b.py-L.py))/L.ppm;
+        if(!best||p<best.p)best={p:p,u:u,e:e};
+      });
+    });
+    if(!best)return;
+    var u=best.u,e=best.e;
+    function parte(a,b){return{a:a,b:b,leaf:false,ln:e.ln,v:e.v,z:e.z,on:u.n}}
+    u.edges.splice(u.edges.indexOf(e),1,parte(e.a,L),parte(L,e.b));
+    u.boxes.push(L);u.todos=u.todos.concat([L]);
+    var en=R.reg.luz[L.id]||(R.reg.luz[L.id]={ref:L.ref,cs:[]});en.cs.push("C"+u.n);
+  })});
+}
+/* los circuitos que pasan por la caja de una luminaria sin ser el suyo */
+function luzRegDe(R,id){return R.circuits.filter(function(c){return c.pasan.indexOf(id)>=0})}
+/* la fila de la tarjeta (y del cuadro «Circuito») */
+function luzRegRow(o,redo){
+  if(o.on===0||recKind(o.t)!=="luz")return null;
+  var R=recResult();if(!R.ok)return null;
+  var cur=o.rg||"",cs=luzRegDe(R,o.id),box=h("div",{class:"luzrg"});
+  box.appendChild(mkSeg("Caja de registro",[["","Auto","Solo si un tramo largo necesita dónde jalar el cable"],["s","Sí","El tubo que pase cerca entra y sale por esta caja"],["n","No","Ningún otro tubo pasa por esta caja"]],cur,function(v){
+    var s=symById(o.id);if(!s)return;
+    if(v)s.rg=v;else delete s.rg;
+    commit();redo();render();
+  }));
+  box.appendChild(h("p",{class:"fine",text:cur==="n"?"Ningún otro tubo ni tramo largo usa esta caja.":
+    cs.length?"Por esta caja también pasa: "+cs.map(function(c){return c.name+" "+c.label}).join(", ")+".":
+    cur==="s"?"No hay otro tubo por el techo a "+CAJA_CERCA+" m: queda para los tramos largos.":"Se usa sola si un tramo largo necesita dónde jalar el cable."}));
+  return box;
 }
 
 /* quitar una caja del recorrido (lo que salía de ella vuelve a ser automático) o volverla a unir */
@@ -20620,6 +20673,7 @@ function openCirc(ctx){
   var kids=[h("h3",{text:title})];
   /* una sola pieza: ver en el plano solo su trayecto, su circuito o todos (la tarjeta de siempre no tiene lugar para esos botones) */
   if(T.length===1){
+    var lrq=luzRegRow(circSym(T[0]),reopen);if(lrq)kids.push(lrq);
     var rvq=recVerRow(circSym(T[0]),function(){d.hidden=true});
     if(rvq){
       kids.push(h("div",{class:"sec",text:"Ver en el plano"}));kids.push(rvq);
@@ -25097,6 +25151,7 @@ function tjRutaBox(o){
   box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(q.m)+" de tubo hasta aquí · "+(REC_BRK[c.brk]||c.brk)+" · "+ctTxt(c)+(c.dia?" · tubo "+c.dia:"")+" · "+c.sal+(c.sal===1?" salida":" salidas")}));
   var ab=recPar().ab>0;
   box.appendChild(h("div",{class:"tjr3",text:"Hasta aquí: "+q.duc+(q.duc===1?" ducto":" ductos")+" de "+tuboLTxt()+" m"+(ab?" · "+q.abr+(q.abr===1?" abrazadera":" abrazaderas"):"")}));
+  var lr=luzRegRow(o,renderInsp);if(lr)box.appendChild(lr);
   var rv=recVerRow(o);if(rv)box.appendChild(rv);
   box.appendChild(tbModoRow(renderInsp));
   box.appendChild(h("div",{class:"tbr"},[mkBtn("Ordenar tocando","",function(){ordStart(o.id)},"Tocar las cajas en el orden en que va el cable"),
@@ -29841,6 +29896,7 @@ function boot(){
     cajasPDF:function(){var g=document.createElementNS(NS,"g");drawPlan(g,false);return g.querySelectorAll(".cajab").length},
     calc:function(){return JSON.parse(JSON.stringify(calcResult()))},aco:function(){return JSON.parse(JSON.stringify(calcResult().aco||null))},acoBom:function(){return JSON.parse(JSON.stringify(acoBom(1.1)))},acoLines:function(){return acoLines(calcResult().aco)},acoTramo:acoTramo,calcVA:calcVA,calcItems:function(){return JSON.parse(JSON.stringify(calcItems()))},
     openCirc:openCirc,openTubo:openTubo,circuits:function(){var R=recResult();return R.ok?R.circuits.map(function(c){return{n:c.n,name:c.name,kind:c.kind,label:c.label,brk:c.brk,cab:c.cab,ct:c.ct,cn:c.cn,ch:c.ch,fix:c.fix,tag:c.tag,ob:c.ob,oc:c.oc,nm:c.nm,db:c.db,dc:c.dc,ids:c.ids.slice(),sal:c.sal,tubo:c.tubo,h:c.h,refs:c.refs,segs:c.segs.map(function(s){return[s.a,s.b,s.ln?s.v:"t"]})}}):[]},
+    registros:function(){var R=recResult();return R.ok?{nuevos:R.reg.nuevos,luz:Object.keys(R.reg.luz)}:null},
     orden:function(){var m=ordModo();return m?{key:m.key,cur:m.cur,seq:m.seq.map(function(e){return[e.from,e.id]})}:null},
     tr:function(){return S.tr?JSON.parse(JSON.stringify(S.tr)):null},setTr:function(o){if(o&&Object.keys(o).length)S.tr=o;else delete S.tr;commit()},
     tubos:function(){

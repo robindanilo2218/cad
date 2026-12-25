@@ -98,6 +98,7 @@ function tjRutaBox(o){
   box.appendChild(h("div",{class:"tjr2",text:"~"+lenTextM(q.m)+" de tubo hasta aquí · "+(REC_BRK[c.brk]||c.brk)+" · "+ctTxt(c)+(c.dia?" · tubo "+c.dia:"")+" · "+c.sal+(c.sal===1?" salida":" salidas")}));
   var ab=recPar().ab>0;
   box.appendChild(h("div",{class:"tjr3",text:"Hasta aquí: "+q.duc+(q.duc===1?" ducto":" ductos")+" de "+tuboLTxt()+" m"+(ab?" · "+q.abr+(q.abr===1?" abrazadera":" abrazaderas"):"")}));
+  var lr=luzRegRow(o,renderInsp);if(lr)box.appendChild(lr);
   var rv=recVerRow(o);if(rv)box.appendChild(rv);
   box.appendChild(tbModoRow(renderInsp));
   box.appendChild(h("div",{class:"tbr"},[mkBtn("Ordenar tocando","",function(){ordStart(o.id)},"Tocar las cajas en el orden en que va el cable"),

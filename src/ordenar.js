@@ -66,6 +66,50 @@ function recCajas(R,P,pend,views,refs){
   }
 }
 
+/* ---------- «Caja de registro: Auto · Sí · No» de cada luminaria (s.rg: "" = sola en tramos largos, "s" = sí, "n" = nunca) ----------
+   Con «Sí», el tubo de otro circuito que pasa a CAJA_CERCA o menos entra y sale por su caja. Va después de los tramos puestos a mano, partiendo en
+   dos el tramo más cercano: así nunca queda un tubo que no lleva a ninguna parte. El circuito de la luminaria no cambia. */
+function recLuzReg(R,P,pend,views,refs){
+  views.forEach(function(v){v.syms.forEach(function(s){
+    if(s.on===0||s.rg!=="s"||recKind(s.t)!=="luz")return;
+    var L=recLoad(s,v,refs),best=null;L.paso=1;L.luzreg=1;
+    pend.forEach(function(u){
+      if(u.h!==L.h||u.n===R.cOf[L.id]||(P.piso&&u.kind!=="luz"))return;
+      u.edges.forEach(function(e){
+        /* solo sus propios tubos por el techo: no los que van por pared o piso, ni los que comparte, ni la bajada a un interruptor */
+        if(e.sh||e.fu||e.leaf||(e.ln&&e.v&&e.v!=="t")||(e.src&&e.src!==e)||(e.rn&&e.rn.length))return;
+        var d=cajaDist({edges:[e]},L)+(u.kind==="ded"?.5:0);
+        if(d>CAJA_CERCA)return;
+        var p=d+.15*Math.min(Math.hypot(e.a.px-L.px,e.a.py-L.py),Math.hypot(e.b.px-L.px,e.b.py-L.py))/L.ppm;
+        if(!best||p<best.p)best={p:p,u:u,e:e};
+      });
+    });
+    if(!best)return;
+    var u=best.u,e=best.e;
+    function parte(a,b){return{a:a,b:b,leaf:false,ln:e.ln,v:e.v,z:e.z,on:u.n}}
+    u.edges.splice(u.edges.indexOf(e),1,parte(e.a,L),parte(L,e.b));
+    u.boxes.push(L);u.todos=u.todos.concat([L]);
+    var en=R.reg.luz[L.id]||(R.reg.luz[L.id]={ref:L.ref,cs:[]});en.cs.push("C"+u.n);
+  })});
+}
+/* los circuitos que pasan por la caja de una luminaria sin ser el suyo */
+function luzRegDe(R,id){return R.circuits.filter(function(c){return c.pasan.indexOf(id)>=0})}
+/* la fila de la tarjeta (y del cuadro «Circuito») */
+function luzRegRow(o,redo){
+  if(o.on===0||recKind(o.t)!=="luz")return null;
+  var R=recResult();if(!R.ok)return null;
+  var cur=o.rg||"",cs=luzRegDe(R,o.id),box=h("div",{class:"luzrg"});
+  box.appendChild(mkSeg("Caja de registro",[["","Auto","Solo si un tramo largo necesita dónde jalar el cable"],["s","Sí","El tubo que pase cerca entra y sale por esta caja"],["n","No","Ningún otro tubo pasa por esta caja"]],cur,function(v){
+    var s=symById(o.id);if(!s)return;
+    if(v)s.rg=v;else delete s.rg;
+    commit();redo();render();
+  }));
+  box.appendChild(h("p",{class:"fine",text:cur==="n"?"Ningún otro tubo ni tramo largo usa esta caja.":
+    cs.length?"Por esta caja también pasa: "+cs.map(function(c){return c.name+" "+c.label}).join(", ")+".":
+    cur==="s"?"No hay otro tubo por el techo a "+CAJA_CERCA+" m: queda para los tramos largos.":"Se usa sola si un tramo largo necesita dónde jalar el cable."}));
+  return box;
+}
+
 /* quitar una caja del recorrido (lo que salía de ella vuelve a ser automático) o volverla a unir */
 function cajaFuera(id,fuera){
   if(fuera){

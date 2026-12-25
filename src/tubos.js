@@ -195,7 +195,7 @@ function tbBuild(R,P){
       sg.abr=rr0?rr0.abr:0;if(rr0)rr0.bid=sg.b;
     });
     /* la bajada a cada caja de pared: un tubo y un conector a la caja */
-    c.ids.forEach(function(id){
+    c.ids.concat(c.pasan).forEach(function(id){
       var L=dm[id]||0;if(!(L>.005))return;
       var sr=c.srd[id],ns2=nsStub(sr?sr:[]);
       var rb0=run(c,"bajada",L,tbDia(ns2.map(function(n){return byN[n]})),ns2,{cb:1});
@@ -318,7 +318,7 @@ function tbDrawTube(g,R,sg,key,k){
 function tbDrawBoxes(g,R,c,k){
   var vs={};
   c.segs.forEach(function(sg){if(!sg.sh)vs[sg.b]=1});
-  c.ids.forEach(function(id){
+  c.ids.concat(c.pasan).forEach(function(id){
     var s=symById(id);if(!s)return;
     var d=(c.dm&&c.dm[id])||0;
     if(d>.005){

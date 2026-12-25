@@ -113,3 +113,58 @@ with sync_playwright() as p:
     ok('C1 la luz sale del interruptor (antes era al revés) sin aviso', edges(c) == sorted([('', 's1'), ('s1', 'l1')]), (edges(c), tr(), toast()))
     ok('C2 sin errores en la página', not e.errs, e.errs[:3])
     e.close()
+
+# ---- D) «Caja de registro: Auto · Sí · No» de cada luminaria
+with sync_playwright() as p:
+    e = Ed(p, mobile=True, croquis=False).open(900)
+    pg = e.pg
+    api = lambda js, a=None: pg.evaluate(js, a) if a is not None else pg.evaluate(js)
+    def load(pl): api("t=>window.__plano.load(t)", json.dumps(pl)); pg.wait_for_timeout(200)
+    def circs(): return api("window.__plano.circuits()")
+    def circ(kind): return [c for c in circs() if c['kind'] == kind][0]
+    def edges(c): return sorted((a, b) for a, b, v in c['segs'])
+    def casa(rg=None, lx=450, ly=260):
+        S = plan(par={"nt": 8}); S["syms"] = [s for s in S["syms"] if s["id"] != "l1"]
+        l = sym("l1", "luz", lx, ly)
+        if rg: l["rg"] = rg
+        S["syms"].append(l); return S
+    base = sorted([('', 't1'), ('t1', 't2'), ('t2', 't3')])
+    load(casa()); ok('D1 en «Auto» las tomas no se desvían a la luz', edges(circ('toma')) == base, edges(circ('toma')))
+    luz0 = edges(circ('luz'))
+    load(casa("s")); c = circ('toma')
+    ok('D2 con «Sí», el tubo de las tomas entra y sale por la luminaria', edges(c) == sorted([('', 't1'), ('t1', 'l1'), ('l1', 't2'), ('t2', 't3')]), edges(c))
+    ok('D3 la luminaria sigue siendo de su circuito de luces (ni salida ni carga de las tomas)', 'l1' not in c['ids'] and c['sal'] == 3 and edges(circ('luz')) == luz0 and 'l1' in circ('luz')['ids'], (c['ids'], c['sal']))
+    va = [x['va'] for x in api("window.__plano.calc()")['circuits'] if x['name'] == c['name']]
+    ok('D4 la carga de las tomas no cambia', va == [540], va)
+    load(casa("s", 450, 700)); ok('D5 si ningún tubo pasa cerca, no inventa un tramo', edges(circ('toma')) == base, edges(circ('toma')))
+    load(casa("n")); ok('D6 con «No» tampoco se desvía', edges(circ('toma')) == base)
+    # tramo largo: en Auto y Sí la luz sirve de registro; en No se pone una caja aparte
+    def largo(rg):
+        S = {"v": 1, "seq": 900, "ppm": 40, "nodes": {}, "walls": [], "wins": [], "txts": [], "dims": [], "rooms": [],
+             "syms": [sym("tb", "tab", 40, 200), sym("t1", "t120", 840, 200), sym("l1", "luz", 440, 230), sym("s1", "sw", 440, 320)], "par": {"rg": 13}}
+        if rg: S["syms"][2]["rg"] = rg
+        return S
+    res = {}
+    for k in (None, "s", "n"):
+        load(largo(k)); res[k] = api("window.__plano.calc()"); pg.wait_for_timeout(50)
+        res[k] = api("(()=>{const x=window.__plano.registros&&window.__plano.registros();return x||null})()")
+    ok('D7 tramo largo: «Auto» y «Sí» usan la luz; «No» suma una caja nueva', res[None] == res["s"] == {"nuevos": 0, "luz": ["l1"]} and res["n"]["nuevos"] >= 1 and res["n"]["luz"] == [], res)
+    # la tarjeta
+    load(casa()); api("window.__plano.selOne('sym:l1')"); pg.wait_for_timeout(350)
+    pg.click('#insp .tjb1:has-text("Recorrido")'); pg.wait_for_timeout(300)
+    ok('D8 la tarjeta de la luminaria trae «Caja de registro» con Auto puesto', 'Caja de registro' in pg.text_content('#insp .luzrg') and pg.get_attribute('#insp .luzrg button:has-text("Auto")', 'aria-pressed') == 'true')
+    pg.click('#insp .luzrg button:has-text("Sí")'); pg.wait_for_timeout(350)
+    s = [x for x in e.S()['syms'] if x['id'] == 'l1'][0]
+    ok('D9 al tocar «Sí» se guarda y dice qué circuito pasa', s.get('rg') == 's' and 'también pasa' in pg.text_content('#insp .luzrg') and 'Tomas' in pg.text_content('#insp .luzrg'), pg.text_content('#insp .luzrg'))
+    ok('D10 la pestaña «Recorrido» sigue abierta', pg.is_visible('#insp .luzrg button:has-text("No")'))
+    e.shot('reg_si')
+    load(e.S()); ok('D11 se conserva al volver a abrir el plano', 'l1' not in circ('toma')['ids'] and ('t1', 'l1') in edges(circ('toma')))
+    api("window.__plano.selOne('sym:l1')"); pg.wait_for_timeout(300); pg.click('#insp .tjb1:has-text("Recorrido")'); pg.wait_for_timeout(300)
+    pg.click('#insp .luzrg button:has-text("Auto")'); pg.wait_for_timeout(300)
+    ok('D12 «Auto» vuelve a como venía', 'rg' not in [x for x in e.S()['syms'] if x['id'] == 'l1'][0] and edges(circ('toma')) == base)
+    api("window.__plano.selOne('sym:t1')"); pg.wait_for_timeout(300); pg.click('#insp .tjb1:has-text("Recorrido")'); pg.wait_for_timeout(300)
+    ok('D13 en una toma no sale esa opción', pg.query_selector('#insp .luzrg') is None)
+    api("window.__plano.openCirc({ids:['l1']})"); pg.wait_for_timeout(300)
+    ok('D14 con las barras completas está en el cuadro «Circuito»', pg.query_selector('#dlg .luzrg') is not None)
+    ok('D15 sin errores en la página', not e.errs, e.errs[:3])
+    e.close()
