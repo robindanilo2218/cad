@@ -1228,11 +1228,11 @@ function openBackup(){
   function fallbackCopy(){
     showOut();pickText();
     var ok=false;try{ok=document.execCommand("copy")}catch(_){}
-    say(ok?"Texto copiado. Pégalo en una nota o mándatelo por mensaje.":"Mantén presionado el texto de abajo y elige Copiar.",!ok);
+    say(ok?"Texto copiado. Pégalo en una nota o mándatelo por mensaje.":"Mantén presionado el texto de abajo y elige Copiar.",!ok);if(ok)bkHecha();
   }
   var bSave=mkBtn("Guardar archivo","on",function(){
     if(!DL){say("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
-    DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){say("Copia guardada.")},function(err){
+    DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){say("Copia guardada.");bkHecha()},function(err){
       var c=err&&err.code;if(c==="declined")return;
       say(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
     });
@@ -1240,13 +1240,13 @@ function openBackup(){
   var bCopy=mkBtn("Copiar texto","",function(){
     var txt=planEnvelope();
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){say("Texto copiado. Pégalo en una nota o mándatelo por mensaje.")},fallbackCopy);
+      navigator.clipboard.writeText(txt).then(function(){say("Texto copiado. Pégalo en una nota o mándatelo por mensaje.");bkHecha()},fallbackCopy);
     }else fallbackCopy();
   });
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){say(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");
+    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){
@@ -1290,7 +1290,7 @@ function pickPlanFile(){
       rd.onload=function(){
         var st=parsePlanText(String(rd.result));
         if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
-        replacePlan(st,"Plano abierto");
+        replacePlan(st,"Plano abierto");bkHecha();
       };
       rd.onerror=function(){toast("No se pudo leer el archivo.")};
       rd.readAsText(f);

@@ -260,6 +260,13 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 @media(max-width:380px){#insp{gap:6px}#insp>.bt:not(.mini):not(.sq){padding:0 9px;font-size:13px}}
 #toast{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:12px;background:#1d2742;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
 #toast{pointer-events:none}
+#bkBar{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 16px);padding:6px 6px 6px 12px;border-radius:14px;background:var(--bar);border:1.5px solid #f59e0b;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:13px;line-height:1.25;color:var(--text)}
+#bkBar[hidden]{display:none}
+#bkBar span{min-width:0}
+#bkBar .bt{flex:none}
+#app.dk #bkBar{top:60px}
+#dockT .dt.pend::after,#bMenu.pend::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:5px;background:#f59e0b}
+#bMenu{position:relative}
 #toast button{border:0;background:transparent;color:#ffd27a;font-weight:700;font-size:14px;padding:0;pointer-events:auto}
 #tools{flex:none;display:flex;gap:2px;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);scrollbar-width:none;touch-action:pan-x}
 #tools::-webkit-scrollbar{display:none}
@@ -2031,6 +2038,7 @@ function openAjustes(){
     mkBtn("Compactas","mini"+(panCompact()?" on":""),function(){panCompactSet(true);openAjustes()},"Barras más delgadas: se ve más plano"),
     mkBtn("Normales","mini"+(!panCompact()?" on":""),function(){panCompactSet(false);openAjustes()},"Barras con botones más grandes")
   ]));
+  kids.push(seg("Copias (en este aparato)",[mkTog("Aviso de copia",bkOn(),function(){bkSet(!bkOn());openAjustes()},"Recordarme bajar una copia cuando hay cambios que no están en ninguna","mini")]));
   kids.push(seg("Pantalla (en este aparato)",[
     mkBtn("Mínima","mini"+(PAN.dock!==0?" on":""),function(){dockSet(true);openAjustes()},"Un engranaje y cinco iconos que se deslizan, en el celular y en el ordenador (ahí más extendida y con nombres): se ve casi todo el plano"),
     mkBtn("Completa","mini"+(PAN.dock===0?" on":""),function(){dockSet(false);openAjustes()},"La barra de arriba y las herramientas de abajo de siempre")
@@ -12091,11 +12099,11 @@ function openBackup(){
   function fallbackCopy(){
     showOut();pickText();
     var ok=false;try{ok=document.execCommand("copy")}catch(_){}
-    say(ok?"Texto copiado. Pégalo en una nota o mándatelo por mensaje.":"Mantén presionado el texto de abajo y elige Copiar.",!ok);
+    say(ok?"Texto copiado. Pégalo en una nota o mándatelo por mensaje.":"Mantén presionado el texto de abajo y elige Copiar.",!ok);if(ok)bkHecha();
   }
   var bSave=mkBtn("Guardar archivo","on",function(){
     if(!DL){say("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
-    DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){say("Copia guardada.")},function(err){
+    DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){say("Copia guardada.");bkHecha()},function(err){
       var c=err&&err.code;if(c==="declined")return;
       say(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
     });
@@ -12103,13 +12111,13 @@ function openBackup(){
   var bCopy=mkBtn("Copiar texto","",function(){
     var txt=planEnvelope();
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){say("Texto copiado. Pégalo en una nota o mándatelo por mensaje.")},fallbackCopy);
+      navigator.clipboard.writeText(txt).then(function(){say("Texto copiado. Pégalo en una nota o mándatelo por mensaje.");bkHecha()},fallbackCopy);
     }else fallbackCopy();
   });
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){say(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");
+    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){
@@ -12153,7 +12161,7 @@ function pickPlanFile(){
       rd.onload=function(){
         var st=parsePlanText(String(rd.result));
         if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
-        replacePlan(st,"Plano abierto");
+        replacePlan(st,"Plano abierto");bkHecha();
       };
       rd.onerror=function(){toast("No se pudo leer el archivo.")};
       rd.readAsText(f);
@@ -20495,21 +20503,21 @@ function openCompartir(){
   }
 
   /* ----- acciones (el toque llama directo a share) ----- */
-  function afterShare(p){
-    Promise.resolve(p).then(function(){setMsg("Listo.")},function(err){
+  function afterShare(p,hecho){
+    Promise.resolve(p).then(function(){setMsg("Listo.");if(hecho)hecho()},function(err){
       if(err&&err.name==="AbortError")return;     // cerró el menú sin mandar
       setMsg("No se pudo abrir el menú de compartir. "+(opt==="lista"?"Usa «Copiar texto» o «WhatsApp».":(DL?"Usa «Guardar archivo».":"Pídele el archivo a Claude.")),true);
     });
   }
-  function shareNow(f,title){
+  function shareNow(f,title,hecho){
     clearMsg();
     var p;try{p=navigator.share({files:[f],title:title})}catch(err){p=Promise.reject(err)}
-    afterShare(p);
+    afterShare(p,hecho);
   }
-  function saveFile(name,data,okMsg){
+  function saveFile(name,data,okMsg,hecho){
     clearMsg();
     if(!DL){setMsg("Aquí no se pueden guardar archivos.",true);return}
-    DL.save({filename:name,data:data}).then(function(){setMsg(okMsg)},function(err){
+    DL.save({filename:name,data:data}).then(function(){setMsg(okMsg);if(hecho)hecho()},function(err){
       var c=err&&err.code;if(c==="declined")return;
       setMsg(c==="host_unavailable"||c==="unavailable"||c==="not_granted"?"Tu app no deja guardar archivos.":"No se pudo guardar el archivo.",true);
     });
@@ -20573,8 +20581,8 @@ function openCompartir(){
       acts.appendChild(wa);
     }else{
       var okf=!!copia;
-      var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
-      if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(copiaNombre("json"),planEnvelope(),"Copia guardada.")});bgc.id="cpSave";acts.appendChild(bgc)}
+      var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name,bkHecha)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
+      if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(copiaNombre("json"),planEnvelope(),"Copia guardada.",bkHecha)});bgc.id="cpSave";acts.appendChild(bgc)}
       if(!okf)st="Este navegador no abre el menú de compartir archivos"+(DL?": guarda la copia y mándala desde tus archivos.":". Usa «Copia del plano (.json)» del menú y copia el texto.");
     }
     if(st)body.appendChild(h("p",{class:"cpst",id:"cpSt",text:st}));
@@ -25849,15 +25857,15 @@ function arCopy(box){
     box.value=txt;box.hidden=false;box.focus();box.select();
     try{box.setSelectionRange(0,box.value.length)}catch(_){}
     var ok=false;try{ok=document.execCommand("copy")}catch(_){}
-    arMsg(ok?ok1:"Mantén presionado el texto de abajo y elige Copiar.",!ok);
+    arMsg(ok?ok1:"Mantén presionado el texto de abajo y elige Copiar.",!ok);if(ok)bkHecha();
   }
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){arMsg(ok1)},fb);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){arMsg(ok1);bkHecha()},fb);
   else fb();
 }
 function arSaveFile(){
   if(!DL){arMsg("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
   if(AR.inp)arObra(AR.inp.value);
-  DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){arMsg("Copia guardada.")},function(err){
+  DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){arMsg("Copia guardada.");bkHecha()},function(err){
     var c=err&&err.code;if(c==="declined")return;
     arMsg(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
   });
@@ -25909,6 +25917,7 @@ function arPaintG(box){
   box.appendChild(prev);
   box.appendChild(h("div",{class:"acts l"},(DL||!dlAsked)?[mkBtn("Guardar archivo","on",arSaveFile),mkBtn("Copiar texto","",function(){arCopy(out)})]:[mkBtn("Copiar texto","on",function(){arCopy(out)})]));
   box.appendChild(out);
+  box.appendChild(h("p",{class:"fine",id:"bkEstado",text:bkEstado()}));
   box.appendChild(h("div",{class:"sec",text:"PDF, imprimir y mandar"}));
   box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, la lista o una copia por WhatsApp, correo…"}));
   box.appendChild(h("div",{class:"acts l"},[mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
@@ -25919,7 +25928,7 @@ function arPaintA(box){
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");
+    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){
@@ -29631,13 +29640,70 @@ function alzOcupado(sc){
   return{usa:suma(mu),libre:Math.max(0,e[1]-e[0]-suma(mu.concat(pu)))};
 }
 
+/* ================= AVISO DE COPIA =================
+   El plano se guarda solo en este aparato: si se borran los datos del navegador, se pierde. Cuando hay cambios que no están en
+   ninguna copia fuera del aparato, sale una barrita arriba del plano con «Bajar copia» y «Luego», y un puntito en el botón de
+   guardar. Con la nube funcionando (la versión dentro de Claude) no hace falta y no sale. Se apaga en ⋯ › Ajustes. */
+var BK={t:0,OFF:"plano-elec-aviso",LAP:20*3600e3,POCO:10*60e3,DIA:24*3600e3};
+function bkOn(){try{return localStorage.getItem(BK.OFF)!=="0"}catch(_){return true}}
+function bkSet(v){try{localStorage.setItem(BK.OFF,v?"1":"0")}catch(_){}bkSync()}
+function bkLeer(){try{var o=JSON.parse(localStorage.getItem(PKEY+"-copia"));return o&&typeof o==="object"?o:{}}catch(_){return{}}}
+function bkPoner(o){try{localStorage.setItem(PKEY+"-copia",JSON.stringify(o))}catch(_){}}
+function bkSig(){return hashStr(JSON.stringify(S))}
+/* salió una copia (archivo, texto o compartida), o se abrió una de un archivo: lo de ahora ya está afuera */
+function bkHecha(){var o=bkLeer();o.at=Date.now();o.sig=bkSig();o.n=0;o.desde=0;o.luego=0;bkPoner(o);bkSync()}
+/* un cambio del plano hecho por la persona */
+function bkCambio(){var o=bkLeer();o.n=(o.n|0)+1;if(!o.desde)o.desde=Date.now();bkPoner(o);clearTimeout(BK.t);BK.t=setTimeout(bkSync,1200)}
+/* ¿toca avisar? muchos cambios (25 y más de 10 min) o pocos pero viejos (5 y casi un día), y el plano distinto del de la última copia */
+function bkToca(){
+  if(!bkOn()||SLOT_LOST||(DB&&dbState!=="local"))return false;
+  var o=bkLeer(),now=Date.now(),edad=now-(o.desde||now);
+  if(!(o.n>0)||(o.luego&&now<o.luego))return false;
+  if(!((o.n>=25&&edad>BK.POCO)||(o.n>=5&&edad>BK.LAP)))return false;
+  return o.sig!==bkSig();
+}
+function bkCuando(at){
+  var d=new Date(at),hoy=new Date(),p=function(n){return(n<10?"0":"")+n},hm=d.getHours()+":"+p(d.getMinutes());
+  var dia=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()},n=Math.round((dia(hoy)-dia(d))/864e5);
+  if(n<=0)return"hoy a las "+hm;
+  if(n===1)return"ayer a las "+hm;
+  return"el "+d.getDate()+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][d.getMonth()];
+}
+/* la línea de la ventana «Guardar y abrir» */
+function bkEstado(){
+  var o=bkLeer();
+  if(!o.at)return"Todavía no has sacado una copia de este plano fuera del aparato.";
+  return"Última copia fuera del aparato: "+bkCuando(o.at)+((o.n>0&&o.sig!==bkSig())?". Desde entonces hubo cambios.":". Está al día.");
+}
+function bkSync(){
+  var show=bkToca(),bar=$("bkBar");
+  ["dtA","bMenu"].forEach(function(id){var b=$(id);if(b)b.classList.toggle("pend",show)});
+  if(!show){if(bar)bar.hidden=true;return}
+  if(!bar){
+    bar=h("div",{id:"bkBar",role:"status"},[h("span",{}),mkBtn("Bajar copia","on mini",bkBajar),mkBtn("Luego","mini",bkLuego,"Recordármelo mañana")]);
+    $("viewPlan").appendChild(bar);
+  }
+  var o=bkLeer();
+  bar.firstChild.textContent=o.at?"Hay cambios sin copia desde "+bkCuando(o.at):"Este plano no tiene copia fuera del aparato";
+  bar.hidden=false;
+}
+function bkBajar(){
+  if(!DL){openArchivo("g");return}
+  saveFile(copiaNombre("json"),planEnvelope(),function(t){toast(t)},"Copia guardada en tu aparato.").then(function(ok){if(ok)bkHecha()});
+}
+function bkLuego(){var o=bkLeer();o.luego=Date.now()+BK.DIA;bkPoner(o);bkSync()}
+function bkInit(){
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")bkSync()});
+  setTimeout(bkSync,3000);
+}
+
 /* ================= ARRANQUE, GUARDADO Y ENGANCHES ================= */
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){
   var t=dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo");
   return SLOT>1?"Plano "+SLOT+" (pestaña aparte) · "+t.charAt(0).toLowerCase()+t.slice(1):t;
 }
-function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText()}
+function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText();bkSync()}
 function saveLocal(at){
   if(SLOT_LOST){if($("dlg").hidden)slotPerdida();return}          // otra pestaña tomó este plano: esta ya no lo guarda (ver pestanas.js)
   try{localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()))}catch(_){}}
@@ -29798,7 +29864,7 @@ function boot(){
     }else if(nuevo&&stage&&stage.clientWidth)mosFit(14);   // se agregó o se borró una hoja que cambia cuáles se ven
     render();renderInsp();updateUndo();updateBadge();renderHojas();recUI();slotTitle();
     if(listOn)refreshList();
-    if(user){userEdited=true;saveLocal();scheduleDbSave()}
+    if(user){userEdited=true;saveLocal();scheduleDbSave();bkCambio()}
   };
   var first=true;
   function onSize(){
@@ -29821,6 +29887,7 @@ function boot(){
   lgInit();   // el largo que se escribe al trazar vale hasta que se toque otra cosa
   tkTips();   // la tecla de acercar, alejar, ver todo, atrás y adelante, en su burbuja
   initCaps();
+  bkInit();
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
@@ -29880,6 +29947,8 @@ function boot(){
     uniPages:function(){return ufPages().map(function(p){return{k:p.k,n:p.n,blocks:p.bl.map(function(e){return e.b.k})}})},
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDefAt(s),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
+    cambiar:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;commit()}},
+    copia:{leer:bkLeer,poner:function(o){bkPoner(o);bkSync()},set:bkSet},
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
     buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
     setDL:function(d){DL=d},

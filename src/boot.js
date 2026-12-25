@@ -4,7 +4,7 @@ function saveStatusText(){
   var t=dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo");
   return SLOT>1?"Plano "+SLOT+" (pestaña aparte) · "+t.charAt(0).toLowerCase()+t.slice(1):t;
 }
-function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText()}
+function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText();bkSync()}
 function saveLocal(at){
   if(SLOT_LOST){if($("dlg").hidden)slotPerdida();return}          // otra pestaña tomó este plano: esta ya no lo guarda (ver pestanas.js)
   try{localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()))}catch(_){}}
@@ -165,7 +165,7 @@ function boot(){
     }else if(nuevo&&stage&&stage.clientWidth)mosFit(14);   // se agregó o se borró una hoja que cambia cuáles se ven
     render();renderInsp();updateUndo();updateBadge();renderHojas();recUI();slotTitle();
     if(listOn)refreshList();
-    if(user){userEdited=true;saveLocal();scheduleDbSave()}
+    if(user){userEdited=true;saveLocal();scheduleDbSave();bkCambio()}
   };
   var first=true;
   function onSize(){
@@ -188,6 +188,7 @@ function boot(){
   lgInit();   // el largo que se escribe al trazar vale hasta que se toque otra cosa
   tkTips();   // la tecla de acercar, alejar, ver todo, atrás y adelante, en su burbuja
   initCaps();
+  bkInit();
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
@@ -247,6 +248,8 @@ function boot(){
     uniPages:function(){return ufPages().map(function(p){return{k:p.k,n:p.n,blocks:p.bl.map(function(e){return e.b.k})}})},
     altura:function(id){var s=symById(id);return s?{h:symAltura(s),def:symAlturaDefAt(s),own:typeof s.ah==="number"?s.ah:null}:null},alturaTxt:function(ids){return alturaTxt(ids.map(symById).filter(Boolean))},
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
+    cambiar:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;commit()}},
+    copia:{leer:bkLeer,poner:function(o){bkPoner(o);bkSync()},set:bkSet},
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
     buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
     setDL:function(d){DL=d},

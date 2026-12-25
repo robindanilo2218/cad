@@ -123,21 +123,21 @@ function openCompartir(){
   }
 
   /* ----- acciones (el toque llama directo a share) ----- */
-  function afterShare(p){
-    Promise.resolve(p).then(function(){setMsg("Listo.")},function(err){
+  function afterShare(p,hecho){
+    Promise.resolve(p).then(function(){setMsg("Listo.");if(hecho)hecho()},function(err){
       if(err&&err.name==="AbortError")return;     // cerró el menú sin mandar
       setMsg("No se pudo abrir el menú de compartir. "+(opt==="lista"?"Usa «Copiar texto» o «WhatsApp».":(DL?"Usa «Guardar archivo».":"Pídele el archivo a Claude.")),true);
     });
   }
-  function shareNow(f,title){
+  function shareNow(f,title,hecho){
     clearMsg();
     var p;try{p=navigator.share({files:[f],title:title})}catch(err){p=Promise.reject(err)}
-    afterShare(p);
+    afterShare(p,hecho);
   }
-  function saveFile(name,data,okMsg){
+  function saveFile(name,data,okMsg,hecho){
     clearMsg();
     if(!DL){setMsg("Aquí no se pueden guardar archivos.",true);return}
-    DL.save({filename:name,data:data}).then(function(){setMsg(okMsg)},function(err){
+    DL.save({filename:name,data:data}).then(function(){setMsg(okMsg);if(hecho)hecho()},function(err){
       var c=err&&err.code;if(c==="declined")return;
       setMsg(c==="host_unavailable"||c==="unavailable"||c==="not_granted"?"Tu app no deja guardar archivos.":"No se pudo guardar el archivo.",true);
     });
@@ -201,8 +201,8 @@ function openCompartir(){
       acts.appendChild(wa);
     }else{
       var okf=!!copia;
-      var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
-      if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(copiaNombre("json"),planEnvelope(),"Copia guardada.")});bgc.id="cpSave";acts.appendChild(bgc)}
+      var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name,bkHecha)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
+      if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(copiaNombre("json"),planEnvelope(),"Copia guardada.",bkHecha)});bgc.id="cpSave";acts.appendChild(bgc)}
       if(!okf)st="Este navegador no abre el menú de compartir archivos"+(DL?": guarda la copia y mándala desde tus archivos.":". Usa «Copia del plano (.json)» del menú y copia el texto.");
     }
     if(st)body.appendChild(h("p",{class:"cpst",id:"cpSt",text:st}));

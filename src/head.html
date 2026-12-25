@@ -255,6 +255,13 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 @media(max-width:380px){#insp{gap:6px}#insp>.bt:not(.mini):not(.sq){padding:0 9px;font-size:13px}}
 #toast{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:12px;background:#1d2742;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
 #toast{pointer-events:none}
+#bkBar{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 16px);padding:6px 6px 6px 12px;border-radius:14px;background:var(--bar);border:1.5px solid #f59e0b;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:13px;line-height:1.25;color:var(--text)}
+#bkBar[hidden]{display:none}
+#bkBar span{min-width:0}
+#bkBar .bt{flex:none}
+#app.dk #bkBar{top:60px}
+#dockT .dt.pend::after,#bMenu.pend::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:5px;background:#f59e0b}
+#bMenu{position:relative}
 #toast button{border:0;background:transparent;color:#ffd27a;font-weight:700;font-size:14px;padding:0;pointer-events:auto}
 #tools{flex:none;display:flex;gap:2px;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);scrollbar-width:none;touch-action:pan-x}
 #tools::-webkit-scrollbar{display:none}

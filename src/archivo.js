@@ -24,15 +24,15 @@ function arCopy(box){
     box.value=txt;box.hidden=false;box.focus();box.select();
     try{box.setSelectionRange(0,box.value.length)}catch(_){}
     var ok=false;try{ok=document.execCommand("copy")}catch(_){}
-    arMsg(ok?ok1:"Mantén presionado el texto de abajo y elige Copiar.",!ok);
+    arMsg(ok?ok1:"Mantén presionado el texto de abajo y elige Copiar.",!ok);if(ok)bkHecha();
   }
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){arMsg(ok1)},fb);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){arMsg(ok1);bkHecha()},fb);
   else fb();
 }
 function arSaveFile(){
   if(!DL){arMsg("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
   if(AR.inp)arObra(AR.inp.value);
-  DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){arMsg("Copia guardada.")},function(err){
+  DL.save({filename:copiaNombre("json"),data:planEnvelope()}).then(function(){arMsg("Copia guardada.");bkHecha()},function(err){
     var c=err&&err.code;if(c==="declined")return;
     arMsg(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
   });
@@ -84,6 +84,7 @@ function arPaintG(box){
   box.appendChild(prev);
   box.appendChild(h("div",{class:"acts l"},(DL||!dlAsked)?[mkBtn("Guardar archivo","on",arSaveFile),mkBtn("Copiar texto","",function(){arCopy(out)})]:[mkBtn("Copiar texto","on",function(){arCopy(out)})]));
   box.appendChild(out);
+  box.appendChild(h("p",{class:"fine",id:"bkEstado",text:bkEstado()}));
   box.appendChild(h("div",{class:"sec",text:"PDF, imprimir y mandar"}));
   box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, la lista o una copia por WhatsApp, correo…"}));
   box.appendChild(h("div",{class:"acts l"},[mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
@@ -94,7 +95,7 @@ function arPaintA(box){
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");
+    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){

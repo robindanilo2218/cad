@@ -259,6 +259,7 @@ function openAjustes(){
     mkBtn("Compactas","mini"+(panCompact()?" on":""),function(){panCompactSet(true);openAjustes()},"Barras más delgadas: se ve más plano"),
     mkBtn("Normales","mini"+(!panCompact()?" on":""),function(){panCompactSet(false);openAjustes()},"Barras con botones más grandes")
   ]));
+  kids.push(seg("Copias (en este aparato)",[mkTog("Aviso de copia",bkOn(),function(){bkSet(!bkOn());openAjustes()},"Recordarme bajar una copia cuando hay cambios que no están en ninguna","mini")]));
   kids.push(seg("Pantalla (en este aparato)",[
     mkBtn("Mínima","mini"+(PAN.dock!==0?" on":""),function(){dockSet(true);openAjustes()},"Un engranaje y cinco iconos que se deslizan, en el celular y en el ordenador (ahí más extendida y con nombres): se ve casi todo el plano"),
     mkBtn("Completa","mini"+(PAN.dock===0?" on":""),function(){dockSet(false);openAjustes()},"La barra de arriba y las herramientas de abajo de siempre")
