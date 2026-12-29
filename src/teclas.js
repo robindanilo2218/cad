@@ -110,6 +110,10 @@ function tkKey(e){
       typing=tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||!!(t&&t.isContentEditable);
   /* con una pared, un tubo o una medida a medio trazar (o recién trazada), un número empieza a escribir su largo (largo.js) */
   if(!typing&&d.hidden&&!listOn&&lgKey(e)){e.preventDefault();return true}
+  if(!typing&&d.hidden&&!listOn&&tg!=="BUTTON"&&ducModo()){      // dibujando un ducto: Enter = Listo, Retroceso = quitar el último punto
+    if(e.key==="Enter"){e.preventDefault();ducListo();return true}
+    if(e.key==="Backspace"){e.preventDefault();ducQuitar();return true}
+  }
   if(!a)return false;
   glob=a[0]==="f"&&!!TK_GLOBAL[a[1]];
   if(!glob&&(typing||drag||!d.hidden||(listOn&&!(a[0]==="f"&&a[1]==="teclas"))))return false;      // con un arrastre en curso no se cambia de herramienta a media mano

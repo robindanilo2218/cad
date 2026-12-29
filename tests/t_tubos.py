@@ -183,7 +183,7 @@ with sync_playwright() as p:
     api("window.__plano.dockSet(true)"); pg.wait_for_timeout(300)
     load(mini(BASE)); setTr({'s4': {'f': 's3'}}); api("window.__plano.openTubo('s3')"); pg.wait_for_timeout(250)
     clk('Cambiar…'); tap(9, 4)
-    ok('dos circuitos uno dentro del otro: avisa, no guarda y deja el plano como estaba', 'uno dentro del otro' in toast() and tr() == {'s4': {'f': 's3'}} and tub()['avisos'] == [], (toast(), tr(), tub()['avisos']))
+    ok('un tubo que se muerde la cola entre dos circuitos: avisa, no guarda y deja el plano como estaba', 'cuelga de esta misma' in toast() and tr() == {'s4': {'f': 's3'}} and tub()['avisos'] == [], (toast(), tr(), tub()['avisos']))
     clk('Cancelar', '#insp'); clk('Listo')
     load(mini(BASE)); setTr({'s4': {'f': 's4x'}}); T = tub()
     ok('un enlace a una caja que no está en el plano no se guarda: el tubo sale del techo como siempre', tr() is None and near(T['tubo'], 20.8), (tr(), T['tubo']))
@@ -214,9 +214,9 @@ with sync_playwright() as p:
     ok('el modo «Con tubo» se guarda y se abre con el plano', par('rm') == 'c' and par('rv') == 1, (par('rm'), par('rv')))
     ok('con tubo: una banda y sus dos bordes por cada tubo (9) y las mismas 5 líneas de los circuitos por dentro', D['gris'] >= 9 and len(D['dash']) == 5, (D['gris'], len(D['dash'])))
     ok('con tubo: abrazaderas marcadas a lo ancho del tubo y una vuelta marcada con un punto', D['marcas'] >= 8, D['marcas'])
-    ok('con tubo: el Ø de cada tubo y cuántos circuitos lleva («Ø½" · 2 circ.»); el de la pared dice a qué altura', D['diam'].count('Ø½" · 2 circ.') >= 2 and any('pared 1,2 m' in t for t in D['diam']), D['diam'])
+    ok('con tubo: el Ø de cada tubo y qué circuitos lleva («Ø½" · C1+C2»); el de la pared dice a qué altura', D['diam'].count('Ø½" · C1+C2') >= 2 and any('pared 1,2 m' in t for t in D['diam']), D['diam'])
     load(mini(BASE, par={'rv': 1, 'rm': 'c'})); D = dibujo()
-    ok('con tubo y sin circuitos juntos: sin «circ.» en los rótulos', D['gris'] >= 3 and not any('circ.' in t for t in D['diam']) and len(D['diam']) >= 1, D['diam'])
+    ok('con tubo y sin circuitos juntos: los rótulos no nombran circuitos', D['gris'] >= 3 and not any('+C' in t for t in D['diam']) and len(D['diam']) >= 1, D['diam'])
 
     # ---------- 10) la Lista: la cuenta exacta ----------
     api("window.__plano.dockSet(false)"); pg.wait_for_timeout(300)             # con las barras completas está el botón «Lista»

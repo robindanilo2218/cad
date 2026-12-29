@@ -2,9 +2,9 @@
  "catalogo": 1,
  "tienda": "Cemaco",
  "moneda": "Q",
- "fecha": "2026-12-22",
+ "fecha": "2026-12-29",
  "web": "cemaco.com",
- "nota": "Precios de referencia de cemaco.com (22 dic 2026), tomados de lo que muestra el buscador. Donde dice «set» o «bolsa» el precio es por todo el paquete. Son precios de referencia: confírmalos en la tienda antes de comprar.",
+ "nota": "Precios de referencia de cemaco.com (22 y 29 dic 2026), tomados de lo que muestra el buscador. Donde dice «set» o «bolsa» el precio es por todo el paquete. Son precios de referencia: confírmalos en la tienda antes de comprar.",
  "items": [
   {
    "nombre": "Riel de gaveta estándar de 50 cm",
@@ -337,6 +337,282 @@
    "unidad": "paquete",
    "cantidad": 10,
    "categoria": "Tacos y tarugos de pared"
+  },
+  {
+   "nombre": "Tomacorriente doble con tierra Eagle",
+   "precio": 20.25,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "103383400",
+   "para": "t120"
+  },
+  {
+   "nombre": "Interruptor sencillo Volteck Lisboa",
+   "precio": 15.75,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "para": "sw"
+  },
+  {
+   "nombre": "Interruptor 3 vías blanco 15 A Legrand Radiant",
+   "precio": 32.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "1049542",
+   "para": "sw3"
+  },
+  {
+   "nombre": "Tomacorriente 10-50R de 50 A Eagle",
+   "precio": 60.9,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "123289",
+   "nota": "Toma de 50 A, 3 polos: confirma cuál pide tu equipo"
+  },
+  {
+   "nombre": "Placa para tomacorriente doble, gris",
+   "precio": 13.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "para": "plT"
+  },
+  {
+   "nombre": "Plafón de techo LED 18 W Volteck",
+   "precio": 109.99,
+   "unidad": "pza",
+   "categoria": "Iluminación",
+   "codigo": "1057664",
+   "para": "luz"
+  },
+  {
+   "nombre": "Caja rectangular de acero 2″ × 4″, empotrable",
+   "precio": 6.99,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "codigo": "44487",
+   "para": "cajaR"
+  },
+  {
+   "nombre": "Caja octagonal Durman 4″",
+   "precio": 6.49,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "nota": "En un registro, la tapa ciega va aparte",
+   "para": "cajaO,cajaReg"
+  },
+  {
+   "nombre": "Tubo PVC eléctrico gris 1/2″ × 3 m Durman",
+   "precio": 9.35,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "102797",
+   "nota": "Desde 25: Q8.88",
+   "para": "tubo"
+  },
+  {
+   "nombre": "Tubo PVC eléctrico gris 3/4″ × 3 m Durman",
+   "precio": 13.0,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "tubo34"
+  },
+  {
+   "nombre": "Tubo PVC eléctrico gris 1″ × 3 m Durman",
+   "precio": 17.5,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "102867",
+   "para": "tubo1"
+  },
+  {
+   "nombre": "Copla PVC eléctrica gris 1/2″",
+   "precio": 0.9,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "122217",
+   "para": "cup"
+  },
+  {
+   "nombre": "Copla PVC eléctrica gris 3/4″",
+   "precio": 1.1,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "122223",
+   "para": "cup34"
+  },
+  {
+   "nombre": "Vuelta PVC eléctrica gris 1/2″",
+   "precio": 2.1,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "122232",
+   "para": "cur"
+  },
+  {
+   "nombre": "Conector recto PVC 1/2″ Durman",
+   "precio": 1.7,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "1029065",
+   "para": "cnb,cnt"
+  },
+  {
+   "nombre": "Conector recto PVC 3/4″ Durman",
+   "precio": 1.85,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "1029066",
+   "para": "cnb34,cnt34"
+  },
+  {
+   "nombre": "Conector recto PVC 1″ Durman",
+   "precio": 3.1,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "cnb1,cnt1"
+  },
+  {
+   "nombre": "Cable THHN #14 (metro)",
+   "precio": 3.7,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "para": "c14"
+  },
+  {
+   "nombre": "Cable THHN #12 (metro)",
+   "precio": 5.8,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "para": "c12"
+  },
+  {
+   "nombre": "Cable THHN #10 (metro)",
+   "precio": 8.95,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "para": "c10"
+  },
+  {
+   "nombre": "Cable THHN #8 (metro)",
+   "precio": 14.15,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "para": "c8"
+  },
+  {
+   "nombre": "Cable THHN #6 (metro)",
+   "precio": 22.0,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "para": "c6"
+  },
+  {
+   "nombre": "Flipón 1×20 A GE Q-Line",
+   "precio": 59.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "para": "fl20"
+  },
+  {
+   "nombre": "Flipón 1×30 A GE Q-Line",
+   "precio": 59.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "103508011",
+   "para": "fl30"
+  },
+  {
+   "nombre": "Flipón 2×15 A Volteck",
+   "precio": 69.99,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "para": "fl2p15"
+  },
+  {
+   "nombre": "Flipón 2×20 A GE Q-Line",
+   "precio": 147.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "para": "fl2p20"
+  },
+  {
+   "nombre": "Flipón 2×30 A GE Q-Line",
+   "precio": 147.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "103508006",
+   "para": "fl2p30"
+  },
+  {
+   "nombre": "Flipón 2×40 A GE Q-Line",
+   "precio": 147.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "para": "fl2p40"
+  },
+  {
+   "nombre": "Flipón 2×50 A GE Q-Line",
+   "precio": 147.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "para": "fl2p50"
+  },
+  {
+   "nombre": "Centro de carga Electrix TL1212, 12 polos 125 A",
+   "precio": 680.0,
+   "unidad": "pza",
+   "categoria": "Centros de carga",
+   "codigo": "1181121",
+   "para": "cc12"
+  },
+  {
+   "nombre": "Interruptor sencillo 1 polo Eagle",
+   "precio": 14.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "846846",
+   "para": "sw"
+  },
+  {
+   "nombre": "Placa para interruptor de palanca, blanca",
+   "precio": 3.5,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "para": "plS"
+  },
+  {
+   "nombre": "Abrazadera para ducto de una oreja 1/2″",
+   "precio": 0.5,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "1028906",
+   "nota": "Desde 25: Q0.47",
+   "para": "abr"
+  },
+  {
+   "nombre": "Flipón 1×15 A GE Q-Line",
+   "precio": 57.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "103507994",
+   "para": "fl15"
+  },
+  {
+   "nombre": "Flipón 1×50 A GE Q-Line",
+   "precio": 62.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "103508004",
+   "para": "fl50"
+  },
+  {
+   "nombre": "Tomacorriente 30 A 125/250 V Eagle L14-30R (de seguridad)",
+   "precio": 89.99,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "1086277",
+   "nota": "Tipo de seguridad: pide su espiga",
+   "para": "t240"
   }
  ]
 }

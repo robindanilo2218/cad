@@ -77,7 +77,7 @@ function recLuzReg(R,P,pend,views,refs){
       if(u.h!==L.h||u.n===R.cOf[L.id]||(P.piso&&u.kind!=="luz"))return;
       u.edges.forEach(function(e){
         /* solo sus propios tubos por el techo: no los que van por pared o piso, ni los que comparte, ni la bajada a un interruptor */
-        if(e.sh||e.fu||e.leaf||(e.ln&&e.v&&e.v!=="t")||(e.src&&e.src!==e)||(e.rn&&e.rn.length))return;
+        if(e.sh||e.fu||e.leaf||e.w||(e.ln&&e.v&&e.v!=="t")||(e.src&&e.src!==e)||(e.rn&&e.rn.length))return;
         var d=cajaDist({edges:[e]},L)+(u.kind==="ded"?.5:0);
         if(d>CAJA_CERCA)return;
         var p=d+.15*Math.min(Math.hypot(e.a.px-L.px,e.a.py-L.py),Math.hypot(e.b.px-L.px,e.b.py-L.py))/L.ppm;

@@ -256,7 +256,7 @@ function recSlope(P,e,pts){
    por el techo (como siempre: el largo del plano; las bajadas de las cajas se cuentan aparte), por la pared (sube o baja a la altura z, va horizontal y llega a la altura de la otra caja)
    y por el piso (baja al piso, va por el piso y sube). hz son los metros horizontales y vz los verticales del tramo; m es todo el tubo. */
 function recSeg(P,e,pn){
-  var hz=recMan(e.a,e.b),sg={pts:recPath(e.a,e.b),leaf:e.leaf,a:e.a.id||"",b:e.b.id||"",m:hz,hz:hz,vz:0};
+  var pts=e.w?ducPts(e.a,e.w,e.b):recPath(e.a,e.b),hz=e.w?ducLargo(pts)/(e.b.ppm||e.a.ppm):recMan(e.a,e.b),sg={pts:pts,leaf:e.leaf,a:e.a.id||"",b:e.b.id||"",m:hz,hz:hz,vz:0};
   if(e.sh){sg.sh=1;sg.on=e.on}
   if(e.ln){
     sg.ln=1;sg.v=e.v||"t";
@@ -298,7 +298,7 @@ function recFinish(R,P,u,byN){
     if(e.ln&&e.v&&e.v!=="t"&&e.a.id){
       var ou=e.fu?byN[e.fu]:(e.sh?byN[e.on]:u);
       sg.fs=(ou&&ou.dm&&ou.dm[e.a.id])||0;
-      if(sg.fs>0&&(e.sh||e.fu))fsum+=sg.fs;        // si esa bajada es de otro circuito, el cable de este la recorre sin ser su tubo
+      if(sg.fs>0&&ou!==u)fsum+=sg.fs;        // si esa bajada es de otro circuito, el cable de este la recorre sin ser su tubo
     }
     segs.push(sg);
   });
@@ -735,6 +735,8 @@ function openRec(){
     if(P.show&&LAY.hide.rec)kids.push(h("p",{class:"fine"},["Ahora está oculto en Capas, solo en pantalla: en el PDF sí sale. ",
       mkBtn("Mostrarlo","mini",function(){LAY.hide.rec=0;saveLayers();layersUI();render();recUI();openRec()})]));
     kids.push(tbModoRow(openRec));
+    kids.push(h("div",{class:"acts l"},[mkBtn("Dibujar un ducto","",function(){close();ducStart()},"Tocar en el plano por dónde pasa un ducto: las cajas cercanas se enganchan en él, sean del circuito que sean"),
+      mkBtn("Sugerir juntar circuitos","",ducSugerencias,"Buscar cajas a las que les conviene ir por el tubo de otro circuito")]));
     kids.push(h("div",{class:"sec",text:"Circuitos (directorio del tablero)"}));
     R.circuits.forEach(function(c){
       var hv=hojaViews()[c.h];

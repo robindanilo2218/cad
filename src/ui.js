@@ -868,6 +868,7 @@ function applyAlign(p){
   if(alignMode&&(alignMode.link||alignMode.linkLuz)){applyLink(p);return}
   if(alignMode&&alignMode.tubo){tbApplyPick(p);return}
   if(alignMode&&alignMode.orden){ordTap(p);return}
+  if(alignMode&&alignMode.duc){ducTap(p);return}
   var cur=selObj(),axis=alignMode&&alignMode.axis;if(!cur||!axis){cancelAlign();return}
   var hit=pickObj(p,true);
   if(!hit){cancelAlign();renderInsp();return}
@@ -930,6 +931,7 @@ function renderInspBase(){
   var box=$("insp");box.textContent="";inspRefs={};box.classList.remove("tool");
   if(alignMode&&alignMode.pared){box.hidden=false;alzPickInsp(box);return}
   if(alignMode&&alignMode.orden){box.hidden=false;ordInsp(box);return}
+  if(alignMode&&alignMode.duc){box.hidden=false;ducInsp(box);return}
   if(cotaMode){if(renderCotaInsp(box))return;cotaMode=null}
   if(ms||TOOL==="multi"){renderMultiInsp(box);return}
   var o=selObj();
@@ -1189,6 +1191,7 @@ function openHelp(){
     li("Que la IA cambie o revise tu plano: ","en la misma pantalla, «Tu plano → la IA»: escribe lo que quieres y toca «Descargar archivo» o «Compartir». Adjunta el .json en tu chat y escribe «Sigue las instrucciones del archivo». Pega (o abre) lo que te responda: primero ves lo que se agrega, cambia y borra; «Aplicar cambios» lo pone y «Deshacer» lo quita. La app no usa IA ni internet."),
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende». Para ver solo el trayecto de una pieza, tócala y en la pestaña «Recorrido» (con las barras completas, en «Circuito») elige «Esta pieza» (del tablero hasta ella, con los metros), «Su circuito» o «Todos» los recorridos; un tablero trae «Sus circuitos»."),
+    li("Varios circuitos en un mismo ducto: ","en «Recorrido» toca «Dibujar un ducto» y ve tocando por dónde pasa, empezando en el tablero o en una caja: las luces, tomas e interruptores que queden cerca se enganchan en orden, sean del circuito que sean. Antes de aplicar ves qué circuitos van juntos, el diámetro y los metros. «Sugerir juntar circuitos» los busca solo."),
     li("Tubo, diámetro y registros: ","en Lista › «Tubo y cable» escribes el largo de cada tubo (2 m es lo normal) y la Lista cuenta piezas de ese largo. El diámetro sale solo, circuito por circuito, según el calibre y los hilos que lleva. Si un tramo de tubo pasa de «Registro cada» (15 m; 0 = ninguno) lleva un registro: lo hace la caja octagonal de una luz de techo que pase a 1,5 m o menos, y si no hay, la Lista suma una caja de registro. En «Ver en el plano» se marca como «registro». Cada tramo de tubo y cada bajada lleva como mínimo 2 abrazaderas por tubo y una cada metro; el recorrido dice los ductos y abrazaderas de cada circuito (y la tarjeta de la pieza, hasta ahí) y la Lista suma las abrazaderas con tornillo y taco. Se cambian en «Recorrido» › «Ductos y abrazaderas» o en la Lista (0 = no contarlas)."),
     li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6), el tipo de cable (hilo suelto, que es lo normal, o un cable con forro: TSJ, encauchetado, multiconductor, armado u otro que escribas, con 2, 3 o 4 hilos) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos: el cable con forro sale en su propia fila, aparte del hilo suelto THHN."),
     li("Orden y cajas de registro: ","una caja de registro que pongas a menos de 2 m del tubo entra sola al recorrido y de ella siguen las salidas cercanas. Para elegir tú el orden, toca una luz o toma y «Ordenar tocando»: toca en orden (la primera sale del tablero) y, para abrir una rama, toca una ya numerada. «Quitar último» o «Atrás» deshacen. En cada luminaria eliges «Caja de registro»: Auto (solo en tramos largos), Sí (el tubo de otro circuito que pase a 2 m o menos entra y sale por su caja) o No."),

@@ -279,6 +279,7 @@ function boot(){
     registros:function(){var R=recResult();return R.ok?{nuevos:R.reg.nuevos,luz:Object.keys(R.reg.luz)}:null},
     orden:function(){var m=ordModo();return m?{key:m.key,cur:m.cur,seq:m.seq.map(function(e){return[e.from,e.id]})}:null},
     tr:function(){return S.tr?JSON.parse(JSON.stringify(S.tr)):null},setTr:function(o){if(o&&Object.keys(o).length)S.tr=o;else delete S.tr;commit()},
+    ducStart:ducStart,ducSug:ducSugerencias,duc:function(){var m=ducModo();return m?{pts:m.pts,ids:m.ids,n:ducPlan(m,{}).orden.map(function(x){return x.id}),c:ducPlan(m,{}).cambios}:null},
     tubos:function(){
       var R=recResult();if(!R.ok||!R.tb)return null;var TB=R.tb;
       return JSON.parse(JSON.stringify({tubes:TB.tubes.map(function(T){return{bid:T.bid,on:T.on,ord:T.ord,dia:T.dia,L:T.L,N:T.N,f:T.f,av:T.av}}),runs:TB.runs.map(function(r){return{n:r.n,k:r.k,L:r.L,dia:r.dia,ns:r.ns,pz:r.pz,cup:r.cup,cur:r.cur,cb:r.cb,ct:r.ct,abr:r.abr}}),
@@ -332,7 +333,7 @@ function boot(){
       ob:sc.ob.map(function(o){return{id:o.id,x0:o.x0,x1:o.x1,az:o.az,ht:o.ht,d0:o.d0,d1:o.d1,col:o.col,steps:o.steps||0,name:o.name,np:o.parts?o.parts.length:0,fp:o.foot?o.foot.map(function(l){return l.length}):null}})}:null},
     alzPickOf:function(k,id){var q=alzPickOf(k,id);return q?{wid:q.wid,sg:q.sg||0,item:q.item||null}:null},
     alzCam:function(){return ALZ.cam?{k:ALZ.cam.k,ox:ALZ.cam.ox,oy:ALZ.cam.oy}:null},alzSet:function(k,v){ALZ[k]=v},alzDraw:function(){alzDraw();alzPanel()},alzRender:alzRender,
-    msState:function(){return ms?{g:ms.g,n:ms.items.length}:null},precios:function(){return JSON.parse(JSON.stringify(PR))},prMerge:prMerge,prMoneda:prMoneda,prPdf:function(v){PR.pdf=v?1:0},
+    msState:function(){return ms?{g:ms.g,n:ms.items.length}:null},precios:function(){return JSON.parse(JSON.stringify(PR))},prMerge:prMerge,prMoneda:prMoneda,prPdf:function(v){PR.pdf=v?1:0},prOfertas:function(k){var f=prFilas(computeBOM()).filter(function(x){return x.key===k})[0];if(!f)return null;var m=prMejor(f);return{usa:m&&m.l,p:m&&m.p,q:f.qty,o:prOfertas(f).map(function(o){return{l:o.l,p:o.p,ref:o.ref,n:o.n}})}},
     prFilas:function(){return prFilas(computeBOM()).map(function(f){return{k:f.key,q:f.qty,u:f.un,s:f.s}})},
     planEnvelope:planEnvelope,
     listPrecios:function(){return listPages().map(function(p){return p.filter(function(i){return i.pr}).length})},

@@ -42,7 +42,7 @@ function cpCancel(){CP.tok++;if(!CP.blob){CP.p=null;CP.sig=""}}
 
 /* ---------- la lista de materiales como texto (para pegar en WhatsApp: *negrita* y _cursiva_) ---------- */
 function listaTexto(){
-  var B=computeBOM(),showPr=!!PR.pdf&&prCuenta()>0,c=S.cj||{},L=[];
+  var B=computeBOM(),showPr=!!PR.pdf&&prHay(),c=S.cj||{},L=[];
   L.push("*Lista de materiales"+(c.vc&&c.ob?" · "+c.ob:"")+"*");
   if(c.vc){
     var l2=[c.ub,c.dr?"dibujó "+c.dr:"",c.fe,c.rv?"rev. "+c.rv:""].filter(Boolean).join(" · ");
@@ -53,7 +53,7 @@ function listaTexto(){
   function fila(r,ex,s){
     var t="• "+r.q+" · "+r.d+(r.r?" ("+r.r+")":"");
     if(r.a)t+="\n   altura "+r.a;
-    if(showPr){var f=prFilaDe(r,ex,s);if(f&&prMejor(f.key))t+="\n   "+prLineaFila(f)}
+    if(showPr){var f=prFilaDe(r,ex,s);if(f&&prMejor(f))t+="\n   "+prLineaFila(f)}
     L.push(t);
   }
   B.sections.forEach(function(sec){

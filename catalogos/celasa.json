@@ -2,9 +2,9 @@
  "catalogo": 1,
  "tienda": "CELASA",
  "moneda": "Q",
- "fecha": "2026-12-22",
+ "fecha": "2026-12-29",
  "web": "celasa.com.gt",
- "nota": "Precios de referencia de celasa.com.gt (22 dic 2026): material eléctrico y de fijación, tomados de lo que muestra el buscador. Los precios de esta tienda cambian seguido y pueden diferir unos centavos entre consultas. Son precios de referencia: confírmalos en la tienda antes de comprar.",
+ "nota": "Precios de referencia de celasa.com.gt (22 y 29 dic 2026): material eléctrico y de fijación, tomados de lo que muestra el buscador. Los precios de esta tienda cambian seguido y pueden diferir unos centavos entre consultas. Son precios de referencia: confírmalos en la tienda antes de comprar.",
  "items": [
   {
    "nombre": "Tornillo para madera #8 de 1 pulgada",
@@ -117,7 +117,8 @@
    "unidad": "pza",
    "categoria": "Flipones y breakers",
    "marca": "ABB",
-   "codigo": "FLX01"
+   "codigo": "FLX01",
+   "para": "fl15"
   },
   {
    "nombre": "Flipón 1×20 A THQL",
@@ -133,7 +134,8 @@
    "unidad": "pza",
    "categoria": "Flipones y breakers",
    "marca": "ABB",
-   "codigo": "FLX05"
+   "codigo": "FLX05",
+   "para": "fl50"
   },
   {
    "nombre": "Flipón 2×20 A THQL",
@@ -141,7 +143,8 @@
    "unidad": "pza",
    "categoria": "Flipones y breakers",
    "marca": "ABB",
-   "codigo": "FLX07"
+   "codigo": "FLX07",
+   "para": "fl2p20"
   },
   {
    "nombre": "Flipón 1×20 A THQP Twin",
@@ -157,7 +160,8 @@
    "unidad": "pza",
    "categoria": "Flipones y breakers",
    "marca": "Eaton",
-   "codigo": "FLX52"
+   "codigo": "FLX52",
+   "para": "fl20"
   },
   {
    "nombre": "Caja octagonal pesada de 1/2″ × 3/4″",
@@ -190,14 +194,16 @@
    "precio": 5.71,
    "unidad": "pza",
    "categoria": "Cajas eléctricas",
-   "marca": "Amanco"
+   "marca": "Amanco",
+   "para": "cajaO,cajaReg"
   },
   {
    "nombre": "Caja rectangular plástica blanca de 1/2″ × 3/4″",
    "precio": 2.8,
    "unidad": "pza",
    "categoria": "Cajas eléctricas",
-   "codigo": "CAR30"
+   "codigo": "CAR30",
+   "para": "cajaR"
   },
   {
    "nombre": "Caja rectangular embutida de 1/2″ × 3/4″",
@@ -235,7 +241,8 @@
    "unidad": "m",
    "categoria": "Cable THHN",
    "codigo": "CHW17",
-   "nota": "El precio es por metro; cambia seguido"
+   "nota": "El precio es por metro; cambia seguido",
+   "para": "c14"
   },
   {
    "nombre": "Cable THHN #12 (metro)",
@@ -243,7 +250,8 @@
    "unidad": "m",
    "categoria": "Cable THHN",
    "codigo": "CHW18",
-   "nota": "El precio es por metro; cambia seguido"
+   "nota": "El precio es por metro; cambia seguido",
+   "para": "c12"
   },
   {
    "nombre": "Cable THHN #10 (metro)",
@@ -251,7 +259,8 @@
    "unidad": "m",
    "categoria": "Cable THHN",
    "codigo": "CHW19",
-   "nota": "El precio es por metro; cambia seguido"
+   "nota": "El precio es por metro; cambia seguido",
+   "para": "c10"
   },
   {
    "nombre": "Cable THHN #8 (metro)",
@@ -259,7 +268,8 @@
    "unidad": "m",
    "categoria": "Cable THHN",
    "codigo": "CHW20",
-   "nota": "El precio es por metro; cambia seguido"
+   "nota": "El precio es por metro; cambia seguido",
+   "para": "c8"
   },
   {
    "nombre": "Cable THHN #6 (metro)",
@@ -267,20 +277,23 @@
    "unidad": "m",
    "categoria": "Cable THHN",
    "codigo": "CHW21",
-   "nota": "El precio es por metro; cambia seguido"
+   "nota": "El precio es por metro; cambia seguido",
+   "para": "c6"
   },
   {
    "nombre": "Tubo PVC gris de 1/2″ × 3 m",
    "precio": 9.36,
    "unidad": "pza",
    "categoria": "Tubo y conectores",
-   "codigo": "TVC10"
+   "codigo": "TVC10",
+   "para": "tubo"
   },
   {
    "nombre": "Tubo PVC gris de 3/4″ × 3 m",
    "precio": 12.84,
    "unidad": "pza",
-   "categoria": "Tubo y conectores"
+   "categoria": "Tubo y conectores",
+   "para": "tubo34"
   },
   {
    "nombre": "Tubo EMT de 1/2″ × 3 m",
@@ -293,14 +306,16 @@
    "precio": 1.74,
    "unidad": "pza",
    "categoria": "Tubo y conectores",
-   "codigo": "CDD53"
+   "codigo": "CDD53",
+   "para": "cnb,cnt"
   },
   {
    "nombre": "Conector PVC de 3/4″ con tuerca, para tubo gris",
    "precio": 1.83,
    "unidad": "pza",
    "categoria": "Tubo y conectores",
-   "codigo": "CDD54"
+   "codigo": "CDD54",
+   "para": "cnb34,cnt34"
   },
   {
    "nombre": "Conector PVC de 1/2″ con tuerca, para tubo naranja",
@@ -328,6 +343,214 @@
    "unidad": "pza",
    "categoria": "Tubo y conectores",
    "codigo": "AD004"
+  },
+  {
+   "nombre": "Tomacorriente doble 2P+T 15 A beige Eagle (armadura)",
+   "precio": 7.84,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "ARM37",
+   "nota": "La placa va aparte",
+   "para": "t120"
+  },
+  {
+   "nombre": "Interruptor sencillo 16 A blanco A. Devices",
+   "precio": 13.01,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "SW00209",
+   "para": "sw"
+  },
+  {
+   "nombre": "Interruptor 3 vías 16 A marfil A. Devices",
+   "precio": 14.77,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "SW00224",
+   "para": "sw3"
+  },
+  {
+   "nombre": "Tomacorriente 50 A 125/250 V para estufa, sobreponer, Eagle",
+   "precio": 50.49,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "ARM45",
+   "nota": "Toma de 50 A: confirma cuál pide tu equipo"
+  },
+  {
+   "nombre": "Tomacorriente doble GFCI 20 A beige Eagle",
+   "precio": 149.23,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "ARM67",
+   "para": "gfci"
+  },
+  {
+   "nombre": "Placa doble plástica beige Eagle (toma doble)",
+   "precio": 3.74,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "PLC66",
+   "para": "plT"
+  },
+  {
+   "nombre": "Placa sencilla plástica para interruptor beige Eagle",
+   "precio": 3.42,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "PLC63",
+   "para": "plS"
+  },
+  {
+   "nombre": "Lámpara LED de techo redonda 18 W Tecnolite",
+   "precio": 81.01,
+   "unidad": "pza",
+   "categoria": "Iluminación",
+   "codigo": "L001970",
+   "para": "luz"
+  },
+  {
+   "nombre": "Caja cuadrada metálica 4″ × 4″",
+   "precio": 12.53,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "codigo": "CCA02",
+   "para": "cajaC"
+  },
+  {
+   "nombre": "Copla para tubo PVC gris de 1/2″",
+   "precio": 0.72,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "CPV10",
+   "para": "cup"
+  },
+  {
+   "nombre": "Copla para tubo PVC gris de 3/4″",
+   "precio": 0.96,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "CPV11",
+   "para": "cup34"
+  },
+  {
+   "nombre": "Vuelta (curva) PVC gris de 1/2″",
+   "precio": 2.12,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "VPC10",
+   "para": "cur"
+  },
+  {
+   "nombre": "Abrazadera conduit de 1/2″",
+   "precio": 0.56,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "AC001",
+   "para": "abr"
+  },
+  {
+   "nombre": "Abrazadera conduit de 3/4″",
+   "precio": 0.67,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "AC002",
+   "para": "abr34"
+  },
+  {
+   "nombre": "Abrazadera conduit de 1″",
+   "precio": 0.89,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "AC003",
+   "para": "abr1"
+  },
+  {
+   "nombre": "Tarugo plástico #7 con tornillo #8 (un juego)",
+   "precio": 0.37,
+   "unidad": "juego",
+   "categoria": "Tacos y tarugos de pared",
+   "nota": "Suma del tarugo y el tornillo",
+   "para": "tor"
+  },
+  {
+   "nombre": "Flipón 1×30 A THQL ABB",
+   "precio": 59.77,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "FLX03",
+   "para": "fl30"
+  },
+  {
+   "nombre": "Flipón 1×40 A THQL ABB",
+   "precio": 61.66,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "FLX04",
+   "para": "fl40"
+  },
+  {
+   "nombre": "Flipón 2×15 A BR/THQL Eaton",
+   "precio": 132.61,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "FLX56",
+   "para": "fl2p15"
+  },
+  {
+   "nombre": "Flipón 2×30 A THQL ABB",
+   "precio": 141.82,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "FLX08",
+   "para": "fl2p30"
+  },
+  {
+   "nombre": "Flipón 2×40 A THQL ABB",
+   "precio": 147.16,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "FLX09",
+   "para": "fl2p40"
+  },
+  {
+   "nombre": "Flipón 2×50 A BR/THQL Eaton",
+   "precio": 133.73,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "FLX60",
+   "para": "fl2p50"
+  },
+  {
+   "nombre": "Tablero monofásico 8 circuitos 125 A Electrix",
+   "precio": 466.99,
+   "unidad": "pza",
+   "categoria": "Centros de carga",
+   "codigo": "TA00127",
+   "para": "cc8"
+  },
+  {
+   "nombre": "Tablero monofásico 12 circuitos 125 A American",
+   "precio": 552.55,
+   "unidad": "pza",
+   "categoria": "Centros de carga",
+   "codigo": "TA00229",
+   "para": "cc12"
+  },
+  {
+   "nombre": "Tablero monofásico 16 circuitos 125 A GE",
+   "precio": 1307.92,
+   "unidad": "pza",
+   "categoria": "Centros de carga",
+   "codigo": "TA007",
+   "para": "cc16"
+  },
+  {
+   "nombre": "Tablero monofásico 24 circuitos 125 A",
+   "precio": 968.55,
+   "unidad": "pza",
+   "categoria": "Centros de carga",
+   "para": "cc24"
   }
  ]
 }

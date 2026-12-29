@@ -3,17 +3,21 @@
    Se guardan en este aparato (localStorage), sirven para todos los planos y viajan dentro de la «Copia del plano».
    No hay servidor: todo se calcula aquí. Son precios de referencia: se confirman en la tienda. */
 var PRKEY=KEY+"-precios",PRMAXL=12,PRMAXK=800,prFoco="";
-var PR={mon:"Q",lug:"",pdf:0,it:{}};   // it: { clave: [ {l:lugar, p:precio, f:"AAAA-MM-DD"} ] }
+var PR={mon:"Q",lug:"",pdf:0,it:{},cat:1,prov:"",sel:{}};
+// it: lo que tú escribes { clave: [ {l:lugar, p:precio, f:"AAAA-MM-DD"} ] } · cat: usar los precios de las tiendas · prov: el proveedor elegido ("" = lo más barato) · sel: tienda elegida en una fila
 
 function prHoy(){var d=new Date();function p(n){return(n<10?"0":"")+n}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 function prFecha(f){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(f||"");return m?m[3]+"/"+m[2]+"/"+m[1]:""}
 function prLimpiar(o){
   /* valida un catálogo (de localStorage o de una copia) y devuelve uno limpio */
-  var out={mon:"Q",lug:"",pdf:0,it:{}},n=0;
+  var out={mon:"Q",lug:"",pdf:0,it:{},cat:1,prov:"",sel:{}},n=0;
   if(!o||typeof o!=="object")return out;
   if(typeof o.mon==="string"&&o.mon.trim())out.mon=o.mon.trim().slice(0,4);
   if(typeof o.lug==="string")out.lug=o.lug.trim().slice(0,40);
   out.pdf=o.pdf?1:0;
+  out.cat=o.cat===0?0:1;
+  if(typeof o.prov==="string")out.prov=o.prov.trim().slice(0,40);
+  if(o.sel&&typeof o.sel==="object"&&!Array.isArray(o.sel))Object.keys(o.sel).slice(0,PRMAXK).forEach(function(k){if(k.length<=90&&typeof o.sel[k]==="string")out.sel[k]=o.sel[k].trim().slice(0,40)});
   if(o.it&&typeof o.it==="object")Object.keys(o.it).forEach(function(k){
     if(!k||k.length>90||!Array.isArray(o.it[k])||n>=PRMAXK)return;
     var seen={},L=[];
@@ -65,6 +69,7 @@ function prFilaDe(r,ex,s){
   if(!ex&&/^cir\d/.test(r.k))return null;
   var key=ex?"x:"+String(r.d).trim().toLowerCase().replace(/\s+/g," "):r.k;
   if(key==="x:")return null;
+  if(key==="cc")return{r:r,key:key,s:s||"C",un:"juego",qty:1};   // tablero y flipones juntos
   return{r:r,key:key,s:s||(ex?"D":"A"),un:ex?"c/u":prUnidad(r),qty:prCant(r)};
 }
 function prFilas(B){
@@ -75,7 +80,32 @@ function prFilas(B){
   return out;
 }
 function prDe(key){return PR.it[key]||[]}
-function prMejor(key){var b=null;prDe(key).forEach(function(q){if(!b||q.p<b.p)b=q});return b}
+function prTiendaOn(){return!!PR.cat&&PR.mon==="Q"}
+function prHay(){return prCuenta()>0||prTiendaOn()}
+/* todos los precios de una fila: lo que escribiste y, donde no escribiste, lo de la tienda */
+function prOfertas(f){
+  var out=[],visto={};
+  prDe(f.key).forEach(function(q){out.push({l:q.l,p:q.p,f:q.f,ref:0});visto[q.l.toLowerCase()]=1});
+  if(prTiendaOn())provOfertas(f).forEach(function(o){if(!visto[o.l.toLowerCase()])out.push(o)});
+  return out;
+}
+/* el que se usa: la tienda elegida en la fila, si no el proveedor elegido, si no lo más barato */
+function prMejor(f){
+  var s=PR.sel[f.key],g=PR.prov.toLowerCase(),sq=null,gq=null,b=null;
+  prOfertas(f).forEach(function(q){
+    var lk=q.l.toLowerCase();
+    if(s!=null&&lk===s.toLowerCase())sq=q;
+    if(g&&lk===g)gq=q;
+    if(!b||q.p<b.p)b=q;
+  });
+  return sq||gq||b;
+}
+function prElegir(key,lugar){
+  /* tocar la tienda que ya elegiste en esa fila la suelta */
+  if(PR.sel[key]!=null&&PR.sel[key].toLowerCase()===lugar.toLowerCase())delete PR.sel[key];else PR.sel[key]=lugar;
+  prSave();
+}
+function prProveedor(l){PR.prov=l||"";PR.sel={};prSave()}
 function prPonerPrecio(key,lugar,p){
   /* p vacío o inválido: quita el precio de ese lugar */
   var L=PR.it[key]||(PR.it[key]=[]),i=-1,lk=(lugar||"").toLowerCase();
@@ -105,12 +135,13 @@ function prCanon(t){
   return r;
 }
 function prTotales(B){
-  /* mejor: sumando lo más barato de cada material · lugares: lo que costaría todo en cada lugar */
-  var F=prFilas(B),mejor=0,faltan=0,pl={},orden=[];
+  /* mejor: con lo elegido (o lo más barato) de cada material · lugares: lo que costaría todo en cada lugar · otros: filas que el proveedor elegido no tiene */
+  var F=prFilas(B),mejor=0,faltan=0,pl={},orden=[],otros=0,aMano=0;
   F.forEach(function(f){
-    var L=prDe(f.key);
+    var L=prOfertas(f);
     if(!L.length){faltan++;return}
-    mejor+=prMejor(f.key).p*f.qty;
+    var m=prMejor(f);mejor+=m.p*f.qty;
+    if(PR.sel[f.key]!=null)aMano++;else if(PR.prov&&m.l.toLowerCase()!==PR.prov.toLowerCase())otros++;
     L.forEach(function(q){
       var k=q.l.toLowerCase(),e=pl[k];
       if(!e){e=pl[k]={l:q.l,sum:0,n:0};orden.push(k)}
@@ -120,15 +151,15 @@ function prTotales(B){
   var n=F.length-faltan;
   var lugares=orden.map(function(k){return{l:pl[k].l,sum:pl[k].sum,n:pl[k].n,faltan:F.length-pl[k].n}});
   lugares.sort(function(a,b){return a.faltan-b.faltan||a.sum-b.sum});
-  return{filas:F.length,n:n,faltan:faltan,mejor:mejor,lugares:lugares};
+  return{filas:F.length,n:n,faltan:faltan,mejor:mejor,lugares:lugares,otros:otros,aMano:aMano};
 }
 function prLineaFila(f){
   /* «Q 18.00 c/u = Q 54.00 · Ferretería X» (el más barato) */
-  var b=prMejor(f.key);if(!b)return"";
+  var b=prMejor(f);if(!b)return"";
   var s=prMoneda(b.p)+" "+f.un;
   if(f.qty>0&&f.qty!==1)s+=" = "+prMoneda(b.p*f.qty);
   if(b.l)s+=" · "+b.l;
-  var otros=prDe(f.key).length-1;if(otros>0)s+=" (+"+otros+(otros===1?" lugar":" lugares")+")";
+  var otros=prOfertas(f).length-1;if(otros>0)s+=" (+"+otros+(otros===1?" lugar":" lugares")+")";
   return s;
 }
 function prResumen(T){
@@ -136,7 +167,9 @@ function prResumen(T){
   var out=[];
   if(!T.n)return out;
   out.push({t:"tot",s:"Total de referencia: "+prMoneda(T.mejor)});
-  out.push({t:"note",s:"Suma lo más barato de cada material"+(T.faltan?" · faltan "+T.faltan+" sin precio":"")+"."});
+  var como=PR.prov?"Todo de "+PR.prov+(T.otros?"; "+T.otros+(T.otros===1?" que no tiene va":" que no tiene van")+" con el más barato":""):T.aMano?"Con las tiendas que elegiste; lo demás, lo más barato":"Suma lo más barato de cada material";
+  if(PR.prov&&T.aMano)como+=" (menos lo que elegiste a mano)";
+  out.push({t:"note",s:como+(T.faltan?" · faltan "+T.faltan+" sin precio":"")+"."});
   var lugs=T.lugares.filter(function(x){return x.l});
   if(lugs.length>1)lugs.forEach(function(x){out.push({t:"note",s:"Todo en "+x.l+": "+prMoneda(x.sum)+(x.faltan?" · faltan "+x.faltan:"")})});
   out.push({t:"note",s:"Son precios de referencia: confirma en la tienda."});
@@ -157,18 +190,44 @@ function renderPrecios(){
   var lug=h("input",{type:"text","aria-label":"Lugar donde cotizas",placeholder:"Ferretería, tienda…",list:"prLugares",maxlength:"40"});lug.value=PR.lug;
   var dl=h("datalist",{id:"prLugares"});prLugares().forEach(function(x){dl.appendChild(h("option",{value:x}))});
   host.appendChild(h("div",{class:"prtop"},[h("label",{class:"prl"},["Moneda",mon]),h("label",{class:"prl w"},["Estoy cotizando en",lug]),dl]));
+  var T0=prTotales(B);
+  var sw=h("button",{type:"button",class:"prsw"+(PR.cat?" on":""),"aria-pressed":PR.cat?"true":"false",text:"Precios de tienda"});
+  sw.addEventListener("click",function(){PR.cat=PR.cat?0:1;if(!PR.cat)PR.prov="";prSave();renderPrecios()});
+  host.appendChild(h("div",{class:"prchips"},[sw]));
+  if(PR.cat)host.appendChild(h("div",{class:"note",text:PR.mon==="Q"?"De CELASA, EPA, Cemaco y Novex, anotados el "+prFecha(PROV.f)+". Cambian: confírmalos antes de comprar.":"Los precios de tienda están en quetzales: pon Q en Moneda para verlos."}));
+  /* siempre en el mismo orden: las de la app y luego las tuyas */
+  var orden=function(x){var i=PROV.t.map(function(t){return t.toLowerCase()}).indexOf(x.l.toLowerCase());return i<0?99:i};
+  var tiendas=T0.lugares.filter(function(x){return x.l}).sort(function(a,b){return orden(a)-orden(b)||a.l.localeCompare(b.l)});
+  if(tiendas.length>1){
+    var pv=h("div",{class:"prchips prov",role:"group","aria-label":"Proveedor"},[h("span",{class:"pl",text:"Proveedor"})]);
+    [{l:""}].concat(tiendas).forEach(function(x){
+      var on=PR.prov.toLowerCase()===x.l.toLowerCase();
+      var b=h("button",{type:"button",class:on?"on":"","aria-pressed":on?"true":"false","data-prov":x.l,text:x.l||"Lo más barato"});
+      b.addEventListener("click",function(){prProveedor(x.l);renderPrecios()});
+      pv.appendChild(b);
+    });
+    host.appendChild(pv);
+  }
   var inputs=[];
   function lugarAhora(){return PR.lug.trim()}
   function pintaFila(f,st){
     var mine=null,lk=lugarAhora().toLowerCase();
     prDe(f.key).forEach(function(q){if(q.l.toLowerCase()===lk)mine=q});
     if(document.activeElement!==st.inp)st.inp.value=mine?String(mine.p):"";
-    var b=prMejor(f.key);
+    var L=prOfertas(f),b=prMejor(f);
     st.inp.placeholder=b&&!mine?String(b.p):"0.00";
-    var t=[];
-    if(mine&&f.qty>0)t.push("= "+prMoneda(mine.p*f.qty));
-    prDe(f.key).forEach(function(q){if(q!==mine)t.push((q.l||"sin lugar")+" "+prMoneda(q.p)+(q.f?" ("+prFecha(q.f).slice(0,5)+")":""))});
-    st.po.textContent=t.join(" · ");
+    st.po.textContent=b&&f.qty>0?"= "+prMoneda(b.p*f.qty)+(b.l?" · "+b.l:""):"";
+    /* una tienda por botón; el puntito marca la que se usa */
+    st.ch.textContent="";
+    if(L.length>1||(L.length&&(L[0].ref||L[0].l.toLowerCase()!==lk)))L.forEach(function(q){
+      var on=!!b&&q.l===b.l,lbl=(q.l||"sin lugar")+" "+prMoneda(q.p);
+      var bt=h("button",{type:"button",class:on?"on":"","aria-pressed":on?"true":"false","data-l":q.l,title:q.ref?q.n:"Lo escribiste"+(q.f?" el "+prFecha(q.f):""),text:lbl});
+      bt.addEventListener("click",function(){prElegir(f.key,q.l);pintaTodo()});
+      st.ch.appendChild(bt);
+    });
+    var det="";
+    if(b&&b.ref){det=b.n;if(b.largo&&Math.abs(b.largo-tuboL())>.001)det+=" ("+prMoneda(b.p0)+" el de "+recNum(b.largo)+" m, en proporción a tus tubos de "+tuboLTxt()+" m)";if(b.o)det+=" · "+b.o}
+    st.np.textContent=det;
   }
   function pintaTodo(){
     inputs.forEach(function(st){pintaFila(st.f,st)});
@@ -188,8 +247,8 @@ function renderPrecios(){
     host.appendChild(h("div",{class:"hd",text:titulo}));
     filas.forEach(function(f){
       var inp=h("input",{type:"text",inputmode:"decimal","aria-label":"Precio de "+f.r.d,"data-k":f.key});
-      var po=h("span",{class:"po"});
-      var st={f:f,inp:inp,po:po};inputs.push(st);
+      var po=h("span",{class:"po"}),ch=h("div",{class:"prchips fila"}),np=h("span",{class:"np"});
+      var st={f:f,inp:inp,po:po,ch:ch,np:np};inputs.push(st);
       inp.addEventListener("change",function(){
         var v=inp.value.trim()===""?null:parseNum(inp.value);
         if(v!==null&&v<0)v=null;
@@ -202,14 +261,21 @@ function renderPrecios(){
       var d=h("div",{class:"d"},[f.r.d]);
       if(f.r.r&&f.key!=="cc")d.appendChild(h("span",{class:"r",text:f.r.r}));
       d.appendChild(h("div",{class:"pc"},["Precio",inp,h("span",{class:"pu",text:f.un})]));
-      d.appendChild(po);
+      d.appendChild(po);d.appendChild(ch);d.appendChild(np);
       host.appendChild(h("div",{class:"row prrow","data-k":f.key},[h("span",{class:"q",text:f.r.q}),d]));
     });
     host.appendChild(h("div",{class:"gap"}));
   }
   var G={A:[],B:[],C:[],M:[],T:[],D:[]};
   F.forEach(function(f){(G[f.s]||G.D).push(f)});
-  seccion("A · Salidas",G.A);seccion("B · Tubo y cable (precio por pieza o por metro)",G.B);seccion("C · Tablero",G.C);seccion("Acometida (cable por metro, tubo por pieza)",G.M);seccion("Tubería de agua y drenaje (precio por pieza)",G.T);seccion("D · Otros materiales",G.D);
+  seccion("A · Salidas",G.A);
+  if(prTiendaOn()&&Math.abs(tuboL()-3)>.001&&G.B.some(function(f){return provEsTubo(f.key)&&provOfertas(f).length})){
+    var t3=h("button",{type:"button",class:"prsw",text:"Contar tubos de 3 m"});
+    t3.addEventListener("click",function(){S.par.tl=3;commit();renderPrecios()});
+    host.appendChild(h("div",{class:"note",text:"Las tiendas venden el tubo de 3 m y tu lista cuenta de "+tuboLTxt()+" m."}));
+    host.appendChild(h("div",{class:"prchips"},[t3]));
+  }
+  seccion("B · Tubo y cable (precio por pieza o por metro)",G.B);seccion("C · Tablero",G.C);seccion("Acometida (cable por metro, tubo por pieza)",G.M);seccion("Tubería de agua y drenaje (precio por pieza)",G.T);seccion("D · Otros materiales",G.D);
   host.appendChild(h("div",{class:"hd",text:"Total"}));
   host.appendChild(tot);
   var ck=h("input",{type:"checkbox"});ck.checked=!!PR.pdf;

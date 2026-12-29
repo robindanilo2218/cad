@@ -114,6 +114,12 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #soloBtn.on{color:#17692f}
 #dlg .rc{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 #dlg .rc .dot{flex:none;width:12px;height:12px;border-radius:50%}
+#dlg .ducf{display:flex;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(128,128,128,.22);cursor:pointer}
+#dlg .ducf input{width:20px;height:20px;flex:none;margin:0}
+#dlg .ducf .dot{flex:none;width:12px;height:12px;border-radius:50%}
+#dlg .ducf span{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+#dlg .ducf small{color:var(--mut);font-size:12px}
+#dlg .ducj{margin:4px 0;font-size:14px;line-height:1.35}
 #dlg .rc .rt{flex:1;min-width:0;font-size:14.5px}
 #dlg .rc .rt b{display:block;font-weight:700}
 #dlg .rc small,#dlg .rf small{display:block;color:var(--mut);font-size:12px;font-weight:400}
@@ -422,6 +428,15 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .page .row.prrow .d .pu{color:var(--red);font-size:14px}
 .page .row.prrow .d .po{display:block;font-size:13.5px;line-height:32px;color:var(--red)}
 .page .row.prrow .d .po:empty{display:none}
+.page .prchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 6px}
+.page .prchips:empty{display:none}
+.page .prchips .pl{font-size:13px;color:var(--mut)}
+.page .prchips button{min-height:30px;border:1.5px solid rgba(31,47,194,.35);border-radius:15px;background:#fff;color:var(--ink);font:15px "Patrick Hand","Segoe Print",cursive;padding:2px 10px;cursor:pointer;white-space:nowrap}
+.page .prchips button.on{border-color:var(--ink);background:rgba(31,47,194,.09);font-weight:700}
+.page .prchips button.on:not(.prsw)::before{content:"• ";color:var(--red)}
+.page .prchips button.prsw.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.page .row.prrow .d .np{display:block;font-size:12.5px;line-height:16px;color:var(--mut);margin:-2px 0 8px}
+.page .row.prrow .d .np:empty{display:none}
 .page .prtop{display:flex;gap:10px;align-items:flex-end;margin:0 0 12px}
 .page .prl{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.2;color:var(--mut)}
 .page .prl.w{flex:1;min-width:0}
@@ -636,6 +651,11 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 .cqmo{display:grid;grid-template-columns:1fr auto 80px 84px;align-items:center;gap:6px;margin:5px 0;font-size:13.5px}
 .cqmo b{text-align:right;font-size:13px}
 .cqm{font-size:13px;color:#667089}
+.cqniv{display:flex;gap:6px;margin:6px 0}
+.cqniv button{flex:1;min-width:0;border:1px solid #cfd6e6;border-radius:10px;background:#fff;color:#1f2937;font:inherit;font-size:12.5px;line-height:1.35;padding:6px 3px;cursor:pointer}
+.cqniv button b{display:block;font-size:12.5px;color:#1d3a8a;white-space:nowrap}
+.cqniv button.on{border-color:#1d3a8a;background:#eef2ff;font-weight:700}
+.cqniv button.on span::before{content:"• ";color:#dc2626}
 .cqex{display:grid;grid-template-columns:1fr auto 84px auto;align-items:center;gap:6px;margin:5px 0}
 .cqaviso{display:flex;align-items:center;gap:8px;justify-content:space-between;background:rgba(245,158,11,.12);border-radius:10px;padding:6px 9px;font-size:13px;margin:6px 0}
 .cqtot{margin:10px 0;padding:8px 12px;border-radius:12px;background:#eef2ff}

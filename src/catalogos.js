@@ -19,7 +19,8 @@ var CAT_COLS={
   c:["categoria","rubro","departamento","familia","linea","tipo","category","grupo"],
   m:["marca","brand","fabricante"],
   k:["codigo","sku","clave","referencia","ref","cod","codigodeproducto"],
-  d:["nota","notas","observaciones","comentario","comentarios","obs"]
+  d:["nota","notas","observaciones","comentario","comentarios","obs"],
+  x:["para"]   // a qué fila de la Lista de materiales sirve (t120, sw, tubo, c12, fl20, cc12…)
 };
 var CAT_STOP={de:1,del:1,la:1,el:1,los:1,las:1,para:1,con:1,y:1,o:1,en:1,un:1,una:1,por:1,cu:1,pza:1,pzas:1,pieza:1,piezas:1,unidad:1,unidades:1};
 
@@ -107,7 +108,7 @@ function catItem(r){
   q=catNum(r.q);q=q>=2&&q<=100000?Math.round(q):0;
   if(!q){q=catPackName(n);if(q)a=1}
   u=simStr(r.u,12).toLowerCase().replace(/\s+/g," ");
-  return{it:{n:n,p:Math.round(p*10000)/10000,u:u||"pza",q:q||1,c:simStr(r.c,24),m:simStr(r.m,24),k:simStr(r.k,24),d:simStr(r.d,80),a:a}};
+  return{it:{n:n,p:Math.round(p*10000)/10000,u:u||"pza",q:q||1,c:simStr(r.c,24),m:simStr(r.m,24),k:simStr(r.k,24),d:simStr(r.d,80),a:a,x:simStr(r.x,60)}};
 }
 function catObjRaw(o){
   var raw={},k,f,key;
@@ -298,7 +299,8 @@ function catXlsx(buf,cb){
 function catPackSave(c){
   return{t:c.tienda,mo:c.moneda,f:c.fecha,w:c.web,no:c.nota,i:c.items.map(function(x){
     var a=[x.n,x.p];
-    if(x.u!=="pza"||x.q>1||x.c||x.m||x.k||x.d)a.push(x.u,x.q,x.c,x.m,x.k,x.d);
+    if(x.u!=="pza"||x.q>1||x.c||x.m||x.k||x.d||x.x)a.push(x.u,x.q,x.c,x.m,x.k,x.d);
+    if(x.x)a.push(x.x);
     return a;
   })};
 }
@@ -307,7 +309,7 @@ function catUnpack(r){
   if(!r||typeof r!=="object"||!Array.isArray(r.i))return null;
   r.i.slice(0,CAT_MAXN).forEach(function(a){
     if(!Array.isArray(a)||typeof a[0]!=="string"||!(a[1]>0))return;
-    items.push({n:simStr(a[0],120),p:+a[1],u:simStr(a[2],12)||"pza",q:a[3]>1?Math.round(a[3]):1,c:simStr(a[4],24),m:simStr(a[5],24),k:simStr(a[6],24),d:simStr(a[7],80),a:0});
+    items.push({n:simStr(a[0],120),p:+a[1],u:simStr(a[2],12)||"pza",q:a[3]>1?Math.round(a[3]):1,c:simStr(a[4],24),m:simStr(a[5],24),k:simStr(a[6],24),d:simStr(a[7],80),a:0,x:simStr(a[8],60)});
   });
   if(!items.length)return null;
   var c=catBuild({tienda:r.t,moneda:r.mo,fecha:r.f,web:r.w,nota:r.no},items);
@@ -323,6 +325,7 @@ function catOwn(){
   return CAT_OWN;
 }
 function catSaveOwn(){
+  PROV_M=null;
   var s=JSON.stringify({v:1,c:catOwn().map(catPackSave)});
   if(s.length>CAT_MAXB)return"Eso no cabe en este aparato (pasa de 1.5 MB). Sube solo los productos que usas: tornillos, herrajes y accesorios.";
   try{localStorage.setItem(CAT_KEY,s)}catch(_){return"No pude guardarlo en este aparato (no hay espacio). Quita un catálogo y prueba otra vez."}
@@ -466,6 +469,7 @@ function catJson(c){
     if(x.m)o.marca=x.m;
     if(x.k)o.codigo=x.k;
     if(x.d)o.nota=x.d;
+    if(x.x)o.para=x.x;
     return o;
   })},null,1);
 }

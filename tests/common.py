@@ -49,17 +49,21 @@ CROQUIS_JS = 'window.__planoDefault="croquis";try{if(localStorage.getItem("plano
 
 FULL_JS = 'try{if(localStorage.getItem("plano-editor-v1-pantalla")===null)localStorage.setItem("plano-editor-v1-pantalla",JSON.stringify({dock:0}))}catch(e){}'
 
+# las pruebas de siempre miran solo los precios escritos a mano: «Precios de tienda» apagado (tienda=True lo deja como sale)
+PRECIOS_JS = 'try{if(localStorage.getItem("plano-editor-v1-precios")===null)localStorage.setItem("plano-editor-v1-precios",JSON.stringify({mon:"Q",lug:"",pdf:0,it:{},cat:0}))}catch(e){}'
+
 # las pruebas no son la primera visita: sin «Primeros pasos» (tour=True los deja salir)
 TOUR_JS = 'try{localStorage.setItem("plano-elec-tour","1")}catch(e){}'
 
 class Ed:
-    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True, full=True, tour=False):
+    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True, full=True, tour=False, tienda=False):
         self.b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         kw = dict(viewport={'width':w,'height':h}, device_scale_factor=2)
         if mobile: kw.update(has_touch=True, is_mobile=True)
         self.ctx = self.b.new_context(**kw)
         if w > 600 and full: self.ctx.add_init_script(FULL_JS)      # el ordenador ahora sale con la barra mínima: las pruebas de las barras de siempre piden «Completa» (full=False la deja como sale de fábrica)
         if not tour: self.ctx.add_init_script(TOUR_JS)
+        if not tienda: self.ctx.add_init_script(PRECIOS_JS)
         if croquis: self.ctx.add_init_script(CROQUIS_JS)      # en todo el contexto: también para las páginas que la prueba abra aparte
         self.pg = self.ctx.new_page()
         self.errs = []

@@ -20,14 +20,14 @@ function bqItems(){
   function lista(m){return function(){showTab("list");setListMode(m)}}
   function plano(f){return function(){showTab("plan");f()}}
   a("Machotes y cuartos ya armados","plantilla modelo baño cocina dormitorio sala comedor lavanderia habitacion de fabrica cuarto armado",function(){openMachotes()});
-  a("Cotización para el cliente","presupuesto precio cobrar cliente factura oferta mano de obra anticipo iva whatsapp cuanto cuesta",function(){openCotizar()});
+  a("Cotización para el cliente","presupuesto precio cobrar cliente factura oferta mano de obra anticipo iva whatsapp cuanto cuesta electricista sugerido por punto",function(){openCotizar()});
   a("Revisar el plano (norma)","nec errores avisos problemas gfci revision chequear normativa que falta",function(){openRevisar()});
   a("Lista de materiales","materiales cantidades comprar ferreteria metros de cable tubo cajas",lista("mat"));
   a("Guardar y abrir","archivo respaldo copia json descargar cargar subir exportar",function(){openArchivo()});
   a("Vista previa e imprimir","imprimir papel pdf hoja impresora",function(){openVista()});
   if(DL||!dlAsked)a("Guardar PDF (plano y lista)","pdf descargar documento",function(){exportPDF()});
   a("Cargas, circuitos y acometida","flipon breaker pastilla calibre cable awg amperios carga caida de tension transformador acometida tablero watts voltios circuito",lista("car"));
-  a("Precios de materiales","precio ferreteria tienda novex epa cemaco celasa catalogo cotizar",lista("prec"));
+  a("Precios de materiales","precio ferreteria tienda proveedor elegir novex epa cemaco celasa catalogo cotizar cuanto cuestan",lista("prec"));
   a("Compartir","whatsapp enviar mandar correo",function(){openCompartir()});
   a("Ajustes","unidades metros pies pulgadas decimales configuracion barra tamaño letra pantalla opciones",function(){unAviso="";openAjustes()});
   a("Cómo se usa","ayuda instrucciones manual tutorial explicacion",function(){openHelp()});
@@ -35,6 +35,8 @@ function bqItems(){
   a("Diagrama unifilar","unifilar diagrama tablero",lista("uni"));
   a("Medidas para dibujar y DXF (AutoCAD)","cad dxf autocad sketchup exportar medidas coordenadas",lista("meas"));
   a("Recorrido de tubería eléctrica","tubo conduit poliducto ducto cajas cableado metros de tubo",function(){openRec()});
+  a("Dibujar un ducto (juntar circuitos)","ducto tubo juntar mezclar mismo tubo circuitos luces tomas interruptores dibujar trazar",plano(function(){ducStart()}));
+  a("Sugerir qué circuitos juntar","ducto juntar mezclar automatico sugerencia ahorrar tubo mismo circuitos",plano(function(){ducSugerencias()}));
   a("Metros de agua y drenaje","plomeria agua tuberia drenaje pvc",function(){openPipes()});
   a("Hojas, niveles y tamaño del papel","piso planta carta oficio doble carta segundo nivel",function(){openHojas()});
   a("Cajetín: título, escala y norte","nombre del proyecto titulo escala norte autor firma",function(){openCajetin()});

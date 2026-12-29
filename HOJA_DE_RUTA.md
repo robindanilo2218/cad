@@ -195,6 +195,9 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 - Colores medidos de las fotos del usuario donde se pudo (aproximados por nombre en el resto)
 - Material por pieza y por mueble, canto delgado y grueso con su equivalencia, y «Para comprar» con total
 - Falta: precio por metro de los tapacantos y ancho de la tira por confirmar en la tienda; puertas y marcos varían de precio con el ancho
+- Material eléctrico con precio de CELASA, EPA, Cemaco y Novex (29 dic 2026) puesto solo en la Lista, con proveedor a elegir, y mano de obra sugerida en la cotización
+- Varios circuitos en el mismo ducto: dibujado en el plano o sugerido según el recorrido
+- Falta: precio de tienda de placas especiales y de pegamento, cinta y empalmes; más de una tienda para tornillos; plomería, motores, acometida y datos
 
 ---
 

@@ -6,6 +6,8 @@ var CQ={KEY:"plano-elec-cot",pdf:null,urls:[]};
 var CQ_MO=[["luz","Punto de luz","punto de luz","puntos de luz"],["toma","Tomacorriente","tomacorriente","tomacorrientes"],["int","Interruptor","interruptor","interruptores"],
   ["esp","Salida especial (240 V, aire, ducha, bomba…)","salida especial","salidas especiales"],["dat","TV, datos y timbre","salida de TV, datos o timbre","salidas de TV, datos o timbre"],
   ["tab","Tablero: instalar y conectar","tablero","tableros"],["reg","Registro de cemento","registro de cemento","registros de cemento"]];
+/* mano de obra sugerida (Q por punto). Lo publicado en Guatemala: Q100 a Q300 por punto de luz o toma y Q75 a Q200 la hora; tablero y registro son estimaciones */
+var CQ_NIV=[["Económico",{luz:100,toma:100,int:100,esp:150,dat:100,tab:500,reg:150}],["Medio",{luz:150,toma:150,int:150,esp:250,dat:150,tab:1000,reg:250}],["Alto",{luz:250,toma:250,int:200,esp:400,dat:250,tab:1800,reg:400}]];
 var CQ_DE={luz:"luz",apl:"luz",lin:"luz",ref:"luz",emerg:"luz",t120:"toma",gfci:"toma",sw:"int",sw2:"int",sw3:"int",t240:"esp",ac:"esp",vent:"esp",ext:"esp",ducha:"esp",cal:"esp",bomba:"esp",est:"esp",
   mot1:"esp",mot3:"esp",masa:"esp",moli:"esp",pica:"esp",mezc:"esp",tv:"dat",dat:"dat",timb:"dat",tab:"tab",cro:"reg",crr:"reg"};
 var CQ_NOTA="Incluye lo descrito arriba. No incluye picado ni resanado de paredes, trámites de la empresa eléctrica, ni luminarias o aparatos que no aparezcan en la lista. Los trabajos extra se cotizan aparte.";
@@ -42,7 +44,7 @@ function cqCalc(){
   var B=computeBOM(),mat=[],sin=0,gan=1+(+yo.gan||0)/100;
   function fila(r,ex,s){
     var f=prFilaDe(r,ex,s);if(!f||!(f.qty>0))return;
-    var b=prMejor(f.key),p=b?cqR(b.p*gan):null;if(!b)sin++;
+    var b=prMejor(f),p=b?cqR(b.p*gan):null;if(!b)sin++;
     mat.push({d:r.d,q:f.qty,un:f.un,p:p,t:p==null?0:cqR(p*f.qty)});
   }
   B.sections.forEach(function(sec){sec.rows.forEach(function(r){fila(r,false,sec.k)})});
@@ -264,11 +266,33 @@ function openCotizar(){
 
   sec("Mano de obra: tu precio por punto");
   if(!q.mo.length)box.appendChild(h("p",{class:"fine",text:"Aún no hay piezas en el plano para contar."}));
+  /* sugerido según los puntos del plano: tocar un nivel llena los precios; el puntito marca el que está puesto */
+  var moIn={},niv=h("div",{class:"cqniv",role:"group","aria-label":"Precios sugeridos de mano de obra"}),armado=-1;
+  function nivelDe(x){var r=-1;CQ_NIV.forEach(function(n,i){if(r<0&&q.mo.every(function(m){return(+x[m.k]||0)===n[1][m.k]}))r=i});return r}
+  function pintaNiv(){var on=nivelDe(cqYo().mo);Array.prototype.forEach.call(niv.children,function(b,i){b.classList.toggle("on",i===on);b.setAttribute("aria-pressed",i===on?"true":"false")})}
+  if(q.mo.length&&PR.mon==="Q"){
+    CQ_NIV.forEach(function(nv,i){
+      var b=h("button",{type:"button"},[h("span",{text:nv[0]}),h("b",{text:prMoneda(q.mo.reduce(function(a,m){return a+m.q*nv[1][m.k]},0))})]);
+      b.addEventListener("click",function(){
+        var x=cqYo().mo;
+        if(armado!==i&&nivelDe(x)<0&&q.mo.some(function(m){return+x[m.k]>0})){armado=i;toast("Toca otra vez para cambiar tus precios por los sugeridos");return}
+        armado=-1;
+        Object.keys(nv[1]).forEach(function(k){x[k]=nv[1][k]});cqPon("mo",x);
+        q.mo.forEach(function(m){if(moIn[m.k])moIn[m.k].value=nv[1][m.k]});
+        pintaNiv();suma();salida.textContent="";cqCerrarVista();
+      });
+      niv.appendChild(b);
+    });
+    box.appendChild(h("p",{class:"fine",text:"Sugerido para Guatemala según los puntos de tu plano. Toca uno y ajusta lo que quieras:"}));
+    box.appendChild(niv);
+    box.appendChild(h("p",{class:"fine",text:"Publicado: Q100 a Q300 por punto de luz o toma y Q75 a Q200 la hora (alf.gt, trabajalo.com). El tablero y el registro son una estimación: ajústalos."}));
+  }
   q.mo.forEach(function(m){
-    var i=h("input",{type:"text",inputmode:"decimal","aria-label":"Precio por "+m.d,placeholder:"0"});i.value=m.p||"";
-    i.addEventListener("input",function(){var x=cqYo().mo;x[m.k]=cqNum(i.value);cqPon("mo",x);suma();salida.textContent=""});
+    var i=h("input",{type:"text",inputmode:"decimal","aria-label":"Precio por "+m.d,placeholder:"0"});i.value=m.p||"";moIn[m.k]=i;
+    i.addEventListener("input",function(){var x=cqYo().mo;x[m.k]=cqNum(i.value);cqPon("mo",x);pintaNiv();suma();salida.textContent=""});
     box.appendChild(h("div",{class:"cqmo"},[h("span",{text:m.q+" × "+m.d}),h("span",{class:"cqm",text:PR.mon}),i,h("b",{"data-mo":m.k})]));
   });
+  pintaNiv();
 
   sec("Materiales");
   box.appendChild(mkSeg("",[["inc","Van incluidos"],["cli","Los compra el cliente"]],yo.mat,function(v){cqPon("mat",v);openCotizar()}));

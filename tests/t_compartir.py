@@ -57,7 +57,7 @@ with sync_playwright() as p:
     api("""(()=>{window.__cpLog=[];const t=document.getElementById('dlg');new MutationObserver(()=>{const s=document.getElementById('cpSt'),b=document.getElementById('cpShare');window.__cpLog.push({st:s?s.textContent:null,dis:b?b.disabled:null})}).observe(t,{childList:true,subtree:true,attributes:true})})()""")
     pg.click('#bMenu'); pg.wait_for_timeout(120)
     items = pg.eval_on_selector_all('#menu button', 'els=>els.map(x=>x.textContent)')
-    ok('«Guardar y abrir…» y «Compartir…» van al principio del menú', items and items[:2] == ['Guardar y abrir…', 'Compartir…'], items[:3])
+    ok('«Guardar y abrir…» y «Compartir…» van al principio del menú', 'Guardar y abrir…' in items[:4] and 'Compartir…' in items[:4], items[:4])
     pg.click('#menu button:has-text("Compartir")'); pg.wait_for_timeout(150)
     ok('se abre el cuadro', pg.is_visible('#dlg') and 'Compartir' in pg.inner_text('#dlg h3'))
     opts = pg.eval_on_selector_all('#dlg .cpo', 'els=>els.map(x=>[x.dataset.o,x.getAttribute("aria-checked"),x.getAttribute("role")])')

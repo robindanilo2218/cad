@@ -109,6 +109,7 @@ function computeBOM(){
   var sub="";
   if(salidas||c.tab){
     Cq.push({k:"cc",q:String(Math.max(1,c.tab)),d:"Centro de carga con pastillas termomagnéticas",r:"",a:alt(["tab"])});
+    var Ccc=Cq[Cq.length-1];
     var parts=[];
     function pa(n,what){parts.push(n+(parts.length?" de ":(n===1?" pastilla de ":" pastillas de "))+what)}
     var B15=c.luz+c.sw+(X.brk["15"]||0)>0?1:0,B20=Math.ceil((c.t120+(X.brk["20"]||0))/4),Bd20=X.brk.d20||0,B30=c.t240+(X.brk["2p30"]||0),B40=X.brk["2p40"]||0;
@@ -136,6 +137,9 @@ function computeBOM(){
     /* las pastillas de motores y equipos grandes (otros tamaños) */
     Object.keys(Bx).filter(function(k){return k!=="30"&&k!=="2p20"&&k!=="2p50"&&Bx[k]>0}).sort(function(a,b){return parseInt(a.replace(/^2p/,""),10)-parseInt(b.replace(/^2p/,""),10)||(a<b?-1:1)}).forEach(function(k){pa(Bx[k],REC_BRK[k]||k)});
     if(parts.length)sub="sugerido: "+joinY(parts);
+    var br={},pb=function(k,n){if(n>0)br[k]=(br[k]||0)+n};
+    pb("15",B15);pb("20",B20+Bd20);pb("2p30",B30);pb("2p40",B40);Object.keys(Bx).forEach(function(k){pb(k,Bx[k])});
+    Ccc.br=br;Ccc.tab=c.tab;
   }
   S.extras.forEach(function(e){D.push({k:e.id,q:String(e.qty),d:e.name,r:"",ex:e})});
   var secs=[];
@@ -171,7 +175,7 @@ function listRow(r){
   var d=h("div",{class:"d"},[r.d]);if(r.r)d.appendChild(h("span",{class:"r",text:r.r}));
   if(r.a)d.appendChild(h("span",{class:"al",text:"altura "+r.a}));
   var pf=prFilaDe(r,false);
-  if(pf&&prMejor(pf.key)){
+  if(pf&&prMejor(pf)){
     /* con precio anotado: lo muestra; tocarlo lleva a la pestaña Precios, a esa fila */
     var pl=h("span",{class:"pr",text:prLineaFila(pf)});
     pl.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();prFoco=pf.key;setListMode("prec")});
@@ -303,8 +307,8 @@ function wrapW(s,size,maxW){
   return lines.length?lines:[""];
 }
 function listPages(){
-  var B=computeBOM(),items=[],showPr=!!PR.pdf&&prCuenta()>0;
-  function prDe2(it,f){if(showPr&&f&&prMejor(f.key))it.pr=prLineaFila(f);return it}
+  var B=computeBOM(),items=[],showPr=!!PR.pdf&&prHay();
+  function prDe2(it,f){if(showPr&&f&&prMejor(f))it.pr=prLineaFila(f);return it}
   B.sections.forEach(function(sec){
     items.push({t:"head",s:sec.title});
     sec.rows.forEach(function(r){

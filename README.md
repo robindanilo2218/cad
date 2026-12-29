@@ -47,7 +47,7 @@ El escudo de arriba revisa luces, interruptores, tomas GFCI, separación en pare
 
 ## Cotización
 
-«Guardar y abrir» (o Lista) › «Cotización»: precio de mano de obra por punto, materiales con tu ganancia, otros cobros, IVA (incluido, desglosado o sumado), anticipo y vigencia. Sale en PDF (con el plano si quieres) o como resumen por WhatsApp. Tus datos y precios quedan en el aparato.
+«Guardar y abrir» (o Lista) › «Cotización»: precio de mano de obra por punto (con tres niveles sugeridos para Guatemala: Económico, Medio y Alto, calculados con los puntos del plano), materiales con tu ganancia, otros cobros, IVA (incluido, desglosado o sumado), anticipo y vigencia. Sale en PDF (con el plano si quieres) o como resumen por WhatsApp. Tus datos y precios quedan en el aparato.
 
 ## Copia de seguridad
 
@@ -275,7 +275,9 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ## Precios de referencia
 
-- Lista › «Precios»: anotas dónde cotizas (una tienda) y el precio de cada material
+- Lista › «Precios»: el material eléctrico sale ya con precio de CELASA, EPA, Cemaco y Novex (anotados de sus sitios el 29 dic 2026; se confirman en la tienda). Se usa lo más barato, o se elige un «Proveedor» para todo, o una tienda en cada material; «Precios de tienda» lo apaga
+- También anotas dónde cotizas (una tienda) y tu precio de cada material, que manda sobre el de la tienda
+- En un catálogo propio, la columna `para` dice a qué material de la Lista corresponde un producto (por ejemplo `t120`, `sw`, `luz`, `c12`, `tubo`)
 - Si cambias de tienda puedes comparar: el total dice cuánto saldría todo en cada una y cuánto sale lo más barato de cada cosa
 - La Lista de materiales enseña el precio junto a cada material y el total al pie
 - En el PDF solo salen si activas «Poner los precios en el PDF»
@@ -563,6 +565,11 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 - Se calculan en la Lista (sección «Tubo y cable») y en Recorrido, junto a las alturas; se guardan con el plano y pasan a los planos nuevos
 
 ---
+
+## Varios circuitos en el mismo ducto
+
+- En «Recorrido», «Dibujar un ducto» deja trazar por dónde va el tubo: lo que quede cerca (0,5, 1 o 2 m) se pega a la caja más próxima y sigue ese camino, aunque sean de circuitos distintos (luces, tomas, interruptores)
+- «Sugerir juntar circuitos» propone cuáles pueden ir en el mismo tubo según el recorrido; cada tubo dice qué lleva y su diámetro (por ejemplo «Ø½" · C1+C2»)
 
 ## Ductos y abrazaderas
 

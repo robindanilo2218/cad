@@ -2,9 +2,9 @@
  "catalogo": 1,
  "tienda": "Novex",
  "moneda": "Q",
- "fecha": "2026-12-22",
+ "fecha": "2026-12-29",
  "web": "novex.com.gt",
- "nota": "Precios de referencia de novex.com.gt (22 dic 2026), tomados de lo que muestra el buscador de la tienda: su página no deja bajar la lista completa. Donde dice «par» el precio es por el par. Son precios de referencia: confírmalos en la tienda antes de comprar.",
+ "nota": "Precios de referencia de novex.com.gt (22 y 29 dic 2026), tomados de lo que muestra el buscador de la tienda: su página no deja bajar la lista completa. Donde dice «par» el precio es por el par. Son precios de referencia: confírmalos en la tienda antes de comprar.",
  "items": [
   {
    "nombre": "Bisagra tipo T de 4 pulgadas, zincada",
@@ -372,6 +372,280 @@
    "categoria": "Espuma de poliuretano",
    "marca": "Evans",
    "codigo": "451636"
+  },
+  {
+   "nombre": "Tomacorriente doble 20 A blanco Eagle 877-W",
+   "precio": 20.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "para": "t120"
+  },
+  {
+   "nombre": "Interruptor sencillo Bticino blanco 15 A",
+   "precio": 37.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "para": "sw"
+  },
+  {
+   "nombre": "Interruptor 3 vías 15 A blanco Eagle 6503-W",
+   "precio": 23.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "153468",
+   "para": "sw3"
+  },
+  {
+   "nombre": "Tomacorriente de empotrar 3 polos 50 A Eagle",
+   "precio": 37.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "129052",
+   "nota": "Toma de 50 A, 3 polos: confirma cuál pide tu equipo"
+  },
+  {
+   "nombre": "Placa doble marfil Eagle (toma doble)",
+   "precio": 2.95,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "para": "plT"
+  },
+  {
+   "nombre": "Panel LED de sobreponer redondo 18 W RCA",
+   "precio": 59.0,
+   "unidad": "pza",
+   "categoria": "Iluminación",
+   "codigo": "414985",
+   "para": "luz"
+  },
+  {
+   "nombre": "Caja rectangular Bticino",
+   "precio": 8.0,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "para": "cajaR"
+  },
+  {
+   "nombre": "Caja cuadrada de metal 4″ × 4″",
+   "precio": 12.0,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "codigo": "172926",
+   "para": "cajaC"
+  },
+  {
+   "nombre": "Caja octagonal 4″ Amanco",
+   "precio": 6.8,
+   "unidad": "pza",
+   "categoria": "Cajas eléctricas",
+   "nota": "En un registro, la tapa ciega va aparte",
+   "para": "cajaO,cajaReg"
+  },
+  {
+   "nombre": "Tubo PVC eléctrico gris 1/2″ × 3 m",
+   "precio": 9.7,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "tubo"
+  },
+  {
+   "nombre": "Tubo PVC eléctrico gris 3/4″ × 3 m",
+   "precio": 13.5,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "tubo34"
+  },
+  {
+   "nombre": "Tubo PVC eléctrico gris 1″ × 3 m",
+   "precio": 18.5,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "tubo1"
+  },
+  {
+   "nombre": "Tubo PVC eléctrico gris 1 1/4″ × 3 m",
+   "precio": 24.5,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "tubo114"
+  },
+  {
+   "nombre": "Curva 90° PVC eléctrica 1/2″",
+   "precio": 1.95,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "cur"
+  },
+  {
+   "nombre": "Curva 90° PVC eléctrica 3/4″",
+   "precio": 2.25,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "cur34"
+  },
+  {
+   "nombre": "Curva 90° PVC eléctrica 1″",
+   "precio": 4.85,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "cur1"
+  },
+  {
+   "nombre": "Curva 90° PVC eléctrica 1 1/4″",
+   "precio": 6.5,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "cur114"
+  },
+  {
+   "nombre": "Abrazadera conduit 1/2″ APC",
+   "precio": 0.85,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "172944",
+   "para": "abr"
+  },
+  {
+   "nombre": "Cable THHN #14 Phelps Dodge (metro)",
+   "precio": 3.55,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "codigo": "46344",
+   "para": "c14"
+  },
+  {
+   "nombre": "Cable THHN #12 Phelps Dodge (metro)",
+   "precio": 6.9,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "codigo": "2732",
+   "para": "c12"
+  },
+  {
+   "nombre": "Cable THHN #10 Phelps Dodge (metro)",
+   "precio": 10.95,
+   "unidad": "m",
+   "categoria": "Cable THHN",
+   "para": "c10"
+  },
+  {
+   "nombre": "Flipón 1×15 A GE/ABB",
+   "precio": 54.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "5062",
+   "para": "fl15"
+  },
+  {
+   "nombre": "Flipón 1×20 A twin GE/ABB",
+   "precio": 58.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "5071",
+   "nota": "Twin: de media pulgada, para tableros GE",
+   "para": "fl20"
+  },
+  {
+   "nombre": "Flipón 1×30 A GE/ABB",
+   "precio": 57.5,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "5064",
+   "para": "fl30"
+  },
+  {
+   "nombre": "Flipón 1×50 A GE/ABB",
+   "precio": 62.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "19356",
+   "para": "fl50"
+  },
+  {
+   "nombre": "Flipón 2×30 A twin GE/ABB",
+   "precio": 155.0,
+   "unidad": "pza",
+   "categoria": "Flipones y breakers",
+   "codigo": "5075",
+   "para": "fl2p30"
+  },
+  {
+   "nombre": "Tablero monofásico 16 circuitos 125 A",
+   "precio": 1175.0,
+   "unidad": "pza",
+   "categoria": "Centros de carga",
+   "para": "cc16"
+  },
+  {
+   "nombre": "Interruptor sencillo 1 polo blanco Eagle 1000-W",
+   "precio": 15.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "80547",
+   "para": "sw"
+  },
+  {
+   "nombre": "Placa blanca de 1 módulo Matix Bticino",
+   "precio": 17.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "56647",
+   "para": "plS"
+  },
+  {
+   "nombre": "Tomacorriente doble GFCI 15 A blanco Eagle TST15-W",
+   "precio": 130.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "153486",
+   "para": "gfci",
+   "nota": "De 15 A: en circuito de 20 A se permite si hay más de una toma (NEC 210.21)"
+  },
+  {
+   "nombre": "Conector para ducto PVC 1/2″ Amanco",
+   "precio": 2.0,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "172972",
+   "para": "cnb,cnt"
+  },
+  {
+   "nombre": "Conector para ducto PVC 1″",
+   "precio": 7.0,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "cnb1,cnt1"
+  },
+  {
+   "nombre": "Conector para ducto PVC 1 1/4″",
+   "precio": 12.0,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "cnb114,cnt114"
+  },
+  {
+   "nombre": "Conector para ducto PVC 2″",
+   "precio": 18.0,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "para": "cnb2,cnt2"
+  },
+  {
+   "nombre": "Abrazadera para ducto 1/2″ UC12",
+   "precio": 0.75,
+   "unidad": "pza",
+   "categoria": "Tubo y conectores",
+   "codigo": "7221",
+   "para": "abr"
+  },
+  {
+   "nombre": "Tomacorriente 30 A 250 V Legrand L6-30R (de seguridad)",
+   "precio": 100.0,
+   "unidad": "pza",
+   "categoria": "Tomas e interruptores",
+   "codigo": "14885",
+   "nota": "Tipo de seguridad: pide la espiga L6-30P",
+   "para": "t240"
   }
  ]
 }

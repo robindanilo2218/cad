@@ -11,90 +11,65 @@
    Segunda etapa (tbBuild): ya con todo definido, se arma la capa de tubos: qué circuitos van en cada tubo y en qué orden (carriles), el diámetro por relleno de todos sus
    cables, y las cuentas exactas de tubos, cuplas, curvas, conectores, abrazaderas, tornillos y tarugos. */
 
-/* ---------- primera etapa: los tramos que se definieron a mano ---------- */
+/* ---------- primera etapa: los tramos que se definieron a mano ----------
+   Se resuelve caja por caja (no circuito por circuito): así un mismo tubo puede llevar circuitos alternados (C1, C2, C1…), como un ducto de verdad. */
 function recTramos(R,P,pend){
   var TR=S.tr;
   if(!TR||!Object.keys(TR).length)return;
-  var cir={},byN={},st={},AV=R.tr.avisos;
-  pend.forEach(function(u){byN[u.n]=u;u.todos.forEach(function(q){cir[q.id]=u})});
-  function nodoDe(u,id){for(var i=0;i<u.todos.length;i++)if(u.todos[i].id===id)return u.todos[i];return null}
-  function padre(u,id){for(var i=0;i<u.edges.length;i++)if(u.edges[i].b.id===id)return u.edges[i];return null}
-  /* ¿la caja t cuelga de la caja id (o es esa caja)? */
-  function cuelga(u,id,t){
-    var g=0,e;
-    while(t&&g++<400){
-      if(t===id)return true;
-      e=padre(u,t);if(!e)return false;
-      t=e.a.id||"";
+  var cir={},nodo={},up={},byN={},hecho={},mano=[],AV=R.tr.avisos;      // up[caja] = el tramo que hoy llega a ella
+  pend.forEach(function(u){byN[u.n]=u;u.todos.forEach(function(q){cir[q.id]=u;nodo[q.id]=q});u.edges.forEach(function(e){up[e.b.id]=e})});
+  function sube(id){return up[id]?up[id].a.id||"":""}
+  /* ¿la caja d está en el camino que hoy lleva del tablero a la caja id (o es ella)? */
+  function enCamino(d,id){var g=0;while(id&&g++<600){if(id===d)return true;id=sube(id)}return false}
+  function uno(d){
+    if(hecho[d])return;hecho[d]=1;
+    var t=TR[d],u=cir[d];if(!t||!u)return;
+    if(!t.f&&t.v!=="p"&&t.v!=="s")return;
+    var pe=up[d],q,g,i,fu,fa;
+    /* sin «de dónde sale»: solo cambia por dónde va el tubo que ya llega a esa caja */
+    if(!t.f){if(pe){pe.ln=1;pe.v=t.v;if(typeof t.z==="number")pe.z=t.z}return}
+    /* primero lo que se cambió a mano más arriba del camino (al invertir una cadena, el orden de guardado no estorba) */
+    if(t.f!=="p")for(q=t.f,g=0;q&&g++<600;q=sube(q))if(TR[q]&&TR[q].f)uno(q);
+    if(t.f==="p"){fu=u;fa=u.root}
+    else{
+      fu=cir[t.f];
+      if(!fu){AV[d]="La caja de donde sale este tubo ya no está en el plano (sale del techo como antes).";return}
+      if(fu.h!==u.h){AV[d]="Ese tubo sale de una caja de otra hoja: los tubos solo se comparten dentro de una hoja.";return}
+      if(fu.pn.id!==u.pn.id){AV[d]="Ese tubo sale de una caja de otro tablero: los circuitos solo van juntos si salen del mismo tablero.";return}
+      if(enCamino(d,t.f)){AV[d]="Ese tubo saldría de una caja que cuelga de esta misma: elige otra.";return}
+      fa=nodo[t.f];
     }
-    return false;
+    var vv=(t.v==="t"||t.v==="p"||t.v==="s")?t.v:null;
+    if(!vv)vv=(fa.id&&recHeight(fa.t,P,fa.hh)!=null&&recHeight(nodo[d].t,P,nodo[d].hh)!=null)?"p":"t";   // de una caja de pared a otra sigue por la pared; del tablero, o desde/hasta el techo, por el techo
+    var le={a:fa,b:nodo[d],leaf:t.w?false:(pe?pe.leaf:false),ln:1,v:vv,on:u.n};
+    if(typeof t.z==="number")le.z=t.z;
+    if(t.w)le.w=t.w;                                                       // el camino dibujado
+    if(fu!==u)le.fu=fu.n;
+    if(pe){i=u.edges.indexOf(pe);if(i>=0)u.edges.splice(i,1)}
+    u.edges.push(le);up[d]=le;mano.push(le);
   }
-  /* los tramos que llevan del tablero hasta la caja id, el primero el que sale del tablero */
-  function cadena(u,id){
-    var out=[],g=0,e;
-    while(id&&g++<400){e=padre(u,id);if(!e)break;out.unshift(e);id=e.a.id||""}
-    return out;
-  }
-  var hecho={};
-  function resolver(u){
-    if(st[u.n])return;
-    st[u.n]=1;
-    function uno(d){
-      if(hecho[d.id])return;hecho[d.id]=1;
-      var t=TR[d.id];if(!t)return;
-      if(!t.f&&t.v!=="p"&&t.v!=="s")return;
-      /* si la caja de donde sale también se cambió a mano, esa primero (al invertir una cadena, el orden de guardado no estorba) */
-      if(t.f&&t.f!=="p"){var q=nodoDe(u,t.f);if(q&&TR[t.f]&&TR[t.f].f)uno(q)}
-      var pe=padre(u,d.id),i;
-      /* sin «de dónde sale»: solo cambia por dónde va el tubo que ya llega a esa caja */
-      if(!t.f){
-        if(!pe||pe.sh)return;
-        pe.ln=1;pe.v=t.v;if(typeof t.z==="number")pe.z=t.z;
-        return;
-      }
-      var fu,fa;
-      if(t.f==="p"){fu=u;fa=u.root}
-      else{
-        fu=cir[t.f];
-        if(!fu){AV[d.id]="La caja de donde sale este tubo ya no está en el plano (sale del techo como antes).";return}
-      }
-      if(fu!==u&&fu.h!==u.h){AV[d.id]="Ese tubo sale de una caja de otra hoja: los tubos solo se comparten dentro de una hoja.";return}
-      if(fu!==u&&fu.pn.id!==u.pn.id){AV[d.id]="Ese tubo sale de una caja de otro tablero: los circuitos solo van juntos si salen del mismo tablero.";return}
-      var cadn=[];
-      if(t.f!=="p"&&fu===u){
-        if(cuelga(u,d.id,t.f)){AV[d.id]="Ese tubo saldría de una caja que cuelga de esta misma: elige otra.";return}
-        fa=nodoDe(u,t.f);if(!fa)return;
-      }else if(fu!==u){
-        resolver(fu);
-        if(st[fu.n]===1){AV[d.id]="Dos circuitos irían uno dentro del otro: quita uno de los dos enlaces.";return}
-        fa=nodoDe(fu,t.f);if(!fa)return;
-        cadn=cadena(fu,t.f);
-        for(i=0;i<cadn.length;i++)if(cadn[i].on===u.n){AV[d.id]="Dos circuitos irían uno dentro del otro: quita uno de los dos enlaces.";return}
-      }
-      var vv=(t.v==="t"||t.v==="p"||t.v==="s")?t.v:null;
-      if(!vv)vv=(fa.id&&recHeight(fa.t,P,fa.hh)!=null)?"p":"t";             // desde una caja de pared sigue por la pared; del tablero o de un techo, por el techo
-      var le={a:fa,b:d,leaf:pe?pe.leaf:false,ln:1,v:vv,on:u.n};
-      if(typeof t.z==="number")le.z=t.z;
-      if(fu!==u)le.fu=fu.n;
-      le.tk=cadn.map(function(e){var s0=e.src||e;return s0.on+"|"+s0.b.id});
-      if(pe){i=u.edges.indexOf(pe);if(i>=0)u.edges.splice(i,1)}
-      u.edges.push(le);
-      /* este circuito va dentro de los tubos de la caja de donde sale */
-      cadn.forEach(function(e){
-        var src=e.src||e;
-        if(!u.edges.some(function(x){return x.src===src})){
-          u.edges.push({a:e.a,b:e.b,leaf:e.leaf,ln:e.ln,v:e.v,z:e.z,fu:e.fu,sh:1,src:src,on:e.on});
-          if(!src.rn)src.rn=[];
-          if(src.rn.indexOf(u.n)<0)src.rn.push(u.n);
-        }
+  pend.forEach(function(u){u.todos.forEach(function(q){uno(q.id)})});
+  /* quién va dentro de qué: cada circuito usa todos los tramos que hay del tablero a sus cajas; los que no son suyos, compartidos */
+  function camino(id){var out=[],g=0,e;while(id&&g++<600){e=up[id];if(!e)break;out.unshift(e);id=e.a.id||""}return out}
+  mano.forEach(function(e){if(e.fu&&e.a.id)e.tk=camino(e.a.id).map(function(x){return x.on+"|"+x.b.id})});
+  pend.forEach(function(u){
+    var ya=[];
+    u.todos.forEach(function(q){
+      camino(q.id).forEach(function(e){
+        if(e.on===u.n||ya.indexOf(e)>=0)return;
+        ya.push(e);
+        u.edges.push({a:e.a,b:e.b,leaf:e.leaf,ln:e.ln,v:e.v,z:e.z,w:e.w,fu:e.fu,sh:1,src:e,on:e.on});
+        if(!e.rn)e.rn=[];if(e.rn.indexOf(u.n)<0)e.rn.push(u.n);
         var ow=byN[e.on];if(ow&&ow.rid.indexOf(u.n)<0)ow.rid.push(u.n);
       });
-      if(fu!==u&&vv!=="t"){var sr=fu.stubRid[fa.id]||(fu.stubRid[fa.id]=[]);if(sr.indexOf(u.n)<0)sr.push(u.n)}
-    }
-    u.todos.slice().forEach(uno);
-    st[u.n]=2;
-  }
-  pend.forEach(resolver);
+    });
+    /* un tubo que sale por pared o piso de una caja de otro circuito: el cable de este pasa por su bajada */
+    u.edges.forEach(function(e){
+      if(!e.ln||!e.v||e.v==="t"||!e.a.id)return;
+      var du=cir[e.a.id];if(!du||du===u)return;
+      var sr=du.stubRid[e.a.id]||(du.stubRid[e.a.id]=[]);if(sr.indexOf(u.n)<0)sr.push(u.n);
+    });
+  });
 }
 
 /* ---------- segunda etapa: la capa de tubos ---------- */
@@ -239,6 +214,10 @@ function cleanTrIn(st){
     if(!roto&&(t.v==="p"||t.v==="s"||(t.v==="t"&&o.f))){o.v=t.v;n++}
     if(!roto&&typeof t.z==="number"&&isFinite(t.z)&&t.z>=0&&t.z<=12&&o.v==="p"){o.z=Math.round(t.z*100)/100;n++}
     if(t.x===1&&LAYBOX[tipo[k]]){o.x=1;n++}            // caja de registro quitada del recorrido
+    if(o.f&&Array.isArray(t.w)){                        // el camino dibujado: puntos por donde pasa
+      var w=t.w.filter(function(p){return Array.isArray(p)&&p.length===2&&isFinite(p[0])&&isFinite(p[1])}).slice(0,24).map(function(p){return[r1(+p[0]),r1(+p[1])]});
+      if(w.length){o.w=w;n++}
+    }
     if(Array.isArray(t.o)){
       var l=t.o.filter(function(x,i){return typeof x==="string"&&ids[x]&&t.o.indexOf(x)===i}).slice(0,8);
       if(l.length>1){o.o=l;n++}
@@ -308,7 +287,7 @@ function tbDrawTube(g,R,sg,key,k){
     for(i=0;i<pts.length-1;i++){var l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(l>bl){bl=l;bi=i}}
     if(bl>34){
       var mx=(pts[bi][0]+pts[bi+1][0])/2,my=(pts[bi][1]+pts[bi+1][1])/2,vert=Math.abs(pts[bi+1][0]-pts[bi][0])<1;
-      var txt="Ø"+T.dia+(lc>1?" · "+lc+" circ.":"")+(pared?(sg.v==="s"?" · por el piso":" · pared "+recNum(sg.z)+" m"):"");
+      var txt="Ø"+T.dia+(lc>1?" · "+T.ord.map(function(n){return"C"+n}).join("+"):"")+(pared?(sg.v==="s"?" · por el piso":" · pared "+recNum(sg.z)+" m"):"");
       var abajo=pared&&!vert;                  // el tramo por la pared sale del interruptor: su rótulo va debajo, lejos del nombre de la caja
       tx(g,mx+(vert?w/2+5:0),my+(vert?4:(abajo?w/2+15:-(w/2+5))),txt,{size:11.5,fill:"#4b5563",anchor:vert?"start":"middle",cls:"hand",jit:.3,halo:3});
     }
@@ -335,6 +314,7 @@ function trMerge(bid,p){
   Object.keys(p).forEach(function(k){if(p[k]==null)delete o[k];else o[k]=p[k]});
   if(o.v==="t"&&!o.f)delete o.v;
   if(o.v!=="p")delete o.z;
+  if(!o.f)delete o.w;
   if(!o.f&&!o.v&&!o.o&&!o.x)delete T[bid];
   if(!Object.keys(T).length)delete S.tr;
 }
@@ -369,7 +349,7 @@ function openTubo(bid,back){
   var de=e?tbRef(refs,e.a.id,c):"",av=R.tr.avisos[bid];
   kids.push(h("div",{class:"rc"},[h("div",{class:"rt"},[h("b",{text:de}),h("small",{text:tr.f&&!av?"lo elegiste tú":"automático: el camino más corto"})]),
     mkBtn("Cambiar…","mini",function(){tbPick(bid,"de",back)},"Elegir en el plano la caja de donde sale este tubo"),
-    mkBtn("Del tablero","mini",function(){if(trTry(bid,{f:"p"}))otra()},"Que el tubo salga directo del tablero")]));
+    mkBtn("Del tablero","mini",function(){if(trTry(bid,{f:"p",w:null}))otra()},"Que el tubo salga directo del tablero")]));
   if(av)kids.push(h("p",{class:"msg bad",text:av}));
   /* por dónde va */
   kids.push(h("div",{class:"sec",text:"Va por"}));
@@ -409,6 +389,7 @@ function openTubo(bid,back){
     T.av.forEach(function(t){kids.push(h("p",{class:"msg bad",text:t}))});
   }
   kids.push(mkBtn("Meter otro circuito en este tubo…","",function(){tbPick(bid,"en",back)},"Elegir en el plano una caja de otro circuito para que su cable vaya por este tubo"));
+  kids.push(mkBtn("Dibujar un ducto en el plano…","",ducStart,"Tocar por dónde pasa el ducto y enganchar en él las cajas cercanas"));
   /* lo que cuesta este tubo */
   kids.push(h("div",{class:"sec",text:"Este tubo"}));
   var rs=R.tb.runs.filter(function(r){return r.bid===bid&&(r.k==="tramo"||r.k==="enlace")}),bj=R.tb.runs.filter(function(r){return r.bid===bid&&r.k==="bajada"});
@@ -452,7 +433,7 @@ function tbMover(T,ns,i,dir){
 /* saca de este tubo a un circuito que va dentro: se borran los enlaces que lo hacen pasar por aquí */
 function tbSacar(R,q,key){
   var hit=false;
-  q.ed.forEach(function(e){if(!e.sh&&e.tk&&e.tk.indexOf(key)>=0){trMerge(e.b.id,{f:null,v:null,z:null});hit=true}});
+  q.ed.forEach(function(e){if(!e.sh&&e.tk&&e.tk.indexOf(key)>=0){trMerge(e.b.id,{f:null,v:null,z:null,w:null});hit=true}});
   if(hit)commit();
 }
 /* elegir en el plano: dir «de» = de dónde sale el tubo que llega a la caja; «en» = una caja de otro circuito cuyo cable entra a este tubo */
@@ -477,15 +458,15 @@ function tbApplyPick(p){
   if(m.dir==="de"){
     if(o.t==="tab"){
       if(o.id!==c.pid){toast("Ese es otro tablero: el tubo sale del tablero de este circuito ("+c.panel+")");return}
-      done=trTry(m.id,{f:"p"});
+      done=trTry(m.id,{f:"p",w:null});
     }else{
       if(!R.cOf[o.id]){toast("Toca una luz, toma, interruptor o equipo que tenga circuito");return}
       if(o.id===m.id){toast("Toca otra caja, no la misma");return}
-      done=trTry(m.id,{f:o.id});
+      done=trTry(m.id,{f:o.id,w:null});
     }
   }else{
     if(!R.cOf[o.id]||R.cOf[o.id]===c.n){toast("Toca una caja de otro circuito");return}
-    done=trTry(o.id,{f:m.id});
+    done=trTry(o.id,{f:m.id,w:null});
   }
   if(!done)return;
   var b=m.id,bk=m.back;
@@ -532,7 +513,7 @@ function tbSecciones(R,P,kids){
   /* tubos hechos a mano */
   var ks=Object.keys(S.tr||{}).filter(function(k){return R.cOf[k]});
   kids.push(h("div",{class:"sec",text:"Tubos hechos a mano y compartidos"}));
-  if(!ks.length)kids.push(h("p",{class:"fine",text:"Ninguno: todos los tubos son automáticos. Toca una caja, en su página «Recorrido» elige «Tubo de esta caja…» y ahí dices de dónde viene, por dónde va (techo, pared o piso) y qué circuitos van juntos."}));
+  if(!ks.length)kids.push(h("p",{class:"fine",text:"Ninguno: todos los tubos son automáticos. Para juntar circuitos usa «Dibujar un ducto» o «Sugerir juntar circuitos», o toca una caja, en su página «Recorrido» elige «Tubo de esta caja…» y ahí dices de dónde viene, por dónde va (techo, pared o piso) y qué circuitos van juntos."}));
   ks.forEach(function(k){
     var n=R.cOf[k],c=R.circuits[n-1],t=S.tr[k],sq=null,T=null;
     c.ed.forEach(function(e,i){if(!e.sh&&e.b.id===k)sq=c.segs[i]});
