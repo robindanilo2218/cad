@@ -448,6 +448,9 @@ function roomDlg(id,fresh){
   nm.addEventListener("change",function(){r.n=nm.value.trim().slice(0,30);commit();render();ttl.textContent=r.n||"Cuarto"});
   nm.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();nm.blur()}});
   kids.push(h("label",{class:"f"},["Nombre",nm]));
+  if(inf&&inf.ok)kids.push(h("div",{class:"acts l amb"},[
+    mkBtn("Ver ambiente","on",function(){cerrar();ambOpen(id)},"Este cuarto en planta, 3D y pared por pared, con su piso y cielo"),
+    mkBtn("+ Ambiente al lado","",function(){cerrar();armOpen({from:id})},"Armar otro ambiente pegado a este")]));
   var ht=mkNum(rmL(rmHt(r)),function(n){
     var m=n;if(!(m>=1&&m<=12)){toast("El techo va de "+lenTextM(1)+" a "+lenTextM(12));return}
     var def=(S.par&&S.par.ht>0)?S.par.ht:2.6;

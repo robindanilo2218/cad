@@ -514,7 +514,7 @@ function openMachotes(o){
       mkBtn("+ Ventana","",function(){addRow("v")},"Agregar una ventana al cuarto")
     ]),
     h("p",{class:"fine",text:"En cada una eliges la pared y desde dónde empieza, medido desde la esquina de adentro (si lo dejas vacío queda centrada). El ancho, el alto y el antepecho (del piso al borde de abajo de la ventana) salen de los de siempre si no los escribes. Con eso el cuarto calcula las caras de pared, el área y la pintura."}),
-    h("div",{class:"mcgo"},[mkBtn("Armar cuarto","on",doRoom)]),
+    h("div",{class:"mcgo"},[mkBtn("Armar cuarto","on",doRoom),mkBtn("Tocando puertas y ventanas","",function(){splitMed();var w=parseLen(iw.value),l=parseLen(il.value);close();armOpen({w:w>0?w:0,l:l>0?l:0})},"Armarlo en un dibujo: tocas dónde va cada puerta y ventana y lo pegas a otro ambiente")]),
     mRoom.el
   ];
   /* guardar lo elegido */

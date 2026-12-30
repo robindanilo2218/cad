@@ -15,6 +15,8 @@
    Los botones de siempre (barra de arriba y herramientas de abajo) se pueden volver a poner en Ajustes › Pantalla › «Completa». */
 var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
+  amb:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  arm:'<path d="M4 4h16v16H4z"/><path d="M12 8v8M8 12h8"/>',
   rec:'<path d="M4 19c3-9 7 3 10-6s4-6 6-8"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="5" r="1.4"/>',
   car:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
   uni:'<path d="M12 3v4"/><rect x="9.5" y="7" width="5" height="4" rx=".6"/><path d="M12 11v3M5 14h14M5 14v6M12 14v6M19 14v6"/>',
@@ -130,9 +132,10 @@ function dkData(cat){
        dkA("Normas",DKI.nor,function(){openNormas()})]
     ];
     case"civ":return[
-      ["wall","room","win","door"].map(dkT).concat([dkO("gra")]),
+      ["wall","room"].map(dkT).concat([dkA("Ambientes",DKI.amb,function(){ambOpen()})],["win","door"].map(dkT),[dkO("gra")]),
       ["cro","crr","caja","reg"].filter(ex).map(dkT),
-      [dkA("Cuartos",DKI.cua,function(){roomsDlg()}),
+      [dkA("Armar",DKI.arm,function(){armOpen()}),
+       dkA("Cuartos",DKI.cua,function(){roomsDlg()}),
        dkA("Terreno",DKI.ter,function(){openTerreno()}),
        dkA("Machotes",DKI.mac,function(){openMachotes()}),
        dkA("Machote IA",DKI.ia,function(){openFacil()})]

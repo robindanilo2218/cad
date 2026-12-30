@@ -87,20 +87,22 @@ with sync_playwright() as p:
     ok('una abertura: la ventana V1 de 1.20 a 2.20 m, antepecho .9 y alto 1.2', len(op) == 1 and op[0]['lab'] == 'V1' and near(op[0]['x0'], 1.2) and near(op[0]['x1'], 2.2) and near(op[0]['an'], .9) and near(op[0]['al'], 1.2), op)
     sy = {s['id']: s for s in a['sy']}
     ok('se ven la toma (a 1.50 m, 40 cm del piso) y el interruptor (a 3.20 m, 1.20 m)', set(sy) == {'t1', 's1'} and near(sy['t1']['x'], 1.5) and near(sy['t1']['z'], .4) and near(sy['s1']['x'], 3.2) and near(sy['s1']['z'], 1.2), sy)
-    ok('con «Pegados» la luz del centro y el sofá no entran', 'l1' not in sy and [x['id'] for x in a['ob']] == ['o1'], [x['id'] for x in a['ob']])
+    ok('de entrada a 1 m: la luz del centro y el sofá no entran', 'l1' not in sy and [x['id'] for x in a['ob']] == ['o1'], [x['id'] for x in a['ob']])
     ob = a['ob'][0]
     ok('el refrigerador: de .15 a .85 m, alto 1.9 y colgado a .3 (lo guardado)', near(ob['x0'], .15) and near(ob['x1'], .85) and near(ob['ht'], 1.9) and near(ob['az'], .3), ob)
     e.shot('alz_cuarto_2d')
 
     # ---- muebles más lejos
-    seg(pg, 'Cerca').click(); pg.wait_for_timeout(300)
+    seg(pg, '2 m').click(); pg.wait_for_timeout(300)
     a = alz(pg)
-    ok('«Cerca» (2.5 m) suma la luz del techo y el sofá', {s['id'] for s in a['sy']} == {'t1', 's1', 'l1'} and [x['id'] for x in a['ob']] == ['o2', 'o1'], [[s['id'] for s in a['sy']], [x['id'] for x in a['ob']]])
+    ok('«2 m» suma la luz del techo y el sofá', {s['id'] for s in a['sy']} == {'t1', 's1', 'l1'} and [x['id'] for x in a['ob']] == ['o2', 'o1'], [[s['id'] for s in a['sy']], [x['id'] for x in a['ob']]])
     ok('el sofá va primero (más lejano) y el refrigerador al final', a['ob'][0]['id'] == 'o2' and a['ob'][0]['d0'] > a['ob'][1]['d0'], [x['d0'] for x in a['ob']])
     seg(pg, 'Todo').click(); pg.wait_for_timeout(300)
     ok('«Todo» sigue con los mismos', alz(pg)['dp'] == 99 and len(alz(pg)['ob']) == 2)
-    seg(pg, 'Pegados').click(); pg.wait_for_timeout(300)
-    ok('«Pegados» vuelve a lo de al lado', len(alz(pg)['ob']) == 1 and alz(pg)['dp'] == .9)
+    seg(pg, '30 cm').click(); pg.wait_for_timeout(300)
+    ok('«30 cm» deja solo lo pegado a la pared', len(alz(pg)['ob']) == 1 and alz(pg)['dp'] == .3)
+    seg(pg, '1 m').click(); pg.wait_for_timeout(300)
+    ok('«1 m» vuelve a lo de al lado', len(alz(pg)['ob']) == 1 and alz(pg)['dp'] == 1)
 
     # ---- por fuera: todo al revés y lo de adentro no se ve
     pg.locator('#sdg .alzbar button', has_text='Por fuera').click(); pg.wait_for_timeout(350)
@@ -143,7 +145,7 @@ with sync_playwright() as p:
     ok('«Girar» cambia el lado desde donde se mira', alz(pg)['m'] == -1, alz(pg)['m'])
     e.shot('alz_cuarto_iso')
     gd = json.loads(pg.evaluate("localStorage.getItem(Object.keys(localStorage).filter(k=>k.endsWith('-alz'))[0])"))
-    ok('se recuerda en este aparato: isométrica, giro y lo demás', gd['v'] == 'iso' and gd['m'] == -1 and gd['dp'] == .9 and gd['per'] == 1, gd)
+    ok('se recuerda en este aparato: isométrica, giro y lo demás', gd['v'] == 'iso' and gd['m'] == -1 and gd['dp'] == 1 and gd['per'] == 1, gd)
     pg.locator('#sdg .alzbar button', has_text='2D recto').click(); pg.wait_for_timeout(300)
     pg.locator('#sdg .alzpn button', has_text='Persona').click(); pg.wait_for_timeout(250)
     ok('«Persona» se apaga y el dibujo no la trae', alz(pg)['tg']['per'] == 0 and pg.evaluate("document.querySelectorAll('svg.alzsv [data-pk=per]').length") == 0)
@@ -531,8 +533,9 @@ with sync_playwright() as p:
     ok('hacia abajo en la franja lo aleja de la pared sin correrlo de lado', near(ob('b')['d0'], .5, .03) and near(ob('b')['x0'], 1.3, .002), [ob('b')['d0'], ob('b')['x0']])
     arrastra('b', 0, -.45)
     ok('y al volver cerca de la pared se pega a ella', near(ob('b')['d0'], 0, .002), ob('b')['d0'])
-    arrastra('b', .4, 1.0)
-    ok('aunque quede a más de 90 cm (filtro «Pegados») el elegido no desaparece', alz(pg)['sel'] == {'k': 'obj', 'id': 'b'} and ob('b')['d0'] > .9, ob('b'))
+    pg.evaluate("window.__plano.alzSet('dp',0.3)"); pg.evaluate("window.__plano.alzRender()"); pg.wait_for_timeout(300)
+    arrastra('b', .4, .9)
+    ok('aunque quede a más de 30 cm (filtro «30 cm») el elegido no desaparece', alz(pg)['sel'] == {'k': 'obj', 'id': 'b'} and ob('b')['d0'] > .3, ob('b'))
     ok('y la franja se acomoda para que se vea entera', pg.evaluate("(()=>{const s=document.querySelector('svg.alzsv').getBoundingClientRect();return [...document.querySelectorAll('svg.alzsv g[data-plan] polygon')].every(p=>p.getBoundingClientRect().bottom<=s.bottom+.5)})()"))
     arrastra('b', 0, -3)
     ok('no se mete en la pared', near(ob('b')['d0'], 0, .002), ob('b')['d0'])

@@ -56,8 +56,14 @@ function setHint(t,ms){
   e.textContent=t;e.hidden=false;
   if(ms)hintT=setTimeout(function(){if(e.textContent===t)e.hidden=true},ms);
 }
+var toastCasa=null;
 function toast(msg,act,fn){
-  var t=$("toast");t.textContent="";t.appendChild(document.createTextNode(msg));
+  var t=$("toast");
+  /* dentro de una pantalla completa (ambientes, pared, modelos…) el aviso se muestra encima, abajo */
+  if(!toastCasa)toastCasa=t.parentNode;
+  if(sdOpen){if(t.parentNode!==document.body)document.body.appendChild(t);t.classList.add("sobre")}
+  else{if(t.parentNode!==toastCasa)toastCasa.appendChild(t);t.classList.remove("sobre")}
+  t.textContent="";t.appendChild(document.createTextNode(msg));
   if(act){var b=h("button",{type:"button",text:act});b.addEventListener("click",function(){t.hidden=true;fn()});t.appendChild(b)}
   t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},act?4200:2600);
 }
@@ -1104,6 +1110,8 @@ function openMenu(){
   item("Diseñar símbolos y muebles…",function(){sdOpenLib()});
   item("Despiece de muebles del plano…",function(){sdOpenPlanDz()});
   item("Materiales y precios…",function(){matOpen()});
+  item("Ambientes: 3D, paredes, piso y cielo…",function(){ambOpen()});
+  item("Armar un ambiente tocando puertas…",function(){armOpen()});
   item("Cuartos y pintura…",function(){roomsDlg()});
   item("Terreno (linderos)…",function(){openTerreno()});
   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
@@ -1145,6 +1153,8 @@ function openHelp(){
     li("Flechas que señalan solas: ","cuando varios símbolos no caben en la vista (se encimarían), se separan un poco de su punto: cada uno sale aparte, suelto y sin círculo, con su número y una flecha larga y delgada, gris oscuro, recta, con una Z suavizada (una S) hacia las tres cuartas partes y su punta en el punto exacto (como en los planos de piezas). Acércate y se van solas; tocar el símbolo separado es tocarlo de verdad (elegirlo o moverlo). En ⋯ › Ajustes › «Flechas que señalan solas» las pones en «Automáticas» o «Apagadas», y la forma de la flecha en «Z suave», «Rayo» o «Recta». El tablero y el medidor se dibujan siempre pegados a la pared, por el lado de adentro del cuarto, nunca encima de ella (su punto exacto no cambia). No salen en el PDF."),
     li("Ventanas y puertas: ","toca «Ventana» o «Puerta» abajo y luego una pared. Con la abertura elegida cambias el tipo (ventana, ventana fija, puerta, puerta corrediza o hueco sin puerta), su ancho, su alto y, en las ventanas, el antepecho (del piso al borde de abajo del vidrio). En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro; se dibuja con su arco. Esas medidas son las que descuentan la pintura de cada cara de pared."),
     li("Cuartos y pintura: ","toca «Cuarto» abajo y luego dentro de un cuarto cerrado: le pones nombre y ves su área, perímetro, volumen, cada cara de pared con lo que hay que pintar (pared menos puertas y ventanas) y el techo. Un cuarto exterior (patio, balcón) no cuenta techo. En el menú, «Cuartos y pintura» junta todos con las manos y lo que rinde un galón. Si eliges con «Varias» todas las paredes de un cuarto, su nombre y los muebles de adentro se mueven, giran y copian con ellas."),
+    li("Ambientes: ","menú ⋯ › «Ambientes» (o abajo, en obra civil). Cada cuarto se ve en planta, en 3D y pared por pared, eligiendo a qué profundidad se ven los muebles; en baños y dormitorios hay modelos según dónde está la puerta; y en «Piso», «Cielo» y «Block» eliges las medidas y salen las cantidades (también en la Lista)."),
+    li("Armar un ambiente rápido: ","menú ⋯ › «Armar un ambiente»: elige el tipo y el ancho × largo, toca los + donde van puertas y ventanas y, para pegarlo a otro, toca el nombre de la pared (Fondo, Izquierda…)."),
     li("Armar un cuarto: ","menú ⋯ › «Machotes y cuartos» › «Armar un cuarto». Escribe el nombre, el ancho × largo y el alto del techo; elige si las medidas son «Por dentro» (lo que mides con la cinta) o «De eje a eje», y marca «Exterior» si no lleva techo. Con «+ Puerta» o «+ Ventana» sumas cada abertura: la pared (arriba, abajo, izquierda o derecha), desde dónde empieza (vacío = centrada), ancho, alto y antepecho; en las puertas, hacia dónde abre y de qué lado va la bisagra. Se arma todo de una vez, en un lugar libre de la hoja, y si dos aberturas se montan te avisa antes de dibujar."),
     li("Gradas y muebles: ","en «Más» hay una sección de gradas, cocina, baño, lavandería, dormitorio y sala (cama, closet, sofá, estufa, refrigerador, inodoro, ducha…). Toca el que quieras, toca el plano y escribe su largo y ancho; se mueve con el dedo, se gira, se duplica y se acomoda con «Ajustar». Las gradas llevan escalones y la flecha de subida. No salen en la lista de materiales, pero sí en «Medidas para dibujar» y en el DXF."),
     li("Dos dedos: ","acercan y alejan el plano. Un dedo lo desplaza."),

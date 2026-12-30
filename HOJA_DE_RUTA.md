@@ -475,6 +475,19 @@ El editor de plano eléctrico es una página estática: se guarda en el aparato,
 
 ---
 
+## Ya hecho: armar ambientes y verlos uno por uno
+
+- `src/armar.js`: ambiente por tipo y medidas, puertas y ventanas tocando un «+» por pared, pegado a otro ambiente con la pared compartida; queda amueblado y se deshace de una vez
+- `src/ambiente.js`: pantalla por ambiente con pestañas Planta, 3D, Paredes, Piso, Cielo y Block; cada pared dice su ambiente contiguo
+- En «Paredes» se elige la profundidad (30 cm a todo, o en pies) y qué muebles salen en cada pared (`w.mv`); un mueble detrás de otra pared ya no sale
+- `src/distrib.js`: modelos de baño y de dormitorio según la puerta, sin tapar el interruptor; respetan los muebles que ya estaban
+- `src/obra.js`: reparto de cerámica, cielo falso o tabla yeso y block, con cantidades en la Lista (`w.mat`, `r.piso`, `r.cielo`, `par.obra`)
+- Las cantidades son aproximadas para comprar: el block no incluye columnas, soleras, hierro ni repello
+- Los modelos solo funcionan en cuartos de cuatro paredes derechas; en otra forma lo avisan
+- Pruebas: `tests/t_ambiente.py`
+
+---
+
 ## Siguiente: lo que pediste
 
 - Lo que pediste hasta ahora ya está hecho; lo que sigue es lo que anotes o lo de «Anotado para después»

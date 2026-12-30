@@ -139,6 +139,10 @@ function ensureShape(st){
   cleanDefsIn(st);
   for(k in st.nodes){n=st.nodes[k];if(!n||!okN(n.x)||!okN(n.y))delete st.nodes[k]}
   st.walls=st.walls.filter(function(w){return w&&okId(w.id)&&st.nodes[w.a]&&st.nodes[w.b]&&w.a!==w.b});
+  st.walls.forEach(function(w){                                      // mat: de qué es la pared (lo normal, block); mv: qué muebles salen en su vista
+    if(w.mat!=="yeso"&&w.mat!=="no")delete w.mat;
+    if(w.mv&&(typeof w.mv!=="object"||Array.isArray(w.mv)))delete w.mv;
+  });
   var wid={};st.walls.forEach(function(w){wid[w.id]=1});
   st.wins=arrOf(st.wins).filter(function(v){return v&&okId(v.id)&&wid[v.w]&&okN(v.off)&&okN(v.len)});
   st.wins.forEach(winClean);
@@ -180,6 +184,8 @@ function ensureShape(st){
       r.n=(typeof r.n==="string"?r.n.trim():"").slice(0,30);
       if(!(typeof r.ht==="number"&&r.ht>=1&&r.ht<=12))delete r.ht;else r.ht=Math.round(r.ht*1000)/1000;
       if(r.ex)r.ex=1;else delete r.ex;
+      if(r.piso&&!(typeof r.piso==="object"&&r.piso.l>=5&&r.piso.l<=300&&r.piso.a>=5&&r.piso.a<=300))delete r.piso;
+      if(r.cielo!=="61"&&r.cielo!=="122"&&r.cielo!=="ty")delete r.cielo;
       /* techo inclinado: tk 1 = una agua, 2 = dos aguas; hb el otro alto (m); td cuál borde es el bajo (una agua: 1, 2 o 3; sin él, el de arriba) o hacia dónde corre la cumbrera (dos aguas: 1, vertical; sin él, horizontal) */
       if(r.ex||!(r.tk===1||r.tk===2)){delete r.tk;delete r.hb;delete r.td}
       else{
@@ -258,6 +264,7 @@ function ensureShape(st){
   /* tamaño de los símbolos: de todo el plano (el 100 % no se guarda donde es lo normal; en el celular, donde lo normal es 50 %, sí) y de cada tipo */
   if(!tsOk(st.par.ss)||(Math.abs(st.par.ss-1)<.004&&Math.abs(ssDef()-1)<.004))delete st.par.ss;else st.par.ss=Math.round(st.par.ss*100)/100;
   if(!tsOk(st.par.sp))delete st.par.sp;else st.par.sp=Math.round(st.par.sp*100)/100;          // tamaño al imprimir, aparte del de pantalla
+  if(st.par.obra&&(typeof st.par.obra!=="object"||Array.isArray(st.par.obra)))delete st.par.obra;
   if(st.par.ty&&typeof st.par.ty==="object"&&!Array.isArray(st.par.ty)){
     var ty2={};Object.keys(st.par.ty).forEach(function(t){var v=st.par.ty[t];if(SYMNAME[t]&&tsOk(v)&&Math.abs(v-1)>=.004)ty2[t]=Math.round(v*100)/100});
     if(Object.keys(ty2).length)st.par.ty=ty2;else delete st.par.ty;

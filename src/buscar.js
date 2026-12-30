@@ -40,6 +40,10 @@ function bqItems(){
   a("Metros de agua y drenaje","plomeria agua tuberia drenaje pvc",function(){openPipes()});
   a("Hojas, niveles y tamaño del papel","piso planta carta oficio doble carta segundo nivel",function(){openHojas()});
   a("Cajetín: título, escala y norte","nombre del proyecto titulo escala norte autor firma",function(){openCajetin()});
+  a("Ambientes: planta, 3D y paredes","ambiente cuarto isometrico 3d vista pared muebles profundidad",function(){ambOpen()});
+  a("Piso, cielo falso, tabla yeso y block","ceramica baldosa porcelanato azulejo cielo raso tablayeso gypsum bloque cantidad",function(){ambOpen(null,"piso")});
+  a("Armar un ambiente tocando puertas y ventanas","cuarto rapido contiguo pegado baño dormitorio cocina sala",function(){armOpen()});
+  a("Modelos de baño según la puerta","servicio sanitario inodoro ducha lavamanos distribucion acomodar",function(){ambBanos()});
   a("Armar un cuarto por medidas","ancho largo 4x3 habitacion rectangulo",function(){openMachotes({room:1})});
   a("Tablero y medidor","contador medidor acometida poste entrada de luz",function(){openMachotes({fab:"tab"})});
   a("Capas: ocultar o bloquear","esconder ver ocultar bloquear",plano(function(){toggleLayers()}));

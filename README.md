@@ -13,6 +13,7 @@ Sitio previsto: **plano.crgm.systems**
 - La primera vez que abres la app sale una casa de ejemplo de cuatro niveles, con luminarias, tomas, 240 V, tableros, medidor y recorrido ya armados, para ver cómo queda un plano terminado. Para volver a ella, menú ⋯ › «Volver al plano de ejemplo»; el aparato que ya tiene un plano guardado lo conserva
 - Pones tomas, luces, interruptores, tablero, AC y más símbolos sobre el plano
 - Cuartos ya armados (baño, cocina, dormitorio, sala-comedor, lavandería) y tablero con medidor, según la norma
+- Armas un ambiente tocando puertas y ventanas, y lo ves uno por uno en planta, 3D y pared por pared, con su piso, cielo y block
 - «Revisar» compara el plano con el NEC y arregla lo que falta
 - Cotización para el cliente en PDF o por WhatsApp, con tu mano de obra, materiales e IVA
 - Buscador de funciones (la lupa, Ctrl + K o /) y «Primeros pasos» la primera vez
@@ -98,6 +99,30 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 - «+ Puerta» y «+ Ventana»: eliges la pared, desde dónde empieza (vacío = centrada), ancho, alto y antepecho
 - En las puertas, hacia dónde abre y de qué lado va la bisagra
 - Se arma todo de una vez, en un lugar libre de la hoja; si dos aberturas se montan, avisa antes de dibujar
+
+---
+
+## Armar un ambiente tocando puertas y ventanas
+
+- «Armar» abajo en obra civil (o «Tocando puertas y ventanas» junto a «Armar un cuarto»)
+- Eliges qué es (baño, dormitorio, cocina, sala, comedor, lavandería, pasillo u otro) y escribes ancho y largo
+- Tocas un «+» en la pared donde va la puerta o la ventana (a la izquierda, al centro o a la derecha); tocando una ya puesta le cambias las medidas, el giro o la quitas
+- Puedes pegarlo a un ambiente que ya está: eliges cuál, de qué lado y cómo va alineado; la pared se comparte
+- El baño y el dormitorio pueden salir ya amueblados según dónde quedó la puerta
+- «Poner en el plano» lo deja armado, abre su vista y queda listo para pegar el siguiente; se puede deshacer
+
+---
+
+## Ambientes: ver uno por uno
+
+- «Ambientes» abajo en obra civil, en el menú ⋯, o tocando un cuarto › «Ver ambiente»
+- **Planta**: el cuarto solo. En baños y dormitorios, «Modelos» propone varias distribuciones según la puerta; lo demás que tenías en el cuarto se respeta
+- **3D**: vista isométrica, con «Girar»
+- **Paredes**: las paredes de frente, cada una con el ambiente que tiene al otro lado. «Profundidad» dice hasta dónde se ven los muebles (30 cm, 50 cm, 1 m, 2 m, todo, o en pies) y «Muebles» elige cuáles salen en cada pared
+- **Piso**: medida de la cerámica, junta y por dónde empieza; sale dibujado el reparto, piezas enteras y cortadas, cajas, pegamento y sisa
+- **Cielo**: cielo falso de 61×61 o 61×122, o tabla yeso, con sus planchas y perfiles
+- **Block**: de qué es cada pared (block, tabla yeso o no contar) y cuántos blocks, cemento y arena salen
+- Lo de piso, cielo y block aparece en la Lista, en «Obra», para ponerle precio. Son cantidades aproximadas para comprar
 
 ---
 
