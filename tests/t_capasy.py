@@ -174,11 +174,11 @@ with sync_playwright() as p:
     cierra(pg)
     visibles0=n_dyn(pg); sh0=pg.evaluate("window.__plano.sheetTexts(0).texts.length")
     abre(pg)
-    box(pg,id1).locator('.tg:text-is("Oculta")').click(); pg.wait_for_timeout(150)
+    box(pg,id1).locator('.tg:has-text("Oculta")').click(); pg.wait_for_timeout(150)
     C=cp(pg)
     chk('«Oculta» se guarda con el nombre de la capa', C['flags']['lyr'].get(id1)=={'n':'Existente','h':1,'l':0} and C['any'], C['flags'])
     chk('y la cifra de Capas sube a 1', pg.inner_text('#layBtn b')=='1', pg.inner_text('#layBtn'))
-    chk('el interruptor sigue llamándose «Oculta» y va de color', box(pg,id1).locator('.tg:text-is("Oculta")').get_attribute('aria-pressed')=='true' and 'on' in box(pg,id1).locator('.tg:text-is("Oculta")').get_attribute('class'))
+    chk('el interruptor sigue llamándose «Oculta» y va de color', box(pg,id1).locator('.tg:has-text("Oculta")').get_attribute('aria-pressed')=='true' and 'on' in box(pg,id1).locator('.tg:has-text("Oculta")').get_attribute('class'))
     chk('lo oculto ya no se puede tocar (ni con «any»)', all(not pick(pg,*pos[i],True) or pick(pg,*pos[i],True)['id']!=i for i in ids), [pick(pg,*pos[i],True) for i in ids])
     xn=(nuevo['x'],nuevo['y']); q=pick(pg,*xn,True)
     chk('la toma nueva de esa capa tampoco', not q or q['id']!=nuevo['id'], q)
@@ -187,11 +187,11 @@ with sync_playwright() as p:
     chk('se dibuja menos en pantalla', n_dyn(pg)<visibles0, (n_dyn(pg),visibles0))
     chk('pero la hoja del PDF queda igual', pg.evaluate("window.__plano.sheetTexts(0).texts.length")==sh0)
     abre(pg)
-    box(pg,id1).locator('.tg:text-is("Oculta")').click(); pg.wait_for_timeout(150)
+    box(pg,id1).locator('.tg:has-text("Oculta")').click(); pg.wait_for_timeout(150)
     chk('al soltarla vuelve todo', not cp(pg)['any'] and cp(pg)['flags']['lyr']=={} and n_dyn(pg)>=visibles0 and pg.is_hidden('#layBtn b'), cp(pg)['flags'])
     chk('y se puede tocar otra vez', (pick(pg,*pos[ids[1]]) or {}).get('id')==ids[1])
     # bloquear
-    box(pg,id1).locator('.tg:text-is("Bloqueada")').click(); pg.wait_for_timeout(150)
+    box(pg,id1).locator('.tg:has-text("Bloqueada")').click(); pg.wait_for_timeout(150)
     C=cp(pg)
     chk('«Bloqueada» se guarda', C['flags']['lyr'].get(id1)=={'n':'Existente','h':0,'l':1}, C['flags'])
     q=pick(pg,*pos[ids[1]],False); qa=pick(pg,*pos[ids[1]],True)
@@ -201,10 +201,10 @@ with sync_playwright() as p:
     chk('tocar algo bloqueado avisa de la capa', 'La capa «Existente» está bloqueada' in toast(pg), toast(pg))
     chk('y no se elige', e.st()['sel'] is None and not e.st()['ms'], e.st()['sel'])
     abre(pg)
-    box(pg,id1).locator('.tg:text-is("Bloqueada")').click(); pg.wait_for_timeout(150)
+    box(pg,id1).locator('.tg:has-text("Bloqueada")').click(); pg.wait_for_timeout(150)
     chk('al soltarla se elige normal', not cp(pg)['any'] and (pick(pg,*pos[ids[1]]) or {}).get('id')==ids[1])
     # un grupo dentro de una capa oculta se puede elegir desde Grupos: la capa se suelta
-    box(pg,id1).locator('.tg:text-is("Oculta")').click(); pg.wait_for_timeout(150)   # «Nuevo» es la activa, así que «Existente» se puede ocultar
+    box(pg,id1).locator('.tg:has-text("Oculta")').click(); pg.wait_for_timeout(150)   # «Nuevo» es la activa, así que «Existente» se puede ocultar
     cierra(pg); hide_toast(pg)
     e.tool('multi'); pg.evaluate("window.__plano.selmulti([])"); pg.wait_for_timeout(60)
     pg.locator('#insp button:text-is("Grupos")').click(); pg.wait_for_timeout(150)
@@ -218,7 +218,7 @@ with sync_playwright() as p:
     abre(pg)
     # ---------- 6. la capa activa nunca queda oculta ni bloqueada ----------
     hide_toast(pg)
-    box(pg,id2).locator('.tg:text-is("Oculta")').click(); pg.wait_for_timeout(150)
+    box(pg,id2).locator('.tg:has-text("Oculta")').click(); pg.wait_for_timeout(150)
     C=cp(pg)
     chk('ocultar la activa pasa la activa a «Sin capa»', C['act']=='' and C['flags']['lyr'].get(id2,{}).get('h')==1 and pg.is_hidden('#layAct'), C)
     box(pg,id2).locator('.lyd').click(); pg.wait_for_timeout(150)
@@ -238,7 +238,7 @@ with sync_playwright() as p:
     chk('y deja las capas y la activa como estaban', len(C['lyr'])==2 and C['act']==id1)
     chk('lo de afuera se toca otra vez', (pick(pg,otro['x'],otro['y']) or {}).get('id')==otro['id'])
     # ---------- 8. se recuerda al recargar ----------
-    box(pg,id2).locator('.tg:text-is("Bloqueada")').click(); pg.wait_for_timeout(120)
+    box(pg,id2).locator('.tg:has-text("Bloqueada")').click(); pg.wait_for_timeout(120)
     cierra(pg)
     reload(pg)
     C=cp(pg)

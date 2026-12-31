@@ -103,6 +103,21 @@ function layerPreset(only){
   layersChanged();
 }
 function closeLayers(){var p=$("layers");if(p)p.hidden=true}
+/* ver y bloquear van con iconos (ojo y candado): se entienden sin leer y el nombre de la capa se ve completo. El interruptor conserva
+   su nombre escondido para quien usa lector de pantalla: «Oculta» o «Bloqueada», encendido cuando está así */
+var LYI={ojo:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  noojo:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><path d="M4 3.5l16 17"/>',
+  cerrado:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  abierto:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/>'};
+function lyIco(cls,ico,on,fn,label,txt,tip){
+  var b=h("button",{type:"button",class:"bt mini ic tg "+cls+(on?" on":""),"aria-label":label,"aria-pressed":on?"true":"false"});
+  b.innerHTML=dkSvg(ico)+'<span class="sr">'+txt+'</span>';
+  b.title=tip;b.addEventListener("click",fn);return b;
+}
+function lyOjo(oculto,fn,label,txt){return lyIco("eye",oculto?LYI.noojo:LYI.ojo,oculto,fn,label,txt,oculto?"Oculta: toca para verla":"Se ve: toca para ocultarla")}
+function lyCandado(lck,fn,label,txt){return lyIco("lck",lck?LYI.cerrado:LYI.abierto,lck,fn,label,txt,lck?"Bloqueada: toca para soltarla":"Libre: toca para bloquearla")}
+/* para lo que se muestra o no (números, cajas): encendido = se ve */
+function lyVer(se,fn,label){return lyIco("ver",se?LYI.ojo:LYI.noojo,se,fn,label,"Mostrar",se?"Se ve: toca para quitarlo":"No se ve: toca para mostrarlo")}
 function layersUI(){
   layBadge();
   var pn=$("layers");if(!pn||pn.hidden)return;
@@ -111,21 +126,21 @@ function layersUI(){
   LAYERS.forEach(function(L){
     var k=L[0],hid=!!LAY.hide[k],lck=!!LAY.lock[k];
     if(!layerListed(k))return;
-    pn.appendChild(h("div",{class:"lr"},[
+    pn.appendChild(h("div",{class:"lr"+(hid?" off":"")},[
       h("span",{class:"ln",text:L[1]}),
-      mkTog("Oculta",hid,function(){setLayer(k,"hide",!hid)},"Ocultar "+L[1].toLowerCase()),
-      mkTog("Bloqueada",lck,function(){setLayer(k,"lock",!lck)},"Bloquear "+L[1].toLowerCase())
+      lyOjo(hid,function(){setLayer(k,"hide",!hid)},"Ocultar "+L[1].toLowerCase(),"Oculta"),
+      lyCandado(lck,function(){setLayer(k,"lock",!lck)},"Bloquear "+L[1].toLowerCase(),"Bloqueada")
     ]));
   });
   grpRows(pn);
   lyrRows(pn);
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Números P y V"}),
-    mkTog("Mostrar",showNums,function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar los números de paredes (P) y ventanas (V) sobre el plano")
+    lyVer(showNums,function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar los números de paredes (P) y ventanas (V) sobre el plano"),h("span",{class:"lsp"})
   ]));
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Caja de cada pieza"}),
-    mkTog("Mostrar",!!S.par.bx,cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4")
+    lyVer(!!S.par.bx,cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4"),h("span",{class:"lsp"})
   ]));
   pn.appendChild(h("div",{class:"lp"},[
     mkBtn("Solo el plano","mini",function(){layerPreset("plano")},"Bloquear el título y los cuartos para tocar o mover solo el plano"),
@@ -143,7 +158,7 @@ function layersUI(){
     var b=mkBtn(d[1],"sq ar",function(){moveUnlocked(d[0])},"Mover el plano hacia "+d[2]);b.setAttribute("data-d",d[0]);mvr.push(b);
   });
   pn.appendChild(h("div",{class:"lr lm"},[h("span",{class:"lt",text:"Mover el plano"})].concat(mvr)));
-  pn.appendChild(h("p",{class:"fine",text:"Bloqueada: se ve tenue y no se puede tocar. Ocultar y bloquear son solo para trabajar: el PDF y la lista salen completos. «Mover el plano» mueve todo lo que no esté bloqueado ni oculto (con «Solo el plano» se quedan quietos el título y los cuartos); la foto de fondo se queda."}));
+  pn.appendChild(h("p",{class:"fine",text:"Ojo: ver u ocultar. Candado: bloquear (se ve tenue y no se puede tocar). Es solo para trabajar: el PDF y la lista salen completos. «Mover el plano» mueve todo lo que no esté bloqueado ni oculto (con «Solo el plano» se quedan quietos el título y los cuartos); la foto de fondo se queda."}));
   layFit();
 }
 /* el panel nunca queda debajo de la tarjeta de la pieza elegida: si no cabe, se desplaza por dentro */
@@ -162,10 +177,10 @@ function grpRows(pn){
   pn.appendChild(h("div",{class:"lsec",text:"Mis grupos"}));
   L.forEach(function(x){
     var r=grpFlag(x.g),hid=!!(r&&r.h),lck=!!(r&&r.l);
-    pn.appendChild(h("div",{class:"lr","data-g":x.g},[
+    pn.appendChild(h("div",{class:"lr"+(hid?" off":""),"data-g":x.g},[
       h("span",{class:"ln",text:x.name,title:x.name+" · "+x.resumen}),
-      mkTog("Oculto",hid,function(){grpSet(x.g,"h",!hid)},"Ocultar el grupo "+x.name),
-      mkTog("Bloqueado",lck,function(){grpSet(x.g,"l",!lck)},"Bloquear el grupo "+x.name)
+      lyOjo(hid,function(){grpSet(x.g,"h",!hid)},"Ocultar el grupo "+x.name,"Oculto"),
+      lyCandado(lck,function(){grpSet(x.g,"l",!lck)},"Bloquear el grupo "+x.name,"Bloqueado")
     ]));
   });
 }

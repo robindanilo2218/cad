@@ -256,15 +256,14 @@ function lyrRows(pn){
       ni.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ni.blur()}});
       top.appendChild(ni);
     }else top.appendChild(h("span",{class:"ln",text:x.n}));
+    if(hid)top.className="lr off";
+    top.appendChild(lyOjo(hid,function(){lyrSetFlag(id,"h",!hid)},"Ocultar la capa "+x.n,"Oculta"));
+    top.appendChild(lyCandado(lck,function(){lyrSetFlag(id,"l",!lck)},"Bloquear la capa "+x.n,"Bloqueada"));
+    box.appendChild(top);
+    var bot=h("div",{class:"lr lyb"},[h("span",{class:"lys",text:(cn.g?cn.g+" "+(cn.g===1?"grupo":"grupos")+" · ":"")+lyrPieces(cn.n)})]);
     var ab=mkBtn("Aquí","mini lyhere",function(){lyrAssign(id)},"Poner lo elegido en la capa "+x.n);
     ab.disabled=!hasSel;ab.title=hasSel?"Poner lo elegido en esta capa":"Elige primero una pieza o un grupo";
-    top.appendChild(ab);
-    box.appendChild(top);
-    box.appendChild(h("div",{class:"lr"},[
-      mkTog("Oculta",hid,function(){lyrSetFlag(id,"h",!hid)},"Ocultar la capa "+x.n),
-      mkTog("Bloqueada",lck,function(){lyrSetFlag(id,"l",!lck)},"Bloquear la capa "+x.n)
-    ]));
-    var bot=h("div",{class:"lr lyb"},[h("span",{class:"lys",text:(cn.g?cn.g+" "+(cn.g===1?"grupo":"grupos")+" · ":"")+lyrPieces(cn.n)})]);
+    bot.appendChild(ab);
     bot.appendChild(mkBtn("Solo","mini lyso",function(){lyrIsolate(id)},"Ver solo la capa "+x.n));
     if(id)bot.appendChild(mkBtn("Borrar","mini lydel",function(){lyrDelete(id)},"Borrar la capa "+x.n));
     box.appendChild(bot);
