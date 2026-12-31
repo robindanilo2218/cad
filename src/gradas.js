@@ -58,7 +58,7 @@ function grAbajo(rc){
   if(p<1)return null;
   return detEn(L[p-1].i,function(){
     var k=ppm/S.ppm,o=(S.objs||[]).filter(function(q){return q.t==="gra"&&q.x*k>rc.x0&&q.x*k<rc.x1&&q.y*k>rc.y0&&q.y*k<rc.y1})[0];
-    return o?{x:o.x*k,y:o.y*k}:null;
+    return o?{x:o.x*k,y:o.y*k,fl:!!o.fl,v:Math.abs((o.rot||0)%180)===90}:null;
   });
 }
 /* dónde queda el vano: en el último nivel, si abajo también hay gradas, estas son las que llegan; si no, el de arriba */

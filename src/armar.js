@@ -377,11 +377,15 @@ function armMueblesMas(R,inf){
     /* las gradas dejan el descanso junto a la entrada; si el cuarto es ancho, van contra un lado y lo demás queda libre */
     var L=vert?H:W,A=vert?W:H,desc=grDescanso(L),lg=(L-desc)*ppm,an=Math.min(A,1.2)*ppm-2,lado=A>1.3,q=ARM.sube,gp=grPar();
     var ref=lado?grAbajo(rc):null;          // encima de las gradas del nivel de abajo; si no hay, contra el fondo (o a la derecha)
+    /* sin dirección, sube como las de abajo; si sube al revés, va en la otra mitad (la escalera da la vuelta) */
+    var dr=ref&&ref.v===vert?(vert?(ref.fl?"arriba":"abajo"):(ref.fl?"izquierda":"derecha")):null,
+        di=(vert?/^(arriba|abajo)$/:/^(izquierda|derecha)$/).test(q)?q:null,otra=!!(dr&&di&&di!==dr);
+    if(!di)di=dr;
     if(vert){
-      var x=!lado?cx:ref?clamp(ref.x,rc.x0+an/2+1,rc.x0+W*ppm-an/2-1):rc.x0+W*ppm-an/2-1,abajo=q==="abajo";
+      var x=!lado?cx:ref?clamp(otra?rc.x0+rc.x1-ref.x:ref.x,rc.x0+an/2+1,rc.x0+W*ppm-an/2-1):rc.x0+W*ppm-an/2-1,abajo=di==="abajo";
       o=armPieza("gra",x,abajo?rc.y0+desc*ppm+lg/2:rc.y0+lg/2,lg,an,90);if(!abajo)o.fl=1;
     }else{
-      var y=!lado?cy:ref?clamp(ref.y,rc.y0+an/2+1,rc.y0+H*ppm-an/2-1):rc.y0+an/2+1,izq=q==="izquierda";
+      var y=!lado?cy:ref?clamp(otra?rc.y0+rc.y1-ref.y:ref.y,rc.y0+an/2+1,rc.y0+H*ppm-an/2-1):rc.y0+an/2+1,izq=di==="izquierda";
       o=armPieza("gra",izq?rc.x0+lg/2:rc.x0+desc*ppm+lg/2,y,lg,an,0);if(izq)o.fl=1;
     }
     o.n="Sube";o.ns=clamp(grCalc(pisoAlto(),lg/ppm,gp.losa,gp.hmin,gp.z).huellas,2,60);

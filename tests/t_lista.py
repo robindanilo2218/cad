@@ -128,6 +128,26 @@ with sync_playwright() as p:
     ok([r['n'] for r in s['rooms']] == ['Baño', 'Estudio', 'Pasillo', 'Gradas', 'Clóset', 'Pasillo 2', 'Dormitorio'], 'tres «Ver un ejemplo» + «Armar todo» levantan los tres niveles')
     g = [o for o in s['objs'] if o['t'] == 'gra'][0]
     ok(abs(g['w'] / s['ppm'] - 3.66) < .05, 'con las gradas de 12 pies (%.2f m)' % (g['w'] / s['ppm']))
+    donde = []
+    for i in range(3):
+        pg.evaluate('window.__plano.goHoja(%d)' % i); pg.wait_for_timeout(400)
+        s = json.loads(pg.evaluate("window.__plano.state()")); o = [o for o in s['objs'] if o['t'] == 'gra'][0]
+        donde.append((o['x'] / s['ppm'], o['y'] / s['ppm']))
+    ok(all(abs(x - donde[0][0]) < .1 and abs(y - donde[0][1]) < .1 for x, y in donde), 'aunque los renglones midan distinto, las gradas calzan en los tres pisos')
     ok(not e2.errs, 'sin errores en la consola (ejemplo) %s' % e2.errs[:3])
+    e2.b.close()
+    # escalera que da la vuelta: si arriba sube al revés, va en la otra mitad
+    e2 = Ed(p, croquis=True).open(1200); pg = e2.pg
+    pg.evaluate("window.__plano.blank()"); pg.wait_for_timeout(700)
+    pg.evaluate("t=>window.__plano.lsPoner(t)", "Pasillo 1.2, Gradas sube izquierda x 2.45"); pg.wait_for_timeout(1000)
+    pg.evaluate("window.__plano.addHoja(false)"); pg.wait_for_timeout(500)
+    pg.evaluate("t=>window.__plano.lsPoner(t)", "Pasillo 1.2, Gradas sube derecha x 2.45"); pg.wait_for_timeout(1000)
+    def pieza(i):
+        pg.evaluate('window.__plano.goHoja(%d)' % i); pg.wait_for_timeout(400)
+        s = json.loads(pg.evaluate("window.__plano.state()")); o = [o for o in s['objs'] if o['t'] == 'gra'][0]
+        return o['x'] / s['ppm'], o['y'] / s['ppm'], o.get('fl', 0)
+    g1, g2 = pieza(0), pieza(1)
+    ok(abs(abs(g2[1] - g1[1]) - 1.2) < .2 and g1[2] != g2[2], 'sube al revés: queda al lado (%.2f m), no encima' % abs(g2[1] - g1[1]))
+    ok(not e2.errs, 'sin errores en la consola (vuelta) %s' % e2.errs[:3])
     e2.b.close()
 print('%d PASS, %d FAIL' % tuple(N))

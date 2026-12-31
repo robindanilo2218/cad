@@ -182,19 +182,37 @@ function lsBase(){
   var vacia=!S.walls.length&&!S.syms.length&&!(S.objs||[]).length,ab=lsAbajo();
   return vacia&&ab>=0?lsEsquina(ab):null;
 }
+/* los pisos se calzan por las gradas: corre la planta nueva hasta que su cuarto de gradas caiga sobre el de abajo */
+function lsCorre(ab,A,x0,y0,ppm){
+  var g=A.rooms.filter(function(r){return r.tipo==="gradas"})[0];if(!g)return[x0,y0];
+  var col=A.rooms.filter(function(r){return r.fila===g.fila&&r.col===g.col}),
+      nx=Math.min.apply(null,col.map(function(r){return r.x0})),ny=Math.min.apply(null,col.map(function(r){return r.y0}));
+  var q=detEn(ab,function(){
+    var o=(S.objs||[]).filter(function(a){return a.t==="gra"})[0];if(!o)return null;
+    var c=ambList().filter(function(a){return rmIn(a.poly,o.x,o.y)})[0];if(!c)return null;
+    var b=rmBB(c.cor);return{x:b.x0/S.ppm,y:b.y0/S.ppm};
+  });
+  if(!q)return[x0,y0];
+  var dx=q.x-(x0/ppm+nx),dy=q.y-(y0/ppm+ny);
+  if(Math.abs(dx)>1.5||Math.abs(dy)>1.5)return[x0,y0];
+  return[r1(clamp(x0+dx*ppm,60,Math.max(60,PW-60-A.W*ppm))),r1(clamp(y0+dy*ppm,140,Math.max(140,PH-265-A.H*ppm)))];
+}
 function lsPoner(){
   if(detAct()&&!detIr())return;
   var ppm=S.ppm,T=2*cotaHalf()/ppm,ab=lsAbajo(),base=lsBase(),W0=base?base.W:null,A=lsArma(LS.txt,T,W0),x0,y0;
   if(!A){toast("Escribe al menos un ambiente");return}
   var vacia=!S.walls.length&&!S.syms.length&&!(S.objs||[]).length;
   function escala(p){S.ppm=ppm=p;T=2*cotaHalf()/ppm;A=lsArma(LS.txt,T,W0)}
+  var hueco=A.rooms.some(function(r){return r.tipo==="gradas"});
   if(base){                                       // encima del nivel de abajo, para que las gradas y los vanos caigan donde deben
     if(Math.abs(base.ppm-ppm)>.5)escala(base.ppm);
     x0=base.x*ppm;y0=base.y*ppm;
+    var p=lsCorre(ab,A,x0,y0,ppm);x0=p[0];y0=p[1];
   }else if(vacia){                                // hoja vacía: centrado, entre el título y la leyenda; si no cabe, a una escala que quepa
-    var cabe=Math.floor(Math.min((PW-160)/(A.W+.3),(PH-445)/(A.H+.3)));
+    var alto=hueco?.7:0;                            // con gradas se deja campo arriba por si el piso de encima sale más atrás
+    var cabe=Math.floor(Math.min((PW-160)/(A.W+.3),(PH-445)/(A.H+.3+alto)));
     if(cabe<ppm)escala(Math.max(20,cabe));
-    x0=r1((PW-A.W*ppm)/2);y0=180;
+    x0=r1((PW-A.W*ppm)/2);y0=r1(180+alto*ppm);
   }else{
     var fr=mcFreeRect(A.W*ppm+60,A.H*ppm+60,40,50,12);
     if(!fr){toast("No hay un espacio libre de ese tamaño en la hoja: usa una hoja en blanco (+ Nivel)");return}
@@ -227,7 +245,7 @@ function lsPoner(){
     if(r.col===0&&Math.abs(r.x0)<.01)cota(x0-26,r.P.y0+e,x0-26,r.P.y1-e,r.l);
   });
   if(A.rooms.filter(function(r){return r.fila===0}).length>1)cota(x0+e,y0-54,x0+W-e,y0-54,A.W-T);
-  if(A.filas>1)cota(x0-54,y0+e,x0-54,y0+H-e,A.H-T);
+  if(A.filas>1)cota(x0-76,y0+e,x0-76,y0+H-e,A.H-T);        // separada de las de cada fila, que en pies son largas
   if(LS.muebles)A.rooms.forEach(function(r){
     ARM.tipo=r.tipo;ARM.w=r.w;ARM.l=r.l;ARM.ops=r.ops;ARM.sube=r.sube;
     if(armAmueblar(r.id))sin++;
@@ -235,7 +253,7 @@ function lsPoner(){
   ARM.tipo=ko.tipo;ARM.w=ko.w;ARM.l=ko.l;ARM.ops=ko.ops;ARM.n=ko.n;ARM.sube=ko.sube;
   AMB.id=A.rooms[0].id;
   commit();render();sdClose();
-  try{setTool("select");render();verCaja(x0-70,y0-70,x0+W+20,y0+H+20)}catch(_){}
+  try{setTool("select");render();verCaja(x0-100,y0-70,x0+W+20,y0+H+20)}catch(_){}
   toast(A.rooms.length+" ambientes armados"+(sin?" (en "+sin+" no cupieron los muebles)":""),"Deshacer",undo);
 }
 
