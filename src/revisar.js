@@ -439,14 +439,15 @@ function rvTecho(add,c,refs){
   objs.forEach(function(o){
     var k=rvCama(o),t=obTecho(o),az=alzObAz(o),al=alzObH(o),sobre,alN,bajar=null;
     if(k){
-      camas.push({o:o,k:k,poly:obCorners(o,0)});
+      var que=k.loft?"la cama alta":"la litera";
+      camas.push({o:o,k:k,poly:obCorners(o,0),que:que});
       sobre=t.h-k.zm;
       if(sobre<RV_SENT-.005){
         alN=cm(al-(RV_SENT-sobre)-.004);
         if(!k.fijo&&alN>=(k.loft?1.6:1.45)&&alN<al-.004){
-          bajar=btAlto(o,alN,"la cama");
+          bajar=btAlto(o,alN,k.loft?"la cama":"la litera");
         }
-        aviso(o,"sentar",sobre<.6?1:2,"«"+c.nm+"»: en la cama alta no alcanza para sentarse",
+        aviso(o,"sentar",sobre<.6?1:2,"«"+c.nm+"»: en "+que+" no alcanza para sentarse",
           "Quedan "+lenTextM(Math.max(0,sobre))+" sobre el colchón y hacen falta unos "+(pies?"3'":lenTextM(RV_SENT))+": "+deTecho(t)+"."+
           (bajar&&k.ab!=null?" Si bajas la cama, abajo quedan "+lenTextM(k.ab-(al-alN))+" libres.":""),[btTecho(t,k.zm+RV_SENT),bajar]);
       }
@@ -467,7 +468,7 @@ function rvTecho(add,c,refs){
       if(p===bed)return;
       var az=alzObAz(p),al=alzObH(p),hueco;
       if(p.t==="ventecho"){
-        if(encima(p))aviso(p,"vent",1,"Ventilador de techo sobre la cama alta","Con las aspas a esa altura golpea a quien se siente en la cama. Córrelo fuera de la cama o quítalo.",[]);
+        if(encima(p))aviso(p,"vent",1,"Ventilador de techo sobre "+q.que,"Con las aspas a esa altura golpea a quien se siente en la cama. Córrelo fuera de la cama o quítalo.",[]);
         return;
       }
       if(k.ab==null||az>=k.ab-.02||az+al<=k.ab+.005||!rmIn(q.poly,p.x,p.y))return;
@@ -476,7 +477,7 @@ function rvTecho(add,c,refs){
     });
     c.syms.forEach(function(s){
       if((s.t!=="luz"&&s.t!=="lin")||!rmIn(q.poly,s.x,s.y))return;
-      add({c:"luzcama",id:s.id,sev:2,x:s.x,y:s.y,t:(refs[s.id]||"Una luz")+" queda sobre la cama alta",w:"Una luz de techo encima de la cama encandila y se puede golpear: córrela o pon una de pared."});
+      add({c:"luzcama",id:s.id,sev:2,x:s.x,y:s.y,t:(refs[s.id]||"Una luz")+" queda sobre "+q.que,w:"Una luz de techo encima de la cama encandila y se puede golpear: córrela o pon una de pared."});
     });
   });
 }
