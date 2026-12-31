@@ -25,6 +25,7 @@ def wlen(s,w):
 def msItems(pg):
     m=G(pg)['ms']; return m['items'] if m else []
 
+servir()
 with sync_playwright() as p:
     ed=Ed(p).open(900); pg=ed.pg
     base=S(pg); nW0=len(base['walls']); nD0=len(base['dims']); nS0=len(base['syms'])
@@ -34,7 +35,7 @@ with sync_playwright() as p:
     menu_open(pg)
     items=pg.eval_on_selector_all('#menu button','els=>els.map(e=>e.textContent)')
     chk('menu has Machotes y cuartos', any('Machotes y cuartos' in t for t in items), items)
-    chk('menu has Plano en blanco', any('Plano en blanco' in t for t in items), items)
+    chk('menu has Plano nuevo en blanco', any('Plano nuevo en blanco' in t for t in items), items)
     r=pg.evaluate("(()=>{const r=document.getElementById('menu').getBoundingClientRect();return {b:r.bottom,h:innerHeight,r:r.right,w:innerWidth}})()")
     chk('menu fits inside the screen', r['b']<=r['h'] and r['r']<=r['w'], r)
     ed.shot('mac_00_menu')
@@ -189,37 +190,29 @@ with sync_playwright() as p:
     chk('newest first', names==['Casa completa','Cuarto 3.5x4'], names)
     # ---- plano nuevo con este ----
     S_before=S(pg)
-    pg.locator('#dlg .vi.mc:has-text("Casa completa") .bt:has-text("Plano nuevo con este")').click(); pg.wait_for_timeout(350)
+    recarga(pg, lambda: pg.locator('#dlg .vi.mc:has-text("Casa completa") .bt:has-text("Plano nuevo con este")').click())
     chk('dialog closed', pg.is_hidden('#dlg'))
     s5=S(pg)
     chk('new plan has the pieces', len(s5['walls'])==14 and len(s5['wins'])==5 and len(s5['syms'])==18 and len(s5['dims'])==7, (len(s5['walls']),len(s5['wins']),len(s5['syms'])))
     ch=[t for t in s5['txts'] if t.get('ch')]
     chk('new plan has the title + subtitle only as chrome', len(ch)==2 and ch[0]['s']=='Plano eléctrico' and datetime.date.today().strftime('%d/%m/%Y') in ch[1]['s'], [t['s'] for t in ch])
-    au=[x for x in pg.evaluate("window.__plano.vers()")['items'] if x['id']=='auto']
-    chk('auto backup of the previous plan', len(au)==1)
-    g=G(pg)
-    chk('placed pieces are selected', g['ms'] and len(g['ms']['items'])>=14, g['ms'] and len(g['ms']['items']))
-    chk('toast Plano nuevo', 'Plano nuevo con' in pg.inner_text('#toast'), pg.inner_text('#toast'))
+    p1=json.loads(pg.evaluate("localStorage.getItem('plano-editor-v1')"))
+    chk('the previous plan stays saved as it was (plan 1), this one is plan 2', len(p1['walls'])==len(S_before['walls']) and len(p1['syms'])==len(S_before['syms']) and pg.evaluate("sessionStorage.getItem('plano-editor-casilla')")=='2', (len(p1['walls']),len(S_before['walls']),len(p1['syms']),len(S_before['syms']),pg.evaluate("sessionStorage.getItem('plano-editor-casilla')")))
+    chk('toast Plano nuevo', 'Plano nuevo con' in pg.inner_text('#toast') and 'quedó guardado' in pg.inner_text('#toast'), pg.inner_text('#toast'))
     # fits the sheet
     xs=[n['x'] for n in s5['nodes'].values()]; ys=[n['y'] for n in s5['nodes'].values()]
     chk('inside the sheet', min(xs)>=10 and max(xs)<=840 and min(ys)>=10 and max(ys)<=1090, (min(xs),max(xs),min(ys),max(ys)))
     ed.shot('mac_04_newplan')
-    pg.click('#toast button'); pg.wait_for_timeout(200)
-    chk('Deshacer returns to the previous plan', len(S(pg)['walls'])==len(S_before['walls']))
-
-    # ---- Plano en blanco desde el menú (confirmación en dos toques) ----
+    # ---- Plano nuevo en blanco desde el menú (se abre aparte: no pide confirmar) ----
     menu_open(pg)
-    pg.click('#menu button:has-text("Plano en blanco")'); pg.wait_for_timeout(80)
-    chk('first tap arms', pg.is_visible('#menu') and 'Toca otra vez' in pg.inner_text('#menu'), pg.inner_text('#menu')[:200])
-    chk('plan still there', len(S(pg)['walls'])==len(S_before['walls']))
-    pg.click('#menu button:has-text("Toca otra vez")'); pg.wait_for_timeout(250)
+    recarga(pg, lambda: pg.click('#menu button:has-text("Plano nuevo en blanco")'))
     s6=S(pg)
     chk('blank plan: no walls/symbols/dims', not s6['walls'] and not s6['syms'] and not s6['dims'] and not s6['wins'], (len(s6['walls']),len(s6['syms'])))
     chk('blank plan: title + subtitle', len(s6['txts'])==2 and all(t.get('ch') for t in s6['txts']))
     chk('blank plan keeps scale', s6['ppm']==S_before['ppm'])
     vw=G(pg)['view']
-    chk('view fits the whole sheet', vw['k']<1.2 and abs(vw['cx']-425)<2 and abs(vw['cy']-550)<2, vw)
-    chk('toast Plano en blanco', 'Plano en blanco' in pg.inner_text('#toast') and 'Deshacer' in pg.inner_text('#toast'))
+    chk('view shows the sheet', vw['k']<0.6 and abs(vw['cx']-425)<30, vw)
+    chk('toast Plano nuevo en blanco', 'Plano nuevo en blanco (plano 3' in pg.inner_text('#toast') and 'quedó guardado' in pg.inner_text('#toast'), pg.inner_text('#toast'))
     chk('toast explains how to start', 'Machotes y cuartos' in pg.inner_text('#toast'), pg.inner_text('#toast'))
     ed.shot('mac_05_blank')
     # blank plan: Lista and Medidas do not break
@@ -232,12 +225,14 @@ with sync_playwright() as p:
     pg.fill('.mcroom input >> nth=0','2.5'); pg.fill('.mcroom input >> nth=1','2.5'); pg.click('#dlg .mcgo .bt'); pg.wait_for_timeout(250)
     s7=S(pg)
     chk('room on blank plan', len(s7['walls'])==4)
-    pg.click('#bUndo'); pg.wait_for_timeout(100)
     pg.click('#bUndo'); pg.wait_for_timeout(120)
-    chk('Atrás x2 leaves previous (blank replace undone → old plan)', len(S(pg)['walls'])>=0)
+    chk('Atrás removes the room; before that there is only the new blank plan', len(S(pg)['walls'])==0 and pg.is_disabled('#bUndo'))
 
     # ---- borrar (confirmar) ----
     pg.evaluate("window.__plano.load(%s)"%json.dumps(json.dumps(base))); pg.wait_for_timeout(100)
+    # la nube de mentira se vacía al recargar (la de verdad no): se le devuelve lo que ya tenía
+    pg.evaluate("()=>{JSON.parse(localStorage.getItem('plano-editor-v1-machotes')).items.forEach(it=>{window.__dbdocs['machotes/'+it.id]={v:1,id:it.id,name:it.name,at:it.at,n:it.n,json:it.json}})}")
+    chk('the cloud still only keeps plan 1 as the plan', 'plan/main' not in pg.evaluate("Object.keys(window.__dbdocs)"))
     open_mac(pg)
     pg.locator('#dlg .vi.mc >> nth=0').locator('.bt.red').click(); pg.wait_for_timeout(80)
     chk('delete arms first', 'Toca otra vez' in pg.inner_text('#dlg') and len(mc(pg)['items'])==2)

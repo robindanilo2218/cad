@@ -12,6 +12,7 @@ def menu_item(pg, text):
         pg.click('#bMenu'); pg.wait_for_timeout(80)
     pg.click('#menu button:has-text("%s")' % text); pg.wait_for_timeout(200)
 
+servir()
 with sync_playwright() as p:
     e = Ed(p, mobile=False, w=900, h=1300).open(900)
     pg = e.pg
@@ -253,7 +254,9 @@ with sync_playwright() as p:
     ok('6. mismo área y mismas caras que el original', rs8 and near(rs8[0]['area'], base_r['area'], .001) and near(rs8[0]['open'], base_r['open'], .01) and near(rs8[0]['paint'], base_r['paint'], .01), (rs8[0] if rs8 else None, base_r))
     ok('6. el mueble también viene', len(s8.get('objs', [])) == 1 and s8['objs'][0]['t'] == 'inod', s8.get('objs'))
     inside = rs8 and len(s8.get('objs', [])) == 1
-    nr = ev("(id)=>window.__plano.macNew(id)", sv['id']); pg.wait_for_timeout(250)
+    res = []
+    recarga(pg, lambda: res.append(ev("(id)=>window.__plano.macNew(id)", sv['id'])))      # con algo dibujado: se abre aparte
+    nr = res[0]
     s9 = S()
     ok('6. «Plano nuevo con este» trae cuarto y mueble', nr and len(s9.get('rooms', [])) == 1 and len(s9.get('objs', [])) == 1 and len(R()) == 1 and R()[0]['ok'], (len(s9.get('rooms', [])), len(s9.get('objs', []))))
     ok('6. sin errores en la consola hasta aquí', not e.errs, e.errs[:3])

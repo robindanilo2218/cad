@@ -2,23 +2,26 @@
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){
   var t=dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo");
-  return SLOT>1?"Plano "+SLOT+" (pestaña aparte) · "+t.charAt(0).toLowerCase()+t.slice(1):t;
+  return SLOT>1?"Plano "+SLOT+" · "+t.charAt(0).toLowerCase()+t.slice(1):t;
 }
 function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText();bkSync()}
 function saveLocal(at){
   if(SLOT_LOST){if($("dlg").hidden)slotPerdida();return}          // otra pestaña tomó este plano: esta ya no lo guarda (ver pestanas.js)
-  try{localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()))}catch(_){}}
+  try{
+    localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()));
+    if(!at&&!SLOT_SHARED)slotRecordar(SLOT);                     // el último plano en el que se trabajó: es el que se abre la próxima vez
+  }catch(e){slotSinEspacio(e)}}
 function localAt(){try{return Number(localStorage.getItem(PKEY+"-at"))||0}catch(_){return 0}}
 function loadLocal(){
   try{var j=localStorage.getItem(PKEY);if(j){var st=ensureShape(JSON.parse(j));if(st)return st}}catch(_){}
   return null;
 }
 function scheduleDbSave(force){
-  if(!DB||!dbReady||(!userEdited&&force!==true))return;
+  if(SLOT>1||!DB||!dbReady||(!userEdited&&force!==true))return;
   clearTimeout(dbTimer);dbTimer=setTimeout(dbSave,900);
 }
 function dbSave(){
-  if(!DB||SLOT_LOST)return;
+  if(!DB||SLOT_LOST||SLOT>1)return;
   if(dbBusy){dbAgain=true;return}
   dbBusy=true;
   DB.doc("plan/main").set({v:1,at:Date.now(),json:JSON.stringify(S)}).then(function(){dbState="cloud";setSaveSt()},function(){dbState="local";setSaveSt()}).then(function(){dbBusy=false;if(dbAgain){dbAgain=false;dbSave()}});
@@ -75,8 +78,10 @@ function initCaps(){
   if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){DL=webDownloads();dlAsked=true;SITE=true;return}
   dbState="wait";
   var to=setTimeout(function(){if(dbState==="wait"){dbState="local";setSaveSt()}},10000);
-  if(SLOT>1){clearTimeout(to);dbState="local";setSaveSt()}      // la nube guarda un solo plano: es el de la primera pestaña
-  else Promise.resolve().then(function(){return claude.use("db")}).then(function(db){
+  // la nube guarda un solo plano (el 1); las versiones y los machotes son de todos los planos y suben desde cualquiera
+  if(SLOT>1){clearTimeout(to);dbState="local";setSaveSt()}
+  Promise.resolve().then(function(){return claude.use("db")}).then(function(db){
+    if(SLOT>1){if(db){DB=db;dbReady=true;vSync();mcSync()}return}
     if(!db){clearTimeout(to);dbState="local";setSaveSt();return}
     DB=db;
     var done=false,unsub=null;

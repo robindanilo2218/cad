@@ -63,7 +63,8 @@ function bqItems(){
   a("Solo el plano (pantalla limpia)","pantalla completa esconder barras",plano(function(){soloSet(true)}));
   a("Cuadrícula de apoyo","rejilla cuadricula puntos",plano(function(){gridCycle()}));
   a("Ver todo el plano","zoom centrar encajar acercar alejar",plano(function(){fitBox(planBox())}));
-  a("Mis planos","otro plano pestañas proyectos casas",function(){openPlanos()});
+  a("Mis planos","otro plano pestañas proyectos casas abrir guardados",function(){openPlanos()});
+  a("Plano nuevo en blanco","nuevo limpio vacio empezar de cero archivo",function(){planoNuevo()});
   a("Versiones guardadas","historial anterior regresar antes",function(){openVersions()});
   a("Copia del plano (.json)","respaldo backup bajar",function(){openBackup()});
   a("Abrir un plano de un archivo","json cargar importar",function(){pickPlanFile()});

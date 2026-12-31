@@ -3,6 +3,7 @@ from common import *
 def ok(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (' ' + str(extra) if extra != '' else ''))
 
+servir()
 with sync_playwright() as p:
     e = Ed(p, mobile=False, w=900, h=1000).open(800)
     pg = e.pg
@@ -127,8 +128,8 @@ with sync_playwright() as p:
     ok('envoltorio con hojas', env['tipo'] == 'plano-electrico' and len(env['plano']['hojas']) == 2, env['resumen'])
     open('out/copia_2hojas.json', 'w').write(json.dumps(env))
     pg.click('#dlg .bt:has-text("Cerrar")')
-    pg.click('#bMenu'); pg.click('#menu button:has-text("Plano en blanco")'); pg.click('#menu button:has-text("Toca otra vez")'); pg.wait_for_timeout(150)
-    ok('plano en blanco: 1 hoja', len(api("window.__plano.hv()")) == 1 and 'hojas' not in e.S())
+    pg.click('#bMenu'); recarga(pg, lambda: pg.click('#menu button:has-text("Plano nuevo en blanco")'))
+    ok('plano nuevo en blanco (aparte): 1 hoja, y el de las 2 hojas queda guardado', len(api("window.__plano.hv()")) == 1 and 'hojas' not in e.S() and len(json.loads(api("localStorage.getItem('plano-editor-v1')"))['hojas']) == 2)
     # abrir por el botón directo del menú (selector de archivos del sistema)
     with pg.expect_file_chooser() as fc:
         pg.click('#bMenu'); pg.click('#menu button:has-text("Abrir plano de un archivo")')

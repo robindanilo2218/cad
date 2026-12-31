@@ -282,7 +282,7 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 - Arriba, otra píldora opaca con Atrás, Adelante, Hojas (también deslizándola hacia abajo), Lista y el menú ⋯
 - La tarjeta de la pieza queda arriba de la barra, sin encimarse
 - Sin columna de botones a la derecha en la barra mínima: Acercar, Alejar, Ver todo, Origen 0,0, Cuadrícula y Tam. fijo están en la tira del engranaje (la tira se queda abierta al acercar, alejar, cuadrícula y tamaño fijo); solo se asoma «Volver a la hoja» cuando te sales de la hoja, y las tarjetas y la píldora usan todo el ancho
-- «Guardar y abrir» (arriba a la derecha de la barra mínima, un disquete; en la barra completa es el primer renglón del menú ⋯): una sola ventana con dos pestañas. Guardar: una versión con nombre, el archivo .json (o su texto), vista previa e imprimir y Compartir. Abrir: un archivo .json, una versión guardada (o el respaldo automático), pegar el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo (con segundo toque para confirmar). Con la barra mínima ya no hay menú largo ⋯: lo que había ahí está en las categorías, en el engranaje y en esta ventana
+- «Guardar y abrir» (arriba a la derecha de la barra mínima, un disquete; en la barra completa es el primer renglón del menú ⋯): una sola ventana con dos pestañas. Guardar: una versión con nombre, el archivo .json (o su texto), vista previa e imprimir y Compartir. Abrir: lo abierto ahora, uno nuevo desde cero, los guardados en este navegador, un archivo .json (o pegar el texto de una copia) y las versiones. Con la barra mínima ya no hay menú largo ⋯: lo que había ahí está en las categorías, en el engranaje y en esta ventana
 - Nombre del proyecto: en «Guardar y abrir» › Guardar › «Un archivo (.json)» hay un campo «Nombre del proyecto» (es la «Obra» del cajetín: se escribe en un lado y sale en el otro). El archivo se baja como `plano_electrico_proyecto_aaaammddhhmm.json` (minúsculas, sin acentos ni espacios, con año, mes, día, hora y minuto); sin proyecto es `plano_electrico_aaaammddhhmm.json`. «Compartir» una copia usa el mismo nombre
 - Botón atrás del teléfono (y del navegador): cierra lo abierto de a una cosa por toque (diseñador, ventanas, menú, capas, lista, barras de la barra mínima, lo elegido, la herramienta y «Solo plano»); en el plano avisa «Toca atrás otra vez para salir» y con otro toque seguido sale. En iPhone con la app instalada solo cierra lo abierto. Se apoya en una entrada guarda del historial que se pone con el primer toque (`src/atras.js`)
 - Capas está arriba, junto a Hojas, en la píldora de la barra mínima (con la cifra de capas ocultas o bloqueadas); ya no está en el engranaje. El icono de Eléctrico es el «$» del interruptor
@@ -762,45 +762,30 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 ## Abrir un plano guardado
 
 - Menú ⋯ › «Abrir plano de un archivo (.json)»
-- Reemplaza el plano de ahora, pero antes guarda una versión y deja «Deshacer»
+- Se abre aparte y el plano de ahora queda guardado (si el de ahora está en blanco, se abre ahí mismo, con «Deshacer»)
 
 ---
 
-## Dos planos a la vez: una pestaña, un plano
+## Varios planos: nuevo, abierto, guardado o de archivo
 
-- Abre la página en otra pestaña (o ventana) del navegador y esa pestaña trabaja su propio plano, guardado aparte: lo que hagas en una no cambia la otra
-- La primera pestaña es el plano 1 (el de siempre); las demás empiezan en blanco como plano 2, 3 y 4 (hasta cuatro a la vez), con la unidad y los decimales del plano 1
-- El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador: «Casa Pérez · Editor de plano eléctrico (2)»
-- Cerrar una pestaña no borra su plano: queda guardado y la próxima pestaña que se abra lo toma; recargar devuelve cada pestaña a su plano
-- Guardar y abrir › Abrir › «Planos en este aparato»: ves los demás (nombre, paredes, símbolos, hojas y cuándo se guardó), eliges uno con un toque, lo abres aquí con «Pasar a este plano» (o lo dejas abierto aparte con «Abrir en otra pestaña»), sacas su copia (.json) o borras los que no quieras (el plano 1 no se borra)
-- Una pestaña nueva que abre en blanco pregunta cuál plano guardado abrir; si el de antes dice «Abierto en otra pestaña» y no la ves (una ventana vieja que la app dejó dormida), «Traer aquí» (dos toques) lo pasa a esta y la otra deja de guardarlo y lo avisa
-- «Copia (.json)» saca el archivo de cualquier plano guardado en el aparato, esté abierto o no; también de una copia apartada cuando un plano guardado no se pudo abrir
-- En la casilla 1, si otra casilla tiene un plano guardado después, avisa una sola vez (hasta que ese plano cambie)
-- Las versiones, los machotes y los precios son de todos los planos y las pestañas se avisan entre sí; la nube guarda solo el plano 1
-- En un navegador sin «Web Locks» (muy viejo) todo sigue como antes: un solo plano para todas las pestañas
+- «Guardar y abrir» › Abrir separa las cosas: **Abierto ahora** (tarjeta verde, con su nombre y su copia), **Nuevo desde cero** (en blanco o con el ejemplo), **Guardados en este navegador** (cada uno con su botón «Abrir»), **Desde un archivo (.json)** y **Versiones guardadas**
+- Un plano nuevo, un archivo, el ejemplo o un machote como plano nuevo **se abren aparte: el que tenías queda guardado** tal como está (solo se usa el mismo lugar si está vacío). Abrir una versión sí reemplaza el plano de ahora (antes queda en «Respaldo automático»)
+- Hasta 9 planos en el navegador. Al volver a entrar se abre el último que usaste
+- También puedes tener varios abiertos a la vez, uno por pestaña del navegador («Más opciones» › «Abrir en otra pestaña»). Si uno dice «Abierto en otra pestaña» y no la ves, «Traer aquí» (dos toques) lo pasa a esta y la otra deja de guardarlo
+- En «Más opciones»: ver sus hojas al lado, sacar su copia (.json) o borrarlo (el plano 1 no se borra). De una copia apartada (un plano que no se pudo abrir) también sale su copia
+- Una pestaña que abre en blanco, o el plano 1 cuando otro se guardó después, pregunta cuál abrir
+- Los planos se guardan en este navegador; la nube guarda solo el plano 1. Las versiones, los machotes y los precios son de todos los planos
+- En un navegador sin «Web Locks» (muy viejo) hay un solo plano: el nuevo lo reemplaza (antes queda en «Respaldo automático»)
 
 ---
 
 ## Mis planos: de qué plano son las hojas
 
 - Arriba, al empezar la tira de hojas, una ficha verde dice «Plano 2 · Casa Pérez» y, si hay más de un plano en el aparato, cuántos son (②): siempre sabes de qué plano son las hojas que ves
-- Tocarla abre «Mis planos»: la lista de los planos de este aparato, con el de ahora marcado «● Abierto aquí» en verde
-- En la barra mínima sale, entre Hojas y Capas, un botón «Plano 2» con la misma cuenta (solo si hay más de un plano o esta pestaña trabaja el 2, 3 o 4)
-- Guardar y abrir › Abrir muestra la misma lista cuando hay otros planos
-- Con un solo plano la ficha dice «Plano 1 · nombre» sin cuenta, y «Mis planos» explica cómo tener otro
+- Tocarla abre «Guardar y abrir» › Abrir: el de ahora arriba («● Abierto aquí», en verde) y los demás guardados
+- En la barra mínima sale, entre Hojas y Capas, un botón «Plano 2» con la misma cuenta (solo si hay más de un plano o esta pestaña trabaja otro que no sea el 1)
+- Con un solo plano la ficha dice «Plano 1 · nombre» sin cuenta
 - En pantalla ancha la ficha se queda fija a la izquierda de la tira; en el celular se desplaza con ella para no quitarle lugar a las hojas
-
----
-
-## Mis planos: elegir y qué hacer con cada uno
-
-- El plano de esta pestaña lleva una etiqueta verde «● Abierto aquí»: es el que estás editando y solo ofrece su «Copia (.json)»
-- Tocas otro plano y se marca de una vez (borde azul y puntito lleno); solo el elegido enseña sus opciones, y de entrada viene elegido el guardado más reciente
-- «Pasar a este plano»: esta pestaña cambia a ese plano y el de ahora queda guardado; ya cargado, un aviso dice «Ahora estás en el plano 2…» y no vuelve a preguntar si buscabas otro
-- «Abrir en otra pestaña»: quedan abiertos los dos; el plano elegido se abre en una pestaña nueva del navegador (la dirección lleva `?plano=2` y se limpia al abrir). Si el navegador no deja o la página es un archivo suelto, lo dice
-- «Ver al lado, solo mirar»: sus hojas junto a las de este plano
-- Un plano abierto en otra pestaña sale en ámbar como «Abierto en otra pestaña» y ofrece «Traer aquí» (dos toques)
-- Cada opción explica qué pasa con el plano de ahora; la misma lista sale en «Mis planos», en Guardar y abrir › Abrir y en la pregunta de al abrir
 
 ---
 
@@ -957,11 +942,11 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ## Hojas de otro plano, al lado
 
-- En «Mis planos», cada otro plano trae «Ver al lado:» con un botón por hoja: al tocarlo, esa hoja se dibuja junto a las de este plano en la vista de 2, 3 o más hojas (hasta 6 hojas de otros planos)
+- En la lista de planos, «Más opciones» de cada uno trae «Ver al lado:» con un botón por hoja: al tocarlo, esa hoja se dibuja junto a las de este plano en la vista de 2, 3 o más hojas (hasta 6 hojas de otros planos)
 - Es para mirar o comparar: marco punteado verde y la etiqueta «Plano 1 · Planta baja · solo para ver»; tocarla avisa y no cambia nada
 - Se actualiza sola cuando esa pestaña guarda, sin mover tu vista
-- Se quita con la ✕ de su ficha en la tira de hojas, o apagando su botón en «Mis planos»; «+ Otro plano» abre la lista
-- Para editar esa hoja hay que abrir su plano («Pasar a este plano» o «Traer aquí»)
+- Se quita con la ✕ de su ficha en la tira de hojas, o apagando su botón en la lista; «+ Otro plano» la abre
+- Para editar esa hoja hay que abrir su plano («Abrir» o «Traer aquí»)
 - No entra en el PDF ni en la impresión, y no toca el plano, el historial ni la nube
 - Cada pestaña recuerda sus hojas fijadas, solo en este aparato
 

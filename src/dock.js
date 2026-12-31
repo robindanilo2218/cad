@@ -84,7 +84,7 @@ function dkHoja(){
   if(s&&s.getAttribute("data-n")!==String(n)){s.innerHTML=dkHojaIc(n);s.setAttribute("data-n",String(n))}
   b.setAttribute("aria-label","Hojas del plano: estás en la hoja "+n+" de "+tt);
 }
-/* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja el 2, 3 o 4 (con un solo plano la barra es la de siempre); abre «Mis planos» */
+/* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja otro que no es el 1 (con un solo plano la barra es la de siempre); abre «Mis planos» */
 function dkPlan(){
   var tp=DKEL&&DKEL.top,b=$("dtP");if(!tp)return;
   var n=slotCuenta(),show=(n>1||SLOT>1)&&window.innerWidth>=350,ob=(S&&S.cj&&S.cj.ob)||"",g;

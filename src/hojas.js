@@ -200,7 +200,7 @@ function renderHojas(){
   if(slotCuenta()>1){
     var ot=h("button",{type:"button",class:"ht oa",text:"+ Otro plano"});
     ot.setAttribute("aria-label","Ver al lado una hoja de otro plano de este aparato");
-    ot.addEventListener("click",openPlanos);
+    ot.addEventListener("click",function(){openPlanos(true)});
     bar.appendChild(ot);
   }
   if(hv.length>1){
@@ -295,6 +295,9 @@ function openHojas(note,bad){
     h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
     h("div",{class:"vrow"},[nameIn]),
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
+    h("div",{class:"sec",text:"Otro plano (un archivo aparte)"}),
+    h("div",{class:"acts l"},[mkBtn("Plano nuevo en blanco","",function(){close();planoNuevo()}),mkBtn("Mis planos","",function(){openPlanos()})]),
+    h("p",{class:"fine",text:"Una hoja es otro nivel de este plano. Un plano nuevo es otro archivo: este queda guardado."}),
     h("div",{class:"sec",text:"Papel de esta hoja"})].concat(paperKids(function(){openHojas()}),[
     h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."}),
     h("div",{class:"sec",text:"Escala de esta hoja"}),

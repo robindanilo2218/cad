@@ -379,8 +379,8 @@ function mcNewPlan(it){
   var st=blankState();if(f.ppm>0)st.ppm=f.ppm;
   var prev=S,out;S=st;syncSheet();
   try{out=mcPlace(f,{cx:PW/2,cy:PH/2-40})}finally{S=prev;syncSheet()}
-  replacePlan(st,"Plano nuevo con «"+it.name+"»","todo");
-  selectMulti(out,true);
+  if(slotAquiMismo()){replacePlan(st,"Plano nuevo con «"+it.name+"»","todo");selectMulti(out,true)}
+  else slotNuevo(st,"machote");                                  // con algo dibujado: se abre aparte y el de ahora queda guardado
   return true;
 }
 
@@ -570,8 +570,8 @@ function openMachotes(o){
   mcRedraw=drawList;
   var blank=[
     h("div",{class:"sec",text:"Empezar de cero"}),
-    h("div",{class:"acts l"},[armBtn("Plano en blanco","","Toca otra vez para confirmar",function(){close();newBlankPlan()},"Empezar un plano en blanco")]),
-    h("p",{class:"fine",text:"Se reemplaza el plano de ahora, pero antes se guarda en «Respaldo automático» (Versiones guardadas). También puedes tocar Deshacer."})
+    h("div",{class:"acts l"},[mkBtn("Plano nuevo en blanco","",function(){close();planoNuevo()},"Empezar un plano en blanco, aparte del que tienes abierto")]),
+    h("p",{class:"fine",text:"Se abre aparte: el plano de ahora queda guardado (lo encuentras en «Mis planos»)."})
   ];
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Machotes y cuartos"}),

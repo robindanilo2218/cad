@@ -1,5 +1,6 @@
 import sys, json, os, re, tempfile; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from common import *
+servir()
 def ok(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ')+name+(' '+str(extra) if extra!='' else ''))
 with sync_playwright() as p:
@@ -35,20 +36,20 @@ with sync_playwright() as p:
     ok('reset: 18 symbols', len(e.S()['syms'])==18)
     # 4. load modified via file input
     pg.click('#bMenu'); pg.click('#menu button:has-text("Copia del plano")')
-    pg.set_input_files('#dlg input[type=file]', 'out/copia_modificada.json'); pg.wait_for_timeout(400)
+    recarga(pg, lambda: pg.set_input_files('#dlg input[type=file]', 'out/copia_modificada.json'))
     ok('file load restores 19 symbols', len(e.S()['syms'])==19, len(e.S()['syms']))
     ok('dialog closed after load', not pg.is_visible('#dlg'))
-    ok('toast has undo', 'Plano abierto' in pg.inner_text('#toast'))
-    pg.click('#toast button'); pg.wait_for_timeout(100)
-    ok('undo after load returns to 18', len(e.S()['syms'])==18)
+    ok('the file opens apart and says so', 'Archivo abierto como plano 2' in pg.inner_text('#toast'), pg.inner_text('#toast'))
+    p1 = pg.evaluate("JSON.parse(localStorage.getItem('plano-editor-v1')).syms.length")
+    ok('the plan that was open stays saved untouched', p1 == 18 and pg.evaluate("window.__plano.slot().n") == 2, p1)
     # 5. paste path (envelope)
     pg.click('#bMenu'); pg.click('#menu button:has-text("Copia del plano")')
-    pg.fill('#dlg textarea.sm:not([readonly])', json.dumps(env2)); pg.click('#dlg .bt:has-text("Abrir copia")'); pg.wait_for_timeout(200)
-    ok('paste load works', len(e.S()['syms'])==19)
+    pg.fill('#dlg textarea.sm:not([readonly])', json.dumps(env2)); recarga(pg, lambda: pg.click('#dlg .bt:has-text("Abrir copia")'))
+    ok('paste load works', len(e.S()['syms'])==19 and pg.evaluate("window.__plano.slot().n") == 3)
     # 6. paste bare state (old format)
     pg.click('#bMenu'); pg.click('#menu button:has-text("Copia del plano")')
-    pg.fill('#dlg textarea.sm:not([readonly])', json.dumps(env['plano'])); pg.click('#dlg .bt:has-text("Abrir copia")'); pg.wait_for_timeout(200)
-    ok('bare state load works', len(e.S()['syms'])==18)
+    pg.fill('#dlg textarea.sm:not([readonly])', json.dumps(env['plano'])); recarga(pg, lambda: pg.click('#dlg .bt:has-text("Abrir copia")'))
+    ok('bare state load works', len(e.S()['syms'])==18 and pg.evaluate("window.__plano.slot().n") == 4)
     # 7. invalid text
     pg.click('#bMenu'); pg.click('#menu button:has-text("Copia del plano")')
     for bad in ['hola', '', '[]', '{"nodes":5}', '{"nodes":{},"walls":"x"}']:
@@ -63,7 +64,7 @@ with sync_playwright() as p:
     junk = json.loads(json.dumps(env['plano']))
     junk['syms'].append({'id':'zz','t':'bombillo','x':1,'y':1}); junk['syms'].append({'id':'zy','t':'t120','x':'a','y':2}); junk['wins'].append({'id':'q','w':'nope','off':1,'len':2})
     junk['txts'].append({'id':'tt','x':1,'y':1,'s':5}); junk['walls'].append({'id':'wx','a':'n1','b':'ghost'})
-    pg.fill('#dlg textarea.sm:not([readonly])', json.dumps(junk)); pg.click('#dlg .bt:has-text("Abrir copia")'); pg.wait_for_timeout(200)
+    pg.fill('#dlg textarea.sm:not([readonly])', json.dumps(junk)); recarga(pg, lambda: pg.click('#dlg .bt:has-text("Abrir copia")'))
     S = e.S(); ok('junk dropped, rest kept', len(S['syms'])==18 and len(S['wins'])==5 and len(S['walls'])==14 and len(S['txts'])==30, (len(S['syms']),len(S['wins']),len(S['walls']),len(S['txts'])))
     print('errs', e.errs)
     e.close()

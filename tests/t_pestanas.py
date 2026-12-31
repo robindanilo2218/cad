@@ -25,6 +25,7 @@ def newtab(ctx, stub=True, wait=1000):
 
 NOLOCKS = "try{Object.defineProperty(navigator,'locks',{value:undefined,configurable:true})}catch(e){}"
 
+URL = servir()
 with sync_playwright() as p:
     e = Ed(p, mobile=True, w=390, h=844, croquis=False).open(1000)
     p1 = e.pg
@@ -52,7 +53,7 @@ with sync_playwright() as p:
     ok('pestaña 2: el título lleva (2)', title(p2) == 'Editor de plano eléctrico (2)', title(p2))
     dl2 = p2.evaluate("(function(){var d=document.getElementById('dlg');return d.hidden?'':d.innerText})()")
     ok('pestaña 2: en blanco y con un plano guardado, pregunta cuál abrir', 'Este plano está en blanco' in dl2 and 'Plano 1 · Casa Uno' in dl2 and 'Abierto en otra pestaña' in dl2 and 'Seguir en blanco' in dl2, dl2[:400])
-    ok('…y del plano 1 abierto en otra pestaña ofrece «Traer aquí» y su copia, no «Pasar a este plano»', p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Traer aquí")').count() == 1 and p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Copia")').count() == 1 and p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Pasar a este plano")').count() == 0)
+    ok('…y del plano 1 abierto en otra pestaña ofrece «Traer aquí» y su copia, no «Abrir»', p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Traer aquí")').count() == 1 and p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Copia")').count() == 1 and p2.locator('#dlg .vi.pl[data-n="1"] button:text-is("Abrir")').count() == 0)
     p2.click('#dlg button:has-text("Seguir en blanco")'); p2.wait_for_timeout(150)
     ok('«Seguir en blanco» cierra la ventana', p2.evaluate("document.getElementById('dlg').hidden") is True)
     ok('pestaña 2: no tocó el plano 1 guardado', ls(p1, K1) == saved1)
@@ -91,7 +92,7 @@ with sync_playwright() as p:
         if tab: pg.click('#dlg .arseg button[data-t=%s]' % tab); pg.wait_for_timeout(500)
     abrir(p2)
     txt = p2.evaluate("(document.getElementById('dlg').innerText)||''")
-    ok('Guardar y abrir (2): dice «Este es el plano 2»', 'Este es el plano 2' in txt, txt[:200])
+    ok('Guardar y abrir (2): sin aviso de plano compartido', 'comparte' not in txt, txt[:200])
     ok('Guardar y abrir (2): el campo del nombre trae el de esta pestaña', p2.evaluate("(document.querySelector('#dlg input.arobra')||{}).value") == 'Casa Dos B')
     # escribir el nombre aquí cambia el título de esta pestaña y no el de la otra
     p2.fill('#dlg input.arobra', 'Taller Norte'); p2.evaluate("document.querySelector('#dlg input.arobra').blur()"); p2.wait_for_timeout(200)
@@ -99,8 +100,8 @@ with sync_playwright() as p:
     ok('…y la pestaña 1 sigue con el suyo', title(p1) == 'Casa Uno B · Editor de plano eléctrico', title(p1))
     p2.click('#dlg .arseg button[data-t=a]'); p2.wait_for_timeout(500)
     txt = p2.evaluate("(document.getElementById('dlg').innerText)||''")
-    ok('Abrir (2): lista el plano 1 con su nombre y «Abierto en otra pestaña»', 'Planos en este aparato (2)' in txt and 'Plano 1 · Casa Uno B' in txt and 'Abierto en otra pestaña' in txt, txt[:500])
-    ok('Abrir (2): el plano abierto en otra pestaña no ofrece «Pasar a este plano» ni «Borrar», sí «Traer aquí» y su copia', p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Pasar a este plano")').count() == 0 and p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Borrar")').count() == 0 and p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Traer aquí")').count() == 1 and p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Copia")').count() == 1)
+    ok('Abrir (2): lista el plano 1 con su nombre y «Abierto en otra pestaña»', 'Abierto aquí' in txt and 'Plano 2' in txt and 'Guardados en este navegador (1)' in txt and 'Plano 1 · Casa Uno B' in txt and 'Abierto en otra pestaña' in txt, txt[:500])
+    ok('Abrir (2): el plano abierto en otra pestaña no ofrece «Abrir» ni «Borrar», sí «Traer aquí» y su copia', p2.locator('#dlg .vi.pl[data-n="1"] button:text-is("Abrir")').count() == 0 and p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Borrar")').count() == 0 and p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Traer aquí")').count() == 1 and p2.locator('#dlg .vi.pl[data-n="1"] button:has-text("Copia")').count() == 1)
     p2.evaluate("document.getElementById('dlg').hidden=true")
     abrir(p1)
     txt1 = p1.evaluate("(document.getElementById('dlg').innerText)||''")
@@ -132,21 +133,21 @@ with sync_playwright() as p:
     # ---------- 7b. «Otros planos de este aparato»: pasar a uno guardado y borrar
     abrir(p3, 'a')
     t3 = p3.evaluate("document.getElementById('dlg').innerText")
-    ok('Abrir (1): el plano 2 abierto en otra pestaña no ofrece «Pasar a este plano» ni «Borrar», sí «Traer aquí»', 'Plano 2 · Taller Norte' in t3 and p3.locator('#dlg .vi.pl[data-n="2"] button:has-text("Pasar a este plano")').count() == 0 and p3.locator('#dlg .vi.pl[data-n="2"] button:has-text("Borrar")').count() == 0 and p3.locator('#dlg .vi.pl[data-n="2"] button:has-text("Traer aquí")').count() == 1, t3[:300])
+    ok('Abrir (1): el plano 2 abierto en otra pestaña no ofrece «Abrir» ni «Borrar», sí «Traer aquí»', 'Plano 2 · Taller Norte' in t3 and p3.locator('#dlg .vi.pl[data-n="2"] button:text-is("Abrir")').count() == 0 and p3.locator('#dlg .vi.pl[data-n="2"] button:has-text("Borrar")').count() == 0 and p3.locator('#dlg .vi.pl[data-n="2"] button:has-text("Traer aquí")').count() == 1, t3[:300])
     p3.evaluate("document.getElementById('dlg').hidden=true")
     p2.close(); p2 = None; p3.wait_for_timeout(500)
     abrir(p3, 'a')
-    ok('al cerrar la pestaña 2, su plano queda «Guardado» con «Pasar a este plano» y «Borrar»', p3.locator('#dlg .vi.pl[data-n="2"] button:has-text("Pasar a este plano")').count() == 1 and p3.locator('#dlg .vi.pl[data-n="2"] button:has-text("Borrar")').count() == 1 and 'Guardado' in p3.inner_text('#dlg .vi.pl[data-n="2"]'), p3.inner_text('#dlg')[:300])
-    pick(p3, 2); p3.click('#dlg .vi.pl[data-n="2"] button:has-text("Pasar a este plano")'); p3.wait_for_timeout(1700)
+    ok('al cerrar la pestaña 2, su plano queda «Guardado» con «Abrir» y «Borrar»', p3.locator('#dlg .vi.pl[data-n="2"] button:text-is("Abrir")').count() == 1 and p3.locator('#dlg .vi.pl[data-n="2"] button:has-text("Borrar")').count() == 1 and 'Guardado' in p3.inner_text('#dlg .vi.pl[data-n="2"]'), p3.inner_text('#dlg')[:300])
+    pick(p3, 2); p3.click('#dlg .vi.pl[data-n="2"] button:text-is("Abrir")'); p3.wait_for_timeout(1700)
     s3b = slot(p3)
-    ok('«Pasar a este plano»: esta pestaña pasa al plano 2 y trae su plano', s3b['n'] == 2 and plan(p3)['cj']['ob'] == 'Taller Norte' and len(plan(p3)['walls']) == 1, (s3b, plan(p3).get('cj')))
+    ok('«Abrir»: esta pestaña pasa al plano 2 y trae su plano', s3b['n'] == 2 and plan(p3)['cj']['ob'] == 'Taller Norte' and len(plan(p3)['walls']) == 1, (s3b, plan(p3).get('cj')))
     ok('…y el título lo dice', title(p3) == 'Taller Norte · Editor de plano eléctrico (2)', title(p3))
     ok('…y el plano 1 quedó guardado como estaba', (json.loads(ls(p3, K1)).get('cj') or {}).get('ob') == 'Casa Uno B' and len(json.loads(ls(p3, K1))['walls']) == n_w1)
     abrir(p3, 'a')
     t3 = p3.evaluate("document.getElementById('dlg').innerText")
-    ok('ahora el plano 1 sale guardado: «Pasar a este plano» sí, «Borrar» no (el 1 no se borra)', 'Plano 1 · Casa Uno B' in t3 and p3.locator('#dlg .vi.pl[data-n="1"] button:has-text("Pasar a este plano")').count() == 1 and p3.locator('#dlg .vi.pl[data-n="1"] button:has-text("Borrar")').count() == 0, t3[:300])
-    pick(p3, 1); p3.click('#dlg .vi.pl[data-n="1"] button:has-text("Pasar a este plano")'); p3.wait_for_timeout(1700)
-    ok('«Pasar a este plano» de vuelta: otra vez el plano 1', slot(p3)['n'] == 1 and plan(p3)['cj']['ob'] == 'Casa Uno B' and len(plan(p3)['walls']) == n_w1, slot(p3))
+    ok('ahora el plano 1 sale guardado: «Abrir» sí, «Borrar» no (el 1 no se borra)', 'Plano 1 · Casa Uno B' in t3 and p3.locator('#dlg .vi.pl[data-n="1"] button:text-is("Abrir")').count() == 1 and p3.locator('#dlg .vi.pl[data-n="1"] button:has-text("Borrar")').count() == 0, t3[:300])
+    pick(p3, 1); p3.click('#dlg .vi.pl[data-n="1"] button:text-is("Abrir")'); p3.wait_for_timeout(1700)
+    ok('«Abrir» de vuelta: otra vez el plano 1', slot(p3)['n'] == 1 and plan(p3)['cj']['ob'] == 'Casa Uno B' and len(plan(p3)['walls']) == n_w1, slot(p3))
     # borrar un plano guardado de la casilla 4 (que nadie tiene abierta)
     pk = plan(p3); pk['cj'] = {'ob': 'Borrable'}
     p3.evaluate("j=>{localStorage.setItem('plano-editor-v1-p4', j);localStorage.setItem('plano-editor-v1-p4-at','5')}", json.dumps(pk))
@@ -187,17 +188,19 @@ with sync_playwright() as p:
     ok('…y otra vez con la tercera versión', p3.locator('#dlg .vi').count() == 3, p3.locator('#dlg .vi').count())
     p3.evaluate("document.getElementById('dlg').hidden=true"); p2.evaluate("document.getElementById('dlg').hidden=true")
 
-    # ---------- 9. hasta cuatro planos a la vez; el quinto comparte el último y avisa
-    p4, er4 = newtab(ctx); errs_all.append(er4)
-    p5, er5 = newtab(ctx); errs_all.append(er5)
-    s4 = slot(p4); s5 = slot(p5)
-    ok('la tercera pestaña abierta toma el plano 3', s4['n'] == 3 and s4['key'] == K1 + '-p3' and not s4['shared'], s4)
-    ok('la cuarta toma el plano 4', s5['n'] == 4 and s5['key'] == K1 + '-p4' and not s5['shared'], s5)
+    # ---------- 9. hasta nueve planos a la vez; el décimo comparte el último y avisa
+    extra = []
+    for k in range(7):
+        pk_, er_ = newtab(ctx, wait=700); errs_all.append(er_); extra.append(pk_)
+    ns = [slot(x)['n'] for x in extra]
+    ok('siete pestañas más toman los planos 3 a 9', ns == [3, 4, 5, 6, 7, 8, 9] and not any(slot(x)['shared'] for x in extra), ns)
     p6, er6 = newtab(ctx); errs_all.append(er6)
     s6 = slot(p6)
-    ok('la quinta comparte el plano 4 y lo sabe', s6['n'] == 4 and s6['shared'] is True, s6)
-    ok('…y avisa que ya hay 4 planos abiertos', 'comparte' in toast(p6) and '4' in toast(p6), toast(p6))
-    p6.close(); p5.close(); p4.close(); p2.wait_for_timeout(400)
+    ok('la décima comparte el plano 9 y lo sabe', s6['n'] == 9 and s6['shared'] is True, s6)
+    ok('…y avisa que ya hay 9 planos abiertos', 'comparte' in toast(p6) and '9' in toast(p6), toast(p6))
+    p6.close()
+    for x in extra: x.close()
+    p2.wait_for_timeout(400)
 
     # ---------- 10. una casilla libre se reutiliza: la más baja primero
     p7, er7 = newtab(ctx); errs_all.append(er7)
@@ -291,7 +294,7 @@ with sync_playwright() as p:
     c, erc = newtab(e4.ctx, wait=1600); errs_all.append(erc)
     dc = dlg_txt(c)
     ok('15: en la casilla 1 avisa que hay un plano guardado más reciente', slot(c)['n'] == 1 and 'Tienes un plano guardado más reciente' in dc and 'Plano 2 · Dos mas nuevo' in dc and 'Seguir con este' in dc, (slot(c), dc[:300]))
-    ok('15: …con «Pasar a este plano» para ese plano', c.locator('#dlg .vi.pl[data-n="2"] button:has-text("Pasar a este plano")').count() == 1)
+    ok('15: …con «Abrir» para ese plano', c.locator('#dlg .vi.pl[data-n="2"] button:text-is("Abrir")').count() == 1)
     c.click('#dlg button:has-text("Seguir con este")'); c.wait_for_timeout(150)
     ok('15: «Seguir con este» cierra la ventana y recuerda que ya se vio', c.evaluate("document.getElementById('dlg').hidden") is True and json.loads(ls(c, 'plano-editor-casilla-visto') or '{}').get('2') == a_at + 300000, ls(c, 'plano-editor-casilla-visto'))
     c.reload(); c.wait_for_timeout(1600)
@@ -299,8 +302,8 @@ with sync_playwright() as p:
     c.evaluate("t=>localStorage.setItem('plano-editor-v1-p2-at',t)", str(a_at + 400000))
     c.reload(); c.wait_for_timeout(1600)
     ok('15: si ese plano cambia, vuelve a preguntar', 'Tienes un plano guardado más reciente' in dlg_txt(c), dlg_txt(c)[:100])
-    pick(c, 2); c.locator('#dlg .vi.pl[data-n="2"] button:has-text("Pasar a este plano")').click(); c.wait_for_timeout(1800)
-    ok('15: «Pasar a este plano» desde la ventana: esta pestaña pasa a ese plano', slot(c)['n'] == 2 and plan(c)['cj']['ob'] == 'Dos mas nuevo', (slot(c), plan(c).get('cj')))
+    pick(c, 2); c.locator('#dlg .vi.pl[data-n="2"] button:text-is("Abrir")').click(); c.wait_for_timeout(1800)
+    ok('15: «Abrir» desde la ventana: esta pestaña pasa a ese plano', slot(c)['n'] == 2 and plan(c)['cj']['ob'] == 'Dos mas nuevo', (slot(c), plan(c).get('cj')))
 
     # ---------- 16. una copia apartada (plano que no se pudo abrir) se ve en la lista y se puede sacar o borrar
     c.evaluate("localStorage.setItem('plano-editor-v1-p3-danado','{\"raro\":1}')")

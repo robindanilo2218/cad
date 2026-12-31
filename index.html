@@ -356,20 +356,21 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg .vi b{display:block;font-size:15px;overflow-wrap:anywhere}
 #dlg .vi small{display:block;margin-top:2px;color:var(--mut);font-size:12.5px}
 #dlg .vi.este{border-color:#0f766e;background:#f0fdfa}
+#dlg .vi .arhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dlg .vi .arhd .vg{margin:0}
+#dlg .vi .arhd b{font-size:15px}
+#dlg .vi.este input.arobra{margin-top:8px}
+#dlg .vi .arft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#dlg .vi .arft small{flex:1;min-width:0;margin:0}
 #dlg .vi small.ok{color:#0f766e;font-weight:600}
 #dlg .vlado{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 #dlg .vlado .vl{font-size:12.5px;color:var(--mut)}
 #dlg .vi .acts{margin-top:8px}
-/* lista de planos («Mis planos»): el abierto aquí en verde, el elegido en azul con su puntito, y sus opciones debajo */
+/* lista de planos («Mis planos»): solo el abierto aquí va en verde; los demás enseñan «Abrir» y «Más opciones» */
 #dlg .vg{display:inline-block;margin:0 0 5px;padding:2px 10px;border-radius:11px;font-size:11.5px;font-weight:700;letter-spacing:.2px}
 #dlg .vg.ab{background:#0f766e;color:#fff}
 #dlg .vi.pl .vh{display:flex;gap:10px;align-items:flex-start;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#dlg .vi.pl .vh:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:8px}
-#dlg .vi.pl .vp{flex:none;position:relative;box-sizing:border-box;width:20px;height:20px;margin-top:1px;border:2px solid #9aa4bd;border-radius:50%;background:#fff}
 #dlg .vi.pl .vt{flex:1;min-width:0}
-#dlg .vi.pl.sel{border-color:var(--ink);background:#f1f3ff;box-shadow:0 0 0 2px rgba(31,47,194,.16)}
-#dlg .vi.pl.sel .vp{border-color:var(--ink)}
-#dlg .vi.pl.sel .vp:after{content:"";position:absolute;left:3px;top:3px;right:3px;bottom:3px;border-radius:50%;background:var(--ink)}
 #dlg .vi small.ot{color:#b45309;font-weight:600}
 #dlg .vx{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(31,47,194,.4)}
 #dlg .vx .vq{margin:0 0 8px;font-size:13.5px;font-weight:700;color:var(--text)}
@@ -1299,7 +1300,7 @@ function tagTx(g,x,y,s,anchor){tx(g,x,y,s,{size:11.5,fill:RED,op:.9,anchor:ancho
 /* ================= MODELO: estado, geometría, operaciones, historial ================= */
 var S=null;                 // estado del plano (todo lo que se guarda)
 var KEY="plano-editor-v1";
-var PKEY=KEY,SLOT=1,SLOT_SHARED=false,SLOT_MAX=4,SLOT_LOST=false,SLOT_NUEVO=false;   // dónde se guarda el plano de esta pestaña: la primera usa KEY; las demás, KEY-p2, -p3, -p4 (ver pestanas.js)
+var PKEY=KEY,SLOT=1,SLOT_SHARED=false,SLOT_MAX=9,SLOT_LOST=false,SLOT_NUEVO=false;   // dónde se guarda el plano de esta pestaña: el primero usa KEY; los demás, KEY-p2 … -p9 (ver pestanas.js)
 var hist=[],hi=0;
 var onChange=function(){};
 
@@ -12116,11 +12117,11 @@ function showTab(which){
   if(listOn)refreshList();else{applyView();render()}
 }
 function closeMenu(){$("menu").hidden=true}
-var resetArmed=false,blankArmed=false;
+var resetArmed=false;
 function openMenu(){
   var m=$("menu");
   if(!m.hidden){m.hidden=true;return}
-  m.textContent="";resetArmed=false;blankArmed=false;
+  m.textContent="";resetArmed=false;
   function item(txt,fn,keep,tk){var b=h("button",{type:"button",text:txt});if(tk&&tkSuf(tk))b.title=txt+tkSuf(tk);b.addEventListener("click",function(){if(!keep)closeMenu();fn(b)});m.appendChild(b);return b}
   item("Buscar una función…",function(){openBuscar()},0,"buscar");
   item("Guardar y abrir…",function(){openArchivo()},0,"guardar");
@@ -12158,10 +12159,7 @@ function openMenu(){
   item("Versiones guardadas…",function(){openVersions()});
   item("Abrir plano de un archivo (.json)",function(){pickPlanFile()});
   item("Copia del plano (.json)",function(){openBackup()});
-  item("Plano en blanco",function(b){
-    if(!blankArmed){blankArmed=true;b.textContent="Toca otra vez para confirmar";b.style.color="#b3141f";return}
-    closeMenu();newBlankPlan();
-  },true);
+  item("Plano nuevo en blanco",function(){planoNuevo()});
   item("Volver al plano de ejemplo",function(b){
     if(!resetArmed){resetArmed=true;b.textContent="Toca otra vez para confirmar";b.style.color="#b3141f";return}
     closeMenu();replacePlan(planoEjemplo(),"Plano de ejemplo restaurado");
@@ -12210,7 +12208,7 @@ function openHelp(){
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
-    li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir»: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo con un plano en blanco o el de ejemplo. Tu plano ya se guarda solo; esto es para sacar copias y volver a versiones."),
+    li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir» (es la misma ventana que «Mis planos») tiene cada cosa en su apartado: «Abierto ahora» (en verde, con su nombre), «Nuevo desde cero» (en blanco o con el ejemplo), «Guardados en este navegador», «Desde un archivo (.json)» y «Versiones guardadas». Un plano nuevo o de archivo se abre aparte y el que tenías queda guardado; abrir una versión sí reemplaza el abierto."),
     li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece y Mayús + U (o Mayús + E) los que no llevan despiece, como cama, sofá, closet o refri (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» (o en ⋯ › «Teclas del ordenador…») ves todas, y al dejar el cursor sobre un botón sale una burbuja con su tecla."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
@@ -12223,13 +12221,13 @@ function openHelp(){
     li("Calibrar, ángulo y cotas: ","con una pared elegida, «Calibrar» te deja escribir cuánto mide en la realidad: o se estira el dibujo entero hasta esa medida (la hoja puede crecer) o solo cambia la escala y los números, como elijas en «Al calibrar». En «Ajustar» está la fila «Ángulo»: «Enderezar» la deja en el ángulo recto más cercano, «⊥ a la vecina» la pone perpendicular a otra y «Gira desde el 1/2» elige desde qué punta gira. Una cota se mide de eje a eje, por fuera o por dentro de las paredes; si sabes el grueso real, escríbelo en «Grueso de pared»."),
     li("Capas: ","el botón «Capas» (arriba a la derecha del plano; con la barra mínima, en la píldora de arriba, junto a Hojas) bloquea u oculta textos, medidas, ventanas, paredes, símbolos o las líneas del recorrido de tubería mientras editas, para no tocarlos sin querer. Cada grupo con nombre sale ahí también como una capa propia (por ejemplo «Cocina»): lo ocultas o lo bloqueas igual. El PDF y la lista siempre salen completos."),
     li("Versiones: ","en el menú, «Versiones guardadas» guarda el plano con un nombre y lo abre después. Todo se guarda solo."),
-    li("Machotes: ","en el menú, «Machotes y cuartos». Ahí está «Armar un cuarto» (mira el punto de abajo). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras; si elegiste todas las paredes de un cuarto, también se guardan su nombre y sus muebles. «Plano en blanco» (en el menú) empieza de cero."),
+    li("Machotes: ","en el menú, «Machotes y cuartos». Ahí está «Armar un cuarto» (mira el punto de abajo). Lo que elijas con «Varias» (o todo el plano, si no eliges nada) lo guardas con un nombre y después lo pones en cualquier plano, las veces que quieras; si elegiste todas las paredes de un cuarto, también se guardan su nombre y sus muebles. «Plano nuevo en blanco» (en el menú, o en Guardar y abrir › Abrir) empieza otro sin tocar el que tienes."),
     li("Símbolos y muebles propios: ","menú ⋯ › «Diseñar símbolos y muebles…». Con «＋ Nuevo» dibujas un símbolo (formas sobre una cuadrícula, con lupa) o un mueble con sus medidas reales, lo guardas en tu biblioteca y sale en «Más» para ponerlo en el plano; «Exportar» e «Importar» pasan un símbolo o toda la colección en un archivo .json. Un mueble puede llevar despiece: cada pieza con su medida, material y canto, y los herrajes (bisagras, correderas…). «Despiece de los muebles del plano» saca la lista de piezas para cortar, numeradas, por mueble o todo junto, y el CSV para Excel; «Ver cómo se cortan» dibuja cada lámina con las piezas, el canto, los sobrantes y los cortes de sierra, y «Para el optimizador» copia la lista en milímetros para teclearla en un optimizador de cortes en línea. «Guía de estándares» trae las medidas, cantos y reglas de armado más usadas. En «Más» › «Gradas y muebles» › «Muebles con despiece» hay 15 módulos ya armados (gabinetes, torre de horno, ropero, cajonera, escritorio, mueble de TV, de baño…), con botones de ancho y «Fila de módulos…» para poner varios pegados de una vez."),
     li("Tubería de agua y drenaje: ","en «Más» (se llama «Tubo» mientras la usas) elige agua fría, agua caliente, drenaje (WC y aguas grises), drenaje pluvial o ventilación, escoge el diámetro y arrastra de punta a punta. Se pega a las puntas de otros tubos, a las esquinas y a los símbolos de agua (cisterna, caja de registro, bajante…); si empiezas en medio de otro tubo del mismo tipo, sale una derivación. Los drenajes llevan pendiente (1 a 4 %) y una flecha hacia donde corre el agua. Toca un tubo para cambiar su tipo, diámetro o largo, invertirlo, duplicarlo o borrarlo. Cada tipo se oculta por separado en «Capas», y en la lista salen los metros, codos y tees; también en el PDF y en el DXF. «Metros de tubería…» resume todo por diámetro."),
     li("Acometida y cargas: ","en la Lista, pestaña «Cargas», están la carga de cada circuito, su caída de tensión y la acometida. Pon el símbolo «Medidor» (en «Más») donde va el medidor principal; escribe en «Cargas» (o en la barra del medidor) cuántos metros hay del transformador de la calle al medidor y si el cable es de cobre o aluminio. Sale el cable que aguanta la pastilla principal sin pasar del 2 % de caída, el tubo del medidor al tablero y la caída total hasta la toma más lejana (lo recomendado es no pasar del 5 %). También va al PDF y a la lista de materiales."),
     li("Terreno (linderos): ","Obra civil › «Terreno» (o menú ⋯ › «Terreno (linderos)…»). Escribe el frente y el fondo y se dibuja el lote con línea de punto y raya, el largo de cada lado, su nombre y el área (con las varas² si usas metros). Tócalo por su línea o su nombre para arrastrar las esquinas, o el «+» del medio de un lado para agregar una esquina. En «Esquinas y lados…» escribes a cuánto está cada esquina del 0,0 de la hoja (con signo menos si queda antes del papel) y el largo y el ángulo de cada lado. Puede ser más grande que la hoja: lo que sale del papel se ve con una hoja más grande o a otra escala, y «Que quepa todo» pone la hoja a la escala redonda más grande en la que entran el terreno y el dibujo (las medidas no cambian). Tiene su capa «Terreno», sale en el PDF, en Medidas para CAD y en el DXF (capa TERRENO)."),
     li("¿Cabe el tablero?: ","elige el tablero y escribe el ancho, el alto y el fondo de su caja (página «Cabe» o botón «¿Cabe?»). Te dice si cabe en la pared (el hueco libre entre esquinas, puertas y ventanas), bajo el techo, con el interruptor más alto a 2.0 m o menos (NEC 240.24) y con el espacio libre de 0.9 × 0.76 m al frente (NEC 110.26). En el plano, el tablero elegido muestra lo que ocupa en la pared (verde si cabe, rojo si no) y el espacio de trabajo con línea punteada. «Acomodar» lo corre por la pared hasta donde quepa."),
-    li("Dos planos a la vez: ","abre la página en otra pestaña (o ventana) del navegador y esa pestaña trabaja su propio plano, guardado aparte: lo que hagas en una no cambia la otra. La primera pestaña es el plano 1; las demás empiezan en blanco (plano 2, 3 y 4) y se acuerdan de lo suyo al cerrarlas. El nombre del proyecto (Guardar y abrir) sale en la pestaña del navegador. Las versiones, los machotes y los precios sí son comunes a todos los planos. La nube guarda solo el plano 1. «Mis planos» (la ficha de arriba o el botón Plano N de la barra) lista los de este aparato: el que dice «Abierto aquí» es el de esta pestaña; toca otro para elegirlo y verás qué puedes hacer: «Pasar a este plano» cambia esta pestaña a él (el de ahora queda guardado), «Abrir en otra pestaña» deja abiertos los dos, y «Ver al lado» solo muestra sus hojas junto a las de este plano."),
+    li("Varios planos: ","en este aparato caben hasta nueve. Un plano nuevo (en blanco, de ejemplo o de un archivo) no pisa el que tienes: queda cada uno por su lado y la app vuelve a abrir el último que usaste. «Mis planos» (la ficha de arriba o el botón Plano N de la barra) los lista: «Abrir» cambia a ese (el de ahora queda guardado); en «Más opciones» están «Abrir en otra pestaña» (quedan los dos abiertos), «Ver al lado» (solo muestra sus hojas junto a las de este plano), su copia y borrar. La nube guarda solo el plano 1: de los otros saca su copia (.json). Las versiones, los machotes y los precios son comunes a todos."),
     li("Hojas: ","la tira de arriba del plano tiene una hoja por nivel (Nivel 1, Nivel 2…). Toca una para verla, «+» para agregar otra y la hoja abierta para cambiarle el nombre, copiarla, moverla, borrarla, elegir su escala o el tamaño del papel (carta, doble carta, grande…); cada hoja tiene su propia escala. La Lista y el PDF suman todas las hojas, y los números de las tomas y luces siguen de una hoja a la otra."),
     li("Machote con IA: ","menú ⋯ › «Machote con IA». Copia las instrucciones, pégalas en tu chat con la IA junto con la foto del plano y pega aquí el JSON que te devuelva. Cada cuarto puede traer su nombre, medidas, techo, sus puertas y ventanas por pared (con ancho, alto, antepecho, hacia dónde abre y bisagra) y dónde va su nombre; también muebles (sueltos o en fila contra una pared; los módulos como gabinetes, cajoneras, clósets, camas, mesas y la cocina en L vienen con su despiece, su material y sus parámetros), gradas, símbolos con sus datos (altura, motores, tablero), tuberías, terreno, acometida y varios niveles. Las instrucciones que copias ya traen la lista de módulos y de materiales con un ejemplo, para que la IA arme el JSON igual. Se abre como plano nuevo y puedes tocar Deshacer. «Probar con el ejemplo» te enseña el formato."),
     li("Que la IA cambie o revise tu plano: ","en la misma pantalla, «Tu plano → la IA»: escribe lo que quieres y toca «Descargar archivo» o «Compartir». Adjunta el .json en tu chat y escribe «Sigue las instrucciones del archivo». Pega (o abre) lo que te responda: primero ves lo que se agrega, cambia y borra; «Aplicar cambios» lo pone y «Deshacer» lo quita. La app no usa IA ni internet."),
@@ -12301,7 +12299,7 @@ function openBackup(){
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){say(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
+    d.hidden=true;abrirAparte(st,"archivo");
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){
@@ -12325,7 +12323,7 @@ function openBackup(){
     h("div",{class:"acts l"},[bFile]),
     inp,
     h("div",{class:"acts l"},[bLoad]),
-    h("p",{class:"fine",text:"Al abrir una copia se reemplaza el plano de ahora. Si te equivocas, toca Deshacer."}),
+    h("p",{class:"fine",text:"La copia se abre aparte: el plano de ahora queda guardado en este navegador."}),
     msg,
     h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])
   ]));
@@ -12345,7 +12343,7 @@ function pickPlanFile(){
       rd.onload=function(){
         var st=parsePlanText(String(rd.result));
         if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
-        replacePlan(st,"Plano abierto");bkHecha();
+        abrirAparte(st,"archivo");
       };
       rd.onerror=function(){toast("No se pudo leer el archivo.")};
       rd.readAsText(f);
@@ -15656,8 +15654,8 @@ function mcNewPlan(it){
   var st=blankState();if(f.ppm>0)st.ppm=f.ppm;
   var prev=S,out;S=st;syncSheet();
   try{out=mcPlace(f,{cx:PW/2,cy:PH/2-40})}finally{S=prev;syncSheet()}
-  replacePlan(st,"Plano nuevo con «"+it.name+"»","todo");
-  selectMulti(out,true);
+  if(slotAquiMismo()){replacePlan(st,"Plano nuevo con «"+it.name+"»","todo");selectMulti(out,true)}
+  else slotNuevo(st,"machote");                                  // con algo dibujado: se abre aparte y el de ahora queda guardado
   return true;
 }
 
@@ -15847,8 +15845,8 @@ function openMachotes(o){
   mcRedraw=drawList;
   var blank=[
     h("div",{class:"sec",text:"Empezar de cero"}),
-    h("div",{class:"acts l"},[armBtn("Plano en blanco","","Toca otra vez para confirmar",function(){close();newBlankPlan()},"Empezar un plano en blanco")]),
-    h("p",{class:"fine",text:"Se reemplaza el plano de ahora, pero antes se guarda en «Respaldo automático» (Versiones guardadas). También puedes tocar Deshacer."})
+    h("div",{class:"acts l"},[mkBtn("Plano nuevo en blanco","",function(){close();planoNuevo()},"Empezar un plano en blanco, aparte del que tienes abierto")]),
+    h("p",{class:"fine",text:"Se abre aparte: el plano de ahora queda guardado (lo encuentras en «Mis planos»)."})
   ];
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Machotes y cuartos"}),
@@ -16067,7 +16065,7 @@ function renderHojas(){
   if(slotCuenta()>1){
     var ot=h("button",{type:"button",class:"ht oa",text:"+ Otro plano"});
     ot.setAttribute("aria-label","Ver al lado una hoja de otro plano de este aparato");
-    ot.addEventListener("click",openPlanos);
+    ot.addEventListener("click",function(){openPlanos(true)});
     bar.appendChild(ot);
   }
   if(hv.length>1){
@@ -16162,6 +16160,9 @@ function openHojas(note,bad){
     h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
     h("div",{class:"vrow"},[nameIn]),
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
+    h("div",{class:"sec",text:"Otro plano (un archivo aparte)"}),
+    h("div",{class:"acts l"},[mkBtn("Plano nuevo en blanco","",function(){close();planoNuevo()}),mkBtn("Mis planos","",function(){openPlanos()})]),
+    h("p",{class:"fine",text:"Una hoja es otro nivel de este plano. Un plano nuevo es otro archivo: este queda guardado."}),
     h("div",{class:"sec",text:"Papel de esta hoja"})].concat(paperKids(function(){openHojas()}),[
     h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."}),
     h("div",{class:"sec",text:"Escala de esta hoja"}),
@@ -25184,7 +25185,7 @@ function dkHoja(){
   if(s&&s.getAttribute("data-n")!==String(n)){s.innerHTML=dkHojaIc(n);s.setAttribute("data-n",String(n))}
   b.setAttribute("aria-label","Hojas del plano: estás en la hoja "+n+" de "+tt);
 }
-/* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja el 2, 3 o 4 (con un solo plano la barra es la de siempre); abre «Mis planos» */
+/* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja otro que no es el 1 (con un solo plano la barra es la de siempre); abre «Mis planos» */
 function dkPlan(){
   var tp=DKEL&&DKEL.top,b=$("dtP");if(!tp)return;
   var n=slotCuenta(),show=(n>1||SLOT>1)&&window.innerWidth>=350,ob=(S&&S.cj&&S.cj.ob)||"",g;
@@ -26446,9 +26447,11 @@ function vpPrint(say){
    «Plano en blanco» y «Volver al plano de ejemplo», casi todo en el menú largo ⋯. Con la barra mínima es un solo botón
    (arriba a la derecha) y una sola ventana con dos pestañas:
    · Guardar: una versión con nombre, el archivo .json (o su texto), el PDF (vista previa e imprimir) y compartir.
-   · Abrir: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo (plano en blanco o de ejemplo).
+   · Abrir (también es «Mis planos»): cada cosa en su apartado, para no confundir lo abierto con lo que se puede abrir:
+     lo abierto ahora · uno nuevo desde cero · los guardados en este navegador · un archivo .json · las versiones.
+     Un plano nuevo o de archivo no pisa el abierto (ver abrirAparte en pestanas.js); abrir una versión sí lo reemplaza.
    Usa lo que ya había (versiones, copia, vista previa, compartir): aquí solo se juntan. */
-var AR={tab:"g",inp:null};
+var AR={tab:"g",inp:null,mirar:false};
 /* el nombre del proyecto es el «Obra» del cajetín: el mismo dato en los dos lados. Se guarda al terminar de escribir (o al guardar el archivo) */
 function arObra(v){
   v=String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,60);
@@ -26532,13 +26535,31 @@ function arPaintG(box){
   box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, la lista o una copia por WhatsApp, correo…"}));
   box.appendChild(h("div",{class:"acts l"},[mkBtn("Cotización…","",function(){openCotizar()}),mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
 }
+/* el plano abierto: la única tarjeta en verde. Su nombre se cambia aquí mismo (es la «Obra» del cajetín) */
+function arAhora(){
+  var r=slotResumen(S),det=[r.pg===1?"1 pared":r.pg+" paredes",r.sy===1?"1 símbolo":r.sy+" símbolos"];
+  if(r.hj>1)det.push(r.hj+" hojas");
+  var pm=h("p",{class:"msg mm"}),pie=h("div",{class:"arft"},[h("small",{text:det.join(" · ")})]),
+      nom=h("input",{type:"text",maxlength:"60",class:"arobra",placeholder:"Ponle nombre (ej. Casa Pérez)","aria-label":"Nombre del plano abierto",autocomplete:"off"}),
+      c=h("div",{class:"vi este","data-n":String(SLOT)},[h("div",{class:"arhd"},[h("span",{class:"vg ab",text:"● Abierto aquí"}),h("b",{text:"Plano "+SLOT})]),nom,pie,pm]);
+  function say(t,bad){pm.textContent=t||"";pm.className="msg mm"+(bad?" bad":"")}
+  nom.value=(S.cj&&S.cj.ob)||"";
+  nom.addEventListener("change",function(){arObra(nom.value)});
+  nom.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();nom.blur()}});
+  pie.appendChild(mkBtn("Copia (.json)","",function(){
+    arObra(nom.value);
+    if(DL)saveFile(copiaNombre("json"),planEnvelope(),say,"Copia guardada.").then(function(ok){if(ok)bkHecha()});
+    else slotCopiaTexto(planEnvelope(),copiaNombre("json"),c);
+  }));
+  return c;
+}
 function arPaintA(box){
-  var d=$("dlg"),list=h("div",{class:"vlist"}),
+  var d=$("dlg"),list=h("div",{class:"vlist"}),hayLocks=!!(navigator.locks&&typeof navigator.locks.request==="function"),
       inp=h("textarea",{class:"sm",placeholder:"Pega aquí el texto de la copia","aria-label":"Pegar texto de la copia"});
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
+    d.hidden=true;abrirAparte(st,"archivo");
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){
@@ -26563,26 +26584,36 @@ function arPaintA(box){
     }
     return c;
   }
+  var vsum=h("summary",{}),vers=h("details",{class:"ardet arver"},[vsum,
+        h("p",{class:"fine",text:"Para volver atrás. Abrir una versión sí reemplaza el plano abierto: antes queda en «Respaldo automático» y puedes tocar Deshacer."}),list]);
   function draw(){
     list.textContent="";
     var named=vNamed().sort(function(a,b){return b.at-a.at}),au=vFind("auto");
-    if(!named.length)list.appendChild(h("p",{class:"fine",text:"Todavía no hay versiones guardadas. Se guardan en la pestaña «Guardar»."}));
+    vsum.textContent="Versiones guardadas"+(named.length?" ("+named.length+")":"");
+    if(!named.length)list.appendChild(h("p",{class:"fine",text:"Todavía no hay versiones con nombre. Se guardan en la pestaña «Guardar»."}));
     named.forEach(function(it){list.appendChild(card(it))});
     if(au){list.appendChild(h("div",{class:"sec",text:"Respaldo automático"}));list.appendChild(card(au))}
   }
   vDlgOpen=true;vRedraw=draw;
-  box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
-  box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
-  var otros=h("div",{});box.appendChild(otros);slotLista(otros,{todos:true,ver:true});        // los planos de este aparato (una pestaña por plano), con el de ahora marcado
-  box.appendChild(h("div",{class:"sec",text:"Versiones guardadas"}));
-  box.appendChild(list);draw();
-  var det=h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]);
-  box.appendChild(det);
-  box.appendChild(h("div",{class:"sec",text:"Empezar de nuevo"}));
+  /* 1. lo que está abierto */
+  box.appendChild(h("div",{class:"sec",text:"Abierto ahora"}));
+  box.appendChild(arAhora());
+  /* 2. uno nuevo */
+  box.appendChild(h("div",{class:"sec",text:"Nuevo desde cero"}));
   box.appendChild(h("div",{class:"acts l"},[
-    arConfirm("Plano en blanco",function(){newBlankPlan()}),
-    arConfirm("Plano de ejemplo",function(){replacePlan(planoEjemplo(),"Plano de ejemplo restaurado")})]));
-  box.appendChild(h("p",{class:"fine",text:"Al abrir algo se reemplaza el plano de ahora, pero antes se guarda en «Respaldo automático». También puedes tocar Deshacer."}));
+    mkBtn("+ Plano en blanco","on",function(){d.hidden=true;planoNuevo()}),
+    mkBtn("Con el ejemplo","",function(){d.hidden=true;abrirAparte(planoEjemplo(),"ejemplo")},"Abrir el plano de ejemplo")
+  ]));
+  box.appendChild(h("p",{class:"fine",text:hayLocks?"Se abre aparte: el que tienes abierto queda guardado tal como está.":"Reemplaza el plano de ahora (antes queda en «Respaldo automático»)."}));
+  /* 3. los guardados en este navegador */
+  var otros=h("div",{id:"planosList"});box.appendChild(otros);slotLista(otros,{ver:true,siempre:true,primero:AR.mirar});AR.mirar=false;
+  /* 4. desde un archivo */
+  box.appendChild(h("div",{class:"sec",text:"Desde un archivo (.json)"}));
+  box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
+  box.appendChild(h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]));
+  /* 5. volver atrás */
+  box.appendChild(vers);draw();
+  vers.open=vNamed().length>0;
 }
 function openArchivo(tab){
   if(tab==="g"||tab==="a")AR.tab=tab;
@@ -26599,13 +26630,12 @@ function openArchivo(tab){
     if(AR.tab==="g")arPaintG(body);else arPaintA(body);
     body.appendChild(h("p",{class:"msg",id:"arMsg"}));
   }
-  /* cada pestaña del navegador trabaja con su plano: se dice cuál es este y qué otros hay guardados en el aparato */
   var pest=h("p",{class:"fine"});
-  pest.hidden=SLOT<2;
-  if(SLOT>1)pest.textContent=SLOT_SHARED?"Ojo: ya hay "+SLOT_MAX+" planos abiertos, así que este comparte el plano "+SLOT+" con otra pestaña.":"Este es el plano "+SLOT+": esta pestaña trabaja aparte de las demás. Los otros planos de este aparato están en «Abrir».";
+  pest.hidden=!SLOT_SHARED;
+  if(SLOT_SHARED)pest.textContent="Ojo: ya hay "+SLOT_MAX+" planos abiertos, así que este comparte el plano "+SLOT+" con otra pestaña.";
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Guardar y abrir"}),
-    h("p",{class:"fine",text:"Tu plano ya se guarda solo, en este aparato"+(dbReady?" y en la nube":"")+". Aquí sacas una copia, guardas una versión, abres otra o lo mandas."}),
+    h("p",{class:"fine",text:"Tu plano ya se guarda solo, en este aparato"+(dbReady&&SLOT===1?" y en la nube":"")+"."}),
     pest,
     seg,body,
     h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])
@@ -27270,24 +27300,34 @@ var CASA_EJEMPLO="{\"v\":1,\"seq\":467,\"ppm\":110,\"nodes\":{\"n1\":{\"x\":211.
 
 /* ================= UNA PESTAÑA, UN PLANO =================
    Cada pestaña (o ventana) del navegador trabaja con su propio plano, para poder tener dos planos abiertos a la vez sin que se pisen.
-   La primera pestaña usa el plano de siempre (plano-editor-v1). Las demás toman el plano 2, 3 o 4, que se guarda aparte.
-   Cada pestaña se queda con una «casilla» (Web Locks) mientras está abierta; al cerrarla se libera sola, y el plano de esa casilla
-   queda guardado para la próxima pestaña que la tome. Recargar la pestaña le devuelve su misma casilla (si ese plano tiene algo guardado).
+   En el aparato se guardan hasta nueve: el primero en el de siempre (plano-editor-v1, el único que va a la nube) y los demás aparte (-p2 … -p9).
+   Cada pestaña se queda con una «casilla» (Web Locks) mientras está abierta; al cerrarla se libera sola. Recargar la pestaña le devuelve
+   su misma casilla; una pestaña nueva (o la app recién abierta) toma el último plano en el que se trabajó, y si ya está abierto, el siguiente libre.
    Sin Web Locks (navegadores viejos) todo sigue como antes: un solo plano para todas las pestañas.
    Lo que sirve para todos los planos (versiones, machotes, precios) sigue siendo común y las pestañas se avisan entre sí.
-   Si una pestaña vieja (o una ventana que la app dejó dormida) sigue con la casilla de tu plano, la pestaña nueva cae en otra casilla, en blanco.
-   Para que el plano de antes no se pierda de vista:
+   Un plano nuevo (en blanco, de ejemplo o de un archivo) no pisa el que está abierto: va a una casilla libre y el de antes queda guardado.
+   Solo si el abierto no tiene nada de la persona (el ejemplo sin tocar, o uno en blanco) se usa ahí mismo.
+   Para que un plano no se pierda de vista:
      · al abrir en blanco (o con un plano guardado más reciente en otra casilla) se pregunta cuál abrir;
      · «Traer aquí» toma un plano aunque figure «abierto en otra pestaña»: esa pestaña deja de guardarlo y lo avisa;
      · «Copia (.json)» saca el archivo de cualquier plano guardado en el aparato, esté abierto o no;
-     · en «Mis planos» el de esta pestaña dice «Abierto aquí»; los demás se eligen con un toque y cada opción dice qué pasa con el de ahora:
-       «Pasar a este plano» (esta pestaña cambia; el de ahora queda guardado y, ya cargado, lo dice), «Abrir en otra pestaña» (quedan los dos abiertos:
-       la pestaña nueva lleva ?plano=n) y «Ver al lado» (solo mirar sus hojas);
-   Para ver cuántos planos hay y de cuál son las hojas que tienes enfrente: la tira de hojas empieza con «Plano N · nombre» (con la cuenta de planos),
-   la barra mínima lleva el mismo botón, y los dos abren «Mis planos» (todos los planos de este aparato, el de ahora marcado).
-   Desde ahí, de cualquier otro plano se pueden fijar hojas para verlas al lado de las de este, solo para mirar (ver mosaico.js). */
-var SLOT_LOCK="plano-editor-casilla-",SLOT_SS="plano-editor-casilla",SLOT_VISTO="plano-editor-casilla-visto";
+     · en «Guardar y abrir › Abrir» (que es «Mis planos») cada cosa va en su apartado: el que está abierto (el único en verde), uno nuevo,
+       los guardados en este navegador (con «Abrir»; en «Más opciones»: «Abrir en otra pestaña», «Ver al lado», copia y borrar), un archivo
+       .json y las versiones.
+   Para ver cuántos planos hay y de cuál son las hojas que tienes enfrente: la tira de hojas empieza con «Plano N · nombre» (con la cuenta de planos)
+   y la barra mínima lleva el mismo botón; los dos abren esa pestaña.
+   De cualquier otro plano se pueden fijar hojas para verlas al lado de las de este, solo para mirar (ver mosaico.js). */
+var SLOT_LOCK="plano-editor-casilla-",SLOT_SS="plano-editor-casilla",SLOT_VISTO="plano-editor-casilla-visto",SLOT_ULT="plano-editor-casilla-ultima";
 function slotKeyOf(n){return n>1?KEY+"-p"+n:KEY}
+function slotHay(n){try{return!!localStorage.getItem(slotKeyOf(n))}catch(_){return false}}
+function slotRecordar(n){try{localStorage.setItem(SLOT_ULT,String(n))}catch(_){}}
+/* no quedó sitio en el aparato para guardar: se dice (a lo más una vez por minuto), porque si no el trabajo se perdería sin aviso */
+var SLOT_LLENO_T=0;
+function slotSinEspacio(e){
+  if(!e||!(e.name==="QuotaExceededError"||e.name==="NS_ERROR_DOM_QUOTA_REACHED"||e.code===22)||Date.now()-SLOT_LLENO_T<60000)return;
+  SLOT_LLENO_T=Date.now();
+  setTimeout(function(){toast("No queda espacio en este aparato: el plano no se está guardando. Saca su copia (.json) y borra planos que ya no uses.","Mis planos",openPlanos)},0);
+}
 /* ¿esta pestaña puede quedarse con la casilla n? cb(true, soltar) sí · cb(false) ya la tiene otra pestaña · cb(null) el navegador no deja usar casillas.
    Si otra pestaña se la lleva después (Web Locks «steal»), esta se entera y deja de guardar (slotPerdida) */
 function slotTry(n,cb){
@@ -27300,20 +27340,25 @@ function slotTry(n,cb){
     }).catch(function(){if(got&&n===SLOT)slotPerdida();else fin(null)});
   }catch(_){fin(null)}
 }
-/* elige la casilla de esta pestaña y llama a go(). Primero la que ya tenía (si se recargó), y si no la primera que esté libre.
-   Una casilla sin plano guardado no se «recuerda» (una pestaña en blanco que se recarga vuelve a empezar por la 1).
+/* elige la casilla de esta pestaña y llama a go(). Primero la que ya tenía (si se recargó), si no la del último plano usado,
+   y si no la primera que esté libre. Una casilla sin plano guardado no se «recuerda» (una pestaña en blanco que se recarga vuelve a empezar por la 1).
    Si el navegador no contesta (algunos visores raros), a los 2.5 s se arranca como siempre: un solo plano */
 function slotPick(go){
   var L=navigator.locks,ran=false,wd=0;
   function run(){if(ran)return;ran=true;clearTimeout(wd);go()}
   if(!(L&&typeof L.request==="function")){run();return}
   wd=setTimeout(run,2500);
-  var pref=0,qn=0;try{pref=Number(sessionStorage.getItem(SLOT_SS))||0}catch(_){}
+  var pref=0,qn=0,propia=false,u=0;try{pref=Number(sessionStorage.getItem(SLOT_SS))||0}catch(_){}
   /* «Abrir en otra pestaña» manda el plano en la dirección (?plano=n): vale más que lo que recuerde la pestaña */
   try{var mq=/[?&]plano=(\d)(?:&|$)/.exec(location.search||"");if(mq)qn=Number(mq[1])||0}catch(_){}
   if(qn>=1&&qn<=SLOT_MAX)pref=qn;
   if(!(pref>=1&&pref<=SLOT_MAX))pref=0;
-  if(pref>1){var tiene=false;try{tiene=!!localStorage.getItem(slotKeyOf(pref))}catch(_){}if(!tiene)pref=0}
+  if(pref>1&&!slotHay(pref))pref=0;
+  propia=pref>0;
+  if(!propia){
+    try{u=Number(localStorage.getItem(SLOT_ULT))||0}catch(_){}
+    if(u>1&&u<=SLOT_MAX&&slotHay(u))pref=u;
+  }
   var order=[],i,k=0,tries=0;
   if(pref)order.push(pref);
   for(i=1;i<=SLOT_MAX;i++)if(i!==pref)order.push(i);
@@ -27321,6 +27366,7 @@ function slotPick(go){
     if(ran){if(rel)rel();return}                                // ya arrancó sin casilla: no se queda con una que no usa
     SLOT=n;PKEY=slotKeyOf(n);SLOT_SHARED=!!shared;
     try{sessionStorage.setItem(SLOT_SS,String(n))}catch(_){}
+    if(!shared)slotRecordar(n);
     try{if(qn&&history.replaceState)history.replaceState(null,"",location.pathname+(location.hash||""))}catch(_){}      // la dirección vuelve a ser la de siempre: recargar sigue con la casilla de esta pestaña
     run();
   }
@@ -27332,7 +27378,7 @@ function slotPick(go){
       if(r===true){fin(n,false,rel);return}
       if(r===null){run();return}                                  // el navegador no deja: como siempre
       /* al recargar, la casilla de antes puede tardar unos instantes en soltarse */
-      if(k===0&&pref&&tries<4){tries++;setTimeout(next,120);return}
+      if(k===0&&propia&&tries<4){tries++;setTimeout(next,120);return}
       k++;next();
     });
   }
@@ -27397,7 +27443,7 @@ function slotOtros(cb,conEste){
       st=JSON.parse(j);
       if(!st||!Array.isArray(st.walls))continue;
       r=slotResumen(st);
-      out.push({n:n,ob:(st.cj&&typeof st.cj.ob==="string")?st.cj.ob:"",at:Number(localStorage.getItem(k+"-at"))||0,abierto:false,pg:r.pg,sy:r.sy,hj:r.hj,con:r.con,ho:slotHojasDe(st)});
+      out.push({n:n,vacio:slotVirgen(st),ob:(st.cj&&typeof st.cj.ob==="string")?st.cj.ob:"",at:Number(localStorage.getItem(k+"-at"))||0,abierto:false,pg:r.pg,sy:r.sy,hj:r.hj,con:r.con,ho:slotHojasDe(st)});
     }catch(_){}
   }
   function todo(){
@@ -27432,30 +27478,105 @@ function slotTomar(n,cb){
 }
 /* al pasar a otro plano (o traerlo) la pestaña se recarga: antes se anota de cuál se viene, y ya cargada dice «Ahora estás en…» una sola vez y no pregunta si buscabas otro plano (ya eligió) */
 var SLOT_PASO="plano-editor-paso",SLOT_PASO_V;
-function slotPasoDe(n){
-  try{sessionStorage.setItem(SLOT_PASO,JSON.stringify({de:SLOT,ob:(S&&S.cj&&typeof S.cj.ob==="string")?S.cj.ob.trim():"",a:n,t:Date.now()}))}catch(_){}
+function slotPasoDe(n,que){
+  try{sessionStorage.setItem(SLOT_PASO,JSON.stringify({de:SLOT,ob:(S&&S.cj&&typeof S.cj.ob==="string")?S.cj.ob.trim():"",a:n,q:que||"",t:Date.now()}))}catch(_){}
 }
 function slotPasoLeer(){
   var o=null;
   try{o=JSON.parse(sessionStorage.getItem(SLOT_PASO)||"null");sessionStorage.removeItem(SLOT_PASO)}catch(_){o=null}
   return(o&&typeof o==="object"&&o.a===SLOT&&Date.now()-Number(o.t)<30000)?o:null;
 }
-/* esta pestaña pasa a otro plano guardado: se recarga con esa casilla (el plano de ahora queda guardado donde estaba).
+/* quien elige un plano ya vio los demás: no se le pregunta después «hay uno más reciente» */
+function slotVistos(){
+  var v=slotVistoLeer(),n,at;
+  for(n=1;n<=SLOT_MAX;n++){at=0;try{at=Number(localStorage.getItem(slotKeyOf(n)+"-at"))||0}catch(_){}if(at)v[n]=at}
+  slotVistoGuardar(v);
+}
+/* el cambio en sí: se guarda el plano de ahora, se anota a cuál se va y la pestaña se recarga con ese */
+function slotSalta(n,que,rel){
+  if(userEdited&&!SLOT_LOST)saveLocal();
+  slotVistos();
+  try{sessionStorage.setItem(SLOT_SS,String(n))}catch(_){}
+  slotRecordar(n);
+  slotPasoDe(n,que);
+  if(rel)rel();
+  location.reload();
+}
+/* esta pestaña pasa a otro plano guardado (el de ahora queda guardado donde estaba).
    Con «forzar», si otra pestaña lo tiene abierto se lo quita */
 function slotIr(n,forzar){
   if(!(n>=1&&n<=SLOT_MAX)||n===SLOT)return;
-  function ir(rel){
-    if(userEdited)saveLocal();
-    try{sessionStorage.setItem(SLOT_SS,String(n))}catch(_){}
-    slotPasoDe(n);
-    if(rel)rel();
-    location.reload();
-  }
   slotLibre(n,function(libre){
-    if(libre===true){ir();return}
+    if(libre===true){slotSalta(n);return}
     if(!forzar||libre===null){toast("Ese plano ya está abierto en otra pestaña.");return}
-    slotTomar(n,function(ok,rel){if(ok)ir(rel);else toast("No se pudo tomar ese plano. Cierra la otra pestaña y vuelve a intentar.")});
+    slotTomar(n,function(ok,rel){if(ok)slotSalta(n,"",rel);else toast("No se pudo tomar ese plano. Cierra la otra pestaña y vuelve a intentar.")});
   });
+}
+/* ---------- un plano nuevo (en blanco, de ejemplo o de un archivo) SIN pisar el que está abierto ---------- */
+/* ¿está en blanco del todo? (solo el título de fábrica: nada que perder) */
+function slotVirgen(st){
+  if(!st||!Array.isArray(st.walls)||(st.cj&&st.cj.ob)||st.listNotes)return false;
+  for(var k in st){
+    if(/^(v|seq|ppm|par|txts|listNotes)$/.test(k))continue;
+    var v=st[k];
+    if(Array.isArray(v)?v.length:(v&&typeof v==="object")?Object.keys(v).length:v)return false;
+  }
+  return(st.txts||[]).every(function(t){return t.s==="Plano eléctrico"||/^croquis de campo · /.test(t.s)});
+}
+/* ¿el plano abierto no tiene nada de la persona? (el de ejemplo sin tocar, o uno en blanco): lo nuevo puede ir ahí mismo.
+   Mientras la nube contesta no se sabe qué trae el plano 1: se toma como que sí tiene */
+function slotSinNada(){return(!userEdited&&!slotHay(SLOT)&&!(SLOT===1&&dbState==="wait"))||slotVirgen(S)}
+/* ¿lo nuevo va en el lugar del abierto? (no hay nada que perder, o el navegador solo guarda un plano) */
+function slotAquiMismo(){return!(navigator.locks&&typeof navigator.locks.request==="function")||slotSinNada()}
+/* abre «st» como plano aparte. que: "blanco" | "ejemplo" | "archivo" | "machote" */
+function abrirAparte(st,que){
+  if(slotAquiMismo())slotAqui(st,que);else slotNuevo(st,que);
+}
+/* …o lo pone en el lugar del abierto (antes queda en «Respaldo automático» y se puede deshacer) */
+function slotAqui(st,que){
+  if(que==="blanco"){
+    if(slotVirgen(S)){toast("Ya estás en un plano en blanco.");return}
+    replacePlan(st,"Plano en blanco. Para empezar: "+(dockOn()?"Obra civil › Machotes":"menú ⋯ › Machotes y cuartos"),"todo");
+  }else if(que==="ejemplo")replacePlan(st,"Plano de ejemplo restaurado");
+  else if(que==="machote")replacePlan(st,"Plano nuevo con el machote","todo");
+  else{replacePlan(st,"Plano abierto");bkHecha()}
+}
+function planoNuevo(){abrirAparte(blankState(),"blanco")}
+/* una casilla que se puede usar para un plano nuevo: sin nada guardado, o con uno en blanco del todo (así no se juntan planos vacíos) */
+function slotSirve(k){
+  try{var j=localStorage.getItem(slotKeyOf(k));return!j||slotVirgen(JSON.parse(j))}catch(_){return false}
+}
+/* lo guarda en una casilla libre y pasa a él (la 1 no se usa: es la que va a la nube y un plano nuevo no se pone encima de eso) */
+function slotNuevo(st,que){
+  function probar(k){
+    if(k>SLOT_MAX){slotLleno(st,que);return}
+    if(k===SLOT||!slotSirve(k)){probar(k+1);return}
+    slotLibre(k,function(libre){
+      if(libre!==true){probar(k+1);return}
+      var key=slotKeyOf(k),json=JSON.stringify(st);
+      try{
+        localStorage.removeItem(key+MOSX_SFX);localStorage.removeItem(key+"-copia");   // lo que hubiera quedado de un plano anterior en este lugar
+        localStorage.setItem(key,json);localStorage.setItem(key+"-at",String(Date.now()));
+        if(que==="archivo")localStorage.setItem(key+"-copia",JSON.stringify({at:Date.now(),sig:hashStr(json),n:0}));   // viene de un archivo: ya tiene copia afuera
+      }catch(e){
+        try{localStorage.removeItem(key)}catch(_){}
+        toast("No queda espacio en este aparato para otro plano. Saca la copia (.json) de uno que no uses y bórralo.","Mis planos",openPlanos);return;
+      }
+      slotSalta(k,que);
+    });
+  }
+  probar(2);
+}
+function slotLleno(st,que){
+  var d=$("dlg");d.textContent="";
+  d.appendChild(h("div",{class:"box"},[
+    h("h3",{text:"Ya hay "+SLOT_MAX+" planos en este aparato"}),
+    h("p",{text:"Para abrir otro, borra uno que ya no uses (saca antes su copia) o pon el nuevo en el lugar del que tienes abierto."}),
+    h("div",{class:"acts l"},[mkBtn("Ver mis planos","on",openPlanos),mkBtn("Reemplazar el abierto","",function(){d.hidden=true;slotAqui(st,que)})]),
+    h("p",{class:"fine",text:"Si lo reemplazas, el de ahora queda en «Respaldo automático» (Versiones guardadas)."}),
+    h("div",{class:"acts"},[mkBtn("Cancelar","",function(){d.hidden=true})])
+  ]));
+  d.hidden=false;
 }
 /* borra un plano guardado de otra casilla (nunca el 1 ni uno que esté abierto) */
 function slotBorrar(n,cb){
@@ -27464,7 +27585,7 @@ function slotBorrar(n,cb){
     if(libre!==true){cb(false);return}
     try{
       var k=slotKeyOf(n);
-      localStorage.removeItem(k);localStorage.removeItem(k+"-at");localStorage.removeItem(k+"-danado");
+      [k,k+"-at",k+"-danado",k+"-copia",k+MOSX_SFX].forEach(function(x){localStorage.removeItem(x)});
     }catch(_){cb(false);return}
     mosxStale(n);renderHojas();dkPlan();
     cb(true);
@@ -27522,11 +27643,9 @@ function slotAbrirOtra(n,say){
   if(!w){say("El navegador no dejó abrir la pestaña. Abre la página en otra pestaña y ahí pasa al plano "+n+" en «Mis planos».",true);return}
   say("Listo: el plano "+n+" se abrió en otra pestaña. El "+slotYo()+" sigue aquí.");
 }
-/* una fila de la lista de planos.
-   · El de esta pestaña lleva «Abierto aquí» (verde): es el que estás editando.
-   · Los demás se eligen con un toque: el puntito se llena y la tarjeta se pone azul. Solo el elegido enseña lo que se puede hacer con él,
-     y cada opción dice qué pasa con el plano de ahora: pasar a ese, dejar los dos abiertos (otra pestaña) o solo verlo al lado.
-   ctl.pick(n) marca la fila elegida (la pone slotLista) */
+/* una tarjeta de la lista: un plano guardado en este aparato que NO es el abierto (o una copia apartada).
+   A la vista va «Abrir» (o «Traer aquí», si figura abierto en otra pestaña); «Más opciones» enseña lo demás.
+   ctl.ver(n) deja desplegada solo la tarjeta n (la pone slotLista) */
 function slotFila(o,box,opts,ctl){
   var acts=h("div",{class:"acts l"}),c,det=[],yo=slotYo();
   function confirmar(txt,pre,fn,cls){
@@ -27545,33 +27664,22 @@ function slotFila(o,box,opts,ctl){
     },"red"));
     return c;
   }
-  det.push(o.pg===1?"1 pared":o.pg+" paredes");det.push(o.sy===1?"1 símbolo":o.sy+" símbolos");if(o.hj>1)det.push(o.hj+" hojas");
-  if(o.este){
-    c=h("div",{class:"vi pl este","data-n":String(o.n)},[h("span",{class:"vg ab",text:"● Abierto aquí"}),h("b",{text:"Plano "+o.n+(o.ob?" · "+o.ob:"")}),
-      h("small",{class:"ok",text:"Este plano · el que estás viendo ahora"}),
-      h("small",{text:det.join(" · ")}),acts]);
-    acts.appendChild(mkBtn("Copia (.json)","",function(){slotCopiaTexto(planEnvelope(),copiaNombre("json"),c)}));
-    return c;
-  }
-  var nm="plano "+o.n+(o.ob?" · "+o.ob:""),vx=h("div",{class:"vx"}),pm=h("p",{class:"msg"}),
-      vh=h("div",{class:"vh",role:"radio",tabindex:"0","aria-checked":"false"},[
-        h("span",{class:"vp"}),
-        h("span",{class:"vt"},[h("b",{text:"Plano "+o.n+(o.ob?" · "+o.ob:"")}),
-          h("small",{class:o.abierto?"ot":"",text:o.abierto?"Abierto en otra pestaña"+(o.at?" · último cambio "+vWhen(o.at):""):"Guardado"+(o.at?" "+vWhen(o.at):"")}),
-          h("small",{text:det.join(" · ")})])]);
+  if(o.vacio)det.push("En blanco, sin nada dibujado");
+  else{det.push(o.pg===1?"1 pared":o.pg+" paredes");det.push(o.sy===1?"1 símbolo":o.sy+" símbolos");if(o.hj>1)det.push(o.hj+" hojas")}
+  var nm="plano "+o.n+(o.ob?" · "+o.ob:""),vx=h("div",{class:"vx"}),vxa=h("div",{class:"acts l"}),pm=h("p",{class:"msg"}),
+      vh=h("div",{class:"vh"},[h("span",{class:"vt"},[h("b",{text:"Plano "+o.n+(o.ob?" · "+o.ob:"")}),
+        h("small",{class:o.abierto?"ot":"",text:o.abierto?"Abierto en otra pestaña"+(o.at?" · último cambio "+vWhen(o.at):""):"Guardado"+(o.at?" "+vWhen(o.at):"")}),
+        h("small",{text:det.join(" · ")})])]),
+      mas=null,copia=mkBtn("Copia (.json)","",function(){slotCopia(o,c)});
   /* el aviso de esta tarjeta sale dentro de ella, junto a los botones (el de abajo de la ventana puede quedar fuera de la pantalla) */
   function say(t,bad){pm.textContent=t||"";pm.className="msg"+(bad?" bad":"")}
   function op(btn,desc){vx.appendChild(h("div",{class:"vo"},[btn,h("small",{text:desc})]))}
-  vx.appendChild(h("p",{class:"vq",text:"¿Qué quieres hacer con el plano "+o.n+"?"}));
-  if(!o.abierto){
-    op(mkBtn("Pasar a este plano","on",function(){slotIr(o.n)},"Pasar esta pestaña al plano "+o.n),
-       "Esta pestaña cambia al "+nm+". El "+yo+" queda guardado tal como está.");
-    if(opts.otra!==false)op(mkBtn("Abrir en otra pestaña","",function(){slotAbrirOtra(o.n,say)},"Abrir el plano "+o.n+" en una pestaña nueva y dejar los dos abiertos"),
-       "Quedan abiertos los dos: el "+yo+" sigue aquí y el "+nm+" se abre en una pestaña nueva del navegador.");
-  }else{
-    op(confirmar("Traer aquí","Toca otra vez para traerlo",function(){slotIr(o.n,true)},"on"),
-       "Ya está abierto en otra pestaña. Si no la ves (puede ser una vieja), tráelo a esta: la otra deja de guardarlo y el "+yo+" queda guardado.");
-  }
+  acts.appendChild(o.abierto
+    ?confirmar("Traer aquí","Toca otra vez para traerlo",function(){slotIr(o.n,true)},"on")
+    :mkBtn("Abrir","on",function(){slotIr(o.n)},"Abrir el "+nm+" en esta pestaña"));
+  if(o.abierto)vx.appendChild(h("p",{class:"fine",text:"Ya está abierto en otra pestaña. Si no la ves (puede ser una vieja), «Traer aquí» lo pasa a esta: la otra deja de guardarlo y el "+yo+" queda guardado."}));
+  else if(opts.otra!==false)op(mkBtn("Abrir en otra pestaña","",function(){slotAbrirOtra(o.n,say)},"Abrir el plano "+o.n+" en una pestaña nueva y dejar los dos abiertos"),
+    "Quedan abiertos los dos: el "+yo+" sigue aquí y el "+nm+" se abre en una pestaña nueva del navegador.");
   /* «Ver al lado»: sus hojas se ven junto a las de este plano (solo para mirar) */
   if(opts.ver&&o.ho&&o.ho.length){
     var vr=h("div",{class:"vlado"},[h("span",{class:"vl",text:"Ver al lado, solo mirar:"})]);
@@ -27587,63 +27695,51 @@ function slotFila(o,box,opts,ctl){
     });
     vx.appendChild(h("div",{class:"vo"},[vr,h("small",{text:"Sus hojas se ven junto a las de este plano; no se editan desde aquí."})]));
   }
-  acts.appendChild(mkBtn("Copia (.json)","",function(){slotCopia(o,c)}));
-  if(!o.abierto&&o.n>1&&!opts.sinBorrar)acts.appendChild(confirmar("Borrar","Toca otra vez para borrar",function(){
+  if(opts.otra===false&&!opts.ver){                              // la pregunta de al abrir: solo abrir o sacar la copia
+    acts.appendChild(copia);
+    c=h("div",{class:"vi pl","data-n":String(o.n)},[vh,acts,pm]);
+    return c;
+  }
+  vxa.appendChild(copia);
+  if(!o.abierto&&o.n>1&&!opts.sinBorrar)vxa.appendChild(confirmar("Borrar","Toca otra vez para borrar",function(){
     slotBorrar(o.n,function(ok){if(ok){slotLista(box,opts);slotDecir("Plano "+o.n+" borrado.")}else say("Ese plano se abrió en otra pestaña: no se borró.",true)});
   },"red"));
-  vx.appendChild(acts);vx.appendChild(pm);
-  c=h("div",{class:"vi pl","data-n":String(o.n)},[vh,vx]);
-  c._marca=function(on){c.className="vi pl"+(on?" sel":"");vh.setAttribute("aria-checked",on?"true":"false");vx.hidden=!on};
-  c._marca(false);
-  function elegir(){ctl.pick(o.n)}
-  vh.addEventListener("click",elegir);
-  vh.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();elegir()}});
+  vx.appendChild(vxa);vx.appendChild(pm);
+  mas=mkBtn("Más opciones","",function(){ctl.ver(vx.hidden?o.n:0)});
+  acts.appendChild(mas);
+  c=h("div",{class:"vi pl","data-n":String(o.n)},[vh,acts,vx]);
+  c._abre=function(on){vx.hidden=!on;mas.textContent=on?"Menos opciones":"Más opciones";mas.setAttribute("aria-expanded",on?"true":"false")};
+  c._abre(false);
+  vh.addEventListener("click",function(){ctl.ver(o.n)});        // tocar el nombre también las despliega
   return c;
 }
-/* los planos guardados en este aparato, para pasar a uno, abrirlo en otra pestaña, traerlo, sacar su copia, borrarlo o ver sus hojas al lado.
-   opts: {solo:[casillas que se muestran], sinBorrar:true, titulo:"…", todos:true (incluye el de esta pestaña, con la cuenta), siempre:true (se muestra aunque no haya otros planos), ver:true («Ver al lado»), sel:(casilla elegida; sola se guarda aquí)} */
+/* los planos guardados en este aparato (sin el abierto), para abrir uno, traerlo, abrirlo en otra pestaña, sacar su copia, borrarlo o ver sus hojas al lado.
+   opts: {solo:[casillas que se muestran], sinBorrar:true, otra:false (sin «Abrir en otra pestaña»), ver:true («Ver al lado»), titulo:"…",
+   siempre:true (el apartado sale aunque no haya ninguno: lo dice, y lleva la cuenta), primero:true (la más reciente sale desplegada), sel:(la desplegada; se guarda sola aquí)} */
 function slotLista(box,opts){
   opts=opts||{};
   var hayLocks=!!(navigator.locks&&typeof navigator.locks.request==="function");
   slotOtros(function(l){
     box.textContent="";
-    l=l.filter(function(o){return o.este?!!opts.todos:(o.danado?!opts.solo:(hayLocks&&(!opts.solo||opts.solo.indexOf(o.n)>=0)))});
-    /* con un solo plano no hay nada que listar (el de esta pestaña se ve en «Mis planos», que lo muestra siempre) */
-    if(!l.some(function(o){return!o.este})&&!opts.siempre)return;
-    var np=l.filter(function(o){return!o.danado}).length,grp=h("div",{role:"radiogroup","aria-label":"Elige un plano"}),
-        pl=l.filter(function(o){return!o.este&&!o.danado}),sel0;
-    var ctl={pick:function(n){
+    l=l.filter(function(o){return o.danado?!opts.solo:(hayLocks&&(!opts.solo||opts.solo.indexOf(o.n)>=0))});
+    var pl=l.filter(function(o){return!o.danado}).sort(function(a,b){return b.at-a.at});
+    if(!l.length&&!opts.siempre)return;
+    var ctl={ver:function(n){
       opts.sel=n;
-      [].forEach.call(grp.querySelectorAll(".vi.pl"),function(r){if(r._marca)r._marca(r.getAttribute("data-n")===String(n))});
+      [].forEach.call(box.querySelectorAll(".vi.pl"),function(r){if(r._abre)r._abre(r.getAttribute("data-n")===String(n))});
     }};
-    box.appendChild(h("div",{class:"sec",text:(opts.titulo||(opts.todos?"Planos en este aparato":"Otros planos de este aparato"))+(opts.todos?" ("+np+")":"")}));
-    l.forEach(function(o){
-      var r=slotFila(o,box,opts,ctl);
-      if(!o.este&&!o.danado){if(!grp.parentNode)box.appendChild(grp);grp.appendChild(r)}
-      else box.appendChild(r);
-    });
-    /* elegido de entrada: el que ya estaba elegido, si no el guardado más reciente (uno que no esté abierto en otra pestaña), así las opciones ya se ven */
-    sel0=pl.filter(function(o){return o.n===opts.sel})[0]||pl.filter(function(o){return!o.abierto}).sort(function(a,b){return b.at-a.at})[0]||pl[0];
-    if(sel0)ctl.pick(sel0.n);
-    if(pl.length&&opts.todos)
-      box.appendChild(h("p",{class:"fine",text:"Verde: el plano abierto en esta pestaña. Azul: el que elegiste. Si un plano dice «Abierto en otra pestaña» y no la ves, puede ser una pestaña vieja: «Traer aquí» lo pasa a esta y la otra deja de guardarlo."}));
-    else if(!pl.length&&opts.todos)
-      box.appendChild(h("p",{class:"fine",text:"Para trabajar con dos planos a la vez, abre el editor en otra pestaña del navegador: esa pestaña empieza otro plano y aquí lo verás."}));
-  },!!opts.todos);
+    box.appendChild(h("div",{class:"sec",text:(opts.titulo||"Guardados en este navegador")+(opts.siempre?" ("+pl.length+")":"")}));
+    pl.concat(l.filter(function(o){return o.danado})).forEach(function(o){box.appendChild(slotFila(o,box,opts,ctl))});
+    if(!pl.length&&opts.siempre)box.appendChild(h("p",{class:"fine",text:hayLocks
+      ?"No hay otros. Cuando empieces uno nuevo o abras un archivo, el de ahora queda aquí."
+      :"Este navegador guarda un solo plano: antes de empezar otro, saca su copia (.json)."}));
+    if(opts.primero&&pl.length){opts.sel=pl[0].n;opts.primero=false}
+    if(opts.sel)ctl.ver(opts.sel);
+  });
 }
-/* «Mis planos»: todos los planos de este aparato (este y los de otras pestañas) y qué se puede hacer con cada uno */
-function openPlanos(){
-  var d=$("dlg");d.textContent="";
-  var list=h("div",{id:"planosList"}),msg=h("p",{class:"msg",id:"arMsg"});
-  d.appendChild(h("div",{class:"box"},[
-    h("h3",{text:"Mis planos"}),
-    h("p",{text:"Cada pestaña del navegador trabaja un plano. Toca un plano para elegirlo y ver qué puedes hacer con él."}),
-    list,msg,
-    h("div",{class:"acts"},[mkBtn("Guardar y abrir…","",function(){openArchivo("a")}),mkBtn("Listo","on",function(){d.hidden=true})])
-  ]));
-  slotLista(list,{todos:true,ver:true,siempre:true});
-  d.hidden=false;
-}
+/* «Mis planos» (la ficha «Plano 1», el botón de la barra, «+ Otro plano» y los avisos): es la pestaña «Abrir» de «Guardar y abrir».
+   Con «mirar», el guardado más reciente sale desplegado (para «Ver al lado») */
+function openPlanos(mirar){AR.mirar=mirar===true;openArchivo("a")}
 /* ventana al abrir: «blanco» (esta pestaña quedó en un plano vacío y hay planos guardados) o «nuevo» (en otra casilla hay uno guardado después del de ahora) */
 function slotPregunta(l,modo){
   var d=$("dlg");d.textContent="";
@@ -27655,8 +27751,8 @@ function slotPregunta(l,modo){
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:modo==="blanco"?"Este plano está en blanco":"Tienes un plano guardado más reciente"}),
     h("p",{text:modo==="blanco"
-      ?"Esta pestaña abrió el plano "+SLOT+", que está vacío, y en este aparato hay planos guardados. Si buscabas el de antes, elígelo y toca «Pasar a este plano»:"
-      :"Este es el plano "+SLOT+", pero en este aparato hay otro guardado después. Si buscabas ese, elígelo y toca «Pasar a este plano»:"}),
+      ?"Esta pestaña abrió el plano "+SLOT+", que está vacío, y en este aparato hay planos guardados. Si buscabas el de antes, toca «Abrir»:"
+      :"Este es el plano "+SLOT+", pero en este aparato hay otro guardado después. Si buscabas ese, toca «Abrir»:"}),
     list,msg,
     h("div",{class:"acts"},[mkBtn(modo==="blanco"?"Seguir en blanco":"Seguir con este","",seguir)])
   ]));
@@ -27674,16 +27770,30 @@ function slotAviso(intentos){
   /* en la casilla 1 se espera a que la nube diga si trae un plano más nuevo, para no preguntar de más */
   if(SLOT===1&&dbState==="wait"&&(intentos||0)<10){setTimeout(function(){slotAviso((intentos||0)+1)},300);return}
   slotOtros(function(l){
-    if(SLOT_PASO_V){var pv=SLOT_PASO_V;SLOT_PASO_V=null;slotToast("Ahora estás en el "+slotYo()+". El plano "+pv.de+(pv.ob?" · "+pv.ob:"")+" quedó guardado.","Mis planos",openPlanos);return}
+    if(SLOT_PASO_V){
+      var pv=SLOT_PASO_V,yo=slotYo();SLOT_PASO_V=null;
+      slotToast((pv.q==="blanco"?"Plano nuevo en blanco ("+yo+")":pv.q==="ejemplo"?"El ejemplo se abrió aparte ("+yo+")":pv.q==="archivo"?"Archivo abierto como "+yo:pv.q==="machote"?"Plano nuevo con el machote ("+yo+")":"Ahora estás en el "+yo)
+        +". El plano "+pv.de+(pv.ob?" · "+pv.ob:"")+" quedó guardado."+(pv.q==="blanco"?" Para empezar: "+(dockOn()?"Obra civil › Machotes":"menú ⋯ › Machotes y cuartos"):""),"Mis planos",openPlanos);return;
+    }
     var con=l.filter(function(o){return!o.danado&&o.con>0}).sort(function(a,b){return b.at-a.at});
-    if(userEdited||SLOT_LOST){if(SLOT>1&&!SLOT_LOST)slotToast("Plano "+SLOT+": esta pestaña trabaja aparte de las otras.","Otros planos",function(){openArchivo("a")});return}
+    if(userEdited||SLOT_LOST){if(!SLOT_LOST)slotDonde();return}
     if(SLOT>1&&SLOT_NUEVO&&con.length){slotPregunta(con,"blanco");return}
     if(SLOT===1){
       var vis=slotVistoLeer(),la=localAt(),nu=con.filter(function(o){return!o.abierto&&o.at>la+60000&&!(vis[o.n]>=o.at)});
       if(nu.length){slotPregunta(nu,"nuevo");return}
     }
-    if(SLOT>1)slotToast("Plano "+SLOT+": esta pestaña trabaja aparte de las otras.","Otros planos",function(){openArchivo("a")});
+    slotDonde();
   });
+}
+/* una pestaña que no trabaja el plano 1 dice cuál tiene enfrente (y, si hay otra pestaña abierta, que van aparte) */
+function slotDonde(){
+  if(SLOT<2)return;
+  var L=navigator.locks;
+  function decir(otra){slotToast(otra?"Plano "+SLOT+": esta pestaña trabaja aparte de las otras.":"Abierto: "+slotYo()+".",otra?"Otros planos":"Mis planos",openPlanos)}
+  if(!(L&&typeof L.query==="function")){decir(true);return}
+  L.query().then(function(q){
+    decir(((q&&q.held)||[]).some(function(x){return x&&typeof x.name==="string"&&x.name.indexOf(SLOT_LOCK)===0&&x.name!==SLOT_LOCK+SLOT}));
+  },function(){decir(true)});
 }
 /* lo común a todos los planos (versiones, machotes, precios) lo guarda cada pestaña entero: si otra lo cambió, se vuelve a leer para no borrarlo al guardar */
 function slotSyncBind(){
@@ -32883,7 +32993,8 @@ function bqItems(){
   a("Solo el plano (pantalla limpia)","pantalla completa esconder barras",plano(function(){soloSet(true)}));
   a("Cuadrícula de apoyo","rejilla cuadricula puntos",plano(function(){gridCycle()}));
   a("Ver todo el plano","zoom centrar encajar acercar alejar",plano(function(){fitBox(planBox())}));
-  a("Mis planos","otro plano pestañas proyectos casas",function(){openPlanos()});
+  a("Mis planos","otro plano pestañas proyectos casas abrir guardados",function(){openPlanos()});
+  a("Plano nuevo en blanco","nuevo limpio vacio empezar de cero archivo",function(){planoNuevo()});
   a("Versiones guardadas","historial anterior regresar antes",function(){openVersions()});
   a("Copia del plano (.json)","respaldo backup bajar",function(){openBackup()});
   a("Abrir un plano de un archivo","json cargar importar",function(){pickPlanFile()});
@@ -33017,23 +33128,26 @@ function tourAuto(){setTimeout(function(){if($("dlg").hidden&&!listOn)tourStart(
 var SITE=false,deferredInstall=null,DB=null,dlAsked=false,dbReady=false,userEdited=false,dbTimer=0,dbBusy=false,dbAgain=false,dbState="local";
 function saveStatusText(){
   var t=dbState==="cloud"?"Guardado en la nube y en este dispositivo":(dbState==="wait"?"Conectando con la nube…":"Guardado solo en este dispositivo");
-  return SLOT>1?"Plano "+SLOT+" (pestaña aparte) · "+t.charAt(0).toLowerCase()+t.slice(1):t;
+  return SLOT>1?"Plano "+SLOT+" · "+t.charAt(0).toLowerCase()+t.slice(1):t;
 }
 function setSaveSt(){var e=$("saveSt");if(e)e.textContent=saveStatusText();bkSync()}
 function saveLocal(at){
   if(SLOT_LOST){if($("dlg").hidden)slotPerdida();return}          // otra pestaña tomó este plano: esta ya no lo guarda (ver pestanas.js)
-  try{localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()))}catch(_){}}
+  try{
+    localStorage.setItem(PKEY,JSON.stringify(S));localStorage.setItem(PKEY+"-at",String(at||Date.now()));
+    if(!at&&!SLOT_SHARED)slotRecordar(SLOT);                     // el último plano en el que se trabajó: es el que se abre la próxima vez
+  }catch(e){slotSinEspacio(e)}}
 function localAt(){try{return Number(localStorage.getItem(PKEY+"-at"))||0}catch(_){return 0}}
 function loadLocal(){
   try{var j=localStorage.getItem(PKEY);if(j){var st=ensureShape(JSON.parse(j));if(st)return st}}catch(_){}
   return null;
 }
 function scheduleDbSave(force){
-  if(!DB||!dbReady||(!userEdited&&force!==true))return;
+  if(SLOT>1||!DB||!dbReady||(!userEdited&&force!==true))return;
   clearTimeout(dbTimer);dbTimer=setTimeout(dbSave,900);
 }
 function dbSave(){
-  if(!DB||SLOT_LOST)return;
+  if(!DB||SLOT_LOST||SLOT>1)return;
   if(dbBusy){dbAgain=true;return}
   dbBusy=true;
   DB.doc("plan/main").set({v:1,at:Date.now(),json:JSON.stringify(S)}).then(function(){dbState="cloud";setSaveSt()},function(){dbState="local";setSaveSt()}).then(function(){dbBusy=false;if(dbAgain){dbAgain=false;dbSave()}});
@@ -33090,8 +33204,10 @@ function initCaps(){
   if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){DL=webDownloads();dlAsked=true;SITE=true;return}
   dbState="wait";
   var to=setTimeout(function(){if(dbState==="wait"){dbState="local";setSaveSt()}},10000);
-  if(SLOT>1){clearTimeout(to);dbState="local";setSaveSt()}      // la nube guarda un solo plano: es el de la primera pestaña
-  else Promise.resolve().then(function(){return claude.use("db")}).then(function(db){
+  // la nube guarda un solo plano (el 1); las versiones y los machotes son de todos los planos y suben desde cualquiera
+  if(SLOT>1){clearTimeout(to);dbState="local";setSaveSt()}
+  Promise.resolve().then(function(){return claude.use("db")}).then(function(db){
+    if(SLOT>1){if(db){DB=db;dbReady=true;vSync();mcSync()}return}
     if(!db){clearTimeout(to);dbState="local";setSaveSt();return}
     DB=db;
     var done=false,unsub=null;

@@ -55,6 +55,26 @@ PRECIOS_JS = 'try{if(localStorage.getItem("plano-editor-v1-precios")===null)loca
 # las pruebas no son la primera visita: sin «Primeros pasos» (tour=True los deja salir)
 TOUR_JS = 'try{localStorage.setItem("plano-elec-tour","1")}catch(e){}'
 
+def servir():
+    """La app por http. Con file:// el Chromium de las pruebas a veces pierde lo guardado al recargar (y cambiar de plano recarga)"""
+    global URL
+    import socket, subprocess, time, sys, atexit
+    sk = socket.socket(); sk.bind(('127.0.0.1', 0)); port = sk.getsockname()[1]; sk.close()
+    srv = subprocess.Popen([sys.executable, '-I', '-m', 'http.server', str(port), '--bind', '127.0.0.1', '--directory', ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    atexit.register(srv.terminate)
+    for _ in range(50):
+        try: socket.create_connection(('127.0.0.1', port), 0.2).close(); break
+        except OSError: time.sleep(0.1)
+    URL = 'http://127.0.0.1:%d/index.html' % port
+    return URL
+
+def recarga(pg, accion, ms=10000):
+    """hace «accion», que cambia de plano (la página se recarga), y espera a que arranque de nuevo"""
+    pg.evaluate("window.__viejo=1")
+    accion()
+    pg.wait_for_function("window.__booted===true && !window.__viejo", timeout=ms)
+    pg.wait_for_timeout(900)
+
 class Ed:
     def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True, full=True, tour=False, tienda=False):
         self.b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])

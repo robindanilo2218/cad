@@ -3,9 +3,11 @@
    «Plano en blanco» y «Volver al plano de ejemplo», casi todo en el menú largo ⋯. Con la barra mínima es un solo botón
    (arriba a la derecha) y una sola ventana con dos pestañas:
    · Guardar: una versión con nombre, el archivo .json (o su texto), el PDF (vista previa e imprimir) y compartir.
-   · Abrir: un archivo .json, una versión guardada, el texto de una copia, o empezar de nuevo (plano en blanco o de ejemplo).
+   · Abrir (también es «Mis planos»): cada cosa en su apartado, para no confundir lo abierto con lo que se puede abrir:
+     lo abierto ahora · uno nuevo desde cero · los guardados en este navegador · un archivo .json · las versiones.
+     Un plano nuevo o de archivo no pisa el abierto (ver abrirAparte en pestanas.js); abrir una versión sí lo reemplaza.
    Usa lo que ya había (versiones, copia, vista previa, compartir): aquí solo se juntan. */
-var AR={tab:"g",inp:null};
+var AR={tab:"g",inp:null,mirar:false};
 /* el nombre del proyecto es el «Obra» del cajetín: el mismo dato en los dos lados. Se guarda al terminar de escribir (o al guardar el archivo) */
 function arObra(v){
   v=String(v==null?"":v).replace(/\s+/g," ").trim().slice(0,60);
@@ -89,13 +91,31 @@ function arPaintG(box){
   box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, la lista o una copia por WhatsApp, correo…"}));
   box.appendChild(h("div",{class:"acts l"},[mkBtn("Cotización…","",function(){openCotizar()}),mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
 }
+/* el plano abierto: la única tarjeta en verde. Su nombre se cambia aquí mismo (es la «Obra» del cajetín) */
+function arAhora(){
+  var r=slotResumen(S),det=[r.pg===1?"1 pared":r.pg+" paredes",r.sy===1?"1 símbolo":r.sy+" símbolos"];
+  if(r.hj>1)det.push(r.hj+" hojas");
+  var pm=h("p",{class:"msg mm"}),pie=h("div",{class:"arft"},[h("small",{text:det.join(" · ")})]),
+      nom=h("input",{type:"text",maxlength:"60",class:"arobra",placeholder:"Ponle nombre (ej. Casa Pérez)","aria-label":"Nombre del plano abierto",autocomplete:"off"}),
+      c=h("div",{class:"vi este","data-n":String(SLOT)},[h("div",{class:"arhd"},[h("span",{class:"vg ab",text:"● Abierto aquí"}),h("b",{text:"Plano "+SLOT})]),nom,pie,pm]);
+  function say(t,bad){pm.textContent=t||"";pm.className="msg mm"+(bad?" bad":"")}
+  nom.value=(S.cj&&S.cj.ob)||"";
+  nom.addEventListener("change",function(){arObra(nom.value)});
+  nom.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();nom.blur()}});
+  pie.appendChild(mkBtn("Copia (.json)","",function(){
+    arObra(nom.value);
+    if(DL)saveFile(copiaNombre("json"),planEnvelope(),say,"Copia guardada.").then(function(ok){if(ok)bkHecha()});
+    else slotCopiaTexto(planEnvelope(),copiaNombre("json"),c);
+  }));
+  return c;
+}
 function arPaintA(box){
-  var d=$("dlg"),list=h("div",{class:"vlist"}),
+  var d=$("dlg"),list=h("div",{class:"vlist"}),hayLocks=!!(navigator.locks&&typeof navigator.locks.request==="function"),
       inp=h("textarea",{class:"sm",placeholder:"Pega aquí el texto de la copia","aria-label":"Pegar texto de la copia"});
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
-    d.hidden=true;replacePlan(st,"Plano abierto");bkHecha();
+    d.hidden=true;abrirAparte(st,"archivo");
   }
   var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
   fi.addEventListener("change",function(){
@@ -120,26 +140,36 @@ function arPaintA(box){
     }
     return c;
   }
+  var vsum=h("summary",{}),vers=h("details",{class:"ardet arver"},[vsum,
+        h("p",{class:"fine",text:"Para volver atrás. Abrir una versión sí reemplaza el plano abierto: antes queda en «Respaldo automático» y puedes tocar Deshacer."}),list]);
   function draw(){
     list.textContent="";
     var named=vNamed().sort(function(a,b){return b.at-a.at}),au=vFind("auto");
-    if(!named.length)list.appendChild(h("p",{class:"fine",text:"Todavía no hay versiones guardadas. Se guardan en la pestaña «Guardar»."}));
+    vsum.textContent="Versiones guardadas"+(named.length?" ("+named.length+")":"");
+    if(!named.length)list.appendChild(h("p",{class:"fine",text:"Todavía no hay versiones con nombre. Se guardan en la pestaña «Guardar»."}));
     named.forEach(function(it){list.appendChild(card(it))});
     if(au){list.appendChild(h("div",{class:"sec",text:"Respaldo automático"}));list.appendChild(card(au))}
   }
   vDlgOpen=true;vRedraw=draw;
-  box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
-  box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
-  var otros=h("div",{});box.appendChild(otros);slotLista(otros,{todos:true,ver:true});        // los planos de este aparato (una pestaña por plano), con el de ahora marcado
-  box.appendChild(h("div",{class:"sec",text:"Versiones guardadas"}));
-  box.appendChild(list);draw();
-  var det=h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]);
-  box.appendChild(det);
-  box.appendChild(h("div",{class:"sec",text:"Empezar de nuevo"}));
+  /* 1. lo que está abierto */
+  box.appendChild(h("div",{class:"sec",text:"Abierto ahora"}));
+  box.appendChild(arAhora());
+  /* 2. uno nuevo */
+  box.appendChild(h("div",{class:"sec",text:"Nuevo desde cero"}));
   box.appendChild(h("div",{class:"acts l"},[
-    arConfirm("Plano en blanco",function(){newBlankPlan()}),
-    arConfirm("Plano de ejemplo",function(){replacePlan(planoEjemplo(),"Plano de ejemplo restaurado")})]));
-  box.appendChild(h("p",{class:"fine",text:"Al abrir algo se reemplaza el plano de ahora, pero antes se guarda en «Respaldo automático». También puedes tocar Deshacer."}));
+    mkBtn("+ Plano en blanco","on",function(){d.hidden=true;planoNuevo()}),
+    mkBtn("Con el ejemplo","",function(){d.hidden=true;abrirAparte(planoEjemplo(),"ejemplo")},"Abrir el plano de ejemplo")
+  ]));
+  box.appendChild(h("p",{class:"fine",text:hayLocks?"Se abre aparte: el que tienes abierto queda guardado tal como está.":"Reemplaza el plano de ahora (antes queda en «Respaldo automático»)."}));
+  /* 3. los guardados en este navegador */
+  var otros=h("div",{id:"planosList"});box.appendChild(otros);slotLista(otros,{ver:true,siempre:true,primero:AR.mirar});AR.mirar=false;
+  /* 4. desde un archivo */
+  box.appendChild(h("div",{class:"sec",text:"Desde un archivo (.json)"}));
+  box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
+  box.appendChild(h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]));
+  /* 5. volver atrás */
+  box.appendChild(vers);draw();
+  vers.open=vNamed().length>0;
 }
 function openArchivo(tab){
   if(tab==="g"||tab==="a")AR.tab=tab;
@@ -156,13 +186,12 @@ function openArchivo(tab){
     if(AR.tab==="g")arPaintG(body);else arPaintA(body);
     body.appendChild(h("p",{class:"msg",id:"arMsg"}));
   }
-  /* cada pestaña del navegador trabaja con su plano: se dice cuál es este y qué otros hay guardados en el aparato */
   var pest=h("p",{class:"fine"});
-  pest.hidden=SLOT<2;
-  if(SLOT>1)pest.textContent=SLOT_SHARED?"Ojo: ya hay "+SLOT_MAX+" planos abiertos, así que este comparte el plano "+SLOT+" con otra pestaña.":"Este es el plano "+SLOT+": esta pestaña trabaja aparte de las demás. Los otros planos de este aparato están en «Abrir».";
+  pest.hidden=!SLOT_SHARED;
+  if(SLOT_SHARED)pest.textContent="Ojo: ya hay "+SLOT_MAX+" planos abiertos, así que este comparte el plano "+SLOT+" con otra pestaña.";
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Guardar y abrir"}),
-    h("p",{class:"fine",text:"Tu plano ya se guarda solo, en este aparato"+(dbReady?" y en la nube":"")+". Aquí sacas una copia, guardas una versión, abres otra o lo mandas."}),
+    h("p",{class:"fine",text:"Tu plano ya se guarda solo, en este aparato"+(dbReady&&SLOT===1?" y en la nube":"")+"."}),
     pest,
     seg,body,
     h("div",{class:"acts"},[mkBtn("Cerrar","",function(){d.hidden=true})])
