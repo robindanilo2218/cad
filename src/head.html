@@ -83,7 +83,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #hojas .vc{flex:none;height:32px;min-width:34px;padding:0 10px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
 #hojas .vc.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #app.cp #hojas .vc{height:28px;font-size:13.5px;padding:0 9px}
-@media (max-width:520px){#hojas .vg{padding:0 6px 0 7px;gap:3px}#hojas .vc{min-width:30px;padding:0 8px}#hojas .vl{font-size:12.5px}}
+@media (max-width:520px){#hojas .vg{padding:0 6px 0 7px;gap:3px}#hojas .vc{min-width:30px;padding:0 8px}#hojas .vl{font-size:12.5px}#hojas .vg .casa+.vl{display:none}}
+#hojas .vg .ht.casa{border-style:solid;color:var(--text);padding:0 10px;margin-right:2px}
 /* de qué plano son las hojas (botón al principio de la tira) y las hojas de otros planos que se ven al lado */
 #hojas .pc{max-width:150px;border-color:#0f766e;background:#ecfdf5;color:#0f766e;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (min-width:760px){#hojas .pc{position:sticky;left:0;z-index:2;max-width:230px}}   /* en pantalla ancha se queda fija a la izquierda; en el celular la tira ya está apretada */

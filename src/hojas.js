@@ -202,7 +202,7 @@ function renderHojas(){
   var casa=h("button",{type:"button",class:"ht add casa",text:"⌂ Casa"});
   casa.setAttribute("aria-label","Ver la casa completa: pisos separados, cortes y techo");
   casa.addEventListener("click",openCasa);
-  bar.appendChild(casa);
+  if(hv.length<2)bar.appendChild(casa);          // con varias hojas va fijo junto a «Ver»: en el celular la tira no alcanza
   /* hojas de otros planos que se ven al lado de estas (solo para mirar) y el botón para fijar más */
   mosxTiles().forEach(function(t){
     var nm=h("button",{type:"button",class:"hn",text:mosxName(t)}),x=h("button",{type:"button",class:"hx",text:"✕"}),
@@ -221,7 +221,7 @@ function renderHojas(){
   }
   if(hv.length>1){
     /* ver varias hojas a la vez: 1, 2, 3, 4 o todas (solo las que alcanzan) */
-    var vg=h("span",{class:"vg"},[h("span",{class:"vl",text:"Ver"})]),eff=mosEff(),opts=[1,2,3,4].filter(function(n){return n<=hv.length});
+    var vg=h("span",{class:"vg"},[casa,h("span",{class:"vl",text:"Ver"})]),eff=mosEff(),opts=[1,2,3,4].filter(function(n){return n<=hv.length});
     if(hv.length>4)opts.push(0);
     opts.forEach(function(n){
       var on=n===0?mosPref()===0:n===eff,
