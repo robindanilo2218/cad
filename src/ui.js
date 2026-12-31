@@ -81,7 +81,7 @@ function applyView(){
   var r=stageRect();if(!r.width||!r.height)return;
   var vw=r.width/view.k,vh=r.height/view.k;
   svgEl.setAttribute("viewBox",(view.cx-vw/2).toFixed(2)+" "+(view.cy-vh/2).toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));
-  wallFineSync();symZoomSync();snSync();homeSync();
+  wallFineSync();symZoomSync();snSync();homeSync();miniSync();
 }
 /* El contorno de las paredes y las rayas de puertas, ventanas y muebles se quedan finos: al acercar no engordan (a lo sumo PARED_PX en la pantalla).
    El grueso de la pared sí crece, que es su medida real. Solo cambia la pantalla: el PDF y la impresión salen igual. */
@@ -189,6 +189,7 @@ function render(){
   drawPlan(gDyn,true);
   renderOverlay();
   syncInsp();
+  miniSync();
 }
 function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render()})}
 function selObj(){

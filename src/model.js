@@ -10,7 +10,7 @@ var onChange=function(){};
    (ppm) y el tamaño de su papel (pw × ph; si no está, 850 × 1100 = carta vertical). Las demás hojas viven completas en
    S.hojas[i]; la hoja activa solo deja ahí su {id, n}. S.cur es el número de la hoja activa.
    Un plano sin S.hojas es de una sola hoja, igual que siempre. */
-var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr"];
+var HKEYS=["nodes","walls","wins","syms","txts","dims","rooms","objs","pipes","terr","techo"];
 var mosVer={},mosNoShift=false,mosSwapped=false;   // vista de varias hojas: versión de cada hoja, «no corras la vista» y «hubo cambio de hoja»
 function syncSheet(){PW=(S&&S.pw>0)?S.pw:850;PH=(S&&S.ph>0)?S.ph:1100}
 function putSize(o,w,h){if(w>0&&h>0&&!(w===850&&h===1100)){o.pw=w;o.ph=h}else{delete o.pw;delete o.ph}}
@@ -187,17 +187,19 @@ function ensureShape(st){
       if(r.zona!=="c"&&r.zona!=="p")delete r.zona;                              // área común o privada
       if(r.piso&&!(typeof r.piso==="object"&&r.piso.l>=5&&r.piso.l<=300&&r.piso.a>=5&&r.piso.a<=300))delete r.piso;
       if(r.cielo!=="61"&&r.cielo!=="122"&&r.cielo!=="ty")delete r.cielo;
-      /* techo inclinado: tk 1 = una agua, 2 = dos aguas; hb el otro alto (m); td cuál borde es el bajo (una agua: 1, 2 o 3; sin él, el de arriba) o hacia dónde corre la cumbrera (dos aguas: 1, vertical; sin él, horizontal) */
-      if(r.ex||!(r.tk===1||r.tk===2)){delete r.tk;delete r.hb;delete r.td}
+      /* techo inclinado: tk 1 = una agua, 2 = dos aguas, 3 = cuatro aguas; hb el otro alto (m); td cuál borde es el bajo (una agua: 1, 2 o 3; sin él, el de arriba) o hacia dónde corre la cumbrera (dos aguas: 1, vertical; sin él, horizontal) */
+      if(r.ex||!(r.tk===1||r.tk===2||r.tk===3)){delete r.tk;delete r.hb;delete r.td}
       else{
         if(typeof r.hb==="number"&&r.hb>=1&&r.hb<=12)r.hb=Math.round(r.hb*1000)/1000;else delete r.hb;
-        if(!(r.td===1||(r.tk===1&&(r.td===2||r.td===3))))delete r.td;
+        if(!((r.tk===1||r.tk===2)&&r.td===1||(r.tk===1&&(r.td===2||r.td===3))))delete r.td;          // a cuatro aguas no hay hacia dónde
       }
       /* ld: cuánto se corre el nombre y el área del punto de adentro (solo si algo estorba en el centro) */
       if(Array.isArray(r.ld)&&r.ld.length===2&&okN(r.ld[0])&&okN(r.ld[1])&&Math.abs(r.ld[0])<3000&&Math.abs(r.ld[1])<3000)r.ld=[Math.round(r.ld[0]*10)/10,Math.round(r.ld[1]*10)/10];else delete r.ld;
     });
     if(!st.rooms.length)delete st.rooms;
   }
+  /* techo (láminas o losa): lo que se eligió en «Ambientes» › «Techo» */
+  if(st.techo!==undefined){var th2=techoClean(st.techo);if(th2)st.techo=th2;else delete st.techo}
   /* gradas y muebles: tipo conocido, centro, tamaño, giro, nombre y (gradas) escalones; sin piezas no queda el campo */
   if(st.objs!==undefined){
     st.objs=arrOf(st.objs).filter(function(o){return o&&okId(o.id)&&OB_T[o.t]&&okN(o.x)&&okN(o.y)&&okN(o.w)&&okN(o.h)&&o.w>=2&&o.w<=4000&&o.h>=2&&o.h<=4000});

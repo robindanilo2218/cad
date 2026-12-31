@@ -30,6 +30,9 @@ function bqItems(){
   a("Precios de materiales","precio ferreteria tienda proveedor elegir novex epa cemaco celasa catalogo cotizar cuanto cuestan",lista("prec"));
   a("Compartir","whatsapp enviar mandar correo",function(){openCompartir()});
   a("Ajustes","unidades metros pies pulgadas decimales configuracion barra tamaño letra pantalla opciones",function(){unAviso="";openAjustes()});
+  a("Techo y láminas","lamina laminas aguas cuatro dos una terraza losa zinc aluzinc cumbrera capote costanera canal teja techar cuantas",function(){techoOpen()});
+  a("Editar o mover un ambiente","mover cuarto ambiente abajo arriba lado cambiar medidas puerta ventana reubicar correr",function(){ambOpen(null,"planta")});
+  a("Mini mapa: ver dónde estás","minimapa ubicacion perdido mapa chico pequeño donde estoy",function(){miniSet(!miniOn());toast(miniOn()?"Mini mapa prendido: sale al acercar":"Mini mapa apagado")});
   a("Cómo se usa","ayuda instrucciones manual tutorial explicacion",function(){openHelp()});
   a("Primeros pasos","tutorial guia como empezar recorrido de primera vez",function(){tourStart()});
   a("Diagrama unifilar","unifilar diagrama tablero",lista("uni"));

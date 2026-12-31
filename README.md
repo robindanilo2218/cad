@@ -169,24 +169,59 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
-## Techo a una o dos aguas: cómo se pone
+## Techo a una, dos o cuatro aguas: cómo se pone
 
-- En la ventana de cada cuarto: «Forma del techo» → Plano, A una agua o A dos aguas
+- En la ventana de cada cuarto: «Forma del techo» → Plano, A una agua, A dos aguas o A cuatro aguas
 - Una agua: dices cuál borde es el bajo (arriba, derecha, abajo o izquierda), cuánto mide ahí y cuánto en el borde alto
 - Dos aguas: dices hacia dónde corre la cumbrera, cuánto miden los aleros y cuánto la cumbrera, en el centro
+- Cuatro aguas: el techo sube desde los cuatro bordes; solo dices el alto de los aleros y el de la cumbrera
 - Un dibujito del cuarto visto desde arriba marca el borde bajo en azul, el alto en naranja y las flechas hacia donde sube el techo
 - El nombre del cuarto en la hoja lleva una línea «techo 2.4 a 3.6 m»
 - Un cuarto exterior no ofrece forma de techo; «Plano» deja todo como estaba
 
 ---
 
-## Techo a una o dos aguas: qué cambia
+## Techo inclinado: qué cambia
 
 - El alto sube parejo de un borde al otro (o de los aleros a la cumbrera): cada punto del cuarto y cada cara de pared usan su alto
 - Cambian el volumen, la pintura (el techo inclinado es más grande que su planta) y lo que le quitan las ventanas que pasan del techo
 - Cambia el recorrido: las bajadas del tablero, de interruptores y de cajas se miden hasta el techo de ese punto, y el tubo suma lo que sube o baja con la pendiente
 - Las luces y cajas de techo quedan a la altura del techo de su punto, y «¿Cabe el tablero?» también usa ese techo
 - Lo que está fuera de esos cuartos sigue con el alto de siempre (Recorrido › parámetros)
+
+---
+
+## Cuántas láminas lleva el techo
+
+- «Techo» abajo en obra civil, «Ambientes» › «Techo», o en un cuarto › «Láminas de este techo»
+- Se elige «Toda la casa» o solo un ambiente, y la forma: 1 agua, 2 aguas, 4 aguas o terraza
+- Sale el número de láminas por largo, el capote, las costaneras, los tornillos y un dibujo visto desde arriba
+- Se cambia el alero, la pendiente, hacia dónde cae el agua, el tipo de lámina (ondulada, troquelada u otro ancho) y los largos que consigues, o «A la medida»
+- Terraza: concreto, cemento, arena, piedrín y varillas de la losa
+- Con «Precio de referencia» sale cuánto es, y «Sumar este techo a la Lista» lo pone en la Lista de materiales
+- En «Solo» un ambiente, la forma y la pendiente son las de ese cuarto y también cambian su techo
+- Son cantidades aproximadas sobre un rectángulo: una casa en L se suma por partes, y una losa la tiene que calcular quien sepa
+
+---
+
+## Editar o mover un ambiente
+
+- En un cuarto o en su vista de «Ambientes», «Editar o mover»
+- Cambias el nombre, el ancho, el largo, las puertas y las ventanas, y «Guardar cambios»
+- Para moverlo, tocas junto a cuál va y eliges «Arriba», «Abajo», «Izquierda» o «Derecha», y cómo va alineado
+- Se lleva sus muebles, luces, tomas, textos y paredes internas; las paredes que compartía se quedan
+- Si ninguna puerta da al de al lado, ofrece «Pasar la puerta a esa pared», y avisa si algo se monta
+- Sirve para cuartos rectangulares; los demás se acomodan arrastrando paredes o con «Varias»
+- «Atrás» lo regresa
+
+---
+
+## Mini mapa
+
+- Al acercar el plano sale un plano chiquito arriba a la izquierda: el recuadro naranja es lo que estás viendo
+- Tocarlo o arrastrar en él te lleva a ese lado
+- En «Ambientes» marca en azul el cuarto en el que estás, y tocando otro pasas a él
+- La × lo apaga; se vuelve a prender en «Ajustes» › «Mini mapa»
 
 ---
 

@@ -164,7 +164,7 @@ with sync_playwright() as p:
     # ---------- 6) la ventana del cuarto
     load(con(sala(ht=2.6)))
     pg.evaluate("window.__plano.roomDlg('r1')"); pg.wait_for_timeout(300)
-    btn = lambda t: pg.locator('#dlg button:has-text("%s")' % t)
+    btn = lambda t: pg.locator('#dlg button:not([data-lado]):has-text("%s")' % t)          # sin los de «poner otro ambiente»
     ok('la ventana trae «Forma del techo» con Plano, A una agua y A dos aguas', 'Forma del techo' in pg.inner_text('#dlg') and btn('Plano').count() == 1 and btn('A una agua').count() == 1 and btn('A dos aguas').count() == 1)
     ok('techo plano: solo «Alto del techo», sin altos inclinados', pg.locator('#dlg input[aria-label^="Alto del techo"]').count() == 1 and pg.locator('#dlg input[aria-label^="Alto en el borde alto"]').count() == 0)
     btn('A una agua').click(); pg.wait_for_timeout(350)
@@ -235,7 +235,7 @@ with sync_playwright() as p:
     st = pg.evaluate("window.__plano.state()")
     load(json.loads(st))
     ok('al guardar y abrir el plano la inclinación sigue', e.S()['rooms'][0].get('tk') == 1 and near(e.S()['rooms'][0].get('hb'), 3.6, .001) and at(350, 325) is not None, e.S()['rooms'][0])
-    for bad, esp in [(dict(tk=3, td=2, hb=3.6), {}), (dict(tk=1, hb=50), {'tk': 1}), (dict(tk=1, hb='x', td=3), {'tk': 1, 'td': 3}),
+    for bad, esp in [(dict(tk=4, td=2, hb=3.6), {}), (dict(tk=3, td=1, hb=3.6), {'tk': 3, 'hb': 3.6}), (dict(tk=1, hb=50), {'tk': 1}), (dict(tk=1, hb='x', td=3), {'tk': 1, 'td': 3}),
                      (dict(tk=2, td=2, hb=3.6), {'tk': 2, 'hb': 3.6}), (dict(tk=2, td=1, hb=0.5), {'tk': 2, 'td': 1}), (dict(td=1, hb=3.6), {}),
                      (dict(tk=1, td=1.5, hb=3.123456), {'tk': 1, 'hb': 3.123}), (dict(tk=1, ex=1, hb=3.6), {'ex': 1})]:
         load(con(sala(ht=2.4, **bad)))

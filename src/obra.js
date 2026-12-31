@@ -257,5 +257,5 @@ function obraBOM(){
       out.push({k:"obyc",q:String(B.canal),d:"Canal metálico de 3.05 m (arriba y abajo)",r:""});
     }
   }
-  return out;
+  return out.concat(techoBOM());
 }

@@ -15,6 +15,7 @@
    Los botones de siempre (barra de arriba y herramientas de abajo) se pueden volver a poner en Ajustes › Pantalla › «Completa». */
 var DK={lv:0,cat:"",last:"ele",noClick:0,top:0,tip:0},DKEL=null,DKMAP={};
 var DKI={
+  tec:'<path d="M2 13l10-8 10 8"/><path d="M6 10v9M12 5.5V19M18 10v9M4 19h16"/>',
   amb:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
   arm:'<path d="M4 4h16v16H4z"/><path d="M12 8v8M8 12h8"/>',
   rec:'<path d="M4 19c3-9 7 3 10-6s4-6 6-8"/><circle cx="4" cy="19" r="1.4"/><circle cx="20" cy="5" r="1.4"/>',
@@ -136,6 +137,7 @@ function dkData(cat){
       ["cro","crr","caja","reg"].filter(ex).map(dkT),
       [dkA("Armar",DKI.arm,function(){armOpen()}),
        dkA("Cuartos",DKI.cua,function(){roomsDlg()}),
+       dkA("Techo",DKI.tec,function(){techoOpen()}),
        dkA("Terreno",DKI.ter,function(){openTerreno()}),
        dkA("Machotes",DKI.mac,function(){openMachotes()}),
        dkA("Machote IA",DKI.ia,function(){openFacil()})]

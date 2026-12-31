@@ -162,12 +162,12 @@ function rmLabelPt(poly){
 /* ---------- las cuentas de cada cuarto ---------- */
 function rmHt(r){return r&&r.ht>0?r.ht:((S.par&&S.par.ht>0)?S.par.ht:2.6)}
 
-/* ---------- techo a una agua y a dos aguas ----------
-   r.tk: 1 = a una agua, 2 = a dos aguas (sin él el techo es plano, de alto r.ht).
+/* ---------- techo a una, dos y cuatro aguas ----------
+   r.tk: 1 = a una agua, 2 = a dos aguas, 3 = a cuatro aguas (sin él el techo es plano, de alto r.ht).
    r.hb: el otro alto (m): en la una agua, el del borde alto (r.ht es el del borde bajo); en la de dos aguas, el de la cumbrera, en el centro (r.ht es el de los aleros, los bordes).
    r.td: en la una agua, cuál borde es el bajo (0 arriba, 1 derecha, 2 abajo, 3 izquierda); en la de dos aguas, hacia dónde corre la cumbrera (0 horizontal, 1 vertical).
    El alto sube parejo del borde bajo al alto (o de los aleros a la cumbrera) a lo largo de la caja del cuarto. */
-function rmRoofOn(r){return!!r&&!r.ex&&(r.tk===1||r.tk===2)}
+function rmRoofOn(r){return!!r&&!r.ex&&(r.tk===1||r.tk===2||r.tk===3)}
 function rmHb(r){return r&&r.hb>0?r.hb:rmHt(r)+1}
 /* al girar un cuarto 90°, 180° o 270° (en el sentido de las agujas) el borde bajo o la cumbrera giran con él; con otros ángulos queda como estaba */
 function rmRoofRot(r,deg){
@@ -181,6 +181,10 @@ function rmBB(pts){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,i;for(i=0;i<pts.length;i++)
 /* el alto del techo (m) del cuarto r en el punto (x,y) de la hoja; bb es la caja del cuarto */
 function rmRoofH(r,bb,x,y){
   var lo=rmHt(r),hi=rmHb(r),w=bb.x1-bb.x0,l=bb.y1-bb.y0,t;
+  if(r.tk===3){
+    t=Math.min(w,l)>0?Math.min(x-bb.x0,bb.x1-x,y-bb.y0,bb.y1-y)/(Math.min(w,l)/2):1;
+    return lo+(hi-lo)*clamp(t,0,1);
+  }
   if(r.tk===2){
     if((r.td|0)===1)t=w>0?Math.abs(x-(bb.x0+bb.x1)/2)/(w/2):1;else t=l>0?Math.abs(y-(bb.y0+bb.y1)/2)/(l/2):1;
     return hi-(hi-lo)*clamp(t,0,1);
@@ -204,7 +208,7 @@ function rmAreaH(r,bb,poly){
 }
 /* cuánto más grande es el techo inclinado que su planta (para la pintura del techo) */
 function rmRoofK(r,bb,ppm){
-  var d=Math.abs(rmHb(r)-rmHt(r)),w=(bb.x1-bb.x0)/ppm,l=(bb.y1-bb.y0)/ppm,run=r.tk===2?((r.td|0)===1?w:l)/2:(((r.td|0)%2===1)?w:l);
+  var d=Math.abs(rmHb(r)-rmHt(r)),w=(bb.x1-bb.x0)/ppm,l=(bb.y1-bb.y0)/ppm,run=r.tk===3?Math.min(w,l)/2:(r.tk===2?((r.td|0)===1?w:l)/2:(((r.td|0)%2===1)?w:l));
   return run>0?Math.sqrt(1+(d/run)*(d/run)):1;
 }
 function rmInfos(){
@@ -251,7 +255,7 @@ function rmInfos(){
 }
 function rmInfoOf(id){var l=rmInfos(),i;for(i=0;i<l.length;i++)if(l[i].r.id===id)return l[i];return null}
 /* ---------- el alto del techo en cada punto (bajadas del recorrido, altura de las luces, si cabe el tablero) ----------
-   Solo los cuartos con techo a una o dos aguas lo cambian; en todo lo demás vale el alto de toda la casa. La tabla de cada hoja se rehace cuando algo cambia (mosGen). */
+   Solo los cuartos con techo inclinado lo cambian; en todo lo demás vale el alto de toda la casa. La tabla de cada hoja se rehace cuando algo cambia (mosGen). */
 var RMC={};
 function rmRoofTable(i){
   var key=mosGen+"|"+(S.hojas?S.hojas.length:1),c=RMC[i],tb=[],prev=S,v;
@@ -278,7 +282,7 @@ function rmCeilAt(i,x,y){
   return best&&bd<=best.tol?rmRoofH(best.r,best.bb,x,y):null;
 }
 /* «techo a una agua: de 2.4 a 3.6 m» */
-function rmRoofTxt(r){return(r.tk===2?"techo a dos aguas: de ":"techo a una agua: de ")+rmL(rmHt(r))+" a "+rmL(rmHb(r))+" "+unAb()}
+function rmRoofTxt(r){return(r.tk===3?"techo a cuatro aguas: de ":(r.tk===2?"techo a dos aguas: de ":"techo a una agua: de "))+rmL(rmHt(r))+" a "+rmL(rmHb(r))+" "+unAb()}
 /* tomas, luces e interruptores de cada cuarto (sale al pedir, no al dibujar) */
 var RM_TOM={t120:1,t240:1,gfci:1},RM_LUZ={luz:1,apl:1,ref:1,emerg:1,lin:1},RM_INT={sw:1,sw2:1,sw3:1};
 function rmCounts(){
@@ -417,7 +421,14 @@ function rmRoofFig(r){
     ln(x2,y2,x2-s*Math.cos(a-.5),y2-s*Math.sin(a-.5),G,1.6);ln(x2,y2,x2-s*Math.cos(a+.5),y2-s*Math.sin(a+.5),G,1.6);
   }
   el(sv,"rect",{x:X0,y:Y0,width:X1-X0,height:Y1-Y0,fill:"#f4f6fb",stroke:"#aab2c5","stroke-width":1});
-  if(r.tk===2){
+  if(r.tk===3){
+    var q=rmInfoOf(r.id),b=q&&q.cor?rmBB(q.cor):null,ver=b&&(b.y1-b.y0)>(b.x1-b.x0)*1.02,mx=(X0+X1)/2,my=(Y0+Y1)/2;
+    var p1=ver?[mx,Y0+12]:[X0+23,my],p2=ver?[mx,Y1-12]:[X1-23,my];
+    ln(X0,Y0,X1,Y0,B,4);ln(X0,Y1,X1,Y1,B,4);ln(X0,Y0,X0,Y1,B,4);ln(X1,Y0,X1,Y1,B,4);
+    (ver?[[X0,Y0,p1],[X1,Y0,p1],[X0,Y1,p2],[X1,Y1,p2]]:[[X0,Y0,p1],[X0,Y1,p1],[X1,Y0,p2],[X1,Y1,p2]]).forEach(function(k){ln(k[0],k[1],k[2][0],k[2][1],O,2)});
+    ln(p1[0],p1[1],p2[0],p2[1],O,3);
+    tx(X0-4,my+4,lo,B,"end");tx(X1+4,my+4,lo,B,"start");tx(mx,Y0-6,hi+" (cumbrera)",O);
+  }else if(r.tk===2){
     if(td===1){                                       // cumbrera vertical: los aleros son los lados izquierdo y derecho
       ln(X0,Y0,X0,Y1,B,4);ln(X1,Y0,X1,Y1,B,4);ln((X0+X1)/2,Y0,(X0+X1)/2,Y1,O,3,"5 4");
       ar(X0+6,(Y0+Y1)/2,(X0+X1)/2-6,(Y0+Y1)/2);ar(X1-6,(Y0+Y1)/2,(X0+X1)/2+6,(Y0+Y1)/2);
@@ -453,6 +464,7 @@ function roomDlg(id,fresh){
   if(inf&&inf.ok){
     kids.push(h("div",{class:"acts l amb"},[
       mkBtn("Ver ambiente","on",function(){cerrar();ambOpen(id)},"Este cuarto en planta, 3D y pared por pared, con su piso y cielo"),
+      mkBtn("Editar o mover","",function(){cerrar();armOpen({edit:id})},"Cambiar sus medidas, puertas y ventanas, o ponerlo arriba, abajo o a un lado de otro ambiente"),
       endCuenta()?mkBtn("Enderezar paredes","",function(){cerrar();endBoton()},"Hay paredes chuecas o desalineadas: dejarlas derechas y en línea"):null]));
     kids.push(h("p",{class:"ambdirt",text:"Poner otro ambiente pegado a este:"}));
     /* en cruz, como queda en el plano: arriba, a los lados y abajo del cuarto */
@@ -470,7 +482,7 @@ function roomDlg(id,fresh){
   /* forma del techo: plano (de siempre), a una agua o a dos aguas. Con techo inclinado el cuarto lleva dos altos: el de los bordes bajos y el del borde alto o la cumbrera */
   var tk=rmRoofOn(r)?r.tk:0;
   function setRoof(k){
-    if(k){r.tk=k;if(!(r.hb>0))r.hb=Math.round((rmHt(r)+1)*1000)/1000;if(k===2&&(r.td|0)>1)delete r.td}
+    if(k){r.tk=k;if(!(r.hb>0))r.hb=Math.round((rmHt(r)+1)*1000)/1000;if(k===3||(k===2&&(r.td|0)>1))delete r.td}
     else{delete r.tk;delete r.td;delete r.hb}
     commit();render();roomDlg(id);
   }
@@ -480,18 +492,20 @@ function roomDlg(id,fresh){
     kids.push(h("div",{class:"acts l"},[
       mkBtn("Plano","mini"+(!tk?" on":""),function(){setRoof(0)},"Un solo alto en todo el cuarto (casa con terraza o losa)"),
       mkBtn("A una agua","mini"+(tk===1?" on":""),function(){setRoof(1)},"El techo sube de un borde del cuarto al borde de enfrente"),
-      mkBtn("A dos aguas","mini"+(tk===2?" on":""),function(){setRoof(2)},"El techo sube desde dos bordes hasta la cumbrera, en el centro")
+      mkBtn("A dos aguas","mini"+(tk===2?" on":""),function(){setRoof(2)},"El techo sube desde dos bordes hasta la cumbrera, en el centro"),
+      mkBtn("A cuatro aguas","mini"+(tk===3?" on":""),function(){setRoof(3)},"El techo sube desde los cuatro bordes hasta la cumbrera")
     ]));
+    if(inf&&inf.ok)kids.push(h("div",{class:"acts l"},[mkBtn("Láminas de este techo","mini",function(){cerrar();techoOpen(id)},"Cuántas láminas, capote y costaneras lleva este techo")]));
   }
-  kids.push(h("label",{class:"f"},[(tk===1?"Alto en el borde bajo (":(tk===2?"Alto en los bordes, los aleros (":"Alto del techo ("))+unAb()+")",ht]));
+  kids.push(h("label",{class:"f"},[(tk===1?"Alto en el borde bajo (":(tk?"Alto en los bordes, los aleros (":"Alto del techo ("))+unAb()+")",ht]));
   if(tk){
     var hb=mkNum(rmL(rmHb(r)),function(n){
       if(!(n>=1&&n<=12)){toast("El techo va de "+lenTextM(1)+" a "+lenTextM(12));return}
       r.hb=Math.round(n*1000)/1000;commit();render();later();
     },(tk===1?"Alto en el borde alto en ":"Alto en la cumbrera, el centro, en ")+unName(),"len");
     kids.push(h("label",{class:"f"},[(tk===1?"Alto en el borde alto (":"Alto en el centro, la cumbrera (")+unAb()+")",hb]));
-    kids.push(h("div",{class:"sec",text:tk===1?"¿Cuál es el borde bajo?":"¿Hacia dónde corre la cumbrera?"}));
-    kids.push(h("div",{class:"acts l"},tk===1?[
+    if(tk!==3)kids.push(h("div",{class:"sec",text:tk===1?"¿Cuál es el borde bajo?":"¿Hacia dónde corre la cumbrera?"}));
+    if(tk!==3)kids.push(h("div",{class:"acts l"},tk===1?[
       mkBtn("Arriba","mini"+((r.td|0)===0?" on":""),function(){setDir(0)},"El borde de arriba es el más bajo; el techo sube hacia abajo"),
       mkBtn("Derecha","mini"+((r.td|0)===1?" on":""),function(){setDir(1)},"El borde de la derecha es el más bajo; el techo sube hacia la izquierda"),
       mkBtn("Abajo","mini"+((r.td|0)===2?" on":""),function(){setDir(2)},"El borde de abajo es el más bajo; el techo sube hacia arriba"),

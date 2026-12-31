@@ -1,6 +1,6 @@
 /* ---------- «Ambientes»: ver y completar cuarto por cuarto (planta, 3D, paredes, piso, cielo y block) ---------- */
 var AMB={id:null,tab:"planta",rot:0,paint:null};
-var AMB_TABS=[["planta","Planta"],["3d","3D"],["paredes","Paredes"],["piso","Piso"],["cielo","Cielo"],["block","Block"]];
+var AMB_TABS=[["planta","Planta"],["3d","3D"],["paredes","Paredes"],["piso","Piso"],["cielo","Cielo"],["block","Block"],["techo","Techo"]];
 var AMB_LADO={arriba:"de arriba",abajo:"de abajo",izquierda:"de la izquierda",derecha:"de la derecha",diagonal:"en diagonal"};
 var AMB_CARA={arriba:"arriba",abajo:"abajo",izquierda:"la izquierda",derecha:"la derecha"};
 
@@ -52,12 +52,13 @@ function ambView(root){
       c.addEventListener("click",function(){AMB.id=q.r.id;paint()});chips.appendChild(c);
     });
     b.appendChild(chips);
+    var mm=miniAmb(inf,paint);if(mm)b.appendChild(mm);
     b.appendChild(mkSeg("",AMB_TABS.map(function(t){return[t[0],t[1],"Ver "+t[1]]}),AMB.tab,function(v){AMB.tab=v;paint()},"ambtabs"));
     b.appendChild(h("p",{class:"sdi ambsz",text:ambSize(inf)}));
-    ambZonaBar(b,inf,paint);
+    if(AMB.tab!=="techo")ambZonaBar(b,inf,paint);
     var c=h("div",{class:"ambc"});b.appendChild(c);
     root.appendChild(b);
-    ({planta:ambPlanta,"3d":amb3D,paredes:ambParedes,piso:obraPiso,cielo:obraCielo,block:obraBlock})[AMB.tab](c,inf,paint);
+    ({planta:ambPlanta,"3d":amb3D,paredes:ambParedes,piso:obraPiso,cielo:obraCielo,block:obraBlock,techo:techoTab})[AMB.tab](c,inf,paint);
     b.scrollTop=y;
     var on=chips.querySelector(".on");if(on)chips.scrollLeft=on.offsetLeft-60;
   }
@@ -112,6 +113,7 @@ function ambPlanta(c,inf,paint){
   c.appendChild(h("div",{class:"sdrow"},[
     mkBtn("+ Agregar muebles","mini on",function(){ambAddSheet(inf,paint)},"Poner muebles en este ambiente"),
     mkBtn("+ Pared interna","mini",function(){ambParedSheet(inf,paint)},"Dividir el ambiente con una pared o un divisor"),
+    mkBtn("Editar o mover","mini",function(){armOpen({edit:inf.r.id})},"Cambiar sus medidas, puertas y ventanas, o ponerlo arriba, abajo o a un lado de otro ambiente"),
     mkBtn("Modelos de baño","mini"+(/ba[ñn]o|sanitario|wc|aseo/.test(nm)?" on":""),function(){distribOpen(inf.r.id,"bano")},"Acomodar inodoro, lavamanos y ducha según dónde está la puerta"),
     mkBtn("Modelos de dormitorio","mini"+(dorm?" on":""),function(){distribOpen(inf.r.id,"dorm")},"Acomodar cama, closet y mesas según dónde está la puerta"),
     mkBtn("Ver en el plano","mini",function(){var r=ambRoom(inf.r.id);sdClose();if(r)ambCentrar(inf)},"Cerrar y dejar el cuarto a la vista en el plano")
