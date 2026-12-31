@@ -1,5 +1,8 @@
 /* ---------- «Armar ambiente»: tocar dónde va cada puerta y ventana y pegarlo a otro ambiente ---------- */
-var ARM_T=[["bano","Baño",1.8,2.4],["dorm","Dormitorio",3,3],["cocina","Cocina",3,2.8],["sala","Sala",4,3.5],["comedor","Comedor",3,3],["lavan","Lavandería",1.8,1.8],["pasillo","Pasillo",1.1,3],["otro","Ambiente",3,3]];
+var ARM_T=[["bano","Baño",1.8,2.4],["dorm","Dormitorio",3,3],["cocina","Cocina",3,2.8],["sala","Sala",4,3.5],["comedor","Comedor",3,3],["pasillo","Pasillo",1.1,3],["gradas","Gradas",1.2,3.6],
+  ["lavan","Lavandería",1.8,1.8],["salacom","Sala-comedor",5,3.5],["estudio","Estudio",2.8,2.6],["vestidor","Vestidor",2,2.2],["bodega","Bodega",1.8,2],["cochera","Cochera",3.2,5.5],
+  ["porche","Porche",3,1.8],["terraza","Terraza",4,3],["patio","Patio",3,3],["local","Local",4,4],["otro","Ambiente",3,3]];
+var ARM_AFUERA={porche:1,terraza:1,patio:1};          // van como «exterior»: sin cielo y con tomas GFCI
 var ARM_KN={d:"Puerta",v:"Ventana",c:"Corrediza",h:"Hueco"};
 var ARM_OP={u:"d",d:"u",l:"r",r:"l"};
 var ARM_PARED={u:"Fondo",d:"Frente",l:"Izquierda",r:"Derecha"};
@@ -13,9 +16,14 @@ function armNuevo(k,lado,pos){
   return o;
 }
 function armDefault(){
-  var t=ARM.tipo,A=function(k,l,p){ARM.ops.push(armNuevo(k,l,p))};
+  var t=ARM.tipo,A=function(k,l,p,w){var o=armNuevo(k,l,p);if(w)o.w=Math.round(w*100)/100;ARM.ops.push(o)};
   ARM.ops=[];ARM.sel=-1;
-  if(t==="pasillo"){A("h","d","med");A("h","u","med");return}
+  if(t==="pasillo"){var v=ARM.w<=ARM.l;A("h",v?"d":"l","med");A("h",v?"u":"r","med");return}
+  if(t==="gradas"){A("h",ARM.w<=ARM.l?"d":"l","med",Math.max(.7,Math.min(ARM.w,ARM.l)-.2));return}
+  if(ARM_AFUERA[t]){A("h","d","med",Math.max(.9,ARM.w-.6));return}
+  if(t==="cochera"){A("d","u","ini");A("c","d","med",Math.max(1.5,Math.min(2.8,ARM.w-.3)));return}
+  if(t==="vestidor"||t==="bodega"){A("d","d","med");return}
+  if(t==="local"){A("d","d","ini");if(ARM.w>=2)A("v","d","fin",Math.max(.8,Math.min(1.6,ARM.w-1.4)));return}
   A("d","d",t==="bano"||t==="dorm"?"ini":t==="cocina"?"fin":"med");
   if(t!=="lavan")A("v",t==="sala"?"l":"u","med");
 }
@@ -156,7 +164,7 @@ function armView(root){
       var p=String(v).split(/\s*[x×*]\s*/i),a=parseLen(p[0]),c=p.length>1?parseLen(p[1]):null;
       if(a>0)ARM[k]=Math.round(clamp(a,.6,15)*1000)/1000;
       if(c>0)ARM.l=Math.round(clamp(c,.6,15)*1000)/1000;
-      ARM.medidas=1;paint();
+      ARM.medidas=1;if(!ARM.tocado)armDefault();paint();
     }
     var nom=h("input",{type:"text",value:ARM.n,maxlength:"30","aria-label":"Nombre del ambiente"});
     nom.addEventListener("change",function(){ARM.n=nom.value.trim().slice(0,30)});
@@ -188,11 +196,15 @@ function armView(root){
     if(P){
       var lado=ARM.pega.lado,hz2=lado==="u"||lado==="d";
       pg.appendChild(h("p",{class:"sdi",text:"Contiguo a «"+(P.inf.r.n||"Cuarto")+"», por su lado "+{u:"de arriba",d:"de abajo",l:"izquierdo",r:"derecho"}[lado]+"."}));
+      pg.appendChild(mkSeg("Va",[["u","Arriba"],["d","Abajo"],["l","Izquierda"],["r","Derecha"]],lado,function(v){ARM.pega.lado=v;paint()},"armlado"));
       pg.appendChild(mkSeg("Alineado",[["ini",hz2?"Izquierda":"Arriba"],["med","Centro"],["fin",hz2?"Derecha":"Abajo"]],ARM.pega.al,function(v){ARM.pega.al=v;paint()}));
       pg.appendChild(h("div",{class:"sdrow"},[mkBtn("Cambiar","mini",function(){armContiguo(ARM_OP[ARM.pega.lado],paint)},"Elegir otro ambiente contiguo"),mkBtn("Va suelto","mini",function(){ARM.pega=null;paint()},"No pegarlo a ningún ambiente")]));
       var ch=armChoca(P);
       if(ch.length)pg.appendChild(h("p",{class:"sdi armwarn",text:"Ojo: así se monta con «"+ch[0]+"». Prueba otro lado u otra alineación."}));
-    }else pg.appendChild(h("p",{class:"fine",text:"Para pegarlo a otro ambiente, toca el nombre de la pared (Fondo, Izquierda…) en el dibujo."}));
+    }else if(ambList().length){
+      pg.appendChild(h("p",{class:"fine",text:"Va suelto. Para pegarlo arriba, abajo o a un lado de otro ambiente, elige cuál:"}));
+      pg.appendChild(h("div",{class:"ambdir"},ambList().map(function(q){return mkBtn(q.r.n||"Cuarto","mini",function(){armOpen({from:q.r.id})},"Pegar el ambiente nuevo a «"+(q.r.n||"Cuarto")+"»")})));
+    }
     b.appendChild(pg);
     b.appendChild(h("div",{class:"sdrow"},[mkTog("Con muebles, luz, interruptor y tomas",ARM.muebles,function(){ARM.muebles=!ARM.muebles;paint()},"Poner además lo básico de ese tipo de ambiente")]));
     b.appendChild(h("div",{class:"dbfoot"},[mkBtn("Poner en el plano","on big",armPoner,"Dibujar este ambiente en el plano")]));
@@ -252,6 +264,7 @@ function armBuild(P){
   rooms().forEach(function(r){usados[r.n]=1});
   while(usados[nm])nm=n+" "+(k2++);
   var rm={id:newId("r"),n:nm,x:r1((X0+X1)/2),y:r1((Y0+Y1)/2)};
+  if(ARM_AFUERA[ARM.tipo])rm.ex=true;
   if(!S.rooms)S.rooms=[];S.rooms.push(rm);
   return{rm:rm,saltadas:saltadas,nueva:nueva};
 }
@@ -288,17 +301,100 @@ function armMuebles(R){
   }
   return put;
 }
+/* un mueble de la lista puesto solo (contra una pared o al medio, sin tapar puertas) */
+function armAuto(inf,t,nombre){
+  var r=ambPonerAuto(inf,t);
+  if(!r.ok){S.objs.splice(S.objs.indexOf(r.o),1);return null}     // si no cabe, no se pone
+  if(nombre)r.o.n=nombre;
+  return r.o;
+}
+function armPieza(t,x,y,w,h,rot){
+  var o={id:newId("o"),t:t,x:r1(x),y:r1(y),w:r1(w),h:r1(h)};
+  rot=((rot%360)+360)%360;if(rot>180)rot-=360;if(rot)o.rot=rot;
+  if(!S.objs)S.objs=[];S.objs.push(o);return o;
+}
+/* una mesa al medio con sus sillas, de dos en dos a lo largo */
+function armMesa(cx,cy,largoM,anchoM,acostada){
+  var ppm=S.ppm,L=largoM*ppm,A=anchoM*ppm,s=.45*ppm,d=.5*ppm,met=.12*ppm,i;
+  armPieza("mesa",cx,cy,acostada?L:A,acostada?A:L,0);
+  for(i=-1;i<=1;i+=2){
+    var p=i*L/4;
+    if(acostada){armPieza("silla",cx+p,cy-A/2-d/2+met,s,d,0);armPieza("silla",cx+p,cy+A/2+d/2-met,s,d,180)}
+    else{armPieza("silla",cx-A/2-d/2+met,cy+p,s,d,-90);armPieza("silla",cx+A/2+d/2-met,cy+p,s,d,90)}
+  }
+}
+/* lo de cada ambiente nuevo */
+function armMueblesMas(R,inf){
+  var t=ARM.tipo,ppm=S.ppm,rc=R.rc,W=R.W,H=R.H,cx=rc.x0+W*ppm/2,cy=rc.y0+H*ppm/2,vert=H>=W,o,d,p;
+  if(!S.objs)S.objs=[];
+  if(t==="gradas"){
+    /* las gradas llenan el cuarto y dejan el descanso junto a la entrada */
+    var L=vert?H:W,A=vert?W:H,desc=L>1.8?.3:0,lg=(L-desc)*ppm;
+    if(vert){o=armPieza("gra",cx,rc.y0+lg/2,lg,A*ppm-2,90);o.fl=1}else o=armPieza("gra",rc.x0+desc*ppm+lg/2,cy,lg,A*ppm-2,0);
+    o.n="Sube";
+    return true;
+  }
+  if(t==="cochera"){
+    var lc=Math.min(4.4,(vert?H:W)-.2),ac=Math.min(1.75,(vert?W:H)-.2);
+    if(lc>1.5&&ac>.8)armPieza("carro",cx,cy,lc*ppm,ac*ppm,vert?90:0);
+    if((vert?W:H)-ac>1.2)armAuto(inf,"bici");
+    return true;
+  }
+  if(t==="estudio"){
+    d=armAuto(inf,"escr");
+    if(d){p=obMap(d)(0,d.h/2+.18*ppm);armPieza("sillaof",p[0],p[1],.6*ppm,.6*ppm,(d.rot||0)+180)}
+    armAuto(inf,"librero");return true;
+  }
+  if(t==="salacom"){
+    var ancho=W>=H,sw=2*ppm,sh=.9*ppm,tw=1.6*ppm,th=.45*ppm;
+    armMesa(ancho?rc.x0+W*ppm*.75:cx,ancho?cy:rc.y0+H*ppm*.75,1.4,.85,!ancho);
+    if(ancho&&H>=2.4&&W>=3.8){                // el sofá atrás y la tele enfrente, en la mitad izquierda
+      var x=rc.x0+Math.max(sw/2+.1*ppm,W*ppm*.27);
+      armPieza("sofa",x,rc.y0+sh/2+1,sw,sh,0);armPieza("muetv",x,rc.y0+H*ppm-th/2-1,tw,th,180);
+    }else if(!ancho&&W>=2.8&&H>=4){           // igual, pero de lado, en la mitad de arriba
+      var y=rc.y0+Math.max(sw/2+.1*ppm,H*ppm*.27);
+      armPieza("sofa",rc.x0+sh/2+1,y,sw,sh,-90);armPieza("muetv",rc.x0+W*ppm-th/2-1,y,tw,th,90);
+    }else{armAuto(inf,"sofa");armAuto(inf,"muetv")}
+    return true;
+  }
+  if(t==="porche"){armAuto(inf,"bancaj");armAuto(inf,"planta");return true}
+  if(t==="terraza"){armAuto(inf,"mesajar");armAuto(inf,"jardinera");armAuto(inf,"jardinera");return true}
+  if(t==="patio"){armAuto(inf,"tende");armAuto(inf,"pila");armAuto(inf,"jardinera");return true}
+  if(t==="vestidor"){armAuto(inf,"arm");armAuto(inf,"arm");armAuto(inf,"espejo");return true}
+  if(t==="bodega"){armAuto(inf,"librero","Estante");armAuto(inf,"librero","Estante");return true}
+  if(t==="local"){armAuto(inf,"mostrador");armAuto(inf,"vitrina");armAuto(inf,"librero","Estante");return true}
+  return false;
+}
+/* a lo largo de una pared, el punto más cercano a c que no caiga en una puerta o ventana */
+function armLibre(R,lado,c){
+  var L=lado==="u"||lado==="d"?R.W:R.H;
+  R.ab.forEach(function(a){
+    if(a.lado!==lado||c<a.from-.05||c>a.from+a.w+.05)return;
+    var antes=a.from-.12,despues=a.from+a.w+.12;
+    c=antes>=.08&&(c-antes<=despues-c||despues>L-.08)?antes:Math.min(L-.08,despues);
+  });
+  return c;
+}
 function armElec(R){
   var rc=R.rc,ppm=S.ppm,W=R.W,H=R.H;
   function XY(x,y){return[r1(rc.x0+x*ppm),r1(rc.y0+y*ppm)]}
   function wp(side,c){var g=.06;return side==="u"?XY(c,g):side==="d"?XY(c,H-g):side==="l"?XY(g,c):XY(W-g,c)}
   function add(t,q){return addSym(t,q[0],q[1])}
-  var luz=add("luz",XY(W/2,H/2)),o=R.door,sp=dbSwPos(R);
-  if(ARM.tipo!=="pasillo"||o)rvEnlaza(add("sw",wp(sp.side,sp.c)),[luz]);
-  if(ARM.tipo==="pasillo")return;
-  /* dos tomas en dos paredes distintas, lejos de las puertas; en la cocina y la lavandería van protegidas (GFCI) */
-  var libres=["u","r","l","d"].filter(function(s){return!R.ab.some(function(a){return a.door&&a.lado===s})}),t=ARM.tipo==="cocina"||ARM.tipo==="lavan"?"gfci":"t120";
-  libres.slice(0,2).forEach(function(s){var L2=s==="u"||s==="d"?W:H;add(t,wp(s,L2*.3))});
+  var tp=ARM.tipo,luz=add("luz",XY(W/2,H/2)),o=R.door,sp=dbSwPos(R);
+  if(tp==="gradas"||tp==="pasillo"){
+    /* gradas y pasillos largos: un interruptor de 3 vías en cada punta (NEC 210.70 A.2); desde 3 m el pasillo lleva una toma (210.52 H) */
+    var v=H>=W,largo=v?H:W,s1=v?"l":"u",s2=v?"r":"d",dos=tp==="gradas"||largo>=2.5,t3=dos?"sw3":"sw";
+    rvEnlaza(add(t3,wp(s1,armLibre(R,s1,v?largo-.15:.15))),[luz]);
+    if(dos)rvEnlaza(add(t3,wp(s1,armLibre(R,s1,v?.15:largo-.15))),[luz]);
+    if(tp==="pasillo"&&largo>=3)add("t120",wp(s2,armLibre(R,s2,largo/2)));
+    return;
+  }
+  if(ARM_AFUERA[tp])rvEnlaza(add("sw",wp("l",armLibre(R,"l",Math.max(.1,H-.25)))),[luz]);
+  else rvEnlaza(add("sw",wp(sp.side,sp.c)),[luz]);
+  if(tp==="vestidor")return;
+  /* dos tomas en dos paredes distintas, lejos de las puertas; donde hay agua, afuera y en la cochera van protegidas (GFCI) */
+  var libres=["u","r","l","d"].filter(function(s){return!R.ab.some(function(a){return a.door&&a.lado===s})}),t=/^(cocina|lavan|cochera|porche|terraza|patio)$/.test(tp)?"gfci":"t120";
+  libres.slice(0,tp==="bodega"||ARM_AFUERA[tp]?1:2).forEach(function(s){var L2=s==="u"||s==="d"?W:H;add(t,wp(s,L2*.3))});
 }
 function armPoner(){
   if(!(ARM.w>=.6&&ARM.l>=.6)){toast("Escribe el ancho y el largo");return}
@@ -313,6 +409,8 @@ function armPoner(){
     P={x0:r1(x0),y0:r1(y0),x1:r1(x0+TW),y1:r1(y0+TH)};
   }
   showTab("plan");
+  var ende=ARM.pega?endAlrededor(ARM.pega.id):0;
+  if(ende)P=armPos();
   var B=armBuild(P),id=B.rm.id,sin="";
   if(ARM.muebles){
     var inf=ambList().filter(function(q){return q.r.id===id})[0],R=inf&&dbRoom(inf);
@@ -323,7 +421,7 @@ function armPoner(){
         if(!list.length){if(DIS.kind==="bano")DIS.duch="80";else DIS.cama="ind";list=dbSolve(R)}
         if(!list.length&&DIS.kind==="bano"){DIS.duch="no";list=dbSolve(R)}
         if(list.length)dbPut(R,list[0].p);else sin=" (los muebles no cupieron)";
-      }else if(ARM.tipo!=="otro"){armMuebles(R);armElec(R)}
+      }else if(ARM.tipo!=="otro"){if(!armMueblesMas(R,inf))armMuebles(R);armElec(R)}
     }
   }
   commit();render();
@@ -332,5 +430,5 @@ function armPoner(){
   var T=ARM_T.filter(function(q){return q[0]===ARM.tipo})[0];ARM.n=T[1];armDefault();
   AMB.id=id;AMB.tab="planta";
   SDG.stack=[];sdGo(ambView);
-  toast("«"+nm+"» listo"+sin+(B.saltadas?". Una abertura ya estaba en la pared compartida y no se repitió":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
+  toast("«"+nm+"» listo"+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes")+" del de al lado":"")+sin+(B.saltadas?". Una abertura ya estaba en la pared compartida y no se repitió":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
 }

@@ -87,7 +87,10 @@ function mpHas(hay,toks){
   var i,j,ok;
   for(i=0;i<toks.length;i++){
     ok=false;
-    for(j=0;j<toks[i].length;j++)if(hay.indexOf(toks[i][j])>=0){ok=true;break}
+    for(j=0;j<toks[i].length;j++){
+      var t=toks[i][j];                                                // una letra sola entre otras palabras («en L») vale como palabra entera
+      if(toks.length>1&&t.length===1&&!/[0-9]/.test(t)?(" "+hay+" ").indexOf(" "+t+" ")>=0:hay.indexOf(t)>=0){ok=true;break}
+    }
     if(!ok)return false;
   }
   return true;

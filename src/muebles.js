@@ -57,6 +57,7 @@ function obCorners(o,pad){
 function obHit(o,p,pad){
   var a=(o.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p.x-o.x,dy=p.y-o.y,lx=dx*c+dy*s,ly=-dx*s+dy*c,ud,dy2;
   if(!(Math.abs(lx)<=o.w/2+pad&&Math.abs(ly)<=o.h/2+pad))return false;
+  if(MBC&&MBC[o.t])return mbcHit(o,lx,ly,pad);
   ud=UD[o.t];
   if(ud&&ud.despiece){dy2=simDynSym(o,ud);if(dy2)return simInFoot(dy2,o,lx,ly,pad)}      // una L: el hueco no es del mueble
   return true;
@@ -109,9 +110,10 @@ function drawObj(g,o,pv){
   function L(ax,ay,bx,by,sw){var p=M(ax,ay),r=M(bx,by);ln(g,p[0],p[1],r[0],r[1],col,(sw||1.5)*k,{amp:.3,over:.5,single:true})}
   function R(x0,y0,x1,y1,sw){L(x0,y0,x1,y0,sw);L(x1,y0,x1,y1,sw);L(x1,y1,x0,y1,sw);L(x0,y1,x0,y0,sw)}
   function E(cx,cy,rx,ry,sw){obEll(g,M,cx,cy,rx,ry,col,(sw||1.3)*k)}
-  var cn=obCorners(o),ud=UD[t],bs;
+  var cn=obCorners(o),ud=UD[t],bs,mc=MBC&&MBC[t];
   if(ud&&ud.despiece){var dy=simDynSym(o,ud);if(dy)ud=dy}      // una L se dibuja con su contorno de verdad, a la medida y del lado que tiene
-  bs=ud?ud.base:"rect";
+  bs=mc?"none":(ud?ud.base:"rect");
+  if(mc)mbcDraw(g,o,M,col,k,pv);
   if(bs==="oval"){
     el(g,"polygon",{points:simOvalPts(hw,hh,28).map(function(p){var m=M(p[0],p[1]);return f1(m[0])+","+f1(m[1])}).join(" "),fill:col,"fill-opacity":.07,stroke:"none"});
     E(0,0,hw,hh,1.8);
@@ -200,6 +202,7 @@ function drawObj(g,o,pv){
   if(!o.n&&textW(s,sz,true)>(t==="lav"||t==="sec"?br*.42:w-6))return;
   var at=t==="gra"?M(0,-hh*.55):(t==="lav"||t==="sec"?M(0,sz*.32):M(0,sz*.32+((t==="cama"||t==="camas")?h*.16:0)));
   if(ud&&ud.lab)at=M(ud.lab[0]*w,ud.lab[1]*h+sz*.32);       // una L: el nombre en su brazo largo
+  if(mc&&mc.lb)at=M((mc.lb[0]-.5)*w*(o.fl?-1:1),(mc.lb[1]-.5)*h+sz*.32);
   tx(g,at[0],at[1],s,{size:sz,anchor:"middle",cls:"hand",fill:col,rot:lr,jit:.2,halo:2.5});
 }
 function drawObjs(g){
@@ -243,7 +246,7 @@ function objSetType(o,t){
   var a=obT(o.t),b=obT(t);
   if(Math.abs(o.w-a.w*S.ppm)<1.5&&Math.abs(o.h-a.h*S.ppm)<1.5){o.w=r1(b.w*S.ppm);o.h=r1(b.h*S.ppm)}
   o.t=t;
-  if(t!=="gra"){delete o.ns;delete o.fl}
+  if(t!=="gra"){delete o.ns;if(!(MBC&&MBC[t]&&MBC[t].asim))delete o.fl}
   delete o.ht;delete o.pv;delete o.az;
   if(UD[t])simPlan(t);
 }
@@ -260,6 +263,7 @@ function objThumb(t){
 function objPaletteSections(box,d){
   box.appendChild(h("div",{class:"sec",text:"Gradas y muebles"}));
   box.appendChild(h("p",{class:"fine",text:"Toca el plano para ponerlos y escribe su largo y ancho. No salen en la lista de materiales; sí en «Medidas para dibujar» y en el DXF."}));
+  box.appendChild(h("div",{class:"acts l"},[mkBtn("Buscar un mueble por su nombre…","",function(){d.hidden=true;opOpen()},"Escribe sofá, refri, sanitario, columna… y después toca el plano")]));
   simGrupo();
   OB_G.forEach(function(gr){
     if(!gr[1].length)return;
@@ -333,6 +337,7 @@ function objInsp(box,o){
     box.appendChild(mkSeg("",[[0,"Sube →","La escalera sube hacia la derecha"],[1,"Sube ←","La escalera sube hacia la izquierda"]],o.fl?1:0,function(v){var c=selObj();if(c){if(v)c.fl=1;else delete c.fl;commit()}}));
   }
   box.appendChild(rotBtn());
+  if(MBC&&MBC[o.t]&&MBC[o.t].asim)box.appendChild(mkBtn("Voltear","",function(){var c=selObj();if(c){if(c.fl)delete c.fl;else c.fl=1;commit()}},"Voltear como en un espejo: la punta queda del otro lado"));
   hshBtn(box);
   box.appendChild(mkTog("Imán",imanOn(),function(){imanSet(!imanOn());renderInsp()},"Imán: al arrastrarlo se pega a las paredes, a los otros muebles y al borde de las puertas"));
   box.appendChild(mkBtn("Ver pared","",function(){alzFromSel()},"Ver este mueble en su pared, de frente, con su altura"));
@@ -359,7 +364,9 @@ function obDxf(D,line,text){
     function L2(ax,ay,bx,by){var p=P(ax,ay),q=P(bx,by);line("MUEBLES",p[0],p[1],q[0],q[1])}
     var ud=UD[o.t];
     if(o.dyn)ud=o.dyn;                        // una L: su contorno de verdad
-    if(!ud||(ud.base!=="oval"&&ud.base!=="none")){L2(-hw,-hh,hw,-hh);L2(hw,-hh,hw,hh);L2(hw,hh,-hw,hh);L2(-hw,hh,-hw,-hh)}
+    var mc=MBC&&MBC[o.t];
+    if(mc&&mc.pg){var f=o.fl?-1:1,pg=mc.pg(o.w,o.h);pg.forEach(function(p,i){var q=pg[(i+1)%pg.length];L2((p[0]-.5)*o.w*f,-(p[1]-.5)*o.h,(q[0]-.5)*o.w*f,-(q[1]-.5)*o.h)})}
+    else if(!ud||(ud.base!=="oval"&&ud.base!=="none")){L2(-hw,-hh,hw,-hh);L2(hw,-hh,hw,hh);L2(hw,hh,-hw,hh);L2(-hw,hh,-hw,-hh)}
     if(o.t==="gra"){
       var i,d=o.fl?-1:1,hl=Math.min(.25,o.w*.07);
       for(i=1;i<o.ns;i++)L2(-hw+o.w*i/o.ns,-hh,-hw+o.w*i/o.ns,hh);

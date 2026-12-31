@@ -103,12 +103,13 @@ function alzIsCol(t){
   if(!ALZ_COL){ALZ_COL={};try{SIM_TPL.forEach(function(x){if(x.col)ALZ_COL[simTplId(x.id)]=x.id})}catch(_){}}
   return ALZ_COL[t]||null;
 }
-function alzAzDef(t){var id=alzIsCol(t);if(!id)return 0;return ALZ_AZ[id]!=null?ALZ_AZ[id]:1.4}
+function alzAzDef(t){if(MBC&&MBC[t])return MBC[t].az||0;var id=alzIsCol(t);if(!id)return 0;return ALZ_AZ[id]!=null?ALZ_AZ[id]:1.4}
 function alzObAz(o){return(typeof o.az==="number"&&o.az>=0)?o.az:alzAzDef(o.t)}
 /* el alto de siempre de ese mueble sin lo que se le haya escrito */
 function alzObHDef(o){
   var ud=UD[o.t];
   if(ud&&ud.alto>0)return ud.alto;
+  if(MBC&&MBC[o.t])return MBC[o.t].ht;
   return ALZ_OBH[o.t]||(ud?.9:.8);
 }
 function alzObH(o){return o.ht>0?o.ht:alzObHDef(o)}
@@ -276,7 +277,7 @@ function alzScene(wid,sg,todo){
     az=alzObAz(o);ht=alzObH(o);
     x0=Math.min(xv(smin),xv(smax));x1=Math.max(xv(smin),xv(smax));
     it={k:"obj",id:o.id,o:o,x0:x0,x1:x1,az:az,ht:ht,d0:Math.max(0,dmin)/ppm,d1:dmax/ppm,name:obName(o),col:!!alzIsCol(o.t)||az>0,gra:o.t==="gra",
-      own:typeof o.ht==="number",azOwn:typeof o.az==="number",glass:o.t==="duch"};
+      own:typeof o.ht==="number",azOwn:typeof o.az==="number",glass:o.t==="duch"||o.t==="duchesq"||o.t==="dvidrio"};
     if(o.t==="gra"){
       q=Math.cos((o.rot||0)*Math.PI/180)*g.ux+Math.sin((o.rot||0)*Math.PI/180)*g.uy;
       if(o.fl)q=-q;
@@ -366,7 +367,7 @@ function alzCrop(sc,xa,xb){
   top.push({x:L,h:alzHAt(sc,xb)});
   sc.ops=sc.ops.filter(function(o){return o.x1>xa+.02&&o.x0<xb-.02}).map(function(o){var c={},p;for(p in o)c[p]=o[p];c.x0=Math.max(0,o.x0-xa);c.x1=Math.min(L,o.x1-xa);return c});
   sc.ob=sc.ob.filter(function(o){return o.x1>xa+.06&&o.x0<xb-.06});
-  sc.ob.forEach(function(o){o.x0-=xa;o.x1-=xa;if(o.parts)o.parts.forEach(function(p){p.x0-=xa;p.x1-=xa});if(o.foot)o.foot.forEach(function(lp){lp.forEach(function(q){q[0]-=xa})})});
+  sc.ob.forEach(function(o){o.x0-=xa;o.x1-=xa;if(o.parts)o.parts.forEach(function(p){p.x0-=xa;p.x1-=xa;if(p.pg)p.pg.forEach(function(q){q[0]-=xa})});if(o.foot)o.foot.forEach(function(lp){lp.forEach(function(q){q[0]-=xa})})});
   sc.sy=sc.sy.filter(function(q){return q.x>=xa-.02&&q.x<=xb+.02});
   sc.sy.forEach(function(q){q.x-=xa});
   sc.top=top;sc.L=L;sc.Hmax=0;sc.Hmin=1e9;
@@ -913,7 +914,8 @@ function alzDrawIso(sv,W,Hh,sc){
   /* lo que está adelante: muebles, símbolos y la persona, del más lejano al más cercano */
   sc.ob.forEach(function(ob){
     if(ALZ.tg.fre&&ob.parts){
-      ob.parts.forEach(function(p){bx.push({x1:p.x0,x2:p.x1,y1:-p.d1,y2:-p.d0,z1:p.z0,z2:p.z1,pk:"obj",id:ob.id,fill:ALZ_MC[p.k],op:p.k==="g"?.45:1,r:p.r,part:1})});
+      ob.parts.forEach(function(p){bx.push({x1:p.x0,x2:p.x1,y1:-p.d1,y2:-p.d0,z1:p.z0,z2:p.z1,pk:"obj",id:ob.id,fill:ALZ_MC[p.k],op:p.k==="g"?.45:1,r:p.r,part:1,
+        pg:p.pg&&p.pg.map(function(q){return[q[0],-q[1]]})})});
       return;
     }
     var b={x1:ob.x0,x2:ob.x1,y1:-ob.d1,y2:-ob.d0,z1:ob.az,z2:ob.az+ob.ht};
@@ -934,6 +936,7 @@ function alzDrawIso(sv,W,Hh,sc){
   dzvIsoOrder(bx.map(function(b){return{x1:b.x1*1000,x2:b.x2*1000,y1:b.y1*1000,y2:b.y2*1000,z1:b.z1*1000,z2:b.z2*1000}}),m).forEach(function(ix){
     var b=bx[ix],isSel=!!(sel&&b.pk===sel.k&&b.id===sel.id),f,c;
     if(b.r){alzIsoRound(g,Q,b,b.fill,b.op);return}
+    if(b.pg){alzIsoPrism(g,Q,b,m,b.fill,b.op);return}
     f=alzIsoBox(g,Q,b,b.fill,"#4f5f93",b.op,m,b.pk,b.id,isSel&&!b.part);
     if(b.nm&&dzvArea(f.fro)>1500){c=dzvCen(f.fro);alzTx(g,c[0],c[1]+4,b.nm,{fs:11,col:"#33407a",fw:600})}
   });

@@ -105,24 +105,44 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 ## Armar un ambiente tocando puertas y ventanas
 
 - «Armar» abajo en obra civil (o «Tocando puertas y ventanas» junto a «Armar un cuarto»)
-- Eliges qué es (baño, dormitorio, cocina, sala, comedor, lavandería, pasillo u otro) y escribes ancho y largo
+- Eliges qué es (baño, dormitorio, cocina, sala, comedor, pasillo, gradas, lavandería, sala-comedor, estudio, vestidor, bodega, cochera, porche, terraza, patio, local u otro) y escribes ancho y largo
 - Tocas un «+» en la pared donde va la puerta o la ventana (a la izquierda, al centro o a la derecha); tocando una ya puesta le cambias las medidas, el giro o la quitas
 - Puedes pegarlo a un ambiente que ya está: eliges cuál, de qué lado y cómo va alineado; la pared se comparte
-- El baño y el dormitorio pueden salir ya amueblados según dónde quedó la puerta
+- En la tarjeta de un cuarto, «↑ Arriba», «← Izquierda», «→ Derecha» y «↓ Abajo» pegan el siguiente por ese lado; si el de al lado está chueco, primero lo endereza
 - «Poner en el plano» lo deja armado, abre su vista y queda listo para pegar el siguiente; se puede deshacer
+
+---
+
+## Lo que trae cada ambiente
+
+- Con «Con muebles, luz, interruptor y tomas» encendido, cada tipo llega con lo suyo
+- Gradas: la flecha de subida y un interruptor de 3 vías en cada punta; el pasillo largo, igual, y una toma
+- Cochera: carro, bicicleta y tomas GFCI
+- Sala-comedor: sofá frente a la tele y la mesa con sus sillas
+- Porche, terraza y patio: van como exterior, con su frente abierto
+- Son un punto de partida: cada pieza se mueve, se cambia o se quita
 
 ---
 
 ## Ambientes: ver uno por uno
 
 - «Ambientes» abajo en obra civil, en el menú ⋯, o tocando un cuarto › «Ver ambiente»
-- **Planta**: el cuarto solo. En baños y dormitorios, «Modelos» propone varias distribuciones según la puerta; lo demás que tenías en el cuarto se respeta
+- **Planta**: el cuarto solo, con sus muebles para moverlos. En baños y dormitorios, «Modelos» propone varias distribuciones según la puerta; lo demás que tenías en el cuarto se respeta
 - **3D**: vista isométrica, con «Girar»
 - **Paredes**: las paredes de frente, cada una con el ambiente que tiene al otro lado. «Profundidad» dice hasta dónde se ven los muebles (30 cm, 50 cm, 1 m, 2 m, todo, o en pies) y «Muebles» elige cuáles salen en cada pared
 - **Piso**: medida de la cerámica, junta y por dónde empieza; sale dibujado el reparto, piezas enteras y cortadas, cajas, pegamento y sisa
 - **Cielo**: cielo falso de 61×61 o 61×122, o tabla yeso, con sus planchas y perfiles
 - **Block**: de qué es cada pared (block, tabla yeso o no contar) y cuántos blocks, cemento y arena salen
 - Lo de piso, cielo y block aparece en la Lista, en «Obra», para ponerle precio. Son cantidades aproximadas para comprar
+
+---
+
+## Ambientes: muebles, paredes internas y áreas
+
+- «+ Agregar muebles»: unas 145 piezas por grupos, con buscador («sofá 3», «cocina en L», «mesa de noche»)
+- Tocas una pieza y la arrastras, la corres de 10 en 10 cm, la giras, la pegas a la pared, cambias sus medidas, la duplicas o la quitas
+- «+ Pared interna»: divide el ambiente con una pared, un tabique, media pared o un mueble divisor, con su paso
+- Cada ambiente se marca como área «Común» o «Privada», o «Sin marcar»; «Marcar según el nombre» lo hace de una vez
 
 ---
 
@@ -254,6 +274,15 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 - Papel de la hoja: renglones, cuadros o blanco
 - Cuadrícula de apoyo con letras y números en los bordes («el tablero va en C4»); puede salir o no en el PDF
 - Se puede escribir con su unidad: 3.5 m, 80 cm, 12 ft, 138 in. La lista de materiales sigue en metros
+
+---
+
+## Paredes derechas y alineadas
+
+- En la tarjeta de un cuarto, «Enderezar paredes»; en una pared, «Enderezar todas»
+- Pone derechas las que están chuecas y alinea las que casi van en la misma línea; puertas, ventanas, muebles, símbolos y medidas se van con ellas
+- Avisa cuántas paredes cambió y se puede deshacer
+- «Revisar» también lo señala
 
 ---
 

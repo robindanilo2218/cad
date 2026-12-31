@@ -1029,6 +1029,7 @@ function renderInspBase(){
       inspRefs.ang=mkNum(angTxt(an0),function(n){angApply(n)},"Ángulo de la pared en grados, de 0 (arriba) a 360 en el sentido del reloj","ang");
       box.appendChild(h("label",{class:"f"},["Ángulo (°)",inspRefs.ang]));
       if(angOff(an0)>.05)box.appendChild(mkBtn("Enderezar","",function(){angApply(angStraight(selObj()))},"Dejar la pared en el ángulo recto más cercano"));
+      if(endCuenta())box.appendChild(mkBtn("Enderezar todas","",endBoton,"Dejar derechas y alineadas todas las paredes casi derechas, con lo que tienen pegado"));
     }
     var cb=mkTog("Calibrar",!!calib,function(){calib=!calib;renderInsp()},"Calibrar: escribir cuánto mide en realidad esta pared","");
     box.appendChild(cb);

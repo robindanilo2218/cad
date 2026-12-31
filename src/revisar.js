@@ -390,6 +390,14 @@ function rvHoja(add,G,refs){
   });
 }
 
+/* paredes casi derechas o casi en la misma línea, pero no del todo */
+function rvChuecas(add){
+  if(!S.walls.length)return;
+  var P=endPlan(.01*S.ppm),k=Object.keys(P.mv)[0];if(!k)return;
+  var n=S.nodes[k];
+  add({c:"chueca",id:"p",sev:2,x:n.x,y:n.y,t:P.n+(P.n===1?" pared chueca o desalineada":" paredes chuecas o desalineadas"),w:"Casi derechas pero no del todo: los cuartos no calzan y las medidas salen a distinta altura. «Arreglar» las deja derechas y en línea, con lo que tienen pegado.",fix:function(){endAplica()}});
+}
+
 /* ---------- todas las hojas ---------- */
 function rvCorrer(){
   var keep=S,list=[],om=(S.rv&&S.rv.om)||{},vs=hojaViews(S),refs=computeRefs(),G={tab:0,extToma:false,puerta:null,vacio:{}};
@@ -399,7 +407,9 @@ function rvCorrer(){
       S=viewHoja(v.i,keep);
       if(!S.walls.length&&!S.syms.length)return;
       var hj=curHojaId(S),pre=vs.length>1?v.n+" · ":"";
-      rvHoja(function(o){o.hj=hj;o.hn=pre;o.k=(hj||"0")+":"+o.c+":"+o.id;list.push(o)},G,refs);
+      var poner=function(o){o.hj=hj;o.hn=pre;o.k=(hj||"0")+":"+o.c+":"+o.id;list.push(o)};
+      rvHoja(poner,G,refs);
+      rvChuecas(poner);
     });
   }finally{S=keep}
   if(!G.tab&&allSyms().some(function(s){return RV_LUZ[s.t]||RV_TOMA[s.t]}))

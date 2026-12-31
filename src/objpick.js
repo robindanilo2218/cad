@@ -23,7 +23,9 @@ var OP_SIN={
   camas:"individual sencilla una plaza litera dormitorio cuarto",
   arm:"armario ropero guardarropa",
   mesa:"comedor mesita",
-  sofa:"sillon sala",
+  sofa:"sillon sala 3 tres puestos plazas cuerpos",
+  "h-calentador":"boiler termo agua caliente",
+  "x-parrilla":"asador churrasquera",
   escr:"oficina",
   banca:"banco asiento",
   mue:"otro generico caja"
@@ -38,12 +40,12 @@ function opItems(){
 }
 /* lo que coincide, primero por el nombre y luego por el grupo o por otra forma de decirlo (en cada grupo, en el orden de siempre) */
 function opFind(list,q){
-  var toks=mpToks(q),out=[];
+  var toks=mpToks(q),out=[],frase=mpNorm(q);
   if(!toks.length)return list;
   list.forEach(function(x,i){
-    var h0=mpNorm(x.d.n),r=-1;
+    var h0=mpNorm(x.d.n),sin=mpNorm((OP_SIN[x.t]||"")+" "+((MBC&&MBC[x.t]&&MBC[x.t].sin)||"")),r=-1;
     if(mpHas(h0,toks))r=0;
-    else if(mpHas(h0+" "+mpNorm(x.g+" "+(OP_SIN[x.t]||"")),toks))r=1;
+    else if(mpHas(h0+" "+mpNorm(x.g)+" "+sin,toks))r=toks.length>1&&(" "+sin+" ").indexOf(" "+frase+" ")>=0?.5:1;       // «cocina en l»: primero la que se llama así
     if(r>=0)out.push({x:x,r:r,i:i});
   });
   out.sort(function(a,b){return a.r-b.r||a.i-b.i});

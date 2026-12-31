@@ -5,7 +5,7 @@
    Una caja: {x1,x2,y1,y2 (unidades de hoja desde el centro del mueble, en sus ejes; +y es su frente), z1,z2 (m desde su base), k, r}.
    k: c cuerpo · f puerta o frente · t cubierta o tapa · g vidrio · d hueco u oscuro · m metal · s colchón y cojines · p loza.
    r: redonda (1 = vista de frente, 2 = vista desde arriba). */
-var ALZ_MC={c:"#adc0ef",f:"#cdd9f8",t:"#8a9fda",g:"#d6edf8",d:"#6b7aab",m:"#46506f",s:"#e2e9fc",p:"#f0f3fd"};
+var ALZ_MC={c:"#adc0ef",f:"#cdd9f8",t:"#8a9fda",g:"#d6edf8",d:"#6b7aab",m:"#46506f",s:"#e2e9fc",p:"#f0f3fd",n:"#d3bb8f",v:"#9ccf98"};
 var ALZ_MEM={n:0,c:{}};
 
 /* el nombre sin lo que va entre paréntesis y, si aun así no cabe en w, cortado con «…» */
@@ -22,6 +22,7 @@ function alzModel(o,H,az){
   if(e&&e.ud===ud)return e.m;
   try{
     if(ud){if(ud.despiece)m=alzModelDz(o,ud,az)}
+    else if(MBC&&MBC[o.t])m={p:mbcModel(o,H),f:mbcFoot(o)};
     else{m=alzModelOb(o,H);if(m)m={p:m,f:null}}
   }catch(_){m=null}
   if(ALZ_MEM.n>200){ALZ_MEM.c={};ALZ_MEM.n=0}
@@ -194,6 +195,10 @@ function alzPlace(o,az,ht,g,sg,xv){
   function at(x,y){var s=M(x,y),f=alzFr(g,s[0],s[1]);return[xv(f.s),(f.d*sg-hw)/ppm]}
   return{
     p:m.p.map(function(p){
+      if(p.pg){                                             // un bulto con contorno propio: sus puntos, y la caja que lo encierra
+        var pg=p.pg.map(function(c){var u=at(c[0],c[1]);return[u[0],Math.max(0,u[1])]}),xs=pg.map(function(c){return c[0]}),ds=pg.map(function(c){return c[1]});
+        return{x0:Math.min.apply(null,xs),x1:Math.max.apply(null,xs),d0:Math.min.apply(null,ds),d1:Math.max.apply(null,ds),z0:az+p.z1,z1:az+p.z2,k:p.k,r:0,pg:pg};
+      }
       var u=at(p.x1,p.y1),v=at(p.x2,p.y2);
       return{x0:Math.min(u[0],v[0]),x1:Math.max(u[0],v[0]),d0:Math.max(0,Math.min(u[1],v[1])),d1:Math.max(0,u[1],v[1]),z0:az+p.z1,z1:az+p.z2,k:p.k,r:p.r};
     }),
@@ -230,6 +235,20 @@ function alzIsoRound(g,Q,b,fill,op){
   }
   if(b.r!==1)alzPoly(gg,alzHull(top.concat(bot)),dzvShade(fill,.82),"#4f5f93",.9,ex);
   alzPoly(gg,top,b.r===1?fill:dzvShade(fill,1.2),"#4f5f93",.9,ex);
+}
+/* un bulto de contorno propio (una L, una mesa ochavada…): sus costados que se ven, del más lejano al más cercano, y la tapa */
+function alzIsoPrism(g,Q,b,m,fill,op){
+  var gg=el(g,"g",{"data-pk":b.pk,"data-id":b.id,style:"cursor:pointer"}),p=b.pg,n=p.length,A=0,i,a,c,nx,ny,caras=[],ex={"fill-opacity":op};
+  for(i=0;i<n;i++){a=p[i];c=p[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}
+  for(i=0;i<n;i++){
+    a=p[i];c=p[(i+1)%n];nx=c[1]-a[1];ny=a[0]-c[0];if(A<0){nx=-nx;ny=-ny}
+    if(m*nx-ny<=1e-9)continue;
+    caras.push({a:a,c:c,d:m*(a[0]+c[0])-(a[1]+c[1]),lado:Math.abs(nx)>Math.abs(ny)});
+  }
+  caras.sort(function(p,q){return p.d-q.d}).forEach(function(f){
+    alzPoly(gg,[Q(f.a[0],f.a[1],b.z1),Q(f.c[0],f.c[1],b.z1),Q(f.c[0],f.c[1],b.z2),Q(f.a[0],f.a[1],b.z2)],f.lado?dzvShade(fill,.8):fill,"#4f5f93",.9,ex);
+  });
+  alzPoly(gg,p.map(function(q){return Q(q[0],q[1],b.z2)}),dzvShade(fill,1.35),"#4f5f93",.9,ex);
 }
 /* el contorno de lo elegido en isométrica: las tres caras que se ven de la caja que encierra al mueble */
 function alzIsoSel(g,Q,x1,x2,y1,y2,z1,z2,m){

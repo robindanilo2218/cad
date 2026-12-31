@@ -173,9 +173,9 @@ function fcDir(v){
 var FC_MUE=null;
 function fcMuebles(){
   if(FC_MUE)return FC_MUE;
-  var m={};
-  Object.keys(OB_T).forEach(function(k){if(k.indexOf("m-")===0)return;m[k]=k;m[fcSin(OB_T[k].n)]=k});
-  function add(k,l){l.forEach(function(n){m[fcSin(n)]=k})}
+  var m={},nom={};
+  Object.keys(OB_T).forEach(function(k){if(k.indexOf("m-")===0)return;m[k]=k;m[fcSin(OB_T[k].n)]=k;nom[fcSin(OB_T[k].n)]=1});
+  function add(k,l){l.forEach(function(n){if(!nom[fcSin(n)])m[fcSin(n)]=k})}      // el nombre propio de una pieza gana sobre los sinónimos
   add("gra",["escalera","escaleras","gradas","grada","stairs"]);
   add("ref",["refri","refrigeradora","refrigerador","nevera","heladera"]);
   add("est",["cocina","estufa de gas","cocina de gas","hornilla"]);
@@ -193,7 +193,7 @@ function fcMuebles(){
   add("sofa",["sillon","sofá"]);
   add("escr",["mesa de trabajo"]);
   add("banca",["banco","banqueta"]);
-  add("mue",["otro","repisa","estante","librera","mueble de tv"]);
+  add("mue",["otro","estante"]);add("librero",["librera","estanteria"]);add("muetv",["centro de entretenimiento","mueble tv"]);
   add("h-cisterna",["cisterna"]);add("h-tanque",["tanque"]);add("h-registro",["registro"]);add("h-trampa",["trampa"]);
   add("h-fosa",["fosa","fosa septica"]);add("h-pozo",["pozo","pozo de absorcion"]);add("h-bomba",["bomba de agua"]);
   add("h-calentador",["calentador de agua"]);add("h-medidor",["medidor de agua"]);
@@ -516,7 +516,10 @@ function fcMueblePide(R,s,tg,av){
   if(mm!=null){
     mid=fcModId(mm);
     if(!mid){av.push(tg+": el módulo «"+mm+"» no existe; lo puse como mueble simple."+fcModParecidos(mm));return String(mm)}
-  }else if(raw!=null&&!fcMuebles()[fcSin(raw).replace(/[_\-]+/g," ").trim()])mid=fcModId(raw);
+  }else if(raw!=null){
+    var t0=fcMuebles()[fcSin(raw).replace(/[_\-]+/g," ").trim()];
+    if(!t0||(MBC&&MBC[t0]))mid=fcModId(raw);   // el catálogo grande no le quita su nombre a un módulo con despiece
+  }
   if(!mid)return 0;
   fcPonMod(R,s,tg,av,mid,{},null);
   return 1;
@@ -995,6 +998,8 @@ function fcTextoMateriales(){
   if(otros.length)out.push("- otros: "+otros.join(", ")+".");
   return out;
 }
+/* las piezas del catálogo grande que se piden por su nombre como muebles simples (las que se llaman como un módulo dan el módulo) */
+function fcTextoCatalogo(){return Object.keys(MBC).filter(function(k){return OB_T[k]&&!fcModId(OB_T[k].n)}).map(function(k){return OB_T[k].n.toLowerCase()}).join(", ")}
 function fcTextoAgua(){
   var cm=function(v){return Math.round(v*100)/100};
   return HID.map(function(d){return d.id+" "+cm(d.ancho)+"×"+cm(d.fondo)}).join("; ");
@@ -1012,7 +1017,7 @@ function facilTexto(){
     "- \"paredes\": las demás paredes, [x1,y1,x2,y2] por su línea central. Las que se tocan se unen solas.",
     "- \"puertas\" y \"ventanas\" sueltas (en paredes que no son de un cuarto): {\"x\",\"y\",\"ancho\",\"alto\",\"antepecho\",\"tipo\",\"abre\",\"bisagra\"} con x,y en el centro, sobre la pared. En una puerta \"abre\" es arriba|abajo|izquierda|derecha (hacia dónde gira la hoja) o \"hacia\":\"nombre del cuarto\".",
     "- \"escaleras\": {\"x\",\"y\",\"largo\",\"ancho\",\"escalones\",\"direccion\":\"derecha|izquierda|arriba|abajo\",\"nombre\"}, x,y al centro; largo va en el sentido en que se sube.",
-    "- \"muebles\" simples (sin despiece): {\"t\",\"x\",\"y\",\"ancho\",\"largo\",\"giro\",\"nombre\"}, x,y al centro; ancho va en x y largo en y (antes de girar). \"t\": refrigerador, estufa, fregadero, gabinetes, inodoro, lavamanos, ducha, tina, lavadora, secadora, pila, cama matrimonial, cama sencilla, closet, mesa, sofa, escritorio, banca o mueble. Úsalos para electrodomésticos, piezas sanitarias y lo que no se fabrica en carpintería; lo que sí se fabrica va como MÓDULO (abajo).",
+    "- \"muebles\" simples (sin despiece): {\"t\",\"x\",\"y\",\"ancho\",\"largo\",\"giro\",\"nombre\"}, x,y al centro; ancho va en x y largo en y (antes de girar). \"t\": refrigerador, estufa, fregadero, gabinetes, inodoro, lavamanos, ducha, tina, lavadora, secadora, pila, cama matrimonial, cama sencilla, closet, mesa, sofa, escritorio, banca o mueble; también "+fcTextoCatalogo()+". Úsalos para electrodomésticos, piezas sanitarias y lo que no se fabrica en carpintería; lo que sí se fabrica va como MÓDULO (abajo).",
     "- \"simbolos\": {\"t\",\"x\",\"y\"}. Tipos de \"t\": luz (luminaria de techo), t120 (toma 120 V), t240 (toma 240 V), sw (interruptor sencillo), tab (tablero), sw2 (interruptor doble), sw3 (interruptor de 3 vías), gfci (toma GFCI), tv, dat (datos), apl (luz de pared), ac (aire acondicionado), vent (ventilador de techo), ext (extractor), ducha, cal (calentador de agua), bomba, est (estufa eléctrica), ref (reflector exterior), emerg (luz de emergencia), lin (luminaria lineal), timb (timbre), caja (caja de paso), med (medidor), mot1 (motor monofásico), mot3 (motor trifásico con convertidor), masa (mezcladora de masa), moli (molino de maíz), pica (picadora de zacate), mezc (mezcladora de alimento). Las tomas, los interruptores y el tablero se pegan solos a la pared más cercana.",
     "- \"textos\": {\"x\",\"y\",\"s\"} para notas sueltas. \"notas\": lista de textos con lo que supusiste o no se leía bien (salen en la Lista).",
     "- \"cajetin\" (solo si el plano lo trae): {\"obra\",\"ubicacion\",\"dibujo\",\"fecha\",\"rev\"}; si no se leen, no inventes. \"norte\" (solo si trae flecha): grados hacia donde apunta, desde arriba y en sentido del reloj.",

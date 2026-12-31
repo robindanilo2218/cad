@@ -12,7 +12,7 @@ var ALZ_LADO={L:"a la izquierda",R:"a la derecha",F:"al frente",B:"atrás"};
 
 /* lo que pide de siempre: por lo que es; a un mueble con despiece, sitio al frente si tiene puertas o cajones (en L, nada: su frente no es un rectángulo) */
 function alzSpDef(o){
-  var b=ALZ_SP[o.t],ud=UD[o.t],r={i:0,d:0,f:0,a:0},m,c;
+  var b=ALZ_SP[o.t]||(MBC&&MBC[o.t]&&MBC[o.t].sp),ud=UD[o.t],r={i:0,d:0,f:0,a:0},m,c;
   if(b){
     ["i","d","f","a"].forEach(function(k){r[k]=b[k]||0});
     if(b.c){c=Math.max(0,b.c-o.w/S.ppm/2);r.i=r.d=Math.round(c*100)/100}       // inodoro: 38 cm del centro a cada lado

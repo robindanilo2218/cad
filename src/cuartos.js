@@ -329,7 +329,8 @@ function drawRoomsTint(g,screen){
   var gg=el(g,"g",{});
   infos.forEach(function(inf){
     if(!inf.ok||inf.dup)return;
-    el(gg,"polygon",{points:inf.poly.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:inf.r.ex?GRN:INK,"fill-opacity":inf.r.ex?.09:.035});
+    var z=inf.r.zona,zc=z==="c"?"#e08a1e":(z==="p"?"#7b4fd0":null);          // área común en naranja, privada en morado
+    el(gg,"polygon",{points:inf.poly.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:zc||(inf.r.ex?GRN:INK),"fill-opacity":zc?.11:(inf.r.ex?.09:.035)});
   });
 }
 function drawRoomLabels(g,screen){
@@ -348,7 +349,8 @@ function drawRoomLabels(g,screen){
     if(w>bw*.86)sz=Math.max(9,sz*bw*.86/w);
     var lx=inf.lab[0],ly=inf.lab[1],s2=clamp(sz*.62,10,14.5),big=bw>=64&&bh>=46;
     tx(g,lx,ly-(big?12:2),nm,{size:sz,cls:"hand",anchor:"middle",fill:INK,jit:.4,halo:3});
-    if(big)tx(g,lx,ly+s2-6,rmA(inf.area)+" "+rmAU(),{size:s2,anchor:"middle",fill:"#667089",jit:.3,halo:3});
+    var at=rmA(inf.area)+" "+rmAU(),zt=r.zona?at+" · "+(r.zona==="p"?"privada":"común"):at;
+    if(big)tx(g,lx,ly+s2-6,textW(zt,s2)<bw*.95?zt:at,{size:s2,anchor:"middle",fill:"#667089",jit:.3,halo:3});
     if(big&&inf.roof)tx(g,lx,ly+s2*2-3,"techo "+rmL(rmHt(r))+" a "+rmL(rmHb(r))+" "+unAb(),{size:Math.max(9.5,s2*.88),anchor:"middle",fill:"#8a5a1e",jit:.2,halo:3});
   });
 }
@@ -448,9 +450,17 @@ function roomDlg(id,fresh){
   nm.addEventListener("change",function(){r.n=nm.value.trim().slice(0,30);commit();render();ttl.textContent=r.n||"Cuarto"});
   nm.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();nm.blur()}});
   kids.push(h("label",{class:"f"},["Nombre",nm]));
-  if(inf&&inf.ok)kids.push(h("div",{class:"acts l amb"},[
-    mkBtn("Ver ambiente","on",function(){cerrar();ambOpen(id)},"Este cuarto en planta, 3D y pared por pared, con su piso y cielo"),
-    mkBtn("+ Ambiente al lado","",function(){cerrar();armOpen({from:id})},"Armar otro ambiente pegado a este")]));
+  if(inf&&inf.ok){
+    kids.push(h("div",{class:"acts l amb"},[
+      mkBtn("Ver ambiente","on",function(){cerrar();ambOpen(id)},"Este cuarto en planta, 3D y pared por pared, con su piso y cielo"),
+      endCuenta()?mkBtn("Enderezar paredes","",function(){cerrar();endBoton()},"Hay paredes chuecas o desalineadas: dejarlas derechas y en línea"):null]));
+    kids.push(h("p",{class:"ambdirt",text:"Poner otro ambiente pegado a este:"}));
+    /* en cruz, como queda en el plano: arriba, a los lados y abajo del cuarto */
+    kids.push(h("div",{class:"ambcruz"},[["arriba","↑ Arriba"],["izquierda","← Izquierda"],["derecha","→ Derecha"],["abajo","↓ Abajo"]].map(function(q){
+      var b=mkBtn(q[1],"",function(){cerrar();armOpen({from:id,side:q[0]})},"Armar un ambiente nuevo "+(q[0]==="arriba"||q[0]==="abajo"?q[0]+" de este":"a la "+q[0]+" de este"));
+      b.setAttribute("data-lado",q[0]);return b;
+    }).concat([h("span",{class:"ambcmid",text:r.n||"Cuarto"})])));
+  }
   var ht=mkNum(rmL(rmHt(r)),function(n){
     var m=n;if(!(m>=1&&m<=12)){toast("El techo va de "+lenTextM(1)+" a "+lenTextM(12));return}
     var def=(S.par&&S.par.ht>0)?S.par.ht:2.6;

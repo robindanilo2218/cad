@@ -106,7 +106,7 @@ with sync_playwright() as p:
                         {'x': 15, 'y': 3, 'largo': 6, 'ancho': 3, 'direccion': 'abajo'},
                         {'x': 15, 'y': 7, 'largo': 6, 'ancho': 3, 'direccion': 'izquierda'},
                         {'x': 19, 'y': 5, 'largo': 6, 'ancho': 3, 'direccion': 'arriba'}],
-          'muebles': [{'t': 'refrigerador', 'x': 1, 'y': 1}, {'t': 'cama matrimonial', 'x': 3, 'y': 8, 'giro': 90}, {'t': 'estufa', 'x': 2, 'y': 1, 'nombre': 'Gas'}, {'t': 'zapatera', 'x': 4, 'y': 9, 'ancho': 2, 'largo': 1}]}
+          'muebles': [{'t': 'refrigerador', 'x': 1, 'y': 1}, {'t': 'cama matrimonial', 'x': 3, 'y': 8, 'giro': 90}, {'t': 'estufa', 'x': 2, 'y': 1, 'nombre': 'Gas'}, {'t': 'trapeadora', 'x': 4, 'y': 9, 'ancho': 2, 'largo': 1}]}
     r = fac(t4); P = plan_of(r); load(r)
     O = e.S()['objs']
     ok('4 gradas y 4 muebles', len([o for o in O if o['t'] == 'gra']) == 4 and len(O) == 8, [o['t'] for o in O])
@@ -115,7 +115,7 @@ with sync_playwright() as p:
     gs = [o for o in O if o['t'] == 'gra']
     ok('dirección: derecha = sin girar; izquierda = flecha al revés; abajo = girada 90; arriba = girada 90 al revés', not gs[0].get('rot') and not gs[0].get('fl') and gs[2].get('fl') == 1 and not gs[2].get('rot') and gs[1].get('rot') == 90 and not gs[1].get('fl') and gs[3].get('rot') == 90 and gs[3].get('fl') == 1, [(o.get('rot'), o.get('fl')) for o in gs])
     ok('muebles con nombre del catálogo, giro y tamaño propio; uno desconocido pasa a «Mueble» con su nombre',
-       [o['t'] for o in O if o['t'] != 'gra'] == ['ref', 'cama', 'est', 'mue'] and [o for o in O if o['t'] == 'cama'][0].get('rot') == 90 and [o for o in O if o['t'] == 'mue'][0].get('n') == 'zapatera' and near([o for o in O if o['t'] == 'mue'][0]['w'] / e.S()['ppm'], 2 * FT, .01) and [o for o in O if o['t'] == 'est'][0].get('n') == 'Gas', [(o['t'], o.get('n'), o.get('rot')) for o in O])
+       [o['t'] for o in O if o['t'] != 'gra'] == ['ref', 'cama', 'est', 'mue'] and [o for o in O if o['t'] == 'cama'][0].get('rot') == 90 and [o for o in O if o['t'] == 'mue'][0].get('n') == 'trapeadora' and near([o for o in O if o['t'] == 'mue'][0]['w'] / e.S()['ppm'], 2 * FT, .01) and [o for o in O if o['t'] == 'est'][0].get('n') == 'Gas', [(o['t'], o.get('n'), o.get('rot')) for o in O])
 
     # ---- 5) avisos claros
     t5 = {'cuartos': [{'nombre': 'A', 'x': 0, 'y': 0, 'ancho': 4, 'largo': 3, 'aberturas': [
