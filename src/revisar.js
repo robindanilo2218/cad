@@ -393,9 +393,9 @@ function rvHoja(add,G,refs){
 /* paredes casi derechas o casi en la misma línea, pero no del todo */
 function rvChuecas(add){
   if(!S.walls.length)return;
-  var P=endPlan(.01*S.ppm),k=Object.keys(P.mv)[0];if(!k)return;
+  var P=endPlan(.01*S.ppm),cola=endColgajos(),k=Object.keys(P.mv)[0]||(cola[0]&&cola[0].a),cu=P.n+cola.length;if(!k)return;
   var n=S.nodes[k];
-  add({c:"chueca",id:"p",sev:2,x:n.x,y:n.y,t:P.n+(P.n===1?" pared chueca o desalineada":" paredes chuecas o desalineadas"),w:"Casi derechas pero no del todo: los cuartos no calzan y las medidas salen a distinta altura. «Arreglar» las deja derechas y en línea, con lo que tienen pegado.",fix:function(){endAplica()}});
+  add({c:"chueca",id:"p",sev:2,x:n.x,y:n.y,t:cu+(cu===1?" pared chueca, desalineada o de sobra":" paredes chuecas, desalineadas o de sobra"),w:"Casi derechas pero no del todo: los cuartos no calzan y las medidas salen a distinta altura. «Arreglar» las deja derechas y en línea, con lo que tienen pegado.",fix:function(){endAplica()}});
 }
 
 /* ---------- todas las hojas ---------- */

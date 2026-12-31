@@ -116,6 +116,7 @@ function ambPlanta(c,inf,paint){
     mkBtn("+ Agregar muebles","mini on",function(){ambAddSheet(inf,paint)},"Poner muebles en este ambiente"),
     mkBtn("+ Pared interna","mini",function(){ambParedSheet(inf,paint)},"Dividir el ambiente con una pared o un divisor"),
     mkBtn("Editar o mover","mini",function(){armOpen({edit:inf.r.id})},"Cambiar sus medidas, puertas y ventanas, o ponerlo arriba, abajo o a un lado de otro ambiente"),
+    endCuenta()?mkBtn("Enderezar paredes","mini on",function(){endBoton();paint()},"Hay paredes chuecas, desalineadas o de sobra: dejarlas derechas y en línea"):null,
     mkBtn("Modelos de baño","mini"+(/ba[ñn]o|sanitario|wc|aseo/.test(nm)?" on":""),function(){distribOpen(inf.r.id,"bano")},"Acomodar inodoro, lavamanos y ducha según dónde está la puerta"),
     mkBtn("Modelos de dormitorio","mini"+(dorm?" on":""),function(){distribOpen(inf.r.id,"dorm")},"Acomodar cama, closet y mesas según dónde está la puerta"),
     mkBtn("Hoja de detalle","mini",function(){var r=inf.r.id;sdClose();var nm=detCrear(r);if(nm)toast("Hoja «"+nm+"»: planta, paredes y materiales","Volver",detIr)},"Una hoja aparte de este cuarto, con sus paredes y materiales, que se actualiza sola"),

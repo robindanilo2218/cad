@@ -2,7 +2,7 @@
    Las paredes casi derechas (a menos de 5° y con menos de 20 cm de desvío) quedan derechas, y las que van casi en la misma línea
    (a menos de 8 cm) quedan en la misma línea: los cuartos vecinos calzan y las medidas salen a la misma altura. Lo que está pegado
    a una pared que se corre (tomas, interruptores, muebles, tubos, medidas) se corre con ella. Las paredes en diagonal no se tocan. */
-var END_ANG=Math.tan(5*Math.PI/180),END_DESV=.2,END_JUNTA=.08,END_HUECO=.3;   // las tres últimas, en metros
+var END_ANG=Math.tan(5*Math.PI/180),END_DESV=.2,END_JUNTA=.08,END_HUECO=.3,END_COLA=.25;   // las cuatro últimas, en metros
 
 /* el valor del medio contando el largo de cada pared: la pared larga se queda donde está y las cortas se acomodan */
 function endMed(v){
@@ -18,7 +18,8 @@ function endGrupo(ns,ax,ot,peso){
 }
 /* para un eje ("y": paredes acostadas; "x": paredes paradas): qué valor le toca a cada nodo */
 function endEje(ax){
-  var ot=ax==="y"?"x":"y",ppm=S.ppm,desv=END_DESV*ppm,junta=END_JUNTA*ppm,hueco=END_HUECO*ppm,pad={},peso={},G={},out={},lin,hubo,i,j;
+  /* dos paredes que se montan por su grosor son la misma, aunque los ejes estén a más de END_JUNTA */
+  var ot=ax==="y"?"x":"y",ppm=S.ppm,desv=END_DESV*ppm,junta=Math.max(END_JUNTA*ppm,Math.min(1.7*cotaHalf(),.15*ppm)),hueco=END_HUECO*ppm,pad={},peso={},G={},out={},lin,hubo,i,j;
   function raiz(k){while(pad[k]!==k){pad[k]=pad[pad[k]];k=pad[k]}return k}
   S.walls.forEach(function(w){
     var g=wallGeom(w);if(!g)return;
@@ -56,8 +57,21 @@ function endPlan(min){
   });
   return{mv:mv,n:S.walls.filter(function(w){return mv[w.a]||mv[w.b]}).length};
 }
-/* cuántas paredes están chuecas o desalineadas por más de 1 cm */
-function endCuenta(){return S.walls.length?endPlan(.01*S.ppm).n:0}
+/* las puntas que sobran: paredes cortitas, sin puertas ni ventanas, con un extremo que no llega a ningún lado */
+function endColgajos(){
+  var uso={},max=END_COLA*S.ppm;
+  S.walls.forEach(function(w){uso[w.a]=(uso[w.a]||0)+1;uso[w.b]=(uso[w.b]||0)+1});
+  return S.walls.filter(function(w){
+    var g=wallGeom(w);if(!g||g.L>max||S.wins.some(function(v){return v.w===w.id}))return false;
+    return[w.a,w.b].some(function(k){
+      if(uso[k]!==1)return false;
+      var n=S.nodes[k];
+      return !S.walls.some(function(o){if(o===w)return false;var h=wallGeom(o);return h&&distSeg(n.x,n.y,h.A.x,h.A.y,h.B.x,h.B.y).d<3});
+    });
+  });
+}
+/* cuántas paredes están chuecas o desalineadas por más de 1 cm, o sobran */
+function endCuenta(){return S.walls.length?endPlan(.01*S.ppm).n+endColgajos().length:0}
 
 /* lo pegado a una pared que se corre se corre igual: cada sentido mira la pared más cercana */
 function endSegs(mv){
@@ -150,7 +164,7 @@ function endTopo(ids){
 function endAplica(filtro){
   var P=endPlan(.15),ids=Object.keys(P.mv),mv={};
   if(filtro)ids=ids.filter(filtro);
-  if(!ids.length)return 0;
+  if(!ids.length)return endSobras(filtro);
   ids.forEach(function(k){mv[k]=P.mv[k]});
   var cuantas=S.walls.filter(function(w){return mv[w.a]||mv[w.b]}).length;
   var ppm=S.ppm,media=cotaHalf(),segs=endSegs(mv),sync=(S.dims||[]).map(dimSynced);
@@ -166,14 +180,30 @@ function endAplica(filtro){
   endTopo(ids);
   endAlineaMedidas();
   (S.dims||[]).forEach(function(q,i){if(sync[i])q.s=dimRelabel(q)});
-  return cuantas;
+  return cuantas+endSobras(filtro);
+}
+function endSobras(filtro){
+  var L=endColgajos();
+  if(filtro)L=L.filter(function(w){return filtro(w.a)||filtro(w.b)});
+  if(!L.length)return 0;
+  var fuera={};L.forEach(function(w){fuera[w.id]=1});
+  S.walls=S.walls.filter(function(w){return !fuera[w.id]});
+  cleanNodes();normWins();
+  return L.length;
+}
+/* antes (y después) de poner un ambiente: se endereza solo lo que toca su rectángulo, con las paredes enteras */
+function endZona(R){
+  var m=cotaHalf()+.25*S.ppm,dentro={},zona={};
+  Object.keys(S.nodes).forEach(function(k){var n=S.nodes[k];if(n.x>=R.x0-m&&n.x<=R.x1+m&&n.y>=R.y0-m&&n.y<=R.y1+m)dentro[k]=1});
+  S.walls.forEach(function(w){if(dentro[w.a]||dentro[w.b])zona[w.a]=zona[w.b]=1});
+  var cerca=function(k){return !!zona[k]};
+  if(!Object.keys(endPlan(.01*S.ppm).mv).some(cerca)&&!endColgajos().some(function(w){return cerca(w.a)||cerca(w.b)}))return 0;
+  return endAplica(cerca);
 }
 /* antes de pegar un ambiente a un cuarto chueco, se enderezan las paredes de ese cuarto (las demás no se tocan) */
 function endAlrededor(id){
-  var q=ambList().filter(function(x){return x.r.id===id})[0];if(!q)return 0;
-  var bb=rmBB(q.cor),m=cotaHalf()+6,cerca=function(k){var n=S.nodes[k];return n.x>=bb.x0-m&&n.x<=bb.x1+m&&n.y>=bb.y0-m&&n.y<=bb.y1+m};
-  if(!Object.keys(endPlan(.01*S.ppm).mv).some(cerca))return 0;
-  return endAplica(cerca);
+  var q=ambList().filter(function(x){return x.r.id===id})[0];
+  return q?endZona(rmBB(q.cor)):0;
 }
 function endBoton(){
   var n=endAplica();

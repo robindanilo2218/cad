@@ -109,6 +109,8 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 - Tocas un «+» en la pared donde va la puerta o la ventana (a la izquierda, al centro o a la derecha); tocando una ya puesta le cambias las medidas, el giro o la quitas
 - Puedes pegarlo a un ambiente que ya está: eliges cuál, de qué lado y cómo va alineado; la pared se comparte
 - En la tarjeta de un cuarto, «↑ Arriba», «← Izquierda», «→ Derecha» y «↓ Abajo» pegan el siguiente por ese lado; si el de al lado está chueco, primero lo endereza
+- El nuevo calza solo: si una pared queda a menos de 20 cm se pega a ella, y si no cabe entero se recorta al espacio libre (lo avisa antes de ponerlo)
+- Si al lado hay un espacio ya cerrado y sin nombre, «Ocupar todo el hueco» lo llena
 - «Poner en el plano» lo deja armado, abre su vista y queda listo para pegar el siguiente; se puede deshacer
 
 ---
@@ -222,8 +224,10 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 - En un cuarto o en su vista de «Ambientes», «Editar o mover»
 - Cambias el nombre, el ancho, el largo, las puertas y las ventanas, y «Guardar cambios»
+- Al cambiar una medida se corre la pared entera, con quien la comparta y con lo que tenga pegado; eliges cuál se corre (de entrada, la que no comparte)
+- También desde el plano: al tocar la medida de un cuarto sale «Ancho de…» o «Largo de…» para escribirle el nuevo
 - Para moverlo, tocas junto a cuál va y eliges «Arriba», «Abajo», «Izquierda» o «Derecha», y cómo va alineado
-- Se lleva sus muebles, luces, tomas, textos y paredes internas; las paredes que compartía se quedan
+- Al moverlo se lleva sus muebles, luces, tomas, textos y paredes internas; las paredes que compartía se quedan
 - Si ninguna puerta da al de al lado, ofrece «Pasar la puerta a esa pared», y avisa si algo se monta
 - Sirve para cuartos rectangulares; los demás se acomodan arrastrando paredes o con «Varias»
 - «Atrás» lo regresa
@@ -329,7 +333,7 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 ## Paredes derechas y alineadas
 
 - En la tarjeta de un cuarto, «Enderezar paredes»; en una pared, «Enderezar todas»
-- Pone derechas las que están chuecas y alinea las que casi van en la misma línea; puertas, ventanas, muebles, símbolos y medidas se van con ellas
+- Pone derechas las que están chuecas, alinea las que casi van en la misma línea (o se montan por su grosor) y quita las puntitas que sobran; puertas, ventanas, muebles, símbolos y medidas se van con ellas
 - Avisa cuántas paredes cambió y se puede deshacer
 - «Revisar» también lo señala
 

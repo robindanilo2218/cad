@@ -280,6 +280,12 @@ function dimInspector(box,o){
   di.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();di.blur()}});
   box.appendChild(di);
   box.appendChild(mkBtn("Medir","",function(){var c=selObj();if(c){c.s=dimRelabel(c);commit()}},"Poner en el texto lo que mide el dibujo"));
+  var cu=czDimCuarto(o);     // si es el ancho o el largo de un ambiente, aquí mismo se le cambia
+  if(cu){
+    var cm=mkNum(fmtM(cu.m*S.ppm),function(n){czMedida(cu,n)},(cu.eje==="w"?"Ancho":"Largo")+" por dentro de «"+cu.n+"»: corre la pared","len");
+    cm.setAttribute("data-cuarto",cu.id);
+    box.appendChild(h("label",{class:"f dimcuarto"},[(cu.eje==="w"?"Ancho":"Largo")+" de «"+cu.n+"» ("+unAb()+")",cm]));
+  }
   inspRefs.dlen=mkNum(fmtM(dimLenPx(o)),function(n){dimApplyLen(n)},"Largo de la medida en "+unName(),"len");
   box.appendChild(h("label",{class:"f"},["Largo ("+unAb()+")",inspRefs.dlen]));
   var a0=dimAngOf(o);

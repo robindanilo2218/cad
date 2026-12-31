@@ -52,7 +52,10 @@ function armPos(){
   function al(a0,a1,T){return p.al==="fin"?a1-T:p.al==="med"?(a0+a1-T)/2:a0}
   if(p.lado==="r"){x=bb.x1;y=al(bb.y0,bb.y1,TH)}else if(p.lado==="l"){x=bb.x0-TW;y=al(bb.y0,bb.y1,TH)}
   else if(p.lado==="d"){y=bb.y1;x=al(bb.x0,bb.x1,TW)}else{y=bb.y0-TH;x=al(bb.x0,bb.x1,TW)}
-  return{x0:r1(x),y0:r1(y),x1:r1(x+TW),y1:r1(y+TH),inf:inf};
+  /* lo que de verdad cabe: pegado a las paredes que hay y (si es nuevo) solo en el espacio libre */
+  var Q=czAjusta({x0:r1(x),y0:r1(y),x1:r1(x+TW),y1:r1(y+TH)},p.lado,p.al,bb,!ARM.edit);
+  Q.inf=inf;
+  return Q;
 }
 function armChoca(P){
   var e=cotaHalf(),i,j,noms={};
@@ -73,12 +76,11 @@ function armOpen(o){
     var inf=ambList().filter(function(q){return q.r.id===o.from})[0];
     ARM.pega=null;
     if(inf){
-      var lados=["r","d","l","u"],pref={"de arriba":"u",arriba:"u",abajo:"d",izquierda:"l",derecha:"r"},pick=o.side?pref[o.side]:null,libres=[];
-      lados.forEach(function(s){ARM.pega={id:o.from,lado:s,al:"ini"};if(!armChoca(armPos()).length)libres.push(s)});
-      ARM.pega={id:o.from,lado:pick||libres[0]||"r",al:"ini"};
+      ARM.pega={id:o.from,lado:"r",al:"ini"};
     }
   }
   if(o.w>0){ARM.w=o.w;ARM.medidas=1}if(o.l>0){ARM.l=o.l;ARM.medidas=1}if(o.n)ARM.n=o.n;
+  if(o.from&&ARM.pega)ARM.pega.lado=armMejorLado(o.side);
   if(!ARM.tocado||!ARM.ops.length)armDefault();
   }
   ARM.sel=-1;
@@ -87,20 +89,39 @@ function armOpen(o){
   if(!sdOpen)SDG.stack=[];
   sdGo(armView);
 }
-/* la vista previa: el cuarto nuevo, los «+» donde se puede poner algo y el ambiente contiguo */
-function armPreview(paint,ancho){
-  var W=ARM.w,H=ARM.l,T=2*cotaHalf()/S.ppm,P=armPos(),m=Math.max(.55,Math.min(W,H)*.22),vx=-m,vy=-m,vw=W+2*m,vh=H+2*m,sv=ambSvg(vx*100,vy*100,vw*100,vh*100,"Vista del ambiente que se arma");
+/* el lado pedido; si no se pidió, el primero donde cabe entero o, si en ninguno, el de más espacio */
+function armMejorLado(pedido){
+  var pref={"de arriba":"u",arriba:"u",abajo:"d",izquierda:"l",derecha:"r"},id=ARM.pega.id,best="r",bv=-1;
+  if(pedido&&pref[pedido])return pref[pedido];
+  ["r","d","l","u"].forEach(function(s){
+    ARM.pega={id:id,lado:s,al:"ini"};var P=armPos();if(!P||P.sin)return;
+    var v=Math.min(P.w,ARM.w)*Math.min(P.h,ARM.l)+(P.recortado?0:1e3);
+    if(v>bv){bv=v;best=s}
+  });
+  ARM.pega={id:id,lado:best,al:"ini"};
+  return best;
+}
+/* la vista previa: el cuarto nuevo, los «+» donde se puede poner algo y los ambientes de al lado */
+function armPreview(paint,ancho,P){
+  var W=ARM.w,H=ARM.l,T=2*cotaHalf()/S.ppm,m=Math.max(.55,Math.min(W,H)*.22),vx=-m,vy=-m,vw=W+2*m,vh=H+2*m,sv=ambSvg(vx*100,vy*100,vw*100,vh*100,"Vista del ambiente que se arma");
   var u=vw*100/Math.max(280,ancho);                              // cuánto mide un píxel de pantalla
   function g(t,a,kids){return el(kids||sv,t,a)}
   function line(x1,y1,x2,y2,st,w,extra){var a={x1:f1(x1*100),y1:f1(y1*100),x2:f1(x2*100),y2:f1(y2*100),stroke:st,"stroke-width":f1(w),"stroke-linecap":"butt"};if(extra)for(var q in extra)a[q]=extra[q];return el(sv,"line",a)}
   function text(x,y,s,fs,fill,extra){var a={x:f1(x*100),y:f1(y*100),"text-anchor":"middle","dominant-baseline":"central",style:"font:700 "+f1(fs)+"px var(--ui);fill:"+(fill||"#3b4560")};if(extra)for(var q in extra)a[q]=extra[q];return el(sv,"text",a,s)}
   /* el ambiente contiguo, apagado */
   if(P){
-    var e=cotaHalf(),nb=rmBB(P.inf.poly),nx0=(nb.x0-P.x0-e)/S.ppm,ny0=(nb.y0-P.y0-e)/S.ppm,nw=(nb.x1-nb.x0)/S.ppm,nh=(nb.y1-nb.y0)/S.ppm;
-    g("rect",{x:f1((nx0-T/2)*100),y:f1((ny0-T/2)*100),width:f1((nw+T)*100),height:f1((nh+T)*100),fill:"#eef0f4",stroke:"#9aa2b4","stroke-width":f1(T*100)});
-    var cx=clamp(nx0+nw/2,-m*.55,W+m*.55),cy=clamp(ny0+nh/2,-m*.55,H+m*.55);
-    if(ARM.pega.lado==="r")cx=-m*.55;else if(ARM.pega.lado==="l")cx=W+m*.55;else if(ARM.pega.lado==="d")cy=-m*.55;else cy=H+m*.55;
-    text(cx,cy,P.inf.r.n||"Cuarto",12*u,"#6b7388",ARM.pega.lado==="r"||ARM.pega.lado==="l"?{transform:"rotate(-90 "+f1(cx*100)+" "+f1(cy*100)+")"}:null);
+    var e=cotaHalf(),enVista=function(q){
+      var nb=rmBB(q.poly),x=(nb.x0-P.x0-e)/S.ppm,y=(nb.y0-P.y0-e)/S.ppm,w=(nb.x1-nb.x0)/S.ppm,h=(nb.y1-nb.y0)/S.ppm;
+      return x<W+m&&x+w>-m&&y<H+m&&y+h>-m?{x:x,y:y,w:w,h:h}:null;
+    };
+    ambList().forEach(function(q){
+      if(ARM.edit&&q.r.id===ARM.edit.id)return;
+      var r=enVista(q),pegado=q.r.id===P.inf.r.id;if(!r)return;
+      g("rect",{x:f1((r.x-T/2)*100),y:f1((r.y-T/2)*100),width:f1((r.w+T)*100),height:f1((r.h+T)*100),fill:"#eef0f4",stroke:"#9aa2b4","stroke-width":f1(T*100)});
+      var cx=clamp(r.x+r.w/2,-m*.55,W+m*.55),cy=clamp(r.y+r.h/2,-m*.55,H+m*.55),de=ARM.pega.lado;
+      if(pegado){if(de==="r")cx=-m*.55;else if(de==="l")cx=W+m*.55;else if(de==="d")cy=-m*.55;else cy=H+m*.55}
+      text(cx,cy,q.r.n||"Cuarto",12*u,"#6b7388",pegado&&(de==="r"||de==="l")?{transform:"rotate(-90 "+f1(cx*100)+" "+f1(cy*100)+")"}:null);
+    });
   }
   g("rect",{x:f1(-T/2*100),y:f1(-T/2*100),width:f1((W+T)*100),height:f1((H+T)*100),fill:"#fffefb",stroke:INK,"stroke-width":f1(T*100)});
   text(W/2,H/2-.001,lenTextM(W)+" × "+lenTextM(H),13*u,"#1d4ed8");
@@ -178,11 +199,17 @@ function armView(root){
     nom.addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Enter"){e.preventDefault();nom.blur()}});
     b.appendChild(h("div",{class:"armrow"},[h("label",{class:"f armn"},["Nombre",nom]),
       armNum("Ancho ("+unAb()+")",ARM.w,function(v){medida("w",v)},"Ancho por dentro"),armNum("Largo ("+unAb()+")",ARM.l,function(v){medida("l",v)},"Largo por dentro")]));
-    b.appendChild(armPreview(paint,(root.clientWidth||360)-24));
+    var P=armPos(),nota=ARM.edit&&!ARM.pega?"":czNota(P);
+    b.appendChild(armCon(P,function(){return armPreview(paint,(root.clientWidth||360)-24,P)}));
+    if(nota)b.appendChild(h("p",{class:"sdi"+(P.sin||P.recortado?" armwarn":"")+" armcalza",text:nota}));
+    if(P&&!ARM.edit){
+      var hu=czHueco(ARM.pega);
+      if(hu&&(Math.abs(hu.w-P.w)>.05||Math.abs(hu.h-P.h)>.05))b.appendChild(h("div",{class:"sdrow"},[mkBtn("Ocupar todo el hueco ("+lenTextM(hu.w)+" × "+lenTextM(hu.h)+")","mini armhueco",function(){ARM.w=hu.w;ARM.l=hu.h;ARM.medidas=1;if(!ARM.tocado)armDefault();paint()},"Ese espacio ya está cerrado: que el ambiente lo llene")]));
+    }
     b.appendChild(mkSeg("Tocando un + se pone",[["d","Puerta"],["v","Ventana"],["c","Corrediza"],["h","Hueco"]],ARM.kind,function(v){ARM.kind=v;ARM.sel=-1;paint()},"armseg"));
     var o=ARM.ops[ARM.sel];
     if(o){
-      var s=armSpan(o),hz=o.lado==="u"||o.lado==="d",al=o.al>0?o.al:WIN_AL[o.k],an=o.an!=null?o.an:WIN_AN[o.k];
+      var s=armCon(P,function(){return armSpan(o)}),hz=o.lado==="u"||o.lado==="d",al=o.al>0?o.al:WIN_AL[o.k],an=o.an!=null?o.an:WIN_AN[o.k];
       var caja=h("div",{class:"armsel"},[h("b",{text:ARM_KN[o.k]+" · pared "+ARM_PARED[o.lado].toLowerCase()})]);
       var fil=h("div",{class:"armrow"},[
         armNum("Ancho",s[1]-s[0],function(v){var n=parseLen(v);if(n>0){o.w=clamp(n,.2,armLargo(o.lado));ARM.tocado=true}paint()},"Ancho de la abertura"),
@@ -199,7 +226,7 @@ function armView(root){
       b.appendChild(caja);
     }else b.appendChild(h("p",{class:"fine",text:"Toca un + para poner, o una puerta o ventana para cambiar sus medidas."}));
     /* contiguo */
-    var P=armPos(),pg=h("div",{class:"armpega"});
+    var pg=h("div",{class:"armpega"});
     if(ARM.edit)edBloque(pg,paint);
     else if(P){
       var lado=ARM.pega.lado,hz2=lado==="u"||lado==="d";
@@ -236,14 +263,9 @@ function armCubierto(p,q){
   if(L>t+6)out.push([t,L]);
   return{hay:cov,falta:out,ux:ux,uy:uy,L:L};
 }
-function armBuild(P){
-  var e=cotaHalf(),ppm=S.ppm,W=ARM.w,H=ARM.l,X0=P.x0,Y0=P.y0,X1=P.x1,Y1=P.y1;
-  var lados={u:[[X0,Y0],[X1,Y0]],r:[[X1,Y0],[X1,Y1]],d:[[X1,Y1],[X0,Y1]],l:[[X0,Y1],[X0,Y0]]},compartido={},nueva=0,saltadas=0,ids=[];
-  ["u","r","d","l"].forEach(function(k){
-    var p=lados[k][0],q=lados[k][1],C=armCubierto(p,q);
-    compartido[k]=C.hay.length>0;
-    C.falta.forEach(function(f){if(addWall(p[0]+C.ux*f[0],p[1]+C.uy*f[0],p[0]+C.ux*f[1],p[1]+C.uy*f[1]))nueva++});
-  });
+/* las puertas y ventanas del armador sobre las paredes del rectángulo P (por los ejes) */
+function armAberturas(P){
+  var e=cotaHalf(),ppm=S.ppm,X0=P.x0,Y0=P.y0,X1=P.x1,Y1=P.y1,saltadas=0;
   armAb().forEach(function(a){
     var k=a.lado,hz=k==="u"||k==="d",s0=a.from*ppm,len=a.w*ppm,A=hz?[X0+e+s0,k==="u"?Y0:Y1]:[k==="l"?X0:X1,Y0+e+s0],B=hz?[A[0]+len,A[1]]:[A[0],A[1]+len],M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
     var w=null,bd=1e9;
@@ -262,8 +284,19 @@ function armBuild(P){
       if(hg)v.hg=1;
     }
     if(a.keep){for(var q2 in a.keep)if(!(q2 in v)&&!/^(k|sd|hg|al|an)$/.test(q2))v[q2]=a.keep[q2];v.id=a.keep.id}
-    S.wins.push(v);ids.push(v.id);
+    S.wins.push(v);
   });
+  return{saltadas:saltadas};
+}
+function armBuild(P){
+  var e=cotaHalf(),ppm=S.ppm,W=ARM.w,H=ARM.l,X0=P.x0,Y0=P.y0,X1=P.x1,Y1=P.y1;
+  var lados={u:[[X0,Y0],[X1,Y0]],r:[[X1,Y0],[X1,Y1]],d:[[X1,Y1],[X0,Y1]],l:[[X0,Y1],[X0,Y0]]},compartido={},nueva=0,saltadas=0;
+  ["u","r","d","l"].forEach(function(k){
+    var p=lados[k][0],q=lados[k][1],C=armCubierto(p,q);
+    compartido[k]=C.hay.length>0;
+    C.falta.forEach(function(f){if(addWall(p[0]+C.ux*f[0],p[1]+C.uy*f[0],p[0]+C.ux*f[1],p[1]+C.uy*f[1]))nueva++});
+  });
+  var ab=armAberturas(P);saltadas=ab.saltadas;
   normWins();
   /* las dos medidas van por fuera, del lado que no está pegado a nada */
   var dy=!compartido.u?Y0-26:!compartido.d?Y1+26:null,dx=!compartido.l?X0-26:!compartido.r?X1+26:null;
@@ -407,9 +440,11 @@ function armElec(R){
 }
 function armPoner(){
   if(!(ARM.w>=.6&&ARM.l>=.6)){toast("Escribe el ancho y el largo");return}
-  var e=cotaHalf(),ppm=S.ppm,R0=mcRoomOps(ARM.w,ARM.l,armAb(),e);
+  var e=cotaHalf(),ppm=S.ppm,P=armPos();
+  if(P&&P.sin){toast(czNota(P));return}
+  var R0=armCon(P,function(){return mcRoomOps(ARM.w,ARM.l,armAb(),e)});
   if(R0.msg){toast(R0.msg);return}
-  var P=armPos(),TW=ARM.w*ppm+2*e,TH=ARM.l*ppm+2*e;
+  var TW=ARM.w*ppm+2*e,TH=ARM.l*ppm+2*e,nota=czNota(P);
   if(P){if(P.x0<4||P.y0<4||P.x1>PW-4||P.y1>PH-4){toast("Hacia ese lado ya no cabe en la hoja: mueve el plano, usa una hoja más grande o pégalo por otro lado");return}}
   else{
     if(TW>PW-70||TH>PH-70){toast("No cabe en la hoja a esta escala");return}
@@ -418,9 +453,11 @@ function armPoner(){
     P={x0:r1(x0),y0:r1(y0),x1:r1(x0+TW),y1:r1(y0+TH)};
   }
   showTab("plan");
-  var ende=ARM.pega?endAlrededor(ARM.pega.id):0;
-  if(ende)P=armPos();
-  var B=armBuild(P),id=B.rm.id,sin="";
+  var ende=ARM.pega?endZona(P):0;
+  if(ende){P=armPos();nota=czNota(P)}
+  if(P.sin){toast(nota);return}
+  var B=armCon(P,function(){return armBuild(P)}),id=B.rm.id,sin="";
+  if(ARM.pega){czLimpia(P);ende+=endZona(P)}
   if(ARM.muebles){
     var inf=ambList().filter(function(q){return q.r.id===id})[0],R=inf&&dbRoom(inf);
     if(R){
@@ -436,8 +473,10 @@ function armPoner(){
   commit();render();
   var nm=B.rm.n;
   ARM.pega={id:id,lado:ARM.pega?ARM.pega.lado:"r",al:"ini"};ARM.tocado=false;ARM.medidas=0;ARM.n="";
-  var T=ARM_T.filter(function(q){return q[0]===ARM.tipo})[0];ARM.n=T[1];armDefault();
+  var T=ARM_T.filter(function(q){return q[0]===ARM.tipo})[0];ARM.n=T[1];
+  var sig=armPos();if(sig&&(sig.sin||sig.recortado))ARM.pega.lado=armMejorLado();   // para el siguiente, un lado donde sí quepa
+  armDefault();
   AMB.id=id;AMB.tab="planta";
   SDG.stack=[];sdGo(ambView);
-  toast("«"+nm+"» listo"+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes")+" del de al lado":"")+sin+(B.saltadas?". Una abertura ya estaba en la pared compartida y no se repitió":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
+  toast("«"+nm+"» listo"+(nota&&P.recortado?" · "+nota.replace(/\.$/,""):nota?" · quedó de "+lenTextM(P.w)+" × "+lenTextM(P.h)+" para calzar":"")+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes"):"")+sin+(B.saltadas?". Una abertura ya estaba en la pared compartida y no se repitió":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
 }
