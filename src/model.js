@@ -277,6 +277,10 @@ function ensureShape(st){
   if(!(st.par.dc===0||st.par.dc===1||st.par.dc===2||st.par.dc===3)||st.par.dc===unDecDef(st.par.un||"m"))delete st.par.dc;
   if(!unFrOk(st.par.fr)||st.par.fr===unFrDef(st.par.un||"m"))delete st.par.fr;
   if(st.par.zc)st.par.zc=1;else delete st.par.zc;
+  if(st.par.cortes!==undefined){   // cortes guardados de «⌂ Casa»: [eje "a"|"b", posición en metros]
+    var cts=(Array.isArray(st.par.cortes)?st.par.cortes:[]).filter(function(q){return Array.isArray(q)&&(q[0]==="a"||q[0]==="b")&&typeof q[1]==="number"&&Math.abs(q[1])<1000}).slice(0,40).map(function(q){return[q[0],Math.round(q[1]*100)/100]});
+    if(cts.length)st.par.cortes=cts;else delete st.par.cortes;
+  }
   if(typeof st.par.ad==="number"&&st.par.ad>=.01&&st.par.ad<=5000)st.par.ad=Math.round(st.par.ad*100)/100;else delete st.par.ad;
   if(st.par.am!=="al")delete st.par.am;
   /* tamaño de los símbolos: de todo el plano (el 100 % no se guarda donde es lo normal; en el celular, donde lo normal es 50 %, sí) y de cada tipo */

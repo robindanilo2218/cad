@@ -832,7 +832,10 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #sdg .sdrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 #sdg .sdrow.end{justify-content:flex-end}
 #sdg .casabar{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:7px 10px;background:#fff;border-bottom:1px solid var(--line)}
-#sdg .casafila{display:flex;flex-wrap:wrap;gap:6px 14px}
+#sdg .casafila{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#sdg .casachips{display:flex;gap:6px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#sdg .casachips .cb{flex:none;height:30px;padding:0 12px;border-radius:15px;font-size:13px}
+#sdg .casachips .cb.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #sdg .casabar .seg{margin:0}
 #sdg .casabar .seg .segb .bt{height:30px;padding:0 9px;font-size:13px}
 #sdg .casab{padding:8px 8px calc(24px + env(safe-area-inset-bottom));background:#e9ecf4}

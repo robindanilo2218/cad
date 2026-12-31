@@ -137,14 +137,15 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
-## Ver la casa completa (pisos, cortes y techo)
+## Ver la casa completa (pisos, fachadas, cortes y techo)
 
-En la barra de hojas, «⌂ Casa» abre una hoja aparte, solo para mirar, armada con todos los niveles:
+En la barra de hojas, «⌂ Casa» abre las hojas de toda la casa, solo para mirar, armadas con todos los niveles:
 
 - **Pisos**: cada nivel por separado, como casa de muñecas, con el techo arriba. Paredes bajas, o completas y transparentes.
-- **Corte de lado** y **Corte de frente**: la casa partida, con losas, vanos de las gradas, alturas y el nivel de cada piso. Con ◄ ► se mueve el corte; la plantita de abajo dice por dónde va.
+- **Fachadas**: la casa vista desde afuera: frente, atrás, izquierda y derecha.
+- **Cortes**: la casa partida de lado y de frente, con losas, vanos de las gradas, alturas y el nivel de cada piso. Con ◄ ► se mueve el corte; la plantita de abajo dice por dónde va. «+ Guardar corte» lo deja como hoja aparte (todos los que hagan falta) y «Quitar» lo borra.
 - **Techo**: losa, una, dos o cuatro aguas (es el mismo de «Ambientes» › «Techo»).
-- **PDF** guarda las tres hojas.
+- **PDF** guarda todas las hojas de una vez.
 
 Los niveles se ordenan de abajo arriba: primero los que se llaman «Sótano» y después como están las hojas.
 
