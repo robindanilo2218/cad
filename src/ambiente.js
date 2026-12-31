@@ -20,6 +20,8 @@ function ambSize(inf){
   return(rc?lenTextM(rc.W)+" × "+lenTextM(rc.H)+" · ":"")+rmA(inf.area)+" "+rmAU()+" · alto "+lenTextM(inf.ht);
 }
 function ambOpen(id,tab){
+  var det=detAct();
+  if(det){if(!detIr())return false;if(!id)id=det.r}      // desde una hoja de detalle se abre su cuarto, en su nivel
   var L=ambList(),n=0;
   if(!L.length){n=roomsAuto();L=ambList()}
   if(!L.length){toast("Todavía no hay un ambiente cerrado: ármalo aquí");armOpen();return false}
@@ -116,6 +118,7 @@ function ambPlanta(c,inf,paint){
     mkBtn("Editar o mover","mini",function(){armOpen({edit:inf.r.id})},"Cambiar sus medidas, puertas y ventanas, o ponerlo arriba, abajo o a un lado de otro ambiente"),
     mkBtn("Modelos de baño","mini"+(/ba[ñn]o|sanitario|wc|aseo/.test(nm)?" on":""),function(){distribOpen(inf.r.id,"bano")},"Acomodar inodoro, lavamanos y ducha según dónde está la puerta"),
     mkBtn("Modelos de dormitorio","mini"+(dorm?" on":""),function(){distribOpen(inf.r.id,"dorm")},"Acomodar cama, closet y mesas según dónde está la puerta"),
+    mkBtn("Hoja de detalle","mini",function(){var r=inf.r.id;sdClose();var nm=detCrear(r);if(nm)toast("Hoja «"+nm+"»: planta, paredes y materiales","Volver",detIr)},"Una hoja aparte de este cuarto, con sus paredes y materiales, que se actualiza sola"),
     mkBtn("Ver en el plano","mini",function(){var r=ambRoom(inf.r.id);sdClose();if(r)ambCentrar(inf)},"Cerrar y dejar el cuarto a la vista en el plano")
   ]));
   acPinta(inf,sv,c,paint);

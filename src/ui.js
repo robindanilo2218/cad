@@ -34,6 +34,7 @@ function buildTools(){
 }
 var TOOLLAYER={t120:"sym",t240:"sym",luz:"sym",sw:"sym",tab:"sym",win:"win",door:"win",wall:"wall",room:"room",dim:"dim",txt:"txt",arrow:"fle"};
 function setTool(k){
+  if(detAct()&&!/^(select|multi|txt|dim|arrow|med|pan)$/.test(k)){toast("Esta hoja es un detalle: sale sola de su nivel. Para dibujar, ve al nivel.","Ir al nivel",detIr);k="select"}
   dkqTool(k);TOOL=k;cancelAlign();imanHover=null;lupaHide();fanNote(k);lgReset(1);
   var tl=TOOLLAYER[k];
   if(tl&&(LAY.lock[tl]||LAY.hide[tl])){LAY.lock[tl]=0;LAY.hide[tl]=0;layersChanged();toast("Capa «"+layerName(tl)+"» activada para poder poner")}
@@ -161,6 +162,7 @@ function zoomAt(f,sx,sy){
 }
 /* lo que ocupa lo dibujado. Con f, cx y cy: lo que ocuparía si se escalara f veces desde ese punto (lo que no escala, como el grueso de pared, no cambia) */
 function planBox(f,cx,cy,sinTerr){
+  if(!f&&detAct())return{x0:0,y0:0,x1:PW,y1:PH};     // una hoja de detalle se mira entera: su lámina llena el papel
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   function add(x,y,m){if(f){x=cx+(x-cx)*f;y=cy+(y-cy)*f}m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
   Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});

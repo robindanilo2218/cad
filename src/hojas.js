@@ -11,9 +11,16 @@ function sheetName(w,h){
   for(var i=0;i<SHEETS.length;i++)if(SHEETS[i].w===a&&SHEETS[i].h===b)return SHEETS[i].n+(w>h?" horizontal":" vertical");
   return w+" × "+h;
 }
+/* el nivel que sigue: el que va arriba del que estás viendo; si no es un «Nivel N», arriba del más alto */
 function nextHojaName(){
-  var used={};hojaViews().forEach(function(v){used[v.n]=1});
-  for(var i=hojaCount()+1;i<300;i++)if(!used["Nivel "+i])return"Nivel "+i;
+  var used={},vs=hojaViews(),n=null,i,hay=0;
+  vs.forEach(function(v){used[v.n]=1});
+  if(S.hojas&&!detHoja())n=nivNum(S.hojas[S.cur].n);
+  if(n==null){
+    nivViews().forEach(function(v){hay++;var x=nivNum(v.n);if(x!=null&&(n==null||x>n))n=x});
+    if(n==null)n=hay;
+  }
+  for(i=n+1;i<300;i++)if(!used["Nivel "+i])return"Nivel "+i;
   return"Hoja";
 }
 /* un plano de una sola hoja guarda su nombre en S.hojas solo cuando hace falta (al renombrarla o agregar otra) */
@@ -32,7 +39,7 @@ function blankContent(){
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
 function cloneContent(){
-  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr}));
+  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,techo:S.techo}));
   var nm={},wm={},nodes={};
   Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
   c.nodes=nodes;
@@ -70,8 +77,11 @@ function addHoja(copy){
   var hj={id:newId("h"),n:copy?(S.hojas[S.cur].n+" copia").slice(0,40):nextHojaName()};
   HKEYS.forEach(function(k){hj[k]=c[k]});
   hj.ppm=S.ppm;putSize(hj,S.pw,S.ph);              // misma escala y mismo papel que la de ahora
-  S.hojas.splice(S.cur+1,0,hj);                    // va justo después de la que estás viendo
-  swapTo(S,S.cur+1);syncSheet();dropSel();
+  var yo=S.hojas[S.cur],pos=S.cur+1;
+  if(copy&&yo.det){hj.det=JSON.parse(JSON.stringify(yo.det));hj.det.an=1;c.txts=hj.txts=[]}
+  else while(pos<S.hojas.length&&S.hojas[pos].det&&S.hojas[pos].det.h===yo.id)pos++;   // un nivel nuevo va después de los detalles de este
+  S.hojas.splice(pos,0,hj);                        // va justo después de la que estás viendo
+  swapTo(S,pos);syncSheet();dropSel();
   /* los enlaces interruptor → luces hechos a mano se copian con la hoja */
   if(copy&&c.smap&&S.links){
     var ex={};
@@ -124,7 +134,8 @@ function renameHoja(name){
   name=String(name||"").trim().slice(0,40);
   if(!name)return false;
   makeMulti();
-  if(S.hojas[S.cur].n!==name){S.hojas[S.cur].n=name;commit()}
+  var hj=S.hojas[S.cur];
+  if(hj.n!==name){hj.n=name;if(hj.det)delete hj.det.an;commit();render();renderHojas()}
   return true;
 }
 /* lo que cuenta como dibujo (sin el título, las notas ni la firma de la hoja) */
@@ -174,10 +185,11 @@ function setSheet(w,h){
 function renderHojas(){
   var bar=$("hojas");if(!bar)return;
   bar.textContent="";
+  detSync();                                     // las hojas de detalle se llaman como su cuarto y su nivel
   bar.appendChild(slotChipEl());                 // de qué plano son estas hojas (y cuántos planos hay)
   var hv=hojaViews(),onBtn=null;
   hv.forEach(function(v){
-    var b=h("button",{type:"button",class:"ht"+(v.act?" on":"")},[h("span",{class:"hn",text:v.n})]);
+    var b=h("button",{type:"button",class:"ht"+(v.act?" on":"")+(hojaEsDet(v.i)?" det":"")},[h("span",{class:"hn",text:v.n})]);
     if(v.act){b.appendChild(h("span",{class:"hc",text:"▾"}));b.setAttribute("aria-label","Hoja "+v.n+", abierta. Toca para cambiarle el nombre, copiarla o cambiar el papel");onBtn=b}
     else b.setAttribute("aria-label","Ir a la hoja "+v.n);
     b.addEventListener("click",function(){if(v.act)openHojas();else goHoja(v.i)});
@@ -228,12 +240,71 @@ function hojasVer(){
   if(on)bar.scrollLeft=Math.max(0,on.getBoundingClientRect().left-bar.getBoundingClientRect().left+bar.scrollLeft-w-(w?44:60));
 }
 
+/* ---------- qué es esta hoja: un nivel (con su número) o el detalle de un ambiente ---------- */
+var HOJA_DET=null;   // lo que se está eligiendo para volverla detalle: {h, r}
+function hojaTipoKids(close){
+  var out=[],det=detAct(),hj=S.hojas?S.hojas[S.cur]:null,yo=hj?hj.id:"",otros=nivViews().filter(function(v){return v.id!==yo&&(v.rooms||[]).length});
+  function vuelve(msg,mal){openHojas(msg,mal)}
+  out.push(mkSeg("Es",[["niv","Un nivel","Se dibuja y se cuenta"],["det","Detalle de un ambiente","Lámina de un cuarto de otro nivel: se arma sola y no cuenta dos veces"]],det||HOJA_DET?"det":"niv",function(v){
+    if(v==="det"){
+      if(!otros.length){vuelve("Para volver esta hoja un detalle necesito otro nivel con cuartos. Abajo puedes crear la hoja de detalle de un cuarto de este.",true);return}
+      HOJA_DET={h:otros[0].id,r:otros[0].rooms[0].id};vuelve();
+    }else if(det){detQuitar();HOJA_DET=null;vuelve("Otra vez es un nivel.")}
+    else{HOJA_DET=null;vuelve()}
+  },"hjtipo"));
+  if(det||HOJA_DET){
+    var cur=det||HOJA_DET,niv=nivViews().filter(function(v){return v.id!==yo}),lv=null;
+    niv.forEach(function(v){if(v.id===cur.h)lv=v});
+    var sl=h("select",{"aria-label":"Pertenece al nivel"}),sr=h("select",{"aria-label":"Ambiente"});
+    if(!lv)sl.appendChild(h("option",{value:"",text:"(su nivel ya no está)"}));
+    niv.forEach(function(v){var o=h("option",{value:v.id,text:v.n});if(v.id===cur.h)o.selected=true;sl.appendChild(o)});
+    ((lv&&lv.rooms)||[]).forEach(function(r){var o=h("option",{value:r.id,text:r.n||"Cuarto"});if(r.id===cur.r)o.selected=true;sr.appendChild(o)});
+    if(!sr.options.length)sr.appendChild(h("option",{value:"",text:"(sin cuartos)"}));
+    var pon=function(hid,rid){
+      if(det){detConvertir(hid,rid);vuelve()}else{HOJA_DET={h:hid,r:rid};vuelve()}
+    };
+    sl.addEventListener("change",function(){var r="";niv.forEach(function(v){if(v.id===sl.value&&v.rooms&&v.rooms[0])r=v.rooms[0].id});if(r)pon(sl.value,r);else vuelve("Ese nivel todavía no tiene cuartos.",true)});
+    sr.addEventListener("change",function(){if(sr.value)pon(sl.value,sr.value)});
+    out.push(h("div",{class:"hjdet"},[h("label",{class:"f"},[h("span",{text:"Pertenece al nivel"}),sl]),h("label",{class:"f"},[h("span",{text:"Ambiente"}),sr])]));
+    if(!det){
+      out.push(h("p",{class:"fine",text:"Lo que tenga dibujado esta hoja se guarda aparte y no se cuenta; vuelve si la pones otra vez como «Un nivel»."}));
+      out.push(h("div",{class:"acts l"},[mkBtn("Usar esta hoja como su detalle","on",function(){var q=HOJA_DET;HOJA_DET=null;detConvertir(q.h,q.r);close();toast("Ahora es el detalle de ese cuarto","Deshacer",undo)})]));
+    }else{
+      if(det.g)out.push(mkSeg("Se ve",[["l","Lámina"],["d","Mi dibujo","Lo que esta hoja tenía dibujado antes: solo se mira, no se cuenta"]],det.v==="d"?"d":"l",function(v){if(v==="d")det.v="d";else delete det.v;commit();render();vuelve()},"hjtipo"));
+      out.push(h("p",{class:"fine",text:"La lámina sale sola de ese cuarto: planta, paredes de frente y materiales. Lo que cambies en su nivel, aquí se actualiza."}));
+      out.push(h("div",{class:"acts l"},[mkBtn("Ver y cambiar el ambiente","on",function(){close();ambOpen(det.r,"planta")},"Abre ese cuarto en su nivel")]));
+    }
+    return out;
+  }
+  /* un nivel: su número y las hojas de detalle de sus cuartos */
+  var nom=hj?hj.n:"Nivel 1",n=nivNum(nom);
+  if(n!=null){
+    var pon_=function(x){if(x<-3||x>60)return;renameHoja("Nivel "+x);vuelve()};
+    var rep=nivViews().filter(function(v){return v.n===nom}).length>1;
+    out.push(h("div",{class:"hjniv"},[h("span",{class:"segl",text:"Número de nivel"}),mkBtn("−","",function(){pon_(n-1)},"Un nivel menos"),h("b",{class:"hjnum",text:String(n)}),mkBtn("+","",function(){pon_(n+1)},"Un nivel más")]));
+    if(rep)out.push(h("p",{class:"msg bad",text:"Ojo: hay otra hoja que también se llama «"+nom+"»."}));
+  }else{
+    var libre=1,usados={};hojaViews().forEach(function(v){usados[v.n]=1});while(usados["Nivel "+libre])libre++;
+    out.push(h("div",{class:"acts l"},[mkBtn("Llamarla «Nivel "+libre+"»","mini",function(){renameHoja("Nivel "+libre);vuelve()})]));
+  }
+  var cs=rmInfos().filter(function(q){return q.ok&&!q.dup});
+  if(cs.length){
+    out.push(h("p",{class:"fine",text:"Hoja de detalle de un cuarto de este nivel (se arma sola):"}));
+    out.push(h("div",{class:"sdchips hjchips"},cs.map(function(q){
+      var ya=yo&&detBuscar(yo,q.r.id)>=0,b=h("button",{type:"button",class:"sdchip"+(ya?" on":""),text:(ya?"✓ ":"+ ")+(q.r.n||"Cuarto")});
+      b.addEventListener("click",function(){close();var nm=detCrear(q.r.id);if(!ya&&nm)toast("Hoja «"+nm+"» creada","Deshacer",undo)});
+      return b;
+    })));
+  }
+  return out;
+}
+
 /* ---------- pantalla «Hojas y tamaño del papel» ---------- */
 var hojaDelArmed=false;
 function openHojas(note,bad){
-  var d=$("dlg");d.textContent="";hojaDelArmed=false;
+  var d=$("dlg");if(d.hidden)HOJA_DET=null;d.textContent="";hojaDelArmed=false;
   var n=hojaCount(),cur=S.hojas?S.cur:0,me=hojaViews()[cur];
-  function close(){d.hidden=true}
+  function close(){d.hidden=true;HOJA_DET=null}
   var nameIn=h("input",{type:"text",maxlength:"40","aria-label":"Nombre de esta hoja"});
   nameIn.value=me.n;
   function saveName(){renameHoja(nameIn.value);nameIn.value=hojaViews()[S.hojas?S.cur:0].n}
@@ -282,6 +353,7 @@ function openHojas(note,bad){
   }
   escIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();escCustom()}});
   var msg=h("p",{class:"msg"+(bad?" bad":""),text:note||""});
+  var det=detAct(),tipo=hojaTipoKids(close);
   /* imprimir y PDF: se busca aquí, junto al papel y la escala (las mismas ventanas que en «Guardar y abrir» y en el menú) */
   var pr=[mkBtn("Vista previa e imprimir…","on",function(){openVista()},"Ver las hojas como saldrán en el papel, con zoom fijo, y mandarlas a la impresora")];
   if(DL||!dlAsked)pr.push(mkBtn("Guardar PDF","",function(){close();exportPDF()},"Guardar el plano y la lista, todas las hojas, en un archivo PDF"));
@@ -293,23 +365,23 @@ function openHojas(note,bad){
     h("div",{class:"acts l"},pr),
     h("p",{class:"fine",text:"La vista previa muestra cada hoja con el papel y la escala de abajo, con zoom fijo (100 % = tamaño real) para imprimir."}),
     h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
-    h("div",{class:"vrow"},[nameIn]),
+    h("div",{class:"vrow"},[nameIn])].concat(tipo,[
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
     h("div",{class:"sec",text:"Otro plano (un archivo aparte)"}),
     h("div",{class:"acts l"},[mkBtn("Plano nuevo en blanco","",function(){close();planoNuevo()}),mkBtn("Mis planos","",function(){openPlanos()})]),
     h("p",{class:"fine",text:"Una hoja es otro nivel de este plano. Un plano nuevo es otro archivo: este queda guardado."}),
     h("div",{class:"sec",text:"Papel de esta hoja"})].concat(paperKids(function(){openHojas()}),[
-    h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."}),
+    h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."})].concat(det?[]:[
     h("div",{class:"sec",text:"Escala de esta hoja"}),
     h("p",{class:"fine",text:"Ahora: "+escTxt()+". Al cambiarla, el dibujo se achica o se agranda con ella y las medidas no cambian: sirve para meter todo el terreno en la hoja."}),
     h("div",{class:"acts l"},escChips),
     h("div",{class:"vrow"},[h("span",{class:"esl",text:"Otra  1 :"}),escIn,mkBtn("Poner","",escCustom,"Poner la escala escrita")]),
-    h("div",{class:"acts l"},[mkBtn("Meter todo en la hoja","",function(){escDone(escFit())},"Escoge la escala redonda más grande con la que todo lo dibujado cabe en la hoja")]),
+    h("div",{class:"acts l"},[mkBtn("Meter todo en la hoja","",function(){escDone(escFit())},"Escoge la escala redonda más grande con la que todo lo dibujado cabe en la hoja")])],[
     h("div",{class:"sec",text:"Tamaño del papel"}),
     h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
     h("div",{class:"szs"},rows),
     msg,
     h("div",{class:"acts"},[mkBtn("Agregar hoja en blanco","",function(){var nm=addHoja(false);close();toast("Hoja «"+nm+"» agregada","Deshacer",undo)}),mkBtn("Listo","on",close)])
-  ])));
+  ])))));
   d.hidden=false;
 }

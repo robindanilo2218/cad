@@ -80,6 +80,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #hojas .ht.on{background:#e6ebff;border-color:var(--acc);color:var(--acc)}
 #hojas .ht .hn,#hojas .pc .hn{overflow:hidden;text-overflow:ellipsis}
 #hojas .ht .hc{font-size:11px;opacity:.7}
+#hojas .ht.det{border-color:#b7791f;color:#8a5a12;background:#fffaf0}
+#hojas .ht.det.on{background:#fdeccb;border-color:#b7791f;color:#7a4d0b}
 #hojas .ht.add,#hojas .ht.oa{border-style:dashed;color:var(--mut)}
 #hojas .vg{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto;padding:0 8px 0 10px;border-left:1px solid var(--line);position:sticky;right:-8px;z-index:2;background:var(--bar)}
 #hojas .vl{font-size:13px;font-weight:600;color:var(--mut);margin-right:2px}
@@ -1151,6 +1153,17 @@ label.f.armn{flex:2 1 110px}
 .obraw b{display:block;font-size:14px}
 .obraw small{display:block;color:var(--mut);font-size:12.5px}
 .obraw .seg{margin:4px 0 0}
+.obraw .obracu{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
+.hjniv{display:flex;align-items:center;gap:10px;margin:8px 0}
+.hjniv .segl{flex:1}
+.hjniv .bt{min-width:48px;font-size:20px}
+.hjniv .hjnum{min-width:34px;text-align:center;font-size:20px}
+.hjtipo{margin:8px 0}
+.hjdet{display:flex;gap:8px;flex-direction:column;margin:6px 0}
+.hjdet label.f{display:flex;flex-direction:row;align-items:center;gap:10px;margin:0}
+.hjdet label.f>span{flex:0 0 132px}
+.hjdet select{flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;font:15px var(--ui);color:var(--text);padding:4px 8px}
+.hjchips{margin:4px 0 8px}
 .obrat td{font-size:13.5px}
 </style>
 </head>
@@ -1496,6 +1509,20 @@ function planoEjemplo(){
 function okN(v){return typeof v==="number"&&isFinite(v)}
 function okId(v){return typeof v==="string"&&v.length>0&&v.length<40}
 function arrOf(a){return Array.isArray(a)?a:[]}
+/* lo que una hoja de detalle guarda: de qué nivel y cuarto es, y lo que tenía dibujado antes */
+function detLimpia(d,seq,yo){
+  if(!d||typeof d!=="object"||Array.isArray(d)||!okId(d.h)||!okId(d.r)||d.h===yo)return null;
+  var o={h:d.h,r:d.r},g=d.g;
+  if(d.an)o.an=1;
+  if(typeof d.n==="string"&&d.n)o.n=d.n.slice(0,40);
+  if(g&&typeof g==="object"&&!Array.isArray(g)){
+    var t={v:1,seq:seq,ppm:g.ppm,nodes:(g.nodes&&typeof g.nodes==="object"&&!Array.isArray(g.nodes))?g.nodes:{},walls:arrOf(g.walls),wins:g.wins,syms:g.syms,txts:g.txts,dims:g.dims,rooms:g.rooms,objs:g.objs,pipes:g.pipes,terr:g.terr,techo:g.techo},z={};
+    ensureShape(t);
+    HKEYS.forEach(function(k){if(t[k]!==undefined)z[k]=t[k]});z.ppm=t.ppm;o.g=z;
+    if(d.v==="d")o.v="d";
+  }
+  return o;
+}
 /* revisa un plano que viene de afuera (guardado, nube o archivo): quita lo que no sirve y rellena lo que falta; null si no es un plano */
 function ensureShape(st){
   if(!st||typeof st!=="object"||Array.isArray(st)||!st.nodes||typeof st.nodes!=="object"||Array.isArray(st.nodes)||!Array.isArray(st.walls))return null;
@@ -1505,6 +1532,7 @@ function ensureShape(st){
   st.walls=st.walls.filter(function(w){return w&&okId(w.id)&&st.nodes[w.a]&&st.nodes[w.b]&&w.a!==w.b});
   st.walls.forEach(function(w){                                      // mat: de qué es la pared (lo normal, block); mv: qué muebles salen en su vista
     if(w.mat!=="yeso"&&w.mat!=="no")delete w.mat;
+    if(w.cu!==undefined&&!okId(w.cu))delete w.cu;       // qué cuarto cuenta una pared compartida
     if(w.mv&&(typeof w.mv!=="object"||Array.isArray(w.mv)))delete w.mv;
   });
   var wid={};st.walls.forEach(function(w){wid[w.id]=1});
@@ -1664,9 +1692,10 @@ function ensureShape(st){
         if(!okId(hj.id)||seenId[hj.id])hj.id="h"+(st.seq++);
         seenId[hj.id]=1;
         hj.n=(typeof hj.n==="string"?hj.n.trim():"").slice(0,40)||("Nivel "+(i+1));
+        if(hj.det!==undefined){var dt=detLimpia(hj.det,st.seq,hj.id);if(dt)hj.det=dt;else delete hj.det}
         if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
         var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
-          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr};
+          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,techo:hj.techo};
         ensureShape(t);
         HKEYS.forEach(function(k){hj[k]=t[k]});
         hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);
@@ -1852,6 +1881,7 @@ function splitWall(w,nodeId){
   var w2={id:newId("w"),a:nodeId,b:w.b};
   if(w.g)w2.g=w.g;
   if(w.mat)w2.mat=w.mat;
+  if(w.cu)w2.cu=w.cu;
   if(w.mv)w2.mv=JSON.parse(JSON.stringify(w.mv));
   w.b=nodeId;S.walls.push(w2);
   S.wins.forEach(function(v){
@@ -2443,6 +2473,7 @@ function drawLegend(g,refs){
 }
 /* hoja 1 completa (la usan la pantalla y el PDF) */
 function drawPlan(g,screen){
+  if(detAct()){detLamina(g,screen);return}       // una hoja de detalle: su lámina se arma sola con lo de su nivel
   /* con foto de fondo, en pantalla el papel y la foto van aparte (gBg, debajo); al exportar, la foto sale solo si se activó */
   if(!(screen&&fondoVisible()))el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
   if(!screen)fondoDraw(g);
@@ -2488,7 +2519,7 @@ function drawPlan(g,screen){
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
   if(terrAny()){gl=layer("ter");if(gl)drawTerrLabels(gl)}
   gl=layer("txt");if(gl)each(gl,"txt",S.txts.filter(function(t){return!t.ch}),function(q,t){drawText(q,t)});
-  gl=layer("tit");if(gl)each(gl,"tit",S.txts.filter(function(t){return t.ch}),function(q,t){drawText(q,t)});      // el título, subtítulo, notas y firma de la hoja
+  gl=DET_RECORTE?null:layer("tit");if(gl)each(gl,"tit",S.txts.filter(function(t){return t.ch}),function(q,t){drawText(q,t)});      // el título, subtítulo, notas y firma de la hoja
   gl=layer("rec");if(gl)drawRecorrido(gl,screen);
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show,screen);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim,screen)}
   gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){symDraw(q,s,refs,screen)});
@@ -2497,9 +2528,7 @@ function drawPlan(g,screen){
   gl=layer("fle");if(gl&&arAny())each(gl,"fle",S.dims.filter(arIs),function(q,d){srand(hashStr(d.id));drawArrow(q,d)});
   if(screen&&!MOSQ){drawLinkMode(g);drawOrden(g);drawDuc(g)}
   if(screen&&showNums&&!MOSQ)drawNums(g);
-  srand(4242);drawLegend(g,refs);
-  drawHojaTag(g);
-  drawMarks(g);
+  if(!DET_RECORTE){srand(4242);drawLegend(g,refs);drawHojaTag(g);drawMarks(g)}
   if(screen&&!MOSQ)snHost(g,refs);      // al final: las burbujas de los símbolos que no caben van encima de todo
 }
 /* con varias hojas, cada una lleva su nombre arriba a la derecha (se arma sola con el nombre de la hoja) */
@@ -2995,6 +3024,7 @@ function drawRoomsTint(g,screen){
   });
 }
 function drawRoomLabels(g,screen){
+  if(DET_RECORTE)return;                 // en el plano chico de una hoja de detalle el nombre ya va en el título
   var infos=rmInfos();if(!infos.length)return;
   infos.forEach(function(inf){
     var r=inf.r,nm=r.n||"Cuarto";
@@ -3122,6 +3152,7 @@ function roomDlg(id,fresh){
     kids.push(h("div",{class:"acts l amb"},[
       mkBtn("Ver ambiente","on",function(){cerrar();ambOpen(id)},"Este cuarto en planta, 3D y pared por pared, con su piso y cielo"),
       mkBtn("Editar o mover","",function(){cerrar();armOpen({edit:id})},"Cambiar sus medidas, puertas y ventanas, o ponerlo arriba, abajo o a un lado de otro ambiente"),
+      mkBtn("Hoja de detalle","",function(){cerrar();var nm=detCrear(id);if(nm)toast("Hoja «"+nm+"»: planta, paredes y materiales","Volver",detIr)},"Una hoja aparte de este cuarto, con sus paredes y materiales, que se actualiza sola"),
       endCuenta()?mkBtn("Enderezar paredes","",function(){cerrar();endBoton()},"Hay paredes chuecas o desalineadas: dejarlas derechas y en línea"):null]));
     kids.push(h("p",{class:"ambdirt",text:"Poner otro ambiente pegado a este:"}));
     /* en cruz, como queda en el plano: arriba, a los lados y abajo del cuarto */
@@ -11421,7 +11452,7 @@ function computeBOM(){
   if(MTB.length)secs.push({k:"I",title:"I · Motores e instalación industrial o de granja",rows:MTB,sub:"Compra cada pieza con la placa del motor en la mano (corriente, volts y fases). La pastilla y el cable de cada motor salen en el tablero (sección C)."});
   var PIP=pipeListRows();
   var OBR=obraBOM();
-  if(OBR.length)secs.push({k:"O",title:"Obra: piso, cielo, block y techo"+(hojaCount()>1?" (de esta hoja)":""),rows:OBR,sub:"Sale de lo que elegiste en «Ambientes» (piso, cielo, block y techo). Son cantidades aproximadas para comprar."});
+  if(OBR.length)secs.push({k:"O",title:"Obra: piso, cielo, block y techo"+(nivViews().length>1?" (todos los niveles)":""),rows:OBR,sub:"Sale de lo que elegiste en «Ambientes» (piso, cielo, block y techo). Son cantidades aproximadas para comprar."});
   if(PIP.length)secs.push({k:"T",title:"Tubería de agua y drenaje (del plano)",rows:PIP,sub:"Tubo en piezas de 6 m con "+S.par.mar+" % de desperdicio. Los codos y tees salen de las uniones entre tramos del mismo tipo."});
   var pre=[],post=[];
   if(off.length===1)pre.push("El símbolo tachado ("+refs[off[0].id]+") no está contado. Si es una toma, suma toma, caja y placa.");
@@ -11431,7 +11462,7 @@ function computeBOM(){
   else if(rutas)post.push("Tubo y cable: "+m+" m de ruta por salida ("+salidas+" salidas"+(X.low?" + "+X.low+" de baja tensión":"")+") + "+S.par.mar+" %."+(RR&&RR.noPanel?" Pon el tablero en el plano y los metros salen del dibujo.":" Ajústalo cuando sepas dónde va el tablero."));
   if(S.hojas&&S.hojas.length>1){
     /* con varias hojas la lista suma todas; aquí se ve cuánto aporta cada una */
-    post.push("Salidas por hoja: "+hojaViews().map(function(v){
+    if(nivViews().length>1)post.push("Salidas por hoja: "+nivViews().map(function(v){
       var n=0;v.syms.forEach(function(q){if(q.on!==0&&isSalida(q.t))n++});return v.n+" "+n;
     }).join(" · ")+".");
   }
@@ -11696,6 +11727,7 @@ function buildTools(){
 }
 var TOOLLAYER={t120:"sym",t240:"sym",luz:"sym",sw:"sym",tab:"sym",win:"win",door:"win",wall:"wall",room:"room",dim:"dim",txt:"txt",arrow:"fle"};
 function setTool(k){
+  if(detAct()&&!/^(select|multi|txt|dim|arrow|med|pan)$/.test(k)){toast("Esta hoja es un detalle: sale sola de su nivel. Para dibujar, ve al nivel.","Ir al nivel",detIr);k="select"}
   dkqTool(k);TOOL=k;cancelAlign();imanHover=null;lupaHide();fanNote(k);lgReset(1);
   var tl=TOOLLAYER[k];
   if(tl&&(LAY.lock[tl]||LAY.hide[tl])){LAY.lock[tl]=0;LAY.hide[tl]=0;layersChanged();toast("Capa «"+layerName(tl)+"» activada para poder poner")}
@@ -11823,6 +11855,7 @@ function zoomAt(f,sx,sy){
 }
 /* lo que ocupa lo dibujado. Con f, cx y cy: lo que ocuparía si se escalara f veces desde ese punto (lo que no escala, como el grueso de pared, no cambia) */
 function planBox(f,cx,cy,sinTerr){
+  if(!f&&detAct())return{x0:0,y0:0,x1:PW,y1:PH};     // una hoja de detalle se mira entera: su lámina llena el papel
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   function add(x,y,m){if(f){x=cx+(x-cx)*f;y=cy+(y-cy)*f}m=m||0;x0=Math.min(x0,x-m);y0=Math.min(y0,y-m);x1=Math.max(x1,x+m);y1=Math.max(y1,y+m)}
   Object.keys(S.nodes).forEach(function(k){add(S.nodes[k].x,S.nodes[k].y,WH)});
@@ -15826,7 +15859,7 @@ function saveFile(name,data,say,okMsg,noDL){
 function fileSafe(n){return String(n).replace(/[^A-Za-z0-9\u00c0-\u024f _.-]/g,"").trim().slice(0,30)||"hoja"}
 function exportDXF(say){
   /* un DXF y un CSV por hoja (nivel); con una sola hoja se llaman Plano.dxf y Medidas.csv */
-  var hv=hojaViews(),multi=hv.length>1,unit=measUnit,files=[],Ds=[],zip,prev=S;
+  var hv=hojaViews().filter(function(v){return!hojaEsDet(v.i,S)}),multi=hv.length>1,unit=measUnit,files=[],Ds=[],zip,prev=S;    // una hoja de detalle repite lo de su nivel
   try{
     hv.forEach(function(v){
       S=viewHoja(v.i,prev);
@@ -16505,9 +16538,16 @@ function sheetName(w,h){
   for(var i=0;i<SHEETS.length;i++)if(SHEETS[i].w===a&&SHEETS[i].h===b)return SHEETS[i].n+(w>h?" horizontal":" vertical");
   return w+" × "+h;
 }
+/* el nivel que sigue: el que va arriba del que estás viendo; si no es un «Nivel N», arriba del más alto */
 function nextHojaName(){
-  var used={};hojaViews().forEach(function(v){used[v.n]=1});
-  for(var i=hojaCount()+1;i<300;i++)if(!used["Nivel "+i])return"Nivel "+i;
+  var used={},vs=hojaViews(),n=null,i,hay=0;
+  vs.forEach(function(v){used[v.n]=1});
+  if(S.hojas&&!detHoja())n=nivNum(S.hojas[S.cur].n);
+  if(n==null){
+    nivViews().forEach(function(v){hay++;var x=nivNum(v.n);if(x!=null&&(n==null||x>n))n=x});
+    if(n==null)n=hay;
+  }
+  for(i=n+1;i<300;i++)if(!used["Nivel "+i])return"Nivel "+i;
   return"Hoja";
 }
 /* un plano de una sola hoja guarda su nombre en S.hojas solo cuando hace falta (al renombrarla o agregar otra) */
@@ -16526,7 +16566,7 @@ function blankContent(){
 }
 /* copia de la hoja de ahora, con piezas nuevas (todo número de pieza es único en el plano) */
 function cloneContent(){
-  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr}));
+  var c=JSON.parse(JSON.stringify({nodes:S.nodes,walls:S.walls,wins:S.wins,syms:S.syms,txts:S.txts,dims:S.dims,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,techo:S.techo}));
   var nm={},wm={},nodes={};
   Object.keys(c.nodes).forEach(function(k){var n=newId("n");nm[k]=n;nodes[n]=c.nodes[k]});
   c.nodes=nodes;
@@ -16564,8 +16604,11 @@ function addHoja(copy){
   var hj={id:newId("h"),n:copy?(S.hojas[S.cur].n+" copia").slice(0,40):nextHojaName()};
   HKEYS.forEach(function(k){hj[k]=c[k]});
   hj.ppm=S.ppm;putSize(hj,S.pw,S.ph);              // misma escala y mismo papel que la de ahora
-  S.hojas.splice(S.cur+1,0,hj);                    // va justo después de la que estás viendo
-  swapTo(S,S.cur+1);syncSheet();dropSel();
+  var yo=S.hojas[S.cur],pos=S.cur+1;
+  if(copy&&yo.det){hj.det=JSON.parse(JSON.stringify(yo.det));hj.det.an=1;c.txts=hj.txts=[]}
+  else while(pos<S.hojas.length&&S.hojas[pos].det&&S.hojas[pos].det.h===yo.id)pos++;   // un nivel nuevo va después de los detalles de este
+  S.hojas.splice(pos,0,hj);                        // va justo después de la que estás viendo
+  swapTo(S,pos);syncSheet();dropSel();
   /* los enlaces interruptor → luces hechos a mano se copian con la hoja */
   if(copy&&c.smap&&S.links){
     var ex={};
@@ -16618,7 +16661,8 @@ function renameHoja(name){
   name=String(name||"").trim().slice(0,40);
   if(!name)return false;
   makeMulti();
-  if(S.hojas[S.cur].n!==name){S.hojas[S.cur].n=name;commit()}
+  var hj=S.hojas[S.cur];
+  if(hj.n!==name){hj.n=name;if(hj.det)delete hj.det.an;commit();render();renderHojas()}
   return true;
 }
 /* lo que cuenta como dibujo (sin el título, las notas ni la firma de la hoja) */
@@ -16668,10 +16712,11 @@ function setSheet(w,h){
 function renderHojas(){
   var bar=$("hojas");if(!bar)return;
   bar.textContent="";
+  detSync();                                     // las hojas de detalle se llaman como su cuarto y su nivel
   bar.appendChild(slotChipEl());                 // de qué plano son estas hojas (y cuántos planos hay)
   var hv=hojaViews(),onBtn=null;
   hv.forEach(function(v){
-    var b=h("button",{type:"button",class:"ht"+(v.act?" on":"")},[h("span",{class:"hn",text:v.n})]);
+    var b=h("button",{type:"button",class:"ht"+(v.act?" on":"")+(hojaEsDet(v.i)?" det":"")},[h("span",{class:"hn",text:v.n})]);
     if(v.act){b.appendChild(h("span",{class:"hc",text:"▾"}));b.setAttribute("aria-label","Hoja "+v.n+", abierta. Toca para cambiarle el nombre, copiarla o cambiar el papel");onBtn=b}
     else b.setAttribute("aria-label","Ir a la hoja "+v.n);
     b.addEventListener("click",function(){if(v.act)openHojas();else goHoja(v.i)});
@@ -16722,12 +16767,71 @@ function hojasVer(){
   if(on)bar.scrollLeft=Math.max(0,on.getBoundingClientRect().left-bar.getBoundingClientRect().left+bar.scrollLeft-w-(w?44:60));
 }
 
+/* ---------- qué es esta hoja: un nivel (con su número) o el detalle de un ambiente ---------- */
+var HOJA_DET=null;   // lo que se está eligiendo para volverla detalle: {h, r}
+function hojaTipoKids(close){
+  var out=[],det=detAct(),hj=S.hojas?S.hojas[S.cur]:null,yo=hj?hj.id:"",otros=nivViews().filter(function(v){return v.id!==yo&&(v.rooms||[]).length});
+  function vuelve(msg,mal){openHojas(msg,mal)}
+  out.push(mkSeg("Es",[["niv","Un nivel","Se dibuja y se cuenta"],["det","Detalle de un ambiente","Lámina de un cuarto de otro nivel: se arma sola y no cuenta dos veces"]],det||HOJA_DET?"det":"niv",function(v){
+    if(v==="det"){
+      if(!otros.length){vuelve("Para volver esta hoja un detalle necesito otro nivel con cuartos. Abajo puedes crear la hoja de detalle de un cuarto de este.",true);return}
+      HOJA_DET={h:otros[0].id,r:otros[0].rooms[0].id};vuelve();
+    }else if(det){detQuitar();HOJA_DET=null;vuelve("Otra vez es un nivel.")}
+    else{HOJA_DET=null;vuelve()}
+  },"hjtipo"));
+  if(det||HOJA_DET){
+    var cur=det||HOJA_DET,niv=nivViews().filter(function(v){return v.id!==yo}),lv=null;
+    niv.forEach(function(v){if(v.id===cur.h)lv=v});
+    var sl=h("select",{"aria-label":"Pertenece al nivel"}),sr=h("select",{"aria-label":"Ambiente"});
+    if(!lv)sl.appendChild(h("option",{value:"",text:"(su nivel ya no está)"}));
+    niv.forEach(function(v){var o=h("option",{value:v.id,text:v.n});if(v.id===cur.h)o.selected=true;sl.appendChild(o)});
+    ((lv&&lv.rooms)||[]).forEach(function(r){var o=h("option",{value:r.id,text:r.n||"Cuarto"});if(r.id===cur.r)o.selected=true;sr.appendChild(o)});
+    if(!sr.options.length)sr.appendChild(h("option",{value:"",text:"(sin cuartos)"}));
+    var pon=function(hid,rid){
+      if(det){detConvertir(hid,rid);vuelve()}else{HOJA_DET={h:hid,r:rid};vuelve()}
+    };
+    sl.addEventListener("change",function(){var r="";niv.forEach(function(v){if(v.id===sl.value&&v.rooms&&v.rooms[0])r=v.rooms[0].id});if(r)pon(sl.value,r);else vuelve("Ese nivel todavía no tiene cuartos.",true)});
+    sr.addEventListener("change",function(){if(sr.value)pon(sl.value,sr.value)});
+    out.push(h("div",{class:"hjdet"},[h("label",{class:"f"},[h("span",{text:"Pertenece al nivel"}),sl]),h("label",{class:"f"},[h("span",{text:"Ambiente"}),sr])]));
+    if(!det){
+      out.push(h("p",{class:"fine",text:"Lo que tenga dibujado esta hoja se guarda aparte y no se cuenta; vuelve si la pones otra vez como «Un nivel»."}));
+      out.push(h("div",{class:"acts l"},[mkBtn("Usar esta hoja como su detalle","on",function(){var q=HOJA_DET;HOJA_DET=null;detConvertir(q.h,q.r);close();toast("Ahora es el detalle de ese cuarto","Deshacer",undo)})]));
+    }else{
+      if(det.g)out.push(mkSeg("Se ve",[["l","Lámina"],["d","Mi dibujo","Lo que esta hoja tenía dibujado antes: solo se mira, no se cuenta"]],det.v==="d"?"d":"l",function(v){if(v==="d")det.v="d";else delete det.v;commit();render();vuelve()},"hjtipo"));
+      out.push(h("p",{class:"fine",text:"La lámina sale sola de ese cuarto: planta, paredes de frente y materiales. Lo que cambies en su nivel, aquí se actualiza."}));
+      out.push(h("div",{class:"acts l"},[mkBtn("Ver y cambiar el ambiente","on",function(){close();ambOpen(det.r,"planta")},"Abre ese cuarto en su nivel")]));
+    }
+    return out;
+  }
+  /* un nivel: su número y las hojas de detalle de sus cuartos */
+  var nom=hj?hj.n:"Nivel 1",n=nivNum(nom);
+  if(n!=null){
+    var pon_=function(x){if(x<-3||x>60)return;renameHoja("Nivel "+x);vuelve()};
+    var rep=nivViews().filter(function(v){return v.n===nom}).length>1;
+    out.push(h("div",{class:"hjniv"},[h("span",{class:"segl",text:"Número de nivel"}),mkBtn("−","",function(){pon_(n-1)},"Un nivel menos"),h("b",{class:"hjnum",text:String(n)}),mkBtn("+","",function(){pon_(n+1)},"Un nivel más")]));
+    if(rep)out.push(h("p",{class:"msg bad",text:"Ojo: hay otra hoja que también se llama «"+nom+"»."}));
+  }else{
+    var libre=1,usados={};hojaViews().forEach(function(v){usados[v.n]=1});while(usados["Nivel "+libre])libre++;
+    out.push(h("div",{class:"acts l"},[mkBtn("Llamarla «Nivel "+libre+"»","mini",function(){renameHoja("Nivel "+libre);vuelve()})]));
+  }
+  var cs=rmInfos().filter(function(q){return q.ok&&!q.dup});
+  if(cs.length){
+    out.push(h("p",{class:"fine",text:"Hoja de detalle de un cuarto de este nivel (se arma sola):"}));
+    out.push(h("div",{class:"sdchips hjchips"},cs.map(function(q){
+      var ya=yo&&detBuscar(yo,q.r.id)>=0,b=h("button",{type:"button",class:"sdchip"+(ya?" on":""),text:(ya?"✓ ":"+ ")+(q.r.n||"Cuarto")});
+      b.addEventListener("click",function(){close();var nm=detCrear(q.r.id);if(!ya&&nm)toast("Hoja «"+nm+"» creada","Deshacer",undo)});
+      return b;
+    })));
+  }
+  return out;
+}
+
 /* ---------- pantalla «Hojas y tamaño del papel» ---------- */
 var hojaDelArmed=false;
 function openHojas(note,bad){
-  var d=$("dlg");d.textContent="";hojaDelArmed=false;
+  var d=$("dlg");if(d.hidden)HOJA_DET=null;d.textContent="";hojaDelArmed=false;
   var n=hojaCount(),cur=S.hojas?S.cur:0,me=hojaViews()[cur];
-  function close(){d.hidden=true}
+  function close(){d.hidden=true;HOJA_DET=null}
   var nameIn=h("input",{type:"text",maxlength:"40","aria-label":"Nombre de esta hoja"});
   nameIn.value=me.n;
   function saveName(){renameHoja(nameIn.value);nameIn.value=hojaViews()[S.hojas?S.cur:0].n}
@@ -16776,6 +16880,7 @@ function openHojas(note,bad){
   }
   escIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();escCustom()}});
   var msg=h("p",{class:"msg"+(bad?" bad":""),text:note||""});
+  var det=detAct(),tipo=hojaTipoKids(close);
   /* imprimir y PDF: se busca aquí, junto al papel y la escala (las mismas ventanas que en «Guardar y abrir» y en el menú) */
   var pr=[mkBtn("Vista previa e imprimir…","on",function(){openVista()},"Ver las hojas como saldrán en el papel, con zoom fijo, y mandarlas a la impresora")];
   if(DL||!dlAsked)pr.push(mkBtn("Guardar PDF","",function(){close();exportPDF()},"Guardar el plano y la lista, todas las hojas, en un archivo PDF"));
@@ -16787,24 +16892,24 @@ function openHojas(note,bad){
     h("div",{class:"acts l"},pr),
     h("p",{class:"fine",text:"La vista previa muestra cada hoja con el papel y la escala de abajo, con zoom fijo (100 % = tamaño real) para imprimir."}),
     h("div",{class:"sec",text:"Esta hoja ("+(cur+1)+" de "+n+")"}),
-    h("div",{class:"vrow"},[nameIn]),
+    h("div",{class:"vrow"},[nameIn])].concat(tipo,[
     h("div",{class:"acts l"},[bCopy,bPrev,bNext,bDel]),
     h("div",{class:"sec",text:"Otro plano (un archivo aparte)"}),
     h("div",{class:"acts l"},[mkBtn("Plano nuevo en blanco","",function(){close();planoNuevo()}),mkBtn("Mis planos","",function(){openPlanos()})]),
     h("p",{class:"fine",text:"Una hoja es otro nivel de este plano. Un plano nuevo es otro archivo: este queda guardado."}),
     h("div",{class:"sec",text:"Papel de esta hoja"})].concat(paperKids(function(){openHojas()}),[
-    h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."}),
+    h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."})].concat(det?[]:[
     h("div",{class:"sec",text:"Escala de esta hoja"}),
     h("p",{class:"fine",text:"Ahora: "+escTxt()+". Al cambiarla, el dibujo se achica o se agranda con ella y las medidas no cambian: sirve para meter todo el terreno en la hoja."}),
     h("div",{class:"acts l"},escChips),
     h("div",{class:"vrow"},[h("span",{class:"esl",text:"Otra  1 :"}),escIn,mkBtn("Poner","",escCustom,"Poner la escala escrita")]),
-    h("div",{class:"acts l"},[mkBtn("Meter todo en la hoja","",function(){escDone(escFit())},"Escoge la escala redonda más grande con la que todo lo dibujado cabe en la hoja")]),
+    h("div",{class:"acts l"},[mkBtn("Meter todo en la hoja","",function(){escDone(escFit())},"Escoge la escala redonda más grande con la que todo lo dibujado cabe en la hoja")])],[
     h("div",{class:"sec",text:"Tamaño del papel"}),
     h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
     h("div",{class:"szs"},rows),
     msg,
     h("div",{class:"acts"},[mkBtn("Agregar hoja en blanco","",function(){var nm=addHoja(false);close();toast("Hoja «"+nm+"» agregada","Deshacer",undo)}),mkBtn("Listo","on",close)])
-  ])));
+  ])))));
   d.hidden=false;
 }
 
@@ -20585,6 +20690,7 @@ function iaPlanoFacil(){
   var prev=S,refs=computeRefs(),hojas=[],par=prev.par||{},o={};
   try{
     hojaViews(prev).forEach(function(v){
+      if(hojaEsDet(v.i,prev))return;          // una hoja de detalle repite lo de su nivel: no va en el archivo
       S=viewHoja(v.i,prev);
       try{var h=iaHoja(v,refs);if(v.act)h.activa=true;hojas.push(h)}finally{S=prev}
     });
@@ -20930,6 +21036,7 @@ function iaCambios(x){
   var st=JSON.parse(JSON.stringify(S)),av=[],add={},chg={},del={},items=[],donde={},tocados={},act=st.cur||0,fijo={links:{},pend:[],llaves:{},notas:[]},nHojas=st.hojas?st.hojas.length:1;
   var KEYS=["walls","wins","syms","txts","dims","rooms","objs","pipes","terr"];
   hojaViews(st).forEach(function(v){KEYS.forEach(function(k){(v[k]||[]).forEach(function(o){donde[o.id]={j:v.i,k:k}})})});
+  if(st.hojas&&st.hojas[act]&&st.hojas[act].det)st.hojas.forEach(function(x,k){if(x.id===st.hojas[act].det.h)act=k});   // desde un detalle, lo que no diga hoja va a su nivel
   function idDe(q){return String(q&&q.id!=null?q.id:(typeof q==="string"?q:""))}
   function lista(v){return v==null?[]:(Array.isArray(v)?v:[v])}
   function hojaDe(h){
@@ -31153,6 +31260,8 @@ function ambSize(inf){
   return(rc?lenTextM(rc.W)+" × "+lenTextM(rc.H)+" · ":"")+rmA(inf.area)+" "+rmAU()+" · alto "+lenTextM(inf.ht);
 }
 function ambOpen(id,tab){
+  var det=detAct();
+  if(det){if(!detIr())return false;if(!id)id=det.r}      // desde una hoja de detalle se abre su cuarto, en su nivel
   var L=ambList(),n=0;
   if(!L.length){n=roomsAuto();L=ambList()}
   if(!L.length){toast("Todavía no hay un ambiente cerrado: ármalo aquí");armOpen();return false}
@@ -31249,6 +31358,7 @@ function ambPlanta(c,inf,paint){
     mkBtn("Editar o mover","mini",function(){armOpen({edit:inf.r.id})},"Cambiar sus medidas, puertas y ventanas, o ponerlo arriba, abajo o a un lado de otro ambiente"),
     mkBtn("Modelos de baño","mini"+(/ba[ñn]o|sanitario|wc|aseo/.test(nm)?" on":""),function(){distribOpen(inf.r.id,"bano")},"Acomodar inodoro, lavamanos y ducha según dónde está la puerta"),
     mkBtn("Modelos de dormitorio","mini"+(dorm?" on":""),function(){distribOpen(inf.r.id,"dorm")},"Acomodar cama, closet y mesas según dónde está la puerta"),
+    mkBtn("Hoja de detalle","mini",function(){var r=inf.r.id;sdClose();var nm=detCrear(r);if(nm)toast("Hoja «"+nm+"»: planta, paredes y materiales","Volver",detIr)},"Una hoja aparte de este cuarto, con sus paredes y materiales, que se actualiza sola"),
     mkBtn("Ver en el plano","mini",function(){var r=ambRoom(inf.r.id);sdClose();if(r)ambCentrar(inf)},"Cerrar y dejar el cuarto a la vista en el plano")
   ]));
   acPinta(inf,sv,c,paint);
@@ -32496,6 +32606,7 @@ function armChoca(P){
 }
 function armOpen(o){
   o=o||{};
+  if(detAct()&&!detIr())return;        // en una hoja de detalle, el ambiente se arma en su nivel
   if(o.edit){if(!edAbre(o.edit))return}
   else{
   if(ARM.edit){ARM.edit=null;ARM.tocado=false;ARM.medidas=0;ARM.ops=[];ARM.pega=null;ARM.tipo="bano";ARM.n="Baño";ARM.w=1.8;ARM.l=2.4}
@@ -33855,6 +33966,317 @@ function acPinta(inf,sv,c,paint){
   c.appendChild(box);
 }
 
+/* ================= NIVELES Y HOJAS DE DETALLE DE UN AMBIENTE =================
+   Una hoja puede ser un nivel (se dibuja y se cuenta) o el detalle de un ambiente de un nivel: S.hojas[i].det={h: id de la hoja del nivel,
+   r: id del cuarto, an: 1 si el nombre se pone solo, g: lo que la hoja tenía dibujado antes (guardado, no se cuenta), v: "d" si se ve eso}.
+   La hoja de detalle no tiene piezas propias: su lámina (planta, paredes de frente y materiales) se dibuja sola con lo que hay en el nivel,
+   así que lo que se cambie allá sale aquí, y nada se cuenta dos veces. */
+
+var DET_RECORTE=false;       // mientras se dibuja el plano chico de la lámina: sin título, leyenda ni nombre del cuarto
+function hidroEs(t){return/^h-/.test(String(t))}     // los símbolos de agua y drenaje
+function nivNum(n){var m=/^\s*nivel\s+(-?\d{1,2})\s*$/i.exec(String(n||""));return m?+m[1]:null}
+function nivCorto(n){var k=nivNum(n);return k!=null?"N"+k:String(n||"").slice(0,14)}
+function detHoja(st){st=st||S;return st&&st.hojas&&st.hojas[st.cur]&&st.hojas[st.cur].det?st.hojas[st.cur]:null}
+function detAct(){var hj=detHoja();return hj?hj.det:null}
+function hojaEsDet(i,st){st=st||S;return!!(st.hojas&&st.hojas[i]&&st.hojas[i].det)}
+/* las hojas que son niveles (lo que se dibuja y se cuenta) */
+function nivViews(st){return hojaViews(st).filter(function(v){return!hojaEsDet(v.i,st)})}
+/* el índice de la hoja del nivel de un detalle; -1 si ya no está */
+function detNivel(d,st){st=st||S;if(!d||!st.hojas)return-1;for(var i=0;i<st.hojas.length;i++)if(st.hojas[i].id===d.h&&!st.hojas[i].det)return i;return-1}
+/* corre fn con la hoja i puesta como la de trabajo (sin tocar el plano) y deja todo como estaba */
+function detEn(i,fn){
+  var keep=S,pw=PW,ph=PH;
+  try{S=viewHoja(i,keep);syncSheet();return fn()}finally{S=keep;PW=pw;PH=ph}
+}
+function detCuartos(i){return hojaViews()[i]?(hojaViews()[i].rooms||[]):[]}
+function detCuarto(d){var i=detNivel(d);if(i<0)return null;var r=null;detCuartos(i).forEach(function(x){if(x.id===d.r)r=x});return r}
+function detNombre(d){
+  var i=detNivel(d),r=detCuarto(d),lv=i<0?"":nivCorto(hojaViews()[i].n);
+  return(((r&&r.n)||"Cuarto").slice(0,24)+(lv?" · "+lv:"")).slice(0,40);
+}
+/* los nombres automáticos siguen al cuarto y al nivel */
+function detSync(){
+  if(!S.hojas)return;
+  S.hojas.forEach(function(hj){
+    if(!hj.det||!hj.det.an||detNivel(hj.det)<0||!detCuarto(hj.det))return;
+    var n=detNombre(hj.det),otros={},k=n,c=2;
+    S.hojas.forEach(function(x){if(x!==hj)otros[x.n]=1});
+    while(otros[k])k=(n+" "+(c++)).slice(0,40);
+    hj.n=k;
+  });
+}
+function detBuscar(hid,rid){if(!S.hojas)return-1;for(var i=0;i<S.hojas.length;i++){var d=S.hojas[i].det;if(d&&d.h===hid&&d.r===rid)return i}return-1}
+/* lleva a la hoja de detalle de ese cuarto; si no hay, la crea junto a su nivel */
+function detCrear(rid,hid){
+  if(detAct())return false;
+  makeMulti();
+  var i=S.cur,k;
+  if(hid)for(k=0;k<S.hojas.length;k++)if(S.hojas[k].id===hid)i=k;
+  if(S.hojas[i].det)return false;
+  hid=S.hojas[i].id;
+  k=detBuscar(hid,rid);
+  if(k>=0){if(k!==S.cur)goHoja(k);return S.hojas[S.cur].n}
+  fondoSalir(true);
+  var c=blankContent(),hj={id:newId("h"),n:"Detalle",det:{h:hid,r:rid,an:1}},pos=i+1;
+  c.txts=[];
+  HKEYS.forEach(function(q){hj[q]=c[q]});
+  hj.ppm=S.hojas[i].ppm||S.ppm;putSize(hj,S.pw,S.ph);
+  while(pos<S.hojas.length&&S.hojas[pos].det&&S.hojas[pos].det.h===hid)pos++;
+  S.hojas.splice(pos,0,hj);
+  swapTo(S,pos);syncSheet();dropSel();detSync();
+  commit();resetObjHist();setTool("select");onChange(true);
+  return hj.n;
+}
+/* la hoja de ahora pasa a ser el detalle de un cuarto; lo que tenía dibujado se guarda aparte */
+function detConvertir(hid,rid){
+  makeMulti();
+  var hj=S.hojas[S.cur],d=hj.det;
+  if(hid===hj.id)return false;
+  if(d){d.h=hid;d.r=rid;d.an=1}
+  else{
+    var hay=!!(S.walls.length||S.syms.length||S.wins.length||(S.objs||[]).length||(S.pipes||[]).length||(S.terr||[]).length||S.dims.length||
+      S.txts.some(function(t){return!t.ch})),g=null;
+    if(hay){g={ppm:S.ppm};HKEYS.forEach(function(q){if(S[q]!==undefined)g[q]=S[q]})}
+    var c=blankContent();c.txts=[];
+    HKEYS.forEach(function(q){if(c[q]!==undefined)S[q]=c[q];else delete S[q]});
+    hj.det={h:hid,r:rid,an:1,n:hj.n};if(g)hj.det.g=g;          // n: cómo se llamaba, para devolvérselo
+    /* los detalles de este nivel se quedan sin él: no puede haber detalle de un detalle */
+  }
+  dropSel();detSync();commit();resetObjHist();setTool("select");onChange(true);
+  return true;
+}
+/* otra vez un nivel: vuelve lo que estaba dibujado */
+function detQuitar(){
+  var hj=detHoja();if(!hj)return false;
+  var g=hj.det.g,antes=hj.det.n;delete hj.det;
+  if(g){
+    HKEYS.forEach(function(q){if(g[q]!==undefined)S[q]=g[q];else delete S[q]});
+    S.nodes=S.nodes||{};S.walls=S.walls||[];S.wins=S.wins||[];S.syms=S.syms||[];S.txts=S.txts||[];S.dims=S.dims||[];
+    if(g.ppm>0)S.ppm=g.ppm;
+  }else S.txts=blankContent().txts;
+  hj.n="";
+  hj.n=antes&&!S.hojas.some(function(x){return x.n===antes})?antes:nextHojaName();
+  dropSel();commit();resetObjHist();onChange(true);
+  return true;
+}
+function detIr(){
+  var d=detAct(),i=detNivel(d);
+  if(i<0){toast("El nivel de este detalle ya no está. Elige otro tocando el nombre de la hoja.");return false}
+  goHoja(i);return true;
+}
+
+/* ---------- la lámina ---------- */
+function detAncho(s,w,size,hand){
+  var out=[],lin="";
+  String(s).split(" ").forEach(function(p){
+    var t=lin?lin+" "+p:p;
+    if(lin&&textW(t,size,hand)>w){out.push(lin);lin=p}else lin=t;
+  });
+  if(lin)out.push(lin);
+  return out;
+}
+function detCuenta(list){
+  var n={},ord=[];list.forEach(function(k){if(!n[k]){n[k]=0;ord.push(k)}n[k]++});
+  return ord.map(function(k){return(n[k]>1?n[k]+" × ":"")+k});
+}
+var DET_AGUA={inod:"Inodoro: agua fría, drenaje 4″ con ventilación",bide:"Bidé: fría y caliente, drenaje 2″",urin:"Urinal: agua fría, drenaje 2″",
+  lava:"Lavamanos: fría y caliente, drenaje 2″",lava2:"Lavamanos doble: fría y caliente, drenaje 2″",vanity:"Mueble con lavamanos: fría y caliente, drenaje 2″",
+  duch:"Ducha: fría y caliente, drenaje 2″ y coladera",duchesq:"Ducha: fría y caliente, drenaje 2″ y coladera",tina:"Tina: fría y caliente, drenaje 2″",
+  tinaov:"Tina: fría y caliente, drenaje 2″",tinaesq:"Tina: fría y caliente, drenaje 2″",fre:"Lavatrastos: fría y caliente, drenaje 2″ con trampa de grasa",
+  lavaplat:"Lavaplatos: agua caliente y drenaje 2″",lav:"Lavadora: agua fría, drenaje 2″",torre:"Torre de lavado: agua fría, drenaje 2″",
+  pila:"Pila: agua fría, drenaje 2″",pila2:"Pila: agua fría, drenaje 2″"};
+/* todo lo que lleva el cuarto, en renglones: [{t: título} | {s: texto}] (se llama con la hoja del nivel puesta) */
+function detDatos(inf){
+  var r=inf.r,out=[],cor=inf.cor,dentro=function(x,y){return rmIn(cor,x,y)};
+  function tit(t){out.push({t:t})}
+  function ln_(s,o){out.push({s:s,o:o})}
+  tit("Piso");
+  var P=obraPisoCalc(inf);
+  if(P){ln_("Cerámica "+obraCm(P.p.l)+" × "+obraCm(P.p.a)+": "+P.n+" piezas"+(P.cajas?", "+P.cajas+" cajas":""));ln_("Pegamento ≈ "+P.pega+" bolsas · sisa ≈ "+P.sisa+" kg")}
+  else ln_("Sin cerámica elegida (Ambientes › Piso)",{op:.6});
+  tit("Cielo");
+  if(r.ex)ln_("Exterior: sin cielo",{op:.6});
+  else if(r.cielo){
+    var K=obraCieloCalc(inf);
+    ln_(r.cielo==="ty"?"Tabla yeso":"Cielo falso "+(r.cielo==="122"?"61 × 122":"61 × 61"));
+    obraCieloFilas(K).forEach(function(f){if(f&&parseFloat(String(f[1]).replace("≈",""))>0)ln_(f[0]+": "+f[1])});
+  }else ln_("Sin cielo elegido (Ambientes › Cielo)",{op:.6});
+  tit("Paredes");
+  var M=obraMuros(inf),BP=obraPar();
+  if(M.block>.005)ln_("Block: "+rmA(M.block)+" "+rmAU()+" ≈ "+obraBlocksDe(M.block,BP)+" blocks");
+  if(M.yeso>.005)ln_("Tabla yeso: "+rmA(M.yeso)+" "+rmAU()+" (dos caras) ≈ "+Math.ceil(M.yeso*2*obraMar()/OBRA_YESO-1e-9)+" planchas");
+  if(M.no>.005)ln_("Sin contar: "+rmA(M.no)+" "+rmAU());
+  M.ajenas.forEach(function(a){ln_("Compartida, la cuenta "+a.al+": "+rmA(a.m2)+" "+rmAU(),{op:.65})});
+  ln_("Pintura: "+rmA(inf.paint)+" "+rmAU()+" con cielo ≈ "+rmGalTxt(rmGal(inf.paint))+" gal ("+rmManos()+" manos)");
+  /* puertas y ventanas */
+  var ab=[];
+  inf.faces.forEach(function(fc){fc.items.forEach(function(it){
+    var v=byId(S.wins,it.id);if(!v)return;
+    var k=winKind(v);
+    ab.push(winKindName(v)+" "+lenTextM(it.w)+" × "+lenTextM(winAl(v))+(k==="v"||k==="f"?" (antepecho "+lenTextM(winAn(v))+")":""));
+  })});
+  if(ab.length){tit("Puertas y ventanas");detCuenta(ab).forEach(function(s){ln_(s)})}
+  /* electricidad */
+  var nm={luz:["luz de techo","luces de techo"],t120:["toma 120 V","tomas 120 V"],t240:["toma 240 V","tomas 240 V"],sw:["interruptor","interruptores"],tab:["tablero","tableros"]},cnt={},ord=[];
+  S.syms.forEach(function(s){
+    if(s.on===0||!dentro(s.x,s.y)||hidroEs(s.t))return;
+    var k=s.t;if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++;
+  });
+  tit("Electricidad");
+  if(ord.length)ord.forEach(function(k){ln_(nm[k]?cnt[k]+" "+nm[k][cnt[k]===1?0:1]:cnt[k]+" · "+(SYMX[k]?SYMX[k].n:k))});else ln_("Sin luces ni tomas puestas",{op:.6});
+  /* agua y drenaje */
+  var ag=[],tubo={};
+  (S.objs||[]).forEach(function(o){if(DET_AGUA[o.t]&&dentro(o.x,o.y))ag.push(DET_AGUA[o.t])});
+  S.syms.forEach(function(s){if(s.on!==0&&hidroEs(s.t)&&dentro(s.x,s.y))ag.push(SYMX[s.t]?SYMX[s.t].n:s.t)});
+  (S.pipes||[]).forEach(function(p){
+    if(!dentro((p.x1+p.x2)/2,(p.y1+p.y2)/2))return;
+    var q=pipeKind(p.k),k=(q?q.lw:p.k)+" "+pipeDiaTxt(p.d);tubo[k]=(tubo[k]||0)+pipeLenPx(p)/S.ppm;
+  });
+  if(ag.length||Object.keys(tubo).length){
+    tit("Agua y drenaje");
+    detCuenta(ag).forEach(function(s){ln_(s)});
+    Object.keys(tubo).forEach(function(k){ln_("Tubo "+k+": "+lenTextM(tubo[k]))});
+  }
+  /* muebles */
+  var mu=(S.objs||[]).filter(function(o){return dentro(o.x,o.y)}).map(function(o){return obName(o)});
+  if(mu.length){tit("Muebles");ln_(detCuenta(mu).join(", "))}
+  return out;
+}
+function detTabla(g,x,y,w,h,filas){
+  var paso=1,i,alto;
+  /* si no cabe, se achica la letra */
+  for(paso=1;paso>.7;paso-=.06){
+    alto=0;
+    filas.forEach(function(f){alto+=f.t?23*paso:detAncho(f.s,w,14*paso,false).length*17*paso});
+    if(alto<=h)break;
+  }
+  var yy=y;
+  for(i=0;i<filas.length;i++){
+    var f=filas[i];
+    if(yy>y+h-6){tx(g,x,yy,"… y más (ver la Lista)",{size:12,jit:.2});break}
+    if(f.t){yy+=19*paso;tx(g,x,yy,f.t,{size:19*paso,cls:"hand",jit:.3});ln(g,x,yy+4,x+Math.min(w,textW(f.t,19*paso,true)+14),yy+3,INK,1.1,{amp:.3,single:true});yy+=4*paso}
+    else detAncho(f.s,w,14*paso,false).forEach(function(s){yy+=17*paso;tx(g,x,yy,s,{size:14*paso,jit:.2,op:(f.o&&f.o.op)||1})});
+  }
+}
+/* la planta del cuarto, recortada y con sus medidas y las letras de cada pared (con la hoja del nivel puesta) */
+function detPlanta(g,inf,box,letras){
+  var ppm=S.ppm,half=cotaHalf(),bb=rmBB(inf.cor),m=Math.max(half+.28*ppm,22),vx=bb.x0-m,vy=bb.y0-m,vw=bb.x1-bb.x0+2*m,vh=bb.y1-bb.y0+2*m,
+      k=Math.min(box.w/vw,box.h/vh),sw=vw*k,sh=vh*k;
+  var sv=el(g,"svg",{x:f1(box.x+(box.w-sw)/2),y:f1(box.y),width:f1(sw),height:f1(sh),viewBox:[vx,vy,vw,vh].map(f1).join(" "),"font-family":"'Patrick Hand',Helvetica,Arial,sans-serif",fill:INK,class:"detp"});
+  var sink=TXSINK;TXSINK=null;DET_RECORTE=true;
+  try{drawPlan(el(sv,"g",{}),false)}finally{TXSINK=sink;DET_RECORTE=false}
+  var out=rmInset(inf.cor,-(half+3));
+  el(sv,"path",{d:"M"+f1(vx)+" "+f1(vy)+"h"+f1(vw)+"v"+f1(vh)+"h"+f1(-vw)+"Z M"+out.map(function(p){return f1(p[0])+" "+f1(p[1])}).join("L")+"Z","fill-rule":"evenodd",fill:PAPER,"fill-opacity":.93});
+  var fs=13/k;
+  inf.faces.forEach(function(fc){
+    var n=ambNormIn(inf,fc),px=(fc.x1+fc.x2)/2+n[0]*fs*.9,py=(fc.y1+fc.y2)/2+n[1]*fs*.9,a=Math.atan2(fc.y2-fc.y1,fc.x2-fc.x1)*180/Math.PI;
+    if(a>90.5||a<-89.5)a+=180;
+    el(sv,"text",{x:f1(px),y:f1(py),"text-anchor":"middle","dominant-baseline":"central",transform:"rotate("+f1(a)+" "+f1(px)+" "+f1(py)+")",
+      "font-size":f1(fs),fill:dimColHex({}),stroke:PAPER,"stroke-width":f1(fs*.28),"paint-order":"stroke"},lenTextM(fc.len));
+  });
+  letras.forEach(function(q){
+    el(sv,"circle",{cx:f1(q.px),cy:f1(q.py),r:f1(10/k),fill:PAPER,stroke:INK,"stroke-width":f1(1.4/k)});
+    el(sv,"text",{x:f1(q.px),y:f1(q.py),"text-anchor":"middle","dominant-baseline":"central","font-size":f1(12.5/k),fill:INK,"font-weight":700},q.l);
+  });
+}
+/* los tramos de pared que se dibujan de frente, con dónde va su letra */
+function detParedes(inf){
+  var out=[],half=cotaHalf(),ppm=S.ppm,abc="ABCDEFGHIJKL";
+  function pon(wid,sg,xa,xb,len,lado,al,interna){
+    if(out.length>=8)return;
+    var w=wallOf(wid),g=w&&wallGeom(w);if(!g)return;
+    var t=(sg>0?(xa+xb)/2:g.L/ppm-(xa+xb)/2)*ppm,px=g.A.x+g.ux*t,py=g.A.y+g.uy*t,s=1;
+    if(alzFr(g,px+g.nx*9,py+g.ny*9).d*sg<0)s=-1;
+    var d=half+27;
+    out.push({l:abc.charAt(out.length),wid:wid,sg:sg,xa:xa,xb:xb,len:len,lado:lado,al:al,interna:interna,px:px+g.nx*s*d,py:py+g.ny*s*d});
+  }
+  ambCaras(inf).forEach(function(q){pon(q.wid,q.sg,q.xa,q.xb,q.len,q.lado,q.al,false)});
+  ambCarasMuro(inf).forEach(function(f){
+    var g=f.g,L=g.L/ppm,sg=alzFr(g,(f.x1+f.x2)/2+f.n[0]*6,(f.y1+f.y2)/2+f.n[1]*6).d>0?1:-1;
+    pon(f.wid,sg,0,L,Math.hypot(f.x2-f.x1,f.y2-f.y1)/ppm,"","",true);
+  });
+  return out;
+}
+/* la cabecera: nombre del cuarto, de qué nivel es y sus medidas */
+function detCabeza(g,titulo,sub){
+  var sz=44;while(sz>22&&textW(titulo,sz,true)>PW*.55)sz-=2;
+  tx(g,36,74,titulo,{size:sz,cls:"hand",jit:.3});
+  ln(g,36,84,36+textW(titulo,sz,true)+8,83,INK,2,{amp:.6});
+  detAncho(sub,PW*.66,16,false).slice(0,2).forEach(function(s,i){tx(g,36,106+i*18,s,{size:16,jit:.3})});
+}
+function detPinta(g,d){
+  var i=detNivel(d),m=34,land=PW>PH*1.05,top=132,plan,tab,elev,pw_,tw,ph_;
+  if(!land){
+    ph_=Math.round((PH-top)*.41);
+    plan={x:m,y:top,w:Math.round((PW-2*m)*.55),h:ph_};
+    tab={x:plan.x+plan.w+18,y:top-12,w:PW-m-(plan.x+plan.w+18),h:ph_+12};
+    elev={x:m,y:top+ph_+18,w:PW-2*m,h:PH-(top+ph_+18)-26};
+  }else{
+    pw_=Math.round((PW-2*m)*.34);tw=Math.round((PW-2*m)*.23);
+    plan={x:m,y:top,w:pw_,h:PH-top-26};
+    tab={x:plan.x+pw_+14,y:top-12,w:tw,h:PH-top-14};
+    elev={x:tab.x+tw+14,y:top,w:PW-m-(tab.x+tw+14),h:PH-top-26};
+  }
+  var falta=i<0?"El nivel de este detalle ya no está en el plano.":"";
+  if(!falta){
+    var lv=hojaViews()[i].n;
+    falta=detEn(i,function(){
+      var inf=null;rmInfos().forEach(function(q){if(q.ok&&!q.dup&&q.r.id===d.r)inf=q});
+      if(!inf)return"El cuarto de este detalle ya no está cerrado en «"+lv+"».";
+      var rc=ambRect(inf),paredes=detParedes(inf);
+      detCabeza(g,inf.r.n||"Cuarto","Detalle de «"+lv+"» · "+(rc?lenTextM(rc.W)+" × "+lenTextM(rc.H)+" · ":"")+rmA(inf.area)+" "+rmAU()+" · alto "+lenTextM(inf.ht)+" · "+fechaCorta());
+      detPlanta(g,inf,plan,paredes);
+      detTabla(g,tab.x,tab.y,tab.w,tab.h,detDatos(inf));
+      var n=paredes.length,cols=n>1?2:1,rows=Math.max(1,Math.ceil(n/cols)),cw=(elev.w-(cols-1)*14)/cols,ch=Math.min(270,elev.h/rows);
+      paredes.forEach(function(q,k){
+        var x=elev.x+(k%cols)*(cw+14),y=elev.y+Math.floor(k/cols)*ch;
+        el(g,"rect",{x:f1(x),y:f1(y),width:f1(cw),height:f1(ch-8),rx:8,fill:"none",stroke:"#c9d2e6","stroke-width":1});
+        var cap=q.l+" · "+(q.interna?"Pared interna":"Pared "+AMB_LADO[q.lado])+" · "+lenTextM(q.len)+(q.al?" · con "+q.al:""),cs=14;
+        while(cs>10&&textW(cap,cs,false)>cw-16)cs-=1;
+        tx(g,x+8,y+18,cap,{size:cs,jit:.2});
+        var hh=ch-34;
+        if(hh<60||cw<80)return;
+        var sv=el(g,"svg",{x:f1(x),y:f1(y+22),width:f1(cw),height:f1(hh),"font-family":"'Patrick Hand',Helvetica,Arial,sans-serif",class:"ambsv detw"});
+        alzMini(sv,q.wid,q.sg,Math.round(cw),Math.round(hh),q.xa,q.xb);
+      });
+      return"";
+    });
+  }
+  if(falta){
+    detCabeza(g,"Detalle","Toca el nombre de la hoja (arriba) y elige el nivel y el ambiente.");
+    detAncho(falta,PW-80,22,true).forEach(function(s,k){tx(g,40,190+k*28,s,{size:22,cls:"hand",fill:RED})});
+  }
+}
+/* lo que la hoja tenía dibujado antes de ser un detalle: se ve, pero no se toca ni se cuenta */
+function detMio(g,d){
+  var keep=S,st=shallow(keep);
+  HKEYS.forEach(function(q){if(d.g[q]!==undefined)st[q]=d.g[q];else delete st[q]});
+  st.nodes=st.nodes||{};st.walls=st.walls||[];st.wins=st.wins||[];st.syms=st.syms||[];st.txts=st.txts||[];st.dims=st.dims||[];
+  if(d.g.ppm>0)st.ppm=d.g.ppm;
+  delete st.hojas;delete st.cur;
+  try{S=st;drawPlan(g,false)}finally{S=keep}
+  tx(g,PW/2,30,"Mi dibujo anterior: solo para verlo, no se cuenta",{size:16,fill:RED,anchor:"middle",halo:3});
+}
+var DETC={sig:"",g:null};
+function detLamina(g,screen){
+  var d=detAct(),i=detNivel(d),sig="";
+  if(screen&&!TXSINK){
+    var v=i<0?null:hojaViews()[i],c={};
+    if(v)HKEYS.forEach(function(q){c[q]=v[q]});
+    sig=JSON.stringify([d,c,v&&v.n,v&&v.ppm,S.par,PW,PH,S.cur,S.hojas.length,S.hojas[S.cur].n,S.txts,S.dims,unKey(),ALZ.dp]);
+    if(sig===DETC.sig&&DETC.g){g.appendChild(DETC.g.cloneNode(true));return}
+  }
+  var w=el(g,"g",{class:"detl"});
+  el(w,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
+  paperLines(w);
+  if(d.v==="d"&&d.g)detMio(w,d);
+  else detPinta(w,d);
+  S.dims.forEach(function(q){srand(hashStr(q.id));drawDim(w,q)});
+  S.txts.forEach(function(t){if(!t.ch)drawText(w,t)});
+  drawHojaTag(w);
+  if(sig){DETC.sig=sig;DETC.g=w.cloneNode(true)}
+}
+
 /* ---------- techo: láminas a 1, 2 o 4 aguas y terraza de losa ----------
    Vive en «Ambientes» › «Techo». De toda la casa (la caja de los cuartos con techo, por fuera) o de un solo ambiente.
    De toda la casa la forma se guarda en S.techo; de un ambiente, la forma y la pendiente son las del cuarto (r.tk, r.hb, r.td).
@@ -34393,15 +34815,59 @@ function obraBlockCasa(){
   });
   return{m2:bl,n:bl?obraBlocksDe(bl,P):0,yeso:ys,planchas:ys?Math.ceil(ys*2*obraMar()/OBRA_YESO-1e-9):0,postes:ym,canal:yl?Math.ceil(yl*2/3.05-1e-9):0};
 }
+/* ---- paredes compartidas: entre dos cuartos la pared es una sola y la cuenta solo uno (w.cu: cuál; si no, el primero de los dos) ---- */
+function obraDueno(wid,aId,bId){
+  var w=wallOf(wid),cu=w&&w.cu;
+  if(cu===aId||cu===bId)return cu;
+  var L=ambList(),i;
+  for(i=0;i<L.length;i++)if(L[i].r.id===aId||L[i].r.id===bId)return L[i].r.id;
+  return aId;
+}
+/* lo que mide el tramo de pared que da al cuarto, sin sus puertas y ventanas (m²) */
+function obraNetoTramo(q,ht){
+  var w=wallOf(q.wid),g=w&&wallGeom(w);if(!g)return 0;
+  var ppm=S.ppm,L=g.L/ppm,a=q.len*ht;
+  S.wins.forEach(function(v){
+    if(v.w!==q.wid)return;var s=winSpan(v);if(!s)return;
+    var t1=s.off/ppm,t2=(s.off+s.len)/ppm,lo=q.sg>0?t1:L-t2,hi=q.sg>0?t2:L-t1;
+    a-=Math.max(0,Math.min(hi,q.xb)-Math.max(lo,q.xa))*Math.min(winAl(v),ht);
+  });
+  return Math.max(0,a);
+}
+/* las paredes de un cuarto repartidas: lo que cuenta él (block, tabla yeso, sin contar) y lo compartido que cuenta el vecino */
+function obraMuros(inf){
+  var out={block:0,yeso:0,no:0,ajenas:[],tramos:[]},por={};
+  ambCaras(inf).forEach(function(q){
+    var fc=null;inf.faces.forEach(function(f){if(f.i===q.i)fc=f});
+    var w=wallOf(q.wid);if(!w)return;
+    var mat=obraMat(w),m2=obraNetoTramo(q,fc&&fc.hav>0?fc.hav:inf.ht),otro=q.alId&&q.alId!==inf.r.id?q.alId:null,mio=!otro||obraDueno(q.wid,inf.r.id,otro)===inf.r.id;
+    out.tramos.push({q:q,mat:mat,m2:m2,mio:mio,otro:otro});
+    if(mio||mat==="no")out[mat]+=m2;
+    else{if(por[otro]==null){por[otro]=out.ajenas.length;out.ajenas.push({id:otro,al:q.al,m2:0})}out.ajenas[por[otro]].m2+=m2}
+  });
+  return out;
+}
 function obraBlock(c,inf,paint){
-  var P=obraPar(),caras=ambCaras(inf),tot=0;
+  var P=obraPar(),caras=ambCaras(inf),M2=obraMuros(inf),tot=0;
   c.appendChild(h("p",{class:"sdi",text:"De qué es cada pared de este ambiente (se descuentan puertas y ventanas):"}));
   inf.faces.forEach(function(fc){
     var mias=caras.filter(function(q){return q.i===fc.i});
     var w=mias.length?wallOf(mias[0].wid):null;if(!w)return;
-    var mat=obraMat(w),n=mat==="block"?obraBlocksDe(fc.net,P):0;tot+=n;
-    var fila=h("div",{class:"obraw"},[h("b",{text:"Pared "+AMB_LADO[rmSide(fc)]}),h("small",{text:rmA(fc.net)+" "+rmAU()+(mat==="block"?" · "+n+" blocks":mat==="yeso"?" · "+Math.ceil(fc.net*2*obraMar()/OBRA_YESO-1e-9)+" planchas (dos caras)":" · no se cuenta")})]);
+    var mat=obraMat(w),mio=0,aj=0,hay=M2.tramos.filter(function(t){return t.q.i===fc.i});
+    hay.forEach(function(t){if(t.mio||mat==="no")mio+=t.m2;else aj+=t.m2});
+    var n=mat==="block"?obraBlocksDe(mio,P):0;tot+=n;
+    var nota=mat==="no"?" · no se cuenta":(aj>.005&&mio<.005?" · la cuenta el otro cuarto":(mat==="block"?" · "+n+" blocks":" · "+Math.ceil(mio*2*obraMar()/OBRA_YESO-1e-9)+" planchas (dos caras)"));
+    var fila=h("div",{class:"obraw"},[h("b",{text:"Pared "+AMB_LADO[rmSide(fc)]}),h("small",{text:rmA(fc.net)+" "+rmAU()+nota})]);
     fila.appendChild(mkSeg("",[["block","Block"],["yeso","Tabla yeso"],["no","No contar"]],mat,function(v){mias.forEach(function(q){var x=wallOf(q.wid);if(x){if(v==="block")delete x.mat;else x.mat=v}});commit();paint()},"obraseg"));
+    var vistos={};
+    if(mat!=="no")hay.forEach(function(t){
+      var q=t.q,otro=t.otro;if(!otro||vistos[otro])return;
+      vistos[otro]=1;
+      var due=obraDueno(q.wid,inf.r.id,otro),yo=inf.r.n||"Cuarto";
+      fila.appendChild(mkSeg("Compartida: la cuenta",[[inf.r.id,yo,"La pared compartida la cuenta "+yo],[otro,q.al,"La pared compartida la cuenta "+q.al]],due,function(v){
+        hay.forEach(function(z){if(z.otro===otro){var x=wallOf(z.q.wid);if(x)x.cu=v}});commit();paint();
+      },"obraseg obracu"));
+    });
     c.appendChild(fila);
   });
   c.appendChild(h("p",{class:"sdi",text:"Medida del block (cm) y junta:"}));
@@ -34412,40 +34878,56 @@ function obraBlock(c,inf,paint){
     obraNum("Junta (mm)",P.bj,function(n){if(n>=0&&n<=30){obraSet("bj",n);paint()}},"Junta en milímetros")
   ]));
   var B=obraBlockCasa(),M=obraPegado(B.n,P);
-  c.appendChild(obraTabla([["Este ambiente (todas sus paredes)",tot+" blocks"],["Toda la hoja (cada pared una vez)",B.n+" blocks · "+rmA(B.m2)+" "+rmAU()],["Cemento para pegarlos (sacos)","≈ "+M.cem],["Arena","≈ "+M.arena+" m³"],B.planchas?["Tabla yeso en paredes",B.planchas+" planchas"]:null]));
+  c.appendChild(obraTabla([["Le toca a este ambiente",tot+" blocks"],["Toda la hoja (cada pared una vez)",B.n+" blocks · "+rmA(B.m2)+" "+rmAU()],["Cemento para pegarlos (sacos)","≈ "+M.cem],["Arena","≈ "+M.arena+" m³"],B.planchas?["Tabla yeso en paredes",B.planchas+" planchas"]:null]));
   c.appendChild(h("div",{class:"sdrow"},[mkTog("Sumar el block a la Lista",!!P.blk,function(){obraSet("blk",P.blk?0:1);paint()},"Poner el block y el pegado en la Lista de materiales")]));
   c.appendChild(h("p",{class:"fine",text:"Con "+Math.round((obraMar()-1)*100)+" % de desperdicio. No incluye columnas, soleras, hierro ni repello."}));
 }
 
-/* ---- lo que va a la Lista ---- */
+/* ---- lo que va a la Lista: suma todos los niveles (las hojas de detalle no cuentan) ---- */
 function obraBOM(){
-  var out=[],P=obraPar();
-  ambList().forEach(function(inf){
-    var r=inf.r,n=r.n||"Cuarto",C=obraPisoCalc(inf);
-    if(C){
-      out.push({k:"obp"+r.id,q:C.cajas?C.cajas+" cajas":C.n+" u",d:"Cerámica "+obraCm(C.p.l)+" × "+obraCm(C.p.a)+" · "+n,r:C.n+" piezas para "+rmA(inf.area)+" "+rmAU()});
-      out.push({k:"obg"+r.id,q:String(C.pega),d:"Pegamento para cerámica, bolsa 20 kg · "+n,r:""});
-      out.push({k:"obs"+r.id,q:C.sisa+" kg",d:"Sisa o boquilla · "+n,r:""});
-    }
-    if(r.cielo&&!r.ex){
-      var K=obraCieloCalc(inf);
-      obraCieloFilas(K).forEach(function(f,i){if(f&&parseFloat(String(f[1]).replace("≈",""))>0)out.push({k:"obc"+i+r.id,q:String(f[1]).replace("≈ ",""),d:f[0]+" · "+n,r:""})});
-    }
-  });
+  var out=[],P=obraPar(),niv=nivViews(),multi=niv.length>1,keep=S,por=[],usadas={};
+  var T={m2:0,n:0,yeso:0,planchas:0,postes:0,canal:0};
+  try{
+    niv.forEach(function(v){
+      S=viewHoja(v.i,keep);
+      var suf=multi?" · "+v.n:"";
+      ambList().forEach(function(inf){
+        var r=inf.r,n=(r.n||"Cuarto")+suf,C=obraPisoCalc(inf);
+        if(C){
+          out.push({k:"obp"+r.id,q:C.cajas?C.cajas+" cajas":C.n+" u",d:"Cerámica "+obraCm(C.p.l)+" × "+obraCm(C.p.a)+" · "+n,r:C.n+" piezas para "+rmA(inf.area)+" "+rmAU()});
+          out.push({k:"obg"+r.id,q:String(C.pega),d:"Pegamento para cerámica, bolsa 20 kg · "+n,r:""});
+          out.push({k:"obs"+r.id,q:C.sisa+" kg",d:"Sisa o boquilla · "+n,r:""});
+        }
+        if(r.cielo&&!r.ex){
+          var K=obraCieloCalc(inf);
+          obraCieloFilas(K).forEach(function(f,i){if(f&&parseFloat(String(f[1]).replace("≈",""))>0)out.push({k:"obc"+i+r.id,q:String(f[1]).replace("≈ ",""),d:f[0]+" · "+n,r:""})});
+        }
+      });
+      if(P.blk){
+        var B=obraBlockCasa(),q;
+        for(q in T)T[q]+=B[q];
+        if(multi&&B.n)por.push(v.n+" "+B.n);
+      }
+      techoBOM().forEach(function(x){
+        var k=x.k;while(usadas[k])k+="_"+v.id;usadas[k]=1;
+        out.push({k:k,q:x.q,d:x.d+suf,r:x.r});
+      });
+    });
+  }finally{S=keep}
   if(P.blk){
-    var B=obraBlockCasa(),M=obraPegado(B.n,P);
-    if(B.n){
-      out.push({k:"obb",q:String(B.n),d:"Block "+f1(P.bl)+" × "+f1(P.bh)+" × "+f1(P.be)+" cm",r:rmA(B.m2)+" "+rmAU()+" de pared"});
+    var M=obraPegado(T.n,P);
+    if(T.n){
+      out.push({k:"obb",q:String(T.n),d:"Block "+f1(P.bl)+" × "+f1(P.bh)+" × "+f1(P.be)+" cm",r:rmA(T.m2)+" "+rmAU()+" de pared"+(por.length?" · "+por.join(" · "):"")});
       out.push({k:"obbc",q:String(M.cem),d:"Cemento para pegar block (saco)",r:""});
       out.push({k:"obba",q:M.arena+" m³",d:"Arena para pegar block",r:""});
     }
-    if(B.planchas){
-      out.push({k:"oby",q:String(B.planchas),d:"Plancha de tabla yeso 1.22 × 2.44 (paredes)",r:rmA(B.yeso)+" "+rmAU()+" de pared, dos caras"});
-      out.push({k:"obyp",q:String(B.postes),d:"Poste metálico para tabla yeso",r:"cada 61 cm"});
-      out.push({k:"obyc",q:String(B.canal),d:"Canal metálico de 3.05 m (arriba y abajo)",r:""});
+    if(T.planchas){
+      out.push({k:"oby",q:String(T.planchas),d:"Plancha de tabla yeso 1.22 × 2.44 (paredes)",r:rmA(T.yeso)+" "+rmAU()+" de pared, dos caras"});
+      out.push({k:"obyp",q:String(T.postes),d:"Poste metálico para tabla yeso",r:"cada 61 cm"});
+      out.push({k:"obyc",q:String(T.canal),d:"Canal metálico de 3.05 m (arriba y abajo)",r:""});
     }
   }
-  return out.concat(techoBOM());
+  return out;
 }
 
 /* ================= AVISO DE COPIA =================
@@ -35859,6 +36341,9 @@ function bqItems(){
   a("Techo y láminas","lamina laminas aguas cuatro dos una terraza losa zinc aluzinc cumbrera capote costanera canal teja techar cuantas",function(){techoOpen()});
   a("Editar o mover un ambiente","mover cuarto ambiente abajo arriba lado cambiar medidas puerta ventana reubicar correr",function(){ambOpen(null,"planta")});
   a("Acomodar muebles (espacio para caminar)","organizar ordenar muebles distribuir acomodo paso caminar pasillo espacio libre como debe ir",function(){ambOpen(null,"planta")});
+  a("Cambiar el número de nivel","nivel piso planta numero cuatro tres renombrar hoja subir bajar",function(){openHojas()});
+  a("Hoja de detalle de un ambiente","detalle cocina baño hoja aparte pertenece lamina ampliado materiales del cuarto block tabla yeso ceramica",function(){if(detAct())openHojas();else ambOpen(null,"planta")});
+  a("Cuartos que comparten pared: quién la cuenta","compartida dos cuartos block no contar doble vecino",function(){ambOpen(null,"block")});
   a("Mini mapa: ver dónde estás","minimapa ubicacion perdido mapa chico pequeño donde estoy",function(){miniSet(!miniOn());toast(miniOn()?"Mini mapa prendido: sale al acercar":"Mini mapa apagado")});
   a("Cómo se usa","ayuda instrucciones manual tutorial explicacion",function(){openHelp()});
   a("Primeros pasos","tutorial guia como empezar recorrido de primera vez",function(){tourStart()});
@@ -36304,6 +36789,7 @@ function boot(){
     grpLayers:function(){return{flags:JSON.parse(JSON.stringify(LAY.grp)),count:layerCount(),active:grpActive().map(function(x){return x.g}),stored:localStorage.getItem(LKEY)}},
     fondoSet:function(p){var f=fondoAct();if(!f)return false;["x","y","k","r","op","on","pdf"].forEach(function(k){if(p[k]!==undefined)f.g[k]=p[k]});commit();return true},
     fdPdfJpeg:function(a){var b=fdPdfJpeg(new Uint8Array(a));return b?b.size:0},
+    sheetJPG:function(i){var pp=pdfPages(),sh=sheetFor(i,pp.pages,pp.nH);return rasterSheet(sh).then(function(r){var b='',k;for(k=0;k<r.jpeg.length;k+=8192)b+=String.fromCharCode.apply(null,r.jpeg.subarray(k,k+8192));return btoa(b)})},
     sheetTexts:function(i){var pp=pdfPages(),sh=sheetFor(i,pp.pages,pp.nH);return{w:sh.w,h:sh.h,total:pp.total,texts:sh.texts.map(function(t){return{x:t.x,y:t.y,s:t.s,size:t.size,anchor:t.anchor,rot:t.rot,hand:t.hand,fill:t.fill}})}},
     cajasPDF:function(){var g=document.createElementNS(NS,"g");drawPlan(g,false);return g.querySelectorAll(".cajab").length},
     calc:function(){return JSON.parse(JSON.stringify(calcResult()))},aco:function(){return JSON.parse(JSON.stringify(calcResult().aco||null))},acoBom:function(){return JSON.parse(JSON.stringify(acoBom(1.1)))},acoLines:function(){return acoLines(calcResult().aco)},acoTramo:acoTramo,calcVA:calcVA,calcItems:function(){return JSON.parse(JSON.stringify(calcItems()))},
@@ -36360,6 +36846,9 @@ function boot(){
     msAdd:function(k){msAddItems(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},
     selOne:function(s){var a=s.split(":");setTool("select");selectObj({kind:a[0],id:a[1]})},
     ambOpen:function(id,t){return ambOpen(id,t)},amb:function(){return{id:AMB.id,tab:AMB.tab,rot:AMB.rot,open:!!AMB.paint}},
+    detCrear:function(rid,hid){return detCrear(rid,hid)},detConvertir:function(h,r){return detConvertir(h,r)},detQuitar:function(){return detQuitar()},det:function(){var d=detAct();return d?JSON.parse(JSON.stringify(d)):null},
+    obraMuros:function(id){var q=ambList().filter(function(x){return x.r.id===id})[0];if(!q)return null;var M=obraMuros(q);return{block:M.block,yeso:M.yeso,no:M.no,ajenas:M.ajenas}},
+    goHoja:function(i){return goHoja(i)},hojaNombres:function(){return hojaViews().map(function(v){return v.n})},
     ac:function(id){var q=ambList().filter(function(x){return x.r.id===id})[0];if(!q)return null;var V=acRevisar(q);return{av:V.av,paso:V.paso,n:V.L.length}},
     acArregla:function(id,i){var q=ambList().filter(function(x){return x.r.id===id})[0];if(!q)return null;var t=Date.now(),A=acSoluciones(q);acAplicar(q,A,i||0);return{n:A.L.length,sin:A.L[i||0].sin,ms:Date.now()-t}},
     ambCaras:function(id){var q=ambList().filter(function(x){return x.r.id===id})[0];return q?ambCaras(q):null},

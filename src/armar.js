@@ -65,6 +65,7 @@ function armChoca(P){
 }
 function armOpen(o){
   o=o||{};
+  if(detAct()&&!detIr())return;        // en una hoja de detalle, el ambiente se arma en su nivel
   if(o.edit){if(!edAbre(o.edit))return}
   else{
   if(ARM.edit){ARM.edit=null;ARM.tocado=false;ARM.medidas=0;ARM.ops=[];ARM.pega=null;ARM.tipo="bano";ARM.n="Baño";ARM.w=1.8;ARM.l=2.4}

@@ -79,6 +79,7 @@ function iaPlanoFacil(){
   var prev=S,refs=computeRefs(),hojas=[],par=prev.par||{},o={};
   try{
     hojaViews(prev).forEach(function(v){
+      if(hojaEsDet(v.i,prev))return;          // una hoja de detalle repite lo de su nivel: no va en el archivo
       S=viewHoja(v.i,prev);
       try{var h=iaHoja(v,refs);if(v.act)h.activa=true;hojas.push(h)}finally{S=prev}
     });
@@ -424,6 +425,7 @@ function iaCambios(x){
   var st=JSON.parse(JSON.stringify(S)),av=[],add={},chg={},del={},items=[],donde={},tocados={},act=st.cur||0,fijo={links:{},pend:[],llaves:{},notas:[]},nHojas=st.hojas?st.hojas.length:1;
   var KEYS=["walls","wins","syms","txts","dims","rooms","objs","pipes","terr"];
   hojaViews(st).forEach(function(v){KEYS.forEach(function(k){(v[k]||[]).forEach(function(o){donde[o.id]={j:v.i,k:k}})})});
+  if(st.hojas&&st.hojas[act]&&st.hojas[act].det)st.hojas.forEach(function(x,k){if(x.id===st.hojas[act].det.h)act=k});   // desde un detalle, lo que no diga hoja va a su nivel
   function idDe(q){return String(q&&q.id!=null?q.id:(typeof q==="string"?q:""))}
   function lista(v){return v==null?[]:(Array.isArray(v)?v:[v])}
   function hojaDe(h){

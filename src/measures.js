@@ -467,7 +467,7 @@ function saveFile(name,data,say,okMsg,noDL){
 function fileSafe(n){return String(n).replace(/[^A-Za-z0-9\u00c0-\u024f _.-]/g,"").trim().slice(0,30)||"hoja"}
 function exportDXF(say){
   /* un DXF y un CSV por hoja (nivel); con una sola hoja se llaman Plano.dxf y Medidas.csv */
-  var hv=hojaViews(),multi=hv.length>1,unit=measUnit,files=[],Ds=[],zip,prev=S;
+  var hv=hojaViews().filter(function(v){return!hojaEsDet(v.i,S)}),multi=hv.length>1,unit=measUnit,files=[],Ds=[],zip,prev=S;    // una hoja de detalle repite lo de su nivel
   try{
     hv.forEach(function(v){
       S=viewHoja(v.i,prev);

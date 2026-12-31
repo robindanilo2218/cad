@@ -338,6 +338,7 @@ function drawRoomsTint(g,screen){
   });
 }
 function drawRoomLabels(g,screen){
+  if(DET_RECORTE)return;                 // en el plano chico de una hoja de detalle el nombre ya va en el título
   var infos=rmInfos();if(!infos.length)return;
   infos.forEach(function(inf){
     var r=inf.r,nm=r.n||"Cuarto";
@@ -465,6 +466,7 @@ function roomDlg(id,fresh){
     kids.push(h("div",{class:"acts l amb"},[
       mkBtn("Ver ambiente","on",function(){cerrar();ambOpen(id)},"Este cuarto en planta, 3D y pared por pared, con su piso y cielo"),
       mkBtn("Editar o mover","",function(){cerrar();armOpen({edit:id})},"Cambiar sus medidas, puertas y ventanas, o ponerlo arriba, abajo o a un lado de otro ambiente"),
+      mkBtn("Hoja de detalle","",function(){cerrar();var nm=detCrear(id);if(nm)toast("Hoja «"+nm+"»: planta, paredes y materiales","Volver",detIr)},"Una hoja aparte de este cuarto, con sus paredes y materiales, que se actualiza sola"),
       endCuenta()?mkBtn("Enderezar paredes","",function(){cerrar();endBoton()},"Hay paredes chuecas o desalineadas: dejarlas derechas y en línea"):null]));
     kids.push(h("p",{class:"ambdirt",text:"Poner otro ambiente pegado a este:"}));
     /* en cruz, como queda en el plano: arriba, a los lados y abajo del cuarto */

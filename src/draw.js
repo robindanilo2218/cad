@@ -146,6 +146,7 @@ function drawLegend(g,refs){
 }
 /* hoja 1 completa (la usan la pantalla y el PDF) */
 function drawPlan(g,screen){
+  if(detAct()){detLamina(g,screen);return}       // una hoja de detalle: su lámina se arma sola con lo de su nivel
   /* con foto de fondo, en pantalla el papel y la foto van aparte (gBg, debajo); al exportar, la foto sale solo si se activó */
   if(!(screen&&fondoVisible()))el(g,"rect",{x:0,y:0,width:PW,height:PH,fill:PAPER});
   if(!screen)fondoDraw(g);
@@ -191,7 +192,7 @@ function drawPlan(g,screen){
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
   if(terrAny()){gl=layer("ter");if(gl)drawTerrLabels(gl)}
   gl=layer("txt");if(gl)each(gl,"txt",S.txts.filter(function(t){return!t.ch}),function(q,t){drawText(q,t)});
-  gl=layer("tit");if(gl)each(gl,"tit",S.txts.filter(function(t){return t.ch}),function(q,t){drawText(q,t)});      // el título, subtítulo, notas y firma de la hoja
+  gl=DET_RECORTE?null:layer("tit");if(gl)each(gl,"tit",S.txts.filter(function(t){return t.ch}),function(q,t){drawText(q,t)});      // el título, subtítulo, notas y firma de la hoja
   gl=layer("rec");if(gl)drawRecorrido(gl,screen);
   gl=layer("box");if(gl){var sc=split(S.syms);drawCajas(gl,sc.show,screen);if(sc.dim.length)drawCajas(dimOf(gl,"cajas"),sc.dim,screen)}
   gl=layer("sym");if(gl)each(gl,"sym",S.syms.filter(function(s){return symLay(s.t)==="sym"}),function(q,s){symDraw(q,s,refs,screen)});
@@ -200,9 +201,7 @@ function drawPlan(g,screen){
   gl=layer("fle");if(gl&&arAny())each(gl,"fle",S.dims.filter(arIs),function(q,d){srand(hashStr(d.id));drawArrow(q,d)});
   if(screen&&!MOSQ){drawLinkMode(g);drawOrden(g);drawDuc(g)}
   if(screen&&showNums&&!MOSQ)drawNums(g);
-  srand(4242);drawLegend(g,refs);
-  drawHojaTag(g);
-  drawMarks(g);
+  if(!DET_RECORTE){srand(4242);drawLegend(g,refs);drawHojaTag(g);drawMarks(g)}
   if(screen&&!MOSQ)snHost(g,refs);      // al final: las burbujas de los símbolos que no caben van encima de todo
 }
 /* con varias hojas, cada una lleva su nombre arriba a la derecha (se arma sola con el nombre de la hoja) */

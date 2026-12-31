@@ -493,6 +493,33 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
+## Número de nivel
+
+- Toca la hoja abierta (la de ▾): en «Es» queda «Un nivel» y abajo está «Número de nivel» con − y +
+- Sirve para pasar, por ejemplo, de «Nivel 4» a «Nivel 3»; si ya hay otra hoja con ese número, lo avisa
+- También puedes escribir cualquier nombre arriba (Azotea, Sótano…); «Llamarla «Nivel N»» le vuelve a poner número
+
+---
+
+## Hoja de detalle de un ambiente
+
+- Es una hoja aparte de un solo cuarto: su planta, sus paredes de frente con letras A, B, C… y lo que lleva (piso, cielo, block o tabla yeso, pintura, puertas y ventanas, electricidad, agua y muebles)
+- Se crea desde «Ambientes» › «Planta» › «Hoja de detalle», desde la ficha del cuarto, o tocando la hoja abierta y el nombre del cuarto
+- Pertenece a un nivel y a un ambiente: «Pertenece al nivel» y «Ambiente» lo cambian
+- No tiene piezas propias: se arma con lo del nivel, así que lo que cambies allá sale aquí solo y nada se cuenta dos veces
+- Se llama sola («Cocina · N1») y sale en el PDF; el DXF no la repite
+- Una hoja que ya dibujaste a mano puede volverse detalle: lo dibujado se guarda aparte («Se ve» › «Mi dibujo») y regresa si la vuelves a «Un nivel»
+- Para dibujar, ve al nivel: aquí solo se ponen medidas, notas y flechas
+
+---
+
+## Paredes compartidas y la Lista de todos los niveles
+
+- Cuando dos cuartos comparten una pared, el block (o la tabla yeso) lo cuenta uno solo; en «Ambientes» › «Block» dice «Compartida: la cuenta» y puedes cambiar cuál
+- La Lista suma el block, piso, cielo y techo de todos los niveles, y cada renglón dice de qué nivel es
+
+---
+
 ## Terreno (linderos)
 
 - Menú ⋯ › «Terreno (linderos)…» (o Obra civil › Terreno en la barra mínima): escribes el frente y el fondo y se crea el terreno, centrado en lo que ya dibujaste

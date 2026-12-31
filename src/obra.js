@@ -205,15 +205,59 @@ function obraBlockCasa(){
   });
   return{m2:bl,n:bl?obraBlocksDe(bl,P):0,yeso:ys,planchas:ys?Math.ceil(ys*2*obraMar()/OBRA_YESO-1e-9):0,postes:ym,canal:yl?Math.ceil(yl*2/3.05-1e-9):0};
 }
+/* ---- paredes compartidas: entre dos cuartos la pared es una sola y la cuenta solo uno (w.cu: cuál; si no, el primero de los dos) ---- */
+function obraDueno(wid,aId,bId){
+  var w=wallOf(wid),cu=w&&w.cu;
+  if(cu===aId||cu===bId)return cu;
+  var L=ambList(),i;
+  for(i=0;i<L.length;i++)if(L[i].r.id===aId||L[i].r.id===bId)return L[i].r.id;
+  return aId;
+}
+/* lo que mide el tramo de pared que da al cuarto, sin sus puertas y ventanas (m²) */
+function obraNetoTramo(q,ht){
+  var w=wallOf(q.wid),g=w&&wallGeom(w);if(!g)return 0;
+  var ppm=S.ppm,L=g.L/ppm,a=q.len*ht;
+  S.wins.forEach(function(v){
+    if(v.w!==q.wid)return;var s=winSpan(v);if(!s)return;
+    var t1=s.off/ppm,t2=(s.off+s.len)/ppm,lo=q.sg>0?t1:L-t2,hi=q.sg>0?t2:L-t1;
+    a-=Math.max(0,Math.min(hi,q.xb)-Math.max(lo,q.xa))*Math.min(winAl(v),ht);
+  });
+  return Math.max(0,a);
+}
+/* las paredes de un cuarto repartidas: lo que cuenta él (block, tabla yeso, sin contar) y lo compartido que cuenta el vecino */
+function obraMuros(inf){
+  var out={block:0,yeso:0,no:0,ajenas:[],tramos:[]},por={};
+  ambCaras(inf).forEach(function(q){
+    var fc=null;inf.faces.forEach(function(f){if(f.i===q.i)fc=f});
+    var w=wallOf(q.wid);if(!w)return;
+    var mat=obraMat(w),m2=obraNetoTramo(q,fc&&fc.hav>0?fc.hav:inf.ht),otro=q.alId&&q.alId!==inf.r.id?q.alId:null,mio=!otro||obraDueno(q.wid,inf.r.id,otro)===inf.r.id;
+    out.tramos.push({q:q,mat:mat,m2:m2,mio:mio,otro:otro});
+    if(mio||mat==="no")out[mat]+=m2;
+    else{if(por[otro]==null){por[otro]=out.ajenas.length;out.ajenas.push({id:otro,al:q.al,m2:0})}out.ajenas[por[otro]].m2+=m2}
+  });
+  return out;
+}
 function obraBlock(c,inf,paint){
-  var P=obraPar(),caras=ambCaras(inf),tot=0;
+  var P=obraPar(),caras=ambCaras(inf),M2=obraMuros(inf),tot=0;
   c.appendChild(h("p",{class:"sdi",text:"De qué es cada pared de este ambiente (se descuentan puertas y ventanas):"}));
   inf.faces.forEach(function(fc){
     var mias=caras.filter(function(q){return q.i===fc.i});
     var w=mias.length?wallOf(mias[0].wid):null;if(!w)return;
-    var mat=obraMat(w),n=mat==="block"?obraBlocksDe(fc.net,P):0;tot+=n;
-    var fila=h("div",{class:"obraw"},[h("b",{text:"Pared "+AMB_LADO[rmSide(fc)]}),h("small",{text:rmA(fc.net)+" "+rmAU()+(mat==="block"?" · "+n+" blocks":mat==="yeso"?" · "+Math.ceil(fc.net*2*obraMar()/OBRA_YESO-1e-9)+" planchas (dos caras)":" · no se cuenta")})]);
+    var mat=obraMat(w),mio=0,aj=0,hay=M2.tramos.filter(function(t){return t.q.i===fc.i});
+    hay.forEach(function(t){if(t.mio||mat==="no")mio+=t.m2;else aj+=t.m2});
+    var n=mat==="block"?obraBlocksDe(mio,P):0;tot+=n;
+    var nota=mat==="no"?" · no se cuenta":(aj>.005&&mio<.005?" · la cuenta el otro cuarto":(mat==="block"?" · "+n+" blocks":" · "+Math.ceil(mio*2*obraMar()/OBRA_YESO-1e-9)+" planchas (dos caras)"));
+    var fila=h("div",{class:"obraw"},[h("b",{text:"Pared "+AMB_LADO[rmSide(fc)]}),h("small",{text:rmA(fc.net)+" "+rmAU()+nota})]);
     fila.appendChild(mkSeg("",[["block","Block"],["yeso","Tabla yeso"],["no","No contar"]],mat,function(v){mias.forEach(function(q){var x=wallOf(q.wid);if(x){if(v==="block")delete x.mat;else x.mat=v}});commit();paint()},"obraseg"));
+    var vistos={};
+    if(mat!=="no")hay.forEach(function(t){
+      var q=t.q,otro=t.otro;if(!otro||vistos[otro])return;
+      vistos[otro]=1;
+      var due=obraDueno(q.wid,inf.r.id,otro),yo=inf.r.n||"Cuarto";
+      fila.appendChild(mkSeg("Compartida: la cuenta",[[inf.r.id,yo,"La pared compartida la cuenta "+yo],[otro,q.al,"La pared compartida la cuenta "+q.al]],due,function(v){
+        hay.forEach(function(z){if(z.otro===otro){var x=wallOf(z.q.wid);if(x)x.cu=v}});commit();paint();
+      },"obraseg obracu"));
+    });
     c.appendChild(fila);
   });
   c.appendChild(h("p",{class:"sdi",text:"Medida del block (cm) y junta:"}));
@@ -224,38 +268,54 @@ function obraBlock(c,inf,paint){
     obraNum("Junta (mm)",P.bj,function(n){if(n>=0&&n<=30){obraSet("bj",n);paint()}},"Junta en milímetros")
   ]));
   var B=obraBlockCasa(),M=obraPegado(B.n,P);
-  c.appendChild(obraTabla([["Este ambiente (todas sus paredes)",tot+" blocks"],["Toda la hoja (cada pared una vez)",B.n+" blocks · "+rmA(B.m2)+" "+rmAU()],["Cemento para pegarlos (sacos)","≈ "+M.cem],["Arena","≈ "+M.arena+" m³"],B.planchas?["Tabla yeso en paredes",B.planchas+" planchas"]:null]));
+  c.appendChild(obraTabla([["Le toca a este ambiente",tot+" blocks"],["Toda la hoja (cada pared una vez)",B.n+" blocks · "+rmA(B.m2)+" "+rmAU()],["Cemento para pegarlos (sacos)","≈ "+M.cem],["Arena","≈ "+M.arena+" m³"],B.planchas?["Tabla yeso en paredes",B.planchas+" planchas"]:null]));
   c.appendChild(h("div",{class:"sdrow"},[mkTog("Sumar el block a la Lista",!!P.blk,function(){obraSet("blk",P.blk?0:1);paint()},"Poner el block y el pegado en la Lista de materiales")]));
   c.appendChild(h("p",{class:"fine",text:"Con "+Math.round((obraMar()-1)*100)+" % de desperdicio. No incluye columnas, soleras, hierro ni repello."}));
 }
 
-/* ---- lo que va a la Lista ---- */
+/* ---- lo que va a la Lista: suma todos los niveles (las hojas de detalle no cuentan) ---- */
 function obraBOM(){
-  var out=[],P=obraPar();
-  ambList().forEach(function(inf){
-    var r=inf.r,n=r.n||"Cuarto",C=obraPisoCalc(inf);
-    if(C){
-      out.push({k:"obp"+r.id,q:C.cajas?C.cajas+" cajas":C.n+" u",d:"Cerámica "+obraCm(C.p.l)+" × "+obraCm(C.p.a)+" · "+n,r:C.n+" piezas para "+rmA(inf.area)+" "+rmAU()});
-      out.push({k:"obg"+r.id,q:String(C.pega),d:"Pegamento para cerámica, bolsa 20 kg · "+n,r:""});
-      out.push({k:"obs"+r.id,q:C.sisa+" kg",d:"Sisa o boquilla · "+n,r:""});
-    }
-    if(r.cielo&&!r.ex){
-      var K=obraCieloCalc(inf);
-      obraCieloFilas(K).forEach(function(f,i){if(f&&parseFloat(String(f[1]).replace("≈",""))>0)out.push({k:"obc"+i+r.id,q:String(f[1]).replace("≈ ",""),d:f[0]+" · "+n,r:""})});
-    }
-  });
+  var out=[],P=obraPar(),niv=nivViews(),multi=niv.length>1,keep=S,por=[],usadas={};
+  var T={m2:0,n:0,yeso:0,planchas:0,postes:0,canal:0};
+  try{
+    niv.forEach(function(v){
+      S=viewHoja(v.i,keep);
+      var suf=multi?" · "+v.n:"";
+      ambList().forEach(function(inf){
+        var r=inf.r,n=(r.n||"Cuarto")+suf,C=obraPisoCalc(inf);
+        if(C){
+          out.push({k:"obp"+r.id,q:C.cajas?C.cajas+" cajas":C.n+" u",d:"Cerámica "+obraCm(C.p.l)+" × "+obraCm(C.p.a)+" · "+n,r:C.n+" piezas para "+rmA(inf.area)+" "+rmAU()});
+          out.push({k:"obg"+r.id,q:String(C.pega),d:"Pegamento para cerámica, bolsa 20 kg · "+n,r:""});
+          out.push({k:"obs"+r.id,q:C.sisa+" kg",d:"Sisa o boquilla · "+n,r:""});
+        }
+        if(r.cielo&&!r.ex){
+          var K=obraCieloCalc(inf);
+          obraCieloFilas(K).forEach(function(f,i){if(f&&parseFloat(String(f[1]).replace("≈",""))>0)out.push({k:"obc"+i+r.id,q:String(f[1]).replace("≈ ",""),d:f[0]+" · "+n,r:""})});
+        }
+      });
+      if(P.blk){
+        var B=obraBlockCasa(),q;
+        for(q in T)T[q]+=B[q];
+        if(multi&&B.n)por.push(v.n+" "+B.n);
+      }
+      techoBOM().forEach(function(x){
+        var k=x.k;while(usadas[k])k+="_"+v.id;usadas[k]=1;
+        out.push({k:k,q:x.q,d:x.d+suf,r:x.r});
+      });
+    });
+  }finally{S=keep}
   if(P.blk){
-    var B=obraBlockCasa(),M=obraPegado(B.n,P);
-    if(B.n){
-      out.push({k:"obb",q:String(B.n),d:"Block "+f1(P.bl)+" × "+f1(P.bh)+" × "+f1(P.be)+" cm",r:rmA(B.m2)+" "+rmAU()+" de pared"});
+    var M=obraPegado(T.n,P);
+    if(T.n){
+      out.push({k:"obb",q:String(T.n),d:"Block "+f1(P.bl)+" × "+f1(P.bh)+" × "+f1(P.be)+" cm",r:rmA(T.m2)+" "+rmAU()+" de pared"+(por.length?" · "+por.join(" · "):"")});
       out.push({k:"obbc",q:String(M.cem),d:"Cemento para pegar block (saco)",r:""});
       out.push({k:"obba",q:M.arena+" m³",d:"Arena para pegar block",r:""});
     }
-    if(B.planchas){
-      out.push({k:"oby",q:String(B.planchas),d:"Plancha de tabla yeso 1.22 × 2.44 (paredes)",r:rmA(B.yeso)+" "+rmAU()+" de pared, dos caras"});
-      out.push({k:"obyp",q:String(B.postes),d:"Poste metálico para tabla yeso",r:"cada 61 cm"});
-      out.push({k:"obyc",q:String(B.canal),d:"Canal metálico de 3.05 m (arriba y abajo)",r:""});
+    if(T.planchas){
+      out.push({k:"oby",q:String(T.planchas),d:"Plancha de tabla yeso 1.22 × 2.44 (paredes)",r:rmA(T.yeso)+" "+rmAU()+" de pared, dos caras"});
+      out.push({k:"obyp",q:String(T.postes),d:"Poste metálico para tabla yeso",r:"cada 61 cm"});
+      out.push({k:"obyc",q:String(T.canal),d:"Canal metálico de 3.05 m (arriba y abajo)",r:""});
     }
   }
-  return out.concat(techoBOM());
+  return out;
 }

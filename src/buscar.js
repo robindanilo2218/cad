@@ -33,6 +33,9 @@ function bqItems(){
   a("Techo y láminas","lamina laminas aguas cuatro dos una terraza losa zinc aluzinc cumbrera capote costanera canal teja techar cuantas",function(){techoOpen()});
   a("Editar o mover un ambiente","mover cuarto ambiente abajo arriba lado cambiar medidas puerta ventana reubicar correr",function(){ambOpen(null,"planta")});
   a("Acomodar muebles (espacio para caminar)","organizar ordenar muebles distribuir acomodo paso caminar pasillo espacio libre como debe ir",function(){ambOpen(null,"planta")});
+  a("Cambiar el número de nivel","nivel piso planta numero cuatro tres renombrar hoja subir bajar",function(){openHojas()});
+  a("Hoja de detalle de un ambiente","detalle cocina baño hoja aparte pertenece lamina ampliado materiales del cuarto block tabla yeso ceramica",function(){if(detAct())openHojas();else ambOpen(null,"planta")});
+  a("Cuartos que comparten pared: quién la cuenta","compartida dos cuartos block no contar doble vecino",function(){ambOpen(null,"block")});
   a("Mini mapa: ver dónde estás","minimapa ubicacion perdido mapa chico pequeño donde estoy",function(){miniSet(!miniOn());toast(miniOn()?"Mini mapa prendido: sale al acercar":"Mini mapa apagado")});
   a("Cómo se usa","ayuda instrucciones manual tutorial explicacion",function(){openHelp()});
   a("Primeros pasos","tutorial guia como empezar recorrido de primera vez",function(){tourStart()});

@@ -132,6 +132,20 @@ function planoEjemplo(){
 function okN(v){return typeof v==="number"&&isFinite(v)}
 function okId(v){return typeof v==="string"&&v.length>0&&v.length<40}
 function arrOf(a){return Array.isArray(a)?a:[]}
+/* lo que una hoja de detalle guarda: de qué nivel y cuarto es, y lo que tenía dibujado antes */
+function detLimpia(d,seq,yo){
+  if(!d||typeof d!=="object"||Array.isArray(d)||!okId(d.h)||!okId(d.r)||d.h===yo)return null;
+  var o={h:d.h,r:d.r},g=d.g;
+  if(d.an)o.an=1;
+  if(typeof d.n==="string"&&d.n)o.n=d.n.slice(0,40);
+  if(g&&typeof g==="object"&&!Array.isArray(g)){
+    var t={v:1,seq:seq,ppm:g.ppm,nodes:(g.nodes&&typeof g.nodes==="object"&&!Array.isArray(g.nodes))?g.nodes:{},walls:arrOf(g.walls),wins:g.wins,syms:g.syms,txts:g.txts,dims:g.dims,rooms:g.rooms,objs:g.objs,pipes:g.pipes,terr:g.terr,techo:g.techo},z={};
+    ensureShape(t);
+    HKEYS.forEach(function(k){if(t[k]!==undefined)z[k]=t[k]});z.ppm=t.ppm;o.g=z;
+    if(d.v==="d")o.v="d";
+  }
+  return o;
+}
 /* revisa un plano que viene de afuera (guardado, nube o archivo): quita lo que no sirve y rellena lo que falta; null si no es un plano */
 function ensureShape(st){
   if(!st||typeof st!=="object"||Array.isArray(st)||!st.nodes||typeof st.nodes!=="object"||Array.isArray(st.nodes)||!Array.isArray(st.walls))return null;
@@ -141,6 +155,7 @@ function ensureShape(st){
   st.walls=st.walls.filter(function(w){return w&&okId(w.id)&&st.nodes[w.a]&&st.nodes[w.b]&&w.a!==w.b});
   st.walls.forEach(function(w){                                      // mat: de qué es la pared (lo normal, block); mv: qué muebles salen en su vista
     if(w.mat!=="yeso"&&w.mat!=="no")delete w.mat;
+    if(w.cu!==undefined&&!okId(w.cu))delete w.cu;       // qué cuarto cuenta una pared compartida
     if(w.mv&&(typeof w.mv!=="object"||Array.isArray(w.mv)))delete w.mv;
   });
   var wid={};st.walls.forEach(function(w){wid[w.id]=1});
@@ -300,9 +315,10 @@ function ensureShape(st){
         if(!okId(hj.id)||seenId[hj.id])hj.id="h"+(st.seq++);
         seenId[hj.id]=1;
         hj.n=(typeof hj.n==="string"?hj.n.trim():"").slice(0,40)||("Nivel "+(i+1));
+        if(hj.det!==undefined){var dt=detLimpia(hj.det,st.seq,hj.id);if(dt)hj.det=dt;else delete hj.det}
         if(i===cu){HKEYS.forEach(function(k){delete hj[k]});delete hj.pw;delete hj.ph;delete hj.ppm;return}
         var t={v:1,seq:st.seq,ppm:hj.ppm,pw:hj.pw,ph:hj.ph,
-          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr};
+          nodes:(hj.nodes&&typeof hj.nodes==="object"&&!Array.isArray(hj.nodes))?hj.nodes:{},walls:arrOf(hj.walls),wins:hj.wins,syms:hj.syms,txts:hj.txts,dims:hj.dims,rooms:hj.rooms,objs:hj.objs,pipes:hj.pipes,terr:hj.terr,techo:hj.techo};
         ensureShape(t);
         HKEYS.forEach(function(k){hj[k]=t[k]});
         hj.ppm=t.ppm;delete hj.pw;delete hj.ph;putSize(hj,t.pw,t.ph);
@@ -488,6 +504,7 @@ function splitWall(w,nodeId){
   var w2={id:newId("w"),a:nodeId,b:w.b};
   if(w.g)w2.g=w.g;
   if(w.mat)w2.mat=w.mat;
+  if(w.cu)w2.cu=w.cu;
   if(w.mv)w2.mv=JSON.parse(JSON.stringify(w.mv));
   w.b=nodeId;S.walls.push(w2);
   S.wins.forEach(function(v){
