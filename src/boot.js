@@ -265,7 +265,7 @@ function boot(){
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
     cambiar:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;commit()}},
     copia:{leer:bkLeer,poner:function(o){bkPoner(o);bkSync()},set:bkSet},
-    revisar:function(){return rvCorrer().map(function(o){return{k:o.k,c:o.c,sev:o.sev,t:o.hn+o.t,x:o.x,y:o.y,fix:!!o.fix}})},
+    revisar:function(){return rvCorrer().map(function(o){return{k:o.k,c:o.c,sev:o.sev,t:o.hn+o.t,w:o.w,x:o.x,y:o.y,fix:!!o.fix,fixes:(o.fixes||[]).map(function(f){return f.l})}})},
     rvArreglar:rvArreglar,rvTodo:rvTodo,rvIr:function(i){rvCorrer();rvIr(i)},
     fabArma:function(id,w,l,o){var r=mfArma(mfTipo(id),w,l,o||{});return r.msg?{msg:r.msg}:{lleva:r.lleva,mo:r.mo,mat:r.mat,syms:r.st.syms.length,objs:(r.st.objs||[]).length,pipes:(r.st.pipes||[]).length}},
     fabPon:function(id,w,l,o){var T=mfTipo(id),r=mfArma(T,w,l,o||{});return r.msg?r.msg:mfPon(T,r)},fabTablero:mfTablero,

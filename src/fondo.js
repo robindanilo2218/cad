@@ -98,7 +98,7 @@ function fondoOverlay(g){
   var k=view.k,G=f.g,w=f.im.w*G.k/2,hh=f.im.h*G.k/2,a=(G.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
   var P=[[-w,-hh],[w,-hh],[w,hh],[-w,hh]].map(function(q){return[G.x+q[0]*c-q[1]*s,G.y+q[0]*s+q[1]*c]});
   el(g,"polygon",{points:P.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"none",stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(9/k)+" "+(6/k),"stroke-linejoin":"round"});
-  P.forEach(function(p){el(g,"circle",{cx:p[0],cy:p[1],r:5/k,fill:SELC})});
+  P.forEach(function(p){aroPunta(g,p[0],p[1],8/k,1/k)});
   pill(g,(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2-16/k,"Foto · "+fmtM(f.im.w*G.k)+" × "+fmtM(f.im.h*G.k)+unSuf());
   if(fdCal)fdCal.pts.forEach(function(p,i){
     el(g,"circle",{cx:p.x,cy:p.y,r:9/k,fill:"rgba(211,32,47,.25)",stroke:RED,"stroke-width":2/k});

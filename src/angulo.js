@@ -64,8 +64,8 @@ function angApply(deg){
 /* el aro del primer punto («1») y el segundo («2»): de ahí gira la pared y así se sabe desde dónde se dibujó */
 function angMarks(g){
   var k=view.k,P=angPivot==="b"?g.B:g.A;
-  el(gOv,"circle",{cx:P.x,cy:P.y,r:16/k,fill:"none",stroke:SELC,"stroke-width":2.4/k});
-  el(gOv,"circle",{cx:P.x,cy:P.y,r:20.5/k,fill:"none",stroke:SELC,"stroke-width":1.2/k,"stroke-opacity":.55});
+  /* la punta desde la que gira: un solo aro fino por fuera del de la punta, para no taparla */
+  el(gOv,"circle",{cx:P.x,cy:P.y,r:17.5/k,fill:"none",stroke:SELC,"stroke-width":1.2/k,"stroke-opacity":.7,"stroke-dasharray":(4/k)+" "+(3/k)});
   pill(gOv,g.A.x-g.ux*(28/k),g.A.y-g.uy*(28/k),"1");
   pill(gOv,g.B.x+g.ux*(28/k),g.B.y+g.uy*(28/k),"2");
 }

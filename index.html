@@ -870,6 +870,7 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #sdg .sdcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--text);text-align:center}
 #sdg .sdcard.on{border-color:var(--acc);background:#eef1ff;box-shadow:0 0 0 1px var(--acc) inset}
 #sdg .sdcard .sdth{width:60px;height:60px;display:block}
+.rvit .acts button,#rvBar .acts button{white-space:normal;max-width:100%}
 #sdg .sdcard[data-qc] .n{white-space:normal;overflow-wrap:anywhere;text-align:center}
 #sdg .sdcard .n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.25}
 #sdg .sdcard small{font-size:11px;color:var(--mut);line-height:1.2}
@@ -5427,8 +5428,8 @@ function dzClean(raw){
 
 /* ---------- calcular: medidas en mm → piezas, herrajes y avisos ---------- */
 /* mo = {r: {material: id de la biblioteca}, p: {número de pieza: id}}: lo que se cambió en un mueble puesto en el plano (el de la pieza gana al del material) */
-function dzRun(dz,an,fo,al,pv,mo,fl){
-  var env={an:an,fo:fo,al:al,techo:((typeof S!=="undefined"&&S&&S.par&&S.par.ht>0)?S.par.ht:2.6)*1000},errs=[],pars=[],rows=[],hw=[],mats={};
+function dzRun(dz,an,fo,al,pv,mo,fl,tm){
+  var env={an:an,fo:fo,al:al,techo:tm>0?tm:((typeof S!=="undefined"&&S&&S.par&&S.par.ht>0)?S.par.ht:2.6)*1000},errs=[],pars=[],rows=[],hw=[],mats={};
   (dz.materiales||[]).forEach(function(m){mats[m.k]=m});
   (dz.param||[]).forEach(function(p){
     var txt=(pv&&pv[p.k]!=null&&pv[p.k]!=="")?pv[p.k]:p.v,r=dzCalc(txt,env);
@@ -5941,7 +5942,7 @@ function dzGeoUp(ud){
   DZ_GU[ud.id]={src:dz,out:out};
   return out;
 }
-function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.an,d.fo,d.al,o.pv,(o.mm||o.pm)?{r:o.mm||null,p:o.pm||null}:null,o.fl?1:0)}
+function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.an,d.fo,d.al,o.pv,(o.mm||o.pm)?{r:o.mm||null,p:o.pm||null}:null,o.fl?1:0,o&&o.x!=null?Math.round(obTecho(o).h*1000):0)}
 
 /* ---------- tornillería: donde se tocan dos piezas va un tornillo (o varios) ----------
    Se miran los pares de piezas que se tocan. La más delgada en el sentido del contacto es la que se atornilla «por la cara»; la otra recibe el tornillo por su canto.
@@ -8914,7 +8915,8 @@ function sdEditView(root,def,isNew){
       f=W.formas[sel];
       handles(f).forEach(function(hh){
         var on=(hh.v!=null&&!hh.mid&&hh.v===vsel);
-        el(gW,"circle",{cx:hh.x,cy:hh.y,r:(hh.mid?4.5:7)/k,fill:hh.mid?"#fff":(on?"#e0561d":"#fff"),"fill-opacity":hh.mid?.7:1,stroke:"#e0561d","stroke-width":1.6/k});
+        if(hh.mid)el(gW,"circle",{cx:hh.x,cy:hh.y,r:4.5/k,fill:"#fff","fill-opacity":.7,stroke:"#e0561d","stroke-width":1.6/k});
+        else aroPunta(gW,hh.x,hh.y,9.5/k,1/k,"#e0561d",on?4:2);      // la esquina elegida, con el aro grueso
       });
     }
     guides.forEach(function(gd){
@@ -8938,7 +8940,7 @@ function sdEditView(root,def,isNew){
     var k=view.k,pts=poly.pts.slice();
     if(poly.cur)pts.push(poly.cur);
     if(pts.length>1)el(gW,"polyline",{points:pts.map(function(p){return p.x.toFixed(2)+","+p.y.toFixed(2)}).join(" "),fill:"none",stroke:"#e0561d","stroke-width":1.8/k,"stroke-dasharray":(5/k)+" "+(3/k)});
-    poly.pts.forEach(function(p,i){el(gW,"circle",{cx:p.x,cy:p.y,r:(i===0?6:4.5)/k,fill:i===0?"#e0561d":"#fff",stroke:"#e0561d","stroke-width":1.5/k})});
+    poly.pts.forEach(function(p,i){aroPunta(gW,p.x,p.y,(i===0?9:6.5)/k,1/k,"#e0561d",i===0?3:1.6)});      // el primero, más grande: tocarlo cierra
   }
   function paintScreen(){
     var k=view.k,st=gridStep(),lab,mul=[1,2,5,10,20,50,100,200,500,1000],m=0,ls,x,y,s,n,tw=18;
@@ -12380,6 +12382,13 @@ function selMid(){
   if(sel.kind==="ter"){var tc=terrCentro(o.pts);return{x:tc.x,y:tc.y}}
   return null;
 }
+/* marca de una punta: un aro hueco, sin relleno ni punto al centro, para ver exactamente dónde termina lo que agarras.
+   u = lo que mide un píxel de pantalla en el dibujo; gr = grueso del aro en píxeles */
+function aroPunta(g,x,y,r,u,col,gr){
+  gr=gr||2.2;
+  el(g,"circle",{cx:x,cy:y,r:r,fill:"none",stroke:"#fff","stroke-width":(gr+2)*u,"stroke-opacity":.8});
+  el(g,"circle",{cx:x,cy:y,r:r,fill:"none",stroke:col||SELC,"stroke-width":gr*u});
+}
 function handlePts(){
   var o=selObj();if(!o)return[];
   if(sel.kind==="ter")return terrHandles(o);
@@ -12446,7 +12455,7 @@ function renderOverlay(){
   if(fdEdit)fondoOverlay(gOv);
   if(drag&&drag.kind==="newwall"&&drag.b){
     el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
-    el(gOv,"circle",{cx:drag.a.x,cy:drag.a.y,r:5/k,fill:SELC});el(gOv,"circle",{cx:drag.b.x,cy:drag.b.y,r:5/k,fill:SELC});
+    aroPunta(gOv,drag.a.x,drag.a.y,8/k,1/k);aroPunta(gOv,drag.b.x,drag.b.y,8/k,1/k);
     var Lm=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
     if(Lm>8||LG.on)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lgTxt(lenText(Lm)));
   }
@@ -12479,8 +12488,7 @@ function renderOverlay(){
   handlePts().forEach(function(p){
     if(p.mid){terrPlusMark(p);return}
     if(p.bend){var br=9/k;el(gOv,"path",{d:"M"+p.x+" "+(p.y-br)+"L"+(p.x+br)+" "+p.y+"L"+p.x+" "+(p.y+br)+"L"+(p.x-br)+" "+p.y+"Z",fill:SELC,stroke:"#fff","stroke-width":2.2/k,"stroke-linejoin":"round"});return}
-    el(gOv,"circle",{cx:p.x,cy:p.y,r:10/k,fill:"#fff",stroke:SELC,"stroke-width":2.6/k});
-    el(gOv,"circle",{cx:p.x,cy:p.y,r:3/k,fill:SELC});
+    aroPunta(gOv,p.x,p.y,12.5/k,1/k,SELC,2.4);
   });
   if(drag&&drag.kind==="move"&&drag.k==="obj")pimMarca(gOv,drag);      // guías, lo que quedó tocando y lo libre a cada lado
 }
@@ -15671,7 +15679,7 @@ function drawCotaGuides(){
   [["u","↑"],["d","↓"],["l","←"],["r","→"]].forEach(function(s){
     var c=cotaFor(b,s[0]);if(!c)return;
     el(gOv,"line",{x1:c.x1,y1:c.y1,x2:c.x2,y2:c.y2,stroke:SELC,"stroke-width":2/k,"stroke-dasharray":(7/k)+" "+(5/k),"stroke-opacity":.85});
-    [[c.x1,c.y1],[c.x2,c.y2]].forEach(function(p){el(gOv,"circle",{cx:p[0],cy:p[1],r:3.2/k,fill:SELC})});
+    [[c.x1,c.y1],[c.x2,c.y2]].forEach(function(p){aroPunta(gOv,p[0],p[1],6/k,1/k)});
     pill(gOv,(c.x1+c.x2)/2,(c.y1+c.y2)/2,s[1]);
   });
 }
@@ -23550,7 +23558,7 @@ function fondoOverlay(g){
   var k=view.k,G=f.g,w=f.im.w*G.k/2,hh=f.im.h*G.k/2,a=(G.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
   var P=[[-w,-hh],[w,-hh],[w,hh],[-w,hh]].map(function(q){return[G.x+q[0]*c-q[1]*s,G.y+q[0]*s+q[1]*c]});
   el(g,"polygon",{points:P.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"none",stroke:SELC,"stroke-width":2.2/k,"stroke-dasharray":(9/k)+" "+(6/k),"stroke-linejoin":"round"});
-  P.forEach(function(p){el(g,"circle",{cx:p[0],cy:p[1],r:5/k,fill:SELC})});
+  P.forEach(function(p){aroPunta(g,p[0],p[1],8/k,1/k)});
   pill(g,(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2-16/k,"Foto · "+fmtM(f.im.w*G.k)+" × "+fmtM(f.im.h*G.k)+unSuf());
   if(fdCal)fdCal.pts.forEach(function(p,i){
     el(g,"circle",{cx:p.x,cy:p.y,r:9/k,fill:"rgba(211,32,47,.25)",stroke:RED,"stroke-width":2/k});
@@ -23912,8 +23920,8 @@ function angApply(deg){
 /* el aro del primer punto («1») y el segundo («2»): de ahí gira la pared y así se sabe desde dónde se dibujó */
 function angMarks(g){
   var k=view.k,P=angPivot==="b"?g.B:g.A;
-  el(gOv,"circle",{cx:P.x,cy:P.y,r:16/k,fill:"none",stroke:SELC,"stroke-width":2.4/k});
-  el(gOv,"circle",{cx:P.x,cy:P.y,r:20.5/k,fill:"none",stroke:SELC,"stroke-width":1.2/k,"stroke-opacity":.55});
+  /* la punta desde la que gira: un solo aro fino por fuera del de la punta, para no taparla */
+  el(gOv,"circle",{cx:P.x,cy:P.y,r:17.5/k,fill:"none",stroke:SELC,"stroke-width":1.2/k,"stroke-opacity":.7,"stroke-dasharray":(4/k)+" "+(3/k)});
   pill(gOv,g.A.x-g.ux*(28/k),g.A.y-g.uy*(28/k),"1");
   pill(gOv,g.B.x+g.ux*(28/k),g.B.y+g.uy*(28/k),"2");
 }
@@ -25442,6 +25450,29 @@ function symHoja(s){
 /* el alto del techo (m) donde está esa pieza, o null si ahí vale el de toda la casa (techo plano) */
 function symCeil(s){var i=symHoja(s);return i<0?null:rmCeilAt(i,s.x,s.y)}
 /* las piezas de techo (luces, cajas de paso y registros octagonales) van pegadas al techo */
+/* el techo sobre un mueble puesto: el de su cuarto (si es inclinado, el punto más bajo sobre el mueble); fuera de un cuarto, el de la casa.
+   El mismo que se ve en la vista de cada pared. propio = el cuarto tiene su alto definido */
+function obHojaDe(o){
+  if(S.objs&&S.objs.indexOf(o)>=0)return{act:1};
+  var vs=hojaViews(),i;for(i=0;i<vs.length;i++)if((vs[i].objs||[]).indexOf(o)>=0)return vs[i];
+  return null;
+}
+function obTecho(o){
+  var t={h:(S.par&&S.par.ht>0)?S.par.ht:2.6,propio:false,r:null,incl:false},prev=S;
+  try{
+    var v=o&&o.x!=null&&obHojaDe(o),f,infos,inf=null,i;
+    if(!v)return t;
+    if(!v.act)S=viewHoja(v.i,prev);
+    f=rmFaceAt(o.x,o.y);
+    if(f){infos=rmInfos();for(i=0;i<infos.length;i++)if(infos[i].ok&&infos[i].f===f&&!infos[i].dup){inf=infos[i];break}}
+    if(inf){
+      t.r=inf.r;t.h=rmHt(inf.r);t.propio=inf.r.ht>0||rmRoofOn(inf.r);
+      if(rmRoofOn(inf.r)&&inf.bb){t.h=Math.min.apply(null,obCorners(o,0).map(function(p){return rmRoofH(inf.r,inf.bb,p[0],p[1])}));t.incl=true}
+    }
+  }catch(_){}
+  finally{S=prev}
+  return t;
+}
 function symTecho(t){return recHeight(t,recPar())==null&&(recKind(t)==="luz"||t==="caja"||t==="cro")}
 /* la altura de siempre de esa pieza donde está: las de techo, a la altura del techo de ese punto (si el cuarto tiene techo inclinado) */
 function symAlturaDefAt(s){
@@ -26014,7 +26045,7 @@ function lupaDraw(d,pl){
   }else if(kd==="newdim"&&d.b){
     el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:"#fff","stroke-width":4.4*px,"stroke-opacity":.85,"stroke-linecap":"round"});
     el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:SELC,"stroke-width":2.4*px,"stroke-linecap":"round"});
-    el(g,"circle",{cx:d.a.x,cy:d.a.y,r:3.2*px,fill:SELC,stroke:"#fff","stroke-width":1*px});
+    aroPunta(g,d.a.x,d.a.y,7*px,px);
   }else if(kd==="newpipe"&&d.b){
     kk=String(TOOL).slice(5);P=pipeKind(kk);
     if(P)el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:P.c,"stroke-width":pipeW(PIPE.d[kk]||P.d0),"stroke-opacity":.6,"stroke-linecap":"round"});
@@ -28347,14 +28378,14 @@ function lgGhost(g,k){
   if(lgLin(f.kind)){
     if(!on){      // solo la dirección: un tramo corto de rayas y el aviso
       el(g,"line",{x1:f.ax,y1:f.ay,x2:f.ax+f.ux*52/k,y2:f.ay+f.uy*52/k,stroke:SELC,"stroke-width":2.4/k,"stroke-dasharray":(6/k)+" "+(4/k),"stroke-linecap":"round","stroke-opacity":.8});
-      el(g,"circle",{cx:f.ax,cy:f.ay,r:5/k,fill:SELC});
+      aroPunta(g,f.ax,f.ay,8/k,1/k);
       pill(g,f.ax+f.ux*26/k,f.ay+f.uy*26/k-18/k,"Escribe el largo");
       return;
     }
     L=LG.m>0?LG.m*S.ppm:0;bx=f.ax+f.ux*L;by=f.ay+f.uy*L;ok=L>0&&LG.fit;
     if(ok){
       el(g,"line",{x1:f.ax,y1:f.ay,x2:bx,y2:by,stroke:SELC,"stroke-width":2.4/k,"stroke-dasharray":(7/k)+" "+(4/k),"stroke-linecap":"round"});
-      el(g,"circle",{cx:f.ax,cy:f.ay,r:5/k,fill:SELC});el(g,"circle",{cx:bx,cy:by,r:5/k,fill:SELC});
+      aroPunta(g,f.ax,f.ay,8/k,1/k);aroPunta(g,bx,by,8/k,1/k);
     }
     pill(g,ok?(f.ax+bx)/2:f.ax,(ok?(f.ay+by)/2:f.ay)-18/k,lgPillTxt());
     return;
@@ -38157,6 +38188,8 @@ function rvHoja(add,G,refs){
       }});
   });
 
+  cs.forEach(function(c){try{rvTecho(add,c,refs)}catch(e){if(window.console)console.warn("revisar: techo",e)}});
+
   /* tablero: que exista, y nunca en baños ni closets (240.24) */
   todos.forEach(function(s){
     if(s.t!=="tab")return;
@@ -38176,6 +38209,87 @@ function rvChuecas(add){
   var P=endPlan(.01*S.ppm),cola=endColgajos(),k=Object.keys(P.mv)[0]||(cola[0]&&cola[0].a),cu=P.n+cola.length;if(!k)return;
   var n=S.nodes[k];
   add({c:"chueca",id:"p",sev:2,x:n.x,y:n.y,t:cu+(cu===1?" pared chueca, desalineada o de sobra":" paredes chuecas, desalineadas o de sobra"),w:"Casi derechas pero no del todo: los cuartos no calzan y las medidas salen a distinta altura. «Arreglar» las deja derechas y en línea, con lo que tienen pegado.",fix:function(){endAplica()}});
+}
+
+/* ---------- medidas contra el techo ----------
+   Cada mueble se compara con el techo real de su cuarto (también inclinado). Si algo no cabe, o la cama alta no deja sentarse,
+   se avisa y se puede subir el techo o bajar el mueble ahí mismo. */
+var RV_SENT=.9;                 // para sentarse en la cama hacen falta unos 90 cm sobre el colchón
+/* cama alta o litera: a qué altura queda el colchón y cuánto hay libre debajo (m, desde el piso); null si no es */
+function rvCama(o){
+  var ud=UD[o.t],az=alzObAz(o),al=alzObH(o),zm=null,ab=null;
+  if(ud&&ud.despiece&&ud.despiece.bajo){
+    try{var e=dzRunOf(o,ud,S.ppm).env;if(e.zm>0){zm=e.zm/1000;if(e.ab>0)ab=e.ab/1000}}catch(_){}
+    if(zm!=null)return{zm:az+zm,ab:ab==null?null:az+ab,loft:true,fijo:!!(o.pv&&o.pv.ab)};
+  }
+  if(o.t==="litera")return{zm:az+al-.3,ab:null};
+  return null;
+}
+function rvSubeTecho(rid,d){
+  var r=byId(S.rooms||[],rid);if(!r||!(d>0))return;
+  var hb=rmRoofOn(r)?rmHb(r):0;
+  r.ht=Math.min(12,Math.round((rmHt(r)+d)*1000)/1000);
+  if(hb)r.hb=Math.min(12,Math.round((hb+d)*1000)/1000);
+}
+function rvTecho(add,c,refs){
+  if(c.t.ext||(c.r&&c.r.ex))return;            // afuera no hay techo
+  var objs=c.objs.filter(function(o){return o.t!=="vano"&&o.t!=="gra"&&!/^h-/.test(o.t)}),camas=[];      // las tuberías (bajantes, subidas) atraviesan el techo
+  /* medidas redondas: en planos en pies, a la pulgada; si no, el techo a 5 cm y los muebles al cm */
+  var pies=unSmall()==="in";
+  function cinco(v){return pies?Math.ceil(v/.0254-1e-6)*.0254:Math.ceil(v*20-1e-6)/20}
+  function cm(v){return pies?Math.floor(v/.0254+1e-6)*.0254:Math.floor(v*100+1e-6)/100}
+  function btTecho(t,meta){                     // «Subir el techo a…»: solo si el mueble está en un cuarto
+    var h=cinco(meta);
+    return t.r&&h>t.h+.004&&h<=12?{l:(t.incl?"Subir el techo (queda en ":"Subir el techo a ")+lenTextM(h)+(t.incl?" ahí)":""),f:function(){rvSubeTecho(t.r.id,h-t.h)}}:null;
+  }
+  function btAlto(o,al,que){return{l:"Bajar "+(que||"el mueble")+" a "+lenTextM(al),f:function(){var q=byId(S.objs||[],o.id);if(q)alzSetObH(q,al)}}}
+  function deTecho(t){return"el techo "+(t.incl?"inclinado, en ese punto, ":"")+"está a "+lenTextM(t.h)+(t.propio?"":" (es el de toda la casa: este cuarto no tiene el suyo definido)")}
+  function aviso(o,cat,sev,t,w,fixes){
+    add({c:cat,id:o.id,sev:sev,x:o.x,y:o.y,t:t,w:w,fixes:fixes.filter(Boolean),ver:{kind:"obj",id:o.id}});
+  }
+  objs.forEach(function(o){
+    var k=rvCama(o),t=obTecho(o),az=alzObAz(o),al=alzObH(o),sobre,alN,bajar=null;
+    if(k){
+      camas.push({o:o,k:k,poly:obCorners(o,0)});
+      sobre=t.h-k.zm;
+      if(sobre<RV_SENT-.005){
+        alN=cm(al-(RV_SENT-sobre)-.004);
+        if(!k.fijo&&alN>=(k.loft?1.6:1.45)&&alN<al-.004){
+          bajar=btAlto(o,alN,"la cama");
+        }
+        aviso(o,"sentar",sobre<.6?1:2,"«"+c.nm+"»: en la cama alta no alcanza para sentarse",
+          "Quedan "+lenTextM(Math.max(0,sobre))+" sobre el colchón y hacen falta unos "+(pies?"3'":lenTextM(RV_SENT))+": "+deTecho(t)+"."+
+          (bajar&&k.ab!=null?" Si bajas la cama, abajo quedan "+lenTextM(k.ab-(al-alN))+" libres.":""),[btTecho(t,k.zm+RV_SENT),bajar]);
+      }
+      return;
+    }
+    if(o.t==="ventecho"||az+al<=t.h+.005)return;
+    if(az>.5){                                   // colgado: se baja entero
+      var azN=cm(t.h-al);
+      if(azN>=0)bajar={l:"Bajarlo a "+lenTextM(azN)+" del piso",f:function(){var q=byId(S.objs||[],o.id);if(q)alzSetObAz(q,azN)}};
+    }else if(cm(t.h-az)>=.3)bajar=btAlto(o,cm(t.h-az));
+    aviso(o,"alto",1,"«"+obName(o)+"» no cabe bajo el techo de «"+c.nm+"»",
+      "Llega a "+lenTextM(az+al)+" y "+deTecho(t)+".",[btTecho(t,az+al),bajar]);
+  });
+  camas.forEach(function(q){
+    var bed=q.o,k=q.k;
+    function encima(p){return[[p.x,p.y]].concat(obCorners(p,-2)).some(function(a){return rmIn(q.poly,a[0],a[1])})}
+    objs.forEach(function(p){
+      if(p===bed)return;
+      var az=alzObAz(p),al=alzObH(p),hueco;
+      if(p.t==="ventecho"){
+        if(encima(p))aviso(p,"vent",1,"Ventilador de techo sobre la cama alta","Con las aspas a esa altura golpea a quien se siente en la cama. Córrelo fuera de la cama o quítalo.",[]);
+        return;
+      }
+      if(k.ab==null||az>=k.ab-.02||az+al<=k.ab+.005||!rmIn(q.poly,p.x,p.y))return;
+      hueco=cm(k.ab-az-.005);
+      aviso(p,"debajo",2,"«"+obName(p)+"» no cabe debajo de la cama alta","Mide "+lenTextM(al)+" y abajo de la cama hay "+lenTextM(k.ab)+" libres.",[hueco>=.4?btAlto(p,hueco):null]);
+    });
+    c.syms.forEach(function(s){
+      if((s.t!=="luz"&&s.t!=="lin")||!rmIn(q.poly,s.x,s.y))return;
+      add({c:"luzcama",id:s.id,sev:2,x:s.x,y:s.y,t:(refs[s.id]||"Una luz")+" queda sobre la cama alta",w:"Una luz de techo encima de la cama encandila y se puede golpear: córrela o pon una de pared."});
+    });
+  });
 }
 
 /* ---------- todas las hojas ---------- */
@@ -38220,13 +38334,13 @@ function rvPronto(){
     rvBadge();
   },900);
 }
-function rvAplica(it){
+function rvAplica(it,f){
   if(it.hj)focusHoja(it.hj);
-  it.fix();
+  (f||it.fix)();
 }
-function rvArreglar(k){
-  var it=rvBusca(k);if(!it||!it.fix)return false;
-  rvAplica(it);commit();render();rvCorrer();rvBadge();
+function rvArreglar(k,j){
+  var it=rvBusca(k),f=it&&(j==null?it.fix:it.fixes&&it.fixes[j]&&it.fixes[j].f);if(!f)return false;
+  rvAplica(it,f);commit();render();rvCorrer();rvBadge();
   toast("Arreglado","Deshacer",undo);
   return true;
 }
@@ -38246,6 +38360,15 @@ function rvTodo(){
 function rvOmitir(k){
   if(!S.rv)S.rv={om:{}};
   S.rv.om[k]=1;commit();rvCorrer();rvBadge();
+}
+function rvVer(it){
+  rvCerrarBarra();$("dlg").hidden=true;
+  if(it.hj)focusHoja(it.hj);
+  showTab("plan");selectObj(it.ver);alzFromSel();
+}
+function rvBotones(it,hecho){
+  return(it.fixes||[]).map(function(x,j){return mkBtn(x.l,"mini"+(j?"":" on"),function(){if(rvArreglar(it.k,j))hecho()})}).concat(
+    it.ver?[mkBtn("Ver de frente","mini",function(){rvVer(it)},"Abrir la pared con ese mueble")]:[]);
 }
 function rvAnillo(it){
   if(!RV.g)RV.g=el(svgEl,"g",{id:"gRv"});
@@ -38269,13 +38392,13 @@ function rvBarra(it){
   b.appendChild(h("p",{class:"rvw",text:it.w}));
   var k=it.k,i=RV.i;
   function sigue(){rvCorrer();if(RV.list.length)rvIr(Math.min(i,RV.list.length-1));else{rvCerrarBarra();toast("Ya no quedan avisos")}}
-  b.appendChild(h("div",{class:"acts"},[
+  b.appendChild(h("div",{class:"acts"},rvBotones(it,sigue).concat([
     it.fix?mkBtn("Arreglar","mini on",function(){if(rvArreglar(k))sigue()}):null,
     mkBtn("Omitir","mini",function(){rvOmitir(k);sigue()},"No avisar más de esto"),
     mkBtn("Siguiente","mini",function(){rvIr((i+1)%RV.list.length)}),
     mkBtn("Lista","mini",function(){rvCerrarBarra();openRevisar()}),
     mkBtn("✕","mini",rvCerrarBarra,"Cerrar")
-  ]));
+  ])));
   b.hidden=false;
 }
 function openRevisar(){
@@ -38284,7 +38407,7 @@ function openRevisar(){
   d.textContent="";
   var L=RV.list,n1=rvCuenta(),n2=L.length-n1,fx=L.filter(function(o){return o.fix&&o.sev===1}).length;
   var kids=[h("h3",{text:"Revisar el plano"})];
-  kids.push(h("p",{class:"rvres",text:L.length?(n1?n1+(n1===1?" cosa por norma":" cosas por norma"):"Nada obligatorio")+(n2?" · "+n2+(n2===1?" sugerencia":" sugerencias"):""):
+  kids.push(h("p",{class:"rvres",text:L.length?(n1?n1+(n1===1?" cosa por corregir":" cosas por corregir"):"Nada obligatorio")+(n2?" · "+n2+(n2===1?" sugerencia":" sugerencias"):""):
     (rmFaces().length||allSyms().length?"Todo en orden con estas reglas.":"Dibuja las paredes y pon las piezas, y aquí te digo qué falta.")}));
   if(fx>1)kids.push(h("div",{class:"acts l"},[mkBtn("Arreglar todo ("+fx+")","on",function(){var n=rvTodo();openRevisar();toast(n+(n===1?" cosa arreglada":" cosas arregladas"),"Deshacer",undo)})]));
   L.forEach(function(it,i){
@@ -38293,12 +38416,12 @@ function openRevisar(){
       h("p",{class:"rvw",text:it.w}),
       h("div",{class:"acts l"},[
         it.x!=null?mkBtn("Ir","mini",function(){rvIr(i)},"Ver dónde es"):null,
-        it.fix?mkBtn("Arreglar","mini on",function(){if(rvArreglar(it.k))openRevisar()}):null,
-        mkBtn("Omitir","mini",function(){rvOmitir(it.k);openRevisar()},"No avisar más de esto")])
+        it.fix?mkBtn("Arreglar","mini on",function(){if(rvArreglar(it.k))openRevisar()}):null].concat(rvBotones(it,openRevisar),[
+        mkBtn("Omitir","mini",function(){rvOmitir(it.k);openRevisar()},"No avisar más de esto")]))
     ]));
   });
   if(RV.om)kids.push(h("div",{class:"acts l"},[mkBtn("Mostrar "+RV.om+(RV.om===1?" omitido":" omitidos"),"mini",function(){delete S.rv;commit();openRevisar()})]));
-  kids.push(h("p",{class:"fine",text:"Reglas del NEC (norma de EE. UU.). Es una ayuda para no olvidar cosas: no reemplaza la revisión de un profesional ni las exigencias de la empresa eléctrica o la municipalidad."}));
+  kids.push(h("p",{class:"fine",text:"Lo eléctrico sigue las reglas del NEC (norma de EE. UU.); los muebles se miden contra el techo de cada cuarto, como se ve en las paredes. Es una ayuda para no olvidar cosas: no reemplaza la revisión de un profesional ni las exigencias de la empresa eléctrica o la municipalidad."}));
   kids.push(h("div",{class:"acts"},[mkBtn("Listo","on",function(){d.hidden=true})]));
   var box=h("div",{class:"box","data-rv":"1"},kids);
   d.appendChild(box);d.hidden=false;box.scrollTop=sc;
@@ -40195,7 +40318,7 @@ function boot(){
     grid:function(){return{gm:S.par.gm,gl:S.par.gl,gp:S.par.gp,gs:grStep()}},grCol:grCol,gridCycle:gridCycle,
     cambiar:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;commit()}},
     copia:{leer:bkLeer,poner:function(o){bkPoner(o);bkSync()},set:bkSet},
-    revisar:function(){return rvCorrer().map(function(o){return{k:o.k,c:o.c,sev:o.sev,t:o.hn+o.t,x:o.x,y:o.y,fix:!!o.fix}})},
+    revisar:function(){return rvCorrer().map(function(o){return{k:o.k,c:o.c,sev:o.sev,t:o.hn+o.t,w:o.w,x:o.x,y:o.y,fix:!!o.fix,fixes:(o.fixes||[]).map(function(f){return f.l})}})},
     rvArreglar:rvArreglar,rvTodo:rvTodo,rvIr:function(i){rvCorrer();rvIr(i)},
     fabArma:function(id,w,l,o){var r=mfArma(mfTipo(id),w,l,o||{});return r.msg?{msg:r.msg}:{lleva:r.lleva,mo:r.mo,mat:r.mat,syms:r.st.syms.length,objs:(r.st.objs||[]).length,pipes:(r.st.pipes||[]).length}},
     fabPon:function(id,w,l,o){var T=mfTipo(id),r=mfArma(T,w,l,o||{});return r.msg?r.msg:mfPon(T,r)},fabTablero:mfTablero,

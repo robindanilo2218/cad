@@ -124,14 +124,14 @@ function lgGhost(g,k){
   if(lgLin(f.kind)){
     if(!on){      // solo la dirección: un tramo corto de rayas y el aviso
       el(g,"line",{x1:f.ax,y1:f.ay,x2:f.ax+f.ux*52/k,y2:f.ay+f.uy*52/k,stroke:SELC,"stroke-width":2.4/k,"stroke-dasharray":(6/k)+" "+(4/k),"stroke-linecap":"round","stroke-opacity":.8});
-      el(g,"circle",{cx:f.ax,cy:f.ay,r:5/k,fill:SELC});
+      aroPunta(g,f.ax,f.ay,8/k,1/k);
       pill(g,f.ax+f.ux*26/k,f.ay+f.uy*26/k-18/k,"Escribe el largo");
       return;
     }
     L=LG.m>0?LG.m*S.ppm:0;bx=f.ax+f.ux*L;by=f.ay+f.uy*L;ok=L>0&&LG.fit;
     if(ok){
       el(g,"line",{x1:f.ax,y1:f.ay,x2:bx,y2:by,stroke:SELC,"stroke-width":2.4/k,"stroke-dasharray":(7/k)+" "+(4/k),"stroke-linecap":"round"});
-      el(g,"circle",{cx:f.ax,cy:f.ay,r:5/k,fill:SELC});el(g,"circle",{cx:bx,cy:by,r:5/k,fill:SELC});
+      aroPunta(g,f.ax,f.ay,8/k,1/k);aroPunta(g,bx,by,8/k,1/k);
     }
     pill(g,ok?(f.ax+bx)/2:f.ax,(ok?(f.ay+by)/2:f.ay)-18/k,lgPillTxt());
     return;

@@ -209,6 +209,13 @@ function selMid(){
   if(sel.kind==="ter"){var tc=terrCentro(o.pts);return{x:tc.x,y:tc.y}}
   return null;
 }
+/* marca de una punta: un aro hueco, sin relleno ni punto al centro, para ver exactamente dónde termina lo que agarras.
+   u = lo que mide un píxel de pantalla en el dibujo; gr = grueso del aro en píxeles */
+function aroPunta(g,x,y,r,u,col,gr){
+  gr=gr||2.2;
+  el(g,"circle",{cx:x,cy:y,r:r,fill:"none",stroke:"#fff","stroke-width":(gr+2)*u,"stroke-opacity":.8});
+  el(g,"circle",{cx:x,cy:y,r:r,fill:"none",stroke:col||SELC,"stroke-width":gr*u});
+}
 function handlePts(){
   var o=selObj();if(!o)return[];
   if(sel.kind==="ter")return terrHandles(o);
@@ -275,7 +282,7 @@ function renderOverlay(){
   if(fdEdit)fondoOverlay(gOv);
   if(drag&&drag.kind==="newwall"&&drag.b){
     el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
-    el(gOv,"circle",{cx:drag.a.x,cy:drag.a.y,r:5/k,fill:SELC});el(gOv,"circle",{cx:drag.b.x,cy:drag.b.y,r:5/k,fill:SELC});
+    aroPunta(gOv,drag.a.x,drag.a.y,8/k,1/k);aroPunta(gOv,drag.b.x,drag.b.y,8/k,1/k);
     var Lm=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
     if(Lm>8||LG.on)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lgTxt(lenText(Lm)));
   }
@@ -308,8 +315,7 @@ function renderOverlay(){
   handlePts().forEach(function(p){
     if(p.mid){terrPlusMark(p);return}
     if(p.bend){var br=9/k;el(gOv,"path",{d:"M"+p.x+" "+(p.y-br)+"L"+(p.x+br)+" "+p.y+"L"+p.x+" "+(p.y+br)+"L"+(p.x-br)+" "+p.y+"Z",fill:SELC,stroke:"#fff","stroke-width":2.2/k,"stroke-linejoin":"round"});return}
-    el(gOv,"circle",{cx:p.x,cy:p.y,r:10/k,fill:"#fff",stroke:SELC,"stroke-width":2.6/k});
-    el(gOv,"circle",{cx:p.x,cy:p.y,r:3/k,fill:SELC});
+    aroPunta(gOv,p.x,p.y,12.5/k,1/k,SELC,2.4);
   });
   if(drag&&drag.kind==="move"&&drag.k==="obj")pimMarca(gOv,drag);      // guías, lo que quedó tocando y lo libre a cada lado
 }

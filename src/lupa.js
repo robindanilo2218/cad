@@ -232,7 +232,7 @@ function lupaDraw(d,pl){
   }else if(kd==="newdim"&&d.b){
     el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:"#fff","stroke-width":4.4*px,"stroke-opacity":.85,"stroke-linecap":"round"});
     el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:SELC,"stroke-width":2.4*px,"stroke-linecap":"round"});
-    el(g,"circle",{cx:d.a.x,cy:d.a.y,r:3.2*px,fill:SELC,stroke:"#fff","stroke-width":1*px});
+    aroPunta(g,d.a.x,d.a.y,7*px,px);
   }else if(kd==="newpipe"&&d.b){
     kk=String(TOOL).slice(5);P=pipeKind(kk);
     if(P)el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:P.c,"stroke-width":pipeW(PIPE.d[kk]||P.d0),"stroke-opacity":.6,"stroke-linecap":"round"});

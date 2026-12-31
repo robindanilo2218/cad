@@ -26,6 +26,29 @@ function symHoja(s){
 /* el alto del techo (m) donde está esa pieza, o null si ahí vale el de toda la casa (techo plano) */
 function symCeil(s){var i=symHoja(s);return i<0?null:rmCeilAt(i,s.x,s.y)}
 /* las piezas de techo (luces, cajas de paso y registros octagonales) van pegadas al techo */
+/* el techo sobre un mueble puesto: el de su cuarto (si es inclinado, el punto más bajo sobre el mueble); fuera de un cuarto, el de la casa.
+   El mismo que se ve en la vista de cada pared. propio = el cuarto tiene su alto definido */
+function obHojaDe(o){
+  if(S.objs&&S.objs.indexOf(o)>=0)return{act:1};
+  var vs=hojaViews(),i;for(i=0;i<vs.length;i++)if((vs[i].objs||[]).indexOf(o)>=0)return vs[i];
+  return null;
+}
+function obTecho(o){
+  var t={h:(S.par&&S.par.ht>0)?S.par.ht:2.6,propio:false,r:null,incl:false},prev=S;
+  try{
+    var v=o&&o.x!=null&&obHojaDe(o),f,infos,inf=null,i;
+    if(!v)return t;
+    if(!v.act)S=viewHoja(v.i,prev);
+    f=rmFaceAt(o.x,o.y);
+    if(f){infos=rmInfos();for(i=0;i<infos.length;i++)if(infos[i].ok&&infos[i].f===f&&!infos[i].dup){inf=infos[i];break}}
+    if(inf){
+      t.r=inf.r;t.h=rmHt(inf.r);t.propio=inf.r.ht>0||rmRoofOn(inf.r);
+      if(rmRoofOn(inf.r)&&inf.bb){t.h=Math.min.apply(null,obCorners(o,0).map(function(p){return rmRoofH(inf.r,inf.bb,p[0],p[1])}));t.incl=true}
+    }
+  }catch(_){}
+  finally{S=prev}
+  return t;
+}
 function symTecho(t){return recHeight(t,recPar())==null&&(recKind(t)==="luz"||t==="caja"||t==="cro")}
 /* la altura de siempre de esa pieza donde está: las de techo, a la altura del techo de ese punto (si el cuarto tiene techo inclinado) */
 function symAlturaDefAt(s){

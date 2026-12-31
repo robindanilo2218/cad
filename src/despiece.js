@@ -247,8 +247,8 @@ function dzClean(raw){
 
 /* ---------- calcular: medidas en mm → piezas, herrajes y avisos ---------- */
 /* mo = {r: {material: id de la biblioteca}, p: {número de pieza: id}}: lo que se cambió en un mueble puesto en el plano (el de la pieza gana al del material) */
-function dzRun(dz,an,fo,al,pv,mo,fl){
-  var env={an:an,fo:fo,al:al,techo:((typeof S!=="undefined"&&S&&S.par&&S.par.ht>0)?S.par.ht:2.6)*1000},errs=[],pars=[],rows=[],hw=[],mats={};
+function dzRun(dz,an,fo,al,pv,mo,fl,tm){
+  var env={an:an,fo:fo,al:al,techo:tm>0?tm:((typeof S!=="undefined"&&S&&S.par&&S.par.ht>0)?S.par.ht:2.6)*1000},errs=[],pars=[],rows=[],hw=[],mats={};
   (dz.materiales||[]).forEach(function(m){mats[m.k]=m});
   (dz.param||[]).forEach(function(p){
     var txt=(pv&&pv[p.k]!=null&&pv[p.k]!=="")?pv[p.k]:p.v,r=dzCalc(txt,env);
@@ -761,7 +761,7 @@ function dzGeoUp(ud){
   DZ_GU[ud.id]={src:dz,out:out};
   return out;
 }
-function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.an,d.fo,d.al,o.pv,(o.mm||o.pm)?{r:o.mm||null,p:o.pm||null}:null,o.fl?1:0)}
+function dzRunOf(o,ud,ppm){var d=dzDimsOf(o,ud,ppm);return dzRun(dzGeoUp(ud),d.an,d.fo,d.al,o.pv,(o.mm||o.pm)?{r:o.mm||null,p:o.pm||null}:null,o.fl?1:0,o&&o.x!=null?Math.round(obTecho(o).h*1000):0)}
 
 /* ---------- tornillería: donde se tocan dos piezas va un tornillo (o varios) ----------
    Se miran los pares de piezas que se tocan. La más delgada en el sentido del contacto es la que se atornilla «por la cara»; la otra recibe el tornillo por su canto.

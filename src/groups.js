@@ -629,7 +629,7 @@ function drawCotaGuides(){
   [["u","↑"],["d","↓"],["l","←"],["r","→"]].forEach(function(s){
     var c=cotaFor(b,s[0]);if(!c)return;
     el(gOv,"line",{x1:c.x1,y1:c.y1,x2:c.x2,y2:c.y2,stroke:SELC,"stroke-width":2/k,"stroke-dasharray":(7/k)+" "+(5/k),"stroke-opacity":.85});
-    [[c.x1,c.y1],[c.x2,c.y2]].forEach(function(p){el(gOv,"circle",{cx:p[0],cy:p[1],r:3.2/k,fill:SELC})});
+    [[c.x1,c.y1],[c.x2,c.y2]].forEach(function(p){aroPunta(gOv,p[0],p[1],6/k,1/k)});
     pill(gOv,(c.x1+c.x2)/2,(c.y1+c.y2)/2,s[1]);
   });
 }

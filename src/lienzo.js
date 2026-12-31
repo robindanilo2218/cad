@@ -383,7 +383,8 @@ function sdEditView(root,def,isNew){
       f=W.formas[sel];
       handles(f).forEach(function(hh){
         var on=(hh.v!=null&&!hh.mid&&hh.v===vsel);
-        el(gW,"circle",{cx:hh.x,cy:hh.y,r:(hh.mid?4.5:7)/k,fill:hh.mid?"#fff":(on?"#e0561d":"#fff"),"fill-opacity":hh.mid?.7:1,stroke:"#e0561d","stroke-width":1.6/k});
+        if(hh.mid)el(gW,"circle",{cx:hh.x,cy:hh.y,r:4.5/k,fill:"#fff","fill-opacity":.7,stroke:"#e0561d","stroke-width":1.6/k});
+        else aroPunta(gW,hh.x,hh.y,9.5/k,1/k,"#e0561d",on?4:2);      // la esquina elegida, con el aro grueso
       });
     }
     guides.forEach(function(gd){
@@ -407,7 +408,7 @@ function sdEditView(root,def,isNew){
     var k=view.k,pts=poly.pts.slice();
     if(poly.cur)pts.push(poly.cur);
     if(pts.length>1)el(gW,"polyline",{points:pts.map(function(p){return p.x.toFixed(2)+","+p.y.toFixed(2)}).join(" "),fill:"none",stroke:"#e0561d","stroke-width":1.8/k,"stroke-dasharray":(5/k)+" "+(3/k)});
-    poly.pts.forEach(function(p,i){el(gW,"circle",{cx:p.x,cy:p.y,r:(i===0?6:4.5)/k,fill:i===0?"#e0561d":"#fff",stroke:"#e0561d","stroke-width":1.5/k})});
+    poly.pts.forEach(function(p,i){aroPunta(gW,p.x,p.y,(i===0?9:6.5)/k,1/k,"#e0561d",i===0?3:1.6)});      // el primero, más grande: tocarlo cierra
   }
   function paintScreen(){
     var k=view.k,st=gridStep(),lab,mul=[1,2,5,10,20,50,100,200,500,1000],m=0,ls,x,y,s,n,tw=18;

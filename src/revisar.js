@@ -377,6 +377,8 @@ function rvHoja(add,G,refs){
       }});
   });
 
+  cs.forEach(function(c){try{rvTecho(add,c,refs)}catch(e){if(window.console)console.warn("revisar: techo",e)}});
+
   /* tablero: que exista, y nunca en baños ni closets (240.24) */
   todos.forEach(function(s){
     if(s.t!=="tab")return;
@@ -396,6 +398,87 @@ function rvChuecas(add){
   var P=endPlan(.01*S.ppm),cola=endColgajos(),k=Object.keys(P.mv)[0]||(cola[0]&&cola[0].a),cu=P.n+cola.length;if(!k)return;
   var n=S.nodes[k];
   add({c:"chueca",id:"p",sev:2,x:n.x,y:n.y,t:cu+(cu===1?" pared chueca, desalineada o de sobra":" paredes chuecas, desalineadas o de sobra"),w:"Casi derechas pero no del todo: los cuartos no calzan y las medidas salen a distinta altura. «Arreglar» las deja derechas y en línea, con lo que tienen pegado.",fix:function(){endAplica()}});
+}
+
+/* ---------- medidas contra el techo ----------
+   Cada mueble se compara con el techo real de su cuarto (también inclinado). Si algo no cabe, o la cama alta no deja sentarse,
+   se avisa y se puede subir el techo o bajar el mueble ahí mismo. */
+var RV_SENT=.9;                 // para sentarse en la cama hacen falta unos 90 cm sobre el colchón
+/* cama alta o litera: a qué altura queda el colchón y cuánto hay libre debajo (m, desde el piso); null si no es */
+function rvCama(o){
+  var ud=UD[o.t],az=alzObAz(o),al=alzObH(o),zm=null,ab=null;
+  if(ud&&ud.despiece&&ud.despiece.bajo){
+    try{var e=dzRunOf(o,ud,S.ppm).env;if(e.zm>0){zm=e.zm/1000;if(e.ab>0)ab=e.ab/1000}}catch(_){}
+    if(zm!=null)return{zm:az+zm,ab:ab==null?null:az+ab,loft:true,fijo:!!(o.pv&&o.pv.ab)};
+  }
+  if(o.t==="litera")return{zm:az+al-.3,ab:null};
+  return null;
+}
+function rvSubeTecho(rid,d){
+  var r=byId(S.rooms||[],rid);if(!r||!(d>0))return;
+  var hb=rmRoofOn(r)?rmHb(r):0;
+  r.ht=Math.min(12,Math.round((rmHt(r)+d)*1000)/1000);
+  if(hb)r.hb=Math.min(12,Math.round((hb+d)*1000)/1000);
+}
+function rvTecho(add,c,refs){
+  if(c.t.ext||(c.r&&c.r.ex))return;            // afuera no hay techo
+  var objs=c.objs.filter(function(o){return o.t!=="vano"&&o.t!=="gra"&&!/^h-/.test(o.t)}),camas=[];      // las tuberías (bajantes, subidas) atraviesan el techo
+  /* medidas redondas: en planos en pies, a la pulgada; si no, el techo a 5 cm y los muebles al cm */
+  var pies=unSmall()==="in";
+  function cinco(v){return pies?Math.ceil(v/.0254-1e-6)*.0254:Math.ceil(v*20-1e-6)/20}
+  function cm(v){return pies?Math.floor(v/.0254+1e-6)*.0254:Math.floor(v*100+1e-6)/100}
+  function btTecho(t,meta){                     // «Subir el techo a…»: solo si el mueble está en un cuarto
+    var h=cinco(meta);
+    return t.r&&h>t.h+.004&&h<=12?{l:(t.incl?"Subir el techo (queda en ":"Subir el techo a ")+lenTextM(h)+(t.incl?" ahí)":""),f:function(){rvSubeTecho(t.r.id,h-t.h)}}:null;
+  }
+  function btAlto(o,al,que){return{l:"Bajar "+(que||"el mueble")+" a "+lenTextM(al),f:function(){var q=byId(S.objs||[],o.id);if(q)alzSetObH(q,al)}}}
+  function deTecho(t){return"el techo "+(t.incl?"inclinado, en ese punto, ":"")+"está a "+lenTextM(t.h)+(t.propio?"":" (es el de toda la casa: este cuarto no tiene el suyo definido)")}
+  function aviso(o,cat,sev,t,w,fixes){
+    add({c:cat,id:o.id,sev:sev,x:o.x,y:o.y,t:t,w:w,fixes:fixes.filter(Boolean),ver:{kind:"obj",id:o.id}});
+  }
+  objs.forEach(function(o){
+    var k=rvCama(o),t=obTecho(o),az=alzObAz(o),al=alzObH(o),sobre,alN,bajar=null;
+    if(k){
+      camas.push({o:o,k:k,poly:obCorners(o,0)});
+      sobre=t.h-k.zm;
+      if(sobre<RV_SENT-.005){
+        alN=cm(al-(RV_SENT-sobre)-.004);
+        if(!k.fijo&&alN>=(k.loft?1.6:1.45)&&alN<al-.004){
+          bajar=btAlto(o,alN,"la cama");
+        }
+        aviso(o,"sentar",sobre<.6?1:2,"«"+c.nm+"»: en la cama alta no alcanza para sentarse",
+          "Quedan "+lenTextM(Math.max(0,sobre))+" sobre el colchón y hacen falta unos "+(pies?"3'":lenTextM(RV_SENT))+": "+deTecho(t)+"."+
+          (bajar&&k.ab!=null?" Si bajas la cama, abajo quedan "+lenTextM(k.ab-(al-alN))+" libres.":""),[btTecho(t,k.zm+RV_SENT),bajar]);
+      }
+      return;
+    }
+    if(o.t==="ventecho"||az+al<=t.h+.005)return;
+    if(az>.5){                                   // colgado: se baja entero
+      var azN=cm(t.h-al);
+      if(azN>=0)bajar={l:"Bajarlo a "+lenTextM(azN)+" del piso",f:function(){var q=byId(S.objs||[],o.id);if(q)alzSetObAz(q,azN)}};
+    }else if(cm(t.h-az)>=.3)bajar=btAlto(o,cm(t.h-az));
+    aviso(o,"alto",1,"«"+obName(o)+"» no cabe bajo el techo de «"+c.nm+"»",
+      "Llega a "+lenTextM(az+al)+" y "+deTecho(t)+".",[btTecho(t,az+al),bajar]);
+  });
+  camas.forEach(function(q){
+    var bed=q.o,k=q.k;
+    function encima(p){return[[p.x,p.y]].concat(obCorners(p,-2)).some(function(a){return rmIn(q.poly,a[0],a[1])})}
+    objs.forEach(function(p){
+      if(p===bed)return;
+      var az=alzObAz(p),al=alzObH(p),hueco;
+      if(p.t==="ventecho"){
+        if(encima(p))aviso(p,"vent",1,"Ventilador de techo sobre la cama alta","Con las aspas a esa altura golpea a quien se siente en la cama. Córrelo fuera de la cama o quítalo.",[]);
+        return;
+      }
+      if(k.ab==null||az>=k.ab-.02||az+al<=k.ab+.005||!rmIn(q.poly,p.x,p.y))return;
+      hueco=cm(k.ab-az-.005);
+      aviso(p,"debajo",2,"«"+obName(p)+"» no cabe debajo de la cama alta","Mide "+lenTextM(al)+" y abajo de la cama hay "+lenTextM(k.ab)+" libres.",[hueco>=.4?btAlto(p,hueco):null]);
+    });
+    c.syms.forEach(function(s){
+      if((s.t!=="luz"&&s.t!=="lin")||!rmIn(q.poly,s.x,s.y))return;
+      add({c:"luzcama",id:s.id,sev:2,x:s.x,y:s.y,t:(refs[s.id]||"Una luz")+" queda sobre la cama alta",w:"Una luz de techo encima de la cama encandila y se puede golpear: córrela o pon una de pared."});
+    });
+  });
 }
 
 /* ---------- todas las hojas ---------- */
@@ -440,13 +523,13 @@ function rvPronto(){
     rvBadge();
   },900);
 }
-function rvAplica(it){
+function rvAplica(it,f){
   if(it.hj)focusHoja(it.hj);
-  it.fix();
+  (f||it.fix)();
 }
-function rvArreglar(k){
-  var it=rvBusca(k);if(!it||!it.fix)return false;
-  rvAplica(it);commit();render();rvCorrer();rvBadge();
+function rvArreglar(k,j){
+  var it=rvBusca(k),f=it&&(j==null?it.fix:it.fixes&&it.fixes[j]&&it.fixes[j].f);if(!f)return false;
+  rvAplica(it,f);commit();render();rvCorrer();rvBadge();
   toast("Arreglado","Deshacer",undo);
   return true;
 }
@@ -466,6 +549,15 @@ function rvTodo(){
 function rvOmitir(k){
   if(!S.rv)S.rv={om:{}};
   S.rv.om[k]=1;commit();rvCorrer();rvBadge();
+}
+function rvVer(it){
+  rvCerrarBarra();$("dlg").hidden=true;
+  if(it.hj)focusHoja(it.hj);
+  showTab("plan");selectObj(it.ver);alzFromSel();
+}
+function rvBotones(it,hecho){
+  return(it.fixes||[]).map(function(x,j){return mkBtn(x.l,"mini"+(j?"":" on"),function(){if(rvArreglar(it.k,j))hecho()})}).concat(
+    it.ver?[mkBtn("Ver de frente","mini",function(){rvVer(it)},"Abrir la pared con ese mueble")]:[]);
 }
 function rvAnillo(it){
   if(!RV.g)RV.g=el(svgEl,"g",{id:"gRv"});
@@ -489,13 +581,13 @@ function rvBarra(it){
   b.appendChild(h("p",{class:"rvw",text:it.w}));
   var k=it.k,i=RV.i;
   function sigue(){rvCorrer();if(RV.list.length)rvIr(Math.min(i,RV.list.length-1));else{rvCerrarBarra();toast("Ya no quedan avisos")}}
-  b.appendChild(h("div",{class:"acts"},[
+  b.appendChild(h("div",{class:"acts"},rvBotones(it,sigue).concat([
     it.fix?mkBtn("Arreglar","mini on",function(){if(rvArreglar(k))sigue()}):null,
     mkBtn("Omitir","mini",function(){rvOmitir(k);sigue()},"No avisar más de esto"),
     mkBtn("Siguiente","mini",function(){rvIr((i+1)%RV.list.length)}),
     mkBtn("Lista","mini",function(){rvCerrarBarra();openRevisar()}),
     mkBtn("✕","mini",rvCerrarBarra,"Cerrar")
-  ]));
+  ])));
   b.hidden=false;
 }
 function openRevisar(){
@@ -504,7 +596,7 @@ function openRevisar(){
   d.textContent="";
   var L=RV.list,n1=rvCuenta(),n2=L.length-n1,fx=L.filter(function(o){return o.fix&&o.sev===1}).length;
   var kids=[h("h3",{text:"Revisar el plano"})];
-  kids.push(h("p",{class:"rvres",text:L.length?(n1?n1+(n1===1?" cosa por norma":" cosas por norma"):"Nada obligatorio")+(n2?" · "+n2+(n2===1?" sugerencia":" sugerencias"):""):
+  kids.push(h("p",{class:"rvres",text:L.length?(n1?n1+(n1===1?" cosa por corregir":" cosas por corregir"):"Nada obligatorio")+(n2?" · "+n2+(n2===1?" sugerencia":" sugerencias"):""):
     (rmFaces().length||allSyms().length?"Todo en orden con estas reglas.":"Dibuja las paredes y pon las piezas, y aquí te digo qué falta.")}));
   if(fx>1)kids.push(h("div",{class:"acts l"},[mkBtn("Arreglar todo ("+fx+")","on",function(){var n=rvTodo();openRevisar();toast(n+(n===1?" cosa arreglada":" cosas arregladas"),"Deshacer",undo)})]));
   L.forEach(function(it,i){
@@ -513,12 +605,12 @@ function openRevisar(){
       h("p",{class:"rvw",text:it.w}),
       h("div",{class:"acts l"},[
         it.x!=null?mkBtn("Ir","mini",function(){rvIr(i)},"Ver dónde es"):null,
-        it.fix?mkBtn("Arreglar","mini on",function(){if(rvArreglar(it.k))openRevisar()}):null,
-        mkBtn("Omitir","mini",function(){rvOmitir(it.k);openRevisar()},"No avisar más de esto")])
+        it.fix?mkBtn("Arreglar","mini on",function(){if(rvArreglar(it.k))openRevisar()}):null].concat(rvBotones(it,openRevisar),[
+        mkBtn("Omitir","mini",function(){rvOmitir(it.k);openRevisar()},"No avisar más de esto")]))
     ]));
   });
   if(RV.om)kids.push(h("div",{class:"acts l"},[mkBtn("Mostrar "+RV.om+(RV.om===1?" omitido":" omitidos"),"mini",function(){delete S.rv;commit();openRevisar()})]));
-  kids.push(h("p",{class:"fine",text:"Reglas del NEC (norma de EE. UU.). Es una ayuda para no olvidar cosas: no reemplaza la revisión de un profesional ni las exigencias de la empresa eléctrica o la municipalidad."}));
+  kids.push(h("p",{class:"fine",text:"Lo eléctrico sigue las reglas del NEC (norma de EE. UU.); los muebles se miden contra el techo de cada cuarto, como se ve en las paredes. Es una ayuda para no olvidar cosas: no reemplaza la revisión de un profesional ni las exigencias de la empresa eléctrica o la municipalidad."}));
   kids.push(h("div",{class:"acts"},[mkBtn("Listo","on",function(){d.hidden=true})]));
   var box=h("div",{class:"box","data-rv":"1"},kids);
   d.appendChild(box);d.hidden=false;box.scrollTop=sc;
