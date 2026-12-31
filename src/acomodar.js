@@ -42,6 +42,9 @@ function acRol(o){
   if(/^(ventecho)$/.test(t))return"techo";
   if(/^(planta|lamp|percha|garrafon|basurero|perrera|tinaco|ventpie|espejo|cajaf)$/.test(t))return"rincon";
   if(/^(arm|closetL|walkin|comoda|aparador|vitrina|librero|zapatera|archiv|piano|pecera|consola|banca|bancaj|jardinera)$/.test(t))return"guarda";
+  if(t==="m-gabinete_fregadero")return"freg";
+  if(t==="m-mesa_centro")return"centro";
+  if(/^m-(mueble_tv|mueble_tv_puertas|panel_tv)$/.test(t))return"tv";
   if(alzObAz(o)>=1.2)return"colgado";
   /* lo hecho con despiece, por su nombre */
   if(/(^|[^a-z])cama|litera/.test(n))return"cama";
@@ -248,7 +251,7 @@ function acFalta(R,p,lista){
   ["i","d","f"].forEach(function(l){need[l]=p.sp[l]||0});
   if(p.rol==="cama"){need.f=Math.max(need.f,.5);need.i=need.d=.6}
   if(p.rol==="comedor"){need.i=need.d=need.f=.75;need.a=.75}
-  if(p.rol==="sofa"){need.f=Math.min(need.f,.35)}
+  if(p.rol==="sofa"){need.f=p.partes.length>1?0:Math.min(need.f,.35)}
   Object.keys(need).forEach(function(l){
     if(need[l]<.05)return;
     var hay=acLibre(R,p,lista,l);
@@ -264,6 +267,87 @@ function acFalta(R,p,lista){
 /* ---------- revisión de lo que hay ---------- */
 var AC_LADO={i:"a la izquierda",d:"a la derecha",f:"al frente",a:"atrás"};
 function acCm(m){return obraCm(Math.round(m*100))}
+/* ---------- consejos de orden: las reglas con que se acomoda, miradas sobre lo que hay (avisan aunque lo muevas a mano; no son errores) ---------- */
+/* la pared a la que la pieza le da la espalda (a menos de 12 cm), o null */
+function acPared(R,p){
+  var b=acCaja(p,p.x,p.y,p.rot),d=acDir(p.rot,"a"),h=d[0]===0,sg=h?d[1]:d[0],lo=h?b[0]:b[1],hi=h?b[2]:b[3],edge=h?(sg<0?b[1]:b[3]):(sg<0?b[0]:b[2]);
+  var caras=R.caras.filter(function(f){return f.h===h&&(h?f.n[1]:f.n[0])*sg<0}).concat(R.muros.map(function(q){
+    return{muro:true,c:h?(sg<0?q[3]:q[1]):(sg<0?q[2]:q[0]),a:h?q[0]:q[1],b:h?q[2]:q[3]}}));
+  return caras.filter(function(f){var g=(f.c-edge)*sg;return g>-.06&&g<.12&&Math.min(hi,f.b)-Math.max(lo,f.a)>(hi-lo)*.5})[0]||null;
+}
+function acVentanaEn(R,p,f){
+  var b=acCaja(p,p.x,p.y,p.rot),a=f.h?b[0]:b[1],z=f.h?b[2]:b[3];
+  return R.vent.some(function(v){return v.cara===f&&(p.rol==="freg"?v.an>=.75&&(a+z)/2>v.a-.1&&(a+z)/2<v.b+.1:Math.min(z,v.b)-Math.max(a,v.a)>.2)});   // el fregadero cuenta si queda de verdad bajo ella
+}
+function acFrentePuerta(R,p){var d=R.puertas[0];if(!d)return false;var c=d.cara.h?p.x:p.y;return c>d.a&&c<d.b}
+function acHueco(a,b){return Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3]))}
+function acPunto(p){var f=acDir(p.rot,"f");return[p.x+f[0]*p.d/2,p.y+f[1]*p.d/2]}
+function acTriangulo(a,b,c){var A=acPunto(a),B=acPunto(b),C=acPunto(c),d=function(x,y){return Math.hypot(x[0]-y[0],x[1]-y[1])};return d(A,B)+d(B,C)+d(C,A)}
+function acChico(R){return Math.min(R.W,R.H)<2.2||R.W*R.H<6.5}
+/* hasta dónde llega el asiento desde el centro (en un sofá en L o en U no es todo el fondo) */
+function acAsiento(p){return(p.partes[0][3]-.5)*p.d}
+function acConsejos(R,L,av){
+  var out=[],pue=R.puertas[0],pp=pue?[pue.cara.h?(pue.a+pue.b)/2:pue.cara.c,pue.cara.h?pue.cara.c:(pue.a+pue.b)/2]:null;
+  function add(t,p){out.push({t:t,id:p.o.id})}
+  function de(re){return L.filter(function(q){return re.test(q.rol)})}
+  function lejos(q){return Math.hypot(q.x-pp[0],q.y-pp[1])}
+  function ventana(p){var f=acPared(R,p);return!!f&&!f.muro&&acVentanaEn(R,p,f)}
+  function tapa(p){return av.some(function(a){return a.k==="ventana"&&a.id===p.o.id})}   // ya salió como problema
+  function m1(v){return Math.round(v*10)/10}
+  var camas=de(/^cama$/);
+  camas.forEach(function(p){
+    if(!acPared(R,p))add(p.n+": la cabecera no está contra una pared",p);
+    else if(ventana(p)&&!tapa(p))add(p.n+": la cabecera queda bajo la ventana",p);
+  });
+  if(camas.length)de(/^noche$/).forEach(function(n){
+    var cerca=camas.some(function(c){
+      var f=acDir(c.rot,"f"),vx=n.x-c.x,vy=n.y-c.y,m=Math.max(n.w,n.d)/2;
+      return Math.abs(vx*f[1]-vy*f[0])<c.w/2+m+.3&&vx*f[0]+vy*f[1]<-c.d/2+m+.45;
+    });
+    if(!cerca)add(n.n+": queda lejos de la cabecera",n);
+  });
+  var sanit=de(/^sanitario$/),lavm=de(/^lavamanos$/);
+  if(pue){
+    sanit.forEach(function(p){if(p.t==="inod"&&acFrentePuerta(R,p))add(p.n+": es lo primero que se ve desde la puerta",p)});
+    var otros=sanit.concat(lavm);
+    if(otros.length)de(/^(ducha|tina)$/).forEach(function(p){
+      if(otros.every(function(q){return lejos(p)+.15<lejos(q)}))add(p.n+": mejor al fondo, no junto a la puerta",p);
+    });
+  }
+  var refs=de(/^refri$/),ests=de(/^estufa$/),fres=de(/^freg$/);
+  ests.forEach(function(p){
+    if(refs.some(function(q){return acHueco(acCaja(p,p.x,p.y,p.rot),acCaja(q,q.x,q.y,q.rot))<.28}))add(p.n+": muy junto al refri; deja unos 30 cm entre los dos",p);
+    if(ventana(p)&&!tapa(p))add(p.n+": mejor lejos de la ventana",p);
+  });
+  if(R.vent.some(function(v){return v.an>=.75}))fres.forEach(function(p){if(!ventana(p))add(p.n+": de preferencia bajo la ventana",p)});
+  if(refs.length&&ests.length&&fres.length){
+    var tri=acTriangulo(refs[0],fres[0],ests[0]);
+    if(tri>8.05||(tri<3.95&&!acChico(R)))add("Triángulo refri, fregadero y estufa: "+m1(tri)+" m (conviene de 4 a 8 m)",ests[0]);
+  }
+  de(/^comedor$/).forEach(function(p){
+    if(Math.max(R.W,R.H)/Math.min(R.W,R.H)<1.3||Math.max(p.w,p.d)/Math.min(p.w,p.d)<1.25)return;
+    if(((p.w>=p.d)===(p.rot%180===0))!==(R.W>=R.H))add(p.n+": mejor con el lado largo a lo largo del cuarto",p);
+  });
+  var sofa=de(/^sofa$/).sort(function(a,b){return b.w-a.w})[0];
+  if(sofa){
+    var sf=acDir(sofa.rot,"f"),as=acAsiento(sofa);
+    var ante=function(q){var vx=q.x-sofa.x,vy=q.y-sofa.y;return{ad:vx*sf[0]+vy*sf[1]-as,lat:Math.abs(vx*sf[1]-vy*sf[0])}};
+    var teles=de(/^tv$/).filter(function(q){return q.t!=="chimenea"});
+    if(teles.length){
+      var tv=teles.filter(function(q){var v=ante(q),f=acDir(q.rot,"f");return f[0]*sf[0]+f[1]*sf[1]<-.5&&v.ad>q.d/2&&v.lat<(sofa.w+q.w)*.38})[0];
+      if(!tv)add(sofa.n+": no queda frente a la tele",sofa);
+      else{
+        var dist=ante(tv).ad-tv.d/2;
+        if(dist>3.5||(dist<1.95&&(sf[0]?R.W:R.H)-sofa.d-tv.d>=2))add("La tele queda a "+m1(dist)+" m del sofá (conviene de 2 a 3 m)",sofa);
+      }
+    }
+    de(/^centro$/).slice(0,1).forEach(function(q){
+      var v=ante(q),b=acCaja(q,q.x,q.y,q.rot),g=v.ad-(sf[0]?b[2]-b[0]:b[3]-b[1])/2;
+      if(!(v.lat<sofa.w/2&&g>.27&&g<.53))add(q.n+": va frente al sofá, a 35 o 45 cm",q);
+    });
+  }
+  return out;
+}
 function acRevisar(inf){
   var R=acSala(inf),L=acObjs(inf).map(function(o){return acPieza(o,R)}),av=[],paso=acPaso(),G=acRejilla(R,paso);
   function add(k,txt,id,id2){av.push({k:k,t:txt,id:id,id2:id2})}
@@ -289,7 +373,7 @@ function acRevisar(inf){
   if(un.length>1&&un.some(function(v){return!v}))add("paso","No hay paso de "+acCm(paso/100)+" entre una puerta y otra");
   if(un.length===1&&!un[0])add("paso","La puerta no tiene paso libre de "+acCm(paso/100));
   if(!un.length||un.some(function(v){return v}))L.forEach(function(p){if(acEstorba(p)&&!acLlega(G,seen,p))add("paso","No hay paso de "+acCm(paso/100)+" para llegar a "+p.n,p.o.id)});
-  return{R:R,L:L,G:G,seen:seen,av:av,paso:paso};
+  return{R:R,L:L,G:G,seen:seen,av:av,cons:acConsejos(R,L,av),paso:paso};
 }
 
 /* ================= ACOMODAR ================= */
@@ -335,7 +419,7 @@ function acCands(R,p,puestas){
       });
       return out.length?out:acContraPared(R,p);
     case"centro":
-      de(/^sofa$/).forEach(function(h){[.4,.35,.5].forEach(function(g){var long=p.w>=p.d;out.push(acJunto(h,0,h.d/2+g+(long?p.d:p.w)/2,long?0:90))})});
+      de(/^sofa$/).forEach(function(h){[.4,.35,.5].forEach(function(g){var long=p.w>=p.d,y=acAsiento(h)+g+(long?p.d:p.w)/2;(h.partes.length>1?[0,h.w*.18,-h.w*.18]:[0]).forEach(function(x){out.push(acJunto(h,x,y,long?0:90))})})});
       return out.length?out:acAlMedio(R,p,.1);
     case"silla":
       de(/^(comedor|barra)$/).forEach(function(h){
@@ -406,7 +490,7 @@ function acNota(R,p,c,puestas){
     ["f","i","d"].forEach(function(l){
       var n=q.rol==="cama"?(l==="f"?.5:.6):(q.sp[l]||0);
       if(n>.05&&!(q.rol==="cama"&&q.w<=1.2&&l!=="f")&&!/^(silla|sillaof|noche|centro|lateral|banco)$/.test(p.rol)&&acZs(p,q)&&!p.flat){
-        var z=acLadoR(q,q.x,q.y,q.rot,l,n-.03);if(acRects(yo,c.x,c.y,c.rot).some(function(r){return acCruza(r,z)}))s+=1.6;
+        var z=acLadoR(q,q.x,q.y,q.rot,l,n-.01);if(acRects(yo,c.x,c.y,c.rot).some(function(r){return acCruza(r,z)}))s+=1.6;
       }
     });
   });
@@ -414,7 +498,7 @@ function acNota(R,p,c,puestas){
   R.vent.forEach(function(v){
     var g=v.cara,cerca=g.h?(g.n[1]>0?caja[1]-g.c:g.c-caja[3]):(g.n[0]>0?caja[0]-g.c:g.c-caja[2]),a=g.h?caja[0]:caja[1],b=g.h?caja[2]:caja[3];
     if(cerca<.08&&Math.min(b,v.b)-Math.max(a,v.a)>.1){
-      if(p.rol==="freg")s-=2.2;
+      if(p.rol==="freg"&&v.an>=.75)s-=(a+b)/2>v.a-.1&&(a+b)/2<v.b+.1?2.2-Math.abs(a+b-v.a-v.b)*.2:.6;
       else if(p.rol==="escritorio")s-=.8;
       else if(alto>v.an+.12)s+=p.rol==="cama"?1.2:3;
       if(p.rol==="estufa")s+=3;
@@ -459,6 +543,7 @@ function acNota(R,p,c,puestas){
       break;
     case"freg":case"estufa":case"meson":
       if(f){s+=Math.max(0,c.fin)*(p.rol==="meson"?.7:.15)}
+      if(p.rol==="meson"&&R.hayFreg&&f&&acVentanaEn(R,yo,f))s+=2.5;
       de(/^(refri|freg|estufa|meson)$/).forEach(function(q){
         var d=dist(yo,q),g=d-(p.w+q.w)/2;
         if(p.rol==="meson"){if(g<.08)s-=.4;else s+=Math.min(2,g)*.3}
@@ -466,11 +551,13 @@ function acNota(R,p,c,puestas){
         else if(p.rol==="freg"&&q.rol==="refri"){s+=Math.abs(d-1.7)*.35}
         if(f&&q.rot===c.rot)s-=.15;                                              // en la misma línea de trabajo
       });
+      if(p.rol==="estufa"){var rr=de(/^refri$/)[0],ff=de(/^freg$/)[0];if(rr&&ff){var tri=acTriangulo(rr,ff,yo);s+=Math.max(0,tri-8)+(acChico(R)?0:Math.max(0,4-tri))}}
       break;
     case"ducha":case"tina":
       if(f)s+=Math.max(0,c.fin)*2.5;if(pp)s-=dist(yo,pp)*.6;break;
     case"sanitario":
       if(pp){var pasillo=acLadoR(yo,c.x,c.y,c.rot,"f",6);R.zonas.forEach(function(z){if(acCruza(pasillo,z.sq))s+=1.2});s-=Math.min(2,dist(yo,pp))*.15}
+      if(p.t==="inod"&&acFrentePuerta(R,yo))s+=1.2;
       break;
     case"lavamanos":if(pp)s+=dist(yo,pp)*.4;if(f)s+=c.cen*.15;break;
     case"lavanderia":if(f)s+=Math.max(0,c.fin)*.3;de(/^lavanderia$/).forEach(function(q){s+=Math.min(3,Math.max(0,dist(yo,q)-(p.w+q.w)/2))*.6;if(f&&q.rot===c.rot)s-=.2});break;
@@ -484,6 +571,7 @@ function acRand(seed){var a=seed*7919+17;return function(){a=(a*16807)%214748364
 /* una manera de acomodar todo: semilla 0 = la mejor sin azar */
 function acUna(R,piezas,semilla,paso){
   var rnd=acRand(semilla+1),puestas=[],total=0,sinlugar=[],G=acRejilla(R,paso);
+  R.hayFreg=piezas.some(function(p){return p.rol==="freg"});
   var orden=piezas.slice().sort(function(a,b){return AC_ORDEN.indexOf(a.rol)-AC_ORDEN.indexOf(b.rol)||b.w*b.d-a.w*a.d});
   var ancla=orden.filter(function(p){return/^(carro|cama|ducha|tina|tv|sofa|meson|refri|freg|comedor|escritorio|guarda)$/.test(p.rol)})[0];
   orden.forEach(function(p){
@@ -616,6 +704,15 @@ function acPinta(inf,sv,c,paint){
     box.appendChild(b);
   });
   if(V.av.length>8)box.appendChild(h("small",{text:"y "+(V.av.length-8)+" más"}));
+  if(V.cons.length){
+    box.appendChild(h("b",{class:"accons-t",text:"Para ordenarlo mejor"}));
+    V.cons.slice(0,6).forEach(function(a){
+      var b=h("button",{type:"button",class:"aclin accons",text:a.t});
+      b.addEventListener("click",function(){AMBM.sel=a.id;paint()});
+      box.appendChild(b);
+    });
+    if(V.cons.length>6)box.appendChild(h("small",{text:"y "+(V.cons.length-6)+" más"}));
+  }
   box.appendChild(mkSeg("Paso para caminar",[[60,obraCm(60)],[75,obraCm(75)],[90,obraCm(90)]],V.paso,function(v){if(v===60)delete S.par.paso;else S.par.paso=v;commit();paint()},"obraseg"));
   var det=h("details",{class:"acguia"},[h("summary",{text:"Cómo va organizado este cuarto"})]),ul=h("ul",{});
   acGuia(inf).forEach(function(t){ul.appendChild(h("li",{text:t}))});

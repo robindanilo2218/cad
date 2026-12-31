@@ -153,6 +153,7 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 - «Otra forma» prueba hasta cuatro acomodos; «Atrás» regresa a como estaba
 - «Ver paso» pinta en verde por dónde se camina
 - Abajo sale lo que está mal (se encima, estorba la puerta, falta espacio al frente); tocar un aviso elige esa pieza
+- «Para ordenarlo mejor» avisa, aunque muevas las piezas a mano, cuando no se cumple una regla de orden (cabecera contra pared y sin ventana, mesas de noche, inodoro frente a la puerta, ducha al fondo, estufa y refri, triángulo de la cocina, tele y sofá, mesa de centro, comedor). No son errores: son consejos
 - «Paso para caminar»: 60, 75 o 90 cm
 - «Cómo va organizado este cuarto» explica las reglas
 - Si no cabe todo, pone lo que puede y avisa qué falta
