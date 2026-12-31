@@ -199,6 +199,10 @@ function renderHojas(){
   add.setAttribute("aria-label","Agregar una hoja en blanco, por ejemplo otro nivel");
   add.addEventListener("click",function(){var n=addHoja(false);toast("Hoja «"+n+"» agregada","Deshacer",undo)});
   bar.appendChild(add);
+  var casa=h("button",{type:"button",class:"ht add casa",text:"⌂ Casa"});
+  casa.setAttribute("aria-label","Ver la casa completa: pisos separados, cortes y techo");
+  casa.addEventListener("click",openCasa);
+  bar.appendChild(casa);
   /* hojas de otros planos que se ven al lado de estas (solo para mirar) y el botón para fijar más */
   mosxTiles().forEach(function(t){
     var nm=h("button",{type:"button",class:"hn",text:mosxName(t)}),x=h("button",{type:"button",class:"hx",text:"✕"}),

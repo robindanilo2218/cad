@@ -137,6 +137,17 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
+## Ver la casa completa (pisos, cortes y techo)
+
+En la barra de hojas, «⌂ Casa» abre una hoja aparte, solo para mirar, armada con todos los niveles:
+
+- **Pisos**: cada nivel por separado, como casa de muñecas, con el techo arriba. Paredes bajas, o completas y transparentes.
+- **Corte de lado** y **Corte de frente**: la casa partida, con losas, vanos de las gradas, alturas y el nivel de cada piso. Con ◄ ► se mueve el corte; la plantita de abajo dice por dónde va.
+- **Techo**: losa, una, dos o cuatro aguas (es el mismo de «Ambientes» › «Techo»).
+- **PDF** guarda las tres hojas.
+
+Los niveles se ordenan de abajo arriba: primero los que se llaman «Sótano» y después como están las hojas.
+
 ## Lo que trae cada ambiente
 
 - Con «Con muebles, luz, interruptor y tomas» encendido, cada tipo llega con lo suyo
