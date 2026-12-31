@@ -26,10 +26,11 @@ var OB_T={
   sofa:{n:"Sofá",w:2,h:.9,lab:"Sofá"},
   escr:{n:"Escritorio",w:1.4,h:.7,lab:"Escritorio"},
   banca:{n:"Banca",w:1.2,h:.4,lab:"Banca"},
-  mue:{n:"Mueble",w:1,h:.5,lab:"Mueble"}
+  mue:{n:"Mueble",w:1,h:.5,lab:"Mueble"},
+  vano:{n:"Vano en la losa",w:2.4,h:1,lab:"Vano"}
 };
 var OB_G=[
-  ["Gradas",["gra"]],
+  ["Gradas",["gra","vano"]],
   ["Cocina",["ref","est","fre","gab"]],
   ["Baño",["inod","lava","duch","tina"]],
   ["Lavandería",["lav","sec","pila"]],
@@ -117,11 +118,17 @@ function drawObj(g,o,pv){
   if(bs==="oval"){
     el(g,"polygon",{points:simOvalPts(hw,hh,28).map(function(p){var m=M(p[0],p[1]);return f1(m[0])+","+f1(m[1])}).join(" "),fill:col,"fill-opacity":.07,stroke:"none"});
     E(0,0,hw,hh,1.8);
-  }else if(bs!=="none"){
+  }else if(bs!=="none"&&t!=="vano"){
     el(g,"polygon",{points:cn.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:col,"fill-opacity":.07,stroke:"none"});
     R(-hw,-hh,hw,hh,1.8);
   }
   switch(t){
+    case "vano":{                              // hueco en la losa: contorno a rayas y la equis de siempre
+      var at={fill:"none",stroke:col,"stroke-width":f1(1.4*k),"stroke-dasharray":"7 5"};
+      el(g,"polygon",Object.assign({points:cn.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" ")},at));
+      el(g,"path",Object.assign({d:"M"+f1(cn[0][0])+" "+f1(cn[0][1])+"L"+f1(cn[2][0])+" "+f1(cn[2][1])+"M"+f1(cn[1][0])+" "+f1(cn[1][1])+"L"+f1(cn[3][0])+" "+f1(cn[3][1])},at,{"stroke-opacity":.45}));
+      break;
+    }
     case "gra":{
       var ns=obSteps(o);
       for(i=1;i<ns;i++){q=-hw+w*i/ns;L(q,-hh,q,hh,1.2)}
@@ -335,6 +342,7 @@ function objInsp(box,o){
     box.appendChild(h("label",{class:"f"},["Escalones",inspRefs.ons]));
     if(o.ns!=null)box.appendChild(mkBtn("Escalones solos","mini",function(){var c=selObj();if(c){delete c.ns;commit()}},"Un escalón por cada 27 cm de largo"));
     box.appendChild(mkSeg("",[[0,"Sube →","La escalera sube hacia la derecha"],[1,"Sube ←","La escalera sube hacia la izquierda"]],o.fl?1:0,function(v){var c=selObj();if(c){if(v)c.fl=1;else delete c.fl;commit()}}));
+    box.appendChild(mkBtn("Gradas y vano","on grabrir",function(){var c=selObj();if(c)grOpen(c.id)},"Cuántos escalones, cuánto vano dejar arriba y lo que se le puede sumar al clóset"));
   }
   box.appendChild(rotBtn());
   if(MBC&&MBC[o.t]&&MBC[o.t].asim)box.appendChild(mkBtn("Voltear","",function(){var c=selObj();if(c){if(c.fl)delete c.fl;else c.fl=1;commit()}},"Voltear como en un espejo: la punta queda del otro lado"));

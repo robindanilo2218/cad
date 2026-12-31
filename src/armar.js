@@ -185,7 +185,7 @@ function armView(root){
     root.appendChild(sdHead(ARM.edit?"Editar «"+ARM.edit.n+"»":"Armar ambiente"));
     var b=h("div",{class:"sdb armb"}),chips=h("div",{class:"sdchips"});
     ARM_T.forEach(function(T){var c=h("button",{type:"button",class:"sdchip"+(T[0]===ARM.tipo?" on":""),text:T[1]});c.addEventListener("click",function(){armTipo(T[0]);paint()});chips.appendChild(c)});
-    if(!ARM.edit)b.appendChild(chips);
+    if(!ARM.edit){b.appendChild(h("div",{class:"sdrow"},[mkBtn("Armar varios de una lista","mini on armlista",lsOpen,"Escribir toda la planta, un renglón por fila de ambientes")]));b.appendChild(chips)}
     function medida(k,v){
       var p=String(v).split(/\s*[x×*]\s*/i),a=parseLen(p[0]),c=p.length>1?parseLen(p[1]):null,w0=ARM.w,l0=ARM.l;
       if(a>0)ARM[k]=Math.round(clamp(a,.6,15)*1000)/1000;
@@ -205,6 +205,10 @@ function armView(root){
     if(P&&!ARM.edit){
       var hu=czHueco(ARM.pega);
       if(hu&&(Math.abs(hu.w-P.w)>.05||Math.abs(hu.h-P.h)>.05))b.appendChild(h("div",{class:"sdrow"},[mkBtn("Ocupar todo el hueco ("+lenTextM(hu.w)+" × "+lenTextM(hu.h)+")","mini armhueco",function(){ARM.w=hu.w;ARM.l=hu.h;ARM.medidas=1;if(!ARM.tocado)armDefault();paint()},"Ese espacio ya está cerrado: que el ambiente lo llene")]));
+    }
+    if(ARM.tipo==="gradas"&&!ARM.edit){
+      var gp=grPar(),gl=Math.max(ARM.w,ARM.l),gr=grCalc(pisoAlto(),gl-grDescanso(gl),gp.losa,gp.hmin,gp.z);
+      b.appendChild(h("p",{class:"sdi"+(grJuicio(gr).mal?" armwarn":"")+" armgradas",text:gr.n+" contrahuellas de "+grCm(gr.c)+", huellas de "+grCm(gr.h)+" · "+grJuicio(gr).t+". Arriba deja un vano de "+lenTextM(gr.vano)+"."}));
     }
     b.appendChild(mkSeg("Tocando un + se pone",[["d","Puerta"],["v","Ventana"],["c","Corrediza"],["h","Hueco"]],ARM.kind,function(v){ARM.kind=v;ARM.sel=-1;paint()},"armseg"));
     var o=ARM.ops[ARM.sel];
@@ -370,10 +374,17 @@ function armMueblesMas(R,inf){
   var t=ARM.tipo,ppm=S.ppm,rc=R.rc,W=R.W,H=R.H,cx=rc.x0+W*ppm/2,cy=rc.y0+H*ppm/2,vert=H>=W,o,d,p;
   if(!S.objs)S.objs=[];
   if(t==="gradas"){
-    /* las gradas llenan el cuarto y dejan el descanso junto a la entrada */
-    var L=vert?H:W,A=vert?W:H,desc=L>1.8?.3:0,lg=(L-desc)*ppm;
-    if(vert){o=armPieza("gra",cx,rc.y0+lg/2,lg,A*ppm-2,90);o.fl=1}else o=armPieza("gra",rc.x0+desc*ppm+lg/2,cy,lg,A*ppm-2,0);
-    o.n="Sube";
+    /* las gradas dejan el descanso junto a la entrada; si el cuarto es ancho, van contra un lado y lo demás queda libre */
+    var L=vert?H:W,A=vert?W:H,desc=grDescanso(L),lg=(L-desc)*ppm,an=Math.min(A,1.2)*ppm-2,lado=A>1.3,q=ARM.sube,gp=grPar();
+    var ref=lado?grAbajo(rc):null;          // encima de las gradas del nivel de abajo; si no hay, contra el fondo (o a la derecha)
+    if(vert){
+      var x=!lado?cx:ref?clamp(ref.x,rc.x0+an/2+1,rc.x0+W*ppm-an/2-1):rc.x0+W*ppm-an/2-1,abajo=q==="abajo";
+      o=armPieza("gra",x,abajo?rc.y0+desc*ppm+lg/2:rc.y0+lg/2,lg,an,90);if(!abajo)o.fl=1;
+    }else{
+      var y=!lado?cy:ref?clamp(ref.y,rc.y0+an/2+1,rc.y0+H*ppm-an/2-1):rc.y0+an/2+1,izq=q==="izquierda";
+      o=armPieza("gra",izq?rc.x0+lg/2:rc.x0+desc*ppm+lg/2,y,lg,an,0);if(izq)o.fl=1;
+    }
+    o.n="Sube";o.ns=clamp(grCalc(pisoAlto(),lg/ppm,gp.losa,gp.hmin,gp.z).huellas,2,60);
     return true;
   }
   if(t==="cochera"){
@@ -438,6 +449,19 @@ function armElec(R){
   var libres=["u","r","l","d"].filter(function(s){return!R.ab.some(function(a){return a.door&&a.lado===s})}),t=/^(cocina|lavan|cochera|porche|terraza|patio)$/.test(tp)?"gfci":"t120";
   libres.slice(0,tp==="bodega"||ARM_AFUERA[tp]?1:2).forEach(function(s){var L2=s==="u"||s==="d"?W:H;add(t,wp(s,L2*.3))});
 }
+/* lo básico del ambiente id según su tipo (ARM.tipo): muebles, luz, interruptor y tomas; devuelve un aviso si algo no cupo */
+function armAmueblar(id){
+  var inf=ambList().filter(function(q){return q.r.id===id})[0],R=inf&&dbRoom(inf),sin="";
+  if(!R)return sin;
+  if(ARM.tipo==="bano"||ARM.tipo==="dorm"){
+    DIS.kind=ARM.tipo==="bano"?"bano":"dorm";DIS.elec=true;DIS.duch="90";DIS.cama="mat";DIS.lavs=1;DIS.closet=true;
+    var list=dbSolve(R);
+    if(!list.length){if(DIS.kind==="bano")DIS.duch="80";else DIS.cama="ind";list=dbSolve(R)}
+    if(!list.length&&DIS.kind==="bano"){DIS.duch="no";list=dbSolve(R)}
+    if(list.length)dbPut(R,list[0].p);else sin=" (los muebles no cupieron)";
+  }else if(ARM.tipo!=="otro"){if(!armMueblesMas(R,inf))armMuebles(R);armElec(R)}
+  return sin;
+}
 function armPoner(){
   if(!(ARM.w>=.6&&ARM.l>=.6)){toast("Escribe el ancho y el largo");return}
   var e=cotaHalf(),ppm=S.ppm,P=armPos();
@@ -458,18 +482,7 @@ function armPoner(){
   if(P.sin){toast(nota);return}
   var B=armCon(P,function(){return armBuild(P)}),id=B.rm.id,sin="";
   if(ARM.pega){czLimpia(P);ende+=endZona(P)}
-  if(ARM.muebles){
-    var inf=ambList().filter(function(q){return q.r.id===id})[0],R=inf&&dbRoom(inf);
-    if(R){
-      if(ARM.tipo==="bano"||ARM.tipo==="dorm"){
-        DIS.kind=ARM.tipo==="bano"?"bano":"dorm";DIS.elec=true;DIS.duch="90";DIS.cama="mat";DIS.lavs=1;DIS.closet=true;
-        var list=dbSolve(R);
-        if(!list.length){if(DIS.kind==="bano")DIS.duch="80";else DIS.cama="ind";list=dbSolve(R)}
-        if(!list.length&&DIS.kind==="bano"){DIS.duch="no";list=dbSolve(R)}
-        if(list.length)dbPut(R,list[0].p);else sin=" (los muebles no cupieron)";
-      }else if(ARM.tipo!=="otro"){if(!armMueblesMas(R,inf))armMuebles(R);armElec(R)}
-    }
-  }
+  if(ARM.muebles)sin=armAmueblar(id);
   commit();render();
   var nm=B.rm.n;
   ARM.pega={id:id,lado:ARM.pega?ARM.pega.lado:"r",al:"ini"};ARM.tocado=false;ARM.medidas=0;ARM.n="";

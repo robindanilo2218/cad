@@ -265,6 +265,7 @@ function alzScene(wid,sg,todo){
   });
   /* muebles: los que están delante de esta pared, hasta la distancia elegida */
   S.objs.forEach(function(o){
+    if(o.t==="vano")return;                             // el hueco de la losa no es un bulto
     var cs=obCorners(o,0),smin=1e9,smax=-1e9,dmin=1e9,dmax=-1e9,az,ht,x0,x1,it,q;
     cs.forEach(function(p){var f=alzFr(g,p[0],p[1]),dd=f.d*sg-hw;smin=Math.min(smin,f.s);smax=Math.max(smax,f.s);dmin=Math.min(dmin,dd);dmax=Math.max(dmax,dd)});
     if(dmax<=ppm*.02)return;                              // atrás de la cara de la pared

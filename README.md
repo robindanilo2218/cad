@@ -115,6 +115,28 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
+## Armar varios de una lista (toda una planta de un golpe)
+
+- «Armar» › «Armar varios de una lista»
+- Un renglón por fila de la casa, de atrás hacia adelante; en cada renglón, de izquierda a derecha, separados por coma: `nombre ancho x fondo`
+- Sin ancho ocupa lo que sobre; dos apilados en la misma columna se separan con « / »: `Gradas x 4' / Clóset`
+- «Gradas sube izquierda», «derecha», «arriba» o «abajo» para escoger hacia dónde suben
+- Se ve el dibujo mientras escribes; «Armar todo» pone paredes, puertas, ventanas, medidas, muebles, luces y tomas
+- En el nivel de arriba: «Copiar la del nivel de abajo» y cambias solo lo distinto; «Ver un ejemplo» escribe la casa de ejemplo según el piso
+
+---
+
+## Gradas y vano (cuánto dejar abierto en la losa)
+
+- En las gradas: «Gradas y vano» (en el panel de la pieza o en «Ambientes»)
+- Dice cuántas contrahuellas y huellas, y dibuja el corte de lado
+- Se puede techar sobre las gradas solo hasta donde quede libre la altura para la cabeza; el resto es el vano
+- Con una tarima en el clóset de arriba se gana bastante más que a ras del piso
+- «Sumar al clóset» pasa esa parte al clóset de al lado, pone la tarima y marca el vano
+- Es una guía: confirma en obra antes de fundir la losa
+
+---
+
 ## Lo que trae cada ambiente
 
 - Con «Con muebles, luz, interruptor y tomas» encendido, cada tipo llega con lo suyo

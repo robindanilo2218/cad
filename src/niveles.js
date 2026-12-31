@@ -12,8 +12,9 @@ var NIV_T={
 var NIV_ORDEN=["h-subida-fria","h-subida-caliente","h-bajante-negras","h-bajante-pluvial","h-ventilacion"];
 /* qué pide cada mueble: f = agua fría, c = caliente, d = drenaje */
 var NIV_PIDE={inod:"fd",bide:"fcd",urin:"fd",lava:"fcd",lava2:"fcd",vanity:"fcd",duch:"fcd",duchesq:"fcd",tina:"fcd",tinaov:"fcd",tinaesq:"fcd",fre:"fcd",lavaplat:"cd",lav:"fd",torre:"fd",pila:"fd",pila2:"fd"};
-/* de piso a piso, igual que en el recorrido eléctrico: el alto del techo más la losa */
-function pisoAlto(){var p=S.par||{},ht=p.ht>0?p.ht:2.6;return Math.round((clamp(ht,2,6)+.25)*100)/100}
+/* de piso a piso, igual que en el recorrido eléctrico: el alto del techo más la losa (25 cm, o la que se haya puesto en «Gradas y vano») */
+function losaAlta(){var g=S.par&&S.par.gr;return g&&g.losa>0?g.losa:.25}
+function pisoAlto(){var p=S.par||{},ht=p.ht>0?p.ht:2.6;return Math.round((clamp(ht,2,6)+losaAlta())*1000)/1000}
 /* el piso (0 = el de abajo) de la hoja i, sin contar las de detalle */
 function nivPos(i){var k,n=0;for(k=0;k<i;k++)if(!(S.hojas&&S.hojas[k]&&S.hojas[k].det))n++;return n}
 function nivPpm(v){return v.ppm>0?v.ppm:S.ppm}
@@ -198,7 +199,7 @@ function openNiveles(){
     rows.forEach(function(r){tb.appendChild(h("tr",null,[h("td",{text:r[0]}),h("td",{class:"n",text:r[1]})]))});
     box.appendChild(tb);
   }
-  box.appendChild(h("p",{class:"fine",text:"De piso a piso: "+lenTextM(H)+" (techo "+lenTextM(H-.25)+" + losa "+lenTextM(.25)+"). Los metros de subidas y bajantes van en la Lista."}));
+  box.appendChild(h("p",{class:"fine",text:"De piso a piso: "+lenTextM(H)+" (techo "+lenTextM(H-losaAlta())+" + losa "+lenTextM(losaAlta())+"). Los metros de subidas y bajantes van en la Lista."}));
   box.appendChild(h("div",{class:"sec",text:"Poner una en este nivel"}));
   var chips=h("div",{class:"acts l"});
   NIV_ORDEN.forEach(function(t){chips.appendChild(mkBtn(NIV_T[t].n,"",function(){

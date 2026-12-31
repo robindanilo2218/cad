@@ -287,6 +287,14 @@ function ensureShape(st){
     var ty2={};Object.keys(st.par.ty).forEach(function(t){var v=st.par.ty[t];if(SYMNAME[t]&&tsOk(v)&&Math.abs(v-1)>=.004)ty2[t]=Math.round(v*100)/100});
     if(Object.keys(ty2).length)st.par.ty=ty2;else delete st.par.ty;
   }else delete st.par.ty;
+  /* gradas y vano: losa de arriba, alto libre para la cabeza y alto de la tarima (m) */
+  if(st.par.gr&&typeof st.par.gr==="object"&&!Array.isArray(st.par.gr)){
+    var gr={},q=st.par.gr;
+    if(q.losa>=.08&&q.losa<=.6)gr.losa=Math.round(q.losa*1000)/1000;
+    if(q.hmin>=1.8&&q.hmin<=2.5)gr.hmin=Math.round(q.hmin*100)/100;
+    if(q.z>=0&&q.z<=1.2)gr.z=Math.round(q.z*100)/100;
+    if(Object.keys(gr).length)st.par.gr=gr;else delete st.par.gr;
+  }else delete st.par.gr;
   /* grueso real de la pared (cm) que usan las cotas por fuera y por dentro; sin él se usa el dibujado */
   if(!(st.par.gw>=4&&st.par.gw<=80))delete st.par.gw;else st.par.gw=Math.round(st.par.gw*10)/10;
   /* color de todas las cotas y medidas (el morado es el de entrada y no se guarda) */

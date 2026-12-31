@@ -8,10 +8,10 @@ var AC_ORDEN=["fijo","carro","cama","noche","ducha","tina","sanitario","tv","sof
   "comedor","silla","guarda","lavamanos","lavanderia","escritorio","sillaof","sillon","moto","otro","rincon","colgado","encima","techo","alfombra"];
 function acPaso(){var p=S.par&&+S.par.paso;return p===75||p===90?p:60}
 /* los muebles que se acomodan y se revisan: las bajantes, subidas y demás piezas de agua van en la pared y no cuentan */
-function acObjs(inf){return ambObjs(inf).filter(function(o){return!hidroEs(o.t)})}
+function acObjs(inf){return ambObjs(inf).filter(function(o){return!hidroEs(o.t)&&!(o.az>=.4&&/^Tarima/.test(o.n||""))})}      // la tarima sobre las gradas no está en el piso
 function acRol(o){
   var t=o.t,n=(obName(o)+" "+t).toLowerCase();
-  if(t==="gra")return"fijo";
+  if(t==="gra"||t==="vano")return"fijo";
   if(typeof AMB_ENCIMA!=="undefined"&&AMB_ENCIMA[t])return"encima";
   if(MBC&&MBC[t]&&MBC[t].flat)return"alfombra";
   if(/^(cama|camaq|camak|camam|camas|litera|cuna)$/.test(t))return"cama";

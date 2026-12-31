@@ -19,7 +19,7 @@ function dbRoom(inf){
     }
     ab.push(o);
   });
-  var out={rc:rc,W:rc.W,H:rc.H,ab:ab,door:ab.filter(function(o){return o.door})[0]||null},q;
+  var out={rc:rc,W:rc.W,H:rc.H,ab:ab,door:ab.filter(function(o){return o.door&&o.in})[0]||ab.filter(function(o){return o.door})[0]||null},q;   // la de entrada es la que abre hacia adentro
   if(out.door){q=dbSwPos(out);out.sw=dbRect(out,q.side,q.c,.2,.12)}     // ahí va el interruptor: que no lo tape nada alto ni la ducha
   return out;
 }
