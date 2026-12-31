@@ -118,6 +118,7 @@ function ambPlanta(c,inf,paint){
     mkBtn("Modelos de dormitorio","mini"+(dorm?" on":""),function(){distribOpen(inf.r.id,"dorm")},"Acomodar cama, closet y mesas según dónde está la puerta"),
     mkBtn("Ver en el plano","mini",function(){var r=ambRoom(inf.r.id);sdClose();if(r)ambCentrar(inf)},"Cerrar y dejar el cuarto a la vista en el plano")
   ]));
+  acPinta(inf,sv,c,paint);
   ambMueLista(c,inf,paint);
 }
 /* deja el cuarto en medio de la pantalla */

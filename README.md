@@ -146,6 +146,19 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
+## Acomodar muebles
+
+- En «Ambientes» › «Planta», «Acomodar muebles» ordena lo que hay en el cuarto según su tipo: la cabecera contra una pared, el sofá frente a la tele, estufa, lavadero y refrigeradora en triángulo, el inodoro con su espacio
+- Deja libre el giro de la puerta, no tapa ventanas con muebles altos y busca que se llegue caminando a cada cosa
+- «Otra forma» prueba hasta cuatro acomodos; «Atrás» regresa a como estaba
+- «Ver paso» pinta en verde por dónde se camina
+- Abajo sale lo que está mal (se encima, estorba la puerta, falta espacio al frente); tocar un aviso elige esa pieza
+- «Paso para caminar»: 60, 75 o 90 cm
+- «Cómo va organizado este cuarto» explica las reglas
+- Si no cabe todo, pone lo que puede y avisa qué falta
+
+---
+
 ## Puertas y ventanas
 
 - «Ventana» o «Puerta» abajo, y toca una pared
