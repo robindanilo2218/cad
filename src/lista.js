@@ -7,7 +7,7 @@
    Dos en la misma columna, uno arriba del otro: «Gradas x 1.22 / Clóset». Las puertas, ventanas, muebles y luces salen solos. */
 var LS={txt:"",muebles:true};
 var LS_LEN="(?:\\d+(?:\\.\\d+)?\\s*(?:'|ft\\b)(?:\\s*(?:\\d+\\/\\d+|\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?)\\s*(?:\"|in\\b)?)?|\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?(?:\\s*(?:mm\\b|cm\\b|m\\b|in\\b|\"))?)";      // también «8' 1/8"»
-var LS_TIPOS=[[/lavand|lavado/,"lavan"],[/\bbano|sanitario|\bwc\b|aseo/,"bano"],[/grada|escalera/,"gradas"],[/pasillo|corredor/,"pasillo"],[/cocina/,"cocina"],[/sala.*comedor/,"salacom"],
+var LS_TIPOS=[[/lavand|lavado/,"lavan"],[/\bbano|sanitario|\bwc\b|aseo/,"bano"],[/grada|escalera/,"gradas"],[/pasillo|corredor/,"pasillo"],[/cocin/,"cocina"],[/loft|airbnb|monoambiente|apartaestudio/,"loft"],[/sala.*comedor/,"salacom"],
   [/dorm|habitac|recamar|cuarto/,"dorm"],[/sala|estar|vestibulo/,"sala"],[/comedor/,"comedor"],[/closet|vestidor|ropero/,"vestidor"],[/bodega|despensa/,"bodega"],[/estudio|oficina/,"estudio"],
   [/cochera|garaje|garage|parqueo/,"cochera"],[/porche|balcon/,"porche"],[/terraza|azotea/,"terraza"],[/patio|jardin/,"patio"],[/local|tienda/,"local"]];
 function lsTipo(n){
@@ -93,7 +93,7 @@ function lsArma(txt,T,W0){
 }
 
 /* ---------- puertas, huecos y ventanas según quién está al lado ---------- */
-var LS_PRIO={pasillo:9,salacom:8,sala:8,gradas:7,comedor:6,cocina:5,local:5,otro:4,dorm:3,estudio:3,lavan:2,bodega:2,vestidor:2,porche:1,terraza:1,patio:1,cochera:1,bano:0};
+var LS_PRIO={pasillo:9,salacom:8,sala:8,loft:8,gradas:7,comedor:6,cocina:5,local:5,otro:4,dorm:3,estudio:3,lavan:2,bodega:2,vestidor:2,porche:1,terraza:1,patio:1,cochera:1,bano:0};
 function lsVecinos(rooms,T){
   rooms.forEach(function(r){
     r.v=[];
@@ -114,7 +114,7 @@ function lsAberturas(rooms,T,planta){
     var r=rooms[i],L=v.hi-v.lo,a=Math.min(ancho,L-.1),from=esquina&&L>a+.25?v.lo+.1:v.lo+(L-a)/2;
     r.ops.push({k:k,lado:v.lado,from:from,w:a,abre:"in",bis:"min"});hecho[par(i,v.j)]=1;con[i]=1;con[v.j]=1;
   }
-  function abierto(t){return/^(sala|salacom|comedor|cocina)$/.test(t)}
+  function abierto(t){return/^(sala|salacom|comedor|cocina|loft)$/.test(t)}
   /* pasillos: abiertos a las zonas de paso; las gradas, a un pasillo o a la sala */
   rooms.forEach(function(r,i){
     if(r.tipo!=="pasillo")return;
@@ -127,10 +127,10 @@ function lsAberturas(rooms,T,planta){
   /* sala, comedor y cocina van abiertos entre sí */
   rooms.forEach(function(r,i){
     if(!abierto(r.tipo))return;
-    r.v.forEach(function(v){if(abierto(rooms[v.j].tipo)&&!hecho[par(i,v.j)])pon(i,v,"h",Math.min(2,v.hi-v.lo-.3))});
+    r.v.forEach(function(v){if(abierto(rooms[v.j].tipo)&&!(r.tipo==="loft"&&rooms[v.j].tipo==="loft")&&!hecho[par(i,v.j)])pon(i,v,"h",Math.min(2,v.hi-v.lo-.3))});   // dos loft juntos son dos viviendas: no se abren entre sí
   });
   /* los demás: una puerta hacia el mejor vecino */
-  ["bano","dorm","vestidor","lavan","bodega","estudio","local","otro","cochera","porche","terraza","patio","sala","salacom","comedor","cocina"].forEach(function(tipo){
+  ["bano","dorm","vestidor","lavan","bodega","estudio","local","otro","cochera","porche","terraza","patio","sala","salacom","comedor","cocina","loft"].forEach(function(tipo){
     rooms.forEach(function(r,i){
       if(r.tipo!==tipo||con[i])return;
       var best=null,bs=-1e9;
@@ -150,12 +150,19 @@ function lsAberturas(rooms,T,planta){
   /* la entrada, en la planta baja: por el frente de la sala o la cocina */
   if(planta){
     var maxY=0;rooms.forEach(function(r){maxY=Math.max(maxY,r.y1)});
-    var en=rooms.filter(function(r){return Math.abs(r.y1-maxY)<.05&&/^(sala|salacom|comedor|cocina|local)$/.test(r.tipo)})[0];
-    if(en)en.ops.push({k:"d",lado:"d",from:.15,w:Math.min(.9,en.w-.2),abre:"in",bis:"min"});
+    var frente=rooms.filter(function(r){return Math.abs(r.y1-maxY)<.05&&/^(sala|salacom|comedor|cocina|local|loft)$/.test(r.tipo)}),
+        uni=frente.filter(function(r){return r.tipo==="cocina"&&r.v.some(function(v){return rooms[v.j].tipo==="loft"})});     // cada loft con cocineta al frente tiene su entrada
+    (uni.length>1?uni:frente.slice(0,1)).forEach(function(en){
+      var a=Math.min(.9,en.w-.2),c=uni.indexOf(en)>=0&&en.w-a>=.75;      // en la cocineta de un loft: la puerta a la derecha y la ventana sobre el fregadero
+      en.ops.push({k:"d",lado:"d",from:c?en.w-a-.05:.15,w:a,abre:"in",bis:c?"max":"min"});
+      if(c)en.ops.push({k:"v",lado:"d",from:.1,w:Math.min(.5,en.w-a-.35),abre:"in",bis:"min",al:1,an:1.1});
+    });
   }
   /* una ventana por ambiente, en una pared que dé afuera */
   rooms.forEach(function(r){
     if(/^(pasillo|gradas|vestidor|bodega|patio|terraza|porche|cochera)$/.test(r.tipo))return;
+    if(r.tipo==="loft"&&r.v.some(function(v){return/^(porche|terraza|patio)$/.test(rooms[v.j].tipo)}))return;     // le entra luz por la corrediza: nada de ventanas al vecino
+    if(r.ops.some(function(o){return o.k==="v"}))return;
     var lado=["u","d","l","r"].filter(function(s){return!r.v.some(function(v){return v.lado===s})&&!r.ops.some(function(o){return o.lado===s})})[0];
     if(!lado)return;
     var L=lado==="u"||lado==="d"?r.w:r.l,a=Math.min(r.tipo==="bano"?.6:1.2,L-.4);
@@ -319,6 +326,14 @@ function lsEjemplo(){
   return"Lavandería "+n(3.14)+", Bodega "+n(3.14)+" x "+n(2.44)+"\n"+a+"Gradas"+z+" x "+n(2.46)+"\nCocina y sala x "+n(3.05)+"\nPatio x "+n(2.44);
 }
 
+/* loft o Airbnb listo para armar: balcón al fondo, un solo cuarto y al frente el baño y la cocineta con la entrada; n=2, dos juntos */
+function lsModelo(n){
+  function v(x){return lenNumM(x)}
+  var a=[],b=[],c=[];
+  for(var i=0;i<n;i++){var k=n>1?" "+"AB".charAt(i):"";a.push("Balcón"+k+" "+v(3.6));b.push("Loft"+k+" "+v(3.6));c.push("Baño"+k+" "+v(1.6)+", Cocineta"+k)}
+  return a.join(", ")+" x "+v(1.2)+"\n"+b.join(", ")+" x "+v(5.4)+"\n"+c.join(", ")+" x "+v(2.2);
+}
+
 /* ---------- la pantalla ---------- */
 function lsDibujo(A,T,ancho){
   var m=.25,vw=(A.W+2*m)*100,vh=(A.H+2*m)*100,sv=ambSvg(-m*100,-m*100,vw,vh,"Cómo va quedando la planta"),u=vw/Math.max(280,ancho);
@@ -358,6 +373,8 @@ function lsView(root){
   b.appendChild(h("div",{class:"sdrow"},[
     abajo?mkBtn("Copiar la del nivel de abajo","mini on lsabajo",function(){ta.value=abajo;ver()},"Traer los ambientes del nivel de abajo para cambiar solo lo distinto"):null,
     mkBtn("Ver un ejemplo","mini lsej",function(){ta.value=lsEjemplo();ver()},"Escribir un ejemplo para cambiarlo"),
+    mkBtn("Loft o Airbnb","mini lsair",function(){ta.value=lsModelo(1);ver()},"Un cuarto para vivir o rentar, con balcón, baño y cocineta"),
+    mkBtn("2 Airbnb juntos","mini lsair2",function(){ta.value=lsModelo(2);ver()},"Dos iguales lado a lado, cada uno con su entrada"),
     ta.value?mkBtn("Borrar","mini",function(){ta.value="";ver();ta.focus()},"Vaciar la lista"):null
   ]));
   b.appendChild(res);b.appendChild(pv);

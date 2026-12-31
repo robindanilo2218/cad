@@ -32608,7 +32608,7 @@ function dbElec(R,p){
 /* ---------- «Armar ambiente»: tocar dónde va cada puerta y ventana y pegarlo a otro ambiente ---------- */
 var ARM_T=[["bano","Baño",1.8,2.4],["dorm","Dormitorio",3,3],["cocina","Cocina",3,2.8],["sala","Sala",4,3.5],["comedor","Comedor",3,3],["pasillo","Pasillo",1.1,3],["gradas","Gradas",1.2,3.6],
   ["lavan","Lavandería",1.8,1.8],["salacom","Sala-comedor",5,3.5],["estudio","Estudio",2.8,2.6],["vestidor","Vestidor",2,2.2],["bodega","Bodega",1.8,2],["cochera","Cochera",3.2,5.5],
-  ["porche","Porche",3,1.8],["terraza","Terraza",4,3],["patio","Patio",3,3],["local","Local",4,4],["otro","Ambiente",3,3]];
+  ["porche","Porche",3,1.8],["terraza","Terraza",4,3],["patio","Patio",3,3],["local","Local",4,4],["loft","Loft (Airbnb)",3.6,5.4],["otro","Ambiente",3,3]];
 var ARM_AFUERA={porche:1,terraza:1,patio:1};          // van como «exterior»: sin cielo y con tomas GFCI
 var ARM_KN={d:"Puerta",v:"Ventana",f:"Ventana fija",c:"Corrediza",h:"Hueco"};
 var ARM_OP={u:"d",d:"u",l:"r",r:"l"};
@@ -32630,6 +32630,7 @@ function armDefault(){
   if(ARM_AFUERA[t]){A("h","d","med",Math.max(.9,ARM.w-.6));return}
   if(t==="cochera"){A("d","u","ini");A("c","d","med",Math.max(1.5,Math.min(2.8,ARM.w-.3)));return}
   if(t==="vestidor"||t==="bodega"){A("d","d","med");return}
+  if(t==="loft"){A("d","d","ini");A("c","u","med",Math.max(.9,Math.min(1.5,ARM.w-.6)));return}
   if(t==="local"){A("d","d","ini");if(ARM.w>=2)A("v","d","fin",Math.max(.8,Math.min(1.6,ARM.w-1.4)));return}
   A("d","d",t==="bano"||t==="dorm"?"ini":t==="cocina"?"fin":"med");
   if(t!=="lavan")A("v",t==="sala"?"l":"u","med");
@@ -32976,6 +32977,13 @@ function armMesa(cx,cy,largoM,anchoM,acostada){
     else{armPieza("silla",cx-A/2-d/2+met,cy+p,s,d,-90);armPieza("silla",cx+A/2+d/2-met,cy+p,s,d,90)}
   }
 }
+/* el loft (un solo cuarto para vivir o rentar): dormir al fondo dejando paso al balcón, estar en medio y libre al frente
+   para entrar al baño y a la cocineta; devuelve null si el cuarto no da para acomodarlo así */
+function armLoft(W,H){
+  if(!(H>=W&&H>=5.2&&W>=3))return null;
+  var cama=W>=3.2?"cama":"camas",ancho=cama==="cama"?1.6:1;
+  return{yb:.55,cama:cama,ancho:ancho,largo:cama==="cama"?2:1.9,sy:H-1.85,esc:(1.75+H-2.65)/2,cabeEsc:H-2.65-1.75>=.9};
+}
 /* lo de cada ambiente nuevo */
 function armMueblesMas(R,inf){
   var t=ARM.tipo,ppm=S.ppm,rc=R.rc,W=R.W,H=R.H,cx=rc.x0+W*ppm/2,cy=rc.y0+H*ppm/2,vert=H>=W,o,d,p;
@@ -33026,7 +33034,28 @@ function armMueblesMas(R,inf){
   if(t==="patio"){armAuto(inf,"tende");armAuto(inf,"pila");armAuto(inf,"jardinera");return true}
   if(t==="vestidor"){armAuto(inf,"arm");armAuto(inf,"arm");armAuto(inf,"espejo");return true}
   if(t==="bodega"){armAuto(inf,"librero","Estante");armAuto(inf,"librero","Estante");return true}
+  if(t==="cocina"&&/cocineta/i.test(inf.r.n||"")&&W>=1.5&&H>=1.9&&!R.ab.some(function(a){return a.lado==="l"||(a.lado==="d"&&a.k!=="v"&&a.from<.85)})){
+    armPieza("ref",rc.x0+.325*ppm+1,rc.y0+.36*ppm,.65*ppm,.65*ppm,-90);
+    armPieza("est",rc.x0+.3*ppm+1,rc.y0+1.05*ppm,.6*ppm,.6*ppm,-90);
+    armPieza("fre",rc.x0+.45*ppm,rc.y0+(H-.275)*ppm-1,.8*ppm,.55*ppm,180);
+    return true;
+  }
   if(t==="local"){armAuto(inf,"mostrador");armAuto(inf,"vitrina");armAuto(inf,"librero","Estante");return true}
+  if(t==="loft"){
+    var q=armLoft(W,H),X=rc.x0,Y=rc.y0,der=rc.x0+W*ppm;
+    if(!q){["cama","mesanoc","arm","sofa2","muetv"].forEach(function(k){armAuto(inf,k)});return true}
+    var P=function(k,x,y,w,h,rot){return armPieza(k,x,y,w*ppm,h*ppm,rot)};
+    P(q.cama,X+q.largo/2*ppm+1,Y+(q.yb+q.ancho/2)*ppm,q.ancho,q.largo,-90);
+    P("mesanoc",X+.2*ppm+1,Y+(q.yb+q.ancho+.25)*ppm,.45,.4,-90);
+    P("arm",der-.3*ppm-1,Y+(q.yb+.6)*ppm,1.2,.6,90);
+    P("sofa2",X+.425*ppm+1,Y+q.sy*ppm,1.4,.85,-90);
+    P("muetv",der-.225*ppm-1,Y+q.sy*ppm,1.6,.45,90);
+    if(W>=3.2)P("mesacen",X+1.5*ppm,Y+q.sy*ppm,1,.55,90);
+    if(q.cabeEsc){P("escr",der-.275*ppm-1,Y+q.esc*ppm,.9,.55,90);P("silla",der-.75*ppm,Y+q.esc*ppm,.45,.5,-90)}
+    P("minisplit",X+.11*ppm+1,Y+(q.yb+q.ancho/2)*ppm,.9,.22,-90);
+    P("planta",X+.3*ppm,Y+.28*ppm,.4,.4,0);
+    return true;
+  }
   return false;
 }
 /* a lo largo de una pared, el punto más cercano a c que no caiga en una puerta o ventana */
@@ -33039,7 +33068,7 @@ function armLibre(R,lado,c){
   });
   return c;
 }
-function armElec(R){
+function armElec(R,inf){
   var rc=R.rc,ppm=S.ppm,W=R.W,H=R.H;
   function XY(x,y){return[r1(rc.x0+x*ppm),r1(rc.y0+y*ppm)]}
   function wp(side,c){var g=.06;return side==="u"?XY(c,g):side==="d"?XY(c,H-g):side==="l"?XY(g,c):XY(W-g,c)}
@@ -33051,6 +33080,29 @@ function armElec(R){
     rvEnlaza(add(t3,wp(s1,armLibre(R,s1,v?largo-.15:.15))),[luz]);
     if(dos)rvEnlaza(add(t3,wp(s1,armLibre(R,s1,v?.15:largo-.15))),[luz]);
     if(tp==="pasillo"&&largo>=3)add("t120",wp(s2,armLibre(R,s2,largo/2)));
+    return;
+  }
+  if(tp==="loft"){
+    var q=armLoft(W,H);
+    if(q){
+      /* dos luces (donde se duerme y donde se está) con un interruptor doble en la entrada; aire, televisión y tomas donde se usan */
+      var p1=XY(W/2,q.yb+q.ancho/2),otra=add("luz",XY(W/2,q.sy)),s2=add("sw2",o&&o.lado==="d"?wp(sp.side,sp.c):wp("d",armLibre(R,"d",W*.55)));
+      luz.x=p1[0];luz.y=p1[1];
+      rvEnlaza(s2,[luz,otra]);
+      add("t120",wp("l",armLibre(R,"l",q.yb+q.ancho+.25)));add("ac",wp("l",armLibre(R,"l",q.yb+.15)));
+      add("tv",wp("r",armLibre(R,"r",q.sy-.4)));add("t120",wp("r",armLibre(R,"r",q.sy+.4)));
+      if(q.cabeEsc)add("t120",wp("r",armLibre(R,"r",q.esc)));
+      add("t120",wp("u",armLibre(R,"u",.45)));add("t120",wp("d",armLibre(R,"d",1.35)));add("t120",wp("u",armLibre(R,"u",W-.45)));add("t120",wp("l",armLibre(R,"l",Math.min(H-.6,q.yb+q.ancho+2.5))));
+      return;
+    }
+  }
+  if(tp==="cocina"&&/cocineta/i.test(inf&&inf.r.n||"")){
+    /* la cocineta es la entrada: luz afuera (NEC 210.70 A) si la puerta de verdad da afuera; tomas en el mesón y en la refri */
+    var pu=R.ab.filter(function(a){return a.door&&a.lado==="d"})[0],luces=[luz],g=2*cotaHalf();
+    if(pu&&!ambList().some(function(z){return rmIn(z.poly,rc.x0+(pu.from+pu.w/2)*ppm,rc.y1+g+.3*ppm)}))luces.push(addSym("apl",r1(rc.x0+(pu.from-.15)*ppm),r1(rc.y1+g+.12*ppm)));
+    rvEnlaza(add(luces.length>1?"sw2":"sw",wp(sp.side,sp.c)),luces);
+    add("gfci",wp("l",armLibre(R,"l",.36)));add("gfci",wp("l",armLibre(R,"l",1.55)));add("gfci",wp("r",armLibre(R,"r",H/2)));
+    if(pu)add("tab",wp("r",armLibre(R,"r",.5)));          // cada vivienda con su tablero junto a la entrada
     return;
   }
   if(ARM_AFUERA[tp])rvEnlaza(add("sw",wp("l",armLibre(R,"l",Math.max(.1,H-.25)))),[luz]);
@@ -33070,7 +33122,7 @@ function armAmueblar(id){
     if(!list.length){if(DIS.kind==="bano")DIS.duch="80";else DIS.cama="ind";list=dbSolve(R)}
     if(!list.length&&DIS.kind==="bano"){DIS.duch="no";list=dbSolve(R)}
     if(list.length)dbPut(R,list[0].p);else sin=" (los muebles no cupieron)";
-  }else if(ARM.tipo!=="otro"){if(!armMueblesMas(R,inf))armMuebles(R);armElec(R)}
+  }else if(ARM.tipo!=="otro"){if(!armMueblesMas(R,inf))armMuebles(R);armElec(R,inf)}
   return sin;
 }
 function armPoner(){
@@ -33985,7 +34037,7 @@ function grCloset(d,R,dest){
    Dos en la misma columna, uno arriba del otro: «Gradas x 1.22 / Clóset». Las puertas, ventanas, muebles y luces salen solos. */
 var LS={txt:"",muebles:true};
 var LS_LEN="(?:\\d+(?:\\.\\d+)?\\s*(?:'|ft\\b)(?:\\s*(?:\\d+\\/\\d+|\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?)\\s*(?:\"|in\\b)?)?|\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?(?:\\s*(?:mm\\b|cm\\b|m\\b|in\\b|\"))?)";      // también «8' 1/8"»
-var LS_TIPOS=[[/lavand|lavado/,"lavan"],[/\bbano|sanitario|\bwc\b|aseo/,"bano"],[/grada|escalera/,"gradas"],[/pasillo|corredor/,"pasillo"],[/cocina/,"cocina"],[/sala.*comedor/,"salacom"],
+var LS_TIPOS=[[/lavand|lavado/,"lavan"],[/\bbano|sanitario|\bwc\b|aseo/,"bano"],[/grada|escalera/,"gradas"],[/pasillo|corredor/,"pasillo"],[/cocin/,"cocina"],[/loft|airbnb|monoambiente|apartaestudio/,"loft"],[/sala.*comedor/,"salacom"],
   [/dorm|habitac|recamar|cuarto/,"dorm"],[/sala|estar|vestibulo/,"sala"],[/comedor/,"comedor"],[/closet|vestidor|ropero/,"vestidor"],[/bodega|despensa/,"bodega"],[/estudio|oficina/,"estudio"],
   [/cochera|garaje|garage|parqueo/,"cochera"],[/porche|balcon/,"porche"],[/terraza|azotea/,"terraza"],[/patio|jardin/,"patio"],[/local|tienda/,"local"]];
 function lsTipo(n){
@@ -34071,7 +34123,7 @@ function lsArma(txt,T,W0){
 }
 
 /* ---------- puertas, huecos y ventanas según quién está al lado ---------- */
-var LS_PRIO={pasillo:9,salacom:8,sala:8,gradas:7,comedor:6,cocina:5,local:5,otro:4,dorm:3,estudio:3,lavan:2,bodega:2,vestidor:2,porche:1,terraza:1,patio:1,cochera:1,bano:0};
+var LS_PRIO={pasillo:9,salacom:8,sala:8,loft:8,gradas:7,comedor:6,cocina:5,local:5,otro:4,dorm:3,estudio:3,lavan:2,bodega:2,vestidor:2,porche:1,terraza:1,patio:1,cochera:1,bano:0};
 function lsVecinos(rooms,T){
   rooms.forEach(function(r){
     r.v=[];
@@ -34092,7 +34144,7 @@ function lsAberturas(rooms,T,planta){
     var r=rooms[i],L=v.hi-v.lo,a=Math.min(ancho,L-.1),from=esquina&&L>a+.25?v.lo+.1:v.lo+(L-a)/2;
     r.ops.push({k:k,lado:v.lado,from:from,w:a,abre:"in",bis:"min"});hecho[par(i,v.j)]=1;con[i]=1;con[v.j]=1;
   }
-  function abierto(t){return/^(sala|salacom|comedor|cocina)$/.test(t)}
+  function abierto(t){return/^(sala|salacom|comedor|cocina|loft)$/.test(t)}
   /* pasillos: abiertos a las zonas de paso; las gradas, a un pasillo o a la sala */
   rooms.forEach(function(r,i){
     if(r.tipo!=="pasillo")return;
@@ -34105,10 +34157,10 @@ function lsAberturas(rooms,T,planta){
   /* sala, comedor y cocina van abiertos entre sí */
   rooms.forEach(function(r,i){
     if(!abierto(r.tipo))return;
-    r.v.forEach(function(v){if(abierto(rooms[v.j].tipo)&&!hecho[par(i,v.j)])pon(i,v,"h",Math.min(2,v.hi-v.lo-.3))});
+    r.v.forEach(function(v){if(abierto(rooms[v.j].tipo)&&!(r.tipo==="loft"&&rooms[v.j].tipo==="loft")&&!hecho[par(i,v.j)])pon(i,v,"h",Math.min(2,v.hi-v.lo-.3))});   // dos loft juntos son dos viviendas: no se abren entre sí
   });
   /* los demás: una puerta hacia el mejor vecino */
-  ["bano","dorm","vestidor","lavan","bodega","estudio","local","otro","cochera","porche","terraza","patio","sala","salacom","comedor","cocina"].forEach(function(tipo){
+  ["bano","dorm","vestidor","lavan","bodega","estudio","local","otro","cochera","porche","terraza","patio","sala","salacom","comedor","cocina","loft"].forEach(function(tipo){
     rooms.forEach(function(r,i){
       if(r.tipo!==tipo||con[i])return;
       var best=null,bs=-1e9;
@@ -34128,12 +34180,19 @@ function lsAberturas(rooms,T,planta){
   /* la entrada, en la planta baja: por el frente de la sala o la cocina */
   if(planta){
     var maxY=0;rooms.forEach(function(r){maxY=Math.max(maxY,r.y1)});
-    var en=rooms.filter(function(r){return Math.abs(r.y1-maxY)<.05&&/^(sala|salacom|comedor|cocina|local)$/.test(r.tipo)})[0];
-    if(en)en.ops.push({k:"d",lado:"d",from:.15,w:Math.min(.9,en.w-.2),abre:"in",bis:"min"});
+    var frente=rooms.filter(function(r){return Math.abs(r.y1-maxY)<.05&&/^(sala|salacom|comedor|cocina|local|loft)$/.test(r.tipo)}),
+        uni=frente.filter(function(r){return r.tipo==="cocina"&&r.v.some(function(v){return rooms[v.j].tipo==="loft"})});     // cada loft con cocineta al frente tiene su entrada
+    (uni.length>1?uni:frente.slice(0,1)).forEach(function(en){
+      var a=Math.min(.9,en.w-.2),c=uni.indexOf(en)>=0&&en.w-a>=.75;      // en la cocineta de un loft: la puerta a la derecha y la ventana sobre el fregadero
+      en.ops.push({k:"d",lado:"d",from:c?en.w-a-.05:.15,w:a,abre:"in",bis:c?"max":"min"});
+      if(c)en.ops.push({k:"v",lado:"d",from:.1,w:Math.min(.5,en.w-a-.35),abre:"in",bis:"min",al:1,an:1.1});
+    });
   }
   /* una ventana por ambiente, en una pared que dé afuera */
   rooms.forEach(function(r){
     if(/^(pasillo|gradas|vestidor|bodega|patio|terraza|porche|cochera)$/.test(r.tipo))return;
+    if(r.tipo==="loft"&&r.v.some(function(v){return/^(porche|terraza|patio)$/.test(rooms[v.j].tipo)}))return;     // le entra luz por la corrediza: nada de ventanas al vecino
+    if(r.ops.some(function(o){return o.k==="v"}))return;
     var lado=["u","d","l","r"].filter(function(s){return!r.v.some(function(v){return v.lado===s})&&!r.ops.some(function(o){return o.lado===s})})[0];
     if(!lado)return;
     var L=lado==="u"||lado==="d"?r.w:r.l,a=Math.min(r.tipo==="bano"?.6:1.2,L-.4);
@@ -34297,6 +34356,14 @@ function lsEjemplo(){
   return"Lavandería "+n(3.14)+", Bodega "+n(3.14)+" x "+n(2.44)+"\n"+a+"Gradas"+z+" x "+n(2.46)+"\nCocina y sala x "+n(3.05)+"\nPatio x "+n(2.44);
 }
 
+/* loft o Airbnb listo para armar: balcón al fondo, un solo cuarto y al frente el baño y la cocineta con la entrada; n=2, dos juntos */
+function lsModelo(n){
+  function v(x){return lenNumM(x)}
+  var a=[],b=[],c=[];
+  for(var i=0;i<n;i++){var k=n>1?" "+"AB".charAt(i):"";a.push("Balcón"+k+" "+v(3.6));b.push("Loft"+k+" "+v(3.6));c.push("Baño"+k+" "+v(1.6)+", Cocineta"+k)}
+  return a.join(", ")+" x "+v(1.2)+"\n"+b.join(", ")+" x "+v(5.4)+"\n"+c.join(", ")+" x "+v(2.2);
+}
+
 /* ---------- la pantalla ---------- */
 function lsDibujo(A,T,ancho){
   var m=.25,vw=(A.W+2*m)*100,vh=(A.H+2*m)*100,sv=ambSvg(-m*100,-m*100,vw,vh,"Cómo va quedando la planta"),u=vw/Math.max(280,ancho);
@@ -34336,6 +34403,8 @@ function lsView(root){
   b.appendChild(h("div",{class:"sdrow"},[
     abajo?mkBtn("Copiar la del nivel de abajo","mini on lsabajo",function(){ta.value=abajo;ver()},"Traer los ambientes del nivel de abajo para cambiar solo lo distinto"):null,
     mkBtn("Ver un ejemplo","mini lsej",function(){ta.value=lsEjemplo();ver()},"Escribir un ejemplo para cambiarlo"),
+    mkBtn("Loft o Airbnb","mini lsair",function(){ta.value=lsModelo(1);ver()},"Un cuarto para vivir o rentar, con balcón, baño y cocineta"),
+    mkBtn("2 Airbnb juntos","mini lsair2",function(){ta.value=lsModelo(2);ver()},"Dos iguales lado a lado, cada uno con su entrada"),
     ta.value?mkBtn("Borrar","mini",function(){ta.value="";ver();ta.focus()},"Vaciar la lista"):null
   ]));
   b.appendChild(res);b.appendChild(pv);
@@ -38647,6 +38716,7 @@ function bqItems(){
   a("Ambientes: planta, 3D y paredes","ambiente cuarto isometrico 3d vista pared muebles profundidad",function(){ambOpen()});
   a("Piso, cielo falso, tabla yeso y block","ceramica baldosa porcelanato azulejo cielo raso tablayeso gypsum bloque cantidad",function(){ambOpen(null,"piso")});
   a("Enderezar y alinear las paredes","chuecas torcidas inclinadas desalineadas rectas derechas nivelar cuadrar",function(){endBoton()});
+  a("Armar un loft o Airbnb","loft airbnb renta alquiler monoambiente apartamento apartaestudio",function(){if(!LS.txt.trim())LS.txt=lsModelo(1);if(!sdOpen)SDG.stack=[];lsOpen()});
   a("Armar un ambiente tocando puertas y ventanas","cuarto rapido contiguo pegado baño dormitorio cocina sala",function(){armOpen()});
   a("Modelos de baño según la puerta","servicio sanitario inodoro ducha lavamanos distribucion acomodar",function(){ambBanos()});
   a("Armar un cuarto por medidas","ancho largo 4x3 habitacion rectangulo",function(){openMachotes({room:1})});

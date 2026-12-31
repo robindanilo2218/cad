@@ -1,7 +1,7 @@
 /* ---------- «Armar ambiente»: tocar dónde va cada puerta y ventana y pegarlo a otro ambiente ---------- */
 var ARM_T=[["bano","Baño",1.8,2.4],["dorm","Dormitorio",3,3],["cocina","Cocina",3,2.8],["sala","Sala",4,3.5],["comedor","Comedor",3,3],["pasillo","Pasillo",1.1,3],["gradas","Gradas",1.2,3.6],
   ["lavan","Lavandería",1.8,1.8],["salacom","Sala-comedor",5,3.5],["estudio","Estudio",2.8,2.6],["vestidor","Vestidor",2,2.2],["bodega","Bodega",1.8,2],["cochera","Cochera",3.2,5.5],
-  ["porche","Porche",3,1.8],["terraza","Terraza",4,3],["patio","Patio",3,3],["local","Local",4,4],["otro","Ambiente",3,3]];
+  ["porche","Porche",3,1.8],["terraza","Terraza",4,3],["patio","Patio",3,3],["local","Local",4,4],["loft","Loft (Airbnb)",3.6,5.4],["otro","Ambiente",3,3]];
 var ARM_AFUERA={porche:1,terraza:1,patio:1};          // van como «exterior»: sin cielo y con tomas GFCI
 var ARM_KN={d:"Puerta",v:"Ventana",f:"Ventana fija",c:"Corrediza",h:"Hueco"};
 var ARM_OP={u:"d",d:"u",l:"r",r:"l"};
@@ -23,6 +23,7 @@ function armDefault(){
   if(ARM_AFUERA[t]){A("h","d","med",Math.max(.9,ARM.w-.6));return}
   if(t==="cochera"){A("d","u","ini");A("c","d","med",Math.max(1.5,Math.min(2.8,ARM.w-.3)));return}
   if(t==="vestidor"||t==="bodega"){A("d","d","med");return}
+  if(t==="loft"){A("d","d","ini");A("c","u","med",Math.max(.9,Math.min(1.5,ARM.w-.6)));return}
   if(t==="local"){A("d","d","ini");if(ARM.w>=2)A("v","d","fin",Math.max(.8,Math.min(1.6,ARM.w-1.4)));return}
   A("d","d",t==="bano"||t==="dorm"?"ini":t==="cocina"?"fin":"med");
   if(t!=="lavan")A("v",t==="sala"?"l":"u","med");
@@ -369,6 +370,13 @@ function armMesa(cx,cy,largoM,anchoM,acostada){
     else{armPieza("silla",cx-A/2-d/2+met,cy+p,s,d,-90);armPieza("silla",cx+A/2+d/2-met,cy+p,s,d,90)}
   }
 }
+/* el loft (un solo cuarto para vivir o rentar): dormir al fondo dejando paso al balcón, estar en medio y libre al frente
+   para entrar al baño y a la cocineta; devuelve null si el cuarto no da para acomodarlo así */
+function armLoft(W,H){
+  if(!(H>=W&&H>=5.2&&W>=3))return null;
+  var cama=W>=3.2?"cama":"camas",ancho=cama==="cama"?1.6:1;
+  return{yb:.55,cama:cama,ancho:ancho,largo:cama==="cama"?2:1.9,sy:H-1.85,esc:(1.75+H-2.65)/2,cabeEsc:H-2.65-1.75>=.9};
+}
 /* lo de cada ambiente nuevo */
 function armMueblesMas(R,inf){
   var t=ARM.tipo,ppm=S.ppm,rc=R.rc,W=R.W,H=R.H,cx=rc.x0+W*ppm/2,cy=rc.y0+H*ppm/2,vert=H>=W,o,d,p;
@@ -419,7 +427,28 @@ function armMueblesMas(R,inf){
   if(t==="patio"){armAuto(inf,"tende");armAuto(inf,"pila");armAuto(inf,"jardinera");return true}
   if(t==="vestidor"){armAuto(inf,"arm");armAuto(inf,"arm");armAuto(inf,"espejo");return true}
   if(t==="bodega"){armAuto(inf,"librero","Estante");armAuto(inf,"librero","Estante");return true}
+  if(t==="cocina"&&/cocineta/i.test(inf.r.n||"")&&W>=1.5&&H>=1.9&&!R.ab.some(function(a){return a.lado==="l"||(a.lado==="d"&&a.k!=="v"&&a.from<.85)})){
+    armPieza("ref",rc.x0+.325*ppm+1,rc.y0+.36*ppm,.65*ppm,.65*ppm,-90);
+    armPieza("est",rc.x0+.3*ppm+1,rc.y0+1.05*ppm,.6*ppm,.6*ppm,-90);
+    armPieza("fre",rc.x0+.45*ppm,rc.y0+(H-.275)*ppm-1,.8*ppm,.55*ppm,180);
+    return true;
+  }
   if(t==="local"){armAuto(inf,"mostrador");armAuto(inf,"vitrina");armAuto(inf,"librero","Estante");return true}
+  if(t==="loft"){
+    var q=armLoft(W,H),X=rc.x0,Y=rc.y0,der=rc.x0+W*ppm;
+    if(!q){["cama","mesanoc","arm","sofa2","muetv"].forEach(function(k){armAuto(inf,k)});return true}
+    var P=function(k,x,y,w,h,rot){return armPieza(k,x,y,w*ppm,h*ppm,rot)};
+    P(q.cama,X+q.largo/2*ppm+1,Y+(q.yb+q.ancho/2)*ppm,q.ancho,q.largo,-90);
+    P("mesanoc",X+.2*ppm+1,Y+(q.yb+q.ancho+.25)*ppm,.45,.4,-90);
+    P("arm",der-.3*ppm-1,Y+(q.yb+.6)*ppm,1.2,.6,90);
+    P("sofa2",X+.425*ppm+1,Y+q.sy*ppm,1.4,.85,-90);
+    P("muetv",der-.225*ppm-1,Y+q.sy*ppm,1.6,.45,90);
+    if(W>=3.2)P("mesacen",X+1.5*ppm,Y+q.sy*ppm,1,.55,90);
+    if(q.cabeEsc){P("escr",der-.275*ppm-1,Y+q.esc*ppm,.9,.55,90);P("silla",der-.75*ppm,Y+q.esc*ppm,.45,.5,-90)}
+    P("minisplit",X+.11*ppm+1,Y+(q.yb+q.ancho/2)*ppm,.9,.22,-90);
+    P("planta",X+.3*ppm,Y+.28*ppm,.4,.4,0);
+    return true;
+  }
   return false;
 }
 /* a lo largo de una pared, el punto más cercano a c que no caiga en una puerta o ventana */
@@ -432,7 +461,7 @@ function armLibre(R,lado,c){
   });
   return c;
 }
-function armElec(R){
+function armElec(R,inf){
   var rc=R.rc,ppm=S.ppm,W=R.W,H=R.H;
   function XY(x,y){return[r1(rc.x0+x*ppm),r1(rc.y0+y*ppm)]}
   function wp(side,c){var g=.06;return side==="u"?XY(c,g):side==="d"?XY(c,H-g):side==="l"?XY(g,c):XY(W-g,c)}
@@ -444,6 +473,29 @@ function armElec(R){
     rvEnlaza(add(t3,wp(s1,armLibre(R,s1,v?largo-.15:.15))),[luz]);
     if(dos)rvEnlaza(add(t3,wp(s1,armLibre(R,s1,v?.15:largo-.15))),[luz]);
     if(tp==="pasillo"&&largo>=3)add("t120",wp(s2,armLibre(R,s2,largo/2)));
+    return;
+  }
+  if(tp==="loft"){
+    var q=armLoft(W,H);
+    if(q){
+      /* dos luces (donde se duerme y donde se está) con un interruptor doble en la entrada; aire, televisión y tomas donde se usan */
+      var p1=XY(W/2,q.yb+q.ancho/2),otra=add("luz",XY(W/2,q.sy)),s2=add("sw2",o&&o.lado==="d"?wp(sp.side,sp.c):wp("d",armLibre(R,"d",W*.55)));
+      luz.x=p1[0];luz.y=p1[1];
+      rvEnlaza(s2,[luz,otra]);
+      add("t120",wp("l",armLibre(R,"l",q.yb+q.ancho+.25)));add("ac",wp("l",armLibre(R,"l",q.yb+.15)));
+      add("tv",wp("r",armLibre(R,"r",q.sy-.4)));add("t120",wp("r",armLibre(R,"r",q.sy+.4)));
+      if(q.cabeEsc)add("t120",wp("r",armLibre(R,"r",q.esc)));
+      add("t120",wp("u",armLibre(R,"u",.45)));add("t120",wp("d",armLibre(R,"d",1.35)));add("t120",wp("u",armLibre(R,"u",W-.45)));add("t120",wp("l",armLibre(R,"l",Math.min(H-.6,q.yb+q.ancho+2.5))));
+      return;
+    }
+  }
+  if(tp==="cocina"&&/cocineta/i.test(inf&&inf.r.n||"")){
+    /* la cocineta es la entrada: luz afuera (NEC 210.70 A) si la puerta de verdad da afuera; tomas en el mesón y en la refri */
+    var pu=R.ab.filter(function(a){return a.door&&a.lado==="d"})[0],luces=[luz],g=2*cotaHalf();
+    if(pu&&!ambList().some(function(z){return rmIn(z.poly,rc.x0+(pu.from+pu.w/2)*ppm,rc.y1+g+.3*ppm)}))luces.push(addSym("apl",r1(rc.x0+(pu.from-.15)*ppm),r1(rc.y1+g+.12*ppm)));
+    rvEnlaza(add(luces.length>1?"sw2":"sw",wp(sp.side,sp.c)),luces);
+    add("gfci",wp("l",armLibre(R,"l",.36)));add("gfci",wp("l",armLibre(R,"l",1.55)));add("gfci",wp("r",armLibre(R,"r",H/2)));
+    if(pu)add("tab",wp("r",armLibre(R,"r",.5)));          // cada vivienda con su tablero junto a la entrada
     return;
   }
   if(ARM_AFUERA[tp])rvEnlaza(add("sw",wp("l",armLibre(R,"l",Math.max(.1,H-.25)))),[luz]);
@@ -463,7 +515,7 @@ function armAmueblar(id){
     if(!list.length){if(DIS.kind==="bano")DIS.duch="80";else DIS.cama="ind";list=dbSolve(R)}
     if(!list.length&&DIS.kind==="bano"){DIS.duch="no";list=dbSolve(R)}
     if(list.length)dbPut(R,list[0].p);else sin=" (los muebles no cupieron)";
-  }else if(ARM.tipo!=="otro"){if(!armMueblesMas(R,inf))armMuebles(R);armElec(R)}
+  }else if(ARM.tipo!=="otro"){if(!armMueblesMas(R,inf))armMuebles(R);armElec(R,inf)}
   return sin;
 }
 function armPoner(){
