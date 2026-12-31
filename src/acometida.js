@@ -30,7 +30,7 @@ function acoM(x){return calcDec(x,x<10?1:0)}
 
 /* metros del medidor al tablero: por los ejes, más la diferencia de altura; en otro nivel, el techo por cada piso */
 function acoTramo(m,q,P){
-  var v=m.v.i===q.v.i?Math.abs(m.h-q.h):(P.H+.25)*Math.abs(m.v.i-q.v.i);
+  var v=m.v.i===q.v.i?Math.abs(m.h-q.h):(P.H+.25)*Math.abs(nivPos(m.v.i)-nivPos(q.v.i));
   return Math.abs(m.x-q.x)+Math.abs(m.y-q.y)+v;
 }
 /* out: lo que ya salió de calcCompute (demanda, pastilla principal); pans/orden: los tableros con sus circuitos */

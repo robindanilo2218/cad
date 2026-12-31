@@ -7,6 +7,8 @@ var AC={ver:false,sol:null,i:0,id:null};
 var AC_ORDEN=["fijo","carro","cama","noche","ducha","tina","sanitario","tv","sofa","centro","lateral","meson","refri","freg","estufa","barra","banco","isla",
   "comedor","silla","guarda","lavamanos","lavanderia","escritorio","sillaof","sillon","moto","otro","rincon","colgado","encima","techo","alfombra"];
 function acPaso(){var p=S.par&&+S.par.paso;return p===75||p===90?p:60}
+/* los muebles que se acomodan y se revisan: las bajantes, subidas y demás piezas de agua van en la pared y no cuentan */
+function acObjs(inf){return ambObjs(inf).filter(function(o){return!hidroEs(o.t)})}
 function acRol(o){
   var t=o.t,n=(obName(o)+" "+t).toLowerCase();
   if(t==="gra")return"fijo";
@@ -263,7 +265,7 @@ function acFalta(R,p,lista){
 var AC_LADO={i:"a la izquierda",d:"a la derecha",f:"al frente",a:"atrás"};
 function acCm(m){return obraCm(Math.round(m*100))}
 function acRevisar(inf){
-  var R=acSala(inf),L=ambObjs(inf).map(function(o){return acPieza(o,R)}),av=[],paso=acPaso(),G=acRejilla(R,paso);
+  var R=acSala(inf),L=acObjs(inf).map(function(o){return acPieza(o,R)}),av=[],paso=acPaso(),G=acRejilla(R,paso);
   function add(k,txt,id,id2){av.push({k:k,t:txt,id:id,id2:id2})}
   L.forEach(function(p,i){
     var rs=acRects(p,p.x,p.y,p.rot);
@@ -520,7 +522,7 @@ function acUna(R,piezas,semilla,paso){
 function acPuesta(p,c){var q={},k;for(k in p)q[k]=p[k];q.x=c.x;q.y=c.y;q.rot=c.rot;return q}
 /* varias maneras distintas, de la mejor a la que sigue */
 function acSoluciones(inf){
-  var R=acSala(inf),P=ambObjs(inf).map(function(o){return acPieza(o,R)}),paso=acPaso(),out=[],vistas={},t0=Date.now(),s;
+  var R=acSala(inf),P=acObjs(inf).map(function(o){return acPieza(o,R)}),paso=acPaso(),out=[],vistas={},t0=Date.now(),s;
   for(s=0;s<24&&(s<2||Date.now()-t0<2500);s++){
     var sol=acUna(R,P,s,paso),firma=sol.puestas.filter(function(q){return!/^(silla|encima|alfombra|rincon|banco)$/.test(q.rol)}).map(function(q){return q.o.id+":"+Math.round(q.x*4)+","+Math.round(q.y*4)+","+q.rot}).sort().join("|");
     if(!vistas[firma]){vistas[firma]=1;out.push(sol)}
@@ -540,7 +542,7 @@ function acAplicar(inf,A,i){
   commit();render();
 }
 function acAcomodar(inf,paint){
-  var L=ambObjs(inf);
+  var L=acObjs(inf);
   if(!L.length){toast("Primero agrega los muebles; luego los acomodo");ambAddSheet(inf,paint);return}
   var A=acSoluciones(inf);
   AC.sol=A;AC.i=0;AC.id=inf.r.id;AMBM.sel=null;
@@ -550,7 +552,7 @@ function acAcomodar(inf,paint){
   var sin=A.L[0].sin;
   toast(sin.length?"Acomodado, pero no hay lugar para: "+sin.join(", "):"Acomodado"+(A.L.length>1?" · hay "+A.L.length+" formas":""),"Deshacer",function(){undo();AC.sol=null;render();if(AMB.paint)AMB.paint()});
 }
-function acFirmaDe(inf){return ambObjs(inf).map(function(o){return o.id+":"+Math.round(o.x)+","+Math.round(o.y)+","+(o.rot||0)}).sort().join("|")}
+function acFirmaDe(inf){return acObjs(inf).map(function(o){return o.id+":"+Math.round(o.x)+","+Math.round(o.y)+","+(o.rot||0)}).sort().join("|")}
 function acOtra(inf,paint){
   if(!AC.sol||AC.id!==inf.r.id||AC.sol.L.length<2)return;
   AC.i=(AC.i+1)%AC.sol.L.length;
@@ -559,7 +561,7 @@ function acOtra(inf,paint){
 
 /* ---------- guía corta por tipo de cuarto ---------- */
 function acGuia(inf){
-  var n=mpNorm(inf.r.n||""),hay=ambObjs(inf).map(acRol),es=function(r){return hay.indexOf(r)>=0};
+  var n=mpNorm(inf.r.n||""),hay=acObjs(inf).map(acRol),es=function(r){return hay.indexOf(r)>=0};
   if(es("cama")||/dorm|habita|recamara|alcoba|cuarto$/.test(n))return["Cabecera contra una pared, de preferencia frente a la puerta y sin ventana detrás","60 cm libres a cada lado y al pie (la cama sencilla puede ir contra la pared)","Closet en una pared lateral, con 60 a 90 cm para abrirlo","Mesas de noche junto a la cabecera"];
   if(es("sanitario")||es("ducha")||/bano|sanitario|wc|aseo/.test(n))return["Inodoro: 38 cm del centro a cada lado y 53 a 60 cm libres al frente; que no sea lo primero que se ve","Ducha o tina al fondo, lejos de la puerta","Lavamanos cerca de la puerta, con 60 cm al frente"];
   if(es("estufa")||es("refri")||es("freg")||/cocina/.test(n))return["Triángulo de trabajo refri, fregadero y estufa: entre 4 y 8 m en total","Fregadero de preferencia bajo la ventana","La estufa lejos del refri y de la ventana, con mesón a los lados","90 a 120 cm libres frente a los gabinetes"];

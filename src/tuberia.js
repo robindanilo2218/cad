@@ -252,6 +252,7 @@ function pipeStats(){
       }else if(cl.length>=3)row(k,dmax).tee+=cl.length-2;
     }
   });
+  nivSubidas().forEach(function(g){if(g.m>0){var T=NIV_T[g.t],r=row(T.k,T.d);r.m+=g.m;r.sub=(r.sub||0)+g.m}});     // lo que sube o baja entre pisos
   ord.sort(function(a,b){
     var ia=0,ib=0;PIPE_K.forEach(function(q,i){if(q.k===a.k)ia=i;if(q.k===b.k)ib=i});
     return ia-ib||a.d-b.d;
@@ -263,7 +264,7 @@ function pipeListRows(){
   var st=pipeStats(),out=[],pm=S.par&&S.par.mar>=0?S.par.mar:10,mar=1+pm/100;
   st.forEach(function(r){
     var P=pipeKind(r.k),dt=pipeDiaTxt(r.d),kn=" ("+P.lw+")";
-    if(r.m>0.005)out.push({k:"tubo-"+r.k+"-"+r.d,q:"~"+Math.max(1,Math.ceil(r.m*mar/6-1e-9)),d:"Tubo "+P.mat+" "+dt+" x 6 m"+kn,r:"~"+(Math.round(r.m*10)/10)+" m de recorrido + "+pm+" %"});
+    if(r.m>0.005)out.push({k:"tubo-"+r.k+"-"+r.d,q:"~"+Math.max(1,Math.ceil(r.m*mar/6-1e-9)),d:"Tubo "+P.mat+" "+dt+" x 6 m"+kn,r:"~"+(Math.round(r.m*10)/10)+" m de recorrido"+(r.sub?" ("+(Math.round(r.sub*10)/10)+" m entre pisos)":"")+" + "+pm+" %"});
     if(r.c90)out.push({k:"cod90-"+r.k+"-"+r.d,q:String(r.c90),d:"Codo 90° "+P.mat+" "+dt+kn,r:""});
     if(r.c45)out.push({k:"cod45-"+r.k+"-"+r.d,q:String(r.c45),d:"Codo 45° "+P.mat+" "+dt+kn,r:""});
     if(r.tee)out.push({k:"tee-"+r.k+"-"+r.d,q:String(r.tee),d:"Tee "+P.mat+" "+dt+kn,r:""});
@@ -273,7 +274,7 @@ function pipeListRows(){
 function pipeText(){
   var st=pipeStats(),L=["Tubería de agua y drenaje"];
   st.forEach(function(r){
-    var P=pipeKind(r.k),t=P.n+" "+pipeDiaTxt(r.d)+": "+(Math.round(r.m*10)/10)+" m ("+r.n+(r.n===1?" tramo":" tramos")+")";
+    var P=pipeKind(r.k),t=P.n+" "+pipeDiaTxt(r.d)+": "+(Math.round(r.m*10)/10)+" m ("+r.n+(r.n===1?" tramo":" tramos")+(r.sub?", "+(Math.round(r.sub*10)/10)+" m entre pisos":"")+")";
     var f=[];if(r.c90)f.push(r.c90+(r.c90===1?" codo 90°":" codos 90°"));if(r.c45)f.push(r.c45+(r.c45===1?" codo 45°":" codos 45°"));if(r.tee)f.push(r.tee+(r.tee===1?" tee":" tees"));
     L.push("• "+t+(f.length?" · "+f.join(", "):""));
   });
@@ -290,6 +291,7 @@ function openPipes(){
       var P=pipeKind(r.k),f=[];
       if(r.c90)f.push(r.c90+(r.c90===1?" codo 90°":" codos 90°"));if(r.c45)f.push(r.c45+(r.c45===1?" codo 45°":" codos 45°"));if(r.tee)f.push(r.tee+(r.tee===1?" tee":" tees"));
       var dot=h("span",{class:"cdot",text:(P.k==="af"?"Agua fría":P.s)+" "+pipeDiaTxt(r.d)});dot.style.setProperty("--dc",P.c);
+      if(r.sub)f.push((Math.round(r.sub*10)/10)+" m entre pisos");
       kids.push(h("div",{class:"ptr"},[dot,h("b",{text:(Math.round(r.m*10)/10)+" m"}),f.length?h("small",{text:f.join(" · ")}):null]));
     });
     kids.push(h("p",{class:"fine",text:"También salen en la lista de materiales, en «Tubería de agua y drenaje»."}));

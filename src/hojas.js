@@ -287,6 +287,7 @@ function hojaTipoKids(close){
     var libre=1,usados={};hojaViews().forEach(function(v){usados[v.n]=1});while(usados["Nivel "+libre])libre++;
     out.push(h("div",{class:"acts l"},[mkBtn("Llamarla «Nivel "+libre+"»","mini",function(){renameHoja("Nivel "+libre);vuelve()})]));
   }
+  if(nivViews().length>1)out.push(h("div",{class:"acts l"},[mkBtn("Entre niveles: luz, agua y drenaje","",function(){openNiveles()},"Cómo se unen los pisos, qué falta y cuántos metros suben")]));
   var cs=rmInfos().filter(function(q){return q.ok&&!q.dup});
   if(cs.length){
     out.push(h("p",{class:"fine",text:"Hoja de detalle de un cuarto de este nivel (se arma sola):"}));

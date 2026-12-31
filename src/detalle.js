@@ -158,7 +158,7 @@ function detDatos(inf){
   if(ord.length)ord.forEach(function(k){ln_(nm[k]?cnt[k]+" "+nm[k][cnt[k]===1?0:1]:cnt[k]+" · "+(SYMX[k]?SYMX[k].n:k))});else ln_("Sin luces ni tomas puestas",{op:.6});
   /* agua y drenaje */
   var ag=[],tubo={};
-  (S.objs||[]).forEach(function(o){if(DET_AGUA[o.t]&&dentro(o.x,o.y))ag.push(DET_AGUA[o.t])});
+  (S.objs||[]).forEach(function(o){if(!dentro(o.x,o.y))return;if(DET_AGUA[o.t])ag.push(DET_AGUA[o.t]);else if(hidroEs(o.t))ag.push(obName(o))});
   S.syms.forEach(function(s){if(s.on!==0&&hidroEs(s.t)&&dentro(s.x,s.y))ag.push(SYMX[s.t]?SYMX[s.t].n:s.t)});
   (S.pipes||[]).forEach(function(p){
     if(!dentro((p.x1+p.x2)/2,(p.y1+p.y2)/2))return;
@@ -170,7 +170,7 @@ function detDatos(inf){
     Object.keys(tubo).forEach(function(k){ln_("Tubo "+k+": "+lenTextM(tubo[k]))});
   }
   /* muebles */
-  var mu=(S.objs||[]).filter(function(o){return dentro(o.x,o.y)}).map(function(o){return obName(o)});
+  var mu=(S.objs||[]).filter(function(o){return dentro(o.x,o.y)&&!hidroEs(o.t)}).map(function(o){return obName(o)});
   if(mu.length){tit("Muebles");ln_(detCuenta(mu).join(", "))}
   return out;
 }

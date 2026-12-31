@@ -520,6 +520,18 @@ La app no usa ninguna IA ni API: el archivo lo llevas y lo traes tú.
 
 ---
 
+## Entre niveles: luz, agua y drenaje
+
+- Se abre desde la hoja abierta (▾) › «Entre niveles», o buscando «niveles»
+- Dibuja los pisos con lo que sube o baja: la luz desde el tablero, agua fría y caliente, aguas negras, pluvial y ventilación
+- La luz sube sola: un piso sin tablero se alimenta del tablero de otro, y el tubo ya va contado
+- Agua y drenaje van con «Subida» y «Bajante» (en «Agua y drenaje»): es la misma si está en el mismo lugar en dos niveles
+- Avisa lo que falta (por ejemplo, un baño arriba sin bajante) y «Ponerla» la pone en cada piso, junto al mueble
+- De piso a piso se cuenta el alto del techo más 0.25 m de losa; esos metros salen en la lista de tubería
+- La primera hoja es el piso de abajo; las hojas de detalle no cuentan como piso
+
+---
+
 ## Terreno (linderos)
 
 - Menú ⋯ › «Terreno (linderos)…» (o Obra civil › Terreno en la barra mínima): escribes el frente y el fondo y se crea el terreno, centrado en lo que ya dibujaste

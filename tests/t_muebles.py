@@ -19,7 +19,7 @@ with sync_playwright() as p:
     piezas = pg.eval_on_selector_all('#dlg button[data-obj]:not([data-obj^="h-"]):not([data-obj^="x-"])', 'els=>els.map(x=>x.dataset.obj)')
     siempre = 'gra ref est fre gab inod lava duch tina lav sec pila cama camas arm mesa sofa escr banca mue'.split()
     ok('hay un botón por cada pieza: las 20 de siempre y el catálogo grande, sin repetidas', len(piezas) >= 140 and len(piezas) == len(set(piezas)) and all(x in piezas for x in siempre), len(piezas))
-    ok('y además los 16 símbolos de agua y drenaje', pg.locator('#dlg button[data-obj^="h-"]').count() == 16, pg.locator('#dlg button[data-obj^="h-"]').count())
+    ok('y además los 18 símbolos de agua y drenaje', pg.locator('#dlg button[data-obj^="h-"]').count() == 18, pg.locator('#dlg button[data-obj^="h-"]').count())
     ok('cada botón trae su dibujito', pg.eval_on_selector_all('#dlg button[data-obj]', 'els=>els.filter(b=>!b.querySelector("svg polygon,svg line,svg polyline,svg path,svg ellipse,svg circle")).map(b=>b.dataset.obj)') == [])
     e.shot('muebles_paleta')
     pg.locator('#dlg button[data-obj="gra"]').click(); pg.wait_for_timeout(250)

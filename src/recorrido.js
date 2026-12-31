@@ -304,7 +304,7 @@ function recFinish(R,P,u,byN){
   });
   var drops=u.drops,nd=u.nd,dm=u.dm,porPiso=P.piso&&kind!=="luz";
   var hpn=pn.hh!=null?pn.hh:P.hp,pd=porPiso?hpn:Math.max(0,(pn.ch!=null?pn.ch:P.H)-hpn);      // la bajada del tablero (su altura puede ser la suya)
-  var rz=root.remote?Math.abs(pn.h-h)*(P.H+.25):0;
+  var rz=root.remote?Math.abs(nivPos(pn.h)-nivPos(h))*(P.H+.25):0;
   /* la bajada del tablero la usan los tubos que arrancan del tablero por el techo; si todos los de este circuito son de otro (van juntos), la bajada también es de ese */
   var conRaiz=false,propRaiz=false,propTecho=false;
   u.edges.forEach(function(e){
@@ -466,7 +466,7 @@ var _rec={sig:"",res:null};
 function recSig(){
   var a=[JSON.stringify(S.par||0),JSON.stringify(S.links||0),JSON.stringify(S.cc||0),JSON.stringify(S.cq||0),JSON.stringify(S.tr||0)];
   hojaViews().forEach(function(v){
-    a.push(v.id+"|"+v.ppm);
+    a.push(v.id+"|"+v.ppm+(hojaEsDet(v.i)?"d":""));
     v.syms.forEach(function(s){a.push(s.id+","+s.t+","+s.x+","+s.y+","+(s.on===0?0:1)+","+(typeof s.ah==="number"?s.ah:"")+(s.rg?","+s.rg:"")+(s.mh||s.mf||s.mv||s.mc||s.mi||s.gr||s.gd?","+(s.mh||"")+(s.mf||"")+(s.mv||"")+(s.mc||"")+","+(s.mi||"")+(s.gr?"g":"")+(s.gd||""):""))});
     if((v.rooms||[]).some(rmRoofOn))a.push("techo"+mosGen);        // con techo inclinado, cualquier cambio (paredes, cuartos) puede mover el alto de una pieza
   });

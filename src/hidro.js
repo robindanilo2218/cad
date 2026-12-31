@@ -21,6 +21,8 @@ var HID=[
     {t:"texto",x:-.1,y:.28,s:"FOSA",tam:.2}]},
   {id:"h-pozo",nombre:"Pozo de absorción",ancho:1.6,fondo:1.6,alto:5,base:"none",formas:[
     {t:"elipse",cx:0,cy:0,rx:.5,ry:.5,d:1},{t:"elipse",cx:0,cy:0,rx:.3,ry:.3,d:1},{t:"texto",x:0,y:0,s:"PA",tam:.2}]},
+  {id:"h-subida-fria",nombre:"Subida de agua fría",ancho:.14,fondo:.14,alto:3,base:"oval",formas:[{t:"texto",x:0,y:0,s:"AF",tam:.42}]},
+  {id:"h-subida-caliente",nombre:"Subida de agua caliente",ancho:.14,fondo:.14,alto:3,base:"oval",formas:[{t:"texto",x:0,y:0,s:"AC",tam:.42}]},
   {id:"h-bajante-pluvial",nombre:"Bajante pluvial",ancho:.1,fondo:.1,alto:3,base:"oval",formas:[
     {t:"elipse",cx:0,cy:0,rx:.22,ry:.22}]},
   {id:"h-bajante-negras",nombre:"Bajante de aguas negras",ancho:.1,fondo:.1,alto:3,base:"oval",formas:[
