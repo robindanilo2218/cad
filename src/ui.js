@@ -633,6 +633,7 @@ function onUp(){
 function tapTool(p){
   var o;
   if(String(TOOL).indexOf("o:")===0){objAdd(TOOL.slice(2),p);return}
+  if(TOOL==="qc"){qcOpen(p);return}
   if(SYMX[TOOL]){
     sel=null;o=addSym(TOOL,snapTo(p.x,5),snapTo(p.y,5));commit();lgFreshSym(o);
     toast(computeRefs()[o.id]+" agregado","Deshacer",undo);return;
@@ -834,7 +835,8 @@ function moveSelBy(d,u){
   var o=selObj();if(!o||!moveOk(sel.kind,o,d))return false;
   var v=dirVec(d),dx=v[0]*u,dy=v[1]*u,k=sel.kind;
   if(k==="sym"||k==="txt"||k==="obj"){o.x=r1(o.x+dx);o.y=r1(o.y+dy)}
-  else if(k==="dim"){o.x1=r1(o.x1+dx);o.y1=r1(o.y1+dy);o.x2=r1(o.x2+dx);o.y2=r1(o.y2+dy)}
+  else if(k==="dim"||k==="pipe"){o.x1=r1(o.x1+dx);o.y1=r1(o.y1+dy);o.x2=r1(o.x2+dx);o.y2=r1(o.y2+dy)}
+  else if(k==="ter"){o.pts=o.pts.map(function(q){return[terrR(q[0]+dx),terrR(q[1]+dy)]})}
   else if(k==="win"){var q=winVals(o);setWinVals(o,q.from+(q.horiz?dx:dy),q.len)}
   else if(k==="wall"){
     var g=wallGeom(o),a=dx*g.nx+dy*g.ny;
@@ -847,6 +849,14 @@ function nudge(d){
   var cm=parseCm(adjAmt);
   if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
   if(moveSelBy(d,cm*S.ppm/100)===false)toast("No se puede mover más en esa dirección");
+}
+/* flechas del teclado, en lo elegido: un paso es 1 cm (1 pulgada si el plano va en pies); con Ctrl, Cmd o Mayús son 10 pasos */
+function kbPaso(){return unSmall()==="in"?2.54:1}
+function kbCm(e){return kbPaso()*(e.ctrlKey||e.metaKey||e.shiftKey?10:1)}
+function kbMover(d,cm){
+  var u=cm*S.ppm/100,v;
+  if(ms){v=dirVec(d);msApply(msSnapshot(),v[0]*u,v[1]*u);if(commit())ensureVisible();return}
+  if(moveSelBy(d,u)===false)toast(sel.kind==="wall"?"Esa pared solo se mueve de lado a lado de su línea":(sel.kind==="win"?"Las puertas y ventanas se mueven a lo largo de su pared":"No se puede mover más en esa dirección"));
 }
 function setSelRot(deg){
   var o=selObj();if(!o||(sel.kind!=="sym"&&sel.kind!=="txt"&&sel.kind!=="obj"))return;
@@ -1098,6 +1108,7 @@ function openMenu(){
   item("Compartir…",function(){openCompartir()});
   item("Cotización…",function(){openCotizar()});
   item("Vista previa e imprimir…",function(){openVista()});
+  item("PDF completo (todo)…",function(){openPdfTodo()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
   else m.appendChild(h("div",{class:"st",text:"Para el PDF, pídeselo a Claude en el chat y te lo manda."}));
   item("Medidas para dibujar (CAD)",function(){listMode="meas";showTab("list")});
@@ -1178,7 +1189,7 @@ function openHelp(){
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir» (es la misma ventana que «Mis planos») tiene cada cosa en su apartado: «Abierto ahora» (en verde, con su nombre), «Nuevo desde cero» (en blanco o con el ejemplo), «Guardados en este navegador», «Desde un archivo (.json)» y «Versiones guardadas». Un plano nuevo o de archivo se abre aparte y el que tenías queda guardado; abrir una versión sí reemplaza el abierto."),
-    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece y Mayús + U (o Mayús + E) los que no llevan despiece, como cama, sofá, closet o refri (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido; Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» (o en ⋯ › «Teclas del ordenador…») ves todas, y al dejar el cursor sobre un botón sale una burbuja con su tecla."),
+    li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece y Mayús + U (o Mayús + E) los que no llevan despiece, como cama, sofá, closet o refri (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido un paso (con Ctrl, diez); Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» (o en ⋯ › «Teclas del ordenador…») ves todas, y al dejar el cursor sobre un botón sale una burbuja con su tecla."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
     li("Muebles con despiece: ","en la categoría Muebles, «Con despiece» enseña cada mueble (de fábrica o tuyo) con sus piezas, materiales y herrajes antes de ponerlo; desde ahí lo pones, lo clonas o lo editas. Arriba hay un buscador: escribes una palabra (cama, closet, cajones, bisagras…) y salen solo los muebles que la llevan en el nombre, el grupo o las piezas; no importan los acentos ni las mayúsculas, y «cajones» vale igual que «cajón» y «2» que «dos». En el ordenador, la tecla U o E abre esta pantalla con el cursor ya en el buscador: ↑ ↓ te mueven por lo que salió, Enter pone el elegido en el plano y Esc borra lo escrito (otro Esc cierra). Mayús + U (o Mayús + E) abre lo mismo para los muebles sin despiece: cama, sofá, closet, refri, estufa, inodoro, gradas… Los que van en el piso traen su zócalo (con su alto, que se cambia), y cada herraje (tornillos, bisagras, correderas) lleva su precio y su tienda. En un mueble ya puesto, «Clonar y editar» hace una copia para esta pieza y la abre en el diseñador, sin tocar el original. «Diseñar» abre el diseñador en blanco."),
@@ -1336,11 +1347,9 @@ function bindKeys(){
     if(mod&&e.key.toLowerCase()==="y"){e.preventDefault();redo();return}
     if(e.key==="Delete"||e.key==="Backspace"){if(sel){e.preventDefault();deleteSel()}else if(ms){e.preventDefault();msDelete()}return}
     if(e.key==="Escape"){selectObj(null);setTool("select");closeMenu();return}
-    var o=selObj(),st=e.shiftKey?25:5;
-    if(o&&(sel.kind==="sym"||sel.kind==="txt")&&e.key.indexOf("Arrow")===0){
-      e.preventDefault();
-      if(e.key==="ArrowLeft")o.x-=st;if(e.key==="ArrowRight")o.x+=st;if(e.key==="ArrowUp")o.y-=st;if(e.key==="ArrowDown")o.y+=st;
-      commit();
+    var o=selObj(),dir={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d"}[e.key];
+    if(dir&&!e.altKey&&(ms||(o&&/^(sym|txt|obj|dim|win|wall|pipe|ter)$/.test(sel.kind)))&&!($("dlg")&&!$("dlg").hidden)){
+      e.preventDefault();kbMover(dir,kbCm(e));
     }
   });
 }

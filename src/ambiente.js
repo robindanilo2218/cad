@@ -114,6 +114,7 @@ function ambPlanta(c,inf,paint){
   var nm=(inf.r.n||"").toLowerCase(),dorm=/dorm|cuarto|habita|rec[aá]mara/.test(nm);
   c.appendChild(h("div",{class:"sdrow"},[
     mkBtn("+ Agregar muebles","mini on",function(){ambAddSheet(inf,paint)},"Poner muebles en este ambiente"),
+    mkBtn("¿Qué cabe aquí?","mini",function(){var r=ambRoom(inf.r.id);sdClose();if(r)ambCentrar(inf);qcArm()},"Tocar un hueco del plano y ver qué muebles caben, ya a la medida"),
     mkBtn("+ Pared interna","mini",function(){ambParedSheet(inf,paint)},"Dividir el ambiente con una pared o un divisor"),
     mkBtn("Editar o mover","mini",function(){armOpen({edit:inf.r.id})},"Cambiar sus medidas, puertas y ventanas, o ponerlo arriba, abajo o a un lado de otro ambiente"),
     grDeCuarto(inf)||/grada|escalera/.test(nm)?mkBtn("Gradas y vano","mini on grabrir",function(){var q=grDeCuarto(inf);if(q)grOpen(q.id,q.i,q.dest);else toast("Ponle primero las gradas a este ambiente (+ Agregar muebles)")},"Escalones, vano que hay que dejar arriba y lo que se le suma al clóset"):null,

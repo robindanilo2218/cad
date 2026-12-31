@@ -29,7 +29,7 @@ function dzpFit(s,maxW,maxH,cap,hand){
 }
 
 /* ---------- las hojas ---------- */
-function dzpBuild(G,title){
+function dzpBuild(G,title,maxLam){
   var P=[],lp=null,y=0,W=730,tit=dzpTit(title);
   function nueva(){lp={w:850,h:1100,t:"lista",its:[],first:P.length===0};P.push(lp);y=DZP_TOP}
   function ensure(n){if(!lp||y+n>DZP_LIM)nueva()}
@@ -95,7 +95,7 @@ function dzpBuild(G,title){
   var nl=0;
   G.groups.forEach(function(g){
     if(!g.pack||!g.pack.n)return;
-    g.pack.sheets.forEach(function(s,si){if(nl++<DZP_MAXLAM)P.push({w:1100,h:850,t:"lam",g:g,si:si})});
+    g.pack.sheets.forEach(function(s,si){if(nl++<(maxLam||DZP_MAXLAM))P.push({w:1100,h:850,t:"lam",g:g,si:si})});
   });
   /* los muebles dibujados (armado con sus vistas y las piezas con medidas y tornillos) van antes de las listas */
   if(G.mue&&G.mue.length)P=dzvPaginas(G.mue).concat(P);

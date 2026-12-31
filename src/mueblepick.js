@@ -11,13 +11,14 @@ var MPK={sel:"",col:"all",q:"",tpl:{},made:{},cnt:{},txt:{}};   // lo elegido ("
 function mpRes(d){return dzRun(d.despiece,Math.round(d.ancho*10000)/10,Math.round(d.fondo*10000)/10,Math.round((d.alto||0)*10000)/10,null)}
 function mpCount(d){
   if(!d||!d.despiece)return 0;
-  var n=0;mpRes(d).rows.forEach(function(r){n+=r.q});return n;
+  var n=0;mpRes(d).rows.forEach(function(r){if(!r.dib)n+=r.q});return n;
 }
 function mpMini(d){
   var box=h("div",{class:"dzm"});
   if(!d||!d.despiece){box.appendChild(h("p",{class:"fine",text:"Este símbolo no tiene despiece."}));return box}
   var res=mpRes(d),by={},ord=[],tot=0;
   res.rows.forEach(function(r){
+    if(r.dib)return;
     var k=r.m+"|"+r.e;
     if(!by[k]){by[k]={t:(r.mt&&r.mt.n?r.mt.n:"Sin material")+(r.e?" · "+dzFmt(r.e)+" "+dzUnit():""),rows:[]};ord.push(k)}
     by[k].rows.push(r);tot+=r.q;

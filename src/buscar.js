@@ -25,6 +25,7 @@ function bqItems(){
   a("Lista de materiales","materiales cantidades comprar ferreteria metros de cable tubo cajas",lista("mat"));
   a("Guardar y abrir","archivo respaldo copia json descargar cargar subir exportar",function(){openArchivo()});
   a("Vista previa e imprimir","imprimir papel pdf hoja impresora",function(){openVista()});
+  a("PDF completo (todo el proyecto)","pdf imprimir todo todas las hojas documento completo casa muebles paredes juego de planos",function(){openPdfTodo()});
   if(DL||!dlAsked)a("Guardar PDF (plano y lista)","pdf descargar documento",function(){exportPDF()});
   a("Cargas, circuitos y acometida","flipon breaker pastilla calibre cable awg amperios carga caida de tension transformador acometida tablero watts voltios circuito",lista("car"));
   a("Precios de materiales","precio ferreteria tienda proveedor elegir novex epa cemaco celasa catalogo cotizar cuanto cuestan",lista("prec"));
@@ -61,6 +62,7 @@ function bqItems(){
   a("Foto de fondo para calcar","imagen foto calcar plano viejo escanear",function(){openFondo()});
   a("Grupos","agrupar desagrupar",function(){openGrupos()});
   a("Ver una pared de frente","alzado elevacion altura frente pared por dentro",plano(function(){alzFromSel()}));
+  a("¿Qué cabe aquí?","mueble hueco espacio sugerir cabe rincon loft cama alta acomodar",function(){qcArm()});
   a("Muebles con despiece (carpintería)","carpinteria madera cortes melamina closet gabinetes cajones",function(){mpOpen()});
   a("Despiece de los muebles del plano","cortes plancha lamina optimizar aserradero",function(){sdOpenPlanDz()});
   a("Materiales de carpintería y precios","madera melamina herrajes bisagra corredera",function(){matOpen()});

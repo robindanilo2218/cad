@@ -5,6 +5,7 @@
   python3 build.py --artifact  ->  out/artifact.html: la misma página sin manifest ni service worker,
                                    para pegarla como artefacto dentro de Claude
 """
+import re
 import base64, hashlib, json, pathlib, sys
 
 root = pathlib.Path(__file__).resolve().parent
@@ -14,8 +15,8 @@ pat = (root / 'fonts' / 'patrick-hand-latin-400-normal.woff2').read_bytes()
 cav = (root / 'fonts' / 'caveat-latin-700-normal.woff2').read_bytes()
 
 # el orden importa: cada archivo usa lo que definen los anteriores
-ORDEN = ['core.js', 'model.js', 'unidades.js', 'draw.js', 'aberturas.js', 'cuartos.js', 'muebles.js', 'muebcat.js', 'simbolos.js', 'hidro.js', 'exterior.js', 'materiales.js', 'despiece.js', 'plantillas.js', 'vistas.js', 'modulos.js', 'disenador.js', 'lienzo.js', 'dzvista.js', 'paleta.js', 'matui.js', 'catalogos.js', 'dzpdf.js', 'guia.js', 'list.js', 'ui.js', 'symx.js', 'export.js', 'versions.js', 'layers.js', 'capasy.js', 'entrehojas.js', 'tuberia.js',
-         'groups.js', 'pared.js', 'measures.js', 'machotes.js', 'hojas.js', 'mosaico.js','recorrido.js', 'tubos.js', 'ducto.js', 'ordenar.js', 'rcoord.js', 'unifilar.js', 'facil.js', 'iaarchivo.js', 'proveedores.js', 'precios.js', 'cajetin.js', 'compartir.js', 'circuitos.js', 'calculos.js','acometida.js', 'motores.js', 'cajas.js', 'fondo.js', 'angulo.js', 'angfijo.js', 'eje.js', 'tamano.js', 'flecha.js', 'senala.js', 'escala.js', 'cuadricula.js', 'alturas.js', 'iman.js', 'muebiman.js', 'lupa.js', 'pantalla.js', 'dock.js', 'atajos.js', 'tarjeta.js', 'mueblepick.js', 'objpick.js', 'vista.js', 'archivo.js', 'atras.js', 'teclas.js', 'largo.js', 'ejemplo.js', 'pestanas.js', 'terreno.js', 'cabe.js', 'alzado.js', 'alzmueble.js', 'alzmover.js', 'ambiente.js', 'ambmue.js', 'ambpared.js', 'distrib.js', 'armar.js', 'editamb.js', 'calzar.js', 'gradas.js', 'lista.js', 'corte.js', 'minimapa.js','acomodar.js','detalle.js','niveles.js', 'techo.js', 'obra.js', 'copia.js', 'revisar.js', 'enderezar.js', 'cotizar.js', 'fabrica.js', 'buscar.js', 'boot.js']
+ORDEN = ['core.js', 'model.js', 'unidades.js', 'draw.js', 'aberturas.js', 'cuartos.js', 'muebles.js', 'muebcat.js', 'simbolos.js', 'hidro.js', 'exterior.js', 'materiales.js', 'despiece.js', 'plantillas.js', 'vistas.js', 'modulos.js', 'camaalta.js', 'disenador.js', 'lienzo.js', 'dzvista.js', 'paleta.js', 'matui.js', 'catalogos.js', 'dzpdf.js', 'guia.js', 'list.js', 'ui.js', 'symx.js', 'export.js', 'versions.js', 'layers.js', 'capasy.js', 'entrehojas.js', 'tuberia.js',
+         'groups.js', 'pared.js', 'measures.js', 'machotes.js', 'hojas.js', 'mosaico.js','recorrido.js', 'tubos.js', 'ducto.js', 'ordenar.js', 'rcoord.js', 'unifilar.js', 'facil.js', 'iaarchivo.js', 'proveedores.js', 'precios.js', 'cajetin.js', 'compartir.js', 'circuitos.js', 'calculos.js','acometida.js', 'motores.js', 'cajas.js', 'fondo.js', 'angulo.js', 'angfijo.js', 'eje.js', 'tamano.js', 'flecha.js', 'senala.js', 'escala.js', 'cuadricula.js', 'alturas.js', 'iman.js', 'muebiman.js', 'lupa.js', 'pantalla.js', 'dock.js', 'atajos.js', 'tarjeta.js', 'mueblepick.js', 'objpick.js', 'vista.js', 'archivo.js', 'atras.js', 'teclas.js', 'largo.js', 'ejemplo.js', 'pestanas.js', 'terreno.js', 'cabe.js', 'alzado.js', 'alzmueble.js', 'alzmover.js', 'ambiente.js', 'ambmue.js', 'ambpared.js', 'distrib.js', 'armar.js', 'editamb.js', 'calzar.js', 'gradas.js', 'lista.js', 'corte.js', 'minimapa.js','acomodar.js','detalle.js','niveles.js', 'techo.js', 'obra.js', 'copia.js', 'revisar.js', 'enderezar.js', 'cotizar.js', 'fabrica.js', 'buscar.js', 'cabeaqui.js', 'pdftodo.js', 'boot.js']
 
 def proveedores():
     """De cada catálogo de tienda, lo marcado con «para»: por fila de la Lista, lo más barato de cada tienda."""
@@ -44,6 +45,15 @@ pwa_body = '' if ARTIFACT else (src / 'pwa-body.html').read_text(encoding='utf-8
 head = (src / 'head.html').read_text(encoding='utf-8')
 head = head.replace('@@PATRICK@@', base64.b64encode(pat).decode()).replace('@@CAVEAT@@', base64.b64encode(cav).decode())
 head = head.replace('@@PWA_HEAD@@', pwa_head)
+# Todos los módulos comparten un mismo espacio de nombres: dos «var» o «function» con el mismo nombre se pisan sin avisar
+# (así «¿Qué cabe aquí?» llegó a romper la Cotización). Si pasa, no se arma.
+_vistos = {}
+for _n in ORDEN:
+    for _m in re.finditer(r'^(?:var|function) +([A-Za-z_$][\w$]*)', (src / _n).read_text(encoding='utf-8'), re.M):
+        _vistos.setdefault(_m.group(1), []).append(_n)
+_dobles = {k: v for k, v in _vistos.items() if len(v) > 1}
+if _dobles:
+    raise SystemExit('Nombres repetidos entre módulos: ' + '; '.join(k + ' en ' + ', '.join(v) for k, v in _dobles.items()))
 js = ''.join((src / n).read_text(encoding='utf-8') + '\n' for n in ORDEN)
 js = js.replace('@@PROVEEDORES@@', proveedores().replace('</', '<\\/'))
 tail = (src / 'tail.html').read_text(encoding='utf-8').replace('@@PWA_BODY@@', pwa_body)

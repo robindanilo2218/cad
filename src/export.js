@@ -24,7 +24,7 @@ function withSize(sz,fn){
 function sheetFor(i,pages,nH,src){
   if(nH==null)nH=hojaCount();
   function go(){
-    var w=PW,hh=PH,k=Math.min(2,EXP_MAX/Math.max(w,hh));
+    var w=PW,hh=PH,k=Math.min(src&&src.k||2,EXP_MAX/Math.max(w,hh));
     var svg=document.createElementNS(NS,"svg"),texts;
     svg.setAttribute("xmlns",NS);svg.setAttribute("viewBox","0 0 "+w+" "+hh);
     svg.setAttribute("width",Math.round(w*k));svg.setAttribute("height",Math.round(hh*k));
@@ -32,7 +32,7 @@ function sheetFor(i,pages,nH,src){
     TXSINK=[];
     try{if(src)src.draw(i,g);else if(i<nH)drawPlan(g);else drawListSheet(g,i-nH,pages)}
     finally{texts=TXSINK;TXSINK=null}
-    return{svg:new XMLSerializer().serializeToString(svg),texts:texts,w:w,h:hh,k:k,imgs:src&&src.imgs?src.imgs(i):null};
+    return{svg:new XMLSerializer().serializeToString(svg),texts:texts,w:w,h:hh,k:k,imgs:src&&src.imgs?src.imgs(i):null,q:src&&src.q};
   }
   return src?withSize(src.size(i),go):withPage(i,nH,go);
 }
@@ -58,8 +58,9 @@ function rasterSheet(sh){
         });
         c.toBlob(function(b){
           if(!b){rej(new Error("jpeg"));return}
+          c.width=c.height=0;      // suelta la memoria del lienzo: en el teléfono, cientos de hojas la agotan
           b.arrayBuffer().then(function(ab){res({jpeg:new Uint8Array(ab),pxw:EW,pxh:EH,w:sh.w,h:sh.h,texts:sh.texts})},rej);
-        },"image/jpeg",.92);
+        },"image/jpeg",sh.q||.92);
       }catch(err){rej(err)}
     };
     img.onerror=function(){rej(new Error("svg"))};

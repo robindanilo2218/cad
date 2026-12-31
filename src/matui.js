@@ -277,7 +277,7 @@ function dzMatsSec(o,ud,res,redraw){
   d.appendChild(h("summary",{text:"Materiales de este mueble"}));
   if(DZ_OPEN.mi)d.setAttribute("open","");
   d.addEventListener("toggle",function(){DZ_OPEN.mi=d.open});
-  res.rows.forEach(function(r){var k=r.m||"";if(k&&!roles[k]){roles[k]=r;order.push(k)}});
+  res.rows.forEach(function(r){var k=r.m||"";if(k&&!r.dib&&!roles[k]){roles[k]=r;order.push(k)}});
   if(!order.length)box.appendChild(h("p",{class:"fine",text:"Este mueble no tiene materiales en su despiece."}));
   order.forEach(function(k){
     var r=roles[k],mt=r.mt,ov=!!(o.mm&&o.mm[k]),row=h("div",{class:"mtrole"}),m=h("span",{class:"mtm"}),rn=res.mats[k],bp=matRoleParam(dz,k),warn=null;

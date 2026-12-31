@@ -30,7 +30,7 @@ function dzHelpSheet(){
       h("li",{text:"Ejemplo: ancho de una repisa = an-2*e-2"}),
       h("li",{text:"Ejemplo: ancho de cada puerta = (an-(np+1)*h)/np"}),
       h("li",{text:"si(condición, entonces, si no): si(an>650, 2, 1) son 2 puertas cuando el mueble pasa de 650 mm."}),
-      h("li",{text:"También min(a,b), max(a,b), round(x) y abs(x). Decimales con punto: 2.5"}),
+      h("li",{text:"También min(a,b), max(a,b), round(x), ceil(x), abs(x) y raiz(x). techo es la altura del cielo. Decimales con punto: 2.5"}),
       h("li",{text:"Cantos: L = los lados del largo, A = los del ancho (0, 1 o 2 de cada uno). El tipo (delgado o grueso) se elige en cada pieza y a qué equivale cada uno, en «Materiales y precios»."})
     ])
   ]);
@@ -84,6 +84,16 @@ function dzSheetsSvg(pack,max){
   if(pack.sheets.length>(max||8))wrap.appendChild(h("small",{class:"fine",text:"Se muestran las primeras "+(max||8)+" láminas."}));
   return wrap;
 }
+/* lo que se corta de barras o tablas: cuántas hay que comprar y qué sale de cada una */
+function dzBarUI(g){
+  var box=h("div",{class:"dzof"}),ul=h("ul",{class:"dzhw"});
+  box.appendChild(h("p",{class:"dzt",text:g.q+" piezas · "+dzMts(g.len)+" m · "+g.bar.n+(g.bar.n===1?" barra":" barras")+" de "+dzLen(g.m.bar)+dzPriceTxt(g)+" (aprovecha "+Math.round(g.bar.use*100)+" %)"}));
+  dzBarTxt(g.bar).forEach(function(t){ul.appendChild(h("li",{text:t}))});
+  box.appendChild(ul);
+  box.appendChild(h("small",{class:"fine",text:"Medidas en "+dzUnit()+"; entre paréntesis, el número de la pieza."}));
+  if(g.bar.over.length)box.appendChild(h("p",{class:"sdinfo bad",text:"No salen de una barra: "+g.bar.over.join(", ")}));
+  return box;
+}
 /* los sobrantes que todavía sirven (de 100 mm o más por lado), de mayor a menor */
 function dzOffList(pack){
   var box=h("div",{class:"dzof"});
@@ -126,7 +136,18 @@ function dzListUI(box,items,o){
     if(!G.groups.length&&!G.hw.length){wrap.appendChild(h("p",{class:"sdinfo",text:"Todavía no hay piezas que cortar con estas medidas."}));return}
     G.groups.forEach(function(g,gi){
       var card=h("div",{class:"dzg"}),tb=h("table",{class:"rmt"}),th=h("tr");
-      var hh4=h("h4");if(g.m.c)hh4.appendChild(matSw(g.m.c));hh4.appendChild(document.createTextNode(g.m.n+(g.e?" · "+dzFmt(g.e)+" "+dzUnit():"")));card.appendChild(hh4);
+      var hh4=h("h4");if(g.m.c)hh4.appendChild(matSw(g.m.c));hh4.appendChild(document.createTextNode(g.m.n+(g.e&&!g.m.bar?" · "+dzFmt(g.e)+" "+dzUnit():"")));card.appendChild(hh4);
+      if(g.bar){
+        /* tubo y tablas: solo largos, y cómo salen de cada barra */
+        var th0=h("tr");[["#","n"],["Cant.","n"],["Largo","n"],["Pieza",""]].forEach(function(c){th0.appendChild(h("th",{text:c[0],class:c[1]}))});tb.appendChild(th0);
+        g.rows.forEach(function(r){
+          var tr=h("tr"),c2=h("td");c2.appendChild(document.createTextNode(r.n));
+          if(r.nt)c2.appendChild(h("small",{class:"fine",text:" "+r.nt}));
+          if(G.multi&&r.from.length)c2.appendChild(h("small",{class:"fine",text:" ["+r.from.join(", ")+"]"}));
+          tr.appendChild(h("td",{text:String(r.id),class:"n"}));tr.appendChild(h("td",{text:String(r.q),class:"n"}));tr.appendChild(h("td",{text:dzFmt(r.l),class:"n"}));tr.appendChild(c2);tb.appendChild(tr);
+        });
+        var sc0=h("div",{class:"dzscroll"});sc0.appendChild(tb);card.appendChild(sc0);card.appendChild(dzBarUI(g));wrap.appendChild(card);return;
+      }
       if(g.m.h)card.appendChild(h("small",{class:"fine",text:dzSheetTxt(g).replace(/^l/,"L")+" · "+dzGirar(g)}));
       var hasC=g.rows.some(function(r){return r.cl||r.ca}),hasB=g.rows.some(function(r){return r.bs>0}),cols=[["#","n"],["Cant.","n"],["Largo","n"],["Ancho","n"],["Pieza",""]];
       if(hasC)cols=cols.concat([["L1","cs"],["L2","cs"],["A1","cs"],["A2","cs"]]);
@@ -250,6 +271,7 @@ function dzInstView(root,oid){
       grid.appendChild(lab);
     });
     holder.appendChild(grid);
+    (res.avisos||[]).forEach(function(t){holder.appendChild(h("p",{class:"sdinfo bad",text:"⚠ "+t}))});
     var sg=dzSideSeg(o,ud,function(v){if(v)o.fl=1;else delete o.fl;commit();drawAll()});
     if(sg)holder.appendChild(sg);
     if(o.pv&&Object.keys(o.pv).length)holder.appendChild(h("div",{class:"sdrow"},[mkBtn("Volver a los valores del símbolo","mini",function(){delete o.pv;commit();drawAll()})]));
@@ -259,7 +281,7 @@ function dzInstView(root,oid){
       vd.appendChild(h("summary",{text:"Vistas del mueble"}));
       if(DZ_OPEN.vw)vd.setAttribute("open","");
       vd.addEventListener("toggle",function(){DZ_OPEN.vw=vd.open});
-      dzvPanel(vd,{key:"i"+oid,get:function(){return{res:res,lab:obName(o)}},mat:dzMatPieceUI(o,ud,res,drawAll)});
+      dzvPanel(vd,{key:"i"+oid,get:function(){return{res:res,lab:obName(o),conj:qcConjunto(o,res)}},mat:dzMatPieceUI(o,ud,res,drawAll)});
       holder.appendChild(vd);
     }
     var lh=h("div");holder.appendChild(lh);
@@ -297,7 +319,7 @@ function dzPlanView(root){
       dt.appendChild(h("summary",{text:it.lab}));
       if(openIx===ix)dt.setAttribute("open","");
       dt.addEventListener("toggle",function(){if(dt.open)openIx=ix;else if(openIx===ix)openIx=-1});
-      if(it.res.rows.some(function(r){return r.o}))dzvPanel(dt,{key:"p"+it.lab,get:function(){return{res:it.res,lab:it.lab}},mat:dzMatPieceUI(it.o,it.ud,it.res,draw)});
+      if(it.res.rows.some(function(r){return r.o}))dzvPanel(dt,{key:"p"+it.lab,get:function(){return{res:it.res,lab:it.lab,conj:it.o?qcConjunto(it.o,it.res):null}},mat:dzMatPieceUI(it.o,it.ud,it.res,draw)});
       dt.appendChild(dzMatsSec(it.o,it.ud,it.res,draw));
       dzListUI(dt,[it],{title:it.lab});
       holder.appendChild(dt);

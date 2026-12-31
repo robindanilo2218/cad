@@ -47,7 +47,7 @@ with sync_playwright() as p:
     e.tool('t120'); e.tap(300, 400); e.tool('select')
     last = e.S()['syms'][-1]; e.tap(last['x'], last['y'])
     pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(50)
-    l2 = e.S()['syms'][-1]; ok('arrow key nudges', l2['x']==last['x']+5, (last['x'], l2['x']))
+    l2 = e.S()['syms'][-1]; ppm = e.S()['ppm']; ok('arrow key nudges one step (1 cm or 1 in)', min(abs(l2['x']-last['x']-ppm*.01), abs(l2['x']-last['x']-ppm*.0254)) < .11, (last['x'], l2['x'], ppm))
     pg.keyboard.press('Delete'); pg.wait_for_timeout(50)
     ok('delete key removes', len(e.S()['syms'])==18 or len(e.S()['syms'])==19, len(e.S()['syms']))
     pg.keyboard.press('Control+z'); pg.wait_for_timeout(50)

@@ -288,8 +288,8 @@ function alzDrawEspacio(pg,sc,G,X,Y,lim,oc){
   });
 }
 /* mover hacia la pared (−1) o hacia afuera (+1) la cantidad escrita */
-function alzNudgeFondo(dir){
-  var sc=ALZ.sc,it=sc&&alzFind(sc,ALZ.sel),cm=parseCm(adjAmt),A,nd;
+function alzNudgeFondo(dir,paso){
+  var sc=ALZ.sc,it=sc&&alzFind(sc,ALZ.sel),cm=paso||parseCm(adjAmt),A,nd;
   if(!it||it.k!=="obj")return;
   if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
   A=alzObGeo(sc,it.o);

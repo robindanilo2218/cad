@@ -79,6 +79,7 @@ function openVista(){
   /* guardar, compartir, imprimir */
   var acts=h("div",{class:"acts l vpa"});
   if(DL||!dlAsked)acts.appendChild(mkBtn("Guardar PDF","on",function(){say("");d.hidden=true;exportPDF()},"Guardar el plano y la lista en un archivo PDF"));
+  acts.appendChild(mkBtn("PDF completo…","",function(){d.hidden=true;openPdfTodo()},"Todo el proyecto en un solo PDF"));
   acts.appendChild(mkBtn("Compartir","",function(){openCompartir()},"Mandar el PDF por WhatsApp, correo o lo que tengas"));
   acts.appendChild(mkBtn("Imprimir",(DL||!dlAsked)?"":"on",function(){vpPrint(say)},"Abrir la impresión del aparato con estas hojas"));
   acts.appendChild(mkBtn("Cerrar","",function(){d.hidden=true}));

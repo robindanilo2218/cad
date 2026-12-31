@@ -362,6 +362,7 @@ function openHojas(note,bad){
   /* imprimir y PDF: se busca aquí, junto al papel y la escala (las mismas ventanas que en «Guardar y abrir» y en el menú) */
   var pr=[mkBtn("Vista previa e imprimir…","on",function(){openVista()},"Ver las hojas como saldrán en el papel, con zoom fijo, y mandarlas a la impresora")];
   if(DL||!dlAsked)pr.push(mkBtn("Guardar PDF","",function(){close();exportPDF()},"Guardar el plano y la lista, todas las hojas, en un archivo PDF"));
+  pr.push(mkBtn("PDF completo…","",function(){close();openPdfTodo()},"Todo el proyecto en un solo PDF: planos, listas, casa, paredes y muebles"));
   pr.push(mkBtn("Compartir…","",function(){openCompartir()},"Mandar el PDF o la copia del plano por WhatsApp, correo o lo que tengas"));
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Hojas del plano"}),

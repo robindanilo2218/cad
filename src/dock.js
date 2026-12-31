@@ -40,6 +40,7 @@ var DKI={
   fot:'<path d="M4 5h16v14H4z"/><path d="M4 15l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.2"/>',
   ayu:'<circle cx="12" cy="12" r="8"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 2M12 16.6v.2"/>',
   dz:'<path d="M4 4h16v6H4zM4 12h7v8H4zM13 12h7v8h-7z"/>',
+  qc:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M12 8v8M8 12h8"/>',
   lib:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   fil:'<path d="M3 9h4v6H3zM10 9h4v6h-4zM17 9h4v6h-4z"/>',
   dis:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
@@ -149,7 +150,8 @@ function dkData(cat){
     ];
     case"mue":return[
       ["cama","camas","arm","mesa","sofa","escr","banca","ref","est","gab","sec","mue"].map(dkO),
-      [dkA("Con despiece",DKI.dz,function(){mpOpen()},{tk:"despiece"}),
+      [dkA("¿Qué cabe?",DKI.qc,function(){qcArm()},{tk:"quecabe"}),
+       dkA("Con despiece",DKI.dz,function(){mpOpen()},{tk:"despiece"}),
        dkA("Diseñar",DKI.dis,function(){mpOpenNew()}),
        dkA("Mis muebles",DKI.lib,function(){sdOpenLib()}),
        dkA("Despiece plano",DKI.dz,function(){sdOpenPlanDz()}),

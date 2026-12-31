@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.locator('#sdg details.sdsec summary').first.click(); pg.wait_for_timeout(350)
     W = pg.locator('#sdg details.sdsec[open] .dzvw').first
     chips = W.locator('.sdchips .sdchip').all_inner_texts()
-    ok('el panel trae las diez vistas: armado, isométrica, piezas, las seis caras y el tablero', chips == ['Armado y vistas', 'Isométrica', 'Piezas', 'Arriba', 'Frente', 'Derecha', 'Izquierda', 'Atrás', 'Abajo', 'Tablero'], chips)
+    ok('el panel trae las once vistas: ficha, armado, isométrica, piezas, las seis caras y el tablero', chips == ['Ficha', 'Armado y vistas', 'Isométrica', 'Piezas', 'Arriba', 'Frente', 'Derecha', 'Izquierda', 'Atrás', 'Abajo', 'Tablero'], chips)
     sv = pg.evaluate("""()=>{var s=document.querySelector('#sdg .dzvw svg.dzvsv.arm');return s?{poly:s.querySelectorAll('polygon').length,txt:s.querySelectorAll('text').length,bad:/NaN|undefined|Infinity/.test(s.outerHTML)}:null}""")
     ok('«Armado y vistas» dibuja la hoja con la isométrica y las vistas, sin valores rotos', sv and sv['poly'] > 10 and sv['txt'] > 10 and not sv['bad'], sv)
     ok('el panel no ensancha la pantalla del celular (la hoja se desliza dentro de su marco)', over())

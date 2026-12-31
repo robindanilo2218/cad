@@ -26,6 +26,7 @@ var TK_LISTA=[
     [["h"],"H","Tubería (otra vez H cambia el tipo: agua fría, caliente, drenaje…)",["f","tuberia"]]
   ]],
   ["Muebles",[
+    [["q"],"Q","¿Qué cabe aquí?: tocas un hueco (o debajo de la cama alta) y salen los muebles que caben, ya a la medida",["f","quecabe"]],
     [["u","e"],"U o E","Muebles con despiece: se abre el buscador con el cursor listo; escribes (cama, closet, cajones…), ↑ ↓ para moverte y Enter lo pone en el plano",["f","despiece"]],
     [["S-u","S-e"],"Mayús + U o E","Muebles sin despiece (cama, sofá, closet, refri, estufa, inodoro, gradas…): igual, escribes, ↑ ↓ y Enter la deja lista para tocar el plano",["f","mueble"]]
   ]],
@@ -44,7 +45,7 @@ var TK_LISTA=[
     [["a"],"A","Más símbolos",["f","mas"]]
   ]],
   ["Con lo elegido",[
-    [[],"Flechas","Mover lo elegido (con Mayús, más)",null],
+    [[],"Flechas","Mover lo elegido un paso (1 cm o 1 pulgada); con Ctrl o Mayús, diez pasos",null],
     [[],"Supr","Borrar",null],
     [["c-d"],"Ctrl + D","Duplicar",["f","duplicar"]],
     [["c-a"],"Ctrl + A","Elegir todo lo que no esté bloqueado",["f","todo"]],
@@ -148,6 +149,7 @@ function tkFn(n){
     case"cuarto":openMachotes({room:1});break;
     case"buscar":closeMenu();openBuscar();break;
     case"despiece":closeMenu();mpOpen();break;
+    case"quecabe":closeMenu();qcArm();break;
     case"mueble":closeMenu();opOpen();break;
     case"mas":openPalette();break;
     case"tuberia":tkTubo();break;

@@ -338,14 +338,15 @@ function ambAlMedio(inf,R,o,t){
   return false;
 }
 
-/* ---------- teclas en el ordenador: flechas mueven 10 cm (con Mayús, 1 cm), G gira, Supr borra ---------- */
+/* ---------- teclas en el ordenador: flechas mueven 1 paso (con Ctrl o Mayús, 10), G gira, Supr borra ---------- */
 function ambTeclas(paint){
   function k(e){
-    if(!sdOpen||SDG.stack[SDG.stack.length-1]!==ambView||AMB.tab!=="planta"||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||(SDG.el&&SDG.el.querySelector(".sdsh")))return;
-    var tg=e.target&&e.target.tagName,inf,cm=e.shiftKey?1:10,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!sdOpen||SDG.stack[SDG.stack.length-1]!==ambView||AMB.tab!=="planta"||e.defaultPrevented||e.altKey||(SDG.el&&SDG.el.querySelector(".sdsh")))return;
+    var tg=e.target&&e.target.tagName,inf,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if((e.ctrlKey||e.metaKey)&&!d)return;
     if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||!AMBM.sel)return;
     inf=ambInf();if(!inf||!ambSel(inf))return;
-    if(d){e.preventDefault();ambMover(inf,d[0],d[1],cm,paint)}
+    if(d){e.preventDefault();ambMover(inf,d[0],d[1],kbCm(e),paint)}
     else if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();ambQuitar(inf,paint)}
     else if(e.key==="g"||e.key==="G"){e.preventDefault();ambGirar(inf,paint)}
   }
