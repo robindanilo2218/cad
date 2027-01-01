@@ -177,7 +177,8 @@ function grView(root){
     b.appendChild(h("div",{class:"sdrow"},[
       arriba?mkBtn("Sumar al clóset","mini on grclo",function(){grCloset(d,R,GR.dest)},"Cerrar la parte que no necesita vano y sumársela al clóset de al lado"):null,
       mkBtn("Marcar el vano","mini grmar",function(){grVano(d,R,GR.dest)},"Dibujar el hueco de la losa en el plano"),
-      mkBtn("Poner estos escalones","mini gresc",function(){grEscalones(d,R)},"Dibujar las gradas con "+R.huellas+" huellas")
+      mkBtn("Poner estos escalones","mini gresc",function(){grEscalones(d,R)},"Dibujar las gradas con "+R.huellas+" huellas"),
+      nivViews().length>1?mkBtn("Ver en torre","mini on grtorre",function(){TORRE.q="gradas";torreAbrir()},"Las gradas de todos los pisos, una encima de otra, en isométrica"):null
     ]));
     b.appendChild(h("p",{class:"fine",text:"Para casa: contrahuella de hasta 18 cm, huella desde 25 cm, dos contrahuellas más una huella entre 60 y 66 cm, y de 2 a 2.10 m libres sobre la cabeza. Es una guía: confirma en obra antes de fundir la losa."}));
     root.appendChild(b);b.scrollTop=y;

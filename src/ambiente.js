@@ -143,6 +143,7 @@ function amb3D(c,inf){
   c.appendChild(sv);
   c.appendChild(h("div",{class:"sdrow"},[
     mkBtn("↻ Girar","mini on",function(){AMB.rot=(AMB.rot+1)%4;AMB.paint()},"Girar la vista un cuarto de vuelta"),
+    nivViews().length>1?mkBtn("Ver en torre","mini on ambtorre",function(){torreDesde(inf)},"Este ambiente con lo que tiene arriba y abajo, todos los pisos juntos en isométrica"):null,
     h("span",{class:"fine",text:"Las paredes de adelante se ven bajitas para no tapar."})
   ]));
 }

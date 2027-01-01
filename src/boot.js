@@ -339,7 +339,7 @@ function boot(){
     selMulti:function(k,keep){if(!keep)setTool("multi");selectMulti(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},
     msAdd:function(k){msAddItems(k.map(function(s){var a=s.split(":");return{kind:a[0],id:a[1]}}))},
     selOne:function(s){var a=s.split(":");setTool("select");selectObj({kind:a[0],id:a[1]})},
-    ambOpen:function(id,t){return ambOpen(id,t)},amb:function(){return{id:AMB.id,tab:AMB.tab,rot:AMB.rot,open:!!AMB.paint}},
+    ambOpen:function(id,t){return ambOpen(id,t)},openCasa:function(v){openCasa();if(v){CASA.v=v;casaRepinta()}},torre:function(o){var D=casaData(),P=casaTorre(D,o);return{w:P.w,h:P.h,q:P.torre.q,junto:P.torre.junto,pisos:P.torre.pisos,paginas:casaTodas(D).length}},amb:function(){return{id:AMB.id,tab:AMB.tab,rot:AMB.rot,open:!!AMB.paint}},
     detCrear:function(rid,hid){return detCrear(rid,hid)},detConvertir:function(h,r){return detConvertir(h,r)},detQuitar:function(){return detQuitar()},det:function(){var d=detAct();return d?JSON.parse(JSON.stringify(d)):null},
     obraMuros:function(id){var q=ambList().filter(function(x){return x.r.id===id})[0];if(!q)return null;var M=obraMuros(q);return{block:M.block,yeso:M.yeso,no:M.no,ajenas:M.ajenas}},
     goHoja:function(i){return goHoja(i)},openNiveles:function(){openNiveles()},nivSubidas:function(){return nivSubidas()},nivFaltas:function(){return nivFaltas().map(function(f){return{t:f.t,p:f.p,txt:f.txt,suave:!!f.suave}})},

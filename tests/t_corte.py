@@ -56,7 +56,7 @@ with sync_playwright() as p:
     ok('el techo dice la pendiente y las láminas', g and 'dos aguas' in g['t'] and 'láminas' in g['t'])
     pg.screenshot(path='shots/corte_pisos2.png')
     n = pdf('casa.pdf')
-    ok('el PDF trae todas las hojas (pisos, 4 fachadas, 2 cortes y 1 guardado)', n == 8, n)
+    ok('el PDF trae todas las hojas (pisos, 2 torres, 4 fachadas, 2 cortes y 1 guardado)', n == 10, n)
     tab('Fachadas'); chip('Frente'); pg.screenshot(path='shots/corte_fachada2.png')
     tab('Cortes'); chip('3 · frente')
     boton('Quitar')
