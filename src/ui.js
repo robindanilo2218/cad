@@ -192,6 +192,7 @@ function render(){
   renderOverlay();
   syncInsp();
   miniSync();
+  lzPill();
 }
 function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render()})}
 function selObj(){
@@ -1045,6 +1046,7 @@ function renderInspBase(){
     if(rk==="int")box.appendChild(mkBtn("Luces que prende","",function(){startLink({link:o.id})},"Elegir qué luces prende este interruptor"));
     else if(rk==="luz")box.appendChild(mkBtn("Su interruptor","",function(){startLink({linkLuz:o.id})},"Elegir qué interruptor prende esta luz"));
     if(o.on!==0&&circKind(o.t)&&recResult().ok)box.appendChild(mkBtn("Circuito","",function(){openCirc({ids:[o.id]})},"Ver el circuito de esta pieza y pasarla a otro"));
+    if(LZ_T[o.t]&&o.on!==0)lzCard(box,o);          // los datos de la lámpara (luz.js)
     hshBtn(box);
     box.appendChild(mkBtn("Ver pared","",function(){alzFromSel()},"Ver esta pieza en su pared, de frente, con su altura"));
     box.appendChild(mkBtn("Duplicar","",dupSel));

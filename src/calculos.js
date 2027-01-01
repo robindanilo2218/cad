@@ -24,7 +24,11 @@ function calcDia(cab,nc){
 }
 function calcVA(t){var v=S.cv&&S.cv[t];return(typeof v==="number"&&v>=0&&v<=100000)?v:(CAL_VA[t]||0)}
 /* la de una pieza del plano: un motor trae la suya (sale de sus hp y fases); lo demás, la que supones por tipo */
-function calcVAs(s){return motIs(s.t)?motCirc(s).va:calcVA(s.t)}
+function calcVAs(s){
+  if(motIs(s.t))return motCirc(s).va;
+  var d=s.fm&&LZ_T[s.t]&&s.t!=="vent"&&lzData(s);          // una luz con sus vatios escritos cuenta lo que gasta
+  return d?Math.max(1,Math.round(d.w/.9)):calcVA(s.t);
+}
 function calcFmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
 function calcDec(n,d){var k=Math.pow(10,d);return(Math.round(n*k)/k).toFixed(d)}
 /* calibre más fino que aguanta esa pastilla */

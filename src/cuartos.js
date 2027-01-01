@@ -551,6 +551,7 @@ function roomDlg(id,fresh){
     kids.push(h("p",{class:"fine",text:"Se ve el cuarto desde arriba, como en la hoja: arriba, derecha, abajo e izquierda son los lados del dibujo. Azul es lo bajo y naranja lo alto; las flechas van hacia donde sube el techo. Las bajadas del recorrido, el volumen y la pintura usan el alto de cada punto del cuarto, medido de pared a pared."}));
   }
   tsSeccion(id,kids);          // hasta dónde sube cada pared y los ambientes de al lado (techoseg.js)
+  lzSeccion(id,kids);          // cuántas luces, cuánta luz y el mapa (luz.js)
   kids.push(h("div",{class:"acts l"},[
     mkBtn("Interior","mini"+(!r.ex?" on":""),function(){delete r.ex;commit();render();roomDlg(id)},"Un cuarto con techo"),
     mkBtn("Exterior (patio, balcón)","mini"+(r.ex?" on":""),function(){r.ex=1;commit();render();roomDlg(id)},"Sin techo: no cuenta pintura de techo")

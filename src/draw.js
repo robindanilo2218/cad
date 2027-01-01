@@ -154,6 +154,7 @@ function drawPlan(g,screen){
   drawGrid(g,screen);
   var refs=computeRefs();
   var glr=layer("room");if(glr)drawRoomsTint(glr,screen);
+  if(screen&&!DET_RECORTE)lzDraw(g);           // el mapa de luz, si está a la vista (luz.js)
   if(terrAny()){var glt=layer("ter");if(glt)drawTerr(glt)}          // el terreno va debajo de todo
   /* en pantalla las capas ocultas no se dibujan y las bloqueadas se ven tenues; al exportar sale todo completo */
   function layer(k){
@@ -195,6 +196,7 @@ function drawPlan(g,screen){
   if(S.pipes&&S.pipes.length)PIPE_K.forEach(function(P){gl=layer("tub"+P.k);if(gl)drawPipes(gl,P.k)});
   gl=layer("dim");if(gl)each(gl,"dim",S.dims.filter(function(d){return!d.ar}),function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
+  if(screen&&!DET_RECORTE)lzDrawTxt(g);
   if(terrAny()){gl=layer("ter");if(gl)drawTerrLabels(gl)}
   gl=layer("txt");if(gl)each(gl,"txt",S.txts.filter(function(t){return!t.ch}),function(q,t){drawText(q,t)});
   gl=DET_RECORTE?null:layer("tit");if(gl)each(gl,"tit",S.txts.filter(function(t){return t.ch}),function(q,t){drawText(q,t)});      // el título, subtítulo, notas y firma de la hoja

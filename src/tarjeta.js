@@ -7,7 +7,7 @@
    Lo de «Mover» (flechas con la medida que escribes, a la pared, alinear y girar) y los cuadros de medida NO quedan detrás de una pestaña:
    salen juntos en la primera página al elegir la pieza («f»). Cada pieza nueva que se elige abre en esa primera página. */
 var TJ={pg:{},sk:null};
-var TJ_PG=[["f","Mover"],["p","Pieza"],["m","Medidas"],["v","Mover"],["c","Estilo"],["h","Altura"],["k","Cabe"],["r","Recorrido"]];
+var TJ_PG=[["f","Mover"],["p","Pieza"],["z","Luz"],["m","Medidas"],["v","Mover"],["c","Estilo"],["h","Altura"],["k","Cabe"],["r","Recorrido"]];
 /* qué páginas se juntan en la primera, en este orden, y cómo se llama su pestaña. Lo que no está aquí sigue en su propia página */
 var TJ_FU={
   sym:{k:["v"],n:"Mover"},              // flechas con su medida, a la pared, alinear y girar; el tipo y «Contar» quedan en «Pieza»
@@ -25,6 +25,7 @@ function tjPage(c){
   if(cl.indexOf(" tabfit ")>=0)return"k";
   if(cl.indexOf(" tsz ")>=0)return"m";
   if(cl.indexOf(" dcols ")>=0)return"c";
+  if(cl.indexOf(" lzbox ")>=0)return"z";
   if(cl.indexOf(" acts ")>=0)return"m";
   if(tn==="SELECT"||tn==="INPUT")return"p";
   if(tn==="LABEL"){

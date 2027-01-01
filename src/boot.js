@@ -326,6 +326,7 @@ function boot(){
     selmulti:function(items){selectMulti(items)},
     lkTodo:function(){lkSoltarTodo()},
     roomAt:function(x,y){var r=roomAt({x:x,y:y});return r&&r.n},toq:function(){return JSON.stringify(TOQ)+' '+TOOL},
+    lz:{data:function(id){return lzData(symById(id))},calc:function(id){var q=rmInfoOf(id),r=lzCalc(q,lzDe(q),lzCfg(q.r));return{avg:r.avg,min:r.min,ind:r.ind,n:r.n,w:r.w}},nec:function(id,p){var q=rmInfoOf(id),r=lzNecesarias(q,lzPreData(p||lzCfg(q.r).p),lzCfg(q.r),[]);return{n:r.n,nx:r.nx,ny:r.ny,pts:r.pts,avg:r.r.avg}},cfg:function(id){return lzCfg(ambRoom(id))},dlg:lzDlg,ies:lzIES,ff:lzFF,mapa:lzMapaOn,dist:function(d){var x=lzDist(d);return{up:x.up,i0:x.I(0)}}},
     selone:function(kind,id){selectObj({kind:kind,id:id})},
     tabFit:function(id){var o=null;S.syms.forEach(function(q){if(q.id===id)o=q});if(!o)return null;var r=tabFit(o);
       return{sum:r.sum,rows:r.rows,fix:r.fix.map(function(f){return{k:f.k,t:f.t,dx:f.dx,dy:f.dy,ah:f.ah}}),zone:r.geo&&r.geo.z?{fd:r.geo.z.fd,full:r.geo.z.full,wz:r.geo.z.Wz,dz:r.geo.z.Dz}:null}},

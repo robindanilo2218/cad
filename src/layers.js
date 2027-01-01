@@ -140,6 +140,10 @@ function layersUI(){
     h("span",{class:"ln",text:"Números P y V"}),
     lyVer(showNums,function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar los números de paredes (P) y ventanas (V) sobre el plano"),h("span",{class:"lsp"})
   ]));
+  if(LZM||S.syms.some(function(s){return LZ_T[s.t]&&s.on!==0}))pn.appendChild(h("div",{class:"lr"},[
+    h("span",{class:"ln",text:"Mapa de luz"}),
+    lyVer(!!LZM,function(){lzMapaOn(!LZM);layersUI()},"Mostrar cuánta luz hay en cada ambiente"),h("span",{class:"lsp"})
+  ]));
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Caja de cada pieza"}),
     lyVer(!!S.par.bx,cajaToggle,"Mostrar bajo cada pieza su caja: octagonal, rectangular 2x4 o cuadrada 4x4"),h("span",{class:"lsp"})
