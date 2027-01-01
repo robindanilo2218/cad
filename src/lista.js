@@ -210,22 +210,40 @@ function lsPoner(){
   if(!A){toast("Escribe al menos un ambiente");return}
   var vacia=!S.walls.length&&!S.syms.length&&!(S.objs||[]).length;
   function escala(p){S.ppm=ppm=p;T=2*cotaHalf()/ppm;A=lsArma(LS.txt,T,W0)}
-  var hueco=A.rooms.some(function(r){return r.tipo==="gradas"});
+  var hueco=A.rooms.some(function(r){return r.tipo==="gradas"}),hj=null,antes=snapshot(),normal=false;
+  function crece(){                                 // si se sale, la hoja crece (y el dibujo se corre si hace falta)
+    hj=hjPonCaber({x0:x0,y0:y0,x1:x0+A.W*ppm,y1:y0+A.H*ppm});
+    if(!hj)return false;
+    x0=r1(x0+hj.dx);y0=r1(y0+hj.dy);return true;
+  }
+  function no(){S=JSON.parse(antes);syncSheet();render();toast(HJ_NO)}
   if(base){                                       // encima del nivel de abajo, para que las gradas y los vanos caigan donde deben
     if(Math.abs(base.ppm-ppm)>.5)escala(base.ppm);
     x0=base.x*ppm;y0=base.y*ppm;
     var p=lsCorre(ab,A,x0,y0,ppm);x0=p[0];y0=p[1];
-  }else if(vacia){                                // hoja vacía: centrado, entre el título y la leyenda; si no cabe, a una escala que quepa
+    if(!crece()){no();return}
+  }else if(vacia){                                // hoja vacía: centrado, entre el título y la leyenda; si no cabe, la hoja crece
     var alto=hueco?.7:0;                            // con gradas se deja campo arriba por si el piso de encima sale más atrás
-    var cabe=Math.floor(Math.min((PW-160)/(A.W+.3),(PH-445)/(A.H+.3+alto)));
-    if(cabe<ppm)escala(Math.max(20,cabe));
+    var papel=function(){return hjHoja(A.W*ppm+160,(A.H+.3+alto)*ppm+445)},q;
+    if(ppm>75&&(A.W*ppm+160>PW||(A.H+.3+alto)*ppm+445>PH)){escala(75);normal=true}   // venía ampliada: primero la escala de siempre (1:52)
+    q=papel();
+    if(!q){                                         // ni en el papel más grande: entonces sí, a una escala más chica
+      var cabe=0;SHEETS.forEach(function(z){[[z.w,z.h],[z.h,z.w]].forEach(function(m){cabe=Math.max(cabe,Math.floor(Math.min((m[0]-160)/(A.W+.3),(m[1]-445)/(A.H+.3+alto))))})});
+      escala(Math.max(20,cabe));q=papel();
+    }
+    if(!q){no();return}
+    if(q[0]!==PW||q[1]!==PH){sheetApply(q[0],q[1]);hj={dx:0,dy:0,crecio:true}}
     x0=r1((PW-A.W*ppm)/2);y0=r1(180+alto*ppm);
   }else{
-    var fr=mcFreeRect(A.W*ppm+60,A.H*ppm+60,40,50,12);
-    if(!fr){toast("No hay un espacio libre de ese tamaño en la hoja: usa una hoja en blanco (+ Nivel)");return}
-    x0=r1(fr[0]+50);y0=r1(fr[1]+50);
+    var fr=mcFreeRect(A.W*ppm+60,A.H*ppm+60,40,50,12,LEG_H);
+    if(fr){x0=r1(fr[0]+50);y0=r1(fr[1]+50)}
+    else{                                           // no hay hueco: al lado de lo dibujado y la hoja crece
+      var al=hjAlLado(A.W*ppm,A.H*ppm);
+      if(!al){no();return}
+      x0=al.x0;y0=al.y0;
+      if(!crece()){no();return}
+    }
   }
-  if(x0+A.W*ppm>PW-4||y0+A.H*ppm>PH-4){toast("No cabe en la hoja a esta escala: usa una hoja más grande");return}
   var e=cotaHalf(),usados={},W=A.W*ppm,H=A.H*ppm;
   showTab("plan");
   if(!S.rooms)S.rooms=[];
@@ -260,8 +278,9 @@ function lsPoner(){
   ARM.tipo=ko.tipo;ARM.w=ko.w;ARM.l=ko.l;ARM.ops=ko.ops;ARM.n=ko.n;ARM.sube=ko.sube;
   AMB.id=A.rooms[0].id;
   commit();render();sdClose();
+  var dicho=hjDicho(hj)+(normal?" · a escala "+escTxt():"");
   try{setTool("select");render();verCaja(x0-100,y0-70,x0+W+20,y0+H+20)}catch(_){}
-  toast(A.rooms.length+" ambientes armados"+(sin?" (en "+sin+" no cupieron los muebles)":""),"Deshacer",undo);
+  toast(A.rooms.length+" ambientes armados"+(sin?" (en "+sin+" no cupieron los muebles)":"")+dicho,"Deshacer",undo);
 }
 
 /* ---------- la lista de un nivel que ya está (para copiarla a otro) ---------- */

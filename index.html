@@ -12782,7 +12782,7 @@ function onUp(){
   if(d.kind==="newwall"||d.kind==="newdim"){
     var b=d.b;renderOverlay();
     if(moved&&b&&dist(d.a.x,d.a.y,b.x,b.y)>=(d.a.lb&&b.lb?4:12)){
-      if(d.kind==="newwall"){var lgo={},lgw;S.walls.forEach(function(w){lgo[w.id]=1});lgw=addWall(d.a.x,d.a.y,b.x,b.y);commit();lgFreshWall(lgw,lgo);toast("Pared agregada ("+lenText(dist(d.a.x,d.a.y,b.x,b.y))+")","Deshacer",undo)}
+      if(d.kind==="newwall"){var lgo={},lgw;S.walls.forEach(function(w){lgo[w.id]=1});lgw=addWall(d.a.x,d.a.y,b.x,b.y);var largo=dist(d.a.x,d.a.y,b.x,b.y),hj=lgw?hjSiSeSale(b.x,b.y):null;commit();lgFreshWall(lgw,lgo);toast("Pared agregada ("+lenText(largo)+")"+hjDicho(hj),"Deshacer",undo)}
       else{
         var dm=d.ar?arNew(d.a,b):{id:newId("d"),x1:d.a.x,y1:d.a.y,x2:b.x,y2:b.y,s:lenText(dist(d.a.x,d.a.y,b.x,b.y)),sz:16};
         S.dims.push(dm);TOOL="select";setTool("select");commit();selectObj({kind:"dim",id:dm.id});lgFreshDim(dm);
@@ -16683,9 +16683,9 @@ function mcRectBusy(x0,y0,x1,y1){
   return false;
 }
 /* esquina de arriba a la izquierda de un recuadro de W × H libre, lo más cerca posible de (px,py); null si no hay lugar */
-function mcFreeRect(W,H,px,py,pad){
+function mcFreeRect(W,H,px,py,pad,pie){
   pad=pad==null?14:pad;
-  var xa=36,xb=PW-36-W,ya=44,yb=PH-36-H,x,y,cand=[],i;
+  var xa=36,xb=PW-36-W,ya=44,yb=PH-(pie||36)-H,x,y,cand=[],i;
   if(xb<xa||yb<ya)return null;
   px=clamp(px,xa,xb);py=clamp(py,ya,yb);
   function busy(a,b){return mcRectBusy(a-pad,b-pad,a+W+pad,b+H+pad)}
@@ -16694,6 +16694,17 @@ function mcFreeRect(W,H,px,py,pad){
   cand.sort(function(a,b){return a[2]-b[2]});
   for(i=0;i<cand.length;i++)if(!busy(cand[i][0],cand[i][1]))return[cand[i][0],cand[i][1]];
   return null;
+}
+/* dónde va un cuarto suelto de TW × TH: en un hueco cerca de lo que se ve y, si no hay, al lado de lo dibujado (la hoja crece) */
+function mcHueco(TW,TH){
+  if(TW<=PW-72&&TH<=PH-44-LEG_H){
+    var x0=clamp(snapTo(view.cx-TW/2,5),36,PW-36-TW),y0=clamp(snapTo(view.cy-TH/2,5),44,PH-LEG_H-TH);
+    var fr=mcFreeRect(TW+26,TH+26,x0-26,y0-26,12,LEG_H);      // con lugar para sus dos medidas, que van 26 afuera
+    if(fr)return{x0:fr[0]+26,y0:fr[1]+26,hj:null};
+  }
+  var q=hjAlLado(TW,TH);if(!q)return null;
+  var hj=hjPonCaber({x0:q.x0,y0:q.y0,x1:q.x0+TW,y1:q.y0+TH});
+  return hj?{x0:q.x0+hj.dx,y0:q.y0+hj.dy,hj:hj}:null;
 }
 /* crea las piezas (todas con ids nuevos) en el plano S, con el centro del machote en (cx,cy); devuelve lo creado */
 function mcPlace(f,o){
@@ -16708,7 +16719,13 @@ function mcPlace(f,o){
   f.syms.forEach(function(s2){rel.push([(s2.x-f.bx)*k,(s2.y-f.by)*k])});
   var fs=mcFreeSpot(rel,ox,oy,[W<=PW-20?10:ox,W<=PW-20?PW-10-W:ox,H<=PH-20?10:oy,H<=PH-20?PH-10-H:oy]);
   ox=fs[0];oy=fs[1];
-  if(f.rooms&&f.rooms.length){var fr=mcFreeRect(W,H,ox,oy,14);if(fr){ox=fr[0];oy=fr[1]}}
+  var cuartos=!!(f.rooms&&f.rooms.length),fr=cuartos?mcFreeRect(W,H,ox,oy,14,LEG_H):null,hj=null;
+  if(fr){ox=fr[0];oy=fr[1]}
+  else if(cuartos||W>PW-20||H>PH-20){                        // no hay hueco o no cabe: al lado de lo dibujado y la hoja crece
+    var q=hjAlLado(W,H);hj=q&&hjPonCaber({x0:q.x0,y0:q.y0,x1:q.x0+W,y1:q.y0+H});
+    if(!hj){toast(HJ_NO);return[]}
+    ox=q.x0+hj.dx;oy=q.y0+hj.dy;
+  }
   function X(x){return r1(ox+(x-f.bx)*k)}
   function Y(y){return r1(oy+(y-f.by)*k)}
   var nm={},wm={},gm={},out=[];
@@ -16737,6 +16754,7 @@ function mcPlace(f,o){
     if(!S.objs)S.objs=[];S.objs.push(c);
   });
   normWins();
+  out.hj=hj;
   return out;
 }
 /* lo recién puesto queda elegido, listo para arrastrar con un dedo */
@@ -16752,7 +16770,7 @@ function mcInsert(it){
   var out=mcPlace(f);
   if(!out.length)return false;
   commit();
-  mcShowPlaced(out,"«"+it.name+"» puesto. Arrástralo para acomodarlo.");
+  mcShowPlaced(out,"«"+it.name+"» puesto"+hjDicho(out.hj)+". Arrástralo para acomodarlo.");
   return true;
 }
 
@@ -16816,17 +16834,14 @@ function mcRoom(wm,hm,opt){
   var legacy=!opt;opt=opt||{};
   if(wm==null||hm==null||!(wm>=.5&&hm>=.5)||wm>60||hm>60)return{ok:false,msg:"Escribe el ancho y el largo en "+unName()+". Por ejemplo "+unEjemplo2()+"."};
   var ppm=S.ppm,e=opt.inter?cotaHalf():0,TW=wm*ppm+2*e,TH=hm*ppm+2*e;
-  if(TW>PW-70||TH>PH-70)return{ok:false,msg:"No cabe en la hoja a esta escala. Lo máximo es "+lenNumM((PW-70-2*e)/ppm)+" × "+lenNumM((PH-70-2*e)/ppm)+unSuf()+"."};
   var R=mcRoomOps(wm,hm,opt.ab,e);
   if(R.msg)return{ok:false,msg:R.msg};
   showTab("plan");
-  var x0=clamp(snapTo(view.cx-TW/2,5),36,PW-36-TW),y0=clamp(snapTo(view.cy-TH/2,5),44,PH-36-TH);
-  var fr=mcFreeRect(TW+26,TH+26,x0-26,y0-26,12);   // con lugar para sus dos medidas, que van 26 afuera
-  if(fr){x0=fr[0]+26;y0=fr[1]+26}
-  else{var fs=mcFreeSpot([[0,0],[TW,0],[TW,TH],[0,TH]],x0,y0,[36,PW-36-TW,44,PH-36-TH]);x0=fs[0];y0=fs[1]}
-  var B=mcRoomBuild(x0,y0,wm,hm,e,R.ops,opt,legacy),out=B.out,rm=B.rm;
+  var q=mcHueco(TW,TH);
+  if(!q)return{ok:false,msg:HJ_NO};
+  var B=mcRoomBuild(q.x0,q.y0,wm,hm,e,R.ops,opt,legacy),out=B.out,rm=B.rm;
   commit();
-  mcShowPlaced(out,(rm.n?"«"+rm.n+"»":"Cuarto")+" de "+lenNumM(wm)+" × "+lenNumM(hm)+unSuf()+". Arrástralo para acomodarlo.");
+  mcShowPlaced(out,(rm.n?"«"+rm.n+"»":"Cuarto")+" de "+lenNumM(wm)+" × "+lenNumM(hm)+unSuf()+hjDicho(q.hj)+". Arrástralo para acomodarlo.");
   return{ok:true,room:rm.id,wins:out.filter(function(x){return x.kind==="win"}).map(function(x){return x.id})};
 }
 
@@ -16847,6 +16862,7 @@ function mcNewPlan(it){
   var st=blankState();if(f.ppm>0)st.ppm=f.ppm;
   var prev=S,out;S=st;syncSheet();
   try{out=mcPlace(f,{cx:PW/2,cy:PH/2-40})}finally{S=prev;syncSheet()}
+  if(!out.length)return false;
   if(slotAquiMismo()){replacePlan(st,"Plano nuevo con «"+it.name+"»","todo");selectMulti(out,true)}
   else slotNuevo(st,"machote");                                  // con algo dibujado: se abre aparte y el de ahora queda guardado
   return true;
@@ -17442,12 +17458,117 @@ function openHojas(note,bad){
     h("div",{class:"vrow"},[h("span",{class:"esl",text:"Otra  1 :"}),escIn,mkBtn("Poner","",escCustom,"Poner la escala escrita")]),
     h("div",{class:"acts l"},[mkBtn("Meter todo en la hoja","",function(){escDone(escFit())},"Escoge la escala redonda más grande con la que todo lo dibujado cabe en la hoja")])],[
     h("div",{class:"sec",text:"Tamaño del papel"}),
-    h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Al agrandar el papel, lo dibujado se queda donde está."}),
+    h("p",{class:"fine",text:"Ahora: "+sheetName(PW,PH)+". A la escala de este plano cubre "+fmtM(PW)+" × "+fmtM(PH)+unSuf()+" (abajo va la leyenda). Si lo que agregas no cabe, la hoja crece sola."}),
+    h("div",{class:"acts l"},[mkBtn("Ajustar al dibujo","",function(){
+      var r=hjAjusta();
+      if(!r.ok){openHojas(r.msg,true);return}
+      close();toast(r.igual?"La hoja ya es la más justa: "+sheetName(PW,PH):"Papel: "+sheetName(PW,PH),r.igual?null:"Deshacer",r.igual?null:undo);
+    },"Escoge solo el papel más justo para todo lo dibujado, vertical u horizontal")]),
     h("div",{class:"szs"},rows),
     msg,
     h("div",{class:"acts"},[mkBtn("Agregar hoja en blanco","",function(){var nm=addHoja(false);close();toast("Hoja «"+nm+"» agregada","Deshacer",undo)}),mkBtn("Listo","on",close)])
   ])))));
   d.hidden=false;
+}
+
+/* ================= LA HOJA CRECE SOLA =================
+   Si lo que se va a poner no cabe en el papel (sin salirse y sin tapar la leyenda y las notas de abajo), el papel pasa al más
+   chico que alcance —vertical u horizontal, según la forma— y, si hace falta, el dibujo se corre. La escala no cambia.
+   Los demás niveles se corren igual, para que gradas y vanos sigan uno encima del otro.
+   Lo usan «Armar» un ambiente, cambiarle las medidas, «La casa por renglones», los machotes y las paredes con largo escrito. */
+var HJ_NO="No cabe ni en la hoja más grande a esta escala: en «Hojas» pon una escala más chica.";
+function hjUne(a,b){if(!a)return b;return{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}}
+function hjRect(ax,ay,bx,by){return{x0:Math.min(ax,bx),y0:Math.min(ay,by),x1:Math.max(ax,bx),y1:Math.max(ay,by)}}
+/* hasta dónde llega el título de arriba */
+function hjArriba(){var t=CAL_MT;S.txts.forEach(function(q){if(q.ch&&q.y<PH*.25)t=Math.max(t,Math.ceil(q.y+20))});return t}
+/* lo que ocupa lo dibujado en la hoja, con los muebles; el terreno solo si se pide (puede salirse del papel). null: hoja en blanco */
+function hjCaja(conTerreno){
+  var b=planBox(0,0,0,!conTerreno),c=b.vacio?null:{x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1};
+  (S.objs||[]).forEach(function(o){obCorners(o,0).forEach(function(p){c=hjUne(c,{x0:p[0],y0:p[1],x1:p[0],y1:p[1]})})});
+  return c;
+}
+function hjDentro(b){return b.x0>=4&&b.y0>=4&&b.x1<=PW-4&&b.y1<=PH-LEG_H}
+/* todos los papeles, del más chico al más grande; entre iguales, el de ahora y después el que tenga la forma del dibujo */
+function hjLista(ancha){
+  var L=[];
+  SHEETS.forEach(function(z){L.push([z.w,z.h]);L.push([z.h,z.w])});
+  function pref(p){return p[0]===PW&&p[1]===PH?0:((p[0]>p[1])===ancha?1:2)}
+  return L.sort(function(p,q){return p[0]*p[1]-q[0]*q[1]||pref(p)-pref(q)});
+}
+/* para una hoja en blanco: el papel más chico (nunca más chico que el de ahora) donde quepan W × H, o undefined */
+function hjHoja(W,H){return hjLista(W>H).filter(function(p){return p[0]*p[1]>=PW*PH&&W<=p[0]&&H<=p[1]})[0]}
+/* el papel más chico (de área `min` para arriba) donde cabe la caja b dejando el título y la leyenda, y cuánto correr el dibujo */
+function hjPapel(b,min,arriba){
+  var bw=b.x1-b.x0,bh=b.y1-b.y0,L=hjLista(bw>bh),i,w,h;
+  for(i=0;i<L.length;i++){
+    w=L[i][0];h=L[i][1];
+    if(w*h<min||bw>w-2*CAL_MX||bh>h-arriba-LEG_H)continue;
+    return{w:w,h:h,dx:r1(b.x0<CAL_MX?CAL_MX-b.x0:(b.x1>w-CAL_MX?w-CAL_MX-b.x1:0)),dy:r1(b.y0<arriba?arriba-b.y0:(b.y1>h-LEG_H?h-LEG_H-b.y1:0))};
+  }
+  return null;
+}
+/* los otros niveles se corren lo mismo (en metros); si así se les sale algo, su papel también crece */
+function hjNiveles(dx,dy){
+  if(!S.hojas)return;
+  var yo=S.cur,ppm=S.ppm;
+  S.hojas.forEach(function(hj,i){
+    if(i===yo||hj.det)return;
+    var p=detEn(i,function(){
+      if(!S.walls.length&&!S.syms.length&&!(S.objs||[]).length)return null;
+      var k=S.ppm/ppm;moveAll(dx*k,dy*k,true);
+      var c=hjCaja();if(!c||(c.x1<=PW-4&&c.y1<=PH-4))return null;
+      var q=hjLista(c.x1>c.y1).filter(function(z){return z[0]*z[1]>=PW*PH&&c.x1<=z[0]-CAL_MX&&c.y1<=z[1]-LEG_H})[0];
+      if(!q)return null;
+      sheetApply(q[0],q[1]);return q;
+    });
+    if(p)putSize(S.hojas[i],p[0],p[1]);
+  });
+}
+function hjPone(p){
+  var crecio=p.w!==PW||p.h!==PH;
+  if(crecio)sheetApply(p.w,p.h);
+  if(p.dx||p.dy){moveAll(p.dx,p.dy);hjNiveles(p.dx,p.dy)}
+  return{dx:p.dx,dy:p.dy,crecio:crecio};
+}
+/* que quepa lo nuevo (la caja b, en la hoja de ahora). Devuelve {dx,dy,crecio}, o null si ni el papel más grande alcanza.
+   No guarda: quien llama hace commit junto con lo que puso, y así «Deshacer» quita las dos cosas de una vez. */
+function hjPonCaber(b){
+  if(detAct()||hjDentro(b))return{dx:0,dy:0,crecio:false};
+  var p=hjPapel(hjUne(hjCaja(),b),PW*PH,hjArriba());
+  return p?hjPone(p):null;
+}
+/* lo que se agrega al aviso, y se muestra la hoja entera */
+function hjDicho(r){
+  if(!r||!(r.crecio||r.dx||r.dy))return"";
+  goOrigin();
+  return r.crecio?" · la hoja pasó a "+sheetName(PW,PH):" · corrí el dibujo para que quepa";
+}
+/* un cuarto suelto de TW × TH cuando ya no hay hueco: a la derecha o debajo de lo dibujado, lo que pida menos papel */
+function hjAlLado(TW,TH){
+  var c=hjCaja(),arr=hjArriba(),best=null;
+  if(!c){
+    var p=hjPapel({x0:CAL_MX,y0:arr,x1:CAL_MX+TW,y1:arr+TH},PW*PH,arr);
+    return p?{x0:r1(Math.max(CAL_MX,(p.w-TW)/2)),y0:arr}:null;
+  }
+  [[c.x1+30,Math.max(arr,c.y0)],[Math.max(CAL_MX,c.x0),c.y1+30]].forEach(function(q){
+    var p=hjPapel(hjUne(c,{x0:q[0],y0:q[1],x1:q[0]+TW,y1:q[1]+TH}),PW*PH,arr);
+    if(p&&(!best||p.w*p.h<best.area))best={x0:r1(q[0]),y0:r1(q[1]),area:p.w*p.h};
+  });
+  return best;
+}
+/* paredes, medidas o tubos con el largo escrito: ¿habría un papel donde quepa ese tramo junto con lo ya dibujado? */
+function hjCabe(b){return!!hjPapel(hjUne(hjCaja(),b),PW*PH,hjArriba())}
+/* ya puesto y con la punta fuera del papel: la hoja crece (llamar antes de guardar) */
+function hjSiSeSale(x,y){return x>=2&&y>=2&&x<=PW-2&&y<=PH-2?null:hjPonCaber({x0:x,y0:y,x1:x,y1:y})}
+/* «Ajustar al dibujo»: el papel más justo para todo (con el terreno), más grande o más chico, vertical u horizontal */
+function hjAjusta(){
+  var u=hjCaja(true);
+  if(!u)return{ok:false,msg:"Todavía no hay nada dibujado en esta hoja."};
+  var p=hjPapel(u,0,hjArriba());
+  if(!p)return{ok:false,msg:HJ_NO};
+  if(p.w===PW&&p.h===PH&&!p.dx&&!p.dy)return{ok:true,igual:true};
+  hjPone(p);commit();goOrigin();
+  return{ok:true};
 }
 
 /* ================= VARIAS HOJAS A LA VEZ (el carrete) =================
@@ -28365,11 +28486,11 @@ function lgAim(d){
   LG.fit=1;
   if(!(LG.m>0)){d.b=q;return}
   L2=LG.m*S.ppm;bx=lgR2(d.a.x+LG.ux*L2);by=lgR2(d.a.y+LG.uy*L2);
-  if(!lgFits(bx,by)){LG.fit=0;d.b=q;return}
+  if(!lgFits(bx,by,d.a.x,d.a.y)){LG.fit=0;d.b=q;return}
   d.b={x:bx,y:by};
 }
 function lgR2(v){return Math.round(v*100)/100}
-function lgFits(x,y){return x>=2&&y>=2&&x<=PW-2&&y<=PH-2}
+function lgFits(x,y,ax,ay){return x>=2&&y>=2&&x<=PW-2&&y<=PH-2||hjCabe(hjRect(ax,ay,x,y))}   // si no, que el tramo quepa en una hoja más grande
 
 /* lo que dice la cápsula: lo escrito y lo que resulta */
 function lgEq(){
@@ -28510,7 +28631,7 @@ function lgUpdate(){
   LG.m2=LG.m!=null&&m2>0?m2:null;
   LG.fit=1;
   if(LG.mode==="drag"&&drag)lgAim(drag);
-  else if(f&&lgLin(K)&&LG.m>0)LG.fit=lgFits(f.ax+f.ux*LG.m*S.ppm,f.ay+f.uy*LG.m*S.ppm)?1:0;
+  else if(f&&lgLin(K)&&LG.m>0)LG.fit=lgFits(f.ax+f.ux*LG.m*S.ppm,f.ay+f.uy*LG.m*S.ppm,f.ax,f.ay)?1:0;
   renderOverlay();
 }
 /* Retroceso hasta vaciar (se queda lo marcado) o Esc (con drop, también suelta lo marcado: la próxima vez el 0 vuelve a ser «Ver todo») */
@@ -28546,7 +28667,7 @@ function lgApply(f,m,m2){
   if(lgLin(K)){
     if(L<LG_MIN){toast("Esa medida es muy corta");return false}
     bx=lgR2(f.ax+f.ux*L);by=lgR2(f.ay+f.uy*L);
-    if(!lgFits(bx,by)){toast("No cabe en la hoja a esta escala");return false}
+    if(!lgFits(bx,by,f.ax,f.ay)){toast("No cabe en la hoja a esta escala");return false}
     if(K==="wall"){
       A=S.nodes[o.a];B=S.nodes[o.b];if(!A||!B)return false;
       cur=Math.hypot(B.x-A.x,B.y-A.y);
@@ -28580,6 +28701,8 @@ function lgApply(f,m,m2){
     msg="Altura "+lenTextM(m);
   }else return false;
   lgOff();
+  var hj=lgLin(K)?hjSiSeSale(bx,by):null;
+  if(hj){f.ax=lgR2(f.ax+hj.dx);f.ay=lgR2(f.ay+hj.dy);msg+=hjDicho(hj)}
   if(hi>0&&hist[hi]===f.snap){hist=hist.slice(0,hi);hi--}      // un solo paso de Deshacer: ponerlo y escribirle el valor
   commit();
   f.snap=hist[hi];
@@ -28590,21 +28713,21 @@ function lgApply(f,m,m2){
 /* un arrastre corto no puso nada: el largo escrito pone la pared, el tubo, la medida o la flecha desde el primer punto y hacia donde se marcó */
 function lgApplyNew(f,m){
   var K=f.kind,L=m*S.ppm,bx=lgR2(f.ax+f.ux*L),by=lgR2(f.ay+f.uy*L),a={x:f.ax,y:f.ay},b={x:bx,y:by},id,po,dm,antes={};
-  if(!lgFits(bx,by)){toast("No cabe en la hoja a esta escala");return false}
+  if(!lgFits(bx,by,f.ax,f.ay)){toast("No cabe en la hoja a esta escala");return false}
   if(K==="wall"){
     S.walls.forEach(function(w){antes[w.id]=1});
     id=addWall(a.x,a.y,b.x,b.y);
     if(!id){toast("Esa medida no se puede poner");return false}
-    lgOff();commit();lgFreshWall(id,antes);
-    toast("Pared agregada ("+lenText(L)+")","Deshacer",undo);
+    lgOff();var hj=hjSiSeSale(bx,by);commit();lgFreshWall(id,antes);
+    toast("Pared agregada ("+lenText(L)+")"+hjDicho(hj),"Deshacer",undo);
   }else if(K==="pipe"){
     po=pipeAdd(f.pk,a,b);
     if(!po){toast("Ya hay "+PIPE_MAX+" tramos de tubería: no caben más");return false}
-    lgOff();commit();lgFreshPipe(po);
-    toast("Tubo agregado ("+lenText(L)+" · "+pipeDiaTxt(po.d)+")","Deshacer",undo);
+    lgOff();var hp=hjSiSeSale(bx,by);commit();lgFreshPipe(po);
+    toast("Tubo agregado ("+lenText(L)+" · "+pipeDiaTxt(po.d)+")"+hjDicho(hp),"Deshacer",undo);
   }else{
     dm=K==="arrow"?arNew(a,b):{id:newId("d"),x1:a.x,y1:a.y,x2:b.x,y2:b.y,s:lenText(L),sz:16};
-    S.dims.push(dm);TOOL="select";setTool("select");lgOff();commit();selectObj({kind:"dim",id:dm.id});lgFreshDim(dm);
+    S.dims.push(dm);TOOL="select";setTool("select");lgOff();var hd=hjSiSeSale(bx,by);commit();selectObj({kind:"dim",id:dm.id});lgFreshDim(dm);hjDicho(hd);
   }
   renderOverlay();
   return true;
@@ -33652,13 +33775,16 @@ function armPoner(){
   if(P&&P.sin){toast(czNota(P));return}
   var R0=armCon(P,function(){return mcRoomOps(ARM.w,ARM.l,armAb(),e)});
   if(R0.msg){toast(R0.msg);return}
-  var TW=ARM.w*ppm+2*e,TH=ARM.l*ppm+2*e,nota=czNota(P);
-  if(P){if(P.x0<4||P.y0<4||P.x1>PW-4||P.y1>PH-4){toast("Hacia ese lado ya no cabe en la hoja: mueve el plano, usa una hoja más grande o pégalo por otro lado");return}}
-  else{
-    if(TW>PW-70||TH>PH-70){toast("No cabe en la hoja a esta escala");return}
-    var x0=clamp(snapTo(view.cx-TW/2,5),36,PW-36-TW),y0=clamp(snapTo(view.cy-TH/2,5),44,PH-36-TH),fr=mcFreeRect(TW+26,TH+26,x0-26,y0-26,12);
-    if(fr){x0=fr[0]+26;y0=fr[1]+26}else{var fs=mcFreeSpot([[0,0],[TW,0],[TW,TH],[0,TH]],x0,y0,[36,PW-36-TW,44,PH-36-TH]);x0=fs[0];y0=fs[1]}
-    P={x0:r1(x0),y0:r1(y0),x1:r1(x0+TW),y1:r1(y0+TH)};
+  var TW=ARM.w*ppm+2*e,TH=ARM.l*ppm+2*e,nota=czNota(P),hj;
+  if(P){                                            // pegado a otro: si se sale, la hoja crece (y el dibujo se corre si hace falta)
+    hj=hjPonCaber(P);
+    if(!hj){toast(HJ_NO);return}
+    if(hj.dx||hj.dy){P=armPos();nota=czNota(P)}
+  }else{                                            // suelto: en un hueco de la hoja y, si ya no hay, al lado de lo dibujado
+    var q=mcHueco(TW,TH);
+    if(!q){toast(HJ_NO);return}
+    hj=q.hj;
+    P={x0:r1(q.x0),y0:r1(q.y0),x1:r1(q.x0+TW),y1:r1(q.y0+TH)};
   }
   showTab("plan");
   var ende=ARM.pega?endZona(P):0;
@@ -33675,7 +33801,7 @@ function armPoner(){
   armDefault();
   AMB.id=id;AMB.tab="planta";
   SDG.stack=[];sdGo(ambView);
-  toast("«"+nm+"» listo"+(nota&&P.recortado?" · "+nota.replace(/\.$/,""):nota?" · quedó de "+lenTextM(P.w)+" × "+lenTextM(P.h)+" para calzar":"")+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes"):"")+sin+(B.saltadas?". Una abertura ya estaba en la pared compartida y no se repitió":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
+  toast("«"+nm+"» listo"+(nota&&P.recortado?" · "+nota.replace(/\.$/,""):nota?" · quedó de "+lenTextM(P.w)+" × "+lenTextM(P.h)+" para calzar":"")+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes"):"")+sin+(B.saltadas?". Una abertura ya estaba en la pared compartida y no se repitió":"")+hjDicho(hj),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
 }
 
 /* ---------- «Editar o mover» un ambiente que ya está ----------
@@ -33929,7 +34055,7 @@ function edSinAberturas(E){
 function edAqui(){
   var E=ARM.edit,e=cotaHalf(),antes=snapshot(),inf=ambList().filter(function(q){return q.r.id===E.id})[0],rc0=inf&&ambRect(inf);
   if(!rc0){toast("No se pudo: el plano cambió. Vuelve a abrirlo");return}
-  var cambiadas=edCambiadas(rc0),sw=S.syms.map(function(s){return{s:s,p:edSwDe(s,cambiadas)}}).filter(function(q){return q.p});
+  var c0=hjCaja(),cambiadas=edCambiadas(rc0),sw=S.syms.map(function(s){return{s:s,p:edSwDe(s,cambiadas)}}).filter(function(q){return q.p});
   var nada=Math.abs(ARM.w-E.w0)<.002&&Math.abs(ARM.l-E.h0)<.002;
   var a=!nada&&Math.abs(ARM.w-E.w0)>=.002?czMover(E.id,"w",ARM.w,E.dir.w):null,b=!nada&&Math.abs(ARM.l-E.h0)>=.002?czMover(E.id,"h",ARM.l,E.dir.h):null;
   inf=ambList().filter(function(q){return q.r.id===E.id})[0];
@@ -33942,12 +34068,13 @@ function edAqui(){
   var ab=armAberturas({x0:EJ.X0,y0:EJ.Y0,x1:EJ.X1,y1:EJ.Y1});normWins();
   sw.forEach(function(q){var z=edSwJunto(q.p,rc);q.s.x=z.x;q.s.y=z.y});
   var r=inf.r;r.n=(ARM.n||"").trim().slice(0,30)||r.n;
+  var c1=hjCaja(),hj=c0&&c1&&(c1.x0<c0.x0-1||c1.y0<c0.y0-1||c1.x1>c0.x1+1||c1.y1>c0.y1+1)?hjPonCaber(c1):null;   // si con las medidas nuevas se sale, la hoja crece
   commit();render();
   var dice=czDice(a)+(b?czDice(b):"");
   ARM.edit=null;ARM.tocado=false;ARM.ops=[];ARM.medidas=0;ARM.pega=null;
   AMB.id=r.id;AMB.tab="planta";
   SDG.stack=[];sdGo(ambView);
-  toast("«"+(r.n||"Cuarto")+"» guardado"+dice+(ab.saltadas?" · una abertura no cupo":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
+  toast("«"+(r.n||"Cuarto")+"» guardado"+dice+(ab.saltadas?" · una abertura no cupo":"")+hjDicho(hj),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
 }
 /* regresa al ambiente nuevo todo lo que tenía */
 function edPone(C,rc1){
@@ -34001,11 +34128,12 @@ function edGuardar(){
   if(!ARM.pega){showTab("plan");edAqui();return}
   var P=armPos();
   if(!P){toast("Ese ambiente de al lado ya no está: elige otro");return}
-  if(P.x0<4||P.y0<4||P.x1>PW-4||P.y1>PH-4){toast("Así se sale de la hoja: ponlo por otro lado, o mueve el plano o usa una hoja más grande");return}
+  var antes=snapshot(),hj=hjPonCaber(P);
+  if(!hj){toast(HJ_NO);return}
   showTab("plan");
-  var antes=snapshot(),lugar=rooms().map(function(x){return x.id}).indexOf(E.id),ende=ARM.pega?endAlrededor(ARM.pega.id):0,C=edSaca(E.id);
+  var lugar=rooms().map(function(x){return x.id}).indexOf(E.id),ende=ARM.pega?endAlrededor(ARM.pega.id):0,C=edSaca(E.id);
   if(C&&ARM.pega)P=armPos();
-  if(!C||!P){S=JSON.parse(antes);render();toast("No se pudo: el plano cambió. Vuelve a abrirlo");return}
+  if(!C||!P){S=JSON.parse(antes);syncSheet();render();toast("No se pudo: el plano cambió. Vuelve a abrirlo");return}
   var B=armCon(P,function(){return armBuild(P)}),nuevo=B.rm,r=C.r;
   czLimpia(P);
   S.rooms=S.rooms.filter(function(x){return x.id!==nuevo.id});
@@ -34015,7 +34143,7 @@ function edGuardar(){
   ARM.edit=null;ARM.tocado=false;ARM.ops=[];ARM.medidas=0;ARM.pega=null;
   AMB.id=r.id;AMB.tab="planta";
   SDG.stack=[];sdGo(ambView);
-  toast("«"+(r.n||"Cuarto")+"» guardado"+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes")+" del de al lado":"")+(B.saltadas?" · en la pared compartida ya había una abertura y se quedó esa":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
+  toast("«"+(r.n||"Cuarto")+"» guardado"+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes")+" del de al lado":"")+(B.saltadas?" · en la pared compartida ya había una abertura y se quedó esa":"")+hjDicho(hj),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
 }
 
 /* ================= QUE LOS AMBIENTES CALCEN =================
@@ -35233,22 +35361,40 @@ function lsPoner(){
   if(!A){toast("Escribe al menos un ambiente");return}
   var vacia=!S.walls.length&&!S.syms.length&&!(S.objs||[]).length;
   function escala(p){S.ppm=ppm=p;T=2*cotaHalf()/ppm;A=lsArma(LS.txt,T,W0)}
-  var hueco=A.rooms.some(function(r){return r.tipo==="gradas"});
+  var hueco=A.rooms.some(function(r){return r.tipo==="gradas"}),hj=null,antes=snapshot(),normal=false;
+  function crece(){                                 // si se sale, la hoja crece (y el dibujo se corre si hace falta)
+    hj=hjPonCaber({x0:x0,y0:y0,x1:x0+A.W*ppm,y1:y0+A.H*ppm});
+    if(!hj)return false;
+    x0=r1(x0+hj.dx);y0=r1(y0+hj.dy);return true;
+  }
+  function no(){S=JSON.parse(antes);syncSheet();render();toast(HJ_NO)}
   if(base){                                       // encima del nivel de abajo, para que las gradas y los vanos caigan donde deben
     if(Math.abs(base.ppm-ppm)>.5)escala(base.ppm);
     x0=base.x*ppm;y0=base.y*ppm;
     var p=lsCorre(ab,A,x0,y0,ppm);x0=p[0];y0=p[1];
-  }else if(vacia){                                // hoja vacía: centrado, entre el título y la leyenda; si no cabe, a una escala que quepa
+    if(!crece()){no();return}
+  }else if(vacia){                                // hoja vacía: centrado, entre el título y la leyenda; si no cabe, la hoja crece
     var alto=hueco?.7:0;                            // con gradas se deja campo arriba por si el piso de encima sale más atrás
-    var cabe=Math.floor(Math.min((PW-160)/(A.W+.3),(PH-445)/(A.H+.3+alto)));
-    if(cabe<ppm)escala(Math.max(20,cabe));
+    var papel=function(){return hjHoja(A.W*ppm+160,(A.H+.3+alto)*ppm+445)},q;
+    if(ppm>75&&(A.W*ppm+160>PW||(A.H+.3+alto)*ppm+445>PH)){escala(75);normal=true}   // venía ampliada: primero la escala de siempre (1:52)
+    q=papel();
+    if(!q){                                         // ni en el papel más grande: entonces sí, a una escala más chica
+      var cabe=0;SHEETS.forEach(function(z){[[z.w,z.h],[z.h,z.w]].forEach(function(m){cabe=Math.max(cabe,Math.floor(Math.min((m[0]-160)/(A.W+.3),(m[1]-445)/(A.H+.3+alto))))})});
+      escala(Math.max(20,cabe));q=papel();
+    }
+    if(!q){no();return}
+    if(q[0]!==PW||q[1]!==PH){sheetApply(q[0],q[1]);hj={dx:0,dy:0,crecio:true}}
     x0=r1((PW-A.W*ppm)/2);y0=r1(180+alto*ppm);
   }else{
-    var fr=mcFreeRect(A.W*ppm+60,A.H*ppm+60,40,50,12);
-    if(!fr){toast("No hay un espacio libre de ese tamaño en la hoja: usa una hoja en blanco (+ Nivel)");return}
-    x0=r1(fr[0]+50);y0=r1(fr[1]+50);
+    var fr=mcFreeRect(A.W*ppm+60,A.H*ppm+60,40,50,12,LEG_H);
+    if(fr){x0=r1(fr[0]+50);y0=r1(fr[1]+50)}
+    else{                                           // no hay hueco: al lado de lo dibujado y la hoja crece
+      var al=hjAlLado(A.W*ppm,A.H*ppm);
+      if(!al){no();return}
+      x0=al.x0;y0=al.y0;
+      if(!crece()){no();return}
+    }
   }
-  if(x0+A.W*ppm>PW-4||y0+A.H*ppm>PH-4){toast("No cabe en la hoja a esta escala: usa una hoja más grande");return}
   var e=cotaHalf(),usados={},W=A.W*ppm,H=A.H*ppm;
   showTab("plan");
   if(!S.rooms)S.rooms=[];
@@ -35283,8 +35429,9 @@ function lsPoner(){
   ARM.tipo=ko.tipo;ARM.w=ko.w;ARM.l=ko.l;ARM.ops=ko.ops;ARM.n=ko.n;ARM.sube=ko.sube;
   AMB.id=A.rooms[0].id;
   commit();render();sdClose();
+  var dicho=hjDicho(hj)+(normal?" · a escala "+escTxt():"");
   try{setTool("select");render();verCaja(x0-100,y0-70,x0+W+20,y0+H+20)}catch(_){}
-  toast(A.rooms.length+" ambientes armados"+(sin?" (en "+sin+" no cupieron los muebles)":""),"Deshacer",undo);
+  toast(A.rooms.length+" ambientes armados"+(sin?" (en "+sin+" no cupieron los muebles)":"")+dicho,"Deshacer",undo);
 }
 
 /* ---------- la lista de un nivel que ya está (para copiarla a otro) ---------- */
@@ -40005,7 +40152,6 @@ function mfVista(st){
 function mfPon(T,res){
   var st=res.st,f=mcShape(st);if(!f)return false;
   var k=(f.ppm>0&&S.ppm>0)?S.ppm/f.ppm:1;
-  if(f.w*k>PW-20||f.h*k>PH-20){toast("No cabe en la hoja a esta escala.");return false}
   showTab("plan");
   var out=mcPlace(f);if(!out.length)return false;
   var rm=S.rooms[S.rooms.length-1],dx=rm.x-res.room.x*k,dy=rm.y-res.room.y*k,map={},sy=out.filter(function(q){return q.kind==="sym"});
@@ -40020,7 +40166,7 @@ function mfPon(T,res){
     if(!S.pipes)S.pipes=[];S.pipes.push(c);out.push({kind:"pipe",id:c.id});
   });
   commit();
-  mcShowPlaced(out,"«"+T.n+"» puesto. Arrástralo para acomodarlo.");
+  mcShowPlaced(out,"«"+T.n+"» puesto"+hjDicho(out.hj)+". Arrástralo para acomodarlo.");
   return true;
 }
 /* el tablero pegado a la pared más cercana y el medidor por fuera, con la distancia al transformador */

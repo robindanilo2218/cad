@@ -58,11 +58,9 @@ with sync_playwright() as p:
     chk('empty width -> message', 'Escribe el ancho' in pg.inner_text('#dlg') and pg.is_visible('#dlg .box'))
     pg.fill('.mcroom input >> nth=0','0'); pg.click('#dlg .mcgo .bt'); pg.wait_for_timeout(80)
     chk('zero width -> message', pg.is_visible('#dlg .box') and 'Escribe el ancho' in pg.inner_text('#dlg'))
-    pg.fill('.mcroom input >> nth=0','20'); pg.fill('.mcroom input >> nth=1','30'); pg.click('#dlg .mcgo .bt'); pg.wait_for_timeout(80)
+    pg.fill('.mcroom input >> nth=0','50'); pg.fill('.mcroom input >> nth=1','50'); pg.click('#dlg .mcgo .bt'); pg.wait_for_timeout(80)
     t=pg.inner_text('#dlg')
-    import re as _re
-    mx_=_re.search(r'Lo máximo es ([0-9.]+) × ([0-9.]+)', t)
-    chk('too big -> message with the maximum (por dentro: un grueso menos que de eje a eje)', 'No cabe en la hoja' in t and mx_ is not None and 10.2<=float(mx_.group(1))<=10.4, t[-300:])
+    chk('too big even for the largest paper -> message (20 × 30 would just grow the paper)', 'No cabe ni en la hoja más grande' in t, t[-300:])
     chk('plan untouched after errors', len(S(pg)['walls'])==nW0)
 
     # ---- armar cuarto 3,5 x 4 (con coma) ----
@@ -85,7 +83,7 @@ with sync_playwright() as p:
     # room is a closed rectangle
     xs=sorted(set(round(s1['nodes'][w['a']]['x'],1) for w in new_w)); ys=sorted(set(round(s1['nodes'][w['a']]['y'],1) for w in new_w))
     chk('room is a closed rectangle', len(xs)==2 and len(ys)==2 and abs((xs[1]-xs[0])-262.5)<.2 and abs((ys[1]-ys[0])-300)<.2, (xs,ys))
-    chk('inside the sheet', xs[0]>=30 and xs[1]<=820 and ys[0]>=40 and ys[1]<=1070, (xs,ys))
+    chk('inside the sheet and above the legend (the paper grows if needed)', xs[0]>=30 and xs[1]<=(s1.get('pw') or 850)-30 and ys[0]>=40 and ys[1]<=(s1.get('ph') or 1100)-264, (xs,ys,s1.get('pw'),s1.get('ph')))
     # drag the room with one finger (Mover tool, drag a selected wall)
     newids={w['id'] for w in new_w}
     spot=None
@@ -154,7 +152,7 @@ with sync_playwright() as p:
     chk('placed pieces selected (6)', g['ms'] and len(g['ms']['items'])==6, g['ms'])
     cx=sum(s3['nodes'][n]['x'] for n in nn)/4; cy=sum(s3['nodes'][n]['y'] for n in nn)/4
     v=g['view']
-    chk('placed near the view center', abs(cx-v['cx'])<=15 and abs(cy-v['cy'])<=15, (cx,cy,v['cx'],v['cy']))
+    chk('placed near the view center (kept inside the paper)', abs(cx-v['cx'])<=15 and abs(cy-min(v['cy'],(s3.get('ph') or 1100)-10-fr['h']/2))<=25, (cx,cy,v['cx'],v['cy'],s3.get('ph')))
     chk('toast', 'puesto' in pg.inner_text('#toast') and 'Deshacer' in pg.inner_text('#toast'), pg.inner_text('#toast'))
     pg.click('#toast button'); pg.wait_for_timeout(150)
     chk('Deshacer removes the placed machote', len(S(pg)['walls'])==nW0+4)

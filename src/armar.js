@@ -528,13 +528,16 @@ function armPoner(){
   if(P&&P.sin){toast(czNota(P));return}
   var R0=armCon(P,function(){return mcRoomOps(ARM.w,ARM.l,armAb(),e)});
   if(R0.msg){toast(R0.msg);return}
-  var TW=ARM.w*ppm+2*e,TH=ARM.l*ppm+2*e,nota=czNota(P);
-  if(P){if(P.x0<4||P.y0<4||P.x1>PW-4||P.y1>PH-4){toast("Hacia ese lado ya no cabe en la hoja: mueve el plano, usa una hoja más grande o pégalo por otro lado");return}}
-  else{
-    if(TW>PW-70||TH>PH-70){toast("No cabe en la hoja a esta escala");return}
-    var x0=clamp(snapTo(view.cx-TW/2,5),36,PW-36-TW),y0=clamp(snapTo(view.cy-TH/2,5),44,PH-36-TH),fr=mcFreeRect(TW+26,TH+26,x0-26,y0-26,12);
-    if(fr){x0=fr[0]+26;y0=fr[1]+26}else{var fs=mcFreeSpot([[0,0],[TW,0],[TW,TH],[0,TH]],x0,y0,[36,PW-36-TW,44,PH-36-TH]);x0=fs[0];y0=fs[1]}
-    P={x0:r1(x0),y0:r1(y0),x1:r1(x0+TW),y1:r1(y0+TH)};
+  var TW=ARM.w*ppm+2*e,TH=ARM.l*ppm+2*e,nota=czNota(P),hj;
+  if(P){                                            // pegado a otro: si se sale, la hoja crece (y el dibujo se corre si hace falta)
+    hj=hjPonCaber(P);
+    if(!hj){toast(HJ_NO);return}
+    if(hj.dx||hj.dy){P=armPos();nota=czNota(P)}
+  }else{                                            // suelto: en un hueco de la hoja y, si ya no hay, al lado de lo dibujado
+    var q=mcHueco(TW,TH);
+    if(!q){toast(HJ_NO);return}
+    hj=q.hj;
+    P={x0:r1(q.x0),y0:r1(q.y0),x1:r1(q.x0+TW),y1:r1(q.y0+TH)};
   }
   showTab("plan");
   var ende=ARM.pega?endZona(P):0;
@@ -551,5 +554,5 @@ function armPoner(){
   armDefault();
   AMB.id=id;AMB.tab="planta";
   SDG.stack=[];sdGo(ambView);
-  toast("«"+nm+"» listo"+(nota&&P.recortado?" · "+nota.replace(/\.$/,""):nota?" · quedó de "+lenTextM(P.w)+" × "+lenTextM(P.h)+" para calzar":"")+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes"):"")+sin+(B.saltadas?". Una abertura ya estaba en la pared compartida y no se repitió":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
+  toast("«"+nm+"» listo"+(nota&&P.recortado?" · "+nota.replace(/\.$/,""):nota?" · quedó de "+lenTextM(P.w)+" × "+lenTextM(P.h)+" para calzar":"")+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes"):"")+sin+(B.saltadas?". Una abertura ya estaba en la pared compartida y no se repitió":"")+hjDicho(hj),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
 }

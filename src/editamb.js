@@ -249,7 +249,7 @@ function edSinAberturas(E){
 function edAqui(){
   var E=ARM.edit,e=cotaHalf(),antes=snapshot(),inf=ambList().filter(function(q){return q.r.id===E.id})[0],rc0=inf&&ambRect(inf);
   if(!rc0){toast("No se pudo: el plano cambió. Vuelve a abrirlo");return}
-  var cambiadas=edCambiadas(rc0),sw=S.syms.map(function(s){return{s:s,p:edSwDe(s,cambiadas)}}).filter(function(q){return q.p});
+  var c0=hjCaja(),cambiadas=edCambiadas(rc0),sw=S.syms.map(function(s){return{s:s,p:edSwDe(s,cambiadas)}}).filter(function(q){return q.p});
   var nada=Math.abs(ARM.w-E.w0)<.002&&Math.abs(ARM.l-E.h0)<.002;
   var a=!nada&&Math.abs(ARM.w-E.w0)>=.002?czMover(E.id,"w",ARM.w,E.dir.w):null,b=!nada&&Math.abs(ARM.l-E.h0)>=.002?czMover(E.id,"h",ARM.l,E.dir.h):null;
   inf=ambList().filter(function(q){return q.r.id===E.id})[0];
@@ -262,12 +262,13 @@ function edAqui(){
   var ab=armAberturas({x0:EJ.X0,y0:EJ.Y0,x1:EJ.X1,y1:EJ.Y1});normWins();
   sw.forEach(function(q){var z=edSwJunto(q.p,rc);q.s.x=z.x;q.s.y=z.y});
   var r=inf.r;r.n=(ARM.n||"").trim().slice(0,30)||r.n;
+  var c1=hjCaja(),hj=c0&&c1&&(c1.x0<c0.x0-1||c1.y0<c0.y0-1||c1.x1>c0.x1+1||c1.y1>c0.y1+1)?hjPonCaber(c1):null;   // si con las medidas nuevas se sale, la hoja crece
   commit();render();
   var dice=czDice(a)+(b?czDice(b):"");
   ARM.edit=null;ARM.tocado=false;ARM.ops=[];ARM.medidas=0;ARM.pega=null;
   AMB.id=r.id;AMB.tab="planta";
   SDG.stack=[];sdGo(ambView);
-  toast("«"+(r.n||"Cuarto")+"» guardado"+dice+(ab.saltadas?" · una abertura no cupo":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
+  toast("«"+(r.n||"Cuarto")+"» guardado"+dice+(ab.saltadas?" · una abertura no cupo":"")+hjDicho(hj),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
 }
 /* regresa al ambiente nuevo todo lo que tenía */
 function edPone(C,rc1){
@@ -321,11 +322,12 @@ function edGuardar(){
   if(!ARM.pega){showTab("plan");edAqui();return}
   var P=armPos();
   if(!P){toast("Ese ambiente de al lado ya no está: elige otro");return}
-  if(P.x0<4||P.y0<4||P.x1>PW-4||P.y1>PH-4){toast("Así se sale de la hoja: ponlo por otro lado, o mueve el plano o usa una hoja más grande");return}
+  var antes=snapshot(),hj=hjPonCaber(P);
+  if(!hj){toast(HJ_NO);return}
   showTab("plan");
-  var antes=snapshot(),lugar=rooms().map(function(x){return x.id}).indexOf(E.id),ende=ARM.pega?endAlrededor(ARM.pega.id):0,C=edSaca(E.id);
+  var lugar=rooms().map(function(x){return x.id}).indexOf(E.id),ende=ARM.pega?endAlrededor(ARM.pega.id):0,C=edSaca(E.id);
   if(C&&ARM.pega)P=armPos();
-  if(!C||!P){S=JSON.parse(antes);render();toast("No se pudo: el plano cambió. Vuelve a abrirlo");return}
+  if(!C||!P){S=JSON.parse(antes);syncSheet();render();toast("No se pudo: el plano cambió. Vuelve a abrirlo");return}
   var B=armCon(P,function(){return armBuild(P)}),nuevo=B.rm,r=C.r;
   czLimpia(P);
   S.rooms=S.rooms.filter(function(x){return x.id!==nuevo.id});
@@ -335,5 +337,5 @@ function edGuardar(){
   ARM.edit=null;ARM.tocado=false;ARM.ops=[];ARM.medidas=0;ARM.pega=null;
   AMB.id=r.id;AMB.tab="planta";
   SDG.stack=[];sdGo(ambView);
-  toast("«"+(r.n||"Cuarto")+"» guardado"+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes")+" del de al lado":"")+(B.saltadas?" · en la pared compartida ya había una abertura y se quedó esa":""),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
+  toast("«"+(r.n||"Cuarto")+"» guardado"+(ende?" · enderecé "+ende+(ende===1?" pared":" paredes")+" del de al lado":"")+(B.saltadas?" · en la pared compartida ya había una abertura y se quedó esa":"")+hjDicho(hj),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
 }

@@ -90,11 +90,11 @@ function lgAim(d){
   LG.fit=1;
   if(!(LG.m>0)){d.b=q;return}
   L2=LG.m*S.ppm;bx=lgR2(d.a.x+LG.ux*L2);by=lgR2(d.a.y+LG.uy*L2);
-  if(!lgFits(bx,by)){LG.fit=0;d.b=q;return}
+  if(!lgFits(bx,by,d.a.x,d.a.y)){LG.fit=0;d.b=q;return}
   d.b={x:bx,y:by};
 }
 function lgR2(v){return Math.round(v*100)/100}
-function lgFits(x,y){return x>=2&&y>=2&&x<=PW-2&&y<=PH-2}
+function lgFits(x,y,ax,ay){return x>=2&&y>=2&&x<=PW-2&&y<=PH-2||hjCabe(hjRect(ax,ay,x,y))}   // si no, que el tramo quepa en una hoja más grande
 
 /* lo que dice la cápsula: lo escrito y lo que resulta */
 function lgEq(){
@@ -235,7 +235,7 @@ function lgUpdate(){
   LG.m2=LG.m!=null&&m2>0?m2:null;
   LG.fit=1;
   if(LG.mode==="drag"&&drag)lgAim(drag);
-  else if(f&&lgLin(K)&&LG.m>0)LG.fit=lgFits(f.ax+f.ux*LG.m*S.ppm,f.ay+f.uy*LG.m*S.ppm)?1:0;
+  else if(f&&lgLin(K)&&LG.m>0)LG.fit=lgFits(f.ax+f.ux*LG.m*S.ppm,f.ay+f.uy*LG.m*S.ppm,f.ax,f.ay)?1:0;
   renderOverlay();
 }
 /* Retroceso hasta vaciar (se queda lo marcado) o Esc (con drop, también suelta lo marcado: la próxima vez el 0 vuelve a ser «Ver todo») */
@@ -271,7 +271,7 @@ function lgApply(f,m,m2){
   if(lgLin(K)){
     if(L<LG_MIN){toast("Esa medida es muy corta");return false}
     bx=lgR2(f.ax+f.ux*L);by=lgR2(f.ay+f.uy*L);
-    if(!lgFits(bx,by)){toast("No cabe en la hoja a esta escala");return false}
+    if(!lgFits(bx,by,f.ax,f.ay)){toast("No cabe en la hoja a esta escala");return false}
     if(K==="wall"){
       A=S.nodes[o.a];B=S.nodes[o.b];if(!A||!B)return false;
       cur=Math.hypot(B.x-A.x,B.y-A.y);
@@ -305,6 +305,8 @@ function lgApply(f,m,m2){
     msg="Altura "+lenTextM(m);
   }else return false;
   lgOff();
+  var hj=lgLin(K)?hjSiSeSale(bx,by):null;
+  if(hj){f.ax=lgR2(f.ax+hj.dx);f.ay=lgR2(f.ay+hj.dy);msg+=hjDicho(hj)}
   if(hi>0&&hist[hi]===f.snap){hist=hist.slice(0,hi);hi--}      // un solo paso de Deshacer: ponerlo y escribirle el valor
   commit();
   f.snap=hist[hi];
@@ -315,21 +317,21 @@ function lgApply(f,m,m2){
 /* un arrastre corto no puso nada: el largo escrito pone la pared, el tubo, la medida o la flecha desde el primer punto y hacia donde se marcó */
 function lgApplyNew(f,m){
   var K=f.kind,L=m*S.ppm,bx=lgR2(f.ax+f.ux*L),by=lgR2(f.ay+f.uy*L),a={x:f.ax,y:f.ay},b={x:bx,y:by},id,po,dm,antes={};
-  if(!lgFits(bx,by)){toast("No cabe en la hoja a esta escala");return false}
+  if(!lgFits(bx,by,f.ax,f.ay)){toast("No cabe en la hoja a esta escala");return false}
   if(K==="wall"){
     S.walls.forEach(function(w){antes[w.id]=1});
     id=addWall(a.x,a.y,b.x,b.y);
     if(!id){toast("Esa medida no se puede poner");return false}
-    lgOff();commit();lgFreshWall(id,antes);
-    toast("Pared agregada ("+lenText(L)+")","Deshacer",undo);
+    lgOff();var hj=hjSiSeSale(bx,by);commit();lgFreshWall(id,antes);
+    toast("Pared agregada ("+lenText(L)+")"+hjDicho(hj),"Deshacer",undo);
   }else if(K==="pipe"){
     po=pipeAdd(f.pk,a,b);
     if(!po){toast("Ya hay "+PIPE_MAX+" tramos de tubería: no caben más");return false}
-    lgOff();commit();lgFreshPipe(po);
-    toast("Tubo agregado ("+lenText(L)+" · "+pipeDiaTxt(po.d)+")","Deshacer",undo);
+    lgOff();var hp=hjSiSeSale(bx,by);commit();lgFreshPipe(po);
+    toast("Tubo agregado ("+lenText(L)+" · "+pipeDiaTxt(po.d)+")"+hjDicho(hp),"Deshacer",undo);
   }else{
     dm=K==="arrow"?arNew(a,b):{id:newId("d"),x1:a.x,y1:a.y,x2:b.x,y2:b.y,s:lenText(L),sz:16};
-    S.dims.push(dm);TOOL="select";setTool("select");lgOff();commit();selectObj({kind:"dim",id:dm.id});lgFreshDim(dm);
+    S.dims.push(dm);TOOL="select";setTool("select");lgOff();var hd=hjSiSeSale(bx,by);commit();selectObj({kind:"dim",id:dm.id});lgFreshDim(dm);hjDicho(hd);
   }
   renderOverlay();
   return true;

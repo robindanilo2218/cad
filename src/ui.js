@@ -591,7 +591,7 @@ function onUp(){
   if(d.kind==="newwall"||d.kind==="newdim"){
     var b=d.b;renderOverlay();
     if(moved&&b&&dist(d.a.x,d.a.y,b.x,b.y)>=(d.a.lb&&b.lb?4:12)){
-      if(d.kind==="newwall"){var lgo={},lgw;S.walls.forEach(function(w){lgo[w.id]=1});lgw=addWall(d.a.x,d.a.y,b.x,b.y);commit();lgFreshWall(lgw,lgo);toast("Pared agregada ("+lenText(dist(d.a.x,d.a.y,b.x,b.y))+")","Deshacer",undo)}
+      if(d.kind==="newwall"){var lgo={},lgw;S.walls.forEach(function(w){lgo[w.id]=1});lgw=addWall(d.a.x,d.a.y,b.x,b.y);var largo=dist(d.a.x,d.a.y,b.x,b.y),hj=lgw?hjSiSeSale(b.x,b.y):null;commit();lgFreshWall(lgw,lgo);toast("Pared agregada ("+lenText(largo)+")"+hjDicho(hj),"Deshacer",undo)}
       else{
         var dm=d.ar?arNew(d.a,b):{id:newId("d"),x1:d.a.x,y1:d.a.y,x2:b.x,y2:b.y,s:lenText(dist(d.a.x,d.a.y,b.x,b.y)),sz:16};
         S.dims.push(dm);TOOL="select";setTool("select");commit();selectObj({kind:"dim",id:dm.id});lgFreshDim(dm);

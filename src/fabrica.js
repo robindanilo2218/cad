@@ -145,7 +145,6 @@ function mfVista(st){
 function mfPon(T,res){
   var st=res.st,f=mcShape(st);if(!f)return false;
   var k=(f.ppm>0&&S.ppm>0)?S.ppm/f.ppm:1;
-  if(f.w*k>PW-20||f.h*k>PH-20){toast("No cabe en la hoja a esta escala.");return false}
   showTab("plan");
   var out=mcPlace(f);if(!out.length)return false;
   var rm=S.rooms[S.rooms.length-1],dx=rm.x-res.room.x*k,dy=rm.y-res.room.y*k,map={},sy=out.filter(function(q){return q.kind==="sym"});
@@ -160,7 +159,7 @@ function mfPon(T,res){
     if(!S.pipes)S.pipes=[];S.pipes.push(c);out.push({kind:"pipe",id:c.id});
   });
   commit();
-  mcShowPlaced(out,"«"+T.n+"» puesto. Arrástralo para acomodarlo.");
+  mcShowPlaced(out,"«"+T.n+"» puesto"+hjDicho(out.hj)+". Arrástralo para acomodarlo.");
   return true;
 }
 /* el tablero pegado a la pared más cercana y el medidor por fuera, con la distancia al transformador */
