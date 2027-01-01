@@ -18,7 +18,7 @@ function dzvRedrawAll(){
 var DZV_PAL={mel:"#f3eee4",mdf:"#dccaa6",caja:"#ebdfc7",mad:"#d9b680",vid:"#bfe3f2",esp:"#d5e5ee",tab:"#ecdcc0"};
 var DZV_PC=["#f6c9e6","#bfe0f7","#fde3ac","#cdeccc","#e6d0f4","#fbd2c2","#cad9f8","#ebe6a8","#c2eae2","#f7cbd5","#dcdcdc","#ffdba6"];
 var DZV_FR={ghost:"Puertas: transparentes",on:"Puertas: puestas",off:"Puertas: quitadas"};
-var DZV_K=.8660254,DZV_ESC=[1,2,3,4,5,8,10,15,20,25,30,40,50,75,100,150,200,250,300,500];
+var DZV_K=.8660254,DZV_ESC=[1,2,5,10,20,25,50,75,100,125,200,250,300,400,500];   // las que se miden con el escalímetro (1:10 es el 1:100 entre diez)
 
 /* ---------- colores ---------- */
 function dzvHex(c){return typeof c==="string"&&/^#[0-9a-fA-F]{6}$/.test(c)}

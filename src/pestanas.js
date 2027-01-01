@@ -217,7 +217,7 @@ function slotIr(n,forzar){
 function slotVirgen(st){
   if(!st||!Array.isArray(st.walls)||(st.cj&&st.cj.ob)||st.listNotes)return false;
   for(var k in st){
-    if(/^(v|seq|ppm|par|txts|listNotes)$/.test(k))continue;
+    if(/^(v|seq|ppm|escv|par|txts|listNotes)$/.test(k))continue;
     var v=st[k];
     if(Array.isArray(v)?v.length:(v&&typeof v==="object")?Object.keys(v).length:v)return false;
   }
@@ -461,7 +461,7 @@ function slotPregunta(l,modo){
 }
 var SLOT_TOAST_T=0;
 /* un aviso de planos al abrir: el consejo de la barra (dockTip) espera unos segundos para no taparlo */
-function slotToast(msg,act,fn){SLOT_TOAST_T=Date.now();toast(msg,act,fn)}
+function slotToast(msg,act,fn){SLOT_TOAST_T=Date.now();if(ESC_HECHO){msg+=" "+ESC_HECHO;ESC_HECHO=""}toast(msg,act,fn)}
 /* al abrir: avisa de la casilla compartida, o pregunta por el plano de antes (ver arriba); una pestaña que trabaja aparte lo dice */
 function slotAviso(intentos){
   if(SLOT_SHARED){slotToast("Ya hay "+SLOT_MAX+" planos abiertos en otras pestañas, así que este comparte el plano "+SLOT+". Cierra alguna para que no se pisen.");return}

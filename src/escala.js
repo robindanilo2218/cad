@@ -172,22 +172,104 @@ function ajustarMedida(Lref,nM,cx,cy,soloEscala){
   return true;
 }
 /* ---------- escala de la hoja (1:N) ----------
-   100 px del papel son 1 pulgada, así que 1 m del plano a escala 1:N mide 3937 / N px (la escala de siempre, 75 px por metro, es 1:52).
+   100 px del papel son 1 pulgada, así que 1 m del plano a escala 1:N mide 3937 / N px.
    Cada hoja tiene la suya. Cambiarla achica o agranda el dibujo junto con la escala: las medidas no cambian, solo cuánto papel ocupan. */
 var ESC_PX=3937,ESC_MIN=10,ESC_MAX=1000;
 function escN(){return S.ppm>0?ESC_PX/S.ppm:0}
+/* ---------- las escalas del escalímetro ----------
+   Un plano nuevo sale a 1:50 (1 m = 2 cm en el papel). Lo guardado a una escala que el escalímetro no trae (las de antes:
+   1:52 y 1:36) pasa al abrirlo a la más parecida que sí: las medidas no cambian, solo cuánto papel ocupa el dibujo. */
+var ESC_CAL=[20,25,50,75,100,125,200,250,300,400,500,750,1000],ESC_PIES=[12,24,48,96,120,240,480,600],ESC_DEF=3937/50;
+function escViejo(){return!!window.__escVieja}          // las pruebas de antes cuentan con 75 px por metro
+function escEsCal(ppm){
+  var n=ppm>0?3937/ppm:0;
+  return ESC_CAL.concat(ESC_PIES).some(function(v){return Math.abs(n-v)<v*.004});
+}
+function escCerca(ppm){
+  var n=3937/ppm,best=50,d=1e9;
+  ESC_CAL.forEach(function(v){var q=Math.abs(Math.log(n/v));if(q<d){d=q;best=v}});
+  return best;
+}
+/* la escala de un plano nuevo: la que se pida si es de escalímetro; si no, 1:50 */
+function escNueva(ppm){return escViejo()?(ppm>0?ppm:75):(ppm>0&&escEsCal(ppm)?ppm:ESC_DEF)}
+/* ¿tiene alguna hoja a una escala que no es de escalímetro? Se mira una sola vez por plano (st.escv) */
+function escFalta(st){
+  if(!st||st.escv||escViejo())return false;
+  return hojaViews(st).some(function(v){return!(st.hojas&&st.hojas[v.i].det)&&v.ppm>0&&!escEsCal(v.ppm)});
+}
+/* pasa las hojas de st a escala de escalímetro; true si cambió algo. Todos los niveles se mueven igual (gradas y vanos siguen
+   uno encima del otro) y, si el dibujo ya no cabe en el papel, el papel crece */
+function escAdopta(st){
+  var falta=escFalta(st);
+  if(!st||escViejo())return false;
+  st.escv=1;
+  if(!falta)return false;
+  var prev=S,pw=PW,ph=PH,n=st.hojas?st.hojas.length:1,L=[],U=null,V=null,i;
+  function en(i,fn){
+    S=viewHoja(i,st);syncSheet();fn();
+    if(S!==st){var hj=st.hojas[i];hj.ppm=S.ppm;putSize(hj,PW,PH)}
+  }
+  function dentro(c){return!c||(c.x0>=2&&c.y0>=2&&c.x1<=PW-2&&c.y1<=PH-2)}
+  try{
+    for(i=0;i<n;i++)en(i,function(){
+      if(!(S.ppm>0)||escEsCal(S.ppm))return;
+      if(st.hojas&&st.hojas[i].det){S.ppm=3937/escCerca(S.ppm);return}     // un detalle se arma solo desde su nivel
+      var c=hjCaja();L.push({i:i,c:c,ok:dentro(c)});if(c)U=hjUne(U,c);
+    });
+    var ax=U?(U.x0+U.x1)/2:0,ay=U?U.y0:0;
+    L.forEach(function(q){en(q.i,function(){
+      var p2=3937/escCerca(S.ppm);
+      if(q.c)escalarDibujo(p2/S.ppm,ax,ay,true);
+      S.ppm=p2;
+    })});
+    var fuera=false;
+    L.forEach(function(q){en(q.i,function(){var c=hjCaja();if(c)V=hjUne(V,c);if(q.ok&&!dentro(c))fuera=true})});
+    if(fuera&&V){
+      var p=null;
+      L.forEach(function(q){en(q.i,function(){
+        if(p)return;
+        var dx=V.x1>PW-4?PW-4-V.x1:(V.x0<4?4-V.x0:0),dy=V.y1>PH-4?PH-4-V.y1:0;
+        if(V.x1-V.x0<=PW-8&&V.y0+dy>=Math.min(V.y0,hjArriba())&&V.y1+dy<=PH-4)p={w:PW,h:PH,dx:r1(dx),dy:r1(dy)};
+        else p=hjPapel(V,PW*PH,hjArriba());
+      })});
+      if(p)L.forEach(function(q){en(q.i,function(){
+        if(p.w!==PW||p.h!==PH)sheetApply(p.w,p.h);
+        if(p.dx||p.dy)moveAll(p.dx,p.dy,true);
+      })});
+    }
+  }finally{S=prev;PW=pw;PH=ph;if(prev===st)syncSheet()}
+  return true;
+}
+var ESC_HECHO="";      // lo que falta decir en el aviso de «otro plano», que sale después y taparía este
+var ESC_AVISO="Tu plano pasó a 1:50, la escala de tu escalímetro. Las medidas no cambian.";
+function escAvisoDe(st){var n=st&&st.ppm>0?Math.round(3937/st.ppm):50;return ESC_AVISO.replace("1:50","1:"+n)}
+/* pasa a escala de escalímetro lo que ya estaba guardado. Es un arreglo de la app, no un cambio de la persona: no cuenta como
+   trabajo sin copia ni cambia la hora con la que se compara con la nube (at), así una copia más nueva de otro aparato se sigue
+   trayendo. «Deshacer» sí lo devuelve */
+function escArregla(at){
+  try{
+    S.escv=0;
+    if(!escAdopta(S))return false;
+    syncSheet();hist=hist.slice(0,hi+1);hist.push(snapshot());hi=hist.length-1;
+    resetObjHist();mosGen++;
+    if(at>0)saveLocal(at);
+    onChange(false);fitBox(planBox());
+    toast(escAvisoDe(S),"Deshacer",undo);
+    return true;
+  }catch(_){S.escv=1;return false}
+}
 function escTxt(){var n=escN();return n?"1:"+Math.round(n):"—"}
 /* las escalas redondas que se ofrecen: en metros 1:20 a 1:500; en pies y pulgadas las de arquitectura (1/4" = 1' es 1:48) */
 function escOpts(){
   var k=unKey();
-  if(k==="ft"||k==="fi"||k==="in")return[["1/2\" = 1'",24],["1/4\" = 1'",48],["1/8\" = 1'",96],["1\" = 20'",240],["1\" = 50'",600]];
-  return[["1:20",20],["1:50",50],["1:100",100],["1:200",200],["1:500",500]];
+  if(k==="ft"||k==="fi"||k==="in")return[["1/2\" = 1'",24],["1/4\" = 1'",48],["1/8\" = 1'",96],["1\" = 20'",240],["1\" = 50'",600],["1:50",50],["1:75",75],["1:100",100]];
+  return[["1:20",20],["1:25",25],["1:50",50],["1:75",75],["1:100",100],["1:125",125],["1:200",200],["1:250",250],["1:500",500]];
 }
 /* las que usa «Meter todo en la hoja», de la más grande a la más chica */
 function escStd(){
   var k=unKey();
   if(k==="ft"||k==="fi"||k==="in")return[12,24,48,96,120,240,480,600,1000];
-  return[10,20,25,50,75,100,125,150,200,250,300,400,500,750,1000];
+  return ESC_CAL;
 }
 /* el espacio libre de la hoja para el dibujo: sin los márgenes, sin el título de arriba y sin las marcas del cajetín de abajo */
 function escLibre(){

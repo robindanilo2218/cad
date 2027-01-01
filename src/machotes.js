@@ -381,7 +381,7 @@ function mcRoom(wm,hm,opt){
 /* ---------- plano en blanco ---------- */
 function fechaCorta(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
 function blankState(){
-  var st={v:1,seq:1,ppm:(S&&S.ppm>0)?S.ppm:75,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],extras:[],ticks:{},par:unInherit({m:6,mar:10}),listNotes:""};
+  var st={v:1,seq:1,ppm:escNueva(S&&S.ppm),escv:1,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],extras:[],ticks:{},par:unInherit({m:6,mar:10}),listNotes:""};
   function Tx(x,y,s,sz,hand,ul,jit){st.txts.push({id:"t"+(st.seq++),x:x,y:y,s:s,sz:sz,an:"start",col:"ink",hand:hand?1:0,rot:0,ch:1,ul:ul?1:0,jit:jit})}
   Tx(108,78,"Plano eléctrico",46,1,1,.4);
   Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en "+unName(),15.5,0,0,.7);
@@ -392,7 +392,7 @@ function newBlankPlan(){
 }
 function mcNewPlan(it){
   var f=mcParse(it);if(!f)return false;
-  var st=blankState();if(f.ppm>0)st.ppm=f.ppm;
+  var st=blankState();if(f.ppm>0)st.ppm=escNueva(f.ppm);
   var prev=S,out;S=st;syncSheet();
   try{out=mcPlace(f,{cx:PW/2,cy:PH/2-40})}finally{S=prev;syncSheet()}
   if(!out.length)return false;

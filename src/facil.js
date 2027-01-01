@@ -703,6 +703,12 @@ function fcLayout(gs){
   for(i=0;i<FC_PAPERS.length;i++){
     pp=FC_PAPERS[i];
     ppm=Math.min((pp[0]-ML-MR)/W,(pp[1]-MT-MB)/H);
+    if(!escViejo()){        // a escala de escalímetro: 1:50 en el papel más chico donde quepa; si en ninguno, la más grande que quepa
+      if(ppm>=ESC_DEF){best={pw:pp[0],ph:pp[1],ppm:ESC_DEF};break}
+      var cal=ESC_CAL.filter(function(v){return 3937/v<=ppm})[0],q=cal?3937/cal:Math.max(15,Math.floor(ppm));
+      if(!best||q>best.ppm)best={pw:pp[0],ph:pp[1],ppm:q};
+      continue;
+    }
     if(ppm>=70){best={pw:pp[0],ph:pp[1],ppm:Math.min(110,Math.floor(ppm))};break}
     if(!best||ppm>best.raw)best={pw:pp[0],ph:pp[1],ppm:Math.max(15,Math.floor(ppm)),raw:ppm};
   }
@@ -883,7 +889,7 @@ function facilArmar(o){
   }finally{S.par=sv}
   var c0=conts[0],notas=[];
   gs.forEach(function(gg){gg.notas.forEach(function(x){notas.push(x)})});
-  var st={v:1,seq:ctx.seq,ppm:lay.ppm,nodes:c0.nodes,walls:c0.walls,wins:c0.wins,syms:c0.syms,txts:c0.txts,dims:c0.dims,rooms:c0.rooms,objs:c0.objs,extras:[],ticks:{},
+  var st={v:1,seq:ctx.seq,ppm:lay.ppm,escv:1,nodes:c0.nodes,walls:c0.walls,wins:c0.wins,syms:c0.syms,txts:c0.txts,dims:c0.dims,rooms:c0.rooms,objs:c0.objs,extras:[],ticks:{},
     par:par,listNotes:notas.join("\n")};
   putSize(st,lay.pw,lay.ph);
   if(multi){

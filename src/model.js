@@ -125,6 +125,7 @@ function planoEjemplo(){
   /* las pruebas viejas piden el croquis de siempre con window.__planoDefault="croquis" */
   if(window.__planoDefault!=="croquis"){
     try{st=ensureShape(JSON.parse(CASA_EJEMPLO))}catch(_){st=null}
+    if(st)try{escAdopta(st)}catch(_){}
   }
   return st||initialState();
 }

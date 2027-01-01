@@ -1614,6 +1614,7 @@ function planoEjemplo(){
   /* las pruebas viejas piden el croquis de siempre con window.__planoDefault="croquis" */
   if(window.__planoDefault!=="croquis"){
     try{st=ensureShape(JSON.parse(CASA_EJEMPLO))}catch(_){st=null}
+    if(st)try{escAdopta(st)}catch(_){}
   }
   return st||initialState();
 }
@@ -6543,7 +6544,7 @@ function dzvRedrawAll(){
 var DZV_PAL={mel:"#f3eee4",mdf:"#dccaa6",caja:"#ebdfc7",mad:"#d9b680",vid:"#bfe3f2",esp:"#d5e5ee",tab:"#ecdcc0"};
 var DZV_PC=["#f6c9e6","#bfe0f7","#fde3ac","#cdeccc","#e6d0f4","#fbd2c2","#cad9f8","#ebe6a8","#c2eae2","#f7cbd5","#dcdcdc","#ffdba6"];
 var DZV_FR={ghost:"Puertas: transparentes",on:"Puertas: puestas",off:"Puertas: quitadas"};
-var DZV_K=.8660254,DZV_ESC=[1,2,3,4,5,8,10,15,20,25,30,40,50,75,100,150,200,250,300,500];
+var DZV_K=.8660254,DZV_ESC=[1,2,5,10,20,25,50,75,100,125,200,250,300,400,500];   // las que se miden con el escalímetro (1:10 es el 1:100 entre diez)
 
 /* ---------- colores ---------- */
 function dzvHex(c){return typeof c==="string"&&/^#[0-9a-fA-F]{6}$/.test(c)}
@@ -14141,11 +14142,12 @@ function vRemove(id){
 /* reemplaza todo el plano (con copia automática del de ahora y botón Deshacer) */
 function replacePlan(st,msg,all){
   vAuto();
+  var paso=false;try{paso=escAdopta(st)}catch(_){}
   S=st;lyrSeqReset();sel=null;ms=null;calib=false;cancelAlign();
   commit();resetObjHist();
   showTab("plan");
   if(all)fitBox({x0:0,y0:0,x1:PW,y1:PH},10);else fitBox(planBox());
-  toast(msg,"Deshacer",undo);
+  toast(paso?msg+" · "+escAvisoDe(st):msg,"Deshacer",undo);
 }
 function vOpen(id){
   var it=vFind(id),st=null;if(!it)return false;
@@ -17012,7 +17014,7 @@ function mcRoom(wm,hm,opt){
 /* ---------- plano en blanco ---------- */
 function fechaCorta(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}
 function blankState(){
-  var st={v:1,seq:1,ppm:(S&&S.ppm>0)?S.ppm:75,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],extras:[],ticks:{},par:unInherit({m:6,mar:10}),listNotes:""};
+  var st={v:1,seq:1,ppm:escNueva(S&&S.ppm),escv:1,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],extras:[],ticks:{},par:unInherit({m:6,mar:10}),listNotes:""};
   function Tx(x,y,s,sz,hand,ul,jit){st.txts.push({id:"t"+(st.seq++),x:x,y:y,s:s,sz:sz,an:"start",col:"ink",hand:hand?1:0,rot:0,ch:1,ul:ul?1:0,jit:jit})}
   Tx(108,78,"Plano eléctrico",46,1,1,.4);
   Tx(108,114,"croquis de campo · "+fechaCorta()+" · medidas en "+unName(),15.5,0,0,.7);
@@ -17023,7 +17025,7 @@ function newBlankPlan(){
 }
 function mcNewPlan(it){
   var f=mcParse(it);if(!f)return false;
-  var st=blankState();if(f.ppm>0)st.ppm=f.ppm;
+  var st=blankState();if(f.ppm>0)st.ppm=escNueva(f.ppm);
   var prev=S,out;S=st;syncSheet();
   try{out=mcPlace(f,{cx:PW/2,cy:PH/2-40})}finally{S=prev;syncSheet()}
   if(!out.length)return false;
@@ -17617,7 +17619,7 @@ function openHojas(note,bad){
     h("div",{class:"sec",text:"Papel de esta hoja"})].concat(paperKids(function(){openHojas()}),[
     h("p",{class:"fine",text:"El fondo y la cuadrícula valen para todas las hojas del plano."})].concat(det?[]:[
     h("div",{class:"sec",text:"Escala de esta hoja"}),
-    h("p",{class:"fine",text:"Ahora: "+escTxt()+". Al cambiarla, el dibujo se achica o se agranda con ella y las medidas no cambian: sirve para meter todo el terreno en la hoja."}),
+    h("p",{class:"fine",text:"Ahora: "+escTxt()+(escEsCal(S.ppm)?". Imprime al 100 % y mide con el lado "+escTxt()+" del escalímetro.":". Esa no viene en el escalímetro: toca una de las de abajo.")+" Al cambiarla, las medidas no cambian, solo cuánto papel ocupa el dibujo."}),
     h("div",{class:"acts l"},escChips),
     h("div",{class:"vrow"},[h("span",{class:"esl",text:"Otra  1 :"}),escIn,mkBtn("Poner","",escCustom,"Poner la escala escrita")]),
     h("div",{class:"acts l"},[mkBtn("Meter todo en la hoja","",function(){escDone(escFit())},"Escoge la escala redonda más grande con la que todo lo dibujado cabe en la hoja")])],[
@@ -21134,6 +21136,12 @@ function fcLayout(gs){
   for(i=0;i<FC_PAPERS.length;i++){
     pp=FC_PAPERS[i];
     ppm=Math.min((pp[0]-ML-MR)/W,(pp[1]-MT-MB)/H);
+    if(!escViejo()){        // a escala de escalímetro: 1:50 en el papel más chico donde quepa; si en ninguno, la más grande que quepa
+      if(ppm>=ESC_DEF){best={pw:pp[0],ph:pp[1],ppm:ESC_DEF};break}
+      var cal=ESC_CAL.filter(function(v){return 3937/v<=ppm})[0],q=cal?3937/cal:Math.max(15,Math.floor(ppm));
+      if(!best||q>best.ppm)best={pw:pp[0],ph:pp[1],ppm:q};
+      continue;
+    }
     if(ppm>=70){best={pw:pp[0],ph:pp[1],ppm:Math.min(110,Math.floor(ppm))};break}
     if(!best||ppm>best.raw)best={pw:pp[0],ph:pp[1],ppm:Math.max(15,Math.floor(ppm)),raw:ppm};
   }
@@ -21314,7 +21322,7 @@ function facilArmar(o){
   }finally{S.par=sv}
   var c0=conts[0],notas=[];
   gs.forEach(function(gg){gg.notas.forEach(function(x){notas.push(x)})});
-  var st={v:1,seq:ctx.seq,ppm:lay.ppm,nodes:c0.nodes,walls:c0.walls,wins:c0.wins,syms:c0.syms,txts:c0.txts,dims:c0.dims,rooms:c0.rooms,objs:c0.objs,extras:[],ticks:{},
+  var st={v:1,seq:ctx.seq,ppm:lay.ppm,escv:1,nodes:c0.nodes,walls:c0.walls,wins:c0.wins,syms:c0.syms,txts:c0.txts,dims:c0.dims,rooms:c0.rooms,objs:c0.objs,extras:[],ticks:{},
     par:par,listNotes:notas.join("\n")};
   putSize(st,lay.pw,lay.ph);
   if(multi){
@@ -25692,22 +25700,104 @@ function ajustarMedida(Lref,nM,cx,cy,soloEscala){
   return true;
 }
 /* ---------- escala de la hoja (1:N) ----------
-   100 px del papel son 1 pulgada, así que 1 m del plano a escala 1:N mide 3937 / N px (la escala de siempre, 75 px por metro, es 1:52).
+   100 px del papel son 1 pulgada, así que 1 m del plano a escala 1:N mide 3937 / N px.
    Cada hoja tiene la suya. Cambiarla achica o agranda el dibujo junto con la escala: las medidas no cambian, solo cuánto papel ocupan. */
 var ESC_PX=3937,ESC_MIN=10,ESC_MAX=1000;
 function escN(){return S.ppm>0?ESC_PX/S.ppm:0}
+/* ---------- las escalas del escalímetro ----------
+   Un plano nuevo sale a 1:50 (1 m = 2 cm en el papel). Lo guardado a una escala que el escalímetro no trae (las de antes:
+   1:52 y 1:36) pasa al abrirlo a la más parecida que sí: las medidas no cambian, solo cuánto papel ocupa el dibujo. */
+var ESC_CAL=[20,25,50,75,100,125,200,250,300,400,500,750,1000],ESC_PIES=[12,24,48,96,120,240,480,600],ESC_DEF=3937/50;
+function escViejo(){return!!window.__escVieja}          // las pruebas de antes cuentan con 75 px por metro
+function escEsCal(ppm){
+  var n=ppm>0?3937/ppm:0;
+  return ESC_CAL.concat(ESC_PIES).some(function(v){return Math.abs(n-v)<v*.004});
+}
+function escCerca(ppm){
+  var n=3937/ppm,best=50,d=1e9;
+  ESC_CAL.forEach(function(v){var q=Math.abs(Math.log(n/v));if(q<d){d=q;best=v}});
+  return best;
+}
+/* la escala de un plano nuevo: la que se pida si es de escalímetro; si no, 1:50 */
+function escNueva(ppm){return escViejo()?(ppm>0?ppm:75):(ppm>0&&escEsCal(ppm)?ppm:ESC_DEF)}
+/* ¿tiene alguna hoja a una escala que no es de escalímetro? Se mira una sola vez por plano (st.escv) */
+function escFalta(st){
+  if(!st||st.escv||escViejo())return false;
+  return hojaViews(st).some(function(v){return!(st.hojas&&st.hojas[v.i].det)&&v.ppm>0&&!escEsCal(v.ppm)});
+}
+/* pasa las hojas de st a escala de escalímetro; true si cambió algo. Todos los niveles se mueven igual (gradas y vanos siguen
+   uno encima del otro) y, si el dibujo ya no cabe en el papel, el papel crece */
+function escAdopta(st){
+  var falta=escFalta(st);
+  if(!st||escViejo())return false;
+  st.escv=1;
+  if(!falta)return false;
+  var prev=S,pw=PW,ph=PH,n=st.hojas?st.hojas.length:1,L=[],U=null,V=null,i;
+  function en(i,fn){
+    S=viewHoja(i,st);syncSheet();fn();
+    if(S!==st){var hj=st.hojas[i];hj.ppm=S.ppm;putSize(hj,PW,PH)}
+  }
+  function dentro(c){return!c||(c.x0>=2&&c.y0>=2&&c.x1<=PW-2&&c.y1<=PH-2)}
+  try{
+    for(i=0;i<n;i++)en(i,function(){
+      if(!(S.ppm>0)||escEsCal(S.ppm))return;
+      if(st.hojas&&st.hojas[i].det){S.ppm=3937/escCerca(S.ppm);return}     // un detalle se arma solo desde su nivel
+      var c=hjCaja();L.push({i:i,c:c,ok:dentro(c)});if(c)U=hjUne(U,c);
+    });
+    var ax=U?(U.x0+U.x1)/2:0,ay=U?U.y0:0;
+    L.forEach(function(q){en(q.i,function(){
+      var p2=3937/escCerca(S.ppm);
+      if(q.c)escalarDibujo(p2/S.ppm,ax,ay,true);
+      S.ppm=p2;
+    })});
+    var fuera=false;
+    L.forEach(function(q){en(q.i,function(){var c=hjCaja();if(c)V=hjUne(V,c);if(q.ok&&!dentro(c))fuera=true})});
+    if(fuera&&V){
+      var p=null;
+      L.forEach(function(q){en(q.i,function(){
+        if(p)return;
+        var dx=V.x1>PW-4?PW-4-V.x1:(V.x0<4?4-V.x0:0),dy=V.y1>PH-4?PH-4-V.y1:0;
+        if(V.x1-V.x0<=PW-8&&V.y0+dy>=Math.min(V.y0,hjArriba())&&V.y1+dy<=PH-4)p={w:PW,h:PH,dx:r1(dx),dy:r1(dy)};
+        else p=hjPapel(V,PW*PH,hjArriba());
+      })});
+      if(p)L.forEach(function(q){en(q.i,function(){
+        if(p.w!==PW||p.h!==PH)sheetApply(p.w,p.h);
+        if(p.dx||p.dy)moveAll(p.dx,p.dy,true);
+      })});
+    }
+  }finally{S=prev;PW=pw;PH=ph;if(prev===st)syncSheet()}
+  return true;
+}
+var ESC_HECHO="";      // lo que falta decir en el aviso de «otro plano», que sale después y taparía este
+var ESC_AVISO="Tu plano pasó a 1:50, la escala de tu escalímetro. Las medidas no cambian.";
+function escAvisoDe(st){var n=st&&st.ppm>0?Math.round(3937/st.ppm):50;return ESC_AVISO.replace("1:50","1:"+n)}
+/* pasa a escala de escalímetro lo que ya estaba guardado. Es un arreglo de la app, no un cambio de la persona: no cuenta como
+   trabajo sin copia ni cambia la hora con la que se compara con la nube (at), así una copia más nueva de otro aparato se sigue
+   trayendo. «Deshacer» sí lo devuelve */
+function escArregla(at){
+  try{
+    S.escv=0;
+    if(!escAdopta(S))return false;
+    syncSheet();hist=hist.slice(0,hi+1);hist.push(snapshot());hi=hist.length-1;
+    resetObjHist();mosGen++;
+    if(at>0)saveLocal(at);
+    onChange(false);fitBox(planBox());
+    toast(escAvisoDe(S),"Deshacer",undo);
+    return true;
+  }catch(_){S.escv=1;return false}
+}
 function escTxt(){var n=escN();return n?"1:"+Math.round(n):"—"}
 /* las escalas redondas que se ofrecen: en metros 1:20 a 1:500; en pies y pulgadas las de arquitectura (1/4" = 1' es 1:48) */
 function escOpts(){
   var k=unKey();
-  if(k==="ft"||k==="fi"||k==="in")return[["1/2\" = 1'",24],["1/4\" = 1'",48],["1/8\" = 1'",96],["1\" = 20'",240],["1\" = 50'",600]];
-  return[["1:20",20],["1:50",50],["1:100",100],["1:200",200],["1:500",500]];
+  if(k==="ft"||k==="fi"||k==="in")return[["1/2\" = 1'",24],["1/4\" = 1'",48],["1/8\" = 1'",96],["1\" = 20'",240],["1\" = 50'",600],["1:50",50],["1:75",75],["1:100",100]];
+  return[["1:20",20],["1:25",25],["1:50",50],["1:75",75],["1:100",100],["1:125",125],["1:200",200],["1:250",250],["1:500",500]];
 }
 /* las que usa «Meter todo en la hoja», de la más grande a la más chica */
 function escStd(){
   var k=unKey();
   if(k==="ft"||k==="fi"||k==="in")return[12,24,48,96,120,240,480,600,1000];
-  return[10,20,25,50,75,100,125,150,200,250,300,400,500,750,1000];
+  return ESC_CAL;
 }
 /* el espacio libre de la hoja para el dibujo: sin los márgenes, sin el título de arriba y sin las marcas del cajetín de abajo */
 function escLibre(){
@@ -29338,7 +29428,7 @@ function slotIr(n,forzar){
 function slotVirgen(st){
   if(!st||!Array.isArray(st.walls)||(st.cj&&st.cj.ob)||st.listNotes)return false;
   for(var k in st){
-    if(/^(v|seq|ppm|par|txts|listNotes)$/.test(k))continue;
+    if(/^(v|seq|ppm|escv|par|txts|listNotes)$/.test(k))continue;
     var v=st[k];
     if(Array.isArray(v)?v.length:(v&&typeof v==="object")?Object.keys(v).length:v)return false;
   }
@@ -29582,7 +29672,7 @@ function slotPregunta(l,modo){
 }
 var SLOT_TOAST_T=0;
 /* un aviso de planos al abrir: el consejo de la barra (dockTip) espera unos segundos para no taparlo */
-function slotToast(msg,act,fn){SLOT_TOAST_T=Date.now();toast(msg,act,fn)}
+function slotToast(msg,act,fn){SLOT_TOAST_T=Date.now();if(ESC_HECHO){msg+=" "+ESC_HECHO;ESC_HECHO=""}toast(msg,act,fn)}
 /* al abrir: avisa de la casilla compartida, o pregunta por el plano de antes (ver arriba); una pestaña que trabaja aparte lo dice */
 function slotAviso(intentos){
   if(SLOT_SHARED){slotToast("Ya hay "+SLOT_MAX+" planos abiertos en otras pestañas, así que este comparte el plano "+SLOT+". Cierra alguna para que no se pisen.");return}
@@ -42218,7 +42308,7 @@ function initCaps(){
       if(snap.exists){
         try{var dd=snap.data();da=Number(dd.at)||0;st=ensureShape(JSON.parse(dd.json))}catch(_){st=null}
       }
-      if(st&&!userEdited&&da>la){S=st;resetHistory();sel=null;ms=null;saveLocal(da);onChange(false)}
+      if(st&&!userEdited&&da>la){var ev=escFalta(st);st.escv=1;S=st;resetHistory();sel=null;ms=null;saveLocal(da);if(!(ev&&escArregla(da)))onChange(false)}
       dbReady=true;dbState="cloud";setSaveSt();
       vSync();mcSync();
       /* si lo guardado en este aparato es más nuevo que la nube (o la nube está vacía), la nube se pone al día */
@@ -42234,9 +42324,10 @@ function initCaps(){
 function boot(){
   stage=$("stage");svgEl=$("svg");
   simLoad();
-  var st=loadLocal();
+  var st=loadLocal(),stAt=localAt();
   SLOT_NUEVO=!st&&SLOT>1;                                          // una casilla sin plano guardado: empieza en blanco
-  S=st||(SLOT>1?slotBlank():planoEjemplo());resetHistory();      // una pestaña que no es la primera empieza con su plano en blanco
+  S=st||(SLOT>1?slotBlank():planoEjemplo());      // una pestaña que no es la primera empieza con su plano en blanco
+  var escAntes=st&&escFalta(st);if(st)st.escv=1;resetHistory();          // lo guardado a una escala que el escalímetro no trae
   vLoadLocal();mcLoadLocal();
   loadLayers();loadMeasPrefs();prLoad();fdLoad();
   gBg=el(svgEl,"g",{id:"gBg"});gDyn=el(svgEl,"g",{id:"gDyn"});gOv=el(svgEl,"g",{id:"gOv"});
@@ -42321,6 +42412,7 @@ function boot(){
   initCaps();
   bkInit();
   rvPronto();
+  if(escAntes&&escArregla(stAt))ESC_HECHO="Pasó a "+escTxt()+" (escalímetro); las medidas no cambian.";
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
@@ -42499,7 +42591,7 @@ function boot(){
     sdOpen:sdOpenLib,sdNew:sdNew,sdEdit:function(id){SDG.stack=[];sdEditId(id)},sdClose:sdClose,sdX:function(){return SDX},sdInst:sdOpenInst,sdPlan:sdOpenPlanDz,sdGuia:function(){SDG.stack=[];sdGo(function(r){r.appendChild(sdHead("Guía",{back:sdBack}));dzGuiaSheet()})},
     simPut:function(d){var c=simClean(d);return c?simPut(c):null},simGet:function(id){return UD[id]?JSON.parse(JSON.stringify(UD[id])):null},simLib:function(){return JSON.parse(JSON.stringify(SIM.items))},simDel:simDel,simDup:simDup,
     simParse:simParse,simImport:simImport,simJsonOne:simJsonOne,simJsonCol:simJsonCol,simTemplate:simTemplate,simTpl:function(){return SIM_TPL.map(function(t){return t.id})},simPrims:simPrims,simAi:simAiText,simClean:simClean,simPlan:simPlan,simGrupo:simGrupo,obG:function(){return JSON.parse(JSON.stringify(OB_G))},
-    openHojas:openHojas,openFila:openFila,filaParse:filaParse,filaPut:function(t,a){var r=filaPut(t,a);if(r.length)commit();return r},simTplEnsure:simTplEnsure,pipes:function(){return JSON.parse(JSON.stringify(S.pipes||[]))},pipePut:function(k,x1,y1,x2,y2,d,pd){var o=pipeAdd(k,{x:x1,y:y1},{x:x2,y:y2});if(!o)return null;if(d)o.d=d;if(pd!=null)o.pd=pd;pipeClean(o);commit();return o.id},pipeStats:pipeStats,pipeListRows:pipeListRows,pipeText:pipeText,openPipes:openPipes,pipeArm:pipeArm,pipesPDF:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}PIPE_K.forEach(function(P){r[P.k]=g.querySelectorAll('line[stroke="'+P.c+'"]').length});r.arrows=g.querySelectorAll("polygon").length;return r},pipeKinds:function(){return PIPE_K.map(function(q){return q.k})},pipeSnap:function(x,y,k){return pipeSnap({x:x,y:y},null,null,k)},hid:function(){return HID.map(function(d){return d.id})},biIds:function(){return Object.keys(SIM_BI)},
+    openHojas:openHojas,ejemploCrudo:function(){return CASA_EJEMPLO},openFila:openFila,filaParse:filaParse,filaPut:function(t,a){var r=filaPut(t,a);if(r.length)commit();return r},simTplEnsure:simTplEnsure,pipes:function(){return JSON.parse(JSON.stringify(S.pipes||[]))},pipePut:function(k,x1,y1,x2,y2,d,pd){var o=pipeAdd(k,{x:x1,y:y1},{x:x2,y:y2});if(!o)return null;if(d)o.d=d;if(pd!=null)o.pd=pd;pipeClean(o);commit();return o.id},pipeStats:pipeStats,pipeListRows:pipeListRows,pipeText:pipeText,openPipes:openPipes,pipeArm:pipeArm,pipesPDF:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}PIPE_K.forEach(function(P){r[P.k]=g.querySelectorAll('line[stroke="'+P.c+'"]').length});r.arrows=g.querySelectorAll("polygon").length;return r},pipeKinds:function(){return PIPE_K.map(function(q){return q.k})},pipeSnap:function(x,y,k){return pipeSnap({x:x,y:y},null,null,k)},hid:function(){return HID.map(function(d){return d.id})},biIds:function(){return Object.keys(SIM_BI)},
     terrInfo:function(){var g=document.createElementNS(NS,"g"),r={};TXSINK=[];try{drawPlan(g,false);r.txt=TXSINK.map(function(x){return x.s})}finally{TXSINK=null}r.paths=g.querySelectorAll('path[stroke="'+TERR_COL+'"]').length;var D=measData();r.dxf=buildDXF(D,"m");r.secs=measSections(D,false).map(function(q){return q.title});r.csv=measSections(D,true).filter(function(q){return q.k==="terr"}).map(function(q){return{head:q.head,rows:q.rows}});r.tabs=measSections(D,true).filter(function(q){return q.k==="tabs"}).map(function(q){return{head:q.head,rows:q.rows}});r.pb=planBox();r.pbs=planBox(0,0,0,true);r.fuera=dibujoFuera();return r},
     dzCalc:dzCalc,dzRun:dzRun,dzClean:dzClean,dzBoxes:dzBoxes,dzvFormas:dzvFormas,dzFoot:dzFoot,dzAsym:dzAsym,simDynSym:simDynSym,dzSideSeg:dzSideSeg,dzvPanel:dzvPanel,dzvDraw:dzvDraw,dzvIso:dzvIso,dzvFrAuto:dzvFrAuto,dzGeoUp:dzGeoUp,dzRunOf:dzRunOf,matList:matList,matGet:matGet,matSet:matSet,matAdd:matAdd,matDel:matDel,matUndo:matUndo,matCn:matCn,matCnSet:matCnSet,matCnReset:matCnReset,matHwSet:matHwSet,matHwPrice:matHwPrice,matHwStore:matHwStore,matHwStoreOwn:matHwStoreOwn,matHwSetStore:matHwSetStore,matTiendas:matTiendas,dzBuyStores:dzBuyStores,matResetAll:matResetAll,matEdited:matEdited,matExport:matExport,matImport:matImport,matQ:matQ,matRoleParam:matRoleParam,matMt:matMt,matBoard:matBoard,matFilt:matFilt,matOpen:matOpen,matPick:matPick,dzBuy:dzBuy,dzBuyTxt:dzBuyTxt,dzCnE:dzCnE,dzCantoLeg:dzCantoLeg,dzBandTxt:dzBandTxt,matE:matE,matSpec:matSpec,matInch:matInch,matEParse:matEParse,matEiLabel:matEiLabel,dzPriceTxt:dzPriceTxt,dzOvRole:dzOvRole,dzOvPiece:dzOvPiece,dzRoleFor:dzRoleFor,dzLinkRole:dzLinkRole,dzvHoja:dzvHoja,dzvLay:dzvLay,dzvPiezas:dzvPiezas,dzvCell:dzvCell,dzvMue:dzvMue,dzvPaginas:dzvPaginas,dzvPagina:dzvPagina,dzTn:dzTn,dzTnRows:dzTnRows,dzTnTal:dzTnTal,dzUnion:dzUnion,dzUnionSet:dzUnionSet,dzvRedrawAll:dzvRedrawAll,dzTornOn:dzTornOn,dzTornSet:dzTornSet,simCuerpo:simCuerpo,simCats:function(){return SIM_CATS.slice()},simTplCat:function(){var o={};SIM_TPL.forEach(function(t){o[t.id]=t.cat||SIM_CAT[t.id]||"Otros"});return o},simTplFull:function(id){var t=null;SIM_TPL.forEach(function(x){if(x.id===id)t=x});return t?{id:t.id,n:t.n,ancho:t.ancho,fondo:t.fondo,alto:t.alto,col:!!t.col,dz:t.dz()}:null},dzpBuild:dzpBuild,dzpSrc:dzpSrc,dzpBlob:dzpBlob,dzpPrint:dzpPrint,dzCanto:dzCanto,dzBis:dzBis,dzRun:dzRun,dzClean:dzClean,dzGroups:dzGroups,dzPack:dzPack,dzCsv:dzCsv,dzText:dzText,dzOptText:dzOptText,dzParse:dzParse,dzFmt:dzFmt,dzUnit:dzUnit,dzUnitSet:dzUnitSet,dzKerf:dzKerf,dzKerfSet:dzKerfSet,dzTrim:dzTrim,dzTrimSet:dzTrimSet,dzPlaced:function(){return dzPlacedAll().map(function(a){return{id:a.o.id,t:a.o.t,lab:a.lab}})},dzOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t];return ud&&ud.despiece?dzRunOf(o,ud):null},dzAll:function(){return dzPlacedAll().map(function(a){var r=dzRunOf(a.o,a.ud,a.ppm);return{id:a.o.id,t:a.o.t,lab:a.lab,sheet:a.sheet,errs:r&&r.errs?r.errs.slice():["sin resultado"],pieces:r&&r.rows?r.rows.length:0}})},dynOf:function(id){var o=dzObjById(id),ud=o&&UD[o.t],r=ud&&ud.despiece?simDynSym(o,ud):null;return r?JSON.parse(JSON.stringify({base:r.base,formas:r.formas})):null},guia:function(){return DZ_GUIA}
   };

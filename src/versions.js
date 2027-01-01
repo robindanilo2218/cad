@@ -86,11 +86,12 @@ function vRemove(id){
 /* reemplaza todo el plano (con copia automática del de ahora y botón Deshacer) */
 function replacePlan(st,msg,all){
   vAuto();
+  var paso=false;try{paso=escAdopta(st)}catch(_){}
   S=st;lyrSeqReset();sel=null;ms=null;calib=false;cancelAlign();
   commit();resetObjHist();
   showTab("plan");
   if(all)fitBox({x0:0,y0:0,x1:PW,y1:PH},10);else fitBox(planBox());
-  toast(msg,"Deshacer",undo);
+  toast(paso?msg+" · "+escAvisoDe(st):msg,"Deshacer",undo);
 }
 function vOpen(id){
   var it=vFind(id),st=null;if(!it)return false;
