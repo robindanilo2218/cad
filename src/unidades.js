@@ -269,7 +269,7 @@ function openAjustes(){
     mkBtn("Sin atajos","mini"+(!dkqOn()?" on":""),function(){dkqSet(false);openAjustes()},"Solo las cinco categorías y el engranaje"),
     mkBtn("Borrar lo aprendido","mini",function(){dkqReset();toast("Los atajos volvieron al orden de siempre");openAjustes()},"Olvida lo que más usas y lo último que usaste: vuelve el orden de siempre (toma, luz, interruptor, pared…)")
   ]));
-  kids.push(seg("Mini mapa (en este aparato)",[mkTog("Mini mapa",miniOn(),function(){miniSet(!miniOn());openAjustes()},"Un plano chiquito que muestra dónde estás, al acercar y en «Ambientes»","mini")]));
+  kids.push(seg("Mini mapa (en este aparato)",[mkTog("Mini mapa",miniOn(),function(){miniSet(!miniOn());openAjustes()},"Un plano chiquito que muestra dónde estás: sale al mover o hacer zoom, se esconde solo, y en «Ambientes»","mini")]));
   kids.push(seg("Solo el plano (en este aparato)",[
     mkBtn("Esconder las barras","mini"+(PAN.solo?" on":""),function(){soloSet(true);cerrar()},"Dejar solo el plano; para volver, toca la rayita de abajo o desliza hacia arriba"),
     mkBtn("Con barras","mini"+(!PAN.solo?" on":""),function(){soloSet(false);openAjustes()},"Mostrar las barras")

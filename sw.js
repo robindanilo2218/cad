@@ -2,8 +2,8 @@
    - Guarda en el aparato lo necesario para abrir sin internet.
    - Con internet, la página se pide siempre al sitio (así llega la versión nueva) y se guarda copia.
    - Sin internet, o con señal tan mala que tarda más de 4 segundos, abre la última copia guardada.
-   build.py cambia bab344c7ca cada vez que cambia algo, y así el navegador instala el service worker nuevo. */
-var VERSION = "bab344c7ca";
+   build.py cambia 0d917586e1 cada vez que cambia algo, y así el navegador instala el service worker nuevo. */
+var VERSION = "0d917586e1";
 var CACHE = "plano-" + VERSION;
 var INDEX = new URL("index.html", self.registration.scope).href;
 var ARCHIVOS = ["index.html", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",

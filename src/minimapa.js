@@ -1,12 +1,22 @@
 /* ---------- mini mapa: dónde estás dentro del plano ----------
-   En el plano sale solo cuando ya no cabe entero en la pantalla: el recuadro es lo que estás viendo y se toca o arrastra para ir.
+   En el plano sale al mover o hacer zoom (cuando el dibujo ya no cabe entero en la pantalla) y se esconde solo al quedarse quieto:
+   el recuadro es lo que estás viendo y se toca o arrastra para ir.
    En «Ambientes» marca el cuarto en el que estás y se toca otro para pasar a él. Se apaga en Ajustes (en este aparato). */
-var MINI={el:null,sv:null,raf:0,on:null,map:null};
+var MINI={el:null,sv:null,raf:0,on:null,map:null,vivo:false,t:0,vista:null};
+var MINI_ESPERA=1600,MINI_KEY="plano_mini2";   // la llave anterior la apagaba la «×» para siempre; ya no hay «×»
 function miniOn(){
-  if(MINI.on==null){MINI.on=true;try{MINI.on=localStorage.getItem("plano_mini")!=="0"}catch(_){}}
+  if(MINI.on==null){MINI.on=true;try{MINI.on=localStorage.getItem(MINI_KEY)!=="0"}catch(_){}}
   return MINI.on;
 }
-function miniSet(v){MINI.on=!!v;try{localStorage.setItem("plano_mini",v?"1":"0")}catch(_){}miniSync()}
+function miniSet(v){MINI.on=!!v;try{localStorage.setItem(MINI_KEY,v?"1":"0")}catch(_){}if(v)miniVive();miniSync()}
+/* la vista se movió: se queda un rato; con el dedo o el ratón encima no se va */
+function miniVive(){
+  MINI.vivo=true;clearTimeout(MINI.t);
+  MINI.t=setTimeout(function(){
+    if(MINI.fijo||MINI.encima){miniVive();return}
+    MINI.vivo=false;miniSync();
+  },MINI_ESPERA);
+}
 /* la caja de las paredes, con un margen */
 function miniCaja(){
   var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -32,8 +42,8 @@ function miniDibujo(sv,foco,fs,alTocar){
 }
 function miniCrear(){
   var v=$("viewPlan");if(!v)return null;
-  var box=h("div",{id:"mini",hidden:""}),x=h("button",{type:"button",class:"mnx",text:"×","aria-label":"Apagar el mini mapa"}),sv=el(null,"svg",{role:"img","aria-label":"Mini mapa: el recuadro es lo que estás viendo; toca para ir a otro lado"});
-  box.appendChild(sv);box.appendChild(x);v.appendChild(box);
+  var box=h("div",{id:"mini",hidden:""}),sv=el(null,"svg",{role:"img","aria-label":"Mini mapa: el recuadro es lo que estás viendo; toca para ir a otro lado"});
+  box.appendChild(sv);v.appendChild(box);
   function ir(ev){
     var M=MINI.map;if(!M)return;
     var r=sv.getBoundingClientRect(),k=Math.min(r.width/M.w,r.height/M.h),ox=(r.width-M.w*k)/2,oy=(r.height-M.h*k)/2;
@@ -43,8 +53,9 @@ function miniCrear(){
   var toca=false;
   sv.addEventListener("pointerdown",function(ev){ev.preventDefault();ev.stopPropagation();toca=true;MINI.fijo=true;try{sv.setPointerCapture(ev.pointerId)}catch(_){}ir(ev)});
   sv.addEventListener("pointermove",function(ev){if(toca){ev.preventDefault();ir(ev)}});
-  ["pointerup","pointercancel","lostpointercapture"].forEach(function(t){sv.addEventListener(t,function(){if(!toca)return;toca=false;MINI.fijo=false;miniSync()})});
-  x.addEventListener("click",function(ev){ev.stopPropagation();miniSet(false);toast("Mini mapa apagado. Se prende en Ajustes","Deshacer",function(){miniSet(true)})});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(t){sv.addEventListener(t,function(){if(!toca)return;toca=false;MINI.fijo=false;miniVive();miniSync()})});
+  box.addEventListener("pointerenter",function(ev){if(ev.pointerType==="mouse")MINI.encima=true});
+  box.addEventListener("pointerleave",function(){if(!MINI.encima)return;MINI.encima=false;miniVive()});
   MINI.el=box;MINI.sv=sv;
   return box;
 }
@@ -55,12 +66,20 @@ function miniSync(){
 function miniPinta(){
   var box=MINI.el||miniCrear();if(!box)return;
   var r=stageRect(),b=miniOn()&&miniCaja();
+  if(r.width){
+    var vista=Math.round(view.cx*10)+","+Math.round(view.cy*10)+","+view.k.toFixed(4);
+    if(MINI.vista!==null&&vista!==MINI.vista)miniVive();      // se movió o cambió el zoom (editar no lo saca)
+    MINI.vista=vista;
+  }
   if(!b||!r.width){box.hidden=true;return}
   var vw=r.width/view.k,vh=r.height/view.k,x0=view.cx-vw/2,y0=view.cy-vh/2,
       ox=Math.max(0,Math.min(x0+vw,b.x1)-Math.max(x0,b.x0)),oy=Math.max(0,Math.min(y0+vh,b.y1)-Math.max(y0,b.y0)),visto=ox*oy/((b.x1-b.x0)*(b.y1-b.y0));
   /* mientras casi todo el dibujo está a la vista no hace falta */
   if(visto>.8&&!MINI.fijo){box.hidden=true;return}
   box.hidden=false;
+  var ido=!MINI.vivo&&!MINI.fijo;
+  box.classList.toggle("ido",ido);
+  if(ido)return;
   var M=MINI.fijo&&MINI.map?MINI.map:{x:Math.min(b.x0,x0),y:Math.min(b.y0,y0)};
   if(M.w==null){M.w=Math.max(b.x1,x0+vw)-M.x;M.h=Math.max(b.y1,y0+vh)-M.y}
   MINI.map=M;

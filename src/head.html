@@ -613,12 +613,12 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #app.solo #insp:not(.top){bottom:calc(40px + env(safe-area-inset-bottom))}
 #app.solo #zoomBtns{bottom:calc(8px + env(safe-area-inset-bottom))}
 #viewPlan #zoomBtns,#viewPlan #recBtn,#viewPlan #soloBtn,#viewPlan #layBtn,#viewPlan #hint,#viewPlan #soloBar,#viewPlan #insp{transition:opacity .18s}
-#viewPlan.busy #zoomBtns,#viewPlan.busy #recBtn,#viewPlan.busy #soloBtn,#viewPlan.busy #layBtn,#viewPlan.busy #hint,#viewPlan.busy #soloBar,#viewPlan.busy #layAct,#viewPlan.busy #mini{opacity:.15}
+#viewPlan.busy #zoomBtns,#viewPlan.busy #recBtn,#viewPlan.busy #soloBtn,#viewPlan.busy #layBtn,#viewPlan.busy #hint,#viewPlan.busy #soloBar,#viewPlan.busy #layAct{opacity:.15}
 /* mini mapa */
-#mini{position:absolute;left:8px;top:54px;z-index:3;padding:4px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.14);line-height:0;transition:opacity .18s}
+#mini{position:absolute;left:8px;top:54px;z-index:3;padding:4px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.14);line-height:0;transition:opacity .25s,visibility .25s}
+#mini.ido{opacity:0;visibility:hidden}
 #mini[hidden]{display:none}
 #mini svg{display:block;touch-action:none;cursor:pointer}
-#mini .mnx{position:absolute;top:-9px;right:-9px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;color:#4a5268;font-size:15px;line-height:20px;text-align:center}
 .mnr{fill:#eef1f8;stroke:none}
 .mnr.on{fill:#2547d0}
 .mnw{stroke:#3b4560;stroke-width:1.6;stroke-linecap:square;vector-effect:non-scaling-stroke;fill:none}
