@@ -15,6 +15,10 @@ with sync_playwright() as p:
     L = lambda: api("window.__plano.lupa()")
     api("window.__plano.blank()"); pg.wait_for_timeout(150)
     api("window.__plano.room(4,3)"); pg.wait_for_timeout(250)
+    # el cuarto se corre a donde esperan los toques de abajo (ahora se pone arriba a la izquierda de la hoja)
+    S1 = e.S(); dx = 275 - min(n['x'] for n in S1['nodes'].values()); dy = 440 - min(n['y'] for n in S1['nodes'].values())
+    for q in list(S1['nodes'].values()) + S1.get('rooms', []): q['x'] += dx; q['y'] += dy
+    api("s=>window.__plano.load(s)", S1); pg.wait_for_timeout(250)
     S0 = e.S()
     xs = sorted(set(round(n['x'], 1) for n in S0['nodes'].values())); ys = sorted(set(round(n['y'], 1) for n in S0['nodes'].values()))
     x0, x1, y0, y1 = xs[0], xs[-1], ys[0], ys[-1]

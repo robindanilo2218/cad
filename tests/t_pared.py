@@ -19,6 +19,9 @@ with sync_playwright() as p:
         pg.evaluate("window.__plano.blank()"); pg.wait_for_timeout(100)
         pg.evaluate("window.__plano.room(4,3)"); pg.wait_for_timeout(150)
         S = e.S()
+        # el cuarto se corre a donde esperan las coordenadas de la prueba (ahora se pone arriba a la izquierda de la hoja)
+        dx = X0 - min(n['x'] for n in S['nodes'].values()); dy = Y0 - min(n['y'] for n in S['nodes'].values())
+        for q in list(S['nodes'].values()) + S.get('rooms', []): q['x'] += dx; q['y'] += dy
         for s in syms: S['syms'].append(s)
         for t in txts: S['txts'].append(t)
         for w in wins: S['wins'].append(w)

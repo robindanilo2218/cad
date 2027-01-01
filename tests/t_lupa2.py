@@ -16,6 +16,10 @@ with sync_playwright() as p:
     api("window.__plano.afSet(false)")   # estas pruebas son de la lupa y el imán con el arrastre libre; el ángulo fijo se prueba en t_angfijo
     api("window.__plano.blank()"); pg.wait_for_timeout(150)
     api("window.__plano.room(4,3)"); pg.wait_for_timeout(250)
+    # el cuarto se corre a donde esperan los toques de abajo (ahora se pone arriba a la izquierda de la hoja)
+    S1 = e.S(); dx = 275 - min(n['x'] for n in S1['nodes'].values()); dy = 440 - min(n['y'] for n in S1['nodes'].values())
+    for q in list(S1['nodes'].values()) + S1.get('rooms', []): q['x'] += dx; q['y'] += dy
+    api("s=>window.__plano.load(s)", S1); pg.wait_for_timeout(250)
     S0 = e.S()
     N = S0['nodes']
     nid = lambda x, y: [k for k, n in N.items() if abs(n['x'] - x) < .01 and abs(n['y'] - y) < .01][0]
