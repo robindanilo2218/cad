@@ -41,8 +41,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #svg *{pointer-events:none}
 #svg text{font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;fill:var(--ink);text-rendering:geometricPrecision}
-.wlm{stroke-width:var(--wlm,11px)}
-.wlo{stroke-width:var(--wlo,15px)}
+.wlm{stroke-width:calc(var(--wt,11px) + 2px - var(--wlw,2px))}
+.wlo{stroke-width:calc(var(--wt,11px) + 2px + var(--wlw,2px))}
 #svg.zfino .wfine :is(path,rect,circle,ellipse,line,polyline,polygon){vector-effect:non-scaling-stroke}
 #svg text.hand,.sheet svg text.hand{font-family:"Caveat","Segoe Script",cursive;font-weight:700}
 #holdring{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:3px solid #f59e0b;box-sizing:border-box;pointer-events:none;opacity:0;z-index:4;background:rgba(245,158,11,.12)}
@@ -306,6 +306,15 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .bt.tg.on::after,#soloBtn.on::after{left:21px}
 /* opciones juntas: la elegida va de color */
 .seg{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 6px;max-width:100%}
+#insp .matseg{margin:0}
+#sdg .frch{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+#sdg .frop .seg{margin:0;max-width:none}
+#sdg .frt{margin:16px 0 6px;font-size:15px;font-weight:700;color:var(--red)}
+#sdg .frw{border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;overflow-x:auto}
+#sdg .frfig{display:block;width:100%;height:auto;min-width:320px}
+#sdg table.frm{border-collapse:collapse;font-size:14px;width:100%}
+#sdg table.frm td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#sdg table.frm td.n{width:64px;text-align:right;font-weight:700;white-space:nowrap}
 .seg .segl{font-size:13px;font-weight:700;color:var(--mut)}
 .seg .segb{display:inline-flex;max-width:100%}
 .seg .segb .bt{height:32px;padding:0 10px;font-size:13px;border-radius:0;margin-left:-1px;color:#4d566c}
@@ -619,7 +628,26 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 .techon{margin:8px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f4f6fb;text-align:center}
 .techon b{display:block;font-size:22px;color:var(--text)}
 .techon span{display:block;font-size:13px;color:#667089}
-.techof{display:block;width:100%;max-height:300px;margin:4px auto}
+.techof{display:block;width:100%;max-height:440px;margin:4px auto}
+.techof .thl,.techot .thl{stroke:#64748b;stroke-width:1;vector-effect:non-scaling-stroke}
+.techof .tho,.techot .tho{fill:#334155;opacity:.2}
+.techof .thj{stroke:#1f2937;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.techof .thh{stroke:#475569;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.techot{display:block;width:100%;max-width:660px;margin:2px auto}
+.techot .tht{fill:#2c3550;font-weight:700;font-family:var(--ui)}
+.techot .tha{stroke:#667089;stroke-width:1.4}
+.techot .thm{stroke:#3b4560;stroke-width:1.6}
+.techot .thp{fill:#3b4560}
+.techot .thpx{fill:#c2410c}
+.thley{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:13px;color:var(--text);margin:4px 0}
+.thley i{display:inline-block;width:14px;height:12px;margin-right:5px;border:1px solid #64748b;border-radius:3px;vertical-align:-1px}
+.thley i.o{background:#b6bdcb}
+.thley i.c{border-style:dashed;background:#fff}
+.thcombs{display:grid;gap:6px;margin:4px 0 8px}
+.thcomb{display:flex;flex-direction:column;gap:1px;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);font:inherit;cursor:pointer}
+.thcomb b{font-size:16px}
+.thcomb span{font-size:12.5px;color:#667089}
+.thcomb.on{border:2px solid #1f2fc0;background:#eef0ff;padding:7px 11px}
 .techof .thr{fill:#eef1f8;stroke:#8b94ab;stroke-width:1;vector-effect:non-scaling-stroke}
 .techof .thc{stroke:#a9b1c6;stroke-width:1;vector-effect:non-scaling-stroke}
 .techof .the{stroke:#2563eb;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linecap:round}

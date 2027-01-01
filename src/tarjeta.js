@@ -22,6 +22,7 @@ function tjWant(){return dockOn()&&TOOL==="select"&&!ms&&!cotaMode&&!alignMode&&
 function tjPage(c){
   var t=(c.textContent||"").replace(/\s+/g," ").trim(),cl=" "+(c.className||"")+" ",tn=c.tagName;
   if(cl.indexOf(" adjw ")>=0)return"v";
+  if(cl.indexOf(" matseg ")>=0||cl.indexOf(" matg ")>=0)return"p";      // de qué es la pared y su grueso
   if(cl.indexOf(" tabfit ")>=0)return"k";
   if(cl.indexOf(" tsz ")>=0)return"m";
   if(cl.indexOf(" dcols ")>=0)return"c";
@@ -35,6 +36,7 @@ function tjPage(c){
   }
   if(tn==="BUTTON"){
     if(/^Altura normal/.test(t))return"h";
+    if(/^(De esquina a esquina|Barra al otro lado)/.test(t))return"m";        // van con las medidas, a la vista
     if(/^Ver pared/.test(t))return sel&&sel.kind==="sym"?"h":"m";               // en una pieza va con su altura; en las demás, en la primera página
     if(/^(Luces que prende|Su interruptor|Circuito|Edificio aparte)/.test(t))return"r";
     if(/Girar/.test(t))return"v";
@@ -243,7 +245,7 @@ function tjBuild(){
     ensureVisible();
   }
   keys.forEach(function(q){
-    var nm=q[0]==="f"?fl:((q[0]==="m"&&kind==="sym")?"Tamaño":q[1]);
+    var nm=q[0]==="f"?fl:((q[0]==="m"&&kind==="sym")?"Tamaño":(q[0]==="p"&&kind==="wall"?"Material":q[1]));
     var b=h("button",{type:"button",class:"tjb1",role:"tab","data-pg":q[0],text:nm});
     b.addEventListener("click",function(){show(q[0])});
     tabs.appendChild(b);btns[q[0]]=b;

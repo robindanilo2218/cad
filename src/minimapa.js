@@ -24,8 +24,10 @@ function miniDibujo(sv,foco,fs,alTocar){
   });
   S.walls.forEach(function(w){var g=wallGeom(w);if(g)el(sv,"line",{x1:f1(g.A.x),y1:f1(g.A.y),x2:f1(g.B.x),y2:f1(g.B.y),class:"mnw"})});
   if(fs)infos.forEach(function(q){
-    var c=q.lab||rmLabelPt(q.poly),n=q.r.n||"Cuarto";
-    el(sv,"text",{x:f1(c[0]),y:f1(c[1]),class:"mnt"+(q.r.id===foco?" on":""),"text-anchor":"middle","dominant-baseline":"central",style:"font-size:"+f1(fs)+"px"},n.length>11?n.slice(0,10)+"…":n);
+    var c=q.lab||rmLabelPt(q.poly),n=q.r.n||"Cuarto",bb=rmBB(q.poly),cab=Math.min(11,Math.floor((bb.x1-bb.x0)/(fs*.56)));
+    if(cab<3||bb.y1-bb.y0<fs*1.2)return;                    // en un cuarto muy chico el nombre se montaría con el de al lado
+    if(n.length>cab)n=n.replace(/^Dormitorio/i,"Dor.").replace(/^Habitaci[oó]n/i,"Hab.").replace(/^Comedor/i,"Com.");
+    el(sv,"text",{x:f1(c[0]),y:f1(c[1]),class:"mnt"+(q.r.id===foco?" on":""),"text-anchor":"middle","dominant-baseline":"central",style:"font-size:"+f1(fs)+"px"},n.length>cab?n.slice(0,cab-1)+"…":n);
   });
 }
 function miniCrear(){

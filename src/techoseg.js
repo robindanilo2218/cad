@@ -198,7 +198,7 @@ function tsAviso(inf,paint){
   var v=tsVecinos(inf).filter(function(v){return!!tsPlano(v.inf)})[0];
   if(!v)return null;
   var P=tsPlano(v.inf),hh=tsAltos(P,inf),id=inf.r.id,de=v.inf.r.id,sube=hh[0]<TS_MIN-.005;
-  if(hh[1]+(sube?TS_MIN-hh[0]:0)>12)return null;
+  if(hh[1]+(sube?TS_MIN-hh[0]:0)>6||(sube&&TS_MIN-hh[0]>1.5))return null;   // seguirla daría un disparate: no se ofrece
   return h("div",{class:"sdi tsof"},[
     h("span",{text:tsNom(v.inf)+" tiene techo a un agua y aquí llega a "+tsRango2(tsAt(P,v.seg[0]),tsAt(P,v.seg[1]))+". "+(sube?"Siguiéndola quedaría baja: ":"Siguiéndola, esto queda de "+tsRango2(hh[0],hh[1])+".")}),
     h("div",{class:"sdrow"},[

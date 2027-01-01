@@ -107,7 +107,7 @@ function acSala(inf){
       if(Math.abs((h?my:mx)-c)<=half*2+4&&p>f.a-.05&&p<f.b+.05)cara=f;
     });
     if(!cara)return;
-    var a=h?(Math.min(s.x1,s.x2)-R.x0)/ppm:(Math.min(s.y1,s.y2)-R.y0)/ppm,b=a+s.len/ppm,o={cara:cara,a:a,b:b,w:b-a,v:v,puerta:winIsDoor(v),al:winAl(v),an:winKind(v)==="v"||winKind(v)==="f"?winAn(v):0};
+    var a=h?(Math.min(s.x1,s.x2)-R.x0)/ppm:(Math.min(s.y1,s.y2)-R.y0)/ppm,b=a+s.len/ppm,o={cara:cara,a:a,b:b,w:b-a,v:v,puerta:winIsDoor(v),al:winAl(v),an:winHasSill(winKind(v))?winAn(v):0};
     if(o.puerta){
       cara.huecos.push([a,b]);
       o.gira=false;

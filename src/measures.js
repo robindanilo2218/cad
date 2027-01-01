@@ -11,7 +11,7 @@ function saveMeasPrefs(){measPref=true;try{localStorage.setItem(MUKEY,measUnit);
 
 /* P1, P2… para paredes y V1, V2… para ventanas: siguen el orden en que están en el plano */
 function wallLabs(){var m={};S.walls.forEach(function(w,i){m[w.id]="P"+(i+1)});return m}
-function winLabs(){var m={},nv=0,nd=0;S.wins.forEach(function(v){m[v.id]=winIsDoor(v)?"D"+(++nd):"V"+(++nv)});return m}
+function winLabs(){var m={},nv=0,nd=0,nb=0;S.wins.forEach(function(v){m[v.id]=winKind(v)==="b"?"B"+(++nb):winIsDoor(v)?"D"+(++nd):"V"+(++nv)});return m}
 
 /* "1.8 m", "40 cm", "2.93" → metros (sin unidad: menos de 30 son metros, 30 o más son cm); null si no es un número */
 function parseMeasText(s){
@@ -98,7 +98,7 @@ function measSections(D,flat){
     rows:D.walls.map(function(w){return flat?[w.lab,mf(w.x1),mf(w.y1),mf(w.x2),mf(w.y2),mf(w.L)]:[w.lab,mpt(w.x1,w.y1),mpt(w.x2,w.y2),mf(w.L)]})});
   sec.push({k:"wins",title:"Ventanas y puertas ("+D.wins.length+")",
     head:["Pieza","Tipo","Pared","Desde","Ancho","Alto","Antep.","Resto"],al:"lllrrrrr",
-    rows:D.wins.map(function(v){return[v.lab,winKindName({k:v.k}),v.wall,mf(v.desde),mf(v.ancho),mf(v.al),(v.k==="v"||v.k==="f")?mf(v.an):"—",mf(v.resto)]})});
+    rows:D.wins.map(function(v){return[v.lab,winKindName({k:v.k}),v.wall,mf(v.desde),mf(v.ancho),mf(v.al),winHasSill(v.k)?mf(v.an):"—",mf(v.resto)]})});
   var rsec=rmSection(flat);if(rsec)sec.push(rsec);
   terrSecs(D,flat).forEach(function(q){sec.push(q)});
   var osec=obSection(D);if(osec)sec.push(osec);
@@ -290,7 +290,7 @@ function buildDXF(D,unit){
     if(rot)e(50,(Math.round(rot*1000)/1000).toFixed(3));
     if(just){e(72,just);e(11,F(x));e(21,F(y));e(31,F(0))}
   }
-  var HT=WH/ppm;   // mitad del grueso de pared, en metros
+  var HT=cotaHalf()/S.ppm;   // mitad del grueso de pared, en metros
   /* paredes (ejes) y sus números */
   D.walls.forEach(function(w){
     line("PAREDES_EJE",w.x1,w.y1,w.x2,w.y2);

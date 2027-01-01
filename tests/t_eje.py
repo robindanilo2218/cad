@@ -17,6 +17,9 @@ with sync_playwright() as p:
     api("window.__plano.blank()"); pg.wait_for_timeout(150)
     api("window.__plano.room(4,3)"); pg.wait_for_timeout(250)
     S0 = {**e.S(), 'dims': []}
+    # el cuarto se corre a donde esperan los toques de abajo (ahora se pone arriba a la izquierda de la hoja)
+    dx = 275 - min(n['x'] for n in S0['nodes'].values()); dy = 440 - min(n['y'] for n in S0['nodes'].values())
+    for q in list(S0['nodes'].values()) + S0.get('rooms', []): q['x'] += dx; q['y'] += dy
     api("(s)=>window.__plano.load(s)", S0); pg.wait_for_timeout(250)
     N = S0['nodes']
     xs = sorted(set(n['x'] for n in N.values())); ys = sorted(set(n['y'] for n in N.values()))

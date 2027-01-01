@@ -15,6 +15,7 @@ function imanTol(pt){return clamp((pt==="touch"||pt==="pen"?20:12)/view.k,2.5,70
 
 /* el sitio notable más cercano a p (a menos de tol) o null; ex = una medida cuyas puntas no cuentan (la que se arrastra) */
 function magnetPick(p,tol,ex,all){
+  var WH=cotaHalf();
   var best=null,bs=1e9,refs=null,k=view.k;
   function cand(x,y,lb,bias,sym){
     var dx=x-p.x,dy=y-p.y;if(dx>tol||dx<-tol||dy>tol||dy<-tol)return;

@@ -4,6 +4,7 @@
    Cada parte se puede quitar; se recuerda en este aparato. */
 var PT_SEC=[["plano","Planos","Cada nivel o vista del plano"],["lista","Unifilar y lista","El diagrama unifilar y la lista de materiales eléctricos"],
   ["casa","Casa: fachadas y cortes","Los pisos en volumen, las cuatro fachadas y los cortes"],["paredes","Paredes de cada ambiente","Cada pared vista de frente, con alturas"],
+  ["frame","Tabla yeso: frame y láminas","La estructura, los cortes de las láminas y los materiales de cada pared de tabla yeso"],
   ["muebles","Muebles: ficha, piezas y cortes","Cada mueble armado, sus piezas, qué comprar y cómo cortar"]];
 var PT_KEY=KEY+"-ptodo";
 function ptOpc(){
@@ -73,7 +74,7 @@ function ptMuebles(){
   P=dzpBuild(G,"el plano",400);      // aquí van todas las láminas de corte
   return P.map(function(p,j){return{size:function(){return[p.w,p.h]},draw:function(g){dzpDraw(g,P,j)}}});
 }
-var PT_FN={plano:ptPlano,lista:ptLista,casa:ptCasa,paredes:ptParedes,muebles:ptMuebles};
+var PT_FN={plano:ptPlano,lista:ptLista,casa:ptCasa,paredes:ptParedes,frame:frPaginas,muebles:ptMuebles};
 /* todas las partes ya armadas: {k: [hojas]}; la que falle queda vacía y se avisa */
 function ptPartes(){
   var out={},mal=[];

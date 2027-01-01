@@ -303,6 +303,8 @@ function ensureShape(st){
   }else delete st.par.gr;
   /* grueso real de la pared (cm) que usan las cotas por fuera y por dentro; sin él se usa el dibujado */
   if(!(st.par.gw>=4&&st.par.gw<=80))delete st.par.gw;else st.par.gw=Math.round(st.par.gw*10)/10;
+  /* lado de las columnas que quedan en las esquinas (cm); 0 = sin columnas, sin el dato = 15 */
+  if(!(typeof st.par.col==="number"&&st.par.col>=0&&st.par.col<=60))delete st.par.col;else st.par.col=Math.round(st.par.col);
   /* color de todas las cotas y medidas (el morado es el de entrada y no se guarda) */
   if(!dimColRow(st.par.dcol)||st.par.dcol===DIMCOLS[0][0])delete st.par.dcol;
   /* cuadrícula de apoyo: separación en metros, letras y números (se guarda solo si se apagan) y si sale en el PDF */

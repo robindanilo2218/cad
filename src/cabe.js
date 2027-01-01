@@ -35,7 +35,7 @@ function tfName(b){
 
 /* la pared donde está el tablero: la más cercana a su punto (se mide al eje) si no queda lejos */
 function tfHost(o){
-  var reach=PW_FACE+Math.max(24,.6*S.ppm),best=null,i,w,g,t,qx,qy,d;
+  var reach=pwFace()+Math.max(24,.6*S.ppm),best=null,i,w,g,t,qx,qy,d;
   for(i=0;i<S.walls.length;i++){
     w=S.walls[i];g=wallGeom(w);if(!g||g.L<8)continue;
     t=clamp((o.x-g.A.x)*g.ux+(o.y-g.A.y)*g.uy,0,g.L);qx=g.A.x+g.ux*t;qy=g.A.y+g.uy*t;d=Math.hypot(o.x-qx,o.y-qy);
@@ -45,7 +45,7 @@ function tfHost(o){
 }
 /* de qué lado de la pared mira el tablero: del lado donde está su punto; si está justo sobre el eje, del lado del cuarto (como se dibuja pegado) */
 function tfSide(o,ht){
-  var g=ht.g,sd=(o.x-ht.qx)*g.nx+(o.y-ht.qy)*g.ny,off=PW_FACE+8,fc,fa,fb;
+  var g=ht.g,sd=(o.x-ht.qx)*g.nx+(o.y-ht.qy)*g.ny,off=pwFace()+8,fc,fa,fb;
   if(Math.abs(sd)>.6)return sd>0?1:-1;
   fc=rmFaces();fa=snFace(fc,ht.qx+g.nx*off,ht.qy+g.ny*off);fb=snFace(fc,ht.qx-g.nx*off,ht.qy-g.ny*off);
   return(fa&&(!fb||fa.area<=fb.area))?1:(fb?-1:1);
@@ -61,6 +61,7 @@ function tfFrame(g,sg){
 /* los huecos libres de la pared (y de las que siguen en la misma línea), de esquina a esquina, sin lo que ocupan las paredes que llegan ni las aberturas
    que quedan a la altura del tablero (pb a pt; o solo ah si no se sabe el alto) */
 function tfSegs(ht,fr,pb,pt,ah){
+  var WH=cotaHalf();
   var g=ht.g,vf=WH+1,tol=1.5,seen={},ws=[ht.w],lo=0,hi=g.L,ch=true,bl=[],segs=[],cur,lb,i,w,h2,va,vb,ua,ub;
   seen[ht.w.id]=1;
   while(ch){                                                    // paredes en la misma línea que se tocan: son una sola pared larga
@@ -104,6 +105,7 @@ function tfSegs(ht,fr,pb,pt,ah){
 }
 /* ¿hay una pared o un mueble en ese punto de la hoja? (pisando el grueso de la pared o el mueble; el borde justo no cuenta) */
 function tfHit(obs,p){
+  var WH=cotaHalf();
   var i,b,q,t,d;
   for(i=0;i<obs.length;i++){
     b=obs[i];
@@ -118,6 +120,7 @@ function tfHit(obs,p){
 /* el espacio de trabajo de enfrente: cuánto fondo queda libre (hasta 0.9 m) en el mejor lugar de un ancho de 0.76 m o del ancho del tablero que siga
    delante de él (se prueba corrido a cada lado) */
 function tfZona(fr,tc,hw,td){
+  var WH=cotaHalf();
   var ppm=S.ppm,Wz=Math.max(hw*2,tfAncho()*ppm),Dz=tfProf()*ppm,vF=WH+(td||0)*ppm,st=Math.max(.03*ppm,1.2),
       smax=Math.max(0,(Wz-hw*2)/2),u0=tc-hw-Wz,u1=tc+hw+Wz,n=Math.ceil((u1-u0)/st)+1,nr=Math.ceil(Dz/st),
       obs=[],prof=[],who=[],c,r,v,b,m,best=null,cands=[],ms=Math.floor(smax/st),nc=Math.round(Wz/st),i;
@@ -298,6 +301,7 @@ function tabFitBlock(box,o){
 }
 /* en el plano, con el tablero elegido: lo que ocupa en la pared (verde si cabe, rojo si no) y el espacio de trabajo de enfrente (punteado) */
 function tfMark(o){
+  var WH=cotaHalf();
   if(!(o.tw||o.th||o.td))return;
   var r=tabFit(o),G=r.geo;if(!G)return;
   var k=view.k,fr=G.fr,cl={ok:"#1d7a3a",no:"#c0222d",aw:"#c47f00","in":"#5b6580"},Z=G.z;

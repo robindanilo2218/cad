@@ -89,8 +89,7 @@ function applyView(){
 var PARED_PX=1.8;
 function wallFineSync(){
   var w=Math.min(WLW,PARED_PX/view.k);        // el contorno se queda centrado donde estaba: así no se abren huecos en puertas y esquinas
-  svgEl.style.setProperty("--wlo",(WT+WLW+w).toFixed(3)+"px");
-  svgEl.style.setProperty("--wlm",(WT+WLW-w).toFixed(3)+"px");
+  svgEl.style.setProperty("--wlw",w.toFixed(3)+"px");
   svgEl.classList.toggle("zfino",view.k>1);
 }
 /* «me salí de la hoja»: en la pantalla se ve menos de la mitad de lo que podría verse del papel (de ancho o de alto) */
@@ -121,6 +120,7 @@ function moveAll(dx,dy,fine){
   S.txts.forEach(function(t){if(t.ch)return;t.x=R(t.x+dx);t.y=R(t.y+dy)});   // los textos de la hoja (título, notas, firma) se quedan donde están
   S.dims.forEach(function(d){d.x1=R(d.x1+dx);d.y1=R(d.y1+dy);d.x2=R(d.x2+dx);d.y2=R(d.y2+dy)});
   rooms().forEach(function(r){r.x=R(r.x+dx);r.y=R(r.y+dy)});
+  trPuntos(function(p){return[R(p[0]+dx),R(p[1]+dy)]});
   objsList().forEach(function(o){o.x=R(o.x+dx);o.y=R(o.y+dy)});
   (S.pipes||[]).forEach(function(q){q.x1=R(q.x1+dx);q.y1=R(q.y1+dy);q.x2=R(q.x2+dx);q.y2=R(q.y2+dy)});
   terrShift(dx,dy);
@@ -180,6 +180,15 @@ function fitBox(b,pad){
   view.k=Math.min(r.width/(b.x1-b.x0+pad*2),r.height/(b.y1-b.y0+pad*2));
   view.cx=(b.x0+b.x1)/2;view.cy=(b.y0+b.y1)/2;
   clampView();applyView();renderOverlay();
+}
+
+/* deja la caja (en unidades de hoja) a la vista, con un poco de aire */
+function verCaja(x0,y0,x1,y1){fitBox({x0:x0,y0:y0,x1:x1,y1:y1},Math.max(40,.12*Math.max(x1-x0,y1-y0)))}
+/* si la caja no se ve entera en la pantalla, se muestra la hoja entera */
+function verSiFuera(x0,y0,x1,y1){
+  var r=stageRect();if(!r.width||!r.height)return;
+  var hw=r.width/view.k/2,hh=r.height/view.k/2;
+  if(x0<view.cx-hw||x1>view.cx+hw||y0<view.cy-hh||y1>view.cy+hh)goOrigin();
 }
 
 /* ---------- dibujo en pantalla ---------- */
@@ -252,14 +261,14 @@ function selMark(sk,o,multi){
   }else if(sk==="wall"){
     var g=wallGeom(o);
     if(g){
-      el(gOv,"line",{x1:g.A.x,y1:g.A.y,x2:g.B.x,y2:g.B.y,stroke:SELC,"stroke-width":WT+9,"stroke-opacity":.28,"stroke-linecap":"round"});
-      if(!multi){pill(gOv,(g.A.x+g.B.x)/2+g.nx*(WH+16/k),(g.A.y+g.B.y)/2+g.ny*(WH+16/k),lenText(g.L)+" · "+angTxt(angOf(o))+"°");angMarks(g)}
+      el(gOv,"line",{x1:g.A.x,y1:g.A.y,x2:g.B.x,y2:g.B.y,stroke:SELC,"stroke-width":wallT()+9,"stroke-opacity":.28,"stroke-linecap":"round"});
+      if(!multi){pill(gOv,(g.A.x+g.B.x)/2+g.nx*(cotaHalf()+16/k),(g.A.y+g.B.y)/2+g.ny*(cotaHalf()+16/k),lenText(g.L)+" · "+angTxt(angOf(o))+"°");angMarks(g)}
     }
   }else if(sk==="win"){
     var s=winSpan(o);
     if(s){
-      el(gOv,"line",{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2,stroke:SELC,"stroke-width":WT+9,"stroke-opacity":.3,"stroke-linecap":"butt"});
-      if(!multi)pill(gOv,(s.x1+s.x2)/2+s.nx*(WH+16/k),(s.y1+s.y2)/2+s.ny*(WH+16/k),lenText(s.len));
+      el(gOv,"line",{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2,stroke:SELC,"stroke-width":wallT()+9,"stroke-opacity":.3,"stroke-linecap":"butt"});
+      if(!multi)pill(gOv,(s.x1+s.x2)/2+s.nx*(cotaHalf()+16/k),(s.y1+s.y2)/2+s.ny*(cotaHalf()+16/k),lenText(s.len));
     }
   }else if(sk==="dim"&&o.ar){
     arMark(o,multi);
@@ -282,7 +291,7 @@ function renderOverlay(){
   mosMark(k);
   if(fdEdit)fondoOverlay(gOv);
   if(drag&&drag.kind==="newwall"&&drag.b){
-    el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
+    el(gOv,"line",{x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y,stroke:SELC,"stroke-width":wallT(),"stroke-opacity":.5,"stroke-linecap":"square"});
     aroPunta(gOv,drag.a.x,drag.a.y,8/k,1/k);aroPunta(gOv,drag.b.x,drag.b.y,8/k,1/k);
     var Lm=dist(drag.a.x,drag.a.y,drag.b.x,drag.b.y);
     if(Lm>8||LG.on)pill(gOv,(drag.a.x+drag.b.x)/2,(drag.a.y+drag.b.y)/2-18/k,lgTxt(lenText(Lm)));
@@ -1084,11 +1093,18 @@ function renderInspBase(){
       box.appendChild(h("label",{class:"f"},["Ángulo (°)",inspRefs.ang]));
       if(angOff(an0)>.05)box.appendChild(mkBtn("Enderezar","",function(){angApply(angStraight(selObj()))},"Dejar la pared en el ángulo recto más cercano"));
       if(endCuenta())box.appendChild(mkBtn("Enderezar todas","",endBoton,"Dejar derechas y alineadas todas las paredes casi derechas, con lo que tienen pegado"));
+      /* de qué es y de qué grueso */
+      var mt=obraMat(o);
+      box.appendChild(mkSeg("Material",[["block","Block","Pared de block o cemento"],["yeso","Tabla yeso","Pared de tabla yeso con estructura metálica"]],mt,function(v){var c=selObj();if(!c)return;if(v==="block")delete c.mat;else c.mat=v;commit()},"matseg"));
+      box.appendChild(h("label",{class:"f matg"},["Grueso ("+unSmall()+", todas)",gruesoInput()]));
+      box.appendChild(h("label",{class:"f matg"},["Columnas ("+unSmall()+", 0 = no)",columnaInput()]));
+      if(mt==="yeso")box.appendChild(mkBtn("Frame y tabla yeso","on",function(){var c=selObj();if(c)frOpen(c.id)},"La estructura y las láminas de esta pared, con sus cortes y materiales"));
     }
     var cb=mkTog("Calibrar",!!calib,function(){calib=!calib;renderInsp()},"Calibrar: escribir cuánto mide en realidad esta pared","");
     box.appendChild(cb);
     if(!calib)box.appendChild(mkBtn("Ver pared","",function(){var c=selObj();if(c)alzOpen(c.id)},"Ver esta pared de frente, por dentro y por fuera, con las alturas de todo"));
     if(!calib)box.appendChild(mkBtn("Duplicar","",dupSel,"Hacer una copia de esta pared con sus puertas y ventanas"));
+    if(!calib)box.appendChild(mkBtn("Desayunador","",function(){var c=selObj();if(c)winPonerBarra(c)},"Media pared de cemento con barra y hueco arriba, en el tramo libre de esta pared"));
     box.appendChild(adjToggle());
     box.appendChild(mkBtn("Borrar","red",deleteSel));
     box.appendChild(h("div",{class:"ti",style:"font-weight:400;font-size:12.5px;color:#667089;flex-basis:100%"},[calib?(calibModo()==="s"?"Escribe cuánto mide esta pared de verdad. No se mueve nada: solo cambia la escala, o sea los números de todo el plano.":"Escribe cuánto mide esta pared de verdad. El dibujo entero crece o se encoge, desde el punto 1, hasta que mida eso (si no cabe, el papel se agranda)."):"Arrastra la pared (o sus puntas). Si cambias el largo, se mueve el extremo derecho o de abajo. El ángulo (0° arriba, 90° derecha) gira la pared desde su primer punto, el del aro con el 1."]));

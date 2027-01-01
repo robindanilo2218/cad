@@ -101,13 +101,19 @@ function escalarDibujo(f,cx,cy,keep){
     if(was[i]&&!keep)d.s=dimRelabel(d);
   });
   S.wins.forEach(function(v){v.off=R(v.off*f);v.len=R(v.len*f)});
-  rooms().forEach(function(r){r.x=X(r.x);r.y=Y(r.y)});
+  rooms().forEach(function(r){r.x=X(r.x);r.y=Y(r.y);if(r.ld)r.ld=[R(r.ld[0]*f),R(r.ld[1]*f)]});
+  trPuntos(function(p){return[X(p[0]),Y(p[1])]});
   objsList().forEach(function(o){o.x=X(o.x);o.y=Y(o.y);o.w=R(o.w*f);o.h=R(o.h*f)});
   (S.pipes||[]).forEach(function(q){q.x1=X(q.x1);q.y1=Y(q.y1);q.x2=X(q.x2);q.y2=Y(q.y2)});
   terrScale(X,Y);
   var F=fondoAct();
   if(F&&F.g){F.g.x=R(cx+(F.g.x-cx)*f);F.g.y=R(cy+(F.g.y-cy)*f);F.g.k=Math.round(clamp(F.g.k*f,.005,30)*10000)/10000}
   if(!keep)normWins();      // con keep, paredes y ventanas escalan juntas: siguen siendo válidas y no se redondea nada
+}
+/* los puntos de los ductos dibujados a mano (S.tr[caja].w), solo de las cajas de esta hoja */
+function trPuntos(fn){
+  var T=S.tr;if(!T)return;
+  S.syms.forEach(function(s){var t=T[s.id];if(t&&t.w)t.w=t.w.map(fn)});
 }
 /* el papel de ahora, o el más chico (de los de «Hojas y tamaño del papel») que alcance para w × hh, o null si ni el más grande */
 function papelPara(w,hh){
@@ -123,7 +129,7 @@ function papelPara(w,hh){
   return null;
 }
 var CAL_MX=36,CAL_MT=44,CAL_MB=36;    // los mismos márgenes que usa «Traer el dibujo a la hoja»
-function calGeoSnap(){return JSON.stringify({nodes:S.nodes,syms:S.syms,txts:S.txts,dims:S.dims,wins:S.wins,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,fd:S.fd,pw:S.pw,ph:S.ph})}
+function calGeoSnap(){return JSON.stringify({nodes:S.nodes,syms:S.syms,txts:S.txts,dims:S.dims,wins:S.wins,rooms:S.rooms,objs:S.objs,pipes:S.pipes,terr:S.terr,fd:S.fd,tr:S.tr,pw:S.pw,ph:S.ph})}
 function calGeoBack(j){
   var o=JSON.parse(j);
   S.nodes=o.nodes;S.syms=o.syms;S.txts=o.txts;S.dims=o.dims;S.wins=o.wins;
@@ -132,6 +138,7 @@ function calGeoBack(j){
   if(o.pipes)S.pipes=o.pipes;else delete S.pipes;
   if(o.terr)S.terr=o.terr;else delete S.terr;
   if(o.fd)S.fd=o.fd;else delete S.fd;
+  if(o.tr)S.tr=o.tr;else delete S.tr;
   if(o.pw){S.pw=o.pw;S.ph=o.ph}else{delete S.pw;delete S.ph}
   syncSheet();
 }
@@ -204,6 +211,11 @@ function escAdopta(st){
   if(!st||escViejo())return false;
   st.escv=1;
   if(!falta)return false;
+  /* las paredes conservan su grueso real (dibujadas medían 11 px a la escala de antes), así los m² de cada ambiente no cambian */
+  if(!(st.par&&st.par.gw>0))hojaViews(st).some(function(v){
+    if((st.hojas&&st.hojas[v.i].det)||!(v.ppm>0)||escEsCal(v.ppm))return false;
+    st.par=st.par||{};st.par.gw=Math.round(clamp(WT/v.ppm*100,4,80)*10)/10;return true;
+  });
   var prev=S,pw=PW,ph=PH,n=st.hojas?st.hojas.length:1,L=[],U=null,V=null,i;
   function en(i,fn){
     S=viewHoja(i,st);syncSheet();fn();

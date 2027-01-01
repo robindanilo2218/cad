@@ -178,10 +178,14 @@ function toqCard(box){
   if(!inf){TOQ=null;return false}
   var r=inf.r,rid=r.id,tk=rmRoofOn(r)?r.tk:0;
   box.appendChild(h("div",{class:"ti"},[h("span",{text:r.n||"Cuarto"}),
-    h("i",{text:rmA(inf.area)+" "+rmAU()+(r.ex?" · exterior":" · techo "+(["plano","a una agua","a dos aguas","a cuatro aguas"])[tk])})]));
+    h("i",{text:rmA(inf.area)+" "+rmAU()+(r.ex?" · exterior":(tk?" · techo aparte, "+["","a un agua","a dos aguas","a cuatro aguas"][tk]:" · techo corrido con la casa"))})]));
   function cerrar(){TOQ=null;renderInsp();renderOverlay()}
+  if(!r.ex)box.appendChild(h("div",{class:"acts l roomfila rtecho"},[
+    mkSeg("Techo",[["casa","Corrido"],["uno","Aparte"]],tk?"uno":"casa",function(v){if(techoAparte(rid,v==="uno")){renderInsp();renderOverlay()}}),
+    mkBtn("Cumbrera ›","mini",function(){cerrar();TQ.solo=!!tk;ambOpen(rid,"techo")},"La forma del techo, hacia dónde cae, dónde va la cumbrera y cuántas láminas")
+  ]));
   box.appendChild(h("div",{class:"acts l roomfila"},[
-    mkBtn(r.ex?"Opciones":"Techo y opciones","mini on",function(){cerrar();roomDlg(rid)},"Nombre, forma del techo y hacia dónde cae, alto, pintura"),
+    mkBtn("Opciones","mini",function(){cerrar();roomDlg(rid)},"Nombre, alto, pintura y luces"),
     mkBtn("Ver ambiente","mini",function(){cerrar();ambOpen(rid)},"En planta, 3D y pared por pared"),
     mkBtn("Editar o mover","mini",function(){cerrar();armOpen({edit:rid})},"Cambiar medidas, puertas y ventanas, o ponerlo junto a otro"),
     mkBtn("✕","mini",cerrar,"Cerrar")

@@ -95,7 +95,7 @@ with sync_playwright() as p:
 
     # ---------- otras piezas ----------
     sel('wall', 'w1')
-    ok('una pared: todo en una sola página, sin pestañas (largo, ángulo, calibrar, cota y mover)', tabs() == '' and onpg() == 'f' and api("!!document.querySelector('#insp .tjp.on .adjw [data-d=u]')") and api("document.querySelectorAll('#insp .tjp.on input.num').length") >= 3, (tabs(), onpg()))
+    ok('una pared: abre en «Medidas y mover» (largo, ángulo, calibrar, cota y mover), con «Material» en otra pestaña', tabs() == 'f:Medidas y mover,p:Material' and onpg() == 'f' and api("!!document.querySelector('#insp .tjp.on .adjw [data-d=u]')") and api("document.querySelectorAll('#insp .tjp.on input.num').length") >= 3, (tabs(), onpg()))
     L0 = api("(()=>{const i=document.querySelector('#insp .tjp.on input.num');return i?i.value:null})()")
     inp = R('#insp .tjp.on input.num'); pg.mouse.click((inp['l'] + inp['r']) / 2, (inp['t'] + inp['b']) / 2)
     pg.keyboard.press('Control+A'); pg.keyboard.type('3'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)

@@ -49,12 +49,12 @@ with sync_playwright() as p:
         # armar ambientes uno tras otro hacia la derecha hasta que ya no quepan
         nuevo()
         seg = []
-        for i in range(5):
+        for i in range(7):
             api("window.__plano.armOpen({})"); w(300)
             pg.locator('#sdg .dbfoot button:has-text("Poner en el plano")').click(); w(700)
             S = e.S()
             seg.append((len(S.get('rooms') or []), papel(S), dentro(S)))
-        ok(donde + ': 5 ambientes pegados, ninguno rechazado', [q[0] for q in seg] == [1, 2, 3, 4, 5], seg)
+        ok(donde + ': 7 ambientes pegados, ninguno rechazado', [q[0] for q in seg] == [1, 2, 3, 4, 5, 6, 7], seg)
         ok(donde + ': después de cada uno todo sigue dentro de la hoja', all(q[2] for q in seg), seg)
         ok(donde + ': el primero no hizo crecer nada y el último sí', seg[0][1] == (850, 1100) and seg[-1][1] != (850, 1100), seg)
         ok(donde + ': y siguen a 1:52', e.S()['ppm'] == 75)

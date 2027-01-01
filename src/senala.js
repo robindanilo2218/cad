@@ -81,8 +81,8 @@ function snFlush(s,k,faces){
     t=clamp((s.x-g.A.x)*g.ux+(s.y-g.A.y)*g.uy,0,g.L);qx=g.A.x+g.ux*t;qy=g.A.y+g.uy*t;d=Math.hypot(s.x-qx,s.y-qy);
     if(!best||d<best.d)best={g:g,qx:qx,qy:qy,d:d};
   }
-  if(!best||best.d>=PW_FACE+hx)return null;                  // lejos de toda pared: se queda donde está
-  var g0=best.g,sd=(s.x-best.qx)*g0.nx+(s.y-best.qy)*g0.ny,off=PW_FACE+hy+1.5/k,sg;
+  if(!best||best.d>=pwFace()+hx)return null;                  // lejos de toda pared: se queda donde está
+  var g0=best.g,sd=(s.x-best.qx)*g0.nx+(s.y-best.qy)*g0.ny,off=pwFace()+hy+1.5/k,sg;
   if(Math.abs(sd)>.6)sg=sd>0?1:-1;
   else{                                                      // justo sobre la pared: por el lado donde haya cuarto
     var fa=snFace(faces,best.qx+g0.nx*off,best.qy+g0.ny*off),fb=snFace(faces,best.qx-g0.nx*off,best.qy-g0.ny*off);

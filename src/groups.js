@@ -556,7 +556,8 @@ function cotaModo(){
 }
 function cotaSetModo(m){cotaMd=m;try{localStorage.setItem(COTAKEY,m)}catch(_){}}
 /* la mitad del grueso de la pared, en unidades de hoja: el que escribas en la cota (en cm) o, si no, el dibujado */
-function cotaHalf(){return S.par&&S.par.gw>0?S.par.gw*S.ppm/200:WH}
+function cotaHalf(){return S&&S.par&&S.par.gw>0?S.par.gw*S.ppm/200:WH}
+function wallT(){return 2*cotaHalf()}          // grueso de la pared como se dibuja (px)
 function cotaGrueso(){return cotaHalf()*2/S.ppm*100}   // en centímetros
 var COTA_MIN=3;   // menos que esto (unidades de hoja) no se puede medir
 /* hasta dónde llegan las patitas: de la punta de la cota hacia lo medido, sin llegar del todo (gap) */
@@ -647,6 +648,30 @@ function drawCotaGuides(){
     pill(gOv,(c.x1+c.x2)/2,(c.y1+c.y2)/2,s[1]);
   });
 }
+/* el campo «grueso de pared»: es uno solo para todo el plano */
+function gruesoInput(){
+  var gu=unSmall(),gi=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal",class:"num sm","aria-label":"Grueso de la pared, en "+unSmallName()});
+  gi.value=fmtDec(cotaGrueso()*unSmallPerCm(),1,false);
+  gi.addEventListener("change",function(){
+    var m=parseLen(gi.value,gu),cm=m==null?null:m*100;
+    if(cm!=null&&cm>=4&&cm<=80){S.par.gw=Math.round(cm*10)/10;commit();renderOverlay();renderInsp()}
+    else{toast("Escribe el grueso de la pared, de 4 a 80 cm");renderInsp()}
+  });
+  gi.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();gi.blur()}});
+  return gi;
+}
+/* el lado de las columnas de esquina (junto a los huecos que dejan la esquina al aire): uno para todo el plano */
+function columnaInput(){
+  var gu=unSmall(),i=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal",class:"num sm","aria-label":"Lado de las columnas, en "+unSmallName()});
+  i.value=fmtDec(colCm()*unSmallPerCm(),1,false);
+  i.addEventListener("change",function(){
+    var m=parseLen(i.value,gu),cm=m==null?null:Math.round(m*100);
+    if(cm!=null&&(cm===0||cm>=8&&cm<=60)){S.par.col=cm;commit();render();renderInsp()}
+    else{toast("La columna va de 8 a 60 cm, o 0 para no ponerlas");renderInsp()}
+  });
+  i.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();i.blur()}});
+  return i;
+}
 function renderCotaInsp(box){
   var list=cotaList(),b=list.length&&cotaGeom(list);
   if(!b)return false;
@@ -664,14 +689,7 @@ function renderCotaInsp(box){
   });
   box.appendChild(mr);
   if(b.thick&&md!=="e"){
-    var gr=h("div",{class:"cmodo"}),gu=unSmall(),gi=h("input",{type:"text",inputmode:unTecladoTexto()?"text":"decimal",class:"num sm","aria-label":"Grueso de la pared, en "+unSmallName()});
-    gi.value=fmtDec(cotaGrueso()*unSmallPerCm(),1,false);
-    gi.addEventListener("change",function(){
-      var m=parseLen(gi.value,gu),cm=m==null?null:m*100;
-      if(cm!=null&&cm>=4&&cm<=80){S.par.gw=Math.round(cm*10)/10;commit();renderOverlay();renderInsp()}
-      else{toast("Escribe el grueso de la pared, de 4 a 80 cm");renderInsp()}
-    });
-    gi.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();gi.blur()}});
+    var gr=h("div",{class:"cmodo"}),gu=unSmall(),gi=gruesoInput();
     gr.appendChild(h("span",{class:"lb",text:"Grueso de pared"}));gr.appendChild(gi);gr.appendChild(h("span",{class:"un",text:gu}));
     box.appendChild(gr);
   }

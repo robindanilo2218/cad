@@ -228,14 +228,19 @@ function mcFreeRect(W,H,px,py,pad,pie){
   for(i=0;i<cand.length;i++)if(!busy(cand[i][0],cand[i][1]))return[cand[i][0],cand[i][1]];
   return null;
 }
-/* dónde va un cuarto suelto de TW × TH: en un hueco cerca de lo que se ve y, si no hay, al lado de lo dibujado (la hoja crece) */
+/* dónde va un cuarto suelto de TW × TH: se empieza arriba a la izquierda de la hoja; con algo ya dibujado, a su derecha o debajo;
+   si no, el hueco libre más cercano a esa esquina, y si no hay, al lado de lo dibujado (la hoja crece). Sus dos medidas van 26 afuera. */
 function mcHueco(TW,TH){
-  if(TW<=PW-72&&TH<=PH-44-LEG_H){
-    var x0=clamp(snapTo(view.cx-TW/2,5),36,PW-36-TW),y0=clamp(snapTo(view.cy-TH/2,5),44,PH-LEG_H-TH);
-    var fr=mcFreeRect(TW+26,TH+26,x0-26,y0-26,12,LEG_H);      // con lugar para sus dos medidas, que van 26 afuera
+  var x0=CAL_MX+26,y0=hjArriba()+26,c=hjCaja(),q,i,fr,cand;
+  function cabe(x,y){return x>=x0&&y>=y0&&x+TW<=PW-36&&y+TH<=PH-LEG_H&&!mcRectBusy(x-38,y-38,x+TW+12,y+TH+12)}
+  if(c){
+    cand=[[c.x1+46,Math.max(y0,c.y0)],[Math.max(x0,c.x0),c.y1+46]];
+    for(i=0;i<cand.length;i++)if(cabe(cand[i][0],cand[i][1]))return{x0:r1(cand[i][0]),y0:r1(cand[i][1]),hj:null};
+    fr=mcFreeRect(TW+26,TH+26,CAL_MX,y0-26,12,LEG_H);
     if(fr)return{x0:fr[0]+26,y0:fr[1]+26,hj:null};
-  }
-  var q=hjAlLado(TW,TH);if(!q)return null;
+    q=hjAlLado(TW,TH);
+  }else q={x0:x0,y0:y0};
+  if(!q)return null;
   var hj=hjPonCaber({x0:q.x0,y0:q.y0,x1:q.x0+TW,y1:q.y0+TH});
   return hj?{x0:q.x0+hj.dx,y0:q.y0+hj.dy,hj:hj}:null;
 }
@@ -243,6 +248,7 @@ function mcHueco(TW,TH){
 function mcPlace(f,o){
   o=o||{};
   var k=(f.ppm>0&&S.ppm>0)?S.ppm/f.ppm:1,W=f.w*k,H=f.h*k;
+  var cuartos=!!(f.rooms&&f.rooms.length),arriba=cuartos&&o.cx==null,hj=null;   // un ambiente entra por arriba a la izquierda, no donde se esté mirando
   var cx=o.cx==null?view.cx:o.cx,cy=o.cy==null?view.cy:o.cy;
   var ox=snapTo(cx-W/2,5),oy=snapTo(cy-H/2,5);
   ox=W<=PW-20?clamp(ox,10,PW-10-W):snapTo((PW-W)/2,5);
@@ -252,8 +258,9 @@ function mcPlace(f,o){
   f.syms.forEach(function(s2){rel.push([(s2.x-f.bx)*k,(s2.y-f.by)*k])});
   var fs=mcFreeSpot(rel,ox,oy,[W<=PW-20?10:ox,W<=PW-20?PW-10-W:ox,H<=PH-20?10:oy,H<=PH-20?PH-10-H:oy]);
   ox=fs[0];oy=fs[1];
-  var cuartos=!!(f.rooms&&f.rooms.length),fr=cuartos?mcFreeRect(W,H,ox,oy,14,LEG_H):null,hj=null;
-  if(fr){ox=fr[0];oy=fr[1]}
+  var fr=cuartos&&!arriba?mcFreeRect(W,H,ox,oy,14,LEG_H):null;
+  if(arriba){var pu=mcHueco(W,H);if(!pu){toast(HJ_NO);return[]}ox=pu.x0;oy=pu.y0;hj=pu.hj}
+  else if(fr){ox=fr[0];oy=fr[1]}
   else if(cuartos||W>PW-20||H>PH-20){                        // no hay hueco o no cabe: al lado de lo dibujado y la hoja crece
     var q=hjAlLado(W,H);hj=q&&hjPonCaber({x0:q.x0,y0:q.y0,x1:q.x0+W,y1:q.y0+H});
     if(!hj){toast(HJ_NO);return[]}
@@ -347,7 +354,7 @@ function mcRoomBuild(x0,y0,wm,hm,e,ops,opt,legacy){
     var a=o.a,v={id:newId("v"),w:wl4[o.idx].id,off:r1(o.off),len:r1(o.len)};
     if(o.k!=="v")v.k=o.k;
     if(a.al>0)winSetAl(v,a.al);
-    if(a.an!=null&&a.an>=0&&(o.k==="v"||o.k==="f"))winSetAn(v,a.an);
+    if(a.an!=null&&a.an>=0&&winHasSill(o.k||"v"))winSetAn(v,a.an);
     if(o.k==="d"){
       if(a.abre==="out")v.sd=-1;   // todas las paredes van en el sentido de las agujas del reloj: la cara 1 de cada una mira hacia adentro
       var minEnd=o.far?1:0;        // el extremo de menor x o y es el A (0) o el B (1)
@@ -464,7 +471,7 @@ function openMachotes(o){
       r.k=kk;r.lado=sL.value;
       tF.textContent=horiz?"Desde la izquierda":"Desde arriba";
       iF.placeholder="centrada";iA.placeholder=lenNumM(MC_ABW[kk]);iH.placeholder=lenNumM(WIN_AL[kk]);iS.placeholder=lenNumM(WIN_AN[kk]);
-      rowW.style.display=(kk==="v"||kk==="f")?"":"none";rowD.style.display=kk==="d"?"":"none";
+      rowW.style.display=winHasSill(kk)?"":"none";rowD.style.display=kk==="d"?"":"none";
       sB.textContent="";
       opts([["min",horiz?"Izquierda":"Arriba"],["max",horiz?"Derecha":"Abajo"]]).forEach(function(o){sB.appendChild(o)});
       sB.value=cur;

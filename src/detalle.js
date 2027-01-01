@@ -145,7 +145,7 @@ function detDatos(inf){
   inf.faces.forEach(function(fc){fc.items.forEach(function(it){
     var v=byId(S.wins,it.id);if(!v)return;
     var k=winKind(v);
-    ab.push(winKindName(v)+" "+lenTextM(it.w)+" × "+lenTextM(winAl(v))+(k==="v"||k==="f"?" (antepecho "+lenTextM(winAn(v))+")":""));
+    ab.push(winKindName(v)+" "+lenTextM(it.w)+" × "+lenTextM(winAl(v))+(winHasSill(k)?" ("+(k==="b"?"barra a ":"antepecho ")+lenTextM(winAn(v))+")":""));
   })});
   if(ab.length){tit("Puertas y ventanas");detCuenta(ab).forEach(function(s){ln_(s)})}
   /* electricidad */

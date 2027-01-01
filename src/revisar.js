@@ -136,7 +136,7 @@ function rvCuartos(){
     var r=null,i,poly,area,lp;
     for(i=0;i<infos.length;i++)if(infos[i].ok&&infos[i].f===f&&!infos[i].dup){r=infos[i].r;break}
     poly=rmInset(rmCorners(f.pts),half);area=rmPolyArea(poly)/(ppm*ppm);
-    if(poly.length<3||!(area>=1))return;
+    if(poly.length<3||!(area>=.95))return;
     lp=rmLabelPt(poly);
     cs.push({r:r,poly:poly,area:area,x:lp[0],y:lp[1],syms:[],objs:[]});
   });
@@ -252,8 +252,16 @@ function rvHoja(add,G,refs){
     var t=c.t,nm="«"+c.nm+"»",luces=c.syms.filter(function(s){return RV_LUZ[s.t]}),sws=c.syms.filter(function(s){return RV_SW[s.t]}),
         tomas=c.syms.filter(function(s){return RV_TOMA[s.t]}),puertas=rvPuertas(c),agua=c.objs.filter(rvAgua),per=c.per;
 
+    /* techo propio muy empinado: casi siempre es un alto mal puesto */
+    if(c.r&&rmRoofOn(c.r)){
+      var rk=rmRoofK(c.r,rmBB(c.poly),ppm),pend=Math.sqrt(Math.max(0,rk*rk-1));
+      if(pend>.8)add({c:"techo",id:c.key,sev:1,x:c.x,y:c.y,t:nm+": su techo cae "+Math.round(pend*100)+" % (de "+lenTextM(rmHt(c.r))+" a "+lenTextM(rmHb(c.r))+")",
+        w:"Lo normal en lámina es de 10 a 40 %. Si no lo quieres así, quítale su techo propio o baja el alto.",
+        fixes:[{l:"Correrlo con el techo de la casa",f:function(){delete c.r.tk;delete c.r.hb;delete c.r.td}}]});
+    }
+
     /* luz e interruptor (210.70) */
-    if(!t.ext&&!luces.length&&c.area>=(t.clo?2.5:1.2)){
+    if(!t.ext&&!luces.length&&c.area>=(t.clo?2.5:(t.bano?.8:1.2))){
       add({c:"luz",id:c.key,sev:t.clo?2:1,x:c.x,y:c.y,t:nm+" no tiene luz",w:"Cada cuarto, baño, pasillo y gradas lleva al menos una luz con interruptor (NEC 210.70).",
         fix:function(){var antes=rvAntes(),l=addSym("luz",snapTo(c.x,5),snapTo(c.y,5)),sw=sws[0]||rvInterruptor(c);rvEnlaza(sw,[l]);if(!sws.length)rvNoRobar(antes,sw)}});
     }else if(!t.ext&&luces.length&&!sws.length&&!luces.some(function(l){return manual[l.id]})&&

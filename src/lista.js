@@ -7,7 +7,7 @@
    Dos en la misma columna, uno arriba del otro: «Gradas x 1.22 / Clóset». Las puertas, ventanas, muebles y luces salen solos. */
 var LS={txt:"",muebles:true};
 var LS_LEN="(?:\\d+(?:\\.\\d+)?\\s*(?:'|ft\\b)(?:\\s*(?:\\d+\\/\\d+|\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?)\\s*(?:\"|in\\b)?)?|\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?(?:\\s*(?:mm\\b|cm\\b|m\\b|in\\b|\"))?)";      // también «8' 1/8"»
-var LS_TIPOS=[[/lavand|lavado/,"lavan"],[/\bbano|sanitario|\bwc\b|aseo/,"bano"],[/grada|escalera/,"gradas"],[/pasillo|corredor/,"pasillo"],[/cocin/,"cocina"],[/loft|airbnb|monoambiente|apartaestudio/,"loft"],[/sala.*comedor/,"salacom"],
+var LS_TIPOS=[[/lavand|lavado/,"lavan"],[/\bbano|sanitario|\bwc\b|aseo/,"bano"],[/grada|escalera/,"gradas"],[/corredor/,"corredor"],[/pasillo/,"pasillo"],[/cocin/,"cocina"],[/loft|airbnb|monoambiente|apartaestudio/,"loft"],[/sala.*comedor/,"salacom"],
   [/dorm|habitac|recamar|cuarto/,"dorm"],[/sala|estar|vestibulo/,"sala"],[/comedor/,"comedor"],[/closet|vestidor|ropero/,"vestidor"],[/bodega|despensa/,"bodega"],[/estudio|oficina/,"estudio"],
   [/cochera|garaje|garage|parqueo/,"cochera"],[/porche|balcon/,"porche"],[/terraza|azotea/,"terraza"],[/patio|jardin/,"patio"],[/local|tienda/,"local"]];
 function lsTipo(n){
@@ -222,7 +222,7 @@ function lsPoner(){
     x0=base.x*ppm;y0=base.y*ppm;
     var p=lsCorre(ab,A,x0,y0,ppm);x0=p[0];y0=p[1];
     if(!crece()){no();return}
-  }else if(vacia){                                // hoja vacía: centrado, entre el título y la leyenda; si no cabe, la hoja crece
+  }else if(vacia){                                // hoja vacía: arriba a la izquierda, bajo el título; si no cabe, la hoja crece
     var alto=hueco?.7:0;                            // con gradas se deja campo arriba por si el piso de encima sale más atrás
     var papel=function(){return hjHoja(A.W*ppm+160,(A.H+.3+alto)*ppm+445)},q;
     if(ppm>75&&(A.W*ppm+160>PW||(A.H+.3+alto)*ppm+445>PH)){escala(75);normal=true}   // venía ampliada: primero la escala de siempre (1:52)
@@ -233,7 +233,7 @@ function lsPoner(){
     }
     if(!q){no();return}
     if(q[0]!==PW||q[1]!==PH){sheetApply(q[0],q[1]);hj={dx:0,dy:0,crecio:true}}
-    x0=r1((PW-A.W*ppm)/2);y0=r1(180+alto*ppm);
+    x0=r1(CAL_MX+90);y0=r1(180+alto*ppm);     // desde arriba a la izquierda (90: las medidas de cada fila van afuera)
   }else{
     var fr=mcFreeRect(A.W*ppm+60,A.H*ppm+60,40,50,12,LEG_H);
     if(fr){x0=r1(fr[0]+50);y0=r1(fr[1]+50)}

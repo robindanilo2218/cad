@@ -143,11 +143,13 @@ def run(mobile, w=390, h=844):
             hechos += 1
             if hechos >= 3: break
         chk(hechos >= 2, 'probé al menos dos ambientes (%d)' % hechos)
-        # el botón «Techo y opciones» abre la ventana con la forma del techo
-        if 'Techo y opciones' in insp():
-            pg.click('#insp >> text=Techo y opciones'); pg.wait_for_timeout(300)
+        # la tarjeta deja decir si el techo va corrido o aparte, y «Opciones» abre la ventana del ambiente
+        if 'Opciones' in insp():
+            fuera = 'exterior' in insp()
+            chk(('Aparte' in insp()) != fuera and ('Cumbrera' in insp()) != fuera, 'la tarjeta trae el techo (corrido o aparte, y la cumbrera) si el ambiente lleva techo')
+            pg.click('#insp >> text=Opciones'); pg.wait_for_timeout(300)
             dl = pg.evaluate("document.getElementById('dlg').innerText")
-            chk('Forma del techo' in dl and 'A una agua' in dl, 'la ventana del ambiente trae la forma del techo')
+            chk(('Aparte' in dl) != fuera and 'Alto' in dl, 'la ventana del ambiente trae el techo y el alto')
             pg.evaluate("document.getElementById('dlg').hidden=true")
         # el nombre manda sobre el mueble que lo tapa (antes «Patio» elegía el mueble)
         for r in rooms:

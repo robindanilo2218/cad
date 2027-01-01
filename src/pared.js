@@ -5,7 +5,7 @@
    · Una pared se mueve de lado hasta tocar otra pared (las que están pegadas a ella no cuentan, se estiran).
    · Una ventana corre por su pared hasta el extremo de ese lado (o hasta la pared que cruza ahí).
    · Con varias piezas elegidas se mueve todo junto y se detiene cuando la primera toca una pared. */
-var PW_FACE=WH+WLW;   // medio grueso de la pared como se dibuja, con su contorno
+function pwFace(){return cotaHalf()+WLW}   // medio grueso de la pared como se dibuja, con su contorno
 /* caja del dibujo de cada símbolo, respecto a su centro: [x0,y0,x1,y1] */
 var SYM_BOX={
   t120:[-10,-10,10,10],t240:[-10,-10,10,10],gfci:[-10,-10,10,10],sw:[-14,-17,12,17],tab:[-16,-11,16,11],
@@ -34,7 +34,7 @@ function boxPoly(cx,cy,b,deg){
 /* la pared como la ve el ojo: grueso con contorno y puntas cuadradas */
 function wallPoly(w){
   var g=wallGeom(w);if(!g)return null;
-  var ex=g.ux*PW_FACE,ey=g.uy*PW_FACE,nx=g.nx*PW_FACE,ny=g.ny*PW_FACE;
+  var ex=g.ux*pwFace(),ey=g.uy*pwFace(),nx=g.nx*pwFace(),ny=g.ny*pwFace();
   var ax=g.A.x-ex,ay=g.A.y-ey,bx=g.B.x+ex,by=g.B.y+ey;
   return[{x:ax+nx,y:ay+ny},{x:bx+nx,y:by+ny},{x:bx-nx,y:by-ny},{x:ax-nx,y:ay-ny}];
 }
@@ -108,7 +108,7 @@ function winEdgeDist(o,d){
   S.walls.forEach(function(x){
     if(x.id===w.id||(x.a!==node&&x.b!==node))return;
     var gx=wallGeom(x);
-    if(gx&&Math.abs(gx.ux*g.uy-gx.uy*g.ux)>.3)cap=PW_FACE;
+    if(gx&&Math.abs(gx.ux*g.uy-gx.uy*g.ux)>.3)cap=pwFace();
   });
   var maxFrom=Math.max(0,q.L-q.len),target=clamp(low?cap:q.L-q.len-cap,0,maxFrom);
   return low?Math.max(0,q.from-target):Math.max(0,target-q.from);

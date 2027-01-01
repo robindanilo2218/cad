@@ -1,16 +1,20 @@
 /* ================= ABERTURAS: ventanas, puertas y huecos =================
    Todas son entradas de S.wins, pegadas a una pared: {id, w (pared), off (desde el nodo A), len (ancho)} y, si no son una
    ventana corrediza de las de siempre:
-     k  tipo: "f" ventana fija · "d" puerta (con hoja y arco) · "c" puerta corrediza · "h" hueco sin puerta
+     k  tipo: "f" ventana fija · "l" celosía · "m" malla de metal · "d" puerta (con hoja y arco) · "c" puerta corrediza · "h" hueco sin puerta
+        "b" desayunador: media pared de cemento (an) con una losa de barra que vuela ov metros hacia el lado sd, y hueco arriba (al)
      al alto, en metros · an altura del antepecho (desde el piso), en metros, solo ventanas
      sd de qué lado de la pared abre la puerta (1 o -1) · hg bisagra: 0 junto al principio de la pared, 1 junto al final
    La pared se corta en la abertura, así los cuartos quedan cerrados y de ahí salen las caras, las áreas y la pintura. */
 var DOORC="#b3641e";   // color de las puertas en los números y en la lista
-var WIN_KINDS=[["v","Ventana"],["f","Ventana fija"],["d","Puerta"],["c","Puerta corrediza"],["h","Hueco sin puerta"]];
-var WIN_AL={v:1.2,f:1.2,d:2.1,c:2.1,h:2.1};      // alto de siempre, en metros
-var WIN_AN={v:.9,f:.9,d:0,c:0,h:0};              // antepecho de siempre, en metros
-function winKind(v){var k=v&&v.k;return(k==="f"||k==="d"||k==="c"||k==="h")?k:"v"}
+var WIN_KINDS=[["v","Ventana"],["f","Ventana fija"],["l","Celosía"],["m","Malla de metal"],["d","Puerta"],["c","Puerta corrediza"],["h","Hueco sin puerta"],["b","Desayunador"]];
+var WIN_AL={v:1.2,f:1.2,l:1.2,m:1.2,d:2.1,c:2.1,h:2.1,b:1.05};      // alto de siempre, en metros
+var WIN_AN={v:.9,f:.9,l:.9,m:.9,d:0,c:0,h:0,b:1.05};              // antepecho de siempre, en metros
+function winKind(v){var k=v&&v.k;return(typeof k==="string"&&k.length===1&&"flmdchb".indexOf(k)>=0)?k:"v"}
 function winIsDoor(v){var k=winKind(v);return k==="d"||k==="c"||k==="h"}
+function winHasSill(k){return k!=="d"&&k!=="c"&&k!=="h"}      // lleva antepecho (en el desayunador, la media pared)
+function winOv(v){return v&&typeof v.ov==="number"?v.ov:.3}   // cuánto vuela la barra del desayunador (m)
+function winFamilia(k){return k==="b"?"b":winHasSill(k)?"v":"p"}
 function winKindName(v){var k=winKind(v);for(var i=0;i<WIN_KINDS.length;i++)if(WIN_KINDS[i][0]===k)return WIN_KINDS[i][1];return"Ventana"}
 function winAl(v){return(v&&typeof v.al==="number")?v.al:WIN_AL[winKind(v)]}
 function winAn(v){return(v&&typeof v.an==="number")?v.an:WIN_AN[winKind(v)]}
@@ -22,6 +26,8 @@ function winExtra(v){
   if(typeof v.an==="number")o.an=v.an;
   if(v.sd===-1)o.sd=-1;
   if(v.hg===1)o.hg=1;
+  if(typeof v.ov==="number")o.ov=v.ov;
+  if(v.nc===1)o.nc=1;
   return o;
 }
 function winCopyExtra(from,to){var x=winExtra(from);for(var k in x)to[k]=x[k];return to}
@@ -52,12 +58,15 @@ function winDup(v){
 function winClean(v){
   var k=winKind(v);if(k==="v")delete v.k;else v.k=k;
   if(typeof v.al==="number"&&v.al>=.1&&v.al<=6)v.al=Math.round(v.al*100)/100;else delete v.al;
-  if(typeof v.an==="number"&&v.an>=0&&v.an<=5&&(k==="v"||k==="f"))v.an=Math.round(v.an*100)/100;else delete v.an;
+  if(typeof v.an==="number"&&v.an>=0&&v.an<=5&&winHasSill(k))v.an=Math.round(v.an*100)/100;else delete v.an;
   if(v.sd!==-1)delete v.sd;
   if(v.hg!==1)delete v.hg;
-  if(k!=="d"){delete v.sd;delete v.hg}
+  if(k!=="d"){if(k!=="b")delete v.sd;delete v.hg}
+  if(k==="b"&&typeof v.ov==="number"&&v.ov>=0&&v.ov<=1)v.ov=Math.round(v.ov*100)/100;else delete v.ov;
+  if(k!=="h"||v.nc!==1)delete v.nc;        // nc=1: este hueco no lleva columnas en las esquinas
 }
 function winSetKind(v,k){
+  if(winFamilia(winKind(v))!==winFamilia(k)){delete v.al;delete v.an}
   v.k=k;winClean(v);
 }
 /* alto o antepecho: lo que se escribe; si queda igual al de siempre se borra */
@@ -77,18 +86,21 @@ function doorLeaf(v,s){
     sweep:((Ox-Hx)*(s.ny*sd*L)-(Oy-Hy)*(s.nx*sd*L))>0?1:0};
 }
 /* ---------- dibujo ---------- */
-function winJambs(g,s){
-  var ex=s.nx*(WH+1.5),ey=s.ny*(WH+1.5);
-  ln(g,s.x1-ex,s.y1-ey,s.x1+ex,s.y1+ey,INK,1.7,{amp:.15,single:true,over:.2});
-  ln(g,s.x2-ex,s.y2-ey,s.x2+ex,s.y2+ey,INK,1.7,{amp:.15,single:true,over:.2});
+function winJambs(g,s,a,b){
+  var WH=cotaHalf(),ex=s.nx*(WH+1.5),ey=s.ny*(WH+1.5);
+  if(a!==false)ln(g,s.x1-ex,s.y1-ey,s.x1+ex,s.y1+ey,INK,1.7,{amp:.15,single:true,over:.2});
+  if(b!==false)ln(g,s.x2-ex,s.y2-ey,s.x2+ex,s.y2+ey,INK,1.7,{amp:.15,single:true,over:.2});
 }
 function doorGlyph(g,v,s){
   var k=winKind(v);
+  if(k==="h"){
+    var w=v.w&&wallOf(v.w),sin=w?winSinPoste():null;
+    winJambs(g,s,!(sin&&v.off<=.6&&sin[w.a]),!(sin&&v.off+v.len>=s.L-.6&&sin[w.b]));return;
+  }
   winJambs(g,s);
-  if(k==="h")return;
   if(k==="c"){
     /* corrediza: dos hojas, una un poco hacia cada cara, que se traslapan al medio */
-    var o=WH*.42,L=s.len,m1=L*.56,m0=L*.44;
+    var o=cotaHalf()*.42,L=s.len,m1=L*.56,m0=L*.44;
     ln(g,s.x1+s.nx*o,s.y1+s.ny*o,s.x1+s.ux*m1+s.nx*o,s.y1+s.uy*m1+s.ny*o,INK,1.9,{amp:.2,single:true});
     ln(g,s.x1+s.ux*m0-s.nx*o,s.y1+s.uy*m0-s.ny*o,s.x2-s.nx*o,s.y2-s.ny*o,INK,1.9,{amp:.2,single:true});
     return;
@@ -101,18 +113,112 @@ function winDraw(g,v){
   var s=winSpan(v);if(!s)return;
   var k=winKind(v);
   if(k==="d"||k==="c"||k==="h"){doorGlyph(g,v,s);return}
-  if(k==="f"){winGlyph(g,s.x1,s.y1,s.x2,s.y2,s.nx,s.ny,true);return}
-  winGlyph(g,s.x1,s.y1,s.x2,s.y2,s.nx,s.ny);
+  if(k==="b"){barraGlyph(g,v,s);return}
+  winGlyph(g,s.x1,s.y1,s.x2,s.y2,s.nx,s.ny,k);
+}
+/* desayunador: la media pared y, encima, la losa de la barra que vuela hacia un lado */
+function barraGlyph(g,v,s){
+  var hf=cotaHalf(),sd=v.sd===-1?-1:1,o=hf+winOv(v)*S.ppm,nx=s.nx*sd,ny=s.ny*sd;
+  function P(x,y,q){return f1(x+nx*q)+","+f1(y+ny*q)}
+  el(g,"polygon",{points:[P(s.x1,s.y1,-hf),P(s.x2,s.y2,-hf),P(s.x2,s.y2,hf),P(s.x1,s.y1,hf)].join(" "),fill:"#aab1c0"});
+  el(g,"polygon",{points:[P(s.x1,s.y1,-hf),P(s.x2,s.y2,-hf),P(s.x2,s.y2,o),P(s.x1,s.y1,o)].join(" "),fill:"#e4c89a","fill-opacity":.55,stroke:"#8a6d3b","stroke-width":1.3});
+  el(g,"line",{x1:f1(s.x1+nx*hf),y1:f1(s.y1+ny*hf),x2:f1(s.x2+nx*hf),y2:f1(s.y2+ny*hf),stroke:INK,"stroke-width":1,"stroke-dasharray":"4 3"});
+  ln(g,s.x1-nx*hf,s.y1-ny*hf,s.x2-nx*hf,s.y2-ny*hf,INK,1.6,{amp:.15,single:true});
+  winJambs(g,s);
+}
+/* ---------- esquinas abiertas del todo ----------
+   Puntos donde todas las paredes que llegan tienen un hueco sin puerta hasta ahí: en ellos no se dibuja el poste de la esquina. */
+/* ---------- las columnas de las esquinas ----------
+   Un hueco que ocupa toda la pared, o una esquina que queda sin ninguna pared, deja una columna: nunca se queda sin nada.
+   S.par.col = lado en cm (15 si no se ha escrito; 0: sin columnas). Un hueco con nc=1 no las pone. */
+function colCm(){var c=S.par&&S.par.col;return typeof c==="number"&&c>=0?c:15}
+function colLado(){var c=colCm();return c>0?Math.max(c/100*S.ppm,wallT()):0}
+function colTol(v){var l=v.nc?0:colLado();return l?l/2+1.6:.6}      // a cuánto del punto de la esquina llega el hueco
+function colNodos(){
+  var C={};if(!colLado())return C;
+  var sin=winSinPoste();
+  S.wins.forEach(function(v){
+    if(winKind(v)!=="h"||v.nc)return;var w=wallOf(v.w),g=w&&wallGeom(w);if(!g)return;
+    var t=colTol(v),a=v.off<=t,b=v.off+v.len>=g.L-t;
+    if(a&&(b||sin[w.a]))C[w.a]=1;
+    if(b&&(a||sin[w.b]))C[w.b]=1;
+  });
+  return C;
+}
+function winSinPoste(){
+  var N={},ok={};
+  S.wins.forEach(function(v){
+    if(winKind(v)!=="h")return;var w=wallOf(v.w),g=w&&wallGeom(w);if(!g)return;
+    var t=colTol(v);
+    if(v.off<=t)(N[w.a]=N[w.a]||{})[w.id]=1;
+    if(v.off+v.len>=g.L-t)(N[w.b]=N[w.b]||{})[w.id]=1;
+  });
+  Object.keys(N).forEach(function(nid){
+    var n=S.nodes[nid],abre=N[nid];
+    if(n&&S.walls.every(function(w){
+      if(abre[w.id])return true;
+      var g=wallGeom(w);if(!g)return true;
+      return w.a!==nid&&w.b!==nid&&distSeg(n.x,n.y,g.A.x,g.A.y,g.B.x,g.B.y).d>.8;
+    }))ok[nid]=1;
+  });
+  return ok;
+}
+/* ¿en ese punto de la pared llega otra que no va en la misma línea? */
+function winCruza(w,nid){
+  var n=S.nodes[nid],g=wallGeom(w);if(!n||!g)return false;
+  return S.walls.some(function(o){
+    if(o===w)return false;var q=wallGeom(o);if(!q||Math.abs(q.ux*g.uy-q.uy*g.ux)<.3)return false;
+    return o.a===nid||o.b===nid||distSeg(n.x,n.y,q.A.x,q.A.y,q.B.x,q.B.y).d<.8;
+  });
+}
+/* «De esquina a esquina»: la abertura llega hasta las esquinas (o hasta la abertura de al lado). Un hueco sin puerta llega hasta la
+   columna de la esquina (o de punto a punto si no lleva columnas), y los huecos de las paredes de al lado que ya llegaban a esa
+   esquina también. Lo demás, de cara a cara. */
+function winAEsquinas(v){
+  var w=wallOf(v.w),g=w&&wallGeom(w);if(!g)return;
+  var hueco=winKind(v)==="h",hf=cotaHalf(),col=hueco&&!v.nc?colLado()/2:0,t0=col,t1=g.L-col,mid=v.off+v.len/2;
+  if(!hueco){if(winCruza(w,w.a))t0=hf;if(winCruza(w,w.b))t1=g.L-hf}
+  S.wins.forEach(function(q){
+    if(q.w!==v.w||q===v)return;
+    if(q.off+q.len<=mid)t0=Math.max(t0,q.off+q.len);else if(q.off>=mid)t1=Math.min(t1,q.off);
+  });
+  v.off=r1(t0);v.len=r1(Math.max(6,t1-t0));
+  if(hueco)[[w.a,v.off<=col+.6],[w.b,v.off+v.len>=g.L-col-.6]].forEach(function(e){
+    if(!e[1])return;
+    S.wins.forEach(function(u){
+      if(u===v||u.w===w.id||winKind(u)!=="h")return;
+      var o=wallOf(u.w),q=o&&wallGeom(o);if(!q)return;
+      var lim=u.nc?0:colLado()/2,cerca=Math.max(hf,lim)+1.6,gap=q.L-u.off-u.len;
+      if(o.a===e[0]&&u.off<=cerca){u.len=r1(u.len+u.off-lim);u.off=r1(lim)}
+      else if(o.b===e[0]&&gap<=cerca)u.len=r1(q.L-lim-u.off);
+    });
+  });
+  normWins();
+}
+/* el tramo libre más largo de una pared pasa a ser un desayunador, con la barra hacia el lado que no es la cocina */
+function winPonerBarra(w){
+  var g=w&&wallGeom(w);if(!g)return;
+  var hf=cotaHalf(),t0=winCruza(w,w.a)?hf:0,t1=g.L-(winCruza(w,w.b)?hf:0),s=t0,best=null;
+  S.wins.filter(function(v){return v.w===w.id}).map(function(v){return[v.off,v.off+v.len]}).sort(function(a,b){return a[0]-b[0]})
+    .concat([[t1,t1]]).forEach(function(q){var e=Math.min(q[0],t1);if(e-s>(best?best[1]-best[0]:0))best=[s,e];s=Math.max(s,q[1])});
+  if(!best||best[1]-best[0]<.4*S.ppm){toast("Esa pared no tiene un tramo libre para la barra. Achica o borra un hueco y prueba otra vez.");return}
+  var v={id:newId("v"),w:w.id,off:r1(best[0]),len:r1(best[1]-best[0]),k:"b"};
+  var m=(best[0]+best[1])/2,px=g.A.x+g.ux*m,py=g.A.y+g.uy*m,d=hf+.4*S.ppm;
+  var a=roomAt({x:px+g.nx*d,y:py+g.ny*d}),b=roomAt({x:px-g.nx*d,y:py-g.ny*d});
+  if(a&&/cocina/i.test(a.n||""))v.sd=-1;
+  var hacia=v.sd===-1?b:a;
+  S.wins.push(v);normWins();commit();selectObj({kind:"win",id:v.id});
+  toast("Desayunador: media pared de "+lenTextM(winAn(v))+" con barra que vuela "+lenTextM(winOv(v))+(hacia&&hacia.n?" hacia "+hacia.n:""),"Deshacer",undo);
 }
 /* ---------- poner una ---------- */
 /* ancho de siempre de cada tipo, en metros */
-var WIN_W={v:.9,f:.9,d:.9,c:1.8,h:.9};
+var WIN_W={v:.9,f:.9,l:1.2,m:1.2,d:.9,c:1.8,h:.9,b:1.5};
 /* la que se agrega al tocar el plano cerca de una pared (null si no hay paredes) */
 function addOpeningNear(x,y,k){
   var best=null,bd=1e9,q=null;
   S.walls.forEach(function(w){var g=wallGeom(w);if(!g)return;var r=distSeg(x,y,g.A.x,g.A.y,g.B.x,g.B.y);if(r.d<bd){bd=r.d;best=w;q=r}});
   if(!best)return null;
-  var g=wallGeom(best),cap=(k==="v"||k==="f")?.6:.85,len=Math.min(snapTo(WIN_W[k]*S.ppm,5),Math.max(10,g.L*cap)),c=q.t*g.L;
+  var g=wallGeom(best),cap=(winHasSill(k)&&k!=="b")?.6:.85,len=Math.min(snapTo(WIN_W[k]*S.ppm,5),Math.max(10,g.L*cap)),c=q.t*g.L;
   var off=clamp(snapTo(c-len/2,5),0,Math.max(0,g.L-len));
   var v={id:newId("v"),w:best.id,off:r1(off),len:r1(len)};
   if(k!=="v")v.k=k;
@@ -123,19 +229,27 @@ function addOpeningNear(x,y,k){
 }
 /* el dibujo chiquito de la leyenda: cada tipo con su forma, centrado en (x, y) */
 function winLegendGlyph(g,k,x,y){
-  if(k==="v"||k==="f"){winGlyph(g,x-15,y,x+15,y,0,1,k==="f");return}
+  if(k==="v"||k==="f"||k==="l"||k==="m"){winGlyph(g,x-15,y,x+15,y,0,1,k);return}
   var v={k:k,sd:-1,hg:0},s={x1:x-11,y1:y+4,x2:x+11,y2:y+4,ux:1,uy:0,nx:0,ny:1,len:22};
+  if(k==="b"){v.sd=1;v.ov=7/S.ppm;s.y1=s.y2=y-2;barraGlyph(g,v,s);return}
   doorGlyph(g,v,s);
 }
 /* campos de la abertura elegida: alto, antepecho y, en las puertas, de qué lado abre y dónde está la bisagra */
 function winInsp(box,o){
   var k=winKind(o);
   var al=mkNum(lenNumM(winAl(o)),function(n){var c=selObj();if(!c)return;winSetAl(c,n);commit()},"Alto de la abertura en "+unName(),"len");
-  box.appendChild(h("label",{class:"f"},["Alto ("+unAb()+")",al]));
-  if(k==="v"||k==="f"){
-    var an=mkNum(lenNumM(winAn(o)),function(n){var c=selObj();if(!c)return;winSetAn(c,n);commit()},"Altura del antepecho (del piso al borde de abajo del vidrio) en "+unName(),"len");
-    box.appendChild(h("label",{class:"f"},["Antepecho ("+unAb()+")",an]));
+  box.appendChild(h("label",{class:"f"},[(k==="b"?"Hueco de arriba (":"Alto (")+unAb()+")",al]));
+  if(winHasSill(k)){
+    var an=mkNum(lenNumM(winAn(o)),function(n){var c=selObj();if(!c)return;winSetAn(c,n);commit()},k==="b"?"Alto de la media pared, hasta la barra, en "+unName():"Altura del antepecho (del piso al borde de abajo del vidrio) en "+unName(),"len");
+    box.appendChild(h("label",{class:"f"},[(k==="b"?"Alto de la barra (":"Antepecho (")+unAb()+")",an]));
   }
+  if(k==="b"){
+    var ov=mkNum(lenNumM(winOv(o)),function(n){var c=selObj();if(!c)return;var m=Math.round(clamp(n,0,1)*100)/100;if(Math.abs(m-.3)<.005)delete c.ov;else c.ov=m;commit()},"Cuánto vuela la barra desde la pared, en "+unName(),"len");
+    box.appendChild(h("label",{class:"f"},["Vuelo de la barra ("+unAb()+")",ov]));
+    box.appendChild(mkBtn("Barra al otro lado","",function(){var c=selObj();if(c){if(c.sd===-1)delete c.sd;else c.sd=-1;commit()}},"Pasar el vuelo de la barra al otro lado de la pared"));
+  }
+  box.appendChild(mkBtn("De esquina a esquina","",function(){var c=selObj();if(c){winAEsquinas(c);commit()}},"Que llegue hasta las esquinas, sin dejar pedacitos de pared"));
+  if(k==="h"&&colCm()>0)box.appendChild(mkTog("Columnas en las esquinas",!o.nc,function(){var c=selObj();if(c){if(c.nc)delete c.nc;else c.nc=1;commit()}},"Dejar una columna en cada esquina que este hueco dejaría sin apoyo","mini"));
   if(k==="d"){
     box.appendChild(mkBtn("Abre al otro lado","",function(){var c=selObj();if(c){if(c.sd===-1)delete c.sd;else c.sd=-1;commit()}},"Cambiar hacia qué lado de la pared abre la puerta"));
     box.appendChild(mkBtn("Bisagra al otro lado","",function(){var c=selObj();if(c){if(c.hg===1)delete c.hg;else c.hg=1;commit()}},"Pasar la bisagra al otro extremo de la puerta"));

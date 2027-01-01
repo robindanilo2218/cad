@@ -1,18 +1,19 @@
 /* ---------- «Armar ambiente»: tocar dónde va cada puerta y ventana y pegarlo a otro ambiente ---------- */
-var ARM_T=[["bano","Baño",1.8,2.4],["dorm","Dormitorio",3,3],["cocina","Cocina",3,2.8],["sala","Sala",4,3.5],["comedor","Comedor",3,3],["pasillo","Pasillo",1.1,3],["gradas","Gradas",1.2,3.6],
+var ARM_T=[["bano","Baño",1.8,2.4],["dorm","Dormitorio",3,3],["cocina","Cocina",3,2.8],["sala","Sala",4,3.5],["comedor","Comedor",3,3],["pasillo","Pasillo",1.1,3],["corredor","Corredor",3.5,2],["gradas","Gradas",1.2,3.6],
   ["lavan","Lavandería",1.8,1.8],["salacom","Sala-comedor",5,3.5],["estudio","Estudio",2.8,2.6],["vestidor","Vestidor",2,2.2],["bodega","Bodega",1.8,2],["cochera","Cochera",3.2,5.5],
   ["porche","Porche",3,1.8],["terraza","Terraza",4,3],["patio","Patio",3,3],["local","Local",4,4],["loft","Loft (Airbnb)",3.6,5.4],["otro","Ambiente",3,3]];
 var ARM_AFUERA={porche:1,terraza:1,patio:1};          // van como «exterior»: sin cielo y con tomas GFCI
-var ARM_KN={d:"Puerta",v:"Ventana",f:"Ventana fija",c:"Corrediza",h:"Hueco"};
+var ARM_KN={d:"Puerta",v:"Ventana",f:"Ventana fija",l:"Celosía",m:"Malla de metal",c:"Corrediza",h:"Hueco",b:"Desayunador"};
 var ARM_OP={u:"d",d:"u",l:"r",r:"l"};
 var ARM_PARED={u:"Fondo",d:"Frente",l:"Izquierda",r:"Derecha"};
 var ARM={tipo:"bano",n:"Baño",w:1.8,l:2.4,ops:[],sel:-1,kind:"d",pega:null,muebles:true,tocado:false,edit:null};   // edit: se está editando un ambiente que ya está
 
-function armAncho(k,tipo){return k==="d"?(tipo==="bano"?medAct().ptab:medAct().pta):k==="v"?(tipo==="bano"?.6:1.2):k==="c"?1.5:.9}
+function armAncho(k,tipo){return k==="d"?(tipo==="bano"?medAct().ptab:medAct().pta):k==="v"?(tipo==="bano"?.6:1.2):k==="l"||k==="m"?1.2:k==="c"?1.5:.9}
 function armNuevo(k,lado,pos){
   var o={k:k,lado:lado,pos:pos,from:null,w:armAncho(k,ARM.tipo),abre:"in",bis:pos==="fin"?"max":"min"};
   if(k==="v"&&ARM.tipo==="bano"){o.al=.45;o.an=1.6}
   if(k==="v"&&ARM.tipo==="cocina"){o.al=1;o.an=1.1}
+  if((k==="l"||k==="m")&&ARM.tipo==="corredor"){o.al=1;o.an=1.1}
   return o;
 }
 function armDefault(){
@@ -23,6 +24,12 @@ function armDefault(){
   if(ARM_AFUERA[t]){A("h","d","med",Math.max(.9,ARM.w-.6));return}
   if(t==="cochera"){A("d","u","ini");A("c","d","med",Math.max(1.5,Math.min(2.8,ARM.w-.3)));return}
   if(t==="vestidor"||t==="bodega"){A("d","d","med");return}
+  if(t==="corredor"){      // corredor al frente de la casa: puerta y celosía alrededor (se cambia por malla tocando cada una)
+    var ld=ARM.w-armAncho("d",t),lado=Math.round((ld/2-.2)*100)/100;
+    A("d","d","med");
+    if(lado>=.5){A("l","d","ini",lado);A("l","d","fin",lado)}
+    var pf=Math.max(.5,Math.round((ARM.l-.2)*100)/100);A("l","l","med",pf);A("l","r","med",pf);return;
+  }
   if(t==="loft"){A("d","d","ini");A("c","u","med",Math.max(.9,Math.min(1.5,ARM.w-.6)));return}
   if(t==="local"){A("d","d","ini");if(ARM.w>=2)A("v","d","fin",Math.max(.8,Math.min(1.6,ARM.w-1.4)));return}
   A("d","d",t==="bano"||t==="dorm"?"ini":t==="cocina"?"fin":"med");
@@ -84,6 +91,7 @@ function armOpen(o){
   if(o.from&&ARM.pega)ARM.pega.lado=armMejorLado(o.side);
   if(!ARM.medidas&&!ARM.tocado){var N=medNuevo(ARM_T.filter(function(q){return q[0]===ARM.tipo})[0]);ARM.w=N[0];ARM.l=N[1]}     // los que trae cada estándar
   if(!ARM.tocado||!ARM.ops.length)armDefault();
+  if(!o.side)armLadoLibre();
   }
   ARM.sel=-1;
   if(typeof alzLoad==="function")alzLoad();
@@ -102,6 +110,11 @@ function armMejorLado(pedido){
   });
   ARM.pega={id:id,lado:best,al:"ini"};
   return best;
+}
+/* si por ese lado ya no hay espacio, se busca otro; si ningún lado tiene, va suelto */
+function armLadoLibre(){
+  var q=ARM.pega&&armPos();if(!q||!q.sin)return;
+  armMejorLado();q=armPos();if(q&&q.sin)ARM.pega=null;
 }
 /* la vista previa: el cuarto nuevo, los «+» donde se puede poner algo y los ambientes de al lado */
 function armPreview(paint,ancho,P){
@@ -130,9 +143,12 @@ function armPreview(paint,ancho,P){
   /* puntos sobre cada pared: [t a lo largo, hacia adentro] → [x,y] */
   function pt(lado,t,d){return lado==="u"?[t,-T/2+d]:lado==="d"?[t,H+T/2-d]:lado==="l"?[-T/2+d,t]:[W+T/2-d,t]}
   ARM.ops.forEach(function(o,i){
-    var s=armSpan(o),a=pt(o.lado,s[0],0),b=pt(o.lado,s[1],0),sel=i===ARM.sel,col=sel?ALZ_C.sel:o.k==="v"||o.k==="f"||o.k==="c"?ALZ_C.glassS:ALZ_C.doorS;
+    var s=armSpan(o),a=pt(o.lado,s[0],0),b=pt(o.lado,s[1],0),sel=i===ARM.sel,col=sel?ALZ_C.sel:o.k==="v"||o.k==="f"||o.k==="c"||o.k==="l"||o.k==="m"?ALZ_C.glassS:ALZ_C.doorS;
     line(a[0],a[1],b[0],b[1],"#fffefb",T*100+2);
-    if(o.k==="v"||o.k==="f"){[-.28,.28].forEach(function(k){var p=pt(o.lado,s[0],k*T),q=pt(o.lado,s[1],k*T);line(p[0],p[1],q[0],q[1],col,1.6*u)})}
+    if(o.k==="v"||o.k==="f"||o.k==="l"||o.k==="m"){
+      [-.28,.28].forEach(function(k){var p=pt(o.lado,s[0],k*T),q=pt(o.lado,s[1],k*T);line(p[0],p[1],q[0],q[1],col,1.6*u)});
+      if(o.k==="l"||o.k==="m")for(var j=s[0]+.06;j<s[1]-.06;j+=.14){var ja=pt(o.lado,j,-.28*T),jb=pt(o.lado,j+.08,.28*T);line(ja[0],ja[1],jb[0],jb[1],col,1.2*u);if(o.k==="m"){ja=pt(o.lado,j,.28*T);jb=pt(o.lado,j+.08,-.28*T);line(ja[0],ja[1],jb[0],jb[1],col,1.2*u)}}
+    }
     else if(o.k==="c"){line(a[0],a[1],b[0],b[1],col,3*u)}
     else if(o.k==="h"){line(a[0],a[1],b[0],b[1],col,2*u,{"stroke-dasharray":f1(4*u)+" "+f1(3*u)})}
     else{
@@ -212,7 +228,7 @@ function armView(root){
       var gp=grPar(),gl=Math.max(ARM.w,ARM.l),gr=grCalc(pisoAlto(),gl-grDescanso(gl),gp.losa,gp.hmin,gp.z);
       b.appendChild(h("p",{class:"sdi"+(grJuicio(gr).mal?" armwarn":"")+" armgradas",text:gr.n+" contrahuellas de "+grCm(gr.c)+", huellas de "+grCm(gr.h)+" · "+grJuicio(gr).t+". Arriba deja un vano de "+lenTextM(gr.vano)+"."}));
     }
-    b.appendChild(mkSeg("Tocando un + se pone",[["d","Puerta"],["v","Ventana"],["c","Corrediza"],["h","Hueco"]],ARM.kind,function(v){ARM.kind=v;ARM.sel=-1;paint()},"armseg"));
+    b.appendChild(mkSeg("Tocando un + se pone",[["d","Puerta"],["v","Ventana"],["l","Celosía"],["m","Malla"],["c","Corrediza"],["h","Hueco"]],ARM.kind,function(v){ARM.kind=v;ARM.sel=-1;paint()},"armseg"));
     var o=ARM.ops[ARM.sel];
     if(o){
       var s=armCon(P,function(){return armSpan(o)}),hz=o.lado==="u"||o.lado==="d",al=o.al>0?o.al:WIN_AL[o.k],an=o.an!=null?o.an:WIN_AN[o.k];
@@ -220,7 +236,7 @@ function armView(root){
       var fil=h("div",{class:"armrow"},[
         armNum("Ancho",s[1]-s[0],function(v){var n=parseLen(v);if(n>0){o.w=clamp(n,.2,armLargo(o.lado));ARM.tocado=true}paint()},"Ancho de la abertura"),
         armNum("Alto",al,function(v){var n=parseLen(v);if(n>0){o.al=clamp(n,.1,4);ARM.tocado=true}paint()},"Alto de la abertura"),
-        o.k==="v"||o.k==="f"?armNum("Antepecho",an,function(v){var n=parseLen(v);if(n>=0){o.an=clamp(n,0,3);ARM.tocado=true}paint()},"Del piso al borde de abajo"):null,
+        winHasSill(o.k)?armNum("Antepecho",an,function(v){var n=parseLen(v);if(n>=0){o.an=clamp(n,0,3);ARM.tocado=true}paint()},"Del piso al borde de abajo"):null,
         armNum(hz?"Desde la izq.":"Desde arriba",s[0],function(v){var n=parseLen(v);if(n>=0){o.from=n;o.pos=null;ARM.tocado=true}paint()},"Distancia desde la esquina")
       ]);
       caja.appendChild(fil);
@@ -282,7 +298,7 @@ function armAberturas(P){
     var v={id:newId("v"),w:w.id,off:r1(off),len:r1(l)};
     if(a.k!=="v")v.k=a.k;
     if(a.al>0)winSetAl(v,a.al);
-    if(a.an!=null&&a.an>=0&&(a.k==="v"||a.k==="f"))winSetAn(v,a.an);
+    if(a.an!=null&&a.an>=0&&winHasSill(a.k))winSetAn(v,a.an);
     if(a.k==="d"){
       var adentro={u:[0,1],d:[0,-1],l:[1,0],r:[-1,0]}[k],haciaN=g.nx*adentro[0]+g.ny*adentro[1]>0;
       if(haciaN===(a.abre==="out"))v.sd=-1;
@@ -502,6 +518,11 @@ function armElec(R,inf){
     if(pu)add("tab",wp("r",armLibre(R,"r",.5)));          // cada vivienda con su tablero junto a la entrada
     return;
   }
+  if(tp==="corredor"){      // interruptor junto a la puerta de afuera y un toma protegido (GFCI)
+    var pf=R.ab.filter(function(a){return a.door&&a.lado==="d"})[0];
+    rvEnlaza(add("sw",wp("d",armLibre(R,"d",pf?Math.max(.1,pf.from-.15):.3))),[luz]);
+    add("gfci",wp("u",armLibre(R,"u",Math.max(.3,W-.4))));return;
+  }
   if(ARM_AFUERA[tp])rvEnlaza(add("sw",wp("l",armLibre(R,"l",Math.max(.1,H-.25)))),[luz]);
   else rvEnlaza(add("sw",wp(sp.side,sp.c)),[luz]);
   if(tp==="vestidor")return;
@@ -551,6 +572,7 @@ function armPoner(){
   ARM.pega={id:id,lado:ARM.pega?ARM.pega.lado:"r",al:"ini"};ARM.tocado=false;ARM.medidas=0;ARM.n="";
   var T=ARM_T.filter(function(q){return q[0]===ARM.tipo})[0];ARM.n=T[1];
   var sig=armPos();if(sig&&(sig.sin||sig.recortado))ARM.pega.lado=armMejorLado();   // para el siguiente, un lado donde sí quepa
+  armLadoLibre();verSiFuera(P.x0,P.y0,P.x1,P.y1);
   armDefault();
   AMB.id=id;AMB.tab="planta";
   SDG.stack=[];sdGo(ambView);

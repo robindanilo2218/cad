@@ -15,26 +15,65 @@ function paperLines(g){
 }
 var maskN=0;
 function drawWalls(g,list){
-  var id="wm"+(maskN++);
+  var id="wm"+(maskN++),wt=wallT(),st="--wt:"+(Math.round(wt*1000)/1000)+"px";
   var defs=el(g,"defs",{}),mask=el(defs,"mask",{id:id,maskUnits:"userSpaceOnUse",x:-60,y:-60,width:PW+120,height:PH+120});
   el(mask,"rect",{x:-60,y:-60,width:PW+120,height:PH+120,fill:"#fff"});
-  var mg=el(mask,"g",{class:"wlm",stroke:"#000","stroke-width":WT,fill:"none","stroke-linecap":"square"});
-  var ig=el(g,"g",{class:"wlo",mask:"url(#"+id+")",stroke:INK,"stroke-width":WT+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
+  var mg=el(mask,"g",{class:"wlm",style:st,stroke:"#000","stroke-width":wt,fill:"none","stroke-linecap":"square"});
+  var ig=el(g,"g",{class:"wlo",mask:"url(#"+id+")",style:st,stroke:INK,"stroke-width":wt+2*WLW,fill:"none","stroke-linecap":"square",opacity:.92});
   (list||S.walls).forEach(function(w){
     var gm=wallGeom(w);if(!gm)return;
     var a={x1:gm.A.x,y1:gm.A.y,x2:gm.B.x,y2:gm.B.y};
     el(mg,"line",a);el(ig,"line",a);
   });
-  var cg=el(mask,"g",{stroke:"#000","stroke-width":WT+2*WLW+4,"stroke-linecap":"butt"});
-  S.wins.forEach(function(v){var s=winSpan(v);if(!s)return;el(cg,"line",{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2})});
+  var cg=el(mask,"g",{stroke:"#000","stroke-width":wt+2*WLW+4,"stroke-linecap":"butt"}),sin=winSinPoste(),ext=wt/2+WLW+2;
+  S.wins.forEach(function(v){
+    var s=winSpan(v);if(!s)return;
+    var x1=s.x1,y1=s.y1,x2=s.x2,y2=s.y2,w=wallOf(v.w);
+    if(winKind(v)==="h"&&w){      // en una esquina abierta del todo se corta también el poste
+      if(v.off<=.6&&sin[w.a]){x1-=s.ux*ext;y1-=s.uy*ext}
+      if(v.off+v.len>=s.L-.6&&sin[w.b]){x2+=s.ux*ext;y2+=s.uy*ext}
+    }
+    el(cg,"line",{x1:x1,y1:y1,x2:x2,y2:y2});
+  });
+  /* las de tabla yeso se marcan por dentro con una raya cortada */
+  (list||S.walls).forEach(function(w){
+    var gm=obraMat(w)==="yeso"&&wallGeom(w);if(!gm)return;
+    var tapa=S.wins.filter(function(v){return v.w===w.id}).map(function(v){var s=winSpan(v);return s?[s.off,s.off+s.len]:[0,0]});
+    frQuita([[0,gm.L]],tapa).forEach(function(q){
+      if(q[1]-q[0]>4)el(g,"line",{class:"wyeso",x1:f1(gm.A.x+gm.ux*q[0]),y1:f1(gm.A.y+gm.uy*q[0]),x2:f1(gm.A.x+gm.ux*q[1]),y2:f1(gm.A.y+gm.uy*q[1]),stroke:"#b4531a","stroke-width":1,"stroke-dasharray":"6 4","stroke-opacity":.75});
+    });
+  });
+  /* las columnas de las esquinas abiertas, rellenas como en los planos */
+  var cols=colNodos(),lado=colLado(),puestas={};
+  (list||S.walls).forEach(function(w){
+    var gm=wallGeom(w);if(!gm)return;
+    [w.a,w.b].forEach(function(nid){
+      if(!cols[nid]||puestas[nid]||!S.nodes[nid])return;puestas[nid]=1;
+      el(g,"polygon",{class:"wcol",points:colPts(S.nodes[nid],gm,lado+WLW).map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"#7c86a6",stroke:INK,"stroke-width":1.2});
+    });
+  });
 }
-function winGlyph(g,x1,y1,x2,y2,nx,ny,fixed){
-  var ax=nx*WH,ay=ny*WH;
-  el(g,"polygon",{points:[[x1-ax,y1-ay],[x2-ax,y2-ay],[x2+ax,y2+ay],[x1+ax,y1+ay]].map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:GRN,"fill-opacity":.45});
+/* las cuatro esquinas de la columna del punto n, derecha con la pared g */
+function colPts(n,g,lado){
+  var h=lado/2,ux=g.ux*h,uy=g.uy*h,vx=-g.uy*h,vy=g.ux*h;
+  return[[n.x-ux-vx,n.y-uy-vy],[n.x+ux-vx,n.y+uy-vy],[n.x+ux+vx,n.y+uy+vy],[n.x-ux+vx,n.y-uy+vy]];
+}
+/* kind: "f" (o true) fija · "l" celosía (tablillas) · "m" malla de metal (cuadriculado) · otra cosa: ventana de siempre */
+function winGlyph(g,x1,y1,x2,y2,nx,ny,kind){
+  var WH=cotaHalf(),ax=nx*WH,ay=ny*WH,rej=kind==="l"||kind==="m";
+  el(g,"polygon",{points:[[x1-ax,y1-ay],[x2-ax,y2-ay],[x2+ax,y2+ay],[x1+ax,y1+ay]].map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:kind==="m"?"#8b95a5":GRN,"fill-opacity":rej?.18:.45});
   ln(g,x1-ax,y1-ay,x2-ax,y2-ay,INK,1.5,{amp:.3,single:true});
   ln(g,x1+ax,y1+ay,x2+ax,y2+ay,INK,1.5,{amp:.3,single:true});
-  ln(g,x1,y1,x2,y2,DGRN,1.2,{amp:.25,single:true,op:.8});
-  if(fixed){
+  if(rej){
+    /* celosía: tablillas inclinadas; malla: las mismas cruzadas */
+    var L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,uy=(y2-y1)/L,n=Math.max(2,Math.round(L/Math.max(3.4,WH*1.15))),d=L/n,i,col=kind==="m"?"#4d586b":DGRN;
+    for(i=0;i<n;i++){
+      var p0=i*d,p1=p0+d*.8;
+      el(g,"line",{x1:f1(x1+ux*p0-ax),y1:f1(y1+uy*p0-ay),x2:f1(x1+ux*p1+ax),y2:f1(y1+uy*p1+ay),stroke:col,"stroke-width":1.1});
+      if(kind==="m")el(g,"line",{x1:f1(x1+ux*p0+ax),y1:f1(y1+uy*p0+ay),x2:f1(x1+ux*p1-ax),y2:f1(y1+uy*p1-ay),stroke:col,"stroke-width":1.1});
+    }
+  }else ln(g,x1,y1,x2,y2,DGRN,1.2,{amp:.25,single:true,op:.8});
+  if(kind===true||kind==="f"){
     /* ventana fija: una equis en el vidrio */
     var mx=(x1+x2)/2,my=(y1+y2)/2,qx=ny*WH*.9,qy=-nx*WH*.9;
     ln(g,mx-qx-ax,my-qy-ay,mx+qx+ax,my+qy+ay,DGRN,1,{amp:.15,single:true,op:.85});

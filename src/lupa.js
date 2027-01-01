@@ -228,7 +228,7 @@ function lupaDraw(d,pl){
   g.textContent="";
   /* lo que todavía no está en el plano: la pared, la medida o el tubo que se está trazando */
   if(kd==="newwall"&&d.b){
-    el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:SELC,"stroke-width":WT,"stroke-opacity":.5,"stroke-linecap":"square"});
+    el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:SELC,"stroke-width":wallT(),"stroke-opacity":.5,"stroke-linecap":"square"});
   }else if(kd==="newdim"&&d.b){
     el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:"#fff","stroke-width":4.4*px,"stroke-opacity":.85,"stroke-linecap":"round"});
     el(g,"line",{x1:d.a.x,y1:d.a.y,x2:d.b.x,y2:d.b.y,stroke:SELC,"stroke-width":2.4*px,"stroke-linecap":"round"});

@@ -147,6 +147,9 @@ function fcTipoAb(t,def){
   if(/^(corrediza|corredera|puerta corrediza|puerta corredera)$/.test(s))return"c";
   if(/hueco|abertura|arco|sin puerta|paso|opening/.test(s))return"h";
   if(/fij/.test(s)||s==="fixed"||s==="f")return"f";
+  if(/celos|louver|louvre/.test(s))return"l";
+  if(/malla|rejilla|mesh/.test(s))return"m";
+  if(/desayunador|barra|media pared|breakfast/.test(s))return"b";
   if(/ventana|window|^v$/.test(s))return"v";
   return null;
 }

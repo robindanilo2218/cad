@@ -46,7 +46,7 @@ function edAbre(id){
   ARM.n=inf.r.n||"";ARM.w=Math.round(rc.W*1000)/1000;ARM.l=Math.round(rc.H*1000)/1000;ARM.medidas=1;ARM.tocado=true;ARM.sel=-1;ARM.pega=null;
   ARM.ops=R.ab.map(function(a){
     var v=a.v,o={k:a.k,lado:a.lado,pos:null,from:Math.max(0,Math.round(a.from*1000)/1000),w:Math.round(a.w*1000)/1000,abre:"in",bis:"min",al:winAl(v),keep:v};
-    if(a.k==="v"||a.k==="f")o.an=winAn(v);
+    if(winHasSill(a.k))o.an=winAn(v);
     if(a.k==="d"){o.abre=a.in?"in":"out";o.bis=a.hmin?"min":"max"}
     return o;
   });
@@ -114,7 +114,7 @@ function edPaso(){
 function edPasar(o){
   var nuevo=ARM_OP[ARM.pega.lado],viejo=o.lado;
   function mueve(q,lado){q.lado=lado;q.from=null;q.pos="med";q.w=Math.min(q.w,Math.max(.4,armLargo(lado)-.2))}
-  ARM.ops.forEach(function(q){if(q!==o&&q.lado===nuevo&&(q.k==="v"||q.k==="f"))mueve(q,viejo)});
+  ARM.ops.forEach(function(q){if(q!==o&&q.lado===nuevo&&winHasSill(q.k))mueve(q,viejo)});
   mueve(o,nuevo);ARM.sel=ARM.ops.indexOf(o);
 }
 function edBloque(pg,paint){

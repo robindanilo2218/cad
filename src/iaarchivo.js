@@ -3,7 +3,7 @@
    La IA contesta SOLO los cambios ({"tipo":"cambios-plano","agregar","cambiar","borrar"}) y aquí se ponen sobre el plano,
    con vista previa y «Atrás». La app no usa ninguna IA ni ninguna API: el archivo lo lleva y lo trae la persona. */
 var IA={pedido:""};
-var IA_TIPO={d:"puerta",c:"corrediza",h:"hueco",v:"ventana",f:"fija"};
+var IA_TIPO={d:"puerta",c:"corrediza",h:"hueco",v:"ventana",f:"fija",l:"celosia",m:"malla",b:"desayunador"};
 var IA_TUBO={af:"agua fria",ac:"agua caliente",ds:"drenaje",dp:"pluvial",vt:"ventilacion"};
 var IA_CONV={vfd:"variador",rot:"rotativo",est:"estatico"};
 var IA_SYN={agregar:["agregar","añadir","anadir"],cambiar:["cambiar","modificar","mover"],borrar:["borrar","eliminar","quitar"]};
