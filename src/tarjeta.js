@@ -174,7 +174,7 @@ function recVer(k,o){
 }
 function tjBuild(){
   var box=$("insp");if(!box||box.hidden||!sel)return;
-  var kids=[].slice.call(box.children),ti=null,pages={},late=[],cur,i,c,t,hb=null;
+  var kids=[].slice.call(box.children),ti=null,pages={},late=[],cur,i,c,t,hb=null,lkb=[];
   for(i=0;i<kids.length;i++)if(kids[i].classList.contains("ti")){ti=kids[i];break}
   if(!ti)return;
   hb=ti.querySelector(".hb");
@@ -188,6 +188,7 @@ function tjBuild(){
   });
   kids.forEach(function(k){
     if(k===ti||k.classList.contains("xp"))return;
+    if(k.classList.contains("lkfila")){lkb=[].slice.call(k.children);box.removeChild(k);return}      // «Bloquear» y «Grupo o capa»: van al encabezado, como iconos
     t=(k.textContent||"").replace(/\s+/g," ").trim();
     if(k.tagName==="BUTTON"){
       if(t==="Duplicar"||t==="Borrar"){
@@ -203,6 +204,13 @@ function tjBuild(){
     var pk=tjPage(k);(pages[pk]||(pages[pk]=[])).push(k);box.removeChild(k);
   });
   late.forEach(function(b){(pages.m||(pages.m=[])).push(b)});
+  /* el candado y las capas, antes del basurero: quedan a la vista en todas las páginas sin que la tarjeta crezca */
+  lkb.forEach(function(b){
+    var nom=(b.textContent||"").trim();
+    [].slice.call(b.childNodes).forEach(function(n){if(n.nodeType===3)b.removeChild(n)});
+    b.classList.add("ic");b.classList.add("lkic");b.setAttribute("aria-label",nom);
+    hb.insertBefore(b,hb.querySelector('[aria-label="Borrar esta pieza"]'));
+  });
   /* en pies y pulgadas el cuadro ya lleva ' y ": el «(ft in)» del rótulo sobra y le quita lugar al número */
   Object.keys(pages).forEach(function(k){pages[k].forEach(function(n){
     var f=n.tagName==="LABEL"?n.firstChild:null;

@@ -219,7 +219,7 @@ function ensureShape(st){
   if(st.objs!==undefined){
     st.objs=arrOf(st.objs).filter(function(o){return o&&okId(o.id)&&OB_T[o.t]&&okN(o.x)&&okN(o.y)&&okN(o.w)&&okN(o.h)&&o.w>=2&&o.w<=4000&&o.h>=2&&o.h<=4000});
     st.objs.forEach(function(o){
-      o.w=r1(o.w);o.h=r1(o.h);delete o.g;
+      o.w=r1(o.w);o.h=r1(o.h);
       if(!okN(o.rot)||!normRot(o.rot))delete o.rot;else o.rot=normRot(o.rot);
       o.n=typeof o.n==="string"?o.n.trim().slice(0,24):"";if(!o.n)delete o.n;
       if(o.t==="gra"&&typeof o.ns==="number"&&o.ns>=2&&o.ns<=60)o.ns=Math.round(o.ns);else delete o.ns;
@@ -314,7 +314,7 @@ function ensureShape(st){
   if(!(st.par.py>=1&&st.par.py<=500))delete st.par.py;else st.par.py=Math.round(st.par.py*1000)/1000;
   if(!(st.ppm>0))st.ppm=75;if(!(st.seq>0))st.seq=1000;
   if(typeof st.listNotes!=="string")st.listNotes="";
-  [st.syms,st.txts,st.dims,st.walls,st.wins].forEach(function(a){a.forEach(function(o){if(typeof o.g!=="string"||!o.g||o.g.length>=40)delete o.g})});
+  [st.syms,st.txts,st.dims,st.walls,st.wins,st.objs||[]].forEach(function(a){a.forEach(function(o){if(o.g!==undefined&&(typeof o.g!=="string"||!o.g||o.g.length>=40))delete o.g})});
   /* tamaño del papel y hojas (niveles) */
   fixSize(st);
   if(st.hojas!==undefined){
@@ -373,7 +373,7 @@ function ensureShape(st){
 }
 /* un grupo necesita al menos 2 piezas: si queda una sola, se suelta */
 function cleanGroupsIn(st){
-  var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins];
+  var cnt={},arrs=[st.syms,st.txts,st.dims,st.walls,st.wins,st.objs||[]];
   arrs.forEach(function(a){a.forEach(function(o){if(o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   arrs.forEach(function(a){a.forEach(function(o){if(o.g&&cnt[o.g]<2)delete o.g})});
   cleanGroupNames(st);
@@ -431,7 +431,7 @@ function cleanGroupNames(st){
   var src=(st.gn&&typeof st.gn==="object"&&!Array.isArray(st.gn))?st.gn:{},out={},cnt={};
   [st].concat(Array.isArray(st.hojas)?st.hojas:[]).forEach(function(c){
     if(!c||typeof c!=="object")return;
-    ["syms","txts","dims","walls","wins"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
+    ["syms","txts","dims","walls","wins","objs"].forEach(function(k){(Array.isArray(c[k])?c[k]:[]).forEach(function(o){if(o&&o.g)cnt[o.g]=(cnt[o.g]||0)+1})});
   });
   Object.keys(src).forEach(function(g){
     var v=src[g];if(typeof v==="string"&&v.trim()&&cnt[g]>=2)out[g]=v.trim().slice(0,40);
@@ -517,6 +517,8 @@ function splitWall(w,nodeId){
   if(w.g)w2.g=w.g;
   if(w.mat)w2.mat=w.mat;
   if(w.cu)w2.cu=w.cu;
+  if(w.lk)w2.lk=1;
+  if(w.ly)w2.ly=w.ly;
   if(w.mv)w2.mv=JSON.parse(JSON.stringify(w.mv));
   w.b=nodeId;S.walls.push(w2);
   S.wins.forEach(function(v){

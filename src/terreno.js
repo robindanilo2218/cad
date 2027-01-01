@@ -113,7 +113,7 @@ function terrPick(p,any){
   if(!terrAny()||!layerOn("ter",any))return null;
   var tol=Math.max(7,12/view.k),i,j,t,q,n,d,best=null,bd=tol,c,hw;
   for(i=0;i<S.terr.length;i++){
-    t=S.terr[i];if(!terrOk(t))continue;
+    t=S.terr[i];if(!terrOk(t)||(!any&&t.lk))continue;
     n=t.pts.length;
     for(j=0;j<n;j++){q=t.pts[(j+1)%n];d=distSeg(p.x,p.y,t.pts[j][0],t.pts[j][1],q[0],q[1]).d;if(d<=bd){bd=d;best={kind:"ter",id:t.id}}}
     if(!best&&t.ar!==0){

@@ -100,6 +100,7 @@ function ambArrastre(inf,sv,hit,ghost,o,pts,paint){
   hit.addEventListener("pointermove",function(e){
     if(!st||e.pointerId!==st.id||(!st.c&&Math.hypot(e.clientX-st.cx,e.clientY-st.cy)<6))return;
     var p=at(e),c=ambCopia(o);if(!p)return;
+    if(o.lk){st=null;AMBM.ultimo=Date.now();lkDice(o);return}
     c.x=r1(o.x+p.x-st.p.x);c.y=r1(o.y+p.y-st.p.y);
     ambImanta(inf,c);st.c=c;
     hit.setAttribute("points",pts(c));
@@ -118,12 +119,12 @@ function ambArrastre(inf,sv,hit,ghost,o,pts,paint){
 
 /* ---------- cambios a la elegida ---------- */
 function ambCambio(paint){commit();render();paint()}
-function ambMover(inf,dx,dy,cm,paint){var o=ambSel(inf);if(!o)return;o.x=r1(o.x+dx*cm/100*S.ppm);o.y=r1(o.y+dy*cm/100*S.ppm);ambDentro(inf,o);ambCambio(paint)}
-function ambGirar(inf,paint){var o=ambSel(inf),r;if(!o)return;r=normRot((o.rot||0)+90);if(r)o.rot=r;else delete o.rot;ambDentro(inf,o);ambCambio(paint)}
-function ambQuitar(inf,paint){var o=ambSel(inf);if(!o)return;objDel(o);AMBM.sel=null;ambCambio(paint);toast("Se quitó: "+obName(o),"Deshacer",function(){undo();render();if(AMB.paint)AMB.paint()})}
+function ambMover(inf,dx,dy,cm,paint){var o=ambSel(inf);if(!o||lkDice(o))return;o.x=r1(o.x+dx*cm/100*S.ppm);o.y=r1(o.y+dy*cm/100*S.ppm);ambDentro(inf,o);ambCambio(paint)}
+function ambGirar(inf,paint){var o=ambSel(inf),r;if(!o||lkDice(o))return;r=normRot((o.rot||0)+90);if(r)o.rot=r;else delete o.rot;ambDentro(inf,o);ambCambio(paint)}
+function ambQuitar(inf,paint){var o=ambSel(inf);if(!o||lkDice(o))return;objDel(o);AMBM.sel=null;ambCambio(paint);toast("Se quitó: "+obName(o),"Deshacer",function(){undo();render();if(AMB.paint)AMB.paint()})}
 function ambDuplicar(inf,paint){
   var o=ambSel(inf),c;if(!o)return;
-  c=JSON.parse(JSON.stringify(o));c.id=newId("o");delete c.g;hshStrip(c);
+  c=JSON.parse(JSON.stringify(o));c.id=newId("o");delete c.g;delete c.lk;hshStrip(c);
   ambAlLado(inf,o,c);
   S.objs.push(c);AMBM.sel=c.id;ambCambio(paint);
 }
@@ -157,7 +158,7 @@ function ambMuePanel(c,inf,o,paint){
     mkBtn("▶","",function(){ambMover(inf,1,0,10,paint)},"Mover 10 cm a la derecha"),
     mkBtn("↻ Girar","",function(){ambGirar(inf,paint)},"Girar un cuarto de vuelta"),
     mc&&mc.asim?mkBtn("⇋ Voltear","",function(){var q=ambSel(inf);if(q){if(q.fl)delete q.fl;else q.fl=1;ambCambio(paint)}},"Voltear como en un espejo"):null,
-    mkBtn("A la pared","",function(){var q=ambSel(inf);if(q&&ambAlPared(inf,q))ambCambio(paint)},"De espaldas a la pared que le quede más cerca")
+    mkBtn("A la pared","",function(){var q=ambSel(inf);if(q&&!lkDice(q)&&ambAlPared(inf,q))ambCambio(paint)},"De espaldas a la pared que le quede más cerca")
   ]));
   box.appendChild(h("div",{class:"ambdim"},[
     armNum("Ancho",o.w/S.ppm,function(v){medida(v,function(n){var q=ambSel(inf);q.w=r1(clamp(n*S.ppm,5,3000));ambDentro(inf,q)})},"Ancho de la pieza"),
@@ -166,6 +167,7 @@ function ambMuePanel(c,inf,o,paint){
     armNum("Del piso",alzObAz(o),function(v){medida(v,function(n){alzSetObAz(ambSel(inf),n)})},"A qué altura del piso va")
   ]));
   box.appendChild(h("div",{class:"sdrow"},[
+    lkBoton(o.lk?"Soltar candado":"Bloquear",o.lk?LYI.abierto:LYI.cerrado,function(){var q=ambSel(inf);if(!q)return;if(q.lk)delete q.lk;else q.lk=1;ambCambio(paint)},o.lk?"Dejar que se mueva otra vez":"Que no se mueva ni se elija sin querer"),
     mkBtn("Duplicar","mini",function(){ambDuplicar(inf,paint)}),
     mkBtn("Borrar","mini red",function(){ambQuitar(inf,paint)})
   ]));

@@ -457,14 +457,14 @@ function alzSymShift(s,sc,ox,oy,ds){
   s.x=x;s.y=y;
 }
 /* corre algo por la pared: ds en px (+ hacia el nodo B) */
-function alzShiftObj(o,sc,ds,ox,oy){o.x=r1(ox+sc.g.ux*ds);o.y=r1(oy+sc.g.uy*ds)}
+function alzShiftObj(o,sc,ds,ox,oy){if(lkDice(o))return;o.x=r1(ox+sc.g.ux*ds);o.y=r1(oy+sc.g.uy*ds)}
 function alzSetWinX(v,sc,x0){
   var s=winSpan(v),len=s.len,a=ALZ.sg>0?x0*sc.ppm:sc.g.L-x0*sc.ppm-len;
   v.off=r1(clamp(a,0,Math.max(0,sc.g.L-len)));
 }
 function alzDragStart(pk,id,p,sc){
   var it=alzFind(sc,{k:pk,id:id}),d;
-  if(!it)return null;
+  if(!it||lkDice(pk==="sym"?it.s:(pk==="win"?it.v:it.o)))return null;
   d={t:"item",k:pk,id:id,x:p.x,y:p.y,moved:0,sel0:ALZ.sel&&ALZ.sel.k===pk&&ALZ.sel.id===id,undo:null};
   if(pk==="sym"){d.ox=it.s.x;d.oy=it.s.y;d.ah=it.s.ah;d.z0=it.z;d.xs=it.x;d.sw=it.w}
   else if(pk==="win"){d.off=it.v.off;d.an=it.v.an;d.z0=it.an;d.x0=it.x0;d.canZ=it.kd==="v"||it.kd==="f"}
@@ -997,6 +997,7 @@ function alzNudge(dir,paso){
   if(cm==null||!(cm>0)){toast("Escribe cuánto mover: "+unNudgeEj());return}
   sp=alzSpan(sc,it);n=clamp(sp.x+dir*cm/100,sp.lo,sp.hi);
   o=it.k==="sym"?it.s:(it.k==="win"?it.v:it.o);bx=o.x;by=o.y;bo=o.off;
+  if(lkDice(o))return;
   if(it.k==="sym")alzSymShift(o,sc,bx,by,(n-it.x)*sg*sc.ppm);
   else if(it.k==="win"){alzSetWinX(o,sc,n);normWins()}
   else alzShiftObj(o,sc,(n-it.x0)*sg*sc.ppm,bx,by);
@@ -1081,6 +1082,8 @@ function alzCard(box,sc,it){
   if(it.k==="obj")txt.textContent=(ALZ.v==="iso"?"Muévelo con las flechas de arriba; ":(ALZ.tg.top?"En «Desde arriba» arrástralo a donde quieras: se pega solo a lo que tenga cerca. ":"Arrástralo a los lados (se pega solo a lo que tenga cerca); para moverlo en fondo enciende «Desde arriba». "))+
     (it.col&&ALZ.v!=="iso"?"En el dibujo de frente, súbelo o bájalo para cambiar su altura.":"")+(window.matchMedia&&matchMedia("(pointer:fine)").matches?" Con las flechas del teclado también se mueve: 1 paso, con Ctrl 10 pasos y con Mayús lo escrito en «Mover».":"");
   if(it.k==="win"&&it.door)txt.textContent="Arrástrala a los lados para correrla; o escribe cuánto moverla y toca Izquierda o Derecha. El alto se escribe aquí.";
+  var lo=it.k==="sym"?it.s:(it.k==="win"?it.v:it.o);          // el candado también se pone y se quita desde aquí
+  acts.appendChild(lkBoton(lo.lk?"Soltar candado":"Bloquear",lo.lk?LYI.abierto:LYI.cerrado,function(){if(lo.lk)delete lo.lk;else lo.lk=1;commit();render();alzRender()},lo.lk?"Dejar que se mueva otra vez":"Que no se mueva ni se elija sin querer"));
   card.appendChild(acts);card.appendChild(txt);
   box.appendChild(card);
 }

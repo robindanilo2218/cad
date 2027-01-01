@@ -62,7 +62,7 @@ function endColgajos(){
   var uso={},max=END_COLA*S.ppm;
   S.walls.forEach(function(w){uso[w.a]=(uso[w.a]||0)+1;uso[w.b]=(uso[w.b]||0)+1});
   return S.walls.filter(function(w){
-    var g=wallGeom(w);if(!g||g.L>max||S.wins.some(function(v){return v.w===w.id}))return false;
+    var g=wallGeom(w);if(w.lk||!g||g.L>max||S.wins.some(function(v){return v.w===w.id}))return false;
     return[w.a,w.b].some(function(k){
       if(uso[k]!==1)return false;
       var n=S.nodes[k];
@@ -145,6 +145,7 @@ function endTopo(ids){
     if(!o){seen[key]=w;return}
     fuera[w.id]=1;
     if(w.mat&&!o.mat)o.mat=w.mat;
+    if(w.lk)o.lk=1;
     var rev=w.a!==o.a,g=wallGeom(o);
     S.wins.forEach(function(v){
       if(v.w!==w.id)return;
@@ -164,18 +165,19 @@ function endTopo(ids){
 function endAplica(filtro){
   var P=endPlan(.15),ids=Object.keys(P.mv),mv={};
   if(filtro)ids=ids.filter(filtro);
+  ids=ids.filter(function(k){return!lkFrena([[k,P.mv[k][0],P.mv[k][1]]])});     // lo bloqueado no se endereza
   if(!ids.length)return endSobras(filtro);
   ids.forEach(function(k){mv[k]=P.mv[k]});
   var cuantas=S.walls.filter(function(w){return mv[w.a]||mv[w.b]}).length;
   var ppm=S.ppm,media=cotaHalf(),segs=endSegs(mv),sync=(S.dims||[]).map(dimSynced);
-  (S.syms||[]).forEach(function(s){endPunto(segs,s,"x","y",media+.12*ppm)});
-  (S.objs||[]).forEach(function(o){
+  (S.syms||[]).forEach(function(s){if(s.lk)return;endPunto(segs,s,"x","y",media+.12*ppm)});
+  (S.objs||[]).forEach(function(o){if(o.lk)return;
     var r=(o.rot||0)*Math.PI/180,c=Math.abs(Math.cos(r)),sn=Math.abs(Math.sin(r)),bw=c*o.w+sn*o.h,bh=sn*o.w+c*o.h;
     var d=endDelta(segs,{x0:o.x-bw/2,x1:o.x+bw/2,y0:o.y-bh/2,y1:o.y+bh/2},media+.05*ppm);
     o.x=r1(o.x+d[0]);o.y=r1(o.y+d[1]);
   });
-  (S.pipes||[]).forEach(function(q){endPunto(segs,q,"x1","y1",media+.12*ppm);endPunto(segs,q,"x2","y2",media+.12*ppm)});
-  (S.dims||[]).forEach(function(q){endMedida(segs,q,.6*ppm)});
+  (S.pipes||[]).forEach(function(q){if(q.lk)return;endPunto(segs,q,"x1","y1",media+.12*ppm);endPunto(segs,q,"x2","y2",media+.12*ppm)});
+  (S.dims||[]).forEach(function(q){if(!q.lk)endMedida(segs,q,.6*ppm)});
   moveNodes(ids.map(function(k){return[k,mv[k][0],mv[k][1]]}));
   endTopo(ids);
   endAlineaMedidas();

@@ -81,7 +81,7 @@ function simInFoot(dy,o,lx,ly,pad){
 function objPick(p,any){
   var pad=Math.max(2,5/view.k),best=null,ba=1e12;
   objsList().forEach(function(o){
-    if(!layerOn("obj",any)||!obHit(o,p,pad))return;
+    if(!layerOn("obj",any)||!grpOn(o,any)||!obHit(o,p,pad))return;
     var ar=o.w*o.h;if(ar<ba){ba=ar;best={kind:"obj",id:o.id}}
   });
   return best;
@@ -212,8 +212,8 @@ function drawObj(g,o,pv){
   if(mc&&mc.lb)at=M((mc.lb[0]-.5)*w*(o.fl?-1:1),(mc.lb[1]-.5)*h+sz*.32);
   tx(g,at[0],at[1],s,{size:sz,anchor:"middle",cls:"hand",fill:col,rot:lr,jit:.2,halo:2.5});
 }
-function drawObjs(g){
-  objsList().forEach(function(o){srand(hashStr(o.id));drawObj(g,o)});
+function drawObjs(g,list){
+  (list||objsList()).forEach(function(o){srand(hashStr(o.id));drawObj(g,o)});
 }
 /* la marca de una pieza elegida */
 function objMark(o,multi){
@@ -241,7 +241,7 @@ function objAdd(t,p){
   return o;
 }
 function objDup(o){
-  var c=JSON.parse(JSON.stringify(o));c.id=newId("o");delete c.g;hshStrip(c);c.x=r1(o.x+25);c.y=r1(o.y+25);
+  var c=JSON.parse(JSON.stringify(o));c.id=newId("o");delete c.g;delete c.lk;hshStrip(c);c.x=r1(o.x+25);c.y=r1(o.y+25);
   S.objs.push(c);commit();selectObj({kind:"obj",id:c.id});
 }
 function objDel(o){

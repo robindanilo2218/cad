@@ -348,16 +348,46 @@ function drawRoomLabels(g,screen){
       return;
     }
     if(inf.dup)return;
-    var xs=inf.poly.map(function(p){return p[0]}),ys=inf.poly.map(function(p){return p[1]});
-    var bw=Math.max.apply(null,xs)-Math.min.apply(null,xs),bh=Math.max.apply(null,ys)-Math.min.apply(null,ys);
-    var sz=clamp(Math.min(bw,bh)*.14,12,23),w=textW(nm,sz,true);
-    if(w>bw*.86)sz=Math.max(9,sz*bw*.86/w);
-    var lx=inf.lab[0],ly=inf.lab[1],s2=clamp(sz*.62,10,14.5),big=bw>=64&&bh>=46;
+    var L=rmLabGeom(inf),sz=L.sz,lx=inf.lab[0],ly=inf.lab[1],s2=L.s2,big=L.big,bw=L.bw;
     tx(g,lx,ly-(big?12:2),nm,{size:sz,cls:"hand",anchor:"middle",fill:INK,jit:.4,halo:3});
     var at=rmA(inf.area)+" "+rmAU(),zt=r.zona?at+" · "+(r.zona==="p"?"privada":"común"):at;
     if(big)tx(g,lx,ly+s2-6,textW(zt,s2)<bw*.95?zt:at,{size:s2,anchor:"middle",fill:"#667089",jit:.3,halo:3});
     if(big&&inf.roof)tx(g,lx,ly+s2*2-3,"techo "+rmL(rmHt(r))+" a "+rmL(rmHb(r))+" "+unAb(),{size:Math.max(9.5,s2*.88),anchor:"middle",fill:"#8a5a1e",jit:.2,halo:3});
   });
+}
+/* tamaño del letrero de un cuarto cerrado */
+function rmLabGeom(inf){
+  var nm=inf.r.n||"Cuarto",xs=inf.poly.map(function(p){return p[0]}),ys=inf.poly.map(function(p){return p[1]});
+  var bw=Math.max.apply(null,xs)-Math.min.apply(null,xs),bh=Math.max.apply(null,ys)-Math.min.apply(null,ys);
+  var sz=clamp(Math.min(bw,bh)*.14,12,23),w=textW(nm,sz,true);
+  if(w>bw*.86){sz=Math.max(9,sz*bw*.86/w);w=textW(nm,sz,true)}
+  return{sz:sz,w:w,bw:bw,s2:clamp(sz*.62,10,14.5),big:bw>=64&&bh>=46};
+}
+/* ¿el dedo cayó en las letras del nombre (o su área) de un cuarto? */
+function roomNameHit(p){
+  if(LAY.hide.room||LAY.lock.room||DET_RECORTE)return null;
+  var infos=rmInfos(),pad=3/view.k,i;
+  for(i=0;i<infos.length;i++){
+    var inf=infos[i];if(!inf.ok||inf.dup)continue;
+    var L=rmLabGeom(inf),lx=inf.lab[0],ly=inf.lab[1],w=Math.max(L.w,L.big?L.sz*3.2:0)/2+pad;
+    if(Math.abs(p.x-lx)<=w&&p.y>=ly-(L.big?12:2)-L.sz*.8-pad&&p.y<=(L.big?ly+L.s2-3:ly-2+L.sz*.25)+pad)return inf.r;
+  }
+  return null;
+}
+/* en el nombre de un cuarto, ¿gana el cuarto sobre la pieza que está allí? Sí sobre muebles y terreno; sobre una lámpara u otro símbolo, si se tocó fuera de su dibujo */
+function roomNameWins(o,p){
+  if(sel&&sel.kind===o.kind&&sel.id===o.id||ms&&msHas(o))return false;
+  if(o.kind!=="obj"&&o.kind!=="ter"&&o.kind!=="sym")return false;
+  if(!roomNameHit(p))return false;
+  if(o.kind!=="sym")return true;
+  var s=byId(S.syms,o.id);return!!s&&dist(p.x,p.y,s.x,s.y)>symHalf(s);
+}
+/* el cuarto cerrado donde cae un punto (el más chico, si hay uno dentro de otro) */
+function roomAt(p){
+  if(LAY.hide.room||LAY.lock.room||DET_RECORTE)return null;
+  var best=null,ba=1e18;
+  rmInfos().forEach(function(inf){if(inf.ok&&!inf.dup&&inf.area<ba&&rmIn(inf.poly,p.x,p.y)){best=inf.r;ba=inf.area}});
+  return best;
 }
 /* ¿se tocó el nombre de un cuarto? */
 function roomLabelAt(p){

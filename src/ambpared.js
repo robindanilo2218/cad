@@ -159,7 +159,7 @@ function ambApartar(L,v,c0,c1,a0,a1,planas){
   var n=0;
   L.forEach(function(o){
     var b=ambBox(o),q0=v?b.x0:b.y0,q1=v?b.x1:b.y1,p0=v?b.y0:b.x0,p1=v?b.y1:b.x1;
-    if((!planas&&ambPlana(o))||!(q0<c1-1&&q1>c0+1&&p0<a1-1&&p1>a0+1))return;
+    if(o.lk||(!planas&&ambPlana(o))||!(q0<c1-1&&q1>c0+1&&p0<a1-1&&p1>a0+1))return;
     var d=(v?o.x:o.y)<(c0+c1)/2?c0-q1:c1-q0;
     if(v)o.x=r1(o.x+d);else o.y=r1(o.y+d);
     n++;

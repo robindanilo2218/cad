@@ -139,5 +139,6 @@ function afNode(d,p){
   var q=afEnd(d.lk.F,d.lk.u,p,d.id,null,null);
   d.mag=q;
   restoreGeo(d.s0);
-  moveNodes(holdAngles(d.s0.nodes,[[d.id,q.x,q.y]],[d.lk.keep]));
+  var L=holdAngles(d.s0.nodes,[[d.id,q.x,q.y]],[d.lk.keep]);
+  if(lkFrena(L)){if(!d.lkd){d.lkd=1;lkAvisoPared()}}else moveNodes(L);
 }

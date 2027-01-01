@@ -6,7 +6,7 @@
    Lo oculto y lo bloqueado de cada capa se guarda en este aparato (como lo de los grupos) y no cambia el PDF ni la lista.
    La capa activa es donde se pone lo nuevo que se dibuja; no puede estar oculta ni bloqueada. Vale para lo que se puede agrupar:
    símbolos, textos, medidas, paredes y ventanas. */
-var LYRMAX=24,LYR_SEQ=0,LYR_KEYS=["syms","txts","dims","walls","wins"],LYRC={v:-1,a:null,any:false},LYRV=0;
+var LYRMAX=24,LYR_SEQ=0,LYR_KEYS=["syms","txts","dims","walls","wins","objs"],LYRC={v:-1,a:null,any:false},LYRV=0;
 
 function lyrList(){return S.lyr||[]}
 function lyrIdx(id){var L=lyrList();for(var i=0;i<L.length;i++)if(L[i].id===id)return i;return-1}

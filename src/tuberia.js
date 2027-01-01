@@ -72,7 +72,7 @@ function pipeSnap(p,a,ex,k){
 function pipePick(p,any){
   var bd=Math.max(7,12/view.k),best=null,P=S.pipes||[],i,o,d;
   for(i=0;i<P.length;i++){
-    o=P[i];if(!layerOn(pipeLay(o),any))continue;
+    o=P[i];if(!layerOn(pipeLay(o),any)||(!any&&o.lk))continue;
     d=distSeg(p.x,p.y,o.x1,o.y1,o.x2,o.y2).d;
     if(d<=bd){bd=d;best={kind:"pipe",id:o.id}}
   }

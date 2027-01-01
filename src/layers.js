@@ -42,7 +42,7 @@ function grpFlag(g){
   return r&&S.gn&&S.gn[g]===r.n&&(r.h||r.l)?r:null;
 }
 /* ¿se ve (any) o se puede tocar la pieza, según su grupo? */
-function grpOn(o,any){var r=objFlag(o);return!r||(!r.h&&(any||!r.l))}
+function grpOn(o,any){if(!any&&o&&o.lk)return false;var r=objFlag(o);return!r||(!r.h&&(any||!r.l))}
 /* ¿se ve y se puede tocar esta pieza de tipo k, por su capa y por su grupo? */
 function objOn(k,o,any){return layerOn(k==="sym"?symLay(o.t):(k==="dim"&&o.ar?"fle":(k==="txt"&&o.ch?"tit":k)),any)&&grpOn(o,any)}
 function grpActive(){
@@ -99,7 +99,7 @@ function layerPreset(only){
     var k=L[0],libre=only==="plano"?(k!=="tit"&&k!=="room"):(!only||k===only||(only==="sym"&&k==="box")||(only==="txt"&&k==="tit")||!layerListed(k));   // «plano»: solo el título y los cuartos quedan bloqueados
     LAY.lock[k]=libre?0:1;LAY.hide[k]=0;
   });
-  if(!only){LAY.grp={};LAY.lyr={};LAY.lyr0={};LYRV++}   // «Todo libre» también suelta los grupos y las capas tuyas
+  if(!only){LAY.grp={};LAY.lyr={};LAY.lyr0={};LYRV++;var lk=lkAll();if(lk.length){lk.forEach(function(x){delete x.o.lk});TOQ=null;commit();renderInsp()}}   // «Todo libre» también suelta los grupos, las capas tuyas y los candados
   layersChanged();
 }
 function closeLayers(){var p=$("layers");if(p)p.hidden=true}
@@ -134,6 +134,8 @@ function layersUI(){
   });
   grpRows(pn);
   lyrRows(pn);
+  var nlk=lkAll().length;          // las piezas bloqueadas una por una: cuántas hay y cómo soltarlas
+  if(nlk)pn.appendChild(h("div",{class:"lr lkr"},[h("span",{class:"ln",text:nlk===1?"1 pieza bloqueada":nlk+" piezas bloqueadas"}),mkBtn("Soltar","mini",function(){lkSoltarTodo();layersUI()},"Quitar el candado a todas las piezas bloqueadas de esta hoja")]));
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Números P y V"}),
     lyVer(showNums,function(){showNums=!showNums;saveMeasPrefs();render();layersUI()},"Mostrar los números de paredes (P) y ventanas (V) sobre el plano"),h("span",{class:"lsp"})
@@ -199,14 +201,15 @@ function moveUnlocked(d){
   var u=cm*S.ppm/100,v=dirVec(d),dx=r1(v[0]*u),dy=r1(v[1]*u),n=0;
   if(!dx&&!dy){toast("Esa distancia es muy chica para el plano");return}
   function mv(o,a,b){o[a]=r1(o[a]+dx);o[b]=r1(o[b]+dy);n++}
-  if(layerOn("wall",false))Object.keys(S.nodes).forEach(function(k){mv(S.nodes[k],"x","y")});
+  var fijos=lkNudosFijos();
+  if(layerOn("wall",false))Object.keys(S.nodes).forEach(function(k){if(!fijos[k])mv(S.nodes[k],"x","y")});
   S.syms.forEach(function(s){if(objOn("sym",s,false))mv(s,"x","y")});
   S.txts.forEach(function(t){if(objOn("txt",t,false))mv(t,"x","y")});
   S.dims.forEach(function(q){if(objOn("dim",q,false)){mv(q,"x1","y1");q.x2=r1(q.x2+dx);q.y2=r1(q.y2+dy)}});
   rooms().forEach(function(r){if(objOn("room",r,false))mv(r,"x","y")});
   objsList().forEach(function(o){if(objOn("obj",o,false))mv(o,"x","y")});
-  (S.pipes||[]).forEach(function(q){if(layerOn(pipeLay(q),false)){mv(q,"x1","y1");q.x2=r1(q.x2+dx);q.y2=r1(q.y2+dy)}});
-  if(terrAny()&&layerOn("ter",false)){terrShift(dx,dy);n++}
+  (S.pipes||[]).forEach(function(q){if(!q.lk&&layerOn(pipeLay(q),false)){mv(q,"x1","y1");q.x2=r1(q.x2+dx);q.y2=r1(q.y2+dy)}});
+  if(terrAny()&&layerOn("ter",false))terrList().forEach(function(t){if(t.lk)return;t.pts=t.pts.map(function(q){return[terrR(q[0]+dx),terrR(q[1]+dy)]});n++});
   if(!n){toast("Todo está bloqueado u oculto: no hay nada que mover. Revisa «Capas»");return}
   if(commit())toast("Plano movido hacia "+(d==="l"?"la izquierda":d==="r"?"la derecha":d==="u"?"arriba":"abajo"),"Deshacer",undo);
 }

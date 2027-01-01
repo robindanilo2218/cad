@@ -159,6 +159,8 @@ function czPlan(id,eje,metros,dir){
     return m;
   }
   m=acota(m);
+  /* una pared bloqueada en esa línea no se corre */
+  if(lkFrena(cad.nodos.map(function(k){var n=S.nodes[k];return[k,v?c+m:n.x,v?n.y:c+m]})))return{v:v,c:c,m:0,cad:cad,cuartos:cuartos,tope:null,lk:1,queda:viejo/ppm,otros:[]};
   var resto=czLineas(v,3).filter(function(l){return cad.ids.indexOf(l.id)<0});
   resto.forEach(function(l){     // no se pasa por encima de otra pared: a lo más, se junta con ella
     var d=l.c-c;
@@ -190,13 +192,14 @@ function czMover(id,eje,metros,dir){
     return p;
   }
   function pon(o,kx,ky,medio){var p=r1(nuevo(o[kx],o[ky],medio));if(v)o[kx]=p;else o[ky]=p}
-  (S.syms||[]).forEach(function(s){var x=s.x,y=s.y;pon(s,"x","y");if(s.x!==x||s.y!==y)movidos[s.id]=1});
+  (S.syms||[]).forEach(function(s){if(s.lk)return;var x=s.x,y=s.y;pon(s,"x","y");if(s.x!==x||s.y!==y)movidos[s.id]=1});
   (S.objs||[]).forEach(function(o){
+    if(o.lk)return;
     var r=(o.rot||0)*Math.PI/180,cs=Math.abs(Math.cos(r)),sn=Math.abs(Math.sin(r));
     pon(o,"x","y",(v?cs*o.w+sn*o.h:sn*o.w+cs*o.h)/2);
   });
-  (S.txts||[]).forEach(function(t){pon(t,"x","y")});
-  (S.pipes||[]).forEach(function(q){if(q.x1!=null){pon(q,"x1","y1");pon(q,"x2","y2")}});
+  (S.txts||[]).forEach(function(t){if(!t.lk)pon(t,"x","y")});
+  (S.pipes||[]).forEach(function(q){if(q.x1!=null&&!q.lk){pon(q,"x1","y1");pon(q,"x2","y2")}});
   rooms().forEach(function(r){pon(r,"x","y")});
   (S.dims||[]).forEach(function(q){endMedida(segs,q,.6*ppm)});
   moveNodes(cad.nodos.map(function(k){return[k,mv[k][0],mv[k][1]]}));
@@ -220,6 +223,7 @@ function czDice(P){
   var t="";
   if(P.otros.length)t+=" · también cambió «"+P.otros.join("», «")+"» (comparten esa pared)";
   if(P.tope)t+=" · no se puede más: «"+P.tope+"» no deja";
+  if(P.lk)t+=" · hay una pared bloqueada en esa línea: suelta su candado para cambiar la medida";
   return t;
 }
 

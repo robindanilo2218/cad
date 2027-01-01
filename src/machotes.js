@@ -105,8 +105,8 @@ function mcCapture(){
     src="all";
     MKINDS.forEach(function(k){(S[OBJCOLL[k]]||[]).forEach(function(o){objs.push({kind:k,id:o.id,o:o})})});
   }
-  var f={v:1,ppm:S.ppm,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],rooms:[],objs:[]},wallSel={};
-  function cl(o){return JSON.parse(JSON.stringify(o))}
+  var f={v:1,ppm:S.ppm,nodes:{},walls:[],wins:[],syms:[],txts:[],dims:[],rooms:[],objs:[]},wallSel={},objSel={};
+  function cl(o){var c=JSON.parse(JSON.stringify(o));delete c.lk;return c}
   objs.forEach(function(x){
     var o=x.o;
     if(x.kind==="wall"){
@@ -117,6 +117,7 @@ function mcCapture(){
     else if(x.kind==="sym")f.syms.push(cl(o));
     else if(x.kind==="txt"){if(!o.ch)f.txts.push(cl(o))}
     else if(x.kind==="dim")f.dims.push(cl(o));
+    else if(x.kind==="obj")objSel[o.id]=1;
   });
   /* las ventanas viajan con su pared; una ventana elegida sin su pared no se guarda sola */
   objs.forEach(function(x){if(x.kind==="win"&&!wallSel[x.o.w])lone++});
@@ -124,8 +125,8 @@ function mcCapture(){
   /* un cuarto viaja con su nombre, su techo y los muebles de adentro cuando se eligen todas sus paredes (o todo el plano) */
   var ow=src==="all"?null:rmOwned(wallSel);
   (S.rooms||[]).forEach(function(r){if(!ow||ow.rooms.indexOf(r.id)>=0){var c=cl(r);delete c.g;f.rooms.push(c)}});
-  (S.objs||[]).forEach(function(o){if(!ow||ow.objs.indexOf(o.id)>=0){var c=cl(o);delete c.g;f.objs.push(c)}});
-  if(!(f.walls.length||f.syms.length||f.txts.length||f.dims.length)){
+  (S.objs||[]).forEach(function(o){if(!ow||objSel[o.id]||ow.objs.indexOf(o.id)>=0){var c=cl(o);f.objs.push(c)}});
+  if(!(f.walls.length||f.syms.length||f.txts.length||f.dims.length||Object.keys(objSel).length)){
     return{ok:false,src:src,msg:src==="all"?"El plano está vacío: no hay nada que guardar.":
       (lone?"Una ventana no se guarda sola. Elige también su pared.":"No hay nada que guardar en lo elegido.")};
   }
@@ -261,7 +262,7 @@ function mcPlace(f,o){
   function X(x){return r1(ox+(x-f.bx)*k)}
   function Y(y){return r1(oy+(y-f.by)*k)}
   var nm={},wm={},gm={},out=[];
-  function cl(q){var c=JSON.parse(JSON.stringify(q));delete c.ly;delete c.sh;return c}       // la capa es del plano donde se hizo el machote: no viaja
+  function cl(q){var c=JSON.parse(JSON.stringify(q));delete c.ly;delete c.sh;delete c.lk;return c}       // la capa es del plano donde se hizo el machote: no viaja
   function G(q,c){if(q.g){if(!gm[q.g])gm[q.g]=newId("g");c.g=gm[q.g]}else delete c.g}
   Object.keys(f.nodes).forEach(function(id){var n=f.nodes[id];nm[id]=newNode(X(n.x),Y(n.y))});
   f.walls.forEach(function(w){
@@ -282,7 +283,7 @@ function mcPlace(f,o){
     if(!S.rooms)S.rooms=[];S.rooms.push(c);
   });
   (f.objs||[]).forEach(function(o){
-    var c=cl(o);c.id=newId("o");c.x=X(o.x);c.y=Y(o.y);c.w=r1(o.w*k);c.h=r1(o.h*k);delete c.g;
+    var c=cl(o);c.id=newId("o");c.x=X(o.x);c.y=Y(o.y);c.w=r1(o.w*k);c.h=r1(o.h*k);G(o,c);out.push({kind:"obj",id:c.id});
     if(!S.objs)S.objs=[];S.objs.push(c);
   });
   normWins();

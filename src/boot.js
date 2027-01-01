@@ -324,6 +324,8 @@ function boot(){
     room:mcRoom,
     blank:newBlankPlan,
     selmulti:function(items){selectMulti(items)},
+    lkTodo:function(){lkSoltarTodo()},
+    roomAt:function(x,y){var r=roomAt({x:x,y:y});return r&&r.n},toq:function(){return JSON.stringify(TOQ)+' '+TOOL},
     selone:function(kind,id){selectObj({kind:kind,id:id})},
     tabFit:function(id){var o=null;S.syms.forEach(function(q){if(q.id===id)o=q});if(!o)return null;var r=tabFit(o);
       return{sum:r.sum,rows:r.rows,fix:r.fix.map(function(f){return{k:f.k,t:f.t,dx:f.dx,dy:f.dy,ah:f.ah}}),zone:r.geo&&r.geo.z?{fd:r.geo.z.fd,full:r.geo.z.full,wz:r.geo.z.Wz,dz:r.geo.z.Dz}:null}},

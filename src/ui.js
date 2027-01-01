@@ -310,7 +310,7 @@ function renderOverlay(){
   }
   if(cotaMode){drawCotaGuides();return}
   if(ms){drawMultiOverlay();return}
-  var o=selObj();if(!o)return;
+  var o=selObj();if(!o){toqMark();return}
   selMark(sel.kind,o,false);
   handlePts().forEach(function(p){
     if(p.mid){terrPlusMark(p);return}
@@ -324,7 +324,8 @@ function renderOverlay(){
 function fixSel(){if(sel&&!selObj())sel=null;fixMs()}
 function selectObj(o,noScroll){
   cancelAlign();
-  sel=o?{kind:o.kind,id:o.id}:null;ms=null;calib=false;
+  var q=o&&objOf(o.kind,o.id),lk=!!(q&&q.lk);       // una pieza bloqueada no queda elegida: sale su tarjeta para soltarla
+  sel=o&&!lk?{kind:o.kind,id:o.id}:null;ms=null;calib=false;TOQ=lk?{t:"lk",kind:o.kind,id:o.id}:null;
   renderOverlay();renderInsp();
   if(o&&!noScroll)ensureVisible();
 }
@@ -436,7 +437,7 @@ function restoreGeo(s0){var c=JSON.parse(JSON.stringify(s0));S.nodes=c.nodes;S.w
 function panDrag(tapDeselect){return{kind:"pan",c0:{cx:view.cx,cy:view.cy},tapDeselect:!!tapDeselect}}
 function onDown(e){
   var p=toWorld(e.clientX,e.clientY);
-  down={x:e.clientX,y:e.clientY,p:p,moved:false};drag=null;lgReset();
+  down={x:e.clientX,y:e.clientY,p:p,moved:false,habia:!!(sel||ms||(TOQ&&TOQ.t==="lk"))};drag=null;lgReset();
   if(e.pointerType==="mouse"&&(e.button===1||e.button===2)){drag=panDrag(false);if(e.button===2)drag.rc=true;return}
   if(fdEdit){drag=fondoDown(p);return}
   if(alignMode){drag={kind:"alignpick",c0:{cx:view.cx,cy:view.cy}};return}
@@ -456,6 +457,7 @@ function onDown(e){
       return;
     }
     var o=pickObj(p);
+    if(o&&roomNameWins(o,p))o=null;                 // el nombre del ambiente manda sobre el mueble o la lámpara que lo tapan
     /* con varias elegidas, arrastrar una de ellas las mueve todas; tocarla (sin arrastrar) la deja sola */
     if(o&&ms&&msHas(o)){drag=startMultiMove(p,o);return}
     if(o){
@@ -531,11 +533,14 @@ function onMove(e){
       var dd=snapTo((p.x-drag.p0.x)*drag.g.nx+(p.y-drag.p0.y)*drag.g.ny,5);
       restoreGeo(drag.s0);
       var wl=[[o.a,drag.A0.x+drag.g.nx*dd,drag.A0.y+drag.g.ny*dd],[o.b,drag.B0.x+drag.g.nx*dd,drag.B0.y+drag.g.ny*dd]];
-      moveNodes(afOn()?holdAngles(drag.s0.nodes,wl):wl);       // las vecinas se acomodan sin girar
+      var wm=afOn()?holdAngles(drag.s0.nodes,wl):wl;
+      if(lkFrena(wm)){if(!drag.lkd){drag.lkd=1;lkAvisoPared()}}else moveNodes(wm);       // las vecinas se acomodan sin girar
       schedule();break;
     case "node":
       if(drag.lk){afNode(drag,p);schedule();break}             // la punta corre por la línea de la pared: el ángulo no cambia
-      q=snapPt(p,drag.id);drag.mag=q;restoreGeo(drag.s0);moveNode(drag.id,q.x,q.y);schedule();break;
+      q=snapPt(p,drag.id);drag.mag=q;restoreGeo(drag.s0);
+      if(lkFrena([[drag.id,q.x,q.y]])){drag.mag=null;if(!drag.lkd){drag.lkd=1;lkAvisoPared()}}else moveNode(drag.id,q.x,q.y);
+      schedule();break;
     case "dimend":
       if(drag.lk){q=afEnd(drag.lk.F,drag.lk.u,p,null,o.id,e.pointerType);q.x=Math.round(q.x*100)/100;q.y=Math.round(q.y*100)/100}
       else q=dimPtSnap(p,e.pointerType,o.id);
@@ -623,14 +628,19 @@ function onUp(){
   if(d.kind==="alignpick"){applyAlign(down.p);return}
   if(d.fd==="cal"){fondoPunto(down.p);return}
   if(d.kind==="pan"&&d.tapDeselect&&TOOL==="select"){
+    var nm=roomNameHit(down.p);
+    if(nm){selectObj(null);roomDlg(nm.id);return}
     var lh=pickObj(down.p,true);
     var ll=lh&&objLayer(lh.kind,lh.id),lo=lh&&objOf(lh.kind,lh.id),gl=lo&&lo.g?grpFlag(lo.g):null,yl=lo&&lyrAny()?lyrFlagOf(lyrOf(lo)):null;
     if(ll&&LAY.lock[ll])toast("«"+layerName(ll)+"» está bloqueada. Suéltala en Capas para editarla.");
     else if(gl&&gl.l)toast("El grupo «"+gl.n+"» está bloqueado. Suéltalo en Capas para editarlo.");
     else if(yl&&yl.l)toast("La capa «"+lyrName(lyrOf(lo))+"» está bloqueada. Suéltala en Capas para editarla.");
+    else if(lo&&lo.lk){selectObj(null);TOQ={t:"lk",kind:lh.kind,id:lh.id};renderInsp();renderOverlay();return}      // lo bloqueado: su tarjeta para soltarlo
     else if(!lh){
       var rl=roomLabelAt(down.p);if(rl){selectObj(null);roomDlg(rl.id);return}
       var gh=hshHit(down.p);if(gh){selectObj(null);hshTap(gh);return}
+      var rc=!down.habia&&roomAt(down.p);          // tocar el piso de un ambiente (sin nada elegido): sus opciones
+      if(rc){selectObj(null);TOQ={t:"room",id:rc.id};renderInsp();renderOverlay();return}
     }
     selectObj(null);return;
   }
@@ -730,8 +740,27 @@ function bindStage(){
     onUp();
   }
   stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+  clickFantasma();
   stage.addEventListener("wheel",function(e){e.preventDefault();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX,e.clientY)},{passive:false});
   stage.addEventListener("contextmenu",function(e){e.preventDefault()});
+}
+
+/* ---------- el «click» fantasma del teléfono ----------
+   Al tocar un dibujo puede salir una tarjeta o una ventana justo bajo el dedo, y el «click» que el teléfono manda después
+   apretaba uno de sus botones (o la cerraba) sin que nadie lo tocara. Si el dedo bajó en un dibujo, ese click no cuenta fuera de él. */
+function clickFantasma(){
+  var dib=null,hora=0;
+  function dibujo(t){
+    var s=t&&(t.ownerSVGElement||(String(t.tagName).toLowerCase()==="svg"?t:null));
+    while(s&&s.ownerSVGElement)s=s.ownerSVGElement;
+    return s&&s.getBoundingClientRect().width>220?s:null;      // los iconos de los botones son chicos: no son un dibujo
+  }
+  document.addEventListener("pointerdown",function(e){dib=e.pointerType!=="mouse"?dibujo(e.target):null;hora=0},true);
+  document.addEventListener("pointerup",function(){if(dib)hora=Date.now()},true);
+  document.addEventListener("click",function(e){
+    if(dib&&hora&&e.isTrusted&&Date.now()-hora<700&&!dib.contains(e.target)){e.preventDefault();e.stopPropagation()}
+    dib=null;
+  },true);
 }
 
 /* ---------- acciones sobre lo seleccionado ---------- */
@@ -781,7 +810,9 @@ function setWallLen(w,meters){
   var g=wallGeom(w);if(!g||!(meters>0))return;
   var first=aIsFirst(g),far=first?w.b:w.a,near=first?w.a:w.b,N=S.nodes[near],F=S.nodes[far];
   var dx=F.x-N.x,dy=F.y-N.y,L=Math.hypot(dx,dy)||1,L2=Math.max(10,meters*S.ppm);
-  moveNode(far,N.x+dx/L*L2,N.y+dy/L*L2);
+  var nx=N.x+dx/L*L2,ny=N.y+dy/L*L2;
+  if(lkFrena([[far,nx,ny]])){nx=F.x-dx/L*L2;ny=F.y-dy/L*L2;if(lkFrena([[near,nx,ny]])){lkAvisoPared();return}moveNode(near,nx,ny);return}   // si una punta está sujeta, crece por la otra
+  moveNode(far,nx,ny);
 }
 function winVals(v){
   var s=winSpan(v),first=aIsFirst(s.g);
@@ -845,8 +876,9 @@ function moveSelBy(d,u){
   else if(k==="ter"){o.pts=o.pts.map(function(q){return[terrR(q[0]+dx),terrR(q[1]+dy)]})}
   else if(k==="win"){var q=winVals(o);setWinVals(o,q.from+(q.horiz?dx:dy),q.len)}
   else if(k==="wall"){
-    var g=wallGeom(o),a=dx*g.nx+dy*g.ny;
-    moveNodes([[o.a,g.A.x+g.nx*a,g.A.y+g.ny*a],[o.b,g.B.x+g.nx*a,g.B.y+g.ny*a]]);
+    var g=wallGeom(o),a=dx*g.nx+dy*g.ny,L=[[o.a,g.A.x+g.nx*a,g.A.y+g.ny*a],[o.b,g.B.x+g.nx*a,g.B.y+g.ny*a]];
+    if(lkFrena(L)){lkAvisoPared();return null}      // null: ya se avisó por qué
+    moveNodes(L);
   }
   if(!commit())return false;
   ensureVisible();return true;
@@ -962,7 +994,7 @@ function renderInspBase(){
   var o=selObj();
   if(!o&&(TOOL==="dim"||TOOL==="wall"||TOOL==="arrow")){sel=null;toolInsp(box);return}
   if(!o&&isPipeTool()){sel=null;pipeToolInsp(box);return}
-  if(!o){sel=null;box.hidden=true;return}
+  if(!o){sel=null;if(toqCard(box))return;box.hidden=true;return}
   box.hidden=false;
   if(alignMode&&(alignMode.link||alignMode.linkLuz)){recLinkInsp(box);return}
   if(alignMode&&alignMode.tubo){tbPickInsp(box);return}
@@ -990,6 +1022,7 @@ function renderInspBase(){
   if(kind==="wall"||kind==="win")hb.appendChild(mkBtn("Cota","mini",function(){if(sel)cotaOpen([{kind:sel.kind,id:sel.id}])},"Poner una cota a esta pieza"));
   hb.appendChild(inspRefs.pb);hb.appendChild(inspRefs.pf);ti.appendChild(hb);
   box.appendChild(ti);
+  lkFila(box,kind);
   if(o.g&&groupSet({kind:kind,id:o.id}))box.appendChild(mkBtn("Sacar del grupo","",sacarDelGrupo,"Soltar solo esta pieza del grupo"));
   if(kind==="sym"){
     var sl=h("select",{"aria-label":"Tipo",class:"tipo"});

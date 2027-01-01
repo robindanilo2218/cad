@@ -84,7 +84,7 @@ function acZs(a,b){return a.az<b.az+b.ht-.02&&b.az<a.az+a.ht-.02}   // ¿compart
 function acPieza(o,R){
   var ppm=S.ppm,rot=normRot(o.rot||0);
   return{o:o,t:o.t,n:obName(o),w:o.w/ppm,d:o.h/ppm,flat:ambPlana(o),az:alzObAz(o),ht:Math.max(.02,alzObH(o)),sp:alzSp(o),rol:acRol(o),
-    partes:acPartes(o),x:(o.x-R.x0)/ppm,y:(o.y-R.y0)/ppm,rot:Math.round(rot/90)*90};
+    partes:acPartes(o),x:(o.x-R.x0)/ppm,y:(o.y-R.y0)/ppm,rot:Math.round(rot/90)*90,fijo:o.lk?1:0};
 }
 
 /* ---------- el ambiente: paredes, puertas, ventanas, interruptores y paredes internas ---------- */
@@ -574,10 +574,10 @@ function acRand(seed){var a=seed*7919+17;return function(){a=(a*16807)%214748364
 function acUna(R,piezas,semilla,paso){
   var rnd=acRand(semilla+1),puestas=[],total=0,sinlugar=[],G=acRejilla(R,paso);
   R.hayFreg=piezas.some(function(p){return p.rol==="freg"});
-  var orden=piezas.slice().sort(function(a,b){return AC_ORDEN.indexOf(a.rol)-AC_ORDEN.indexOf(b.rol)||b.w*b.d-a.w*a.d});
+  var orden=piezas.slice().sort(function(a,b){return(b.fijo||0)-(a.fijo||0)||AC_ORDEN.indexOf(a.rol)-AC_ORDEN.indexOf(b.rol)||b.w*b.d-a.w*a.d});   // lo bloqueado va primero: lo demás se acomoda alrededor
   var ancla=orden.filter(function(p){return/^(carro|cama|ducha|tina|tv|sofa|meson|refri|freg|comedor|escritorio|guarda)$/.test(p.rol)})[0];
   orden.forEach(function(p){
-    if(p.rol==="fijo"){puestas.push(p);if(acEstorba(p))acRects(p,p.x,p.y,p.rot).forEach(function(r){acTapa(G,r)});return}
+    if(p.rol==="fijo"||p.fijo){puestas.push(p);if(acEstorba(p))acRects(p,p.x,p.y,p.rot).forEach(function(r){acTapa(G,r)});return}
     var C=[];
     acCands(R,p,puestas).forEach(function(c){
       if(!acCabe(R,p,c,puestas))return;
@@ -625,7 +625,7 @@ function acAplicar(inf,A,i){
   var sol=A.L[i],ppm=S.ppm,porId={};
   (S.objs||[]).forEach(function(o){porId[o.id]=o});
   sol.puestas.forEach(function(q){
-    var o=porId[q.o.id];if(!o||q.rol==="fijo")return;
+    var o=porId[q.o.id];if(!o||q.rol==="fijo"||q.fijo)return;
     o.x=r1(A.R.x0+q.x*ppm);o.y=r1(A.R.y0+q.y*ppm);
     var rot=normRot(q.rot);if(rot)o.rot=rot;else delete o.rot;
   });

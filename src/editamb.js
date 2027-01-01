@@ -247,6 +247,7 @@ function edSinAberturas(E){
 }
 /* guardar sin mover de lugar: las paredes se corren lo que haga falta y las aberturas quedan como en el dibujo del armador */
 function edAqui(){
+  if(ARM.edit&&lkEnAmbiente(ARM.edit.id)){toast("Este ambiente tiene algo bloqueado: suelta su candado para cambiarlo");return}
   var E=ARM.edit,e=cotaHalf(),antes=snapshot(),inf=ambList().filter(function(q){return q.r.id===E.id})[0],rc0=inf&&ambRect(inf);
   if(!rc0){toast("No se pudo: el plano cambió. Vuelve a abrirlo");return}
   var c0=hjCaja(),cambiadas=edCambiadas(rc0),sw=S.syms.map(function(s){return{s:s,p:edSwDe(s,cambiadas)}}).filter(function(q){return q.p});
@@ -317,6 +318,7 @@ function edPone(C,rc1){
 function edGuardar(){
   var E=ARM.edit,e=cotaHalf();
   if(!(ARM.w>=.6&&ARM.l>=.6)){toast("Escribe el ancho y el largo");return}
+  if(lkEnAmbiente(E.id)){toast("Este ambiente tiene algo bloqueado: suelta su candado para cambiarlo");return}
   var R0=mcRoomOps(ARM.w,ARM.l,armAb(),e);
   if(R0.msg){toast(R0.msg);return}
   if(!ARM.pega){showTab("plan");edAqui();return}

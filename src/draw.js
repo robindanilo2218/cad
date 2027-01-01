@@ -186,7 +186,12 @@ function drawPlan(g,screen){
     if(sw.dim.length)drawWalls(dimOf(gl,"wall"),sw.dim);
   }
   gl=layer("win");if(gl)each(el(gl,"g",{class:"wfine"}),"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
-  gl=layer("obj");if(gl)drawObjs(el(gl,"g",{class:"wfine"}));
+  gl=layer("obj");
+  if(gl){
+    var so=split(objsList());
+    drawObjs(el(gl,"g",{class:"wfine"}),so.show);
+    if(so.dim.length)drawObjs(el(dimOf(gl,"obj"),"g",{class:"wfine"}),so.dim);
+  }
   if(S.pipes&&S.pipes.length)PIPE_K.forEach(function(P){gl=layer("tub"+P.k);if(gl)drawPipes(gl,P.k)});
   gl=layer("dim");if(gl)each(gl,"dim",S.dims.filter(function(d){return!d.ar}),function(q,d){srand(hashStr(d.id));drawDim(q,d)});
   gl=layer("room");if(gl)drawRoomLabels(gl,screen);
