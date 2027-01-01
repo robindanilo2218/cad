@@ -6,7 +6,7 @@
 var AC={ver:false,sol:null,i:0,id:null};
 var AC_ORDEN=["fijo","carro","cama","noche","ducha","tina","sanitario","tv","sofa","centro","lateral","meson","refri","freg","estufa","barra","banco","isla",
   "comedor","silla","guarda","lavamanos","lavanderia","escritorio","sillaof","sillon","moto","otro","rincon","colgado","encima","techo","alfombra"];
-function acPaso(){var p=S.par&&+S.par.paso;return p===75||p===90?p:60}
+function acPaso(){var p=S.par&&+S.par.paso;return p===60||p===75||p===90?p:medAct().paso}      // sin elegir, el del estándar (Compacta · Normal · Amplia)
 /* los muebles que se acomodan y se revisan: las bajantes, subidas y demás piezas de agua van en la pared y no cuentan */
 function acObjs(inf){return ambObjs(inf).filter(function(o){return!hidroEs(o.t)&&!(o.az>=.4&&/^Tarima/.test(o.n||""))})}      // la tarima sobre las gradas no está en el piso
 function acRol(o){
@@ -370,8 +370,10 @@ function acRevisar(inf){
   L.forEach(function(p){acFalta(R,p,L).forEach(function(f){add("espacio",p.n+": quedan "+acCm(f[1])+" "+AC_LADO[f[0]]+" (conviene "+acCm(f[2])+")",p.o.id)})});
   L.forEach(function(p){if(acEstorba(p))acRects(p,p.x,p.y,p.rot).forEach(function(r){acTapa(G,r)})});
   var seen=acAlcance(G),un=acPuertasUnidas(G,seen);
-  if(un.length>1&&un.some(function(v){return!v}))add("paso","No hay paso de "+acCm(paso/100)+" entre una puerta y otra");
-  if(un.length===1&&!un[0])add("paso","La puerta no tiene paso libre de "+acCm(paso/100));
+  /* en un cuarto de gradas se camina por la escalera: que las puertas no se conecten por el piso no es un problema */
+  var gradas=L.some(function(p){return p.o.t==="gra"&&p.w*p.d>R.W*R.H*.25});
+  if(!gradas&&un.length>1&&un.some(function(v){return!v}))add("paso","No hay paso de "+acCm(paso/100)+" entre una puerta y otra");
+  if(!gradas&&un.length===1&&!un[0])add("paso","La puerta no tiene paso libre de "+acCm(paso/100));
   if(!un.length||un.some(function(v){return v}))L.forEach(function(p){if(acEstorba(p)&&!acLlega(G,seen,p))add("paso","No hay paso de "+acCm(paso/100)+" para llegar a "+p.n,p.o.id)});
   return{R:R,L:L,G:G,seen:seen,av:av,cons:acConsejos(R,L,av),paso:paso};
 }
@@ -655,7 +657,7 @@ function acGuia(inf){
   if(es("estufa")||es("refri")||es("freg")||/cocina/.test(n))return["Triángulo de trabajo refri, fregadero y estufa: entre 4 y 8 m en total","Fregadero de preferencia bajo la ventana","La estufa lejos del refri y de la ventana, con mesón a los lados","90 a 120 cm libres frente a los gabinetes"];
   if(es("comedor")||/comedor/.test(n))return["75 a 90 cm libres alrededor de la mesa para sacar las sillas","La mesa al centro de su área, con el lado largo a lo largo del cuarto"];
   if(es("sofa")||es("tv")||/sala/.test(n))return["Sofá frente a la tele, a 2 o 3 m","Mesa de centro a 35 o 45 cm del sofá","Paso de 60 a 90 cm que no corte entre el sofá y la tele"];
-  return["Deja 60 cm de paso como mínimo (90 si usan silla de ruedas)","Lo alto, lejos de las ventanas y sin tapar interruptores","Ningún mueble en el giro de las puertas"];
+  return["Deja "+acCm(acPaso()/100)+" de paso como mínimo (medidas "+medAct().n+"; 90 si usan silla de ruedas)","Lo alto, lejos de las ventanas y sin tapar interruptores","Ningún mueble en el giro de las puertas"];
 }
 
 /* ---------- en la pestaña «Planta» ---------- */
@@ -713,7 +715,8 @@ function acPinta(inf,sv,c,paint){
     });
     if(V.cons.length>6)box.appendChild(h("small",{text:"y "+(V.cons.length-6)+" más"}));
   }
-  box.appendChild(mkSeg("Paso para caminar",[[60,obraCm(60)],[75,obraCm(75)],[90,obraCm(90)]],V.paso,function(v){if(v===60)delete S.par.paso;else S.par.paso=v;commit();paint()},"obraseg"));
+  box.appendChild(mkSeg("Paso para caminar",[[60,obraCm(60)],[75,obraCm(75)],[90,obraCm(90)]],V.paso,function(v){if(!S.par)S.par={};if(v===medAct().paso)delete S.par.paso;else S.par.paso=v;commit();paint()},"obraseg"));
+  box.appendChild(h("div",{class:"sdrow"},[mkBtn("Medidas: "+medAct().n+" · ver guía","mini acmed",medAbrir,"Compacta, Normal o Amplia, y qué mide cada ambiente")]));
   var det=h("details",{class:"acguia"},[h("summary",{text:"Cómo va organizado este cuarto"})]),ul=h("ul",{});
   acGuia(inf).forEach(function(t){ul.appendChild(h("li",{text:t}))});
   det.appendChild(ul);box.appendChild(det);

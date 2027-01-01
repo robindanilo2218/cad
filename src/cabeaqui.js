@@ -180,7 +180,7 @@ function qcEntrada(e){
     return{k:k,id:id,n:t.n,min:e[1],max:e[2],d:e[3],ht:e[4],hmin:e[5],front:e[6],back:e[7],az:e[8],rooms:e[9].split(" ")};
   }
   if(!OB_T[id]&&!(MBC&&MBC[id]))return null;
-  d=obT(id);
+  d=medDim(id);
   var hc=alzObH({t:id,o:1});
   return{k:k,id:id,n:d.n,min:d.w,max:d.w,d:d.h,ht:hc,hmin:hc,front:e[6],back:e[7],az:alzAzDef(id),rooms:e[9].split(" "),fijo:1};
 }

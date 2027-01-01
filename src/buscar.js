@@ -70,6 +70,7 @@ function bqItems(){
   a("Diseñar símbolos y muebles","mis simbolos dibujar simbolo propio",function(){sdOpenLib()});
   a("Machote con IA","inteligencia artificial json pedir a claude chatgpt",function(){openFacil()});
   a("Terreno (linderos)","lote linderos medidas del terreno",function(){openTerreno()});
+  a("Guía de medidas: compacta, normal o amplia","medidas compacta normal amplia huella contrahuella peldaño escalón escalera gradas inclinacion especificaciones ambiente tamaño minimo enciclopedia",function(){medAbrir()});
   a("Normas y cálculos (NEC, NFPA)","norma reglas codigo calculo motor incendio",function(){openNormas()});
   a("Más símbolos","simbolos paleta electricos",function(){openPalette()});
   a("Solo el plano (pantalla limpia)","pantalla completa esconder barras",plano(function(){soloSet(true)}));

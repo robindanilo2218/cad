@@ -110,13 +110,13 @@ PB_TUBOS = [
 # =====================================================================================================================
 # 1 · Segundo piso: sala al norte y comedor al sur
 SP = [
-    mueble('mueble_tv_puertas', (600.0, 187.4, 798.0, 231.4), 'N', 'Mueble de TV', CLARO),
-    mueble('mesa_centro', (645.0, 262.0, 755.0, 322.6), 'N', 'Mesa de centro', {'tab': 'mel-negra-25'}),
-    generico('sofa', (590.0, 352.0, 810.0, 451.0), 'S', 'Sofá'),
+    mueble('mueble_tv_puertas', (540.0, 187.4, 738.0, 231.4), 'N', 'Mueble de TV', CLARO),
+    mueble('mesa_centro', (414.0, 397.0, 524.0, 457.5), 'N', 'Mesa lateral', {'tab': 'mel-negra-25'}),
+    generico('sofa', (530.0, 358.0, 750.0, 457.0), 'S', 'Sofá'),
     mueble('aparador', (872.3, 240.0, 921.8, 372.0), 'E', 'Aparador', NOGAL),            # entre las tomas de la pared, no encima
-    mueble('mesa_comedor', (640.0, 935.5, 816.0, 1034.5), 'N', 'Mesa de comedor', {'tab': 'mel-wengue-25'}),
-    mueble('banca_entrada', (651.0, 895.0, 805.0, 933.5), 'N', 'Banca', NOGAL),
-    mueble('banca_entrada', (651.0, 1036.5, 805.0, 1075.0), 'S', 'Banca', NOGAL),
+    mueble('mesa_comedor', (640.0, 943.5, 816.0, 1042.5), 'N', 'Mesa de comedor', {'tab': 'mel-wengue-25'}),
+    mueble('banca_entrada', (651.0, 903.0, 805.0, 941.5), 'N', 'Banca', NOGAL),
+    mueble('banca_entrada', (651.0, 1044.5, 805.0, 1083.0), 'S', 'Banca', NOGAL),
     mueble('aparador', (350.0, 1103.5, 526.0, 1153.0), 'S', 'Aparador', NOGAL),
     mueble('vitrina', (832.0, 1109.0, 921.0, 1153.0), 'S', 'Vitrina', NOGAL),
 ]
@@ -137,17 +137,16 @@ TP += [
 TP += fila(['zapatero_puertas'] * 2, (367.9, 618.5, 501.3, 649.9), 'N', ['Zapatero', 'Zapatero'], SEDA)
 TP += fila(['closet_repisas'] * 2, (501.4, 618.5, 635.9, 661.5), 'N', ['Repisas', 'Repisas'], SEDA)
 TP += [mueble('closet_colgador', (720.0, 670.0, 768.7, 750.2), 'E', 'Colgador', SEDA)]
-# dormitorio: base de cama con tablillas, cabecera, mesas de noche y mueble de TV
+# dormitorio: base de cama con tablillas, cabecera y mesas de noche (la tele va colgada en la pared: así queda paso)
 TP += [
     mueble('cama_cajones', (463.0, 773.3, 676.0, 996.6), 'N', 'Cama con cajones', None),
     mueble('cabecera', (463.0, 766.7, 676.0, 773.3), 'N', 'Cabecera', NOGAL),
     mueble('mesa_noche', (413.5, 766.7, 463.0, 810.7), 'N', 'M. noche', NOGAL),
     mueble('mesa_noche', (676.0, 766.7, 725.5, 810.7), 'N', 'M. noche', NOGAL),
-    mueble('mueble_tv', (518.0, 1050.0, 672.0, 1094.0), 'S', 'Mueble de TV', NOGAL),
 ]
 TP_AGUA = [('h-bajante-negras', 300.0, 446.0, 0), ('h-ventilacion', 318.0, 412.0, 0)]
 TP_TUBOS = [
-    ('ds', 4, (380, 446, 300, 446)),          # inodoro al bajante
+    ('ds', 4, (370, 446, 300, 446)),          # inodoro al bajante
     ('ds', 2, (300, 232, 300, 446)),          # lavamanos al bajante
     ('ds', 2, (507, 406, 507, 395)),          # la ducha se junta con el del lavamanos
     ('ds', 2, (507, 395, 300, 395)),

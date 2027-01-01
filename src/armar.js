@@ -8,7 +8,7 @@ var ARM_OP={u:"d",d:"u",l:"r",r:"l"};
 var ARM_PARED={u:"Fondo",d:"Frente",l:"Izquierda",r:"Derecha"};
 var ARM={tipo:"bano",n:"Baño",w:1.8,l:2.4,ops:[],sel:-1,kind:"d",pega:null,muebles:true,tocado:false,edit:null};   // edit: se está editando un ambiente que ya está
 
-function armAncho(k,tipo){return k==="d"?(tipo==="bano"?.7:.8):k==="v"?(tipo==="bano"?.6:1.2):k==="c"?1.5:.9}
+function armAncho(k,tipo){return k==="d"?(tipo==="bano"?medAct().ptab:medAct().pta):k==="v"?(tipo==="bano"?.6:1.2):k==="c"?1.5:.9}
 function armNuevo(k,lado,pos){
   var o={k:k,lado:lado,pos:pos,from:null,w:armAncho(k,ARM.tipo),abre:"in",bis:pos==="fin"?"max":"min"};
   if(k==="v"&&ARM.tipo==="bano"){o.al=.45;o.an=1.6}
@@ -31,7 +31,7 @@ function armDefault(){
 function armTipo(t){
   var T=ARM_T.filter(function(q){return q[0]===t})[0],viejo=ARM_T.filter(function(q){return q[0]===ARM.tipo})[0];
   if(!ARM.n||(viejo&&ARM.n===viejo[1]))ARM.n=T[1];
-  if(!ARM.medidas){ARM.w=T[2];ARM.l=T[3]}
+  if(!ARM.medidas){var N=medNuevo(T);ARM.w=N[0];ARM.l=N[1]}
   ARM.tipo=t;
   if(!ARM.tocado)armDefault();
 }
@@ -72,7 +72,7 @@ function armOpen(o){
   if(detAct()&&!detIr())return;        // en una hoja de detalle, el ambiente se arma en su nivel
   if(o.edit){if(!edAbre(o.edit))return}
   else{
-  if(ARM.edit){ARM.edit=null;ARM.tocado=false;ARM.medidas=0;ARM.ops=[];ARM.pega=null;ARM.tipo="bano";ARM.n="Baño";ARM.w=1.8;ARM.l=2.4}
+  if(ARM.edit){ARM.edit=null;ARM.tocado=false;ARM.medidas=0;ARM.ops=[];ARM.pega=null;ARM.tipo="bano";ARM.n="Baño"}
   if(o.from){
     var inf=ambList().filter(function(q){return q.r.id===o.from})[0];
     ARM.pega=null;
@@ -82,6 +82,7 @@ function armOpen(o){
   }
   if(o.w>0){ARM.w=o.w;ARM.medidas=1}if(o.l>0){ARM.l=o.l;ARM.medidas=1}if(o.n)ARM.n=o.n;
   if(o.from&&ARM.pega)ARM.pega.lado=armMejorLado(o.side);
+  if(!ARM.medidas&&!ARM.tocado){var N=medNuevo(ARM_T.filter(function(q){return q[0]===ARM.tipo})[0]);ARM.w=N[0];ARM.l=N[1]}     // los que trae cada estándar
   if(!ARM.tocado||!ARM.ops.length)armDefault();
   }
   ARM.sel=-1;
@@ -324,7 +325,9 @@ var ARM_PONE={
 };
 function armMuebles(R){
   var Z=dbZones(R),put=[];
-  (ARM_PONE[ARM.tipo]||[]).forEach(function(it){
+  (ARM_PONE[ARM.tipo]||[]).map(function(it){   // los sillones, del tamaño del estándar
+    if(it.t!=="sofa")return it;var p=MED_MUE[it.w>1.7?"sofa":"sofa2"][medI()];return{t:it.t,w:p[0],d:p[1],f:it.f}
+  }).forEach(function(it){
     var best=null,bs=-1e9;
     dbCands(R,Z,it).forEach(function(c){
       if((it.t==="ref"||it.t==="est"||it.t==="gab")&&dbTapaSw(R,c.r))return;
@@ -344,7 +347,8 @@ function armMuebles(R){
   if(ARM.tipo==="comedor"){
     var ppm=S.ppm;
     if(!S.objs)S.objs=[];
-    S.objs.push({id:newId("o"),t:"mesa",x:r1(R.rc.x0+R.W*ppm/2),y:r1(R.rc.y0+R.H*ppm/2),w:r1(Math.min(1.6,R.W-1.2)*ppm),h:r1(Math.min(.9,R.H-1.2)*ppm)});
+    var mm=MED_MUE["m-mesa_comedor"][medI()];
+    S.objs.push({id:newId("o"),t:"mesa",x:r1(R.rc.x0+R.W*ppm/2),y:r1(R.rc.y0+R.H*ppm/2),w:r1(Math.min(mm[0],R.W-1.2)*ppm),h:r1(Math.min(mm[1],R.H-1.2)*ppm)});
   }
   return put;
 }
@@ -411,8 +415,8 @@ function armMueblesMas(R,inf){
     armAuto(inf,"librero");return true;
   }
   if(t==="salacom"){
-    var ancho=W>=H,sw=2*ppm,sh=.9*ppm,tw=1.6*ppm,th=.45*ppm;
-    armMesa(ancho?rc.x0+W*ppm*.75:cx,ancho?cy:rc.y0+H*ppm*.75,1.4,.85,!ancho);
+    var ancho=W>=H,e=medI(),ms=[[1.2,.75],[1.4,.85],[1.8,.95]][e],sw=MED_MUE.sofa[e][0]*ppm,sh=MED_MUE.sofa[e][1]*ppm,tw=MED_MUE.muetv[e][0]*ppm,th=MED_MUE.muetv[e][1]*ppm;
+    armMesa(ancho?rc.x0+W*ppm*.75:cx,ancho?cy:rc.y0+H*ppm*.75,ms[0],ms[1],!ancho);
     if(ancho&&H>=2.4&&W>=3.8){                // el sofá atrás y la tele enfrente, en la mitad izquierda
       var x=rc.x0+Math.max(sw/2+.1*ppm,W*ppm*.27);
       armPieza("sofa",x,rc.y0+sh/2+1,sw,sh,0);armPieza("muetv",x,rc.y0+H*ppm-th/2-1,tw,th,180);
@@ -510,7 +514,7 @@ function armAmueblar(id){
   var inf=ambList().filter(function(q){return q.r.id===id})[0],R=inf&&dbRoom(inf),sin="";
   if(!R)return sin;
   if(ARM.tipo==="bano"||ARM.tipo==="dorm"){
-    DIS.kind=ARM.tipo==="bano"?"bano":"dorm";DIS.elec=true;DIS.duch="90";DIS.cama="mat";DIS.lavs=1;DIS.closet=true;
+    DIS.kind=ARM.tipo==="bano"?"bano":"dorm";DIS.elec=true;DIS.duch="90";DIS.cama=medId()==="ampl"?"queen":"mat";DIS.lavs=1;DIS.closet=true;
     var list=dbSolve(R);
     if(!list.length){if(DIS.kind==="bano")DIS.duch="80";else DIS.cama="ind";list=dbSolve(R)}
     if(!list.length&&DIS.kind==="bano"){DIS.duch="no";list=dbSolve(R)}

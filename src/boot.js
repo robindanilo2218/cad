@@ -204,7 +204,7 @@ function boot(){
   if(!st&&SLOT===1&&!tourSeen())tourAuto();                 // la primera vez en este aparato: «Primeros pasos»
   else if(!st)setHint(COARSE?"Un dedo desplaza el plano. Para mover una pieza, mantenla presionada un momento":"Toca un símbolo para moverlo",6500);
   window.__plano={
-    state:function(){return JSON.stringify(S)},
+    state:function(){return JSON.stringify(S)},medidas:medAbrir,medPoner:medPoner,
     slot:function(){return{n:SLOT,key:PKEY,shared:SLOT_SHARED}},slotLost:function(){return SLOT_LOST},
     fuera:function(){return dibujoFuera()},traer:traerDibujo,
     unidad:function(){return{un:unKey(),dc:unDec(),zc:unZeros(),ab:unAb()}},

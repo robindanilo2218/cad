@@ -241,7 +241,7 @@ var AMB_ENCIMA={compu:["escr","escrL","reunion","mesa"],impres:["escr","escrL","
   campana:["est","poyo"],aereo:["gab","fre","lavaplat","cocL","cocU","poyo"],tv:["muetv","comoda","consola","aparador"],botiquin:["vanity","lava","lava2"]};
 var AMB_MEDIO={mesa:1};                        // de las piezas de siempre, las que van al medio
 function ambPonerAuto(inf,t){
-  var d=obT(t),mc=MBC&&MBC[t],ppm=S.ppm,o={id:newId("o"),t:t,x:0,y:0,w:r1(d.w*ppm),h:r1(d.h*ppm)},ok=true,enc=AMB_ENCIMA[t],host=null,R,pos,sitio;
+  var d=medDim(t),mc=MBC&&MBC[t],ppm=S.ppm,o={id:newId("o"),t:t,x:0,y:0,w:r1(d.w*ppm),h:r1(d.h*ppm)},ok=true,enc=AMB_ENCIMA[t],host=null,R,pos,sitio;
   if(!S.objs)S.objs=[];
   if(UD[t])simPlan(t);
   if(enc)ambObjs(inf).forEach(function(p){

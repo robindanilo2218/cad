@@ -32,7 +32,7 @@ function casaNivel(v){
     if(o.t==="vano"){vanos.push(c);return}
     objs.push({c:c,h:alzObH(o),az:alzObAz(o),t:o.t});
   });
-  return{i:v.i,n:v.n,ht:(S.par&&S.par.ht>0)?S.par.ht:2.6,losa:losaAlta(),hmin:gr.hmin>0?gr.hmin:2.1,
+  return{i:v.i,n:v.n,ht:(S.par&&S.par.ht>0)?S.par.ht:2.6,losa:losaAlta(),hmin:gr.hmin>0?gr.hmin:medAct().hmin,
     walls:walls,rooms:rooms,stairs:stairs,vanos:vanos,objs:objs,gw:cotaHalf()*2*k,techo:S.techo?JSON.parse(JSON.stringify(S.techo)):null};
 }
 /* todos los niveles de abajo arriba, con la altura de su piso (z, en metros; 0 = primer nivel) */

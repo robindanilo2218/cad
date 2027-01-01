@@ -1135,6 +1135,7 @@ function openMenu(){
   item("Armar un ambiente tocando puertas…",function(){armOpen()});
   item("Cuartos y pintura…",function(){roomsDlg()});
   item("Terreno (linderos)…",function(){openTerreno()});
+  item("Guía de medidas (compacta, normal, amplia)…",function(){medAbrir()});
   item("Normas y cálculos (NEC, NFPA)…",function(){openNormas()});
   item("Cómo se usa",function(){openHelp()});
   if(tkPc())item("Teclas del ordenador…",function(){openTeclas()},0,"teclas");

@@ -232,7 +232,7 @@ function objArm(t){
   setHint(lgPlus("o:"+t,"Toca el plano para poner: "+obT(t).n.toLowerCase()));
 }
 function objAdd(t,p){
-  var d=obT(t),o={id:newId("o"),t:t,x:clamp(snapTo(p.x,5),0,PW),y:clamp(snapTo(p.y,5),0,PH),w:r1(d.w*S.ppm),h:r1(d.h*S.ppm)};
+  var d=medDim(t),o={id:newId("o"),t:t,x:clamp(snapTo(p.x,5),0,PW),y:clamp(snapTo(p.y,5),0,PH),w:r1(d.w*S.ppm),h:r1(d.h*S.ppm)};
   if(!S.objs)S.objs=[];
   S.objs.push(o);
   if(UD[t])simPlan(t);
@@ -250,8 +250,10 @@ function objDel(o){
 }
 /* cambia el tipo; si todavía medía lo de siempre del tipo viejo, pasa a medir lo de siempre del nuevo */
 function objSetType(o,t){
-  var a=obT(o.t),b=obT(t);
-  if(Math.abs(o.w-a.w*S.ppm)<1.5&&Math.abs(o.h-a.h*S.ppm)<1.5){o.w=r1(b.w*S.ppm);o.h=r1(b.h*S.ppm)}
+  var a=obT(o.t),s=medDim(o.t),b=medDim(t);
+  function de(d){return Math.abs(o.w-d.w*S.ppm)<1.5&&Math.abs(o.h-d.h*S.ppm)<1.5}
+  if(de(a)||de(s)){o.w=r1(b.w*S.ppm);o.h=r1(b.h*S.ppm)}
+  delete o.med;
   o.t=t;
   if(t!=="gra"){delete o.ns;if(!(MBC&&MBC[t]&&MBC[t].asim))delete o.fl}
   delete o.ht;delete o.pv;delete o.az;

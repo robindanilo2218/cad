@@ -2,30 +2,29 @@
    Cuántos escalones, cuánto mide cada uno y cuánto del piso de arriba hay que dejar abierto (vano) para no pegarse en la cabeza.
    Lo que no hace falta abrir se le puede sumar al clóset de arriba: a ras del piso (poco) o como tarima alta (bastante más).
    La losa de arriba queda al alto del techo (S.par.ht); el escalón se mide de piso a piso (techo + losa). */
-var GR_CMAX=.18,GR_HCOMODA=.30;
 var GR={i:0,id:null,L:null,dest:null};
 
 function grPar(){
   var g=(S.par&&S.par.gr)||{};
-  return{losa:g.losa>0?g.losa:.25,hmin:g.hmin>0?g.hmin:2.1,z:g.z>=0?g.z:.6};
+  return{losa:g.losa>0?g.losa:.25,hmin:g.hmin>0?g.hmin:medAct().hmin,z:g.z>=0?g.z:.6};
 }
 function grSet(k,v){if(!S.par)S.par={};if(!S.par.gr)S.par.gr={};S.par.gr[k]=v;commit()}
 
 /* H: de piso a piso; L: largo en planta; losa: grueso de la losa de arriba; hmin: alto libre para la cabeza; z: alto de la tarima.
    Lo que se puede cubrir se mide desde la primera contrahuella, con la línea que une las narices de los escalones. */
 function grCalc(H,L,losa,hmin,z){
-  var n=Math.max(2,Math.ceil(H/GR_CMAX-1e-9)),c=H/n,h=L/(n-1),desc=0;
-  if(h>GR_HCOMODA){h=GR_HCOMODA;desc=L-h*(n-1)}
+  var M=medAct(),n=Math.max(2,Math.ceil(H/M.cmax-1e-9)),c=H/n,h=L/(n-1),desc=0;
+  if(h>M.hcom){h=M.hcom;desc=L-h*(n-1)}
   var run=h*(n-1),ht=H-losa;
   function cubre(bajo){return clamp((bajo-hmin-c)*h/c,0,run)}
   return{n:n,c:c,h:h,huellas:n-1,run:run,desc:desc,H:H,ht:ht,losa:losa,hmin:hmin,z:z,paso:2*c+h,
-    cubre:cubre(ht),tarima:z>0?cubre(H+z-.05):0,vano:run-cubre(ht),largoMin:.25*(n-1)};
+    cubre:cubre(ht),tarima:z>0?cubre(H+z-.05):0,vano:run-cubre(ht),largoMin:M.hch*(n-1)};
 }
-/* cuánto descanso dejar al pie en un cuarto de L metros: solo lo que sobre con huellas cómodas de 27 cm */
-function grDescanso(L){return clamp(L-(Math.ceil(pisoAlto()/GR_CMAX-1e-9)-1)*.27,0,.9)}
+/* cuánto descanso dejar al pie en un cuarto de L metros: solo lo que sobre con las huellas cómodas del estándar */
+function grDescanso(L){var M=medAct();return clamp(L-(Math.ceil(pisoAlto()/M.cmax-1e-9)-1)*M.desc,0,.9)}
 function grJuicio(R){
-  if(R.h<.25)return{mal:true,t:"huella corta: faltan "+grCm(R.largoMin-R.run)+" de largo (o haz un descanso y dos tramos)"};
-  if(R.c>.19)return{mal:true,t:"empinadas"};
+  if(R.h<medAct().hch-.002)return{mal:true,t:"huella corta: faltan "+grCm(R.largoMin-R.run)+" de largo (o haz un descanso y dos tramos)"};
+  if(R.c>medAct().cmax+.01)return{mal:true,t:"empinadas"};
   if(R.paso<.595)return{t:"algo juntas"};
   if(R.paso>.66)return{t:"muy tendidas"};
   return{t:"cómodas"};
@@ -240,7 +239,7 @@ function grView(root){
     root.appendChild(sdHead("Gradas y vano"));
     var b=h("div",{class:"sdb grb"});
     b.appendChild(grCorte(R,(root.clientWidth||360)-24));
-    b.appendChild(h("p",{class:"sdi grres"+(J.mal?" armwarn":""),text:R.n+" contrahuellas de "+grCm(R.c)+" y "+R.huellas+" huellas de "+grCm(R.h)+" · "+J.t+"."}));
+    b.appendChild(h("p",{class:"sdi grres"+(J.mal?" armwarn":""),text:R.n+" contrahuellas de "+grCm(R.c)+" y "+R.huellas+" huellas de "+grCm(R.h)+" · inclinación "+medAng(R.c,R.h)+"° · "+J.t+"."}));
     var t1="Vano: deja abiertos "+lenTextM(R.vano)+" de la losa. Sobre el pie de las gradas "+(R.cubre<.05?"no se puede techar nada a ras del piso.":"solo se puede techar "+lenTextM(R.cubre)+" a ras del piso.");
     b.appendChild(h("p",{class:"sdi grvano",text:t1}));
     var Q=grLibre().filter(function(q){return q.i===d.i&&q.id===d.id})[0];
@@ -256,7 +255,7 @@ function grView(root){
       num("Losa ("+unAb()+")",P.losa,function(n){grSet("losa",Math.round(clamp(n,.08,.6)*1000)/1000)}),
       num("Largo de las gradas ("+unAb()+")",L,function(n){GR.L=clamp(n,.5,12)})
     ]));
-    b.appendChild(mkSeg("Para la cabeza",[[2,lenTextM(2)],[2.1,lenTextM(2.1)],[2.2,lenTextM(2.2)]],P.hmin,function(v){grSet("hmin",v);paint()}));
+    b.appendChild(mkSeg("Para la cabeza",MED_K.map(function(k){return[MED[k].hmin,lenTextM(MED[k].hmin)]}),P.hmin,function(v){grSet("hmin",v);paint()}));
     b.appendChild(mkSeg("Tarima",[[0,"Sin"],[.4,lenTextM(.4)],[.6,lenTextM(.6)],[.8,lenTextM(.8)]],P.z,function(v){grSet("z",v);paint()}));
     var opts=[];
     if(p<niv.length-1)opts.push([niv[p+1].i,"Arriba: "+niv[p+1].n.slice(0,14)]);
@@ -269,7 +268,9 @@ function grView(root){
       mkBtn("Poner estos escalones","mini gresc",function(){grEscalones(d,R)},"Dibujar las gradas con "+R.huellas+" huellas"),
       nivViews().length>1?mkBtn("Ver en torre","mini on grtorre",function(){TORRE.q="gradas";torreAbrir()},"Las gradas de todos los pisos, una encima de otra, en isométrica"):null
     ]));
-    b.appendChild(h("p",{class:"fine",text:"Para casa: contrahuella de hasta 18 cm, huella desde 25 cm, dos contrahuellas más una huella entre 60 y 66 cm, y de 2 a 2.10 m libres sobre la cabeza. Es una guía: confirma en obra antes de fundir la losa."}));
+    var M=medAct();
+    b.appendChild(h("p",{class:"fine",text:"Medidas "+M.n+": contrahuella de hasta "+grCm(M.cmax)+", huella desde "+grCm(M.hch)+", dos contrahuellas más una huella entre 60 y 66 cm, y "+lenTextM(M.hmin)+" libres sobre la cabeza. Es una guía: confirma en obra antes de fundir la losa."}));
+    b.appendChild(h("div",{class:"sdrow"},[mkBtn("Guía de medidas","mini grguia",medAbrir,"Qué mide una escalera y cada ambiente, con sus normas")]));
     root.appendChild(b);b.scrollTop=y;
   }
   paint();
