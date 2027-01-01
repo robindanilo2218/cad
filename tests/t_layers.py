@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.click('#layBtn'); pg.wait_for_timeout(100)
     chk('panel open', pg.is_visible('#layers'))
     rows=pg.eval_on_selector_all('#layers .ln','els=>els.map(x=>x.textContent)')
-    chk('ten layers (with Cajas, Recorrido, Título, Cuartos and Muebles) + the numbers and boxes rows', rows==['Símbolos','Cajas','Recorrido','Título','Textos','Medidas','Ventanas','Paredes','Cuartos','Muebles','Números P y V','Caja de cada pieza'], rows)
+    chk('ten layers (with Cajas, Recorrido, Título, Cuartos and Muebles) + the numbers, light map and boxes rows', rows==['Símbolos','Cajas','Recorrido','Título','Textos','Medidas','Ventanas','Paredes','Cuartos','Muebles','Números P y V','Mapa de luz','Caja de cada pieza'], rows)
     e.shot('lay_00_panel')
     S=e.S()
     # bloquear textos
