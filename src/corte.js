@@ -26,7 +26,7 @@ function casaNivel(v){
   (S.objs||[]).forEach(function(o){
     if(o.t==="gra"){
       var M=obMap(o),s=o.fl?1:-1,p0=M(s*o.w/2,0),p1=M(-s*o.w/2,0);
-      stairs.push({p0:[p0[0]*k,p0[1]*k],p1:[p1[0]*k,p1[1]*k],an:o.h*k,llega:/^\s*baja/i.test(o.n||"")});return;
+      stairs.push({id:o.id,p0:[p0[0]*k,p0[1]*k],p1:[p1[0]*k,p1[1]*k],an:o.h*k,llega:/^\s*baja/i.test(o.n||"")});return;
     }
     var c=obCorners(o).map(function(p){return[p[0]*k,p[1]*k]});
     if(o.t==="vano"){vanos.push(c);return}

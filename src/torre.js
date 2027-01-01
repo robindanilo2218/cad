@@ -3,7 +3,7 @@
    Se ven las gradas subiendo de piso a piso, el hueco que dejan en la losa, los muebles y las tuberías que pasan entre pisos.
    «Juntos» = a sus alturas reales (las losas de arriba, transparentes); «Separados» = cada piso levantado para verlo entero.
    Vive en «Casa completa» › «Torre»; desde un ambiente o desde «Gradas y vano» se llega con «Ver en torre». No cambia el plano. */
-var TORRE={q:"casa",junto:{},rot:0,mue:1,nom:1,tub:1,amb:null};
+var TORRE={q:"casa",junto:{},rot:0,mue:1,nom:1,tub:1,cab:1,amb:null};
 var TORRE_K=.866,TORRE_GRA=["#fdecc0","#f6d98c","#e9c46a"],TORRE_GRAL="#8a6a1f";
 function torreJunto(q){var v=TORRE.junto[q];return v==null?q!=="casa":v}
 function torreMedio(s){return[(s.p0[0]+s.p1[0])/2,(s.p0[1]+s.p1[1])/2]}
@@ -210,7 +210,16 @@ function casaTorre(D,o){
     dzvIsoOrder(cajas,1).forEach(function(k){bulto(g,S_[k],x.z)});
   }
 
-  return{w:CASA_W,h:Math.round(fin+40+notas.length*30),torre:{q:q,junto:junto,pisos:pisos.length},draw:function(g){
+  /* la cabeza al subir: en toda la casa solo se marcan los tramos que topan */
+  var cabs=[];
+  if(TORRE.cab)grLibre(D).forEach(function(f){
+    pisos.forEach(function(x){
+      if(x.n.i!==f.i||(!col&&f.ok))return;
+      x.g.stairs.forEach(function(s){if(s.id===f.id)cabs.push({x:x,s:s,f:f})});
+    });
+  });
+  var ley=cabs.length?"La franja es por donde pasa la cabeza al subir: verde pasa, rojo topa.":"",pie=notas.length*30+(ley?30:0);
+  return{w:CASA_W,h:Math.round(fin+40+pie),torre:{q:q,junto:junto,pisos:pisos.length,cabeza:cabs.map(function(c){return c.f.ok})},draw:function(g){
     casaTx(g,CASA_W/2,52,titulo,{size:40,anchor:"middle",cls:"hand"});
     casaTx(g,CASA_W/2,84,junto?"Pisos juntos, a sus alturas reales":"Pisos separados, para ver cada uno",{size:21,anchor:"middle",op:.8});
     var V=grPisos(),luz=[];
@@ -246,6 +255,23 @@ function casaTorre(D,o){
       }
       if(e[0]-8>izqm-6)casaLin(g,izqm-6,y,e[0]-8,y,"#9aa2b5",1,"2 4");
     });
+    cabs.forEach(function(c){
+      var x=c.x,s=c.s,f=c.f,T=grTramo(x.n,s),gr=T.g,nx=-T.uy*s.an/2,ny=T.ux*s.an/2,R_=f.perfil,i=0,j;
+      function alto(d){return x.z+gr.c+d*gr.c/gr.h}
+      function en(d,t){return Pm([s.p0[0]+T.ux*(gr.desc+d)+nx*t,s.p0[1]+T.uy*(gr.desc+d)+ny*t],alto(d)+f.hmin)}
+      function pasa(k){return Math.min(R_[k][1],R_[k+1][1])>=f.hmin-.02}
+      var franja=el(g,"g",{"class":"torre-cab"});
+      while(i<R_.length-1){
+        for(j=i+1;j<R_.length-1&&pasa(j)===pasa(i);j++){}
+        var ok=pasa(i),col_=ok?GRN:RED,a=R_[i][0],b=R_[j][0];
+        casaPol(franja,[en(a,-1),en(b,-1),en(b,1),en(a,1)],col_,col_,1.2,{"fill-opacity":ok?.2:.34,"class":ok?"ok":"mal"});
+        i=j;
+      }
+      var m=Pm([f.x,f.y],alto(f.d)),t=Pm([f.x,f.y],alto(f.d)+clamp(f.libre,0,f.hmin)),tinta=f.ok?GRN:RED;
+      casaLin(franja,m[0],m[1],t[0],t[1],tinta,3.5);
+      el(franja,"circle",{cx:f1(m[0]),cy:f1(m[1]),r:5,fill:tinta});
+      casaTx(franja,t[0],t[1]-9,f.ok?"✓ libran "+lenTextM(f.libre):f.libre>.3?"✗ libran "+lenTextM(f.libre):"✗ aquí no hay paso",{size:22,fill:tinta,anchor:"middle",halo:6});
+    });
     if(TORRE.tub)nivSubidas().forEach(function(s){
       if(s.x<R[0]||s.x>R[2]||s.y<R[1]||s.y>R[3])return;
       var hi=-1;
@@ -260,6 +286,7 @@ function casaTorre(D,o){
       casaTx(g,b[0]+10,b[1]+6,T.corto,{size:18,fill:T.c,halo:4});
     });
     notas.forEach(function(t,i){casaTx(g,CASA_W/2,fin+36+i*30,t,{size:21,anchor:"middle",fill:RED})});
+    if(ley)casaTx(g,CASA_W/2,fin+36+notas.length*30,ley,{size:20,anchor:"middle",op:.85});
   }};
 }
 /* un texto a la izquierda que no se pasa de ancho: achica la letra hasta que quepa */
@@ -279,6 +306,7 @@ function torreBarra(bar,fila,D){
   fila.appendChild(mkBtn("↻ Girar","mini",function(){TORRE.rot=(TORRE.rot+1)%4;casaRepinta()},"Girar la torre un cuarto de vuelta"));
   fila.appendChild(mkTog("Muebles",!!TORRE.mue,function(){TORRE.mue=TORRE.mue?0:1;casaRepinta()},"Dibujar los muebles"));
   fila.appendChild(mkTog("Nombres",!!TORRE.nom,function(){TORRE.nom=TORRE.nom?0:1;casaRepinta()},"Escribir el nombre de cada ambiente"));
+  if(grLibre(D).length)fila.appendChild(mkTog("Cabeza",!!TORRE.cab,function(){TORRE.cab=TORRE.cab?0:1;casaRepinta()},"Por dónde pasa la cabeza al subir las gradas: verde pasa, rojo topa"));
   if(nivSubidas().length)fila.appendChild(mkTog("Tubos",!!TORRE.tub,function(){TORRE.tub=TORRE.tub?0:1;casaRepinta()},"Las subidas y bajantes que pasan entre pisos"));
 }
 /* desde un ambiente (o desde sus gradas): abre la torre de esa columna; «←» regresa a donde estabas */

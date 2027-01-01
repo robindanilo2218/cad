@@ -34275,6 +34275,89 @@ function grJuicio(R){
   if(R.paso>.66)return{t:"muy tendidas"};
   return{t:"cómodas"};
 }
+/* ---------- ¿se topa la cabeza? ----------
+   Con lo que está dibujado, qué hay arriba de cada tramo: la losa (menos sus vanos), las gradas del piso de arriba que
+   queden encima y el techo. Se mide en vertical desde la línea de las narices de los escalones. */
+var GR_GRUESO=.3;                              // cuánto baja la cara de abajo de unas gradas desde la línea de sus narices
+function grTramo(n,s){
+  var dx=s.p1[0]-s.p0[0],dy=s.p1[1]-s.p0[1],L=Math.hypot(dx,dy)||1;
+  return{ux:dx/L,uy:dy/L,g:grCalc(n.ht+n.losa,L,n.losa,n.hmin,0)};
+}
+/* ¿ese punto tiene losa en el nivel n? dentro de un cuarto, bajo una pared o rodeado de paredes por los cuatro lados */
+function grHayLosa(n,x,y){
+  if(n.rooms.some(function(r){return rmIn(r.pts,x,y)}))return true;
+  var lados=[0,0,0,0];
+  return n.walls.some(function(w){
+    if(distSeg(x,y,w.a[0],w.a[1],w.b[0],w.b[1])<n.gw*.75)return true;
+    var a=w.a,b=w.b,t;
+    if((a[1]-y)*(b[1]-y)<=0&&a[1]!==b[1]){t=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);lados[t>x?0:1]=1}
+    if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0]){t=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);lados[t>y?2:3]=1}
+    return false;
+  })||lados[0]+lados[1]+lados[2]+lados[3]===4;
+}
+/* un resultado por tramo que sube: lo libre en el punto más justo y por qué; perfil = [metros desde la primera contrahuella, libre] */
+function grLibre(D){
+  D=D||casaData();
+  var out=[];
+  if(!D)return out;
+  D.niv.forEach(function(n,k){
+    var up=D.niv[k+1];if(!up)return;
+    n.stairs.forEach(function(s){
+      if(s.llega)return;
+      var T=grTramo(n,s),g=T.g,H=n.ht+n.losa,nx=-T.uy,ny=T.ux,W=s.an,min=null,perfil=[],s0=null,pide=false,encima=null,i,j,m;
+      function pt(d,t){return[s.p0[0]+T.ux*(g.desc+d)+nx*t,s.p0[1]+T.uy*(g.desc+d)+ny*t]}
+      var caja=rmBB([pt(0,-W/2),pt(0,W/2),pt(g.run,W/2),pt(g.run,-W/2)]),
+        dib=up.vanos.some(function(v){var c=rmBB(v);return c.x0<caja.x1-.1&&c.x1>caja.x0+.1&&c.y0<caja.y1-.1&&c.y1>caja.y0+.1});
+      function abierto(p,d){return dib?up.vanos.some(function(v){return rmIn(v,p[0],p[1])}):d>=g.cubre-.005}
+      m=Math.max(1,Math.ceil((g.run-.02)/.05));
+      for(i=0;i<=m;i++){
+        var d=(g.run-.02)*i/m,z=g.c+d*g.c/g.h,peor=null;
+        [-.46,-.23,0,.23,.46].forEach(function(f){
+          var p=pt(d,f*W),o=Infinity,por="",losa=grHayLosa(up,p[0],p[1]),arr=null;
+          if(losa&&!abierto(p,d)){o=n.ht;por="losa"}
+          if(losa&&!dib&&d>=g.cubre)pide=true;
+          up.stairs.forEach(function(q){
+            if(q.llega)return;
+            var U=grTramo(up,q),rx=p[0]-q.p0[0],ry=p[1]-q.p0[1],a=rx*U.ux+ry*U.uy-U.g.desc,b=Math.abs(ry*U.ux-rx*U.uy),h;
+            if(b>q.an/2-.01||a<0||a>U.g.run)return;
+            h=H+U.g.c+a*U.g.c/U.g.h-GR_GRUESO;
+            if(h<o){o=h;por="gradas";arr=q}
+          });
+          up.rooms.forEach(function(r){
+            if(r.ex||!rmIn(r.pts,p[0],p[1]))return;
+            var h=H+(r.tk?rmRoofH(r,r.bb,p[0],p[1]):r.ht);
+            if(h<o){o=h;por="techo"}
+          });
+          if(o-z<(peor?peor.libre:Infinity))peor={libre:o-z,por:por,x:p[0],y:p[1],d:d,arr:arr};
+        });
+        var c=pt(d,0);
+        if(!grHayLosa(up,c[0],c[1])||abierto(c,d)){if(s0==null)s0=d}else s0=null;      // desde dónde queda abierto hasta arriba
+        if(!peor)peor={libre:99,por:"",x:c[0],y:c[1],d:d};
+        perfil.push([d,peor.libre]);
+        if(!min||peor.libre<min.libre-1e-6)min=peor;
+        if(peor.por==="gradas"&&peor.libre<n.hmin-.02)encima=peor.arr;
+      }
+      var r={i:n.i,id:s.id,k:k,piso:n.n,arriba:up.i,an:up.n,hmin:n.hmin,libre:min.libre,por:min.por,x:min.x,y:min.y,d:min.d,
+        ok:min.libre>=n.hmin-.02,sinVano:!dib&&pide,dibujado:dib,perfil:perfil,vano:g.vano,cubre:g.cubre,run:g.run};
+      if(dib&&r.por==="losa"){r.abre=s0==null?g.vano:Math.max(0,s0-g.cubre)}
+      if(encima){                                 // las de arriba encima: cuánto se enciman de ancho y hacia dónde correrlas
+        var U=grTramo(up,encima),mx=(encima.p0[0]+encima.p1[0]-s.p0[0]-s.p1[0])/2,my=(encima.p0[1]+encima.p1[1]-s.p0[1]-s.p1[1])/2,off=mx*nx+my*ny,sg=off<0?-1:1;
+        if(Math.abs(T.ux*U.uy-T.uy*U.ux)<.15){
+          r.corre=Math.max(0,(s.an+encima.an)/2-Math.abs(off));
+          r.hacia=Math.abs(nx)>Math.abs(ny)?(nx*sg>0?"la derecha":"la izquierda"):(ny*sg>0?"abajo":"arriba");
+        }
+      }
+      out.push(r);
+    });
+  });
+  return out;
+}
+/* la explicación de un tramo que no pasa */
+function grPorque(q){
+  if(q.por==="gradas")return"Las gradas de «"+q.an+"» quedan encima"+(q.corre?": se enciman "+lenTextM(q.corre)+" de ancho. Córrelas "+lenTextM(q.corre)+" hacia "+q.hacia+".":".");
+  if(q.por==="techo")return"El techo de arriba baja demasiado en ese punto.";
+  return"La losa de «"+q.an+"» todavía cubre ahí"+(q.abre>.02?": abre el vano "+lenTextM(q.abre)+" más hacia el pie de las gradas.":": el vano es más angosto que las gradas.");
+}
 /* escalones: en centímetros o en pulgadas, según la unidad del plano */
 function grCm(m){var u=unKey();return u==="ft"||u==="in"||u==="fi"?(m/.0254).toFixed(1)+'"':(m*100).toFixed(1)+" cm"}
 
@@ -34405,6 +34488,12 @@ function grView(root){
     b.appendChild(h("p",{class:"sdi grres"+(J.mal?" armwarn":""),text:R.n+" contrahuellas de "+grCm(R.c)+" y "+R.huellas+" huellas de "+grCm(R.h)+" · "+J.t+"."}));
     var t1="Vano: deja abiertos "+lenTextM(R.vano)+" de la losa. Sobre el pie de las gradas "+(R.cubre<.05?"no se puede techar nada a ras del piso.":"solo se puede techar "+lenTextM(R.cubre)+" a ras del piso.");
     b.appendChild(h("p",{class:"sdi grvano",text:t1}));
+    var Q=grLibre().filter(function(q){return q.i===d.i&&q.id===d.id})[0];
+    if(Q){                                       // lo que de verdad libra con lo que está dibujado
+      var mal=!Q.ok||Q.sinVano;
+      b.appendChild(h("p",{class:"sdi grlibre"+(mal?" armwarn":""),text:!Q.ok?"✗ Con lo dibujado te topas la cabeza: "+(Q.libre>.3?"libran "+lenTextM(Q.libre):"no queda paso")+". "+grPorque(Q):
+        Q.sinVano?"Falta marcar el vano en «"+Q.an+"»: márcalo con el botón de abajo.":"✓ Con lo dibujado libran "+lenTextM(Q.libre)+" sobre la cabeza en el punto más justo."}));
+    }
     if(R.z>0)b.appendChild(h("p",{class:"sdi grtar",text:"Con una tarima a "+lenTextM(R.z)+" en el clóset aprovechas "+lenTextM(R.tarima)+" × "+lenTextM(d.A)+" (su pared del fondo arranca desde la tarima, no desde el piso)."}));
     function num(lab,val,fn){return armNum(lab,val,function(v){var n=parseLen(v);if(n>0)fn(n);paint()})}
     b.appendChild(h("div",{class:"armrow"},[
@@ -34939,7 +35028,7 @@ function casaNivel(v){
   (S.objs||[]).forEach(function(o){
     if(o.t==="gra"){
       var M=obMap(o),s=o.fl?1:-1,p0=M(s*o.w/2,0),p1=M(-s*o.w/2,0);
-      stairs.push({p0:[p0[0]*k,p0[1]*k],p1:[p1[0]*k,p1[1]*k],an:o.h*k,llega:/^\s*baja/i.test(o.n||"")});return;
+      stairs.push({id:o.id,p0:[p0[0]*k,p0[1]*k],p1:[p1[0]*k,p1[1]*k],an:o.h*k,llega:/^\s*baja/i.test(o.n||"")});return;
     }
     var c=obCorners(o).map(function(p){return[p[0]*k,p[1]*k]});
     if(o.t==="vano"){vanos.push(c);return}
@@ -35787,7 +35876,7 @@ function openCasa(){
    Se ven las gradas subiendo de piso a piso, el hueco que dejan en la losa, los muebles y las tuberías que pasan entre pisos.
    «Juntos» = a sus alturas reales (las losas de arriba, transparentes); «Separados» = cada piso levantado para verlo entero.
    Vive en «Casa completa» › «Torre»; desde un ambiente o desde «Gradas y vano» se llega con «Ver en torre». No cambia el plano. */
-var TORRE={q:"casa",junto:{},rot:0,mue:1,nom:1,tub:1,amb:null};
+var TORRE={q:"casa",junto:{},rot:0,mue:1,nom:1,tub:1,cab:1,amb:null};
 var TORRE_K=.866,TORRE_GRA=["#fdecc0","#f6d98c","#e9c46a"],TORRE_GRAL="#8a6a1f";
 function torreJunto(q){var v=TORRE.junto[q];return v==null?q!=="casa":v}
 function torreMedio(s){return[(s.p0[0]+s.p1[0])/2,(s.p0[1]+s.p1[1])/2]}
@@ -35994,7 +36083,16 @@ function casaTorre(D,o){
     dzvIsoOrder(cajas,1).forEach(function(k){bulto(g,S_[k],x.z)});
   }
 
-  return{w:CASA_W,h:Math.round(fin+40+notas.length*30),torre:{q:q,junto:junto,pisos:pisos.length},draw:function(g){
+  /* la cabeza al subir: en toda la casa solo se marcan los tramos que topan */
+  var cabs=[];
+  if(TORRE.cab)grLibre(D).forEach(function(f){
+    pisos.forEach(function(x){
+      if(x.n.i!==f.i||(!col&&f.ok))return;
+      x.g.stairs.forEach(function(s){if(s.id===f.id)cabs.push({x:x,s:s,f:f})});
+    });
+  });
+  var ley=cabs.length?"La franja es por donde pasa la cabeza al subir: verde pasa, rojo topa.":"",pie=notas.length*30+(ley?30:0);
+  return{w:CASA_W,h:Math.round(fin+40+pie),torre:{q:q,junto:junto,pisos:pisos.length,cabeza:cabs.map(function(c){return c.f.ok})},draw:function(g){
     casaTx(g,CASA_W/2,52,titulo,{size:40,anchor:"middle",cls:"hand"});
     casaTx(g,CASA_W/2,84,junto?"Pisos juntos, a sus alturas reales":"Pisos separados, para ver cada uno",{size:21,anchor:"middle",op:.8});
     var V=grPisos(),luz=[];
@@ -36030,6 +36128,23 @@ function casaTorre(D,o){
       }
       if(e[0]-8>izqm-6)casaLin(g,izqm-6,y,e[0]-8,y,"#9aa2b5",1,"2 4");
     });
+    cabs.forEach(function(c){
+      var x=c.x,s=c.s,f=c.f,T=grTramo(x.n,s),gr=T.g,nx=-T.uy*s.an/2,ny=T.ux*s.an/2,R_=f.perfil,i=0,j;
+      function alto(d){return x.z+gr.c+d*gr.c/gr.h}
+      function en(d,t){return Pm([s.p0[0]+T.ux*(gr.desc+d)+nx*t,s.p0[1]+T.uy*(gr.desc+d)+ny*t],alto(d)+f.hmin)}
+      function pasa(k){return Math.min(R_[k][1],R_[k+1][1])>=f.hmin-.02}
+      var franja=el(g,"g",{"class":"torre-cab"});
+      while(i<R_.length-1){
+        for(j=i+1;j<R_.length-1&&pasa(j)===pasa(i);j++){}
+        var ok=pasa(i),col_=ok?GRN:RED,a=R_[i][0],b=R_[j][0];
+        casaPol(franja,[en(a,-1),en(b,-1),en(b,1),en(a,1)],col_,col_,1.2,{"fill-opacity":ok?.2:.34,"class":ok?"ok":"mal"});
+        i=j;
+      }
+      var m=Pm([f.x,f.y],alto(f.d)),t=Pm([f.x,f.y],alto(f.d)+clamp(f.libre,0,f.hmin)),tinta=f.ok?GRN:RED;
+      casaLin(franja,m[0],m[1],t[0],t[1],tinta,3.5);
+      el(franja,"circle",{cx:f1(m[0]),cy:f1(m[1]),r:5,fill:tinta});
+      casaTx(franja,t[0],t[1]-9,f.ok?"✓ libran "+lenTextM(f.libre):f.libre>.3?"✗ libran "+lenTextM(f.libre):"✗ aquí no hay paso",{size:22,fill:tinta,anchor:"middle",halo:6});
+    });
     if(TORRE.tub)nivSubidas().forEach(function(s){
       if(s.x<R[0]||s.x>R[2]||s.y<R[1]||s.y>R[3])return;
       var hi=-1;
@@ -36044,6 +36159,7 @@ function casaTorre(D,o){
       casaTx(g,b[0]+10,b[1]+6,T.corto,{size:18,fill:T.c,halo:4});
     });
     notas.forEach(function(t,i){casaTx(g,CASA_W/2,fin+36+i*30,t,{size:21,anchor:"middle",fill:RED})});
+    if(ley)casaTx(g,CASA_W/2,fin+36+notas.length*30,ley,{size:20,anchor:"middle",op:.85});
   }};
 }
 /* un texto a la izquierda que no se pasa de ancho: achica la letra hasta que quepa */
@@ -36063,6 +36179,7 @@ function torreBarra(bar,fila,D){
   fila.appendChild(mkBtn("↻ Girar","mini",function(){TORRE.rot=(TORRE.rot+1)%4;casaRepinta()},"Girar la torre un cuarto de vuelta"));
   fila.appendChild(mkTog("Muebles",!!TORRE.mue,function(){TORRE.mue=TORRE.mue?0:1;casaRepinta()},"Dibujar los muebles"));
   fila.appendChild(mkTog("Nombres",!!TORRE.nom,function(){TORRE.nom=TORRE.nom?0:1;casaRepinta()},"Escribir el nombre de cada ambiente"));
+  if(grLibre(D).length)fila.appendChild(mkTog("Cabeza",!!TORRE.cab,function(){TORRE.cab=TORRE.cab?0:1;casaRepinta()},"Por dónde pasa la cabeza al subir las gradas: verde pasa, rojo topa"));
   if(nivSubidas().length)fila.appendChild(mkTog("Tubos",!!TORRE.tub,function(){TORRE.tub=TORRE.tub?0:1;casaRepinta()},"Las subidas y bajantes que pasan entre pisos"));
 }
 /* desde un ambiente (o desde sus gradas): abre la torre de esa columna; «←» regresa a donde estabas */
@@ -38611,6 +38728,7 @@ function rvCorrer(){
       rvChuecas(poner);
     });
   }finally{S=keep}
+  try{rvGradas(list)}catch(e){if(window.console)console.warn("revisar: gradas",e)}
   if(!G.tab&&allSyms().some(function(s){return RV_LUZ[s.t]||RV_TOMA[s.t]}))
     list.push({k:"tab",c:"tab",sev:1,hj:"",hn:"",t:"Falta el tablero",w:"Sin tablero no se pueden armar los circuitos ni calcular la acometida."});
   if(G.puerta&&!G.extToma){
@@ -38638,6 +38756,23 @@ function rvPronto(){
     try{rvCorrer()}catch(err){if(window.console)console.warn("revisar",err);return}
     rvBadge();
   },900);
+}
+/* la cabeza al subir las gradas: lo dibujado contra lo que hace falta (grLibre, en gradas.js) */
+function rvGradas(list){
+  grLibre().forEach(function(q){
+    if(q.ok&&!q.sinVano)return;
+    var keep=S,hj,ppm,vs=hojaViews(S);
+    S=viewHoja(q.i,keep);hj=curHojaId(S);ppm=S.ppm;S=keep;
+    function marcar(){
+      var d=grDatos(q.i,q.id);if(!d)return;
+      var R=detEn(q.i,function(){var P=grPar();return grCalc(pisoAlto(),d.L,P.losa,P.hmin,P.z)});
+      grVano(d,R,q.arriba);
+    }
+    function pon(c,t,w,fix){list.push({c:c,id:q.id,sev:1,hj:hj,hn:vs.length>1?q.piso+" · ":"",k:(hj||"0")+":"+c+":"+q.id,x:q.x*ppm,y:q.y*ppm,t:t,w:w,fix:fix,
+      mira:function(){TORRE.q="gradas";TORRE.cab=1;torreAbrir()}})}
+    if(q.sinVano)pon("gravano","Gradas: falta marcar el vano en «"+q.an+"»","Para que queden "+lenTextM(q.hmin)+" libres sobre la cabeza hay que abrir "+lenTextM(q.vano)+" de la losa.",marcar);
+    if(!q.ok)pon("gralto","Gradas: te topas la cabeza, "+(q.libre>.3?"libran "+lenTextM(q.libre):"no queda paso")+" (hacen falta "+lenTextM(q.hmin)+")",grPorque(q),q.por==="losa"?marcar:null);
+  });
 }
 function rvAplica(it,f){
   if(it.hj)focusHoja(it.hj);
@@ -38673,7 +38808,8 @@ function rvVer(it){
 }
 function rvBotones(it,hecho){
   return(it.fixes||[]).map(function(x,j){return mkBtn(x.l,"mini"+(j?"":" on"),function(){if(rvArreglar(it.k,j))hecho()})}).concat(
-    it.ver?[mkBtn("Ver de frente","mini",function(){rvVer(it)},"Abrir la pared con ese mueble")]:[]);
+    it.ver?[mkBtn("Ver de frente","mini",function(){rvVer(it)},"Abrir la pared con ese mueble")]:[],
+    it.mira?[mkBtn("Ver en torre","mini",function(){rvCerrarBarra();$("dlg").hidden=true;it.mira()},"Las gradas en isométrico, con el espacio de la cabeza")]:[]);
 }
 function rvAnillo(it){
   if(!RV.g)RV.g=el(svgEl,"g",{id:"gRv"});
@@ -40708,7 +40844,7 @@ function boot(){
     dbModelos:function(id,kind,opt){var antes=JSON.stringify(DIS),q=ambList().filter(function(x){return x.r.id===id})[0],R=q&&dbRoom(q);if(!R)return null;DIS.kind=kind;if(opt){if(kind==="bano")DIS.duch=opt;else DIS.cama=opt}var out={W:R.W,H:R.H,ab:R.ab.map(function(o){return{lado:o.lado,from:o.from,w:o.w,k:o.k,in:o.in,hmin:o.hmin}}),list:dbSolve(R).map(function(m){return{name:m.name,s:m.s,p:m.p.map(function(z){return{t:z.t,side:z.side,r:z.r.slice(),c:z.c,w:z.w,d:z.d}})}})};Object.assign(DIS,JSON.parse(antes));return out},
     lsOpen:function(t){if(t!=null)LS.txt=t;if(!sdOpen)SDG.stack=[];lsOpen()},lsPoner:function(t){if(t!=null)LS.txt=t;lsPoner()},lsTexto:function(i){return lsTexto(i)},
     lsArma:function(t,W0){var A=lsArma(t,2*cotaHalf()/S.ppm,W0);return A&&{W:A.W,H:A.H,rooms:A.rooms.map(function(r){return{n:r.n,tipo:r.tipo,w:r.w,l:r.l,x0:r.x0,y0:r.y0}})}},
-    grCalc:grCalc,grOpen:function(id){grOpen(id)},grDatos:function(i,id){return grDatos(i,id)},
+    grCalc:grCalc,grLibre:function(){return grLibre()},grOpen:function(id){grOpen(id)},grDatos:function(i,id){return grDatos(i,id)},
     rmPolys:function(){return rmInfos().filter(function(q){return q.ok}).map(function(q){return{n:q.r.n,p:q.poly}})},selDim:function(id){selectObj({kind:"dim",id:id})},
     endCuenta:function(){return endCuenta()},endBoton:function(){return endBoton()},distribOpen:function(id,k){return distribOpen(id,k)},armOpen:function(o){armOpen(o)},arm:function(){return JSON.parse(JSON.stringify({tipo:ARM.tipo,n:ARM.n,w:ARM.w,l:ARM.l,ops:ARM.ops,pega:ARM.pega,kind:ARM.kind,sel:ARM.sel,muebles:ARM.muebles,edit:ARM.edit&&ARM.edit.id}))},
     obraBOM:function(){return obraBOM()},obra:function(id){var q=ambList().filter(function(x){return x.r.id===id})[0];if(!q)return null;var P=obraPisoCalc(q),C=obraCieloCalc(q);return{piso:P&&{n:P.n,full:P.T.full,cut:P.T.cut,x:P.T.x,y:P.T.y,cajas:P.cajas,m2:P.m2,pega:P.pega,sisa:P.sisa},cielo:C&&obraCieloFilas(C),casa:obraBlockCasa()}},

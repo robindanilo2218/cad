@@ -496,6 +496,7 @@ function rvCorrer(){
       rvChuecas(poner);
     });
   }finally{S=keep}
+  try{rvGradas(list)}catch(e){if(window.console)console.warn("revisar: gradas",e)}
   if(!G.tab&&allSyms().some(function(s){return RV_LUZ[s.t]||RV_TOMA[s.t]}))
     list.push({k:"tab",c:"tab",sev:1,hj:"",hn:"",t:"Falta el tablero",w:"Sin tablero no se pueden armar los circuitos ni calcular la acometida."});
   if(G.puerta&&!G.extToma){
@@ -523,6 +524,23 @@ function rvPronto(){
     try{rvCorrer()}catch(err){if(window.console)console.warn("revisar",err);return}
     rvBadge();
   },900);
+}
+/* la cabeza al subir las gradas: lo dibujado contra lo que hace falta (grLibre, en gradas.js) */
+function rvGradas(list){
+  grLibre().forEach(function(q){
+    if(q.ok&&!q.sinVano)return;
+    var keep=S,hj,ppm,vs=hojaViews(S);
+    S=viewHoja(q.i,keep);hj=curHojaId(S);ppm=S.ppm;S=keep;
+    function marcar(){
+      var d=grDatos(q.i,q.id);if(!d)return;
+      var R=detEn(q.i,function(){var P=grPar();return grCalc(pisoAlto(),d.L,P.losa,P.hmin,P.z)});
+      grVano(d,R,q.arriba);
+    }
+    function pon(c,t,w,fix){list.push({c:c,id:q.id,sev:1,hj:hj,hn:vs.length>1?q.piso+" · ":"",k:(hj||"0")+":"+c+":"+q.id,x:q.x*ppm,y:q.y*ppm,t:t,w:w,fix:fix,
+      mira:function(){TORRE.q="gradas";TORRE.cab=1;torreAbrir()}})}
+    if(q.sinVano)pon("gravano","Gradas: falta marcar el vano en «"+q.an+"»","Para que queden "+lenTextM(q.hmin)+" libres sobre la cabeza hay que abrir "+lenTextM(q.vano)+" de la losa.",marcar);
+    if(!q.ok)pon("gralto","Gradas: te topas la cabeza, "+(q.libre>.3?"libran "+lenTextM(q.libre):"no queda paso")+" (hacen falta "+lenTextM(q.hmin)+")",grPorque(q),q.por==="losa"?marcar:null);
+  });
 }
 function rvAplica(it,f){
   if(it.hj)focusHoja(it.hj);
@@ -558,7 +576,8 @@ function rvVer(it){
 }
 function rvBotones(it,hecho){
   return(it.fixes||[]).map(function(x,j){return mkBtn(x.l,"mini"+(j?"":" on"),function(){if(rvArreglar(it.k,j))hecho()})}).concat(
-    it.ver?[mkBtn("Ver de frente","mini",function(){rvVer(it)},"Abrir la pared con ese mueble")]:[]);
+    it.ver?[mkBtn("Ver de frente","mini",function(){rvVer(it)},"Abrir la pared con ese mueble")]:[],
+    it.mira?[mkBtn("Ver en torre","mini",function(){rvCerrarBarra();$("dlg").hidden=true;it.mira()},"Las gradas en isométrico, con el espacio de la cabeza")]:[]);
 }
 function rvAnillo(it){
   if(!RV.g)RV.g=el(svgEl,"g",{id:"gRv"});

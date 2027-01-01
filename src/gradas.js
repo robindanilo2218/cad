@@ -30,6 +30,89 @@ function grJuicio(R){
   if(R.paso>.66)return{t:"muy tendidas"};
   return{t:"cómodas"};
 }
+/* ---------- ¿se topa la cabeza? ----------
+   Con lo que está dibujado, qué hay arriba de cada tramo: la losa (menos sus vanos), las gradas del piso de arriba que
+   queden encima y el techo. Se mide en vertical desde la línea de las narices de los escalones. */
+var GR_GRUESO=.3;                              // cuánto baja la cara de abajo de unas gradas desde la línea de sus narices
+function grTramo(n,s){
+  var dx=s.p1[0]-s.p0[0],dy=s.p1[1]-s.p0[1],L=Math.hypot(dx,dy)||1;
+  return{ux:dx/L,uy:dy/L,g:grCalc(n.ht+n.losa,L,n.losa,n.hmin,0)};
+}
+/* ¿ese punto tiene losa en el nivel n? dentro de un cuarto, bajo una pared o rodeado de paredes por los cuatro lados */
+function grHayLosa(n,x,y){
+  if(n.rooms.some(function(r){return rmIn(r.pts,x,y)}))return true;
+  var lados=[0,0,0,0];
+  return n.walls.some(function(w){
+    if(distSeg(x,y,w.a[0],w.a[1],w.b[0],w.b[1])<n.gw*.75)return true;
+    var a=w.a,b=w.b,t;
+    if((a[1]-y)*(b[1]-y)<=0&&a[1]!==b[1]){t=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);lados[t>x?0:1]=1}
+    if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0]){t=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);lados[t>y?2:3]=1}
+    return false;
+  })||lados[0]+lados[1]+lados[2]+lados[3]===4;
+}
+/* un resultado por tramo que sube: lo libre en el punto más justo y por qué; perfil = [metros desde la primera contrahuella, libre] */
+function grLibre(D){
+  D=D||casaData();
+  var out=[];
+  if(!D)return out;
+  D.niv.forEach(function(n,k){
+    var up=D.niv[k+1];if(!up)return;
+    n.stairs.forEach(function(s){
+      if(s.llega)return;
+      var T=grTramo(n,s),g=T.g,H=n.ht+n.losa,nx=-T.uy,ny=T.ux,W=s.an,min=null,perfil=[],s0=null,pide=false,encima=null,i,j,m;
+      function pt(d,t){return[s.p0[0]+T.ux*(g.desc+d)+nx*t,s.p0[1]+T.uy*(g.desc+d)+ny*t]}
+      var caja=rmBB([pt(0,-W/2),pt(0,W/2),pt(g.run,W/2),pt(g.run,-W/2)]),
+        dib=up.vanos.some(function(v){var c=rmBB(v);return c.x0<caja.x1-.1&&c.x1>caja.x0+.1&&c.y0<caja.y1-.1&&c.y1>caja.y0+.1});
+      function abierto(p,d){return dib?up.vanos.some(function(v){return rmIn(v,p[0],p[1])}):d>=g.cubre-.005}
+      m=Math.max(1,Math.ceil((g.run-.02)/.05));
+      for(i=0;i<=m;i++){
+        var d=(g.run-.02)*i/m,z=g.c+d*g.c/g.h,peor=null;
+        [-.46,-.23,0,.23,.46].forEach(function(f){
+          var p=pt(d,f*W),o=Infinity,por="",losa=grHayLosa(up,p[0],p[1]),arr=null;
+          if(losa&&!abierto(p,d)){o=n.ht;por="losa"}
+          if(losa&&!dib&&d>=g.cubre)pide=true;
+          up.stairs.forEach(function(q){
+            if(q.llega)return;
+            var U=grTramo(up,q),rx=p[0]-q.p0[0],ry=p[1]-q.p0[1],a=rx*U.ux+ry*U.uy-U.g.desc,b=Math.abs(ry*U.ux-rx*U.uy),h;
+            if(b>q.an/2-.01||a<0||a>U.g.run)return;
+            h=H+U.g.c+a*U.g.c/U.g.h-GR_GRUESO;
+            if(h<o){o=h;por="gradas";arr=q}
+          });
+          up.rooms.forEach(function(r){
+            if(r.ex||!rmIn(r.pts,p[0],p[1]))return;
+            var h=H+(r.tk?rmRoofH(r,r.bb,p[0],p[1]):r.ht);
+            if(h<o){o=h;por="techo"}
+          });
+          if(o-z<(peor?peor.libre:Infinity))peor={libre:o-z,por:por,x:p[0],y:p[1],d:d,arr:arr};
+        });
+        var c=pt(d,0);
+        if(!grHayLosa(up,c[0],c[1])||abierto(c,d)){if(s0==null)s0=d}else s0=null;      // desde dónde queda abierto hasta arriba
+        if(!peor)peor={libre:99,por:"",x:c[0],y:c[1],d:d};
+        perfil.push([d,peor.libre]);
+        if(!min||peor.libre<min.libre-1e-6)min=peor;
+        if(peor.por==="gradas"&&peor.libre<n.hmin-.02)encima=peor.arr;
+      }
+      var r={i:n.i,id:s.id,k:k,piso:n.n,arriba:up.i,an:up.n,hmin:n.hmin,libre:min.libre,por:min.por,x:min.x,y:min.y,d:min.d,
+        ok:min.libre>=n.hmin-.02,sinVano:!dib&&pide,dibujado:dib,perfil:perfil,vano:g.vano,cubre:g.cubre,run:g.run};
+      if(dib&&r.por==="losa"){r.abre=s0==null?g.vano:Math.max(0,s0-g.cubre)}
+      if(encima){                                 // las de arriba encima: cuánto se enciman de ancho y hacia dónde correrlas
+        var U=grTramo(up,encima),mx=(encima.p0[0]+encima.p1[0]-s.p0[0]-s.p1[0])/2,my=(encima.p0[1]+encima.p1[1]-s.p0[1]-s.p1[1])/2,off=mx*nx+my*ny,sg=off<0?-1:1;
+        if(Math.abs(T.ux*U.uy-T.uy*U.ux)<.15){
+          r.corre=Math.max(0,(s.an+encima.an)/2-Math.abs(off));
+          r.hacia=Math.abs(nx)>Math.abs(ny)?(nx*sg>0?"la derecha":"la izquierda"):(ny*sg>0?"abajo":"arriba");
+        }
+      }
+      out.push(r);
+    });
+  });
+  return out;
+}
+/* la explicación de un tramo que no pasa */
+function grPorque(q){
+  if(q.por==="gradas")return"Las gradas de «"+q.an+"» quedan encima"+(q.corre?": se enciman "+lenTextM(q.corre)+" de ancho. Córrelas "+lenTextM(q.corre)+" hacia "+q.hacia+".":".");
+  if(q.por==="techo")return"El techo de arriba baja demasiado en ese punto.";
+  return"La losa de «"+q.an+"» todavía cubre ahí"+(q.abre>.02?": abre el vano "+lenTextM(q.abre)+" más hacia el pie de las gradas.":": el vano es más angosto que las gradas.");
+}
 /* escalones: en centímetros o en pulgadas, según la unidad del plano */
 function grCm(m){var u=unKey();return u==="ft"||u==="in"||u==="fi"?(m/.0254).toFixed(1)+'"':(m*100).toFixed(1)+" cm"}
 
@@ -160,6 +243,12 @@ function grView(root){
     b.appendChild(h("p",{class:"sdi grres"+(J.mal?" armwarn":""),text:R.n+" contrahuellas de "+grCm(R.c)+" y "+R.huellas+" huellas de "+grCm(R.h)+" · "+J.t+"."}));
     var t1="Vano: deja abiertos "+lenTextM(R.vano)+" de la losa. Sobre el pie de las gradas "+(R.cubre<.05?"no se puede techar nada a ras del piso.":"solo se puede techar "+lenTextM(R.cubre)+" a ras del piso.");
     b.appendChild(h("p",{class:"sdi grvano",text:t1}));
+    var Q=grLibre().filter(function(q){return q.i===d.i&&q.id===d.id})[0];
+    if(Q){                                       // lo que de verdad libra con lo que está dibujado
+      var mal=!Q.ok||Q.sinVano;
+      b.appendChild(h("p",{class:"sdi grlibre"+(mal?" armwarn":""),text:!Q.ok?"✗ Con lo dibujado te topas la cabeza: "+(Q.libre>.3?"libran "+lenTextM(Q.libre):"no queda paso")+". "+grPorque(Q):
+        Q.sinVano?"Falta marcar el vano en «"+Q.an+"»: márcalo con el botón de abajo.":"✓ Con lo dibujado libran "+lenTextM(Q.libre)+" sobre la cabeza en el punto más justo."}));
+    }
     if(R.z>0)b.appendChild(h("p",{class:"sdi grtar",text:"Con una tarima a "+lenTextM(R.z)+" en el clóset aprovechas "+lenTextM(R.tarima)+" × "+lenTextM(d.A)+" (su pared del fondo arranca desde la tarima, no desde el piso)."}));
     function num(lab,val,fn){return armNum(lab,val,function(v){var n=parseLen(v);if(n>0)fn(n);paint()})}
     b.appendChild(h("div",{class:"armrow"},[
