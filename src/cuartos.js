@@ -507,18 +507,19 @@ function roomDlg(id,fresh){
   }
   var ht=mkNum(rmL(rmHt(r)),function(n){
     var m=n;if(!(m>=1&&m<=12)){toast("El techo va de "+lenTextM(1)+" a "+lenTextM(12));return}
-    var def=(S.par&&S.par.ht>0)?S.par.ht:2.6;
+    var def=(S.par&&S.par.ht>0)?S.par.ht:2.6,g=tsGrupo(id);
     if(Math.abs(m-def)<.0005)delete r.ht;else r.ht=Math.round(m*1000)/1000;
-    commit();render();later();
+    tsAcomoda(id,g);commit();render();later();
   },"Alto del techo en "+unName(),"len");
   /* forma del techo: plano (de siempre), a una agua o a dos aguas. Con techo inclinado el cuarto lleva dos altos: el de los bordes bajos y el del borde alto o la cumbrera */
   var tk=rmRoofOn(r)?r.tk:0;
   function setRoof(k){
+    var g=tsGrupo(id);
     if(k){r.tk=k;if(!(r.hb>0))r.hb=Math.round((rmHt(r)+1)*1000)/1000;if(k===3||(k===2&&(r.td|0)>1))delete r.td}
     else{delete r.tk;delete r.td;delete r.hb}
-    commit();render();roomDlg(id);
+    tsAcomoda(id,g);commit();render();roomDlg(id);
   }
-  function setDir(n){if(n)r.td=n;else delete r.td;commit();render();roomDlg(id)}
+  function setDir(n){var g=tsGrupo(id);if(n)r.td=n;else delete r.td;tsAcomoda(id,g);commit();render();roomDlg(id)}
   if(!r.ex){
     kids.push(h("div",{class:"sec",text:"Forma del techo"}));
     kids.push(h("div",{class:"acts l"},[
@@ -533,7 +534,7 @@ function roomDlg(id,fresh){
   if(tk){
     var hb=mkNum(rmL(rmHb(r)),function(n){
       if(!(n>=1&&n<=12)){toast("El techo va de "+lenTextM(1)+" a "+lenTextM(12));return}
-      r.hb=Math.round(n*1000)/1000;commit();render();later();
+      var g=tsGrupo(id);r.hb=Math.round(n*1000)/1000;tsAcomoda(id,g);commit();render();later();
     },(tk===1?"Alto en el borde alto en ":"Alto en la cumbrera, el centro, en ")+unName(),"len");
     kids.push(h("label",{class:"f"},[(tk===1?"Alto en el borde alto (":"Alto en el centro, la cumbrera (")+unAb()+")",hb]));
     if(tk!==3)kids.push(h("div",{class:"sec",text:tk===1?"¿Cuál es el borde bajo?":"¿Hacia dónde corre la cumbrera?"}));
@@ -549,6 +550,7 @@ function roomDlg(id,fresh){
     kids.push(h("div",{style:"text-align:center;margin:2px 0 6px"},[rmRoofFig(r)]));
     kids.push(h("p",{class:"fine",text:"Se ve el cuarto desde arriba, como en la hoja: arriba, derecha, abajo e izquierda son los lados del dibujo. Azul es lo bajo y naranja lo alto; las flechas van hacia donde sube el techo. Las bajadas del recorrido, el volumen y la pintura usan el alto de cada punto del cuarto, medido de pared a pared."}));
   }
+  tsSeccion(id,kids);          // hasta dónde sube cada pared y los ambientes de al lado (techoseg.js)
   kids.push(h("div",{class:"acts l"},[
     mkBtn("Interior","mini"+(!r.ex?" on":""),function(){delete r.ex;commit();render();roomDlg(id)},"Un cuarto con techo"),
     mkBtn("Exterior (patio, balcón)","mini"+(r.ex?" on":""),function(){r.ex=1;commit();render();roomDlg(id)},"Sin techo: no cuenta pintura de techo")

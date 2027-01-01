@@ -54,6 +54,7 @@ function ambView(root){
       c.addEventListener("click",function(){AMB.id=q.r.id;paint()});chips.appendChild(c);
     });
     b.appendChild(chips);
+    var tsa=tsAviso(inf,paint);if(tsa)b.appendChild(tsa);      // el de al lado tiene techo a un agua: ¿seguirlo aquí?
     var mm=miniAmb(inf,paint);if(mm)b.appendChild(mm);
     b.appendChild(mkSeg("",AMB_TABS.map(function(t){return[t[0],t[1],"Ver "+t[1]]}),AMB.tab,function(v){AMB.tab=v;paint()},"ambtabs"));
     b.appendChild(h("p",{class:"sdi ambsz",text:ambSize(inf)}));

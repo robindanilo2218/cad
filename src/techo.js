@@ -17,7 +17,7 @@ var TECHO_CAPOTE=45.95;   // capote galvanizado cal 26 de 8 pies (EPA)
 /* la caja por fuera (m) de toda la casa o de un ambiente */
 function techoHuella(uno){
   var L=ambList(),pts=[],e=cotaHalf(),q;
-  if(uno){q=L.filter(function(z){return z.r.id===uno})[0];if(!q)return null;pts=q.cor}
+  if(uno){var g=tsGrupo(uno);L.forEach(function(z){if(g.indexOf(z.r.id)>=0)pts=pts.concat(z.cor)});if(!pts.length)return null}      // con la misma agua se cubre todo junto
   else{
     L.forEach(function(z){if(!z.r.ex)pts=pts.concat(z.cor)});
     if(!pts.length)L.forEach(function(z){pts=pts.concat(z.cor)});
@@ -164,14 +164,15 @@ function techoPrecio(C,cfg){
 }
 /* lo que va a la Lista de materiales */
 function techoBOM(){
-  var t=S.techo,out=[];
+  var t=S.techo,out=[],ya={};
   if(!t||!t.lista)return out;
   t.lista.forEach(function(de){
     var uno=de==="casa"?null:de,H=techoHuella(uno);
-    if(!H)return;
+    if(!H||uno&&ya[uno])return;
+    var ts=uno?tsGrupo(uno):[];ts.forEach(function(x){ya[x]=1});      // dos ambientes con la misma agua: sus láminas se cuentan una vez
     var cfg=techoCfg(uno);
     if(!uno){if(cfg.w>0)H.W=cfg.w;if(cfg.l>0)H.L=cfg.l}
-    var r=uno?ambRoom(uno):null,de2=uno?"techo de «"+((r&&r.n)||"Cuarto")+"»":"techo de toda la casa",C=techoCalc(cfg,H.W,H.L),k="obt"+de;
+    var de2=uno?"techo de "+ts.map(function(x){var r=ambRoom(x);return"«"+((r&&r.n)||"Cuarto")+"»"}).join(" y "):"techo de toda la casa",C=techoCalc(cfg,H.W,H.L),k="obt"+de;
     function fila(i,q,d,nota){out.push({k:k+i,q:String(q),d:d+" · "+de2,r:nota||""})}
     if(C.forma==="t"){
       fila("c",C.cemento,"Cemento para la losa (saco)",rmA(C.area)+" "+rmAU()+" de "+Math.round(C.e*100)+" cm");
@@ -223,7 +224,8 @@ function techoFig(C){
 /* ---------- la pestaña «Techo» de Ambientes ---------- */
 function techoTab(c,inf,paint){
   var uno=TQ.solo?inf.r.id:null,H=techoHuella(uno);
-  c.appendChild(mkSeg("Techo de",[["casa","Toda la casa"],["uno","Solo «"+(inf.r.n||"Cuarto")+"»"]],TQ.solo?"uno":"casa",function(v){TQ.solo=v==="uno";paint()},"thseg"));
+  var ts=tsGrupo(inf.r.id),tsn=ts.map(function(x){var r=ambRoom(x);return"«"+((r&&r.n)||"Cuarto")+"»"});
+  c.appendChild(mkSeg("Techo de",[["casa","Toda la casa"],["uno",ts.length>1?tsn.join(" + "):"Solo "+tsn[0]]],TQ.solo?"uno":"casa",function(v){TQ.solo=v==="uno";paint()},"thseg"));
   if(!H){c.appendChild(h("p",{class:"sdi",text:"Todavía no hay paredes para techar."}));return}
   var cfg=techoCfg(uno),manual=!uno&&(cfg.w>0||cfg.l>0);
   if(!uno){if(cfg.w>0)H.W=cfg.w;if(cfg.l>0)H.L=cfg.l}
@@ -234,7 +236,8 @@ function techoTab(c,inf,paint){
   function cuarto(fn){
     var r=ambRoom(uno),q=ambList().filter(function(z){return z.r.id===uno})[0];
     if(!r||!q)return;
-    fn(r,q);commit();render();paint();
+    var g=tsGrupo(uno);
+    fn(r,q);tsAcomoda(uno,g);commit();render();paint();
   }
   function alto(r,q,p){r.hb=Math.round(clamp(rmHt(r)+techoRun(q,r.tk,r.td)*p/100,1,12)*1000)/1000}
   c.appendChild(mkSeg("Forma",[["1","1 agua"],["2","2 aguas"],["4","4 aguas"],["t","Terraza"]],cfg.f,function(v){
