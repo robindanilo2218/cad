@@ -922,6 +922,8 @@ function casaPantalla(box){
   hold.appendChild(casaSVG(casaHoja(D)));
   cuerpo.appendChild(hold);box.appendChild(cuerpo);
 }
+/* «Casa completa» directo en una de sus vistas (desde el buscador) */
+function casaIr(v){CASA.v=v;if(v==="torre")TORRE.q="casa";openCasa()}
 function openCasa(){
   var D=casaData();
   if(!D){toast("Primero dibuja paredes o arma un ambiente: con eso se arma la casa");return}
