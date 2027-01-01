@@ -211,11 +211,13 @@ function drawPlan(g,screen){
   if(!DET_RECORTE){srand(4242);drawLegend(g,refs);drawHojaTag(g);drawMarks(g)}
   if(screen&&!MOSQ)snHost(g,refs);      // al final: las burbujas de los símbolos que no caben van encima de todo
 }
-/* con varias hojas, cada una lleva su nombre arriba a la derecha (se arma sola con el nombre de la hoja) */
+/* arriba a la derecha: con varias hojas, el nombre de la hoja; y siempre a qué escala sale, para saber con qué lado del escalímetro
+   medir en el papel (las hojas de detalle no: sus vistas se acomodan solas) */
 function drawHojaTag(g){
-  if(!S.hojas||S.hojas.length<2)return;
+  var varias=!!S.hojas&&S.hojas.length>1,esc=!detAct()&&S.ppm>0?"escala "+escTxt():"";
+  if(!varias){if(esc){srand(hashStr("escala"));tx(g,PW-36,100,esc,{size:15,anchor:"end",jit:.3})}return}
   var nm=S.hojas[S.cur].n,sz=nm.length>16?24:30;
   srand(hashStr("hoja"+S.hojas[S.cur].id));
   tx(g,PW-36,74,nm,{size:sz,cls:"hand",anchor:"end",jit:.4,fill:INK});
-  tx(g,PW-36,100,"hoja "+(S.cur+1)+" de "+S.hojas.length,{size:15,anchor:"end",jit:.3});
+  tx(g,PW-36,100,"hoja "+(S.cur+1)+" de "+S.hojas.length+(esc?" · "+esc:""),{size:15,anchor:"end",jit:.3});
 }

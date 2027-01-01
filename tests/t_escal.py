@@ -46,6 +46,8 @@ with sync_playwright() as p:
         chk(donde + ': las paredes miden lo mismo que antes (menos de 1 mm)', len(a) == len(b) and max(abs(x - y) for x, y in zip(a, b)) < .001, (len(a), len(b)))
         chk(donde + ': nada se sale del papel', not dentro(S), dentro(S)[:3])
         n0 = [(h['nodes'][k]['x'], h['nodes'][k]['y']) for h in hojas(S)[:2] for k in sorted(h['nodes'])[:1]]
+        t = pg.evaluate("window.__plano.terrInfo().txt")
+        chk(donde + ': la hoja impresa dice a qué escala está', 'hoja 1 de 4 · escala 1:50' in t, [x for x in t if 'hoja' in x])
         chk(donde + ': sin errores', not e.errs, e.errs[:3])
         e.b.close()
 
