@@ -191,6 +191,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 #dlg .cpck{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 #dlg .cpck input{width:20px;height:20px;flex:none}
 #dlg textarea.cpv{height:150px;margin-top:10px}
+#dlg textarea.cpl{height:76px;font-size:12px;word-break:break-all}
 #dlg .cpst{margin:10px 0 0;font-size:13.5px}
 #dlg .cpa{margin-top:10px}
 #dlg a.bt{text-decoration:none;color:var(--text)}
@@ -13658,7 +13659,7 @@ function openHelp(){
     li("Varias: ","toca «Varias» abajo (junto a Mover). Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con varias elegidas, arrastra una y se mueven todas; también puedes girarlas, duplicarlas, alinearlas, repartirlas parejo o borrarlas juntas. «Todas» elige todo lo que no esté bloqueado en Capas. Paredes y ventanas también entran: así mueves un cuarto entero."),
     li("Duplicar: ","cada pieza, pared, puerta, ventana, texto y medida tiene su botón «Duplicar» en la tarjeta. Una pared se copia con sus puertas y ventanas, corrida un poco y con las puntas sueltas para acomodarla; una puerta o ventana se copia en el primer hueco libre de la misma pared (con aire entre las dos) y, si no cabe, te avisa."),
     li("Cota: ","elige varias piezas o paredes con «Varias» (o toca una pared sola) y toca «Cota». Te pregunta el lado (arriba, abajo, izquierda o derecha) y pone la medida de la primera a la última, ya escrita. Arriba y abajo miden el ancho; izquierda y derecha, el alto."),
-    li("Compartir: ","menú ⋯ › «Compartir». Elige qué mandar: el PDF (plano y lista), la lista de materiales como texto, o la copia del plano para abrirla en otro teléfono. Toca «Compartir» y el teléfono abre su menú (WhatsApp, correo, Mensajes…). El PDF se arma al abrir el cuadro; cuando dice «Listo para mandar» ya puedes tocar. Si tu navegador no abre ese menú, usa «Guardar archivo» o «Copiar texto»; «WhatsApp» abre WhatsApp con la lista ya escrita. El PDF lleva el texto de verdad bajo el dibujo: se puede buscar y copiar."),
+    li("Compartir: ","menú ⋯ › «Compartir». Elige qué mandar: el PDF (plano y lista), el enlace del plano (va como un mensaje, sin archivo: al tocarlo se abre el plano; es lo más fácil por WhatsApp), la lista de materiales como texto, o la copia del plano (.json o .zip) para abrirla en otro teléfono. Toca «Compartir» y el teléfono abre su menú (WhatsApp, correo, Mensajes…). El PDF se arma al abrir el cuadro; cuando dice «Listo para mandar» ya puedes tocar. Si tu navegador no abre ese menú, usa «Guardar archivo», «Copiar enlace» o «Copiar texto»; «WhatsApp» abre WhatsApp con la lista (o el enlace) ya escrita. El PDF lleva el texto de verdad bajo el dibujo: se puede buscar y copiar."),
     li("Cajetín y hoja: ","menú ⋯ › «Cajetín y hoja». Escribe la obra, la ubicación, quién dibujó y la fecha («Hoy» la pone sola). Puedes poner también la escala gráfica (una regla en metros que sigue la escala de la hoja), la flecha de norte y el aviso de «estimación» para que nadie lo tome por plano final. Salen abajo a la derecha de cada hoja y en el PDF; la obra y la fecha también salen arriba en la Lista."),
     li("Foto de fondo: ","menú ⋯ › «Foto de fondo». Elige la foto de tu boceto (o un PDF escaneado) y queda detrás del plano para calcarla encima. Con un dedo la mueves, con dos la agrandas; abajo le bajas la opacidad, la giras un poco y, con «Calibrar», tocas dos puntos de la foto y escribes cuánto miden en la realidad para dejarla a escala. Se guarda solo en este aparato y no sale en el PDF salvo que pongas «Sale en el PDF»."),
     li("Volver al 0,0: ","el primer botón de abajo a la derecha (un punto con dos flechas) te lleva a la esquina 0,0 de la hoja y muestra la hoja entera; con la barra mínima está en el engranaje, «Origen 0,0». Si te sales de la hoja se pone azul y dice «Volver a la hoja» (con la barra mínima aparece solo, a la derecha). «Ver todo el plano» (el de las cuatro esquinas) te lleva a donde está lo dibujado."),
@@ -13672,7 +13673,7 @@ function openHelp(){
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
-    li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir» (es la misma ventana que «Mis planos») tiene cada cosa en su apartado: «Abierto ahora» (en verde, con su nombre), «Nuevo desde cero» (en blanco o con el ejemplo), «Guardados en este navegador», «Desde un archivo (.json)» y «Versiones guardadas». Un plano nuevo o de archivo se abre aparte y el que tenías queda guardado; abrir una versión sí reemplaza el abierto."),
+    li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json o comprimido .zip (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir» (es la misma ventana que «Mis planos») tiene cada cosa en su apartado: «Abierto ahora» (en verde, con su nombre), «Nuevo desde cero» (en blanco o con el ejemplo), «Guardados en este navegador», «Desde un archivo (.json o .zip)» (ahí también se pega un enlace del plano) y «Versiones guardadas». Un plano nuevo o de archivo se abre aparte y el que tenías queda guardado; abrir una versión sí reemplaza el abierto."),
     li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece y Mayús + U (o Mayús + E) los que no llevan despiece, como cama, sofá, closet o refri (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido un paso (con Ctrl, diez); Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» (o en ⋯ › «Teclas del ordenador…») ves todas, y al dejar el cursor sobre un botón sale una burbuja con su tecla."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
@@ -13738,6 +13739,7 @@ function copiaNombre(ext,obra){
 function openBackup(){
   var d=$("dlg");d.textContent="";
   var msg=h("p",{class:"msg"}),out=h("textarea",{readonly:"readonly",class:"sm","aria-label":"Texto de la copia"}),inp=h("textarea",{class:"sm",placeholder:"…o pega aquí el texto de la copia","aria-label":"Pegar texto de la copia"});
+  inp.placeholder="…o pega aquí el enlace o el texto de la copia";
   out.hidden=true;
   function say(txt,bad){msg.textContent=txt;msg.className="msg"+(bad?" bad":"")}
   function showOut(){out.value=planEnvelope();out.hidden=false}
@@ -13765,17 +13767,13 @@ function openBackup(){
     if(!st){say(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
     d.hidden=true;abrirAparte(st,"archivo");
   }
-  var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
+  var fi=h("input",{type:"file",accept:ENL_ACCEPT});
   fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0];if(!f)return;
-    if(f.size>8e6){say("Ese archivo es muy grande para ser un plano.",true);return}
-    var rd=new FileReader();
-    rd.onload=function(){tryLoad(String(rd.result))};
-    rd.onerror=function(){say("No se pudo leer el archivo. Prueba pegando el texto.",true)};
-    rd.readAsText(f);
+    leerPlanArchivo(f,tryLoad,function(t){say(t,true)});
   });
   var bFile=h("label",{class:"bt filebtn"},["Elegir archivo",fi]);
-  var bLoad=mkBtn("Abrir copia","",function(){tryLoad(inp.value)});
+  var bLoad=mkBtn("Abrir copia","",function(){enlPegado(inp.value,tryLoad,function(t){say(t,true)})});
   var showSave=DL||!dlAsked;
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Copia del plano"}),
@@ -13797,20 +13795,16 @@ function openBackup(){
 var planFileInput=null;
 function pickPlanFile(){
   if(!planFileInput){
-    planFileInput=h("input",{type:"file",accept:".json,application/json,text/plain,.txt","aria-label":"Archivo del plano (.json)"});
+    planFileInput=h("input",{type:"file",accept:ENL_ACCEPT,"aria-label":"Archivo del plano (.json o .zip)"});
     planFileInput.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
     document.body.appendChild(planFileInput);
     planFileInput.addEventListener("change",function(){
       var f=planFileInput.files&&planFileInput.files[0];if(!f)return;
-      if(f.size>8e6){toast("Ese archivo es muy grande para ser un plano.");return}
-      var rd=new FileReader();
-      rd.onload=function(){
-        var st=parsePlanText(String(rd.result));
-        if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
+      leerPlanArchivo(f,function(txt){
+        var st=parsePlanText(txt);
+        if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json o .zip que sale de «Copia del plano».");return}
         abrirAparte(st,"archivo");
-      };
-      rd.onerror=function(){toast("No se pudo leer el archivo.")};
-      rd.readAsText(f);
+      },toast);
     });
   }
   planFileInput.value="";
@@ -16496,10 +16490,10 @@ function makeZip(files){
   function u16(n){return[n&255,(n>>8)&255]}
   function u32(n){return[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
   files.forEach(function(f){
-    var nm=latin1(f.name),crc=crc32(f.data),sz=f.data.length;
-    var lh=[0x50,0x4b,3,4].concat(u16(20),u16(0),u16(0),u16(tm),u16(dt),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0));
-    parts.push(new Uint8Array(lh),nm,f.data);
-    cd.push(new Uint8Array([0x50,0x4b,1,2].concat(u16(20),u16(20),u16(0),u16(0),u16(tm),u16(dt),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
+    var nm=latin1(f.name),crc=crc32(f.data),body=f.comp||f.data,met=f.comp?8:0,sz=body.length,real=f.data.length;   // f.comp: ya comprimido (deflate)
+    var lh=[0x50,0x4b,3,4].concat(u16(20),u16(0),u16(met),u16(tm),u16(dt),u32(crc),u32(sz),u32(real),u16(nm.length),u16(0));
+    parts.push(new Uint8Array(lh),nm,body);
+    cd.push(new Uint8Array([0x50,0x4b,1,2].concat(u16(20),u16(20),u16(0),u16(met),u16(tm),u16(dt),u32(crc),u32(sz),u32(real),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
     off+=lh.length+nm.length+sz;
   });
   var cdSize=0;cd.forEach(function(p){cdSize+=p.length});
@@ -23007,10 +23001,13 @@ function listaTexto(){
   return L.join("\n");
 }
 
-/* la copia del plano como archivo: .json si el menú lo acepta, si no .txt (es el mismo texto y se abre igual) */
+/* la copia del plano como archivo: .json si el menú lo acepta, si no .txt (es el mismo texto y se abre igual).
+   Chrome (y los que usan su motor) solo deja compartir algunos tipos: .json no, aunque canShare diga que sí → ahí va .txt */
+function cpSoloTxt(){return/Chrome\/|SamsungBrowser/.test(navigator.userAgent||"")}
 function cpCopiaFile(){
-  var txt=planEnvelope(),nm=copiaNombre("json"),out=null;
-  [["application/json",nm],["text/plain",nm.replace(/\.json$/,".txt")]].forEach(function(c){
+  var txt=planEnvelope(),nm=copiaNombre("json"),out=null,tipos=[["application/json",nm],["text/plain",nm.replace(/\.json$/,".txt")]];
+  if(cpSoloTxt())tipos.reverse();
+  tipos.forEach(function(c){
     if(out)return;
     try{var f=new File([txt],c[1],{type:c[0]});if(cpFiles([f]))out=f}catch(_){}
   });
@@ -23019,7 +23016,7 @@ function cpCopiaFile(){
 
 function openCompartir(){
   var d=$("dlg");d.textContent="";
-  var opt="pdf",ps={k:"wait",i:0,n:0,blob:null,file:null},txt="",copia=null,say="",bad=false,mytok=0;
+  var opt="pdf",ps={k:"wait",i:0,n:0,blob:null,file:null},txt="",copia=null,enl={k:"wait",url:"",t:""},say="",bad=false,mytok=0;
   var body=h("div",{});
   var texto=null;   // el cuadro con el texto de la lista (se crea al pintar)
   function setMsg(t,b){say=t;bad=!!b;paint()}
@@ -23047,16 +23044,24 @@ function openCompartir(){
     else{
       mytok++;                       // si había un PDF en camino, esta pantalla ya no lo espera
       if(o==="lista")txt=listaTexto();
-      else copia=cpCopiaFile();
+      else if(o==="copia")copia=cpCopiaFile();
+      else{startEnlace();return}
       paint();
     }
+  }
+
+  /* el enlace también se arma antes: así el toque en «Compartir» va directo */
+  function startEnlace(){
+    var me=mytok;enl={k:"work",url:"",t:""};paint();
+    enlArma().then(function(u){if(me===mytok&&opt==="enlace"){enl={k:"ready",url:u,t:""};paint()}},
+      function(e){if(me===mytok&&opt==="enlace"){enl={k:"err",url:"",t:e&&e.es?e.es:"No se pudo armar el enlace."};paint()}});
   }
 
   /* ----- acciones (el toque llama directo a share) ----- */
   function afterShare(p,hecho){
     Promise.resolve(p).then(function(){setMsg("Listo.");if(hecho)hecho()},function(err){
       if(err&&err.name==="AbortError")return;     // cerró el menú sin mandar
-      setMsg("No se pudo abrir el menú de compartir. "+(opt==="lista"?"Usa «Copiar texto» o «WhatsApp».":(DL?"Usa «Guardar archivo».":"Pídele el archivo a Claude.")),true);
+      setMsg("No se pudo abrir el menú de compartir. "+(opt==="lista"?"Usa «Copiar texto» o «WhatsApp».":opt==="enlace"?"Usa «Copiar enlace».":(DL?"Usa «Guardar archivo».":"Pídele el archivo a Claude.")),true);
     });
   }
   function shareNow(f,title,hecho){
@@ -23074,12 +23079,13 @@ function openCompartir(){
   }
   function copyText(){
     clearMsg();
+    var val=opt==="enlace"?enl.url:txt,hecho=opt==="enlace"?"Enlace copiado. Pégalo en WhatsApp.":"Texto copiado. Pégalo en un mensaje.";
     function fb(){
       if(texto){texto.focus();texto.select();try{texto.setSelectionRange(0,texto.value.length)}catch(_){}}
       var ok=false;try{ok=document.execCommand("copy")}catch(_){}
-      setMsg(ok?"Texto copiado. Pégalo en un mensaje.":"Mantén presionado el texto de arriba y elige Copiar.",!ok);
+      setMsg(ok?hecho:"Mantén presionado el texto de arriba y elige Copiar.",!ok);
     }
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){setMsg("Texto copiado. Pégalo en un mensaje.")},fb);
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(val).then(function(){setMsg(hecho)},fb);
     else fb();
   }
 
@@ -23089,7 +23095,8 @@ function openCompartir(){
     var tipos=[
       ["pdf","PDF del plano y la lista","Las hojas del plano y la lista de materiales, listas para imprimir."],
       ["lista","Lista de materiales (texto)","Para pegar en un mensaje: cantidades, tubo, cable y tablero."],
-      ["copia","Copia del plano","Todo tu plano en un archivo, para abrirlo en otro teléfono. Para la IA usa «Machote con IA»."]];
+      ["enlace","Enlace del plano (sin archivo)","Va como un mensaje: al tocarlo se abre tu plano. Lo más fácil por WhatsApp."],
+      ["copia","Copia del plano","Todo tu plano en un archivo (.zip o .json), para abrirlo en otro teléfono. Para la IA usa «Machote con IA»."]];
     var grp=h("div",{role:"radiogroup","aria-label":"Qué quieres mandar"});
     tipos.forEach(function(t){
       var b=h("button",{type:"button",class:"cpo",role:"radio","aria-checked":opt===t[0]?"true":"false","data-o":t[0]},[h("b",{text:t[1]}),h("small",{text:t[2]})]);
@@ -23099,7 +23106,7 @@ function openCompartir(){
     body.appendChild(grp);
 
     /* los precios (los mismos que se ponen en el PDF de la lista) */
-    if(opt!=="copia"&&prCuenta()>0){
+    if((opt==="pdf"||opt==="lista")&&prCuenta()>0){
       var ck=h("input",{type:"checkbox","aria-label":"Con precios de referencia"});ck.checked=!!PR.pdf;
       ck.addEventListener("change",function(){PR.pdf=ck.checked?1:0;prSave();if(opt==="pdf")startPdf();else{txt=listaTexto();paint()}});
       body.appendChild(h("label",{class:"cpck"},[ck,h("span",{text:"Con precios de referencia"})]));
@@ -23129,10 +23136,24 @@ function openCompartir(){
       var bc=mkBtn("Copiar texto",typeof navigator.share==="function"?"":"on",copyText);bc.id="cpCopy";acts.appendChild(bc);
       var wa=h("a",{class:"bt",id:"cpWa",href:"https://wa.me/?text="+encodeURIComponent(txt),target:"_blank",rel:"noopener",text:"WhatsApp"});
       acts.appendChild(wa);
+    }else if(opt==="enlace"){
+      texto=null;
+      if(enl.k==="ready"){
+        texto=h("textarea",{readonly:"readonly",class:"cpv cpl","aria-label":"Enlace del plano"});texto.value=enl.url;
+        body.appendChild(texto);
+        if(typeof navigator.share==="function"){
+          var be=mkBtn("Compartir","on",function(){clearMsg();var p;try{p=navigator.share({title:"Plano eléctrico",url:enl.url})}catch(err){p=Promise.reject(err)}afterShare(p,bkHecha)});
+          be.id="cpShare";acts.appendChild(be);
+        }
+        var bl=mkBtn("Copiar enlace",typeof navigator.share==="function"?"":"on",copyText);bl.id="cpCopy";acts.appendChild(bl);
+        if(enl.url.length<6000)acts.appendChild(h("a",{class:"bt",id:"cpWa",href:"https://wa.me/?text="+encodeURIComponent(enl.url),target:"_blank",rel:"noopener",text:"WhatsApp"}));
+        st="Listo. Al tocarlo se abre tu plano, sin descargar nada. En iPhone se abre en Safari.";
+      }else st=enl.k==="err"?enl.t:"Armando el enlace…";
     }else{
       var okf=!!copia;
       var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name,bkHecha)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
       if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(copiaNombre("json"),planEnvelope(),"Copia guardada.",bkHecha)});bgc.id="cpSave";acts.appendChild(bgc)}
+      if(DL){var bgz=mkBtn("Guardar .zip","",function(){enlZip().then(function(z){saveFile(copiaNombre("zip"),z,"Copia guardada en .zip.",bkHecha)})});bgz.id="cpZip";acts.appendChild(bgz)}
       if(!okf)st="Este navegador no abre el menú de compartir archivos"+(DL?": guarda la copia y mándala desde tus archivos.":". Usa «Copia del plano (.json)» del menú y copia el texto.");
     }
     if(st)body.appendChild(h("p",{class:"cpst",id:"cpSt",text:st}));
@@ -23148,6 +23169,127 @@ function openCompartir(){
   ]));
   d.hidden=false;
   choose("pdf");
+}
+
+/* ================= MANDAR POR WHATSAPP: el plano en .zip o dentro de un enlace ================= */
+/* Un .json a veces no se puede abrir en el teléfono (no sabe con qué). El .zip sí lo reconoce, y el enlace ni siquiera es un
+   archivo: al tocarlo se abre la app con el plano adentro. Va después del «#», así que no sube a ningún servidor. */
+var ENL_BASE="https://plano.crgm.systems/",ENL_MAX=60000;   // un mensaje de WhatsApp admite unas 65 000 letras
+var ENL_ACCEPT=".json,.zip,.cadx,.txt,application/json,application/zip,application/x-zip-compressed,application/octet-stream,text/plain";
+function enlPuede(){return typeof CompressionStream==="function"&&typeof DecompressionStream==="function"&&typeof Response==="function"}
+function enlPasa(bytes,paso){return new Response(new Blob([bytes]).stream().pipeThrough(paso)).arrayBuffer().then(function(b){return new Uint8Array(b)})}
+function enlAprieta(u8){return enlPasa(u8,new CompressionStream("deflate-raw"))}
+function enlSuelta(u8,fmt){return enlPasa(u8,new DecompressionStream(fmt||"deflate-raw"))}
+function enlTextoDe(u8){return new TextDecoder("utf-8").decode(u8)}
+function enlError(t){return{es:t}}
+
+/* ---------- .zip ---------- */
+/* el plano (el mismo JSON de «Guardar archivo») dentro de un .zip; donde no se puede comprimir, va sin comprimir */
+function enlZip(){
+  var data=utf8(planEnvelope()),nm=copiaNombre("json");
+  var p=enlPuede()?enlAprieta(data):Promise.resolve(null);
+  return p.then(function(c){return makeZip([{name:nm,data:data,comp:c&&c.length<data.length?c:null}])});
+}
+/* saca el plano de un .zip: el primer .json (o el primer archivo) según el índice del final */
+function enlDeZip(u){
+  function u16(i){return u[i]|u[i+1]<<8}
+  function u32(i){return(u[i]|u[i+1]<<8|u[i+2]<<16)+u[i+3]*16777216}
+  var i,fin=-1,n,at,k,elegido=null;
+  for(i=u.length-22;i>=0&&i>u.length-66000;i--)if(u[i]===80&&u[i+1]===75&&u[i+2]===5&&u[i+3]===6){fin=i;break}
+  if(fin<0)return Promise.reject(enlError("El .zip llegó incompleto: pide que te lo manden otra vez."));
+  n=u16(fin+10);at=u32(fin+16);
+  for(k=0;k<n&&at+46<=u.length;k++){
+    var ln=u16(at+28),nombre=enlTextoDe(u.subarray(at+46,at+46+ln)),e={m:u16(at+10),tam:u32(at+20),real:u32(at+24),loc:u32(at+42),n:nombre};
+    at+=46+ln+u16(at+30)+u16(at+32);
+    if(/\/$/.test(nombre)||/^__MACOSX\//.test(nombre))continue;
+    if(/\.(json|txt|cadx)$/i.test(nombre)){elegido=e;break}
+    if(!elegido)elegido=e;
+  }
+  if(!elegido)return Promise.reject(enlError("Ese .zip está vacío."));
+  if(elegido.real>8e6)return Promise.reject(enlError("Ese archivo es muy grande para ser un plano."));
+  var ini=elegido.loc+30+u16(elegido.loc+26)+u16(elegido.loc+28),cuerpo=u.subarray(ini,ini+elegido.tam);
+  if(elegido.m===0)return Promise.resolve(cuerpo);
+  if(elegido.m!==8)return Promise.reject(enlError("Ese .zip usa una compresión que no se puede abrir aquí."));
+  if(!enlPuede())return Promise.reject(enlError("Este navegador es muy viejo para abrir el .zip: descomprímelo y abre el .json."));
+  return enlSuelta(cuerpo);
+}
+/* lee un archivo elegido (.json, .txt, .zip, .cadx o .gz) y entrega su texto */
+function leerPlanArchivo(f,ok,mal){
+  if(f.size>8e6){mal("Ese archivo es muy grande para ser un plano.");return}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var u=new Uint8Array(rd.result),p;
+    try{
+      if(u[0]===80&&u[1]===75)p=enlDeZip(u);
+      else if(u[0]===31&&u[1]===139&&enlPuede())p=enlSuelta(u,"gzip");
+      else p=Promise.resolve(u);
+    }catch(e){p=Promise.reject(e)}
+    p.then(function(b){ok(enlTextoDe(b))},function(e){mal(e&&e.es?e.es:"No se pudo abrir ese archivo: pide que te lo manden otra vez.")});
+  };
+  rd.onerror=function(){mal("No se pudo leer el archivo. Prueba pegando el texto.")};
+  rd.readAsArrayBuffer(f);
+}
+
+/* ---------- enlace ---------- */
+function enlB64(u8){
+  var s="",i;for(i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function enlDeB64(t){
+  var s=atob(t.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((t.length+3)%4)),u=new Uint8Array(s.length),i;
+  for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  return u;
+}
+/* el enlace con el plano adentro. Si con los precios queda muy largo, va sin ellos; si aun así no cabe en un mensaje, se dice */
+function enlArma(){
+  if(!enlPuede())return Promise.reject(enlError("Este navegador no puede armar el enlace. Usa «Copia del plano»."));
+  function con(precios){
+    return enlAprieta(utf8(JSON.stringify({tipo:"plano-electrico",version:1,precios:precios,plano:S})))
+      .then(function(c){return ENL_BASE+"#p="+enlB64(c)+"&fin=1"});
+  }
+  return con(prExport()).then(function(l){return l.length<=ENL_MAX?l:con(null)}).then(function(l){
+    if(l.length>ENL_MAX)throw enlError("Este plano es muy grande para un enlace: mándalo como archivo .zip.");
+    return l;
+  });
+}
+/* ¿el texto es (o trae) un enlace del plano? Entonces entrega el JSON de adentro; si no, null */
+function enlLee(texto){
+  var s=String(texto||"");
+  if(/^\s*\{/.test(s)||s.indexOf("#p=")<0)return null;
+  var m=s.replace(/\s+/g,"").match(/#p=([A-Za-z0-9_-]+)(&fin=1)?/);
+  if(!m)return null;
+  var mal=enlError("El enlace llegó incompleto. En WhatsApp toca «Leer más» y vuelve a tocarlo, o pide que te lo manden otra vez.");
+  if(!m[2])return Promise.reject(mal);
+  if(!enlPuede())return Promise.reject(enlError("Este navegador es muy viejo para abrir el enlace."));
+  var p;try{p=enlSuelta(enlDeB64(m[1]))}catch(e){return Promise.reject(mal)}
+  return p.then(enlTextoDe,function(){throw mal});
+}
+/* lo que se pega en los cuadros de «Abrir»: texto del plano o enlace */
+function enlPegado(texto,ok,mal){
+  var p=enlLee(texto);
+  if(!p)ok(texto);else p.then(ok,function(e){mal(e&&e.es?e.es:"No se pudo abrir el enlace.")});
+}
+/* ¿ese plano ya está guardado tal cual? (tocar el mismo enlace otra vez no hace copias) */
+function enlDonde(st){
+  var j=JSON.stringify(st),k;
+  try{if(JSON.stringify(S)===j)return SLOT;for(k=1;k<=SLOT_MAX;k++)if(k!==SLOT&&localStorage.getItem(slotKeyOf(k))===j)return k}catch(_){}
+  return 0;
+}
+/* si se llegó tocando un enlace: abrir su plano aparte y limpiar la dirección para que no se abra dos veces */
+function enlAlAbrir(){
+  var hs=location.hash||"";
+  if(hs.indexOf("#p=")!==0)return;
+  var p=enlLee(hs);
+  try{history.replaceState(history.state,"",location.pathname+location.search)}catch(_){}
+  if(!p)return;
+  p.then(function(txt){
+    var st=parsePlanText(txt);
+    if(!st){toast(FACIL.err||"El enlace no trae un plano de este editor.");return}
+    var ya=enlDonde(st);
+    if(ya===SLOT)toast("Ese plano ya está abierto.");
+    else if(ya)slotIr(ya);
+    else abrirAparte(st,"archivo");
+  },function(e){toast(e&&e.es?e.es:"No se pudo abrir el enlace.")});
 }
 
 /* ================= CIRCUITOS A MANO: pasar una pieza a otro circuito y cambiar pastilla, cable y nombre de un circuito =================
@@ -28580,6 +28722,14 @@ function arSaveFile(){
     arMsg(c==="host_unavailable"||c==="unavailable"?"Tu app no deja guardar archivos. Usa «Copiar texto» y pégalo en una nota.":"No se pudo guardar el archivo. Usa «Copiar texto».",true);
   });
 }
+function arSaveZip(){
+  if(!DL){arMsg("Aquí no se pueden guardar archivos. Usa «Copiar texto».",true);return}
+  if(AR.inp)arObra(AR.inp.value);
+  enlZip().then(function(z){return DL.save({filename:copiaNombre("zip"),data:z})}).then(function(){arMsg("Copia guardada en .zip.");bkHecha()},function(err){
+    var c=err&&err.code;if(c==="declined")return;
+    arMsg("No se pudo guardar el .zip. Usa «Guardar archivo».",true);
+  });
+}
 /* un botón que pide un segundo toque antes de reemplazar el plano */
 function arConfirm(txt,fn){
   var on=false,t=0,b=mkBtn(txt,"",function(){
@@ -28621,15 +28771,15 @@ function arPaintG(box){
   box.appendChild(h("div",{class:"sec",text:"Una versión con nombre"}));
   box.appendChild(h("p",{class:"fine",text:"Guarda el plano tal como está (por ejemplo «original» y «con cambios») para volver a abrirlo cuando quieras. Se guarda en este aparato"+(dbReady?" y en la nube":"")+"."}));
   box.appendChild(h("div",{class:"vrow"},[inp,bSave]));
-  box.appendChild(h("div",{class:"sec",text:"Un archivo (.json)"}));
+  box.appendChild(h("div",{class:"sec",text:"Un archivo (.json o .zip)"}));
   box.appendChild(h("p",{class:"fine",text:"Para pasarlo a otro teléfono, guardarlo en tus archivos o dárselo a la IA."}));
   box.appendChild(h("label",{class:"arlb"},["Nombre del proyecto (es la «Obra» del cajetín)",obra]));
   box.appendChild(prev);
-  box.appendChild(h("div",{class:"acts l"},(DL||!dlAsked)?[mkBtn("Guardar archivo","on",arSaveFile),mkBtn("Copiar texto","",function(){arCopy(out)})]:[mkBtn("Copiar texto","on",function(){arCopy(out)})]));
+  box.appendChild(h("div",{class:"acts l"},(DL||!dlAsked)?[mkBtn("Guardar archivo","on",arSaveFile),mkBtn("Guardar .zip","",arSaveZip),mkBtn("Copiar texto","",function(){arCopy(out)})]:[mkBtn("Copiar texto","on",function(){arCopy(out)})]));
   box.appendChild(out);
   box.appendChild(h("p",{class:"fine",id:"bkEstado",text:bkEstado()}));
   box.appendChild(h("div",{class:"sec",text:"PDF, imprimir y mandar"}));
-  box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, la lista o una copia por WhatsApp, correo…"}));
+  box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, el enlace del plano, la lista o una copia por WhatsApp, correo…"}));
   box.appendChild(h("div",{class:"acts l"},[mkBtn("Cotización…","",function(){openCotizar()}),mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
 }
 /* el plano abierto: la única tarjeta en verde. Su nombre se cambia aquí mismo (es la «Obra» del cajetín) */
@@ -28652,20 +28802,16 @@ function arAhora(){
 }
 function arPaintA(box){
   var d=$("dlg"),list=h("div",{class:"vlist"}),hayLocks=!!(navigator.locks&&typeof navigator.locks.request==="function"),
-      inp=h("textarea",{class:"sm",placeholder:"Pega aquí el texto de la copia","aria-label":"Pegar texto de la copia"});
+      inp=h("textarea",{class:"sm",placeholder:"Pega aquí el enlace o el texto de la copia","aria-label":"Pegar texto de la copia"});
   function tryLoad(text){
     var st=parsePlanText(text);
     if(!st){arMsg(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
     d.hidden=true;abrirAparte(st,"archivo");
   }
-  var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
+  var fi=h("input",{type:"file",accept:ENL_ACCEPT});
   fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0];if(!f)return;
-    if(f.size>8e6){arMsg("Ese archivo es muy grande para ser un plano.",true);return}
-    var rd=new FileReader();
-    rd.onload=function(){tryLoad(String(rd.result))};
-    rd.onerror=function(){arMsg("No se pudo leer el archivo. Prueba pegando el texto.",true)};
-    rd.readAsText(f);
+    leerPlanArchivo(f,tryLoad,function(t){arMsg(t,true)});
   });
   function card(it){
     var acts=h("div",{class:"acts l"}),c=h("div",{class:"vi"},[h("b",{text:it.name}),h("small",{text:vWhen(it.at)+(it.n?" · "+it.n+" salidas":"")}),acts]);
@@ -28705,9 +28851,9 @@ function arPaintA(box){
   /* 3. los guardados en este navegador */
   var otros=h("div",{id:"planosList"});box.appendChild(otros);slotLista(otros,{ver:true,siempre:true,primero:AR.mirar});AR.mirar=false;
   /* 4. desde un archivo */
-  box.appendChild(h("div",{class:"sec",text:"Desde un archivo (.json)"}));
+  box.appendChild(h("div",{class:"sec",text:"Desde un archivo (.json o .zip)"}));
   box.appendChild(h("div",{class:"acts l"},[h("label",{class:"bt on filebtn"},["Elegir archivo",fi])]));
-  box.appendChild(h("details",{class:"ardet"},[h("summary",{text:"Pegar el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){tryLoad(inp.value)})])]));
+  box.appendChild(h("details",{class:"ardet"},[h("summary",{text:"Pegar un enlace o el texto de una copia"}),inp,h("div",{class:"acts l"},[mkBtn("Abrir copia","",function(){enlPegado(inp.value,tryLoad,function(t){arMsg(t,true)})})])]));
   /* 5. volver atrás */
   box.appendChild(vers);draw();
   vers.open=vNamed().length>0;
@@ -43351,12 +43497,13 @@ function boot(){
   initCaps();
   bkInit();
   rvPronto();
+  var porEnlace=location.hash.indexOf("#p=")===0;enlAlAbrir();window.addEventListener("hashchange",enlAlAbrir);   // si se llegó tocando un enlace del plano
   if(escAntes&&escArregla(stAt))ESC_HECHO="Pasó a "+escTxt()+" (escalímetro); las medidas no cambian.";
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
   }
-  if(!st&&SLOT===1&&!tourSeen())tourAuto();                 // la primera vez en este aparato: «Primeros pasos»
+  if(!st&&SLOT===1&&!porEnlace&&!tourSeen())tourAuto();                 // la primera vez en este aparato: «Primeros pasos»
   else if(!st)setHint(COARSE?"Un dedo desplaza el plano. Para mover una pieza, mantenla presionada un momento":"Toca un símbolo para moverlo",6500);
   window.__plano={
     state:function(){return JSON.stringify(S)},medidas:medAbrir,medPoner:medPoner,
@@ -43470,6 +43617,7 @@ function boot(){
     dxf:function(u){return buildDXF(measData(),u||"m")},
     csv:function(){return measCSV(measData())},
     zip:function(){return makeZip([{name:"a.txt",data:utf8("hola")},{name:"b.txt",data:utf8("mundo")}])},
+    planZip:function(){return enlZip().then(function(z){return Array.from(z)})},enlace:function(){return enlArma()},
     mac:function(){return MC},
     macCapture:mcCapture,
     macSave:mcSaveNamed,

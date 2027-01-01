@@ -77,10 +77,13 @@ function listaTexto(){
   return L.join("\n");
 }
 
-/* la copia del plano como archivo: .json si el menú lo acepta, si no .txt (es el mismo texto y se abre igual) */
+/* la copia del plano como archivo: .json si el menú lo acepta, si no .txt (es el mismo texto y se abre igual).
+   Chrome (y los que usan su motor) solo deja compartir algunos tipos: .json no, aunque canShare diga que sí → ahí va .txt */
+function cpSoloTxt(){return/Chrome\/|SamsungBrowser/.test(navigator.userAgent||"")}
 function cpCopiaFile(){
-  var txt=planEnvelope(),nm=copiaNombre("json"),out=null;
-  [["application/json",nm],["text/plain",nm.replace(/\.json$/,".txt")]].forEach(function(c){
+  var txt=planEnvelope(),nm=copiaNombre("json"),out=null,tipos=[["application/json",nm],["text/plain",nm.replace(/\.json$/,".txt")]];
+  if(cpSoloTxt())tipos.reverse();
+  tipos.forEach(function(c){
     if(out)return;
     try{var f=new File([txt],c[1],{type:c[0]});if(cpFiles([f]))out=f}catch(_){}
   });
@@ -89,7 +92,7 @@ function cpCopiaFile(){
 
 function openCompartir(){
   var d=$("dlg");d.textContent="";
-  var opt="pdf",ps={k:"wait",i:0,n:0,blob:null,file:null},txt="",copia=null,say="",bad=false,mytok=0;
+  var opt="pdf",ps={k:"wait",i:0,n:0,blob:null,file:null},txt="",copia=null,enl={k:"wait",url:"",t:""},say="",bad=false,mytok=0;
   var body=h("div",{});
   var texto=null;   // el cuadro con el texto de la lista (se crea al pintar)
   function setMsg(t,b){say=t;bad=!!b;paint()}
@@ -117,16 +120,24 @@ function openCompartir(){
     else{
       mytok++;                       // si había un PDF en camino, esta pantalla ya no lo espera
       if(o==="lista")txt=listaTexto();
-      else copia=cpCopiaFile();
+      else if(o==="copia")copia=cpCopiaFile();
+      else{startEnlace();return}
       paint();
     }
+  }
+
+  /* el enlace también se arma antes: así el toque en «Compartir» va directo */
+  function startEnlace(){
+    var me=mytok;enl={k:"work",url:"",t:""};paint();
+    enlArma().then(function(u){if(me===mytok&&opt==="enlace"){enl={k:"ready",url:u,t:""};paint()}},
+      function(e){if(me===mytok&&opt==="enlace"){enl={k:"err",url:"",t:e&&e.es?e.es:"No se pudo armar el enlace."};paint()}});
   }
 
   /* ----- acciones (el toque llama directo a share) ----- */
   function afterShare(p,hecho){
     Promise.resolve(p).then(function(){setMsg("Listo.");if(hecho)hecho()},function(err){
       if(err&&err.name==="AbortError")return;     // cerró el menú sin mandar
-      setMsg("No se pudo abrir el menú de compartir. "+(opt==="lista"?"Usa «Copiar texto» o «WhatsApp».":(DL?"Usa «Guardar archivo».":"Pídele el archivo a Claude.")),true);
+      setMsg("No se pudo abrir el menú de compartir. "+(opt==="lista"?"Usa «Copiar texto» o «WhatsApp».":opt==="enlace"?"Usa «Copiar enlace».":(DL?"Usa «Guardar archivo».":"Pídele el archivo a Claude.")),true);
     });
   }
   function shareNow(f,title,hecho){
@@ -144,12 +155,13 @@ function openCompartir(){
   }
   function copyText(){
     clearMsg();
+    var val=opt==="enlace"?enl.url:txt,hecho=opt==="enlace"?"Enlace copiado. Pégalo en WhatsApp.":"Texto copiado. Pégalo en un mensaje.";
     function fb(){
       if(texto){texto.focus();texto.select();try{texto.setSelectionRange(0,texto.value.length)}catch(_){}}
       var ok=false;try{ok=document.execCommand("copy")}catch(_){}
-      setMsg(ok?"Texto copiado. Pégalo en un mensaje.":"Mantén presionado el texto de arriba y elige Copiar.",!ok);
+      setMsg(ok?hecho:"Mantén presionado el texto de arriba y elige Copiar.",!ok);
     }
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){setMsg("Texto copiado. Pégalo en un mensaje.")},fb);
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(val).then(function(){setMsg(hecho)},fb);
     else fb();
   }
 
@@ -159,7 +171,8 @@ function openCompartir(){
     var tipos=[
       ["pdf","PDF del plano y la lista","Las hojas del plano y la lista de materiales, listas para imprimir."],
       ["lista","Lista de materiales (texto)","Para pegar en un mensaje: cantidades, tubo, cable y tablero."],
-      ["copia","Copia del plano","Todo tu plano en un archivo, para abrirlo en otro teléfono. Para la IA usa «Machote con IA»."]];
+      ["enlace","Enlace del plano (sin archivo)","Va como un mensaje: al tocarlo se abre tu plano. Lo más fácil por WhatsApp."],
+      ["copia","Copia del plano","Todo tu plano en un archivo (.zip o .json), para abrirlo en otro teléfono. Para la IA usa «Machote con IA»."]];
     var grp=h("div",{role:"radiogroup","aria-label":"Qué quieres mandar"});
     tipos.forEach(function(t){
       var b=h("button",{type:"button",class:"cpo",role:"radio","aria-checked":opt===t[0]?"true":"false","data-o":t[0]},[h("b",{text:t[1]}),h("small",{text:t[2]})]);
@@ -169,7 +182,7 @@ function openCompartir(){
     body.appendChild(grp);
 
     /* los precios (los mismos que se ponen en el PDF de la lista) */
-    if(opt!=="copia"&&prCuenta()>0){
+    if((opt==="pdf"||opt==="lista")&&prCuenta()>0){
       var ck=h("input",{type:"checkbox","aria-label":"Con precios de referencia"});ck.checked=!!PR.pdf;
       ck.addEventListener("change",function(){PR.pdf=ck.checked?1:0;prSave();if(opt==="pdf")startPdf();else{txt=listaTexto();paint()}});
       body.appendChild(h("label",{class:"cpck"},[ck,h("span",{text:"Con precios de referencia"})]));
@@ -199,10 +212,24 @@ function openCompartir(){
       var bc=mkBtn("Copiar texto",typeof navigator.share==="function"?"":"on",copyText);bc.id="cpCopy";acts.appendChild(bc);
       var wa=h("a",{class:"bt",id:"cpWa",href:"https://wa.me/?text="+encodeURIComponent(txt),target:"_blank",rel:"noopener",text:"WhatsApp"});
       acts.appendChild(wa);
+    }else if(opt==="enlace"){
+      texto=null;
+      if(enl.k==="ready"){
+        texto=h("textarea",{readonly:"readonly",class:"cpv cpl","aria-label":"Enlace del plano"});texto.value=enl.url;
+        body.appendChild(texto);
+        if(typeof navigator.share==="function"){
+          var be=mkBtn("Compartir","on",function(){clearMsg();var p;try{p=navigator.share({title:"Plano eléctrico",url:enl.url})}catch(err){p=Promise.reject(err)}afterShare(p,bkHecha)});
+          be.id="cpShare";acts.appendChild(be);
+        }
+        var bl=mkBtn("Copiar enlace",typeof navigator.share==="function"?"":"on",copyText);bl.id="cpCopy";acts.appendChild(bl);
+        if(enl.url.length<6000)acts.appendChild(h("a",{class:"bt",id:"cpWa",href:"https://wa.me/?text="+encodeURIComponent(enl.url),target:"_blank",rel:"noopener",text:"WhatsApp"}));
+        st="Listo. Al tocarlo se abre tu plano, sin descargar nada. En iPhone se abre en Safari.";
+      }else st=enl.k==="err"?enl.t:"Armando el enlace…";
     }else{
       var okf=!!copia;
       var bcs=mkBtn("Compartir","on",function(){if(copia)shareNow(copia,copia.name,bkHecha)});bcs.id="cpShare";bcs.disabled=!okf;acts.appendChild(bcs);
       if(DL){var bgc=mkBtn("Guardar archivo","",function(){saveFile(copiaNombre("json"),planEnvelope(),"Copia guardada.",bkHecha)});bgc.id="cpSave";acts.appendChild(bgc)}
+      if(DL){var bgz=mkBtn("Guardar .zip","",function(){enlZip().then(function(z){saveFile(copiaNombre("zip"),z,"Copia guardada en .zip.",bkHecha)})});bgz.id="cpZip";acts.appendChild(bgz)}
       if(!okf)st="Este navegador no abre el menú de compartir archivos"+(DL?": guarda la copia y mándala desde tus archivos.":". Usa «Copia del plano (.json)» del menú y copia el texto.");
     }
     if(st)body.appendChild(h("p",{class:"cpst",id:"cpSt",text:st}));

@@ -198,12 +198,13 @@ function boot(){
   initCaps();
   bkInit();
   rvPronto();
+  var porEnlace=location.hash.indexOf("#p=")===0;enlAlAbrir();window.addEventListener("hashchange",enlAlAbrir);   // si se llegó tocando un enlace del plano
   if(escAntes&&escArregla(stAt))ESC_HECHO="Pasó a "+escTxt()+" (escalímetro); las medidas no cambian.";
   slotTitle();slotSyncBind();setTimeout(function(){slotAviso(0)},500);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]).then(function(){render()},function(){});
   }
-  if(!st&&SLOT===1&&!tourSeen())tourAuto();                 // la primera vez en este aparato: «Primeros pasos»
+  if(!st&&SLOT===1&&!porEnlace&&!tourSeen())tourAuto();                 // la primera vez en este aparato: «Primeros pasos»
   else if(!st)setHint(COARSE?"Un dedo desplaza el plano. Para mover una pieza, mantenla presionada un momento":"Toca un símbolo para moverlo",6500);
   window.__plano={
     state:function(){return JSON.stringify(S)},medidas:medAbrir,medPoner:medPoner,
@@ -317,6 +318,7 @@ function boot(){
     dxf:function(u){return buildDXF(measData(),u||"m")},
     csv:function(){return measCSV(measData())},
     zip:function(){return makeZip([{name:"a.txt",data:utf8("hola")},{name:"b.txt",data:utf8("mundo")}])},
+    planZip:function(){return enlZip().then(function(z){return Array.from(z)})},enlace:function(){return enlArma()},
     mac:function(){return MC},
     macCapture:mcCapture,
     macSave:mcSaveNamed,

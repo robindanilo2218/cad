@@ -1232,7 +1232,7 @@ function openHelp(){
     li("Varias: ","toca «Varias» abajo (junto a Mover). Toca piezas para sumarlas o quitarlas, o arrastra un recuadro. Con varias elegidas, arrastra una y se mueven todas; también puedes girarlas, duplicarlas, alinearlas, repartirlas parejo o borrarlas juntas. «Todas» elige todo lo que no esté bloqueado en Capas. Paredes y ventanas también entran: así mueves un cuarto entero."),
     li("Duplicar: ","cada pieza, pared, puerta, ventana, texto y medida tiene su botón «Duplicar» en la tarjeta. Una pared se copia con sus puertas y ventanas, corrida un poco y con las puntas sueltas para acomodarla; una puerta o ventana se copia en el primer hueco libre de la misma pared (con aire entre las dos) y, si no cabe, te avisa."),
     li("Cota: ","elige varias piezas o paredes con «Varias» (o toca una pared sola) y toca «Cota». Te pregunta el lado (arriba, abajo, izquierda o derecha) y pone la medida de la primera a la última, ya escrita. Arriba y abajo miden el ancho; izquierda y derecha, el alto."),
-    li("Compartir: ","menú ⋯ › «Compartir». Elige qué mandar: el PDF (plano y lista), la lista de materiales como texto, o la copia del plano para abrirla en otro teléfono. Toca «Compartir» y el teléfono abre su menú (WhatsApp, correo, Mensajes…). El PDF se arma al abrir el cuadro; cuando dice «Listo para mandar» ya puedes tocar. Si tu navegador no abre ese menú, usa «Guardar archivo» o «Copiar texto»; «WhatsApp» abre WhatsApp con la lista ya escrita. El PDF lleva el texto de verdad bajo el dibujo: se puede buscar y copiar."),
+    li("Compartir: ","menú ⋯ › «Compartir». Elige qué mandar: el PDF (plano y lista), el enlace del plano (va como un mensaje, sin archivo: al tocarlo se abre el plano; es lo más fácil por WhatsApp), la lista de materiales como texto, o la copia del plano (.json o .zip) para abrirla en otro teléfono. Toca «Compartir» y el teléfono abre su menú (WhatsApp, correo, Mensajes…). El PDF se arma al abrir el cuadro; cuando dice «Listo para mandar» ya puedes tocar. Si tu navegador no abre ese menú, usa «Guardar archivo», «Copiar enlace» o «Copiar texto»; «WhatsApp» abre WhatsApp con la lista (o el enlace) ya escrita. El PDF lleva el texto de verdad bajo el dibujo: se puede buscar y copiar."),
     li("Cajetín y hoja: ","menú ⋯ › «Cajetín y hoja». Escribe la obra, la ubicación, quién dibujó y la fecha («Hoy» la pone sola). Puedes poner también la escala gráfica (una regla en metros que sigue la escala de la hoja), la flecha de norte y el aviso de «estimación» para que nadie lo tome por plano final. Salen abajo a la derecha de cada hoja y en el PDF; la obra y la fecha también salen arriba en la Lista."),
     li("Foto de fondo: ","menú ⋯ › «Foto de fondo». Elige la foto de tu boceto (o un PDF escaneado) y queda detrás del plano para calcarla encima. Con un dedo la mueves, con dos la agrandas; abajo le bajas la opacidad, la giras un poco y, con «Calibrar», tocas dos puntos de la foto y escribes cuánto miden en la realidad para dejarla a escala. Se guarda solo en este aparato y no sale en el PDF salvo que pongas «Sale en el PDF»."),
     li("Volver al 0,0: ","el primer botón de abajo a la derecha (un punto con dos flechas) te lleva a la esquina 0,0 de la hoja y muestra la hoja entera; con la barra mínima está en el engranaje, «Origen 0,0». Si te sales de la hoja se pone azul y dice «Volver a la hoja» (con la barra mínima aparece solo, a la derecha). «Ver todo el plano» (el de las cuatro esquinas) te lleva a donde está lo dibujado."),
@@ -1246,7 +1246,7 @@ function openHelp(){
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
     li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
-    li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir» (es la misma ventana que «Mis planos») tiene cada cosa en su apartado: «Abierto ahora» (en verde, con su nombre), «Nuevo desde cero» (en blanco o con el ejemplo), «Guardados en este navegador», «Desde un archivo (.json)» y «Versiones guardadas». Un plano nuevo o de archivo se abre aparte y el que tenías queda guardado; abrir una versión sí reemplaza el abierto."),
+    li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json o comprimido .zip (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir» (es la misma ventana que «Mis planos») tiene cada cosa en su apartado: «Abierto ahora» (en verde, con su nombre), «Nuevo desde cero» (en blanco o con el ejemplo), «Guardados en este navegador», «Desde un archivo (.json o .zip)» (ahí también se pega un enlace del plano) y «Versiones guardadas». Un plano nuevo o de archivo se abre aparte y el que tenías queda guardado; abrir una versión sí reemplaza el abierto."),
     li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece y Mayús + U (o Mayús + E) los que no llevan despiece, como cama, sofá, closet o refri (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido un paso (con Ctrl, diez); Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» (o en ⋯ › «Teclas del ordenador…») ves todas, y al dejar el cursor sobre un botón sale una burbuja con su tecla."),
     li("Botón atrás del teléfono: ","cierra lo que tengas abierto, de a una cosa por toque, hasta llegar al plano (el diseñador, las ventanas, el menú, las capas, la lista, las barras de la barra mínima, lo elegido, la herramienta en uso y «Solo plano»). Ya en el plano avisa «Toca atrás otra vez para salir»; con otro toque seguido sales de la app. En el iPhone con la app instalada solo cierra lo abierto (ahí no hay atrás para salir)."),
     li("Vista previa de impresión: ","antes de sacar el PDF o de imprimir, menú ⋯ › «Vista previa e imprimir…» (en la barra mínima, «Guardar y abrir» › «Vista previa e imprimir…»). Ves cada hoja como saldrá en el papel, con zoom fijo: 100 % es el tamaño real del papel y «Ajustar» la mete entera en la pantalla. Abajo dice el papel y la escala del dibujo, y deja cambiar el tamaño de los símbolos en el papel (dice cuánto mide un toma en milímetros). Desde ahí guardas el PDF, lo compartes o lo imprimes."),
@@ -1312,6 +1312,7 @@ function copiaNombre(ext,obra){
 function openBackup(){
   var d=$("dlg");d.textContent="";
   var msg=h("p",{class:"msg"}),out=h("textarea",{readonly:"readonly",class:"sm","aria-label":"Texto de la copia"}),inp=h("textarea",{class:"sm",placeholder:"…o pega aquí el texto de la copia","aria-label":"Pegar texto de la copia"});
+  inp.placeholder="…o pega aquí el enlace o el texto de la copia";
   out.hidden=true;
   function say(txt,bad){msg.textContent=txt;msg.className="msg"+(bad?" bad":"")}
   function showOut(){out.value=planEnvelope();out.hidden=false}
@@ -1339,17 +1340,13 @@ function openBackup(){
     if(!st){say(FACIL.err||"Eso no parece una copia de este editor. Tiene que ser el archivo .json o el texto que sale de «Copiar texto».",true);return}
     d.hidden=true;abrirAparte(st,"archivo");
   }
-  var fi=h("input",{type:"file",accept:".json,application/json,text/plain,.txt"});
+  var fi=h("input",{type:"file",accept:ENL_ACCEPT});
   fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0];if(!f)return;
-    if(f.size>8e6){say("Ese archivo es muy grande para ser un plano.",true);return}
-    var rd=new FileReader();
-    rd.onload=function(){tryLoad(String(rd.result))};
-    rd.onerror=function(){say("No se pudo leer el archivo. Prueba pegando el texto.",true)};
-    rd.readAsText(f);
+    leerPlanArchivo(f,tryLoad,function(t){say(t,true)});
   });
   var bFile=h("label",{class:"bt filebtn"},["Elegir archivo",fi]);
-  var bLoad=mkBtn("Abrir copia","",function(){tryLoad(inp.value)});
+  var bLoad=mkBtn("Abrir copia","",function(){enlPegado(inp.value,tryLoad,function(t){say(t,true)})});
   var showSave=DL||!dlAsked;
   d.appendChild(h("div",{class:"box"},[
     h("h3",{text:"Copia del plano"}),
@@ -1371,20 +1368,16 @@ function openBackup(){
 var planFileInput=null;
 function pickPlanFile(){
   if(!planFileInput){
-    planFileInput=h("input",{type:"file",accept:".json,application/json,text/plain,.txt","aria-label":"Archivo del plano (.json)"});
+    planFileInput=h("input",{type:"file",accept:ENL_ACCEPT,"aria-label":"Archivo del plano (.json o .zip)"});
     planFileInput.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
     document.body.appendChild(planFileInput);
     planFileInput.addEventListener("change",function(){
       var f=planFileInput.files&&planFileInput.files[0];if(!f)return;
-      if(f.size>8e6){toast("Ese archivo es muy grande para ser un plano.");return}
-      var rd=new FileReader();
-      rd.onload=function(){
-        var st=parsePlanText(String(rd.result));
-        if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json que sale de «Copia del plano».");return}
+      leerPlanArchivo(f,function(txt){
+        var st=parsePlanText(txt);
+        if(!st){toast(FACIL.err||"Ese archivo no es una copia de este editor. Tiene que ser el .json o .zip que sale de «Copia del plano».");return}
         abrirAparte(st,"archivo");
-      };
-      rd.onerror=function(){toast("No se pudo leer el archivo.")};
-      rd.readAsText(f);
+      },toast);
     });
   }
   planFileInput.value="";

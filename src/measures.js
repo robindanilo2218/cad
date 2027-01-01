@@ -247,10 +247,10 @@ function makeZip(files){
   function u16(n){return[n&255,(n>>8)&255]}
   function u32(n){return[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
   files.forEach(function(f){
-    var nm=latin1(f.name),crc=crc32(f.data),sz=f.data.length;
-    var lh=[0x50,0x4b,3,4].concat(u16(20),u16(0),u16(0),u16(tm),u16(dt),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0));
-    parts.push(new Uint8Array(lh),nm,f.data);
-    cd.push(new Uint8Array([0x50,0x4b,1,2].concat(u16(20),u16(20),u16(0),u16(0),u16(tm),u16(dt),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
+    var nm=latin1(f.name),crc=crc32(f.data),body=f.comp||f.data,met=f.comp?8:0,sz=body.length,real=f.data.length;   // f.comp: ya comprimido (deflate)
+    var lh=[0x50,0x4b,3,4].concat(u16(20),u16(0),u16(met),u16(tm),u16(dt),u32(crc),u32(sz),u32(real),u16(nm.length),u16(0));
+    parts.push(new Uint8Array(lh),nm,body);
+    cd.push(new Uint8Array([0x50,0x4b,1,2].concat(u16(20),u16(20),u16(0),u16(met),u16(tm),u16(dt),u32(crc),u32(sz),u32(real),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
     off+=lh.length+nm.length+sz;
   });
   var cdSize=0;cd.forEach(function(p){cdSize+=p.length});
