@@ -132,7 +132,7 @@ function drawObj(g,o,pv){
     case "gra":{
       var ns=obSteps(o);
       for(i=1;i<ns;i++){q=-hw+w*i/ns;L(q,-hh,q,hh,1.2)}
-      var d=o.fl?-1:1,tail=-d*w*.4,tip=d*w*.4,hl=Math.min(14,w*.07,h*.3);
+      var d=(o.fl?-1:1)*(/^\s*baja/i.test(o.n||"")?-1:1),tail=-d*w*.4,tip=d*w*.4,hl=Math.min(14,w*.07,h*.3);      // «Baja»: la flecha va hacia abajo
       L(tail,0,tip,0,1.7);
       L(tip,0,tip-d*hl,-hl*.6,1.7);L(tip,0,tip-d*hl,hl*.6,1.7);
       E(tail,0,3,3,1.4);
@@ -376,7 +376,7 @@ function obDxf(D,line,text){
     if(mc&&mc.pg){var f=o.fl?-1:1,pg=mc.pg(o.w,o.h);pg.forEach(function(p,i){var q=pg[(i+1)%pg.length];L2((p[0]-.5)*o.w*f,-(p[1]-.5)*o.h,(q[0]-.5)*o.w*f,-(q[1]-.5)*o.h)})}
     else if(!ud||(ud.base!=="oval"&&ud.base!=="none")){L2(-hw,-hh,hw,-hh);L2(hw,-hh,hw,hh);L2(hw,hh,-hw,hh);L2(-hw,hh,-hw,-hh)}
     if(o.t==="gra"){
-      var i,d=o.fl?-1:1,hl=Math.min(.25,o.w*.07);
+      var i,d=(o.fl?-1:1)*(/^\s*baja/i.test(o.n||"")?-1:1),hl=Math.min(.25,o.w*.07);
       for(i=1;i<o.ns;i++)L2(-hw+o.w*i/o.ns,-hh,-hw+o.w*i/o.ns,hh);
       L2(-d*o.w*.4,0,d*o.w*.4,0);L2(d*o.w*.4,0,d*o.w*.4-d*hl,-hl*.6);L2(d*o.w*.4,0,d*o.w*.4-d*hl,hl*.6);
     }else if(o.t==="arm"){L2(-hw,-hh,hw,hh);L2(hw,-hh,-hw,hh)}

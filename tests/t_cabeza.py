@@ -15,6 +15,25 @@ with sync_playwright() as p:
     libre = lambda: {q['piso']: q for q in api("window.__plano.grLibre()")}
     avisos = lambda: [i for i in api("window.__plano.revisar()") if i['c'] in ('gravano', 'gralto')]
 
+    # ---- el ejemplo ya sale bien: las que suben al tercer piso van detrás del clóset ----
+    L = libre()
+    ok('en el ejemplo se pasa en los dos tramos, con su vano', all(q['ok'] and q['dibujado'] and not q['sinVano'] for q in L.values()) and len(L) == 2, L)
+    ok('y Revisar no dice nada de las gradas', avisos() == [], [i['t'] for i in avisos()])
+    gra = []
+    for i in (0, 1, 2):
+        api("window.__plano.goHoja(%d)" % i); w(300)
+        gra.append([o for o in e.S()['objs'] if o['t'] == 'gra'][0])
+    ok('el tramo de arriba no cae sobre el de planta baja', gra[1]['y'] + gra[1]['h'] / 2 <= gra[0]['y'] - gra[0]['h'] / 2 + .5, (gra[0]['y'], gra[1]['y']))
+    ok('y en el tercer piso se ve llegar ahí mismo («Baja»)', gra[2]['n'] == 'Baja' and abs(gra[2]['y'] - gra[1]['y']) < 1, gra[2])
+
+    # ---- un plano mal armado: sin vanos y las de arriba corridas encima ----
+    api("window.__plano.goHoja(1)"); w(300)
+    S = e.S()
+    S['objs'] = [o for o in S['objs'] if o['t'] != 'vano']
+    S['hojas'][2]['objs'] = [o for o in S['hojas'][2]['objs'] if o['t'] != 'vano']
+    for o in S['objs']:
+        if o['t'] == 'gra': o['y'] += 65
+    api("s=>window.__plano.load(s)", json.dumps(S)); w()
     L = libre()
     a, b = L['Planta baja'], L['Segundo piso']
     ok('las de arriba quedan encima de las de planta baja', not a['ok'] and a['por'] == 'gradas' and 0.5 < a['corre'] < 0.65 and a['hacia'] == 'arriba', a)

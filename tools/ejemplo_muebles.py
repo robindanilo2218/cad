@@ -111,9 +111,9 @@ PB_TUBOS = [
 # 1 · Segundo piso: sala al norte y comedor al sur
 SP = [
     mueble('mueble_tv_puertas', (600.0, 187.4, 798.0, 231.4), 'N', 'Mueble de TV', CLARO),
-    mueble('mesa_centro', (645.0, 299.7, 755.0, 360.3), 'N', 'Mesa de centro', {'tab': 'mel-negra-25'}),
-    generico('sofa', (590.0, 395.0, 810.0, 494.0), 'S', 'Sofá'),
-    mueble('aparador', (872.3, 384.0, 921.8, 516.0), 'E', 'Aparador', NOGAL),            # entre las tomas de la pared, no encima
+    mueble('mesa_centro', (645.0, 262.0, 755.0, 322.6), 'N', 'Mesa de centro', {'tab': 'mel-negra-25'}),
+    generico('sofa', (590.0, 352.0, 810.0, 451.0), 'S', 'Sofá'),
+    mueble('aparador', (872.3, 240.0, 921.8, 372.0), 'E', 'Aparador', NOGAL),            # entre las tomas de la pared, no encima
     mueble('mesa_comedor', (640.0, 935.5, 816.0, 1034.5), 'N', 'Mesa de comedor', {'tab': 'mel-wengue-25'}),
     mueble('banca_entrada', (651.0, 895.0, 805.0, 933.5), 'N', 'Banca', NOGAL),
     mueble('banca_entrada', (651.0, 1036.5, 805.0, 1075.0), 'S', 'Banca', NOGAL),

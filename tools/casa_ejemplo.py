@@ -77,7 +77,7 @@ A('sw3', 330, 492, R, key='pis'); A('sw3', 330, 722, R, key='pis2')
 A('t120', 228, 640)
 pb.grupo('pis', 'pi1', 'pi2')
 # bodega y gradas
-A('luz', 410, 575, key='bg1'); A('luz', 735, 575, key='bg2'); A('luz', 570, 708, key='bg3')
+A('luz', 410, 575, key='bg1'); A('luz', 735, 575, key='bg2'); A('luz', 570, 532, key='bg3')
 A('sw', 374, 580, key='bgs')
 A('t120', 386, 483, [14, 6, 'start'])     # congelador
 pb.grupo('bgs', 'bg1', 'bg2', 'bg3')
@@ -113,17 +113,18 @@ pb.grupo('ks2', 'r1', 'r3'); pb.grupo('ks3', 'r2')
 sp = Hoja('Segundo piso')
 A = sp.add
 # vestíbulo norte
-for i, (x, y) in enumerate([(400, 270), (740, 270), (400, 440), (740, 440)]):
+for i, (x, y) in enumerate([(400, 252), (740, 252), (400, 392), (740, 392)]):
     A('luz', x, y, key='vn%d' % i)
 A('vent', 570, 262, key='vnv')
 A('ac', 570, 197, LD)
-A('sw', 372, 509, key='vns1'); A('sw', 772, 509, R, key='vns2')
+A('sw', 372, 444, key='vns1'); A('sw', 772, 444, R, key='vns2')
 sp.grupo('vns1', 'vn0', 'vn2', 'vnv'); sp.grupo('vns2', 'vn1', 'vn3')
-A('t120', 228, 260); A('t120', 228, 350); A('t120', 913, 260, R); A('t120', 913, 350, R)
+A('t120', 228, 260); A('t120', 228, 350); A('t120', 913, 215, R); A('t120', 913, 400, R)
 A('t120', 330, 197, LD); A('dat', 700, 197, LD); A('t120', 810, 197, LD)
 # pasillo izquierdo (dos de 3 vías)
-A('luz', 285, 580, key='pi1'); A('luz', 285, 745, key='pi2')
-A('sw3', 231, 553, key='pis1'); A('sw3', 231, 790, key='pis2')
+A('luz', 285, 550, key='pi1'); A('luz', 285, 725, key='pi2')
+A('sw3', 231, 488, key='pis1'); A('sw3', 231, 790, key='pis2')
+A('t120', 228, 684)
 sp.grupo('pis1', 'pi1', 'pi2')
 # escalera
 A('luz', 570, 652, key='e1'); A('luz', 430, 750, key='e2'); A('luz', 710, 750, key='e3')
@@ -131,8 +132,8 @@ A('sw', 400, 792, key='es')
 sp.grupo('es', 'e1', 'e2', 'e3')
 A('t120', 600, 792)
 # pasillo derecho
-A('luz', 854, 580, key='pd1'); A('luz', 854, 745, key='pd2')
-A('sw3', 796, 553, key='pds1'); A('sw3', 796, 790, key='pds2')
+A('luz', 854, 550, key='pd1'); A('luz', 854, 725, key='pd2')
+A('sw3', 796, 488, key='pds1'); A('sw3', 796, 790, key='pds2')
 sp.grupo('pds1', 'pd1', 'pd2')
 A('t120', 913, 712, R)
 # vestíbulo sur
@@ -290,6 +291,11 @@ HOJAS = [pb, sp, tp, so]
 st['syms'] = pb.syms
 for i in (1, 2, 3):
     st['hojas'][i]['syms'] = HOJAS[i].syms
+# los vanos de las gradas: el hueco que cada tramo necesita en la losa de arriba para no topar la cabeza
+# (los mismos que pone «Gradas y vano» › «Marcar el vano» con 2.10 m libres)
+for i, (x, y, w, h) in {1: (555.2, 672.5, 364.7, 133.4), 2: (582.5, 537.4, 378.4, 134.1)}.items():
+    seq[0] += 1
+    st['hojas'][i]['objs'].append({'id': 'o%d' % seq[0], 't': 'vano', 'x': x, 'y': y, 'w': w, 'h': h, 'n': 'Vano'})
 st['seq'] = seq[0]
 st['links'] = {k: v for k, v in links.items() if v}
 st['par']['ad'] = 20            # metros del transformador de la calle al medidor
