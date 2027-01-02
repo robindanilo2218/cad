@@ -158,6 +158,7 @@ function ensureShape(st){
     if(w.mat!=="yeso"&&w.mat!=="no"&&w.mat!=="madera")delete w.mat;
     if(w.mx!==0&&w.mx!==1&&w.mx!==2)delete w.mx;               // pared de madera: exterior, de carga o liviana
     if(w.cu!==undefined&&!okId(w.cu))delete w.cu;       // qué cuarto cuenta una pared compartida
+    if(w.ac!==undefined){var ac={},a1=w.ac&&acabLimpia(w.ac.p),a2=w.ac&&acabLimpia(w.ac.m);if(a1)ac.p=a1;if(a2)ac.m=a2;if(a1||a2)w.ac=ac;else delete w.ac}   // acabado de cada cara
     if(w.mv&&(typeof w.mv!=="object"||Array.isArray(w.mv)))delete w.mv;
   });
   var wid={};st.walls.forEach(function(w){wid[w.id]=1});
@@ -292,6 +293,7 @@ function ensureShape(st){
   if(!tsOk(st.par.ss)||(Math.abs(st.par.ss-1)<.004&&Math.abs(ssDef()-1)<.004))delete st.par.ss;else st.par.ss=Math.round(st.par.ss*100)/100;
   if(!tsOk(st.par.sp))delete st.par.sp;else st.par.sp=Math.round(st.par.sp*100)/100;          // tamaño al imprimir, aparte del de pantalla
   if(st.par.obra&&(typeof st.par.obra!=="object"||Array.isArray(st.par.obra)))delete st.par.obra;
+  if(st.par.acab!==undefined){var pa={},pi=st.par.acab&&acabLimpia(st.par.acab.i),pe=st.par.acab&&acabLimpia(st.par.acab.e);if(pi)pa.i=pi;if(pe)pa.e=pe;if(pi||pe)st.par.acab=pa;else delete st.par.acab}
   if(st.par.ty&&typeof st.par.ty==="object"&&!Array.isArray(st.par.ty)){
     var ty2={};Object.keys(st.par.ty).forEach(function(t){var v=st.par.ty[t];if(SYMNAME[t]&&tsOk(v)&&Math.abs(v-1)>=.004)ty2[t]=Math.round(v*100)/100});
     if(Object.keys(ty2).length)st.par.ty=ty2;else delete st.par.ty;
@@ -541,6 +543,7 @@ function splitWall(w,nodeId){
   if(w.mat)w2.mat=w.mat;
   if(w.mx!=null)w2.mx=w.mx;
   if(w.cu)w2.cu=w.cu;
+  if(w.ac)w2.ac=JSON.parse(JSON.stringify(w.ac));
   if(w.lk)w2.lk=1;
   if(w.ly)w2.ly=w.ly;
   if(w.mv)w2.mv=JSON.parse(JSON.stringify(w.mv));

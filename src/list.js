@@ -173,7 +173,7 @@ function computeBOM(){
   if(MTB.length)secs.push({k:"I",title:"I · Motores e instalación industrial o de granja",rows:MTB,sub:"Compra cada pieza con la placa del motor en la mano (corriente, volts y fases). La pastilla y el cable de cada motor salen en el tablero (sección C)."});
   var PIP=pipeListRows();
   var OBR=obraBOM();
-  if(OBR.length)secs.push({k:"O",title:"Obra: piso, cielo, paredes y techo"+(nivViews().length>1?" (todos los niveles)":""),rows:OBR,sub:"Sale de lo que elegiste en «Ambientes» (piso, cielo, block y techo) y de las paredes de madera. Son cantidades aproximadas para comprar."});
+  if(OBR.length)secs.push({k:"O",title:"Obra: piso, cielo, paredes y techo"+(nivViews().length>1?" (todos los niveles)":""),rows:OBR,sub:"Sale de lo que elegiste en «Ambientes» (piso, cielo, block y techo), del acabado de cada pared y de las paredes de madera. Son cantidades aproximadas para comprar."});
   if(PIP.length)secs.push({k:"T",title:"Tubería de agua y drenaje (del plano)",rows:PIP,sub:"Tubo en piezas de 6 m con "+S.par.mar+" % de desperdicio. Los codos y tees salen de las uniones entre tramos del mismo tipo."});
   var pre=[],post=[];
   if(off.length===1)pre.push("El símbolo tachado ("+refs[off[0].id]+") no está contado. Si es una toma, suma toma, caja y placa.");

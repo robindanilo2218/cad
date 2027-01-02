@@ -53,6 +53,7 @@ function bqItems(){
   a("Torre: todos los niveles en isométrico","vista de torre niveles pisos casa completa isometrica isometrico 3d volumen",function(){casaIr("torre")});
   a("Casa completa: pisos, fachadas y cortes","vista de la casa entera niveles pisos fachada corte seccion techo 3d",function(){casaIr("pisos")});
   a("Ambientes: planta, 3D y paredes","ambiente cuarto isometrico 3d vista pared muebles profundidad",function(){ambOpen()});
+  a("Capas y acabados de las paredes: block, repello, cernido, azulejo, pintura","capas acabado pared block repello cernido alisado azulejo pintura sellador columnas soleras mocheta corte de la pared",function(){acabOpen()});
   a("Frame de tabla yeso: estructura, láminas y cortes","frame estructura postes canales drywall tablayeso gypsum lamina plancha divisiones material de la pared grueso espesor",function(){frOpen()});
   a("Frame de madera: lista de corte, clavos y materiales","pared de madera frame parales soleras cabezal dintel osb clavos tornillos americano canadiense platform framing carpinteria",function(){madOpen()});
   a("Piso, cielo falso, tabla yeso y block","ceramica baldosa porcelanato azulejo cielo raso tablayeso gypsum bloque cantidad",function(){ambOpen(null,"piso")});

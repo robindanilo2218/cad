@@ -147,6 +147,7 @@ function endTopo(ids){
     if(w.mat&&!o.mat)o.mat=w.mat;
     if(w.lk)o.lk=1;
     var rev=w.a!==o.a,g=wallGeom(o);
+    if(w.ac&&!o.ac)o.ac=rev?{p:w.ac.m,m:w.ac.p}:w.ac;       // las caras siguen a su lado
     S.wins.forEach(function(v){
       if(v.w!==w.id)return;
       var off=rev?g.L-v.off-v.len:v.off;

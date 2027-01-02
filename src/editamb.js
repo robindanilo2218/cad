@@ -158,7 +158,7 @@ function edSaca(id){
   if(!rc)return null;
   var e=cotaHalf(),E=edEje(rc),r=inf.r;
   [[E.X0,E.Y0],[E.X1,E.Y0],[E.X1,E.Y1],[E.X0,E.Y1]].forEach(function(c){nodeAt(c[0],c[1])});   // lo que sigue de largo se corta en las esquinas
-  var f=rmFaceAt(r.x,r.y),C={r:r,rc:rc,muros:[],mat:{},mv:{}},cotas=[],quitar={},quitarV={};
+  var f=rmFaceAt(r.x,r.y),C={r:r,rc:rc,muros:[],mat:{},mv:{},ac:{}},cotas=[],quitar={},quitarV={};
   function mio(x,y){
     if(!(x>rc.x0-e-3&&x<rc.x1+e+3&&y>rc.y0-e-3&&y<rc.y1+e+3))return false;
     var q=rmFaceAt(x,y);return!q||q===f;
@@ -182,7 +182,7 @@ function edSaca(id){
     if(!k){
       /* una pared interna */
       if(mx>rc.x0+1&&mx<rc.x1-1&&my>rc.y0+1&&my<rc.y1-1&&dentro(g.A)&&dentro(g.B)){
-        C.muros.push({ax:g.A.x,ay:g.A.y,bx:g.B.x,by:g.B.y,mat:w.mat,mv:w.mv,g:w.g,
+        C.muros.push({ax:g.A.x,ay:g.A.y,bx:g.B.x,by:g.B.y,mat:w.mat,mv:w.mv,g:w.g,ac:w.ac,
           ab:S.wins.filter(function(v){return v.w===w.id}).map(function(v){var s=winSpan(v);return{v:v,x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2}})});
         quitar[w.id]=1;
       }
@@ -196,6 +196,7 @@ function edSaca(id){
       quitar[w.id]=1;
       if(w.mat)C.mat[k]=w.mat;
       if(w.mv)C.mv[k]=w.mv;
+      if(w.ac){var ai=edAdentro(g,rc);C.ac[k]={i:w.ac[ai],e:w.ac[ai==="p"?"m":"p"]}}      // el acabado de adentro y el de afuera
     }
   });
   S.wins=S.wins.filter(function(v){return!quitarV[v.id]&&!quitar[v.w]});
@@ -271,13 +272,15 @@ function edAqui(){
   SDG.stack=[];sdGo(ambView);
   toast("«"+(r.n||"Cuarto")+"» guardado"+dice+(ab.saltadas?" · una abertura no cupo":"")+hjDicho(hj),"Deshacer",function(){undo();if(AMB.paint)AMB.paint()});
 }
+/* qué lado de la pared mira hacia adentro del cuarto: "p" (sg>0) o "m" */
+function edAdentro(g,rc){return alzFr(g,(rc.x0+rc.x1)/2,(rc.y0+rc.y1)/2).d>0?"p":"m"}
 /* regresa al ambiente nuevo todo lo que tenía */
 function edPone(C,rc1){
   var rc=C.rc,ppm=S.ppm,W0=rc.x1-rc.x0,H0=rc.y1-rc.y0,W1=rc1.x1-rc1.x0,H1=rc1.y1-rc1.y0,mx=edMapa(rc.x0,W0,rc1.x0,W1),my=edMapa(rc.y0,H0,rc1.y0,H1),ids={};
   var movio=Math.abs(rc1.x0-rc.x0)>.5||Math.abs(rc1.y0-rc.y0)>.5||Math.abs(W1-W0)>.5||Math.abs(H1-H0)>.5;
   /* los muros del lado nuevo recuperan su material y los muebles que se les quitaron de la vista */
   var E1=edEje(rc1);
-  S.walls.forEach(function(w){var g=wallGeom(w),k=g&&edLado(g,E1);if(!k)return;if(C.mat[k]&&!w.mat)w.mat=C.mat[k];if(C.mv[k]&&!w.mv)w.mv=C.mv[k]});
+  S.walls.forEach(function(w){var g=wallGeom(w),k=g&&edLado(g,E1);if(!k)return;if(C.mat[k]&&!w.mat)w.mat=C.mat[k];if(C.mv[k]&&!w.mv)w.mv=C.mv[k];if(C.ac[k]&&!w.ac){var ai=edAdentro(g,rc1),nu={};if(C.ac[k].i)nu[ai]=C.ac[k].i;if(C.ac[k].e)nu[ai==="p"?"m":"p"]=C.ac[k].e;w.ac=nu}});
   C.objs.forEach(function(o){
     var cs=obCorners(o,0),xs=cs.map(function(c){return c[0]}),ys=cs.map(function(c){return c[1]});
     var adentro=Math.min.apply(null,xs)>rc.x0-3&&Math.max.apply(null,xs)<rc.x1+3&&Math.min.apply(null,ys)>rc.y0-3&&Math.max.apply(null,ys)<rc.y1+3;
@@ -308,6 +311,7 @@ function edPone(C,rc1){
     S.walls.forEach(function(w){
       var g=wallGeom(w);if(!g||distSeg(g.A.x,g.A.y,a[0],a[1],b[0],b[1]).d>3||distSeg(g.B.x,g.B.y,a[0],a[1],b[0],b[1]).d>3)return;
       if(m.mat)w.mat=m.mat;if(m.mv)w.mv=m.mv;if(m.g)w.g=m.g;
+      if(m.ac)w.ac=g.ux*(b[0]-a[0])+g.uy*(b[1]-a[1])<0?{p:m.ac.m,m:m.ac.p}:m.ac;
     });
     m.ab.forEach(function(o){edAbertura(o.v,[mx(o.x1),my(o.y1)],[mx(o.x2),my(o.y2)])});
   });

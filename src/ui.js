@@ -809,7 +809,7 @@ function dupSel(){
 function wallDup(o){
   var A=S.nodes[o.a],B=S.nodes[o.b];if(!A||!B)return;
   var c={id:newId("w"),a:newNode(A.x+25,A.y+25),b:newNode(B.x+25,B.y+25)};
-  if(o.mat)c.mat=o.mat;if(o.mx!=null)c.mx=o.mx;
+  if(o.mat)c.mat=o.mat;if(o.mx!=null)c.mx=o.mx;if(o.ac)c.ac=JSON.parse(JSON.stringify(o.ac));
   lyrCopy(o,c);S.walls.push(c);
   S.wins.slice().forEach(function(v){
     if(v.w!==o.id)return;
@@ -1099,6 +1099,7 @@ function renderInspBase(){
       box.appendChild(mkSeg("Material",[["block","Block","Pared de block o cemento"],["yeso","Tabla yeso","Pared de tabla yeso con estructura metálica"],["madera","Madera","Pared de madera: frame como en Estados Unidos y Canadá"]],mt,function(v){var c=selObj();if(!c)return;(c.cv?S.walls.filter(function(x){return x.cv&&x.cv.g===c.cv.g}):[c]).forEach(function(x){if(v==="block")delete x.mat;else x.mat=v});commit()},"matseg"));
       box.appendChild(h("label",{class:"f matg"},["Grueso ("+unSmall()+", todas)",gruesoInput()]));
       box.appendChild(h("label",{class:"f matg"},["Columnas ("+unSmall()+", 0 = no)",columnaInput()]));
+      if(mt==="block")box.appendChild(mkBtn("Capas y acabado","on",function(){var c=selObj();if(c)acabOpen(c.id)},"Block, repello, cernido, azulejo y pintura de cada cara, con sus materiales"));
       if(mt==="yeso")box.appendChild(mkBtn("Frame y tabla yeso","on",function(){var c=selObj();if(c)frOpen(c.id)},"La estructura y las láminas de esta pared, con sus cortes y materiales"));
       if(mt==="madera")box.appendChild(mkBtn("Frame de madera","on",function(){var c=selObj();if(c)madOpen(c.id)},"El frame de esta pared, la lista de corte, clavos, tornillos y láminas"));
       curvaInsp(box,o);
@@ -1218,6 +1219,7 @@ function openHelp(){
     li("Revisar: ","el escudo de arriba compara el plano con la norma (NEC): luces e interruptores, tomas GFCI, separación en paredes y cubierta, entradas, gradas y tablero. «Ir» te lleva a cada aviso, «Arreglar» lo pone y «Omitir» lo calla. Es una ayuda, no reemplaza a quien firma la obra."),
     li("Plan de obra: ","en el menú ⋯, «Plan de obra paso a paso»: los pasos en orden (trazo, cimientos, paredes, techo, instalaciones, acabados) con los materiales de tu plano, dibujos y qué revisar. Marca «Hecho» para llevar el avance y guárdalo en PDF para la cuadrilla."),
     li("Cotización: ","en «Guardar y abrir» (o en la pestaña Lista), «Cotización». Arriba eliges cuál: electricidad (precio por punto), albañilería, tabla yeso, piso cerámico, pintura, techo y estructura, muebles, plomería, puertas y ventanas, diseño y planos, o el resumen con todas. Cada una lleva mano de obra y materiales (incluidos o los compra el cliente), otros cobros, IVA, anticipo y vigencia, y sale en su propio PDF o por WhatsApp. Las cantidades salen del plano y los precios de referencia se cambian por los tuyos."),
+    li("Capas y acabado: ","toca una pared › «Material» › «Capas y acabado» (en tabla yeso, «Frame y tabla yeso»). En block eliges para cada cara: visto, repello, cernido, alisado o azulejo, con o sin pintura, y si vale para todas las de adentro o de afuera. Salen sus materiales, un PDF para la cuadrilla, y las cotizaciones lo toman en cuenta."),
     li("Copia de seguridad: ","si hay cambios sin copia, sale un aviso y un punto naranja; «Bajar copia» guarda el archivo .json en tu aparato. Se apaga en «Ajustes»."),
     li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),
     li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso, medidor y, en «Motores y granja», motor monofásico y trifásico, mezcladora de masa, molino de maíz, picadora de zacate y mezcladora de alimento."),

@@ -7,9 +7,9 @@ var CO_T=[["ele","Electricidad"],["alb","Albañilería"],["yeso","Tabla yeso"],[
 var CO_SUF={alb:"ALB",yeso:"TY",piso:"PIS",pint:"PIN",techo:"TEC",mueb:"MUE",plom:"PLO",pyv:"PYV",dis:"DIS",res:"OBRA"};
 /* mano de obra (Q por unidad): [económico, medio, alto]. Referencias publicadas en Guatemala (2026) y estimaciones: se ajustan a mano */
 var CO_MO={
-  "alb.lev":[65,90,150],"alb.rep":[35,45,60],"alb.cer":[20,25,35],"alb.col":[60,80,110],"alb.sol":[40,55,75],"alb.cim":[110,145,180],"alb.torta":[45,60,80],
+  "alb.lev":[65,90,150],"alb.rep":[35,45,60],"alb.cer":[20,25,35],"alb.ali":[30,40,55],"alb.col":[60,80,110],"alb.sol":[40,55,75],"alb.cim":[110,145,180],"alb.torta":[45,60,80],
   "yeso.par":[40,50,65],"yeso.cie":[40,50,70],
-  "piso.col":[50,80,120],"piso.zoc":[12,18,25],"piso.torta":[45,60,80],
+  "piso.col":[50,80,120],"piso.zoc":[12,18,25],"piso.azu":[70,100,140],"piso.torta":[45,60,80],
   "pint.int":[10,15,20],"pint.cie":[12,18,25],"pint.ext":[15,20,28],
   "techo.lam":[30,40,60],"techo.est":[45,65,90],"techo.canal":[25,35,50],"techo.losa":[130,175,225],
   "mueb.med":[400,600,900],"mueb.fijo":[500,700,1000],"mueb.otro":[250,400,600],
@@ -20,12 +20,12 @@ var CO_MO={
 };
 /* materiales: [descripción, unidad, precio de referencia Q]. El orden es el de la cotización */
 var CO_MAT={
-  blk:["Block de cemento","u",5.5],cem:["Cemento (saco de 42.5 kg)","sacos",77],are:["Arena de río","m³",200],pie:["Piedrín","m³",250],cern:["Cernido preparado (bolsa 40 kg)","bolsas",45],
+  blk:["Block de cemento","u",5.5],cem:["Cemento (saco de 42.5 kg)","sacos",77],are:["Arena de río","m³",200],pie:["Piedrín","m³",250],cern:["Cernido preparado (bolsa 40 kg)","bolsas",45],alis:["Alisado preparado (bolsa 40 kg)","bolsas",50],
   h38:["Varilla de hierro 3/8\" de 6 m","u",27],h14:["Varilla de hierro 1/4\" de 6 m","u",10],ama:["Alambre de amarre","lb",8],
   yp:["Plancha de tabla yeso 1.22 × 2.44","u",82],ypo:["Poste metálico de 2½\"","u",20.75],yca:["Canal metálico de 3.05 m","u",15],yom:["Canal omega de 3.05 m","u",21.5],yan:["Ángulo perimetral de 3.05 m","u",15],
   p61:["Plancha de cielo 61 × 61","u",25],p122:["Plancha de cielo 61 × 122","u",45],vp:["Viga principal de 3.66 m","u",35],t122:["Travesaño de 1.22 m","u",12],t61:["Travesaño de 61 cm","u",7],colg:["Colgante (alambre y clavo)","u",3],
   yto:["Tornillos para tabla yeso (ciento)","cientos",6.5],ypa:["Pasta para juntas (caja de 21.5 kg)","cajas",89],yci:["Cinta para juntas (rollo de 76 m)","rollos",33],
-  cer:["Piso cerámico","m²",75],zoc:["Zócalo de cerámica","m",20],peg:["Pegamento para cerámica (bolsa 20 kg)","bolsas",45],sisa:["Sisa o boquilla","kg",12],cru:["Crucetas (bolsa)","bolsas",10],
+  cer:["Piso cerámico","m²",75],azul:["Azulejo para pared","m²",85],zoc:["Zócalo de cerámica","m",20],peg:["Pegamento para cerámica (bolsa 20 kg)","bolsas",45],sisa:["Sisa o boquilla","kg",12],cru:["Crucetas (bolsa)","bolsas",10],
   pin:["Pintura látex (galón)","gal",99],sel:["Sellador (galón)","gal",90],lij:["Lija","u",5],cint:["Cinta de enmascarar","rollos",15],
   cap:["Capote galvanizado de 8 pies","u",45.95],cost:["Costanera de 6 m","u",115],tlam:["Tornillo para lámina con empaque","u",0.6],canal:["Canal para agua de lluvia","m",45],
   plomp:["Tubería, drenaje y accesorios PVC (por punto)","puntos",150],
@@ -69,11 +69,11 @@ function coMatDef(mk){
 
 /* ---------- lo que hay en el plano, de todas las hojas de nivel ---------- */
 function coDatos(){
-  var D={blk:0,ys:0,postes:0,canal:0,lblk:0,lbase:0,colM:0,pintI:0,pintC:0,pintE:0,zoc:0,area:0,base:0,rooms:[],techos:[],techoVisto:false,mueb:[],carp:[],hace:[],fix:{},syms:{},puertas:{},vent:{},ventA:0};
+  var D={blk:0,rep:0,cer:0,ali:0,azu:0,ys:0,postes:0,canal:0,lblk:0,lbase:0,colM:0,pintI:0,pintC:0,pintE:0,zoc:0,area:0,base:0,rooms:[],techos:[],techoVisto:false,mueb:[],carp:[],hace:[],fix:{},syms:{},puertas:{},vent:{},ventA:0};
   var niv=nivViews(),keep=S;
   try{niv.forEach(function(v,ix){S=viewHoja(v.i,keep);coNivel(D,v,ix,niv.length)})}finally{S=keep}
   var P=obraPar(),j=P.bj/10,bpm=1/((P.bl+j)*(P.bh+j)/1e4),m3=bpm*((P.bl+j)*P.be*j+P.bh*P.be*j)/1e6*1.3;
-  D.bpm=bpm*obraMar();D.cpm=m3*8;D.apm=m3*1.1;
+  D.bpm=bpm*obraMar();D.cpm=m3*8;D.apm=m3*1.1;D.pintI=Math.max(0,D.pintI);D.pintE=Math.max(0,D.pintE);
   return D;
 }
 function coNivel(D,v,ix,nn){
@@ -86,6 +86,8 @@ function coNivel(D,v,ix,nn){
     [g.A,g.B].forEach(function(p){nodos[Math.round(p.x/8)+","+Math.round(p.y/8)]=1});
   });
   D.lblk+=lb;D.colM+=(Object.keys(nodos).length+extra)*def;if(ix===0)D.lbase=lb;
+  /* repello, cernido, alisado y azulejo según el acabado de cada cara; lo que no se pinta se descuenta de la pintura */
+  var AC=acabSuma(acabParedes());D.rep+=AC.rep;D.cer+=AC.cer;D.ali+=AC.ali;D.azu+=AC.azu;D.pintI-=AC.quitaIn;D.pintE-=AC.quitaOut;
   var ex={};L.forEach(function(z){if(z.r.ex)ex[z.r.id]=1});
   L.forEach(function(inf){
     var r=inf.r,n=(r.n||"Cuarto")+suf,per=0,pu=0;
@@ -147,10 +149,12 @@ function coLineas(t,D){
   function conc(c,a,p,h8,h4,am){return{cem:c,are:a,pie:p,h38:h8,h14:h4,ama:am}}
   if(t==="alb"){
     add(coLin("lev","alb.lev","Levantado de block",D.blk,"m²",{blk:D.bpm,cem:D.cpm,are:D.apm}));
-    add(coLin("rep","alb.rep","Repello (las dos caras)",D.blk*2,"m²",{cem:.17,are:.017}));
-    add(coLin("cer","alb.cer","Cernido o afinado (las dos caras)",D.blk*2,"m²",{cern:.12}));
-    add(coLin("col","alb.col","Columnas de 15 × 15 cm",D.colM,"m",conc(.2,.012,.018,.75,.5,.1),false,"estimado: en las esquinas y cada 3 m"));
-    add(coLin("sol","alb.sol","Soleras (humedad, intermedia y corona)",D.lblk*3,"m",conc(.2,.012,.018,.75,.5,.1),false,"estimado: tres vueltas de todas las paredes"));
+    var caras=Math.abs(D.rep-D.blk*2)<.05?" (las dos caras)":"";
+    add(coLin("rep","alb.rep","Repello"+caras,D.rep,"m²",ACAB_R.rep));
+    add(coLin("cer","alb.cer","Cernido o afinado"+(Math.abs(D.cer-D.blk*2)<.05?" (las dos caras)":""),D.cer,"m²",ACAB_R.cer));
+    add(coLin("ali","alb.ali","Alisado",D.ali,"m²",ACAB_R.ali));
+    add(coLin("col","alb.col","Columnas de 15 × 15 cm",D.colM,"m",ACAB_R.conc,false,"estimado: en las esquinas y cada 3 m"));
+    add(coLin("sol","alb.sol","Soleras (humedad, intermedia y corona)",D.lblk*3,"m",ACAB_R.conc,false,"estimado: tres vueltas de todas las paredes"));
     add(coLin("cim","alb.cim","Cimiento corrido de 40 × 20 cm",D.lbase,"m",conc(.72,.044,.062,.75,.6,.15),false,"estimado: bajo las paredes del primer nivel"));
     add(coLin("torta","alb.torta","Torta de concreto (contrapiso)",D.base,"m²",{cem:.43,are:.027,pie:.04},false));
   }
@@ -171,6 +175,7 @@ function coLineas(t,D){
       add(coLin("pz:"+r.key,"piso.col","Piso cerámico "+(C?obraCm(C.p.l)+" × "+obraCm(C.p.a)+" ":"")+"· "+r.n,r.a,"m²",por,!r.ex));
     });
     add(coLin("zoc","piso.zoc","Zócalo",D.zoc,"m",{zoc:1.05,peg:.02}));
+    add(coLin("azu","piso.azu","Azulejo en paredes",D.azu,"m²",{azul:obraMar(),peg:.3,sisa:.3,cru:.1}));
     add(coLin("torta","piso.torta","Torta de concreto o nivelación",D.area,"m²",{cem:.43,are:.027,pie:.04},false));
   }
   if(t==="pint"){
@@ -365,6 +370,7 @@ function coUI(ui,q){
     ui.pinta.push(function(z){var a=z.lin.filter(function(x){return x.k===l.k})[0];tot.textContent=a&&a.on?prMoneda(a.t):"—"});
   });
   coExtras(ui,"x",q.x,"Trabajo");
+  if(t==="alb"||t==="pint"||t==="piso")box.appendChild(mkBtn("Acabados de cada pared","mini",function(){acabOpen()},"Elegir repello, cernido, alisado, azulejo o pintura de cada cara"));
 
   if(t!=="dis"||q.xm.length){
     sec("Materiales");

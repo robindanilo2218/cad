@@ -251,6 +251,7 @@ function obraBlock(c,inf,paint){
     fila.appendChild(mkSeg("",[["block","Block"],["yeso","Tabla yeso"],["madera","Madera"],["no","No contar"]],mat,function(v){mias.forEach(function(q){var x=wallOf(q.wid);if(x){if(v==="block")delete x.mat;else x.mat=v}});commit();paint()},"obraseg"));
     if(mat==="yeso")fila.appendChild(mkBtn("Ver frame","mini",function(){frOpen(w.id)},"La estructura y las láminas de esta pared"));
     if(mat==="madera")fila.appendChild(mkBtn("Ver frame","mini",function(){madOpen(w.id)},"El frame de madera, la lista de corte y los materiales"));
+    if(mat==="block")fila.appendChild(mkBtn("Capas y acabado","mini",function(){acabOpen(w.id)},"Block, repello, cernido, azulejo y pintura de cada cara"));
     var vistos={};
     if(mat!=="no")hay.forEach(function(t){
       var q=t.q,otro=t.otro;if(!otro||vistos[otro])return;
@@ -271,13 +272,13 @@ function obraBlock(c,inf,paint){
   ]));
   var B=obraBlockCasa(),M=obraPegado(B.n,P);
   c.appendChild(obraTabla([["Le toca a este ambiente",tot+" blocks"],["Toda la hoja (cada pared una vez)",B.n+" blocks · "+rmA(B.m2)+" "+rmAU()],["Cemento para pegarlos (sacos)","≈ "+M.cem],["Arena","≈ "+M.arena+" m³"],B.planchas?["Tabla yeso en paredes",B.planchas+" planchas"]:null]));
-  c.appendChild(h("div",{class:"sdrow"},[mkTog("Sumar el block a la Lista",!!P.blk,function(){obraSet("blk",P.blk?0:1);paint()},"Poner el block y el pegado en la Lista de materiales")]));
-  c.appendChild(h("p",{class:"fine",text:"Con "+Math.round((obraMar()-1)*100)+" % de desperdicio. No incluye columnas, soleras, hierro ni repello."}));
+  c.appendChild(h("div",{class:"sdrow"},[mkTog("Sumar block y acabados a la Lista",!!P.blk,function(){obraSet("blk",P.blk?0:1);paint()},"Poner el block, el repello, el cernido, el azulejo y la pintura en la Lista de materiales")]));
+  c.appendChild(h("p",{class:"fine",text:"Con "+Math.round((obraMar()-1)*100)+" % de desperdicio. Repello, cernido y pintura: en «Capas y acabado». No incluye columnas, soleras ni hierro."}));
 }
 
 /* ---- lo que va a la Lista: suma todos los niveles (las hojas de detalle no cuentan) ---- */
 function obraBOM(){
-  var out=[],P=obraPar(),niv=nivViews(),multi=niv.length>1,keep=S,por=[],usadas={};
+  var out=[],P=obraPar(),niv=nivViews(),multi=niv.length>1,keep=S,por=[],usadas={},AC=[];
   var T={m2:0,n:0,yeso:0,planchas:0,postes:0,canal:0};
   try{
     niv.forEach(function(v){
@@ -299,6 +300,7 @@ function obraBOM(){
         var B=obraBlockCasa(),q;
         for(q in T)T[q]+=B[q];
         if(multi&&B.n)por.push(v.n+" "+B.n);
+        AC=AC.concat(acabParedes());
       }
       techoBOM().forEach(function(x){
         var k=x.k;while(usadas[k])k+="_"+v.id;usadas[k]=1;
@@ -313,6 +315,7 @@ function obraBOM(){
       out.push({k:"obbc",q:String(M.cem),d:"Cemento para pegar block (saco)",r:""});
       out.push({k:"obba",q:M.arena+" m³",d:"Arena para pegar block",r:""});
     }
+    acabFilasFin(acabSuma(AC)).forEach(function(f){out.push({k:"oba:"+f[1],q:f[0],d:f[1],r:"acabado de las paredes"})});
     if(T.planchas){
       out.push({k:"oby",q:String(T.planchas),d:"Plancha de tabla yeso 1.22 × 2.44 (paredes)",r:rmA(T.yeso)+" "+rmAU()+" de pared, dos caras"});
       out.push({k:"obyp",q:String(T.postes),d:"Poste metálico para tabla yeso",r:"cada 61 cm"});

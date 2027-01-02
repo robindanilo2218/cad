@@ -364,7 +364,7 @@ function madView(root){
       var cu=madCurva(w),g=wallGeom(w),c=h("button",{type:"button",class:"sdchip"+(w.id===MAD_SEL?" on":""),text:(i+1)+" · "+(cu?"Curva · ":"")+frNombre(w)+" · "+lenTextM((cu?cu.L:g.L)/S.ppm)});
       c.addEventListener("click",function(){MAD_SEL=w.id;paint()});chips.appendChild(c);
     });
-    b.appendChild(chips);
+    b.appendChild(chips);frVerChip(chips);
     var w=wallOf(MAD_SEL);
     b.appendChild(h("div",{class:"sdrow frop"},[
       mkSeg("Parales cada",[["16",obraPies()?"16″":"40 cm"],["24",obraPies()?"24″":"61 cm"]],o.s24?"24":"16",function(v){madPon("s",v==="24"?24:null);paint()}),

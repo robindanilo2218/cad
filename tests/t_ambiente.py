@@ -179,7 +179,7 @@ with sync_playwright() as p:
     pg.locator('#sdg .obraw').first.locator('button:text-is("Tabla yeso")').click(); wait(pg)
     casa1 = pg.evaluate("(i)=>window.__plano.obra(i)", dorm)['casa']
     ok('pasar una pared a tabla yeso baja el block y suma planchas', casa1['n'] < casa0['n'] and casa1['planchas'] > 0 and casa1['canal'] > 0, casa1)
-    pg.locator('#sdg button.tg', has_text='Sumar el block').click(); wait(pg)
+    pg.locator('#sdg button.tg', has_text='Sumar block y acabados').click(); wait(pg)
     bom = pg.evaluate("window.__plano.obraBOM()")
     d = ' | '.join(x['d'] for x in bom)
     ok('a la Lista van el piso, el cielo y el block', 'Cerámica 45 cm × 45 cm' in d and 'tabla yeso' in d and 'Block' in d, d)

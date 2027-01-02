@@ -252,6 +252,8 @@ function frFig(D,R,que){
 }
 
 /* ---------- la ventana ---------- */
+/* deja a la vista la pared elegida en la fila de paredes */
+function frVerChip(c){var x=c.querySelector(".on");if(x)c.scrollLeft=x.offsetLeft-c.offsetLeft-12}
 function frOpen(wid){
   if(wid)FR_SEL=wid;
   alzLoad();closeMenu();var d=$("dlg");if(d){d._room=null;d.hidden=true}
@@ -270,7 +272,7 @@ function frView(root){
       var g=wallGeom(w),c=h("button",{type:"button",class:"sdchip"+(w.id===FR_SEL?" on":""),text:(i+1)+" · "+frNombre(w)+" · "+lenTextM(g.L/S.ppm)});
       c.addEventListener("click",function(){FR_SEL=w.id;paint()});chips.appendChild(c);
     });
-    b.appendChild(chips);
+    b.appendChild(chips);frVerChip(chips);
     b.appendChild(h("div",{class:"sdrow frop"},[
       mkSeg("Postes cada",[["61","61 cm"],["40","40 cm"]],o.s40?"40":"61",function(v){frPon("s",v==="40"?40:null);paint()}),
       mkSeg("Láminas",[["v","Paradas"],["h","Acostadas"]],o.o,function(v){frPon("o",v==="h"?"h":null);paint()}),
@@ -284,6 +286,7 @@ function frView(root){
     b.appendChild(h("h3",{class:"frt",text:"Láminas · una cara"}));
     b.appendChild(h("div",{class:"frw"},[frFig(D,R,"l")]));
     b.appendChild(h("p",{class:"sdi",text:"Cada pieza dice de qué plancha sale y su medida (ancho × alto, en cm). Las juntas caen sobre un poste"+(o.c===2?"; la otra cara se corta igual, en espejo.":".")}));
+    acabYesoSec(b,D,paint);
     b.appendChild(h("h3",{class:"frt",text:"Materiales de esta pared"}));
     b.appendChild(frTabla(R.M));
     if(ws.length>1){
