@@ -211,6 +211,50 @@ function colNodos(){
   });
   return C;
 }
+/* las columnas de las paredes de block: en cada esquina o punta y, en medio, cada 3 m o menos. Es la misma lista que dibuja el
+   plano y que cuenta la cotización de albañilería. Si en medio cae una puerta o ventana, la columna se corre a su orilla.
+   Devuelve [{x, y, g}] en unidades del dibujo; g es la pared que le da la dirección. */
+function colBlock(){
+  var R=[],lado=colLado()||Math.max(.15*S.ppm,wallT()),h=lado/2,cols=colNodos(),sin=colCm()>0?winSinPoste():{},vistas={},tiras=[];
+  function libre(x,y,d){return R.every(function(c){return Math.hypot(c.x-x,c.y-y)>=d})}
+  function esquina(nid,g){
+    var n=S.nodes[nid];
+    if(n&&!(sin[nid]&&!cols[nid])&&libre(n.x,n.y,8))R.push({x:n.x,y:n.y,g:g});
+  }
+  S.walls.forEach(function(w){
+    if(vistas[w.id]||obraMat(w)!=="block"||!wallGeom(w))return;
+    if(!w.cv){vistas[w.id]=1;tiras.push([w]);return}
+    /* una pared curva son muchos tramos cortos: se mide entera, de punta a punta */
+    var q=S.walls.filter(function(x){return x.cv&&x.cv.g===w.cv.g&&obraMat(x)==="block"&&wallGeom(x)}),t=[],nid=w.cv.a,i;
+    q.forEach(function(x){vistas[x.id]=1});
+    while(q.length){
+      for(i=0;i<q.length&&q[i].a!==nid&&q[i].b!==nid;i++);
+      if(i===q.length)i=0;
+      var s=q.splice(i,1)[0];nid=s.a===nid?s.b:s.a;t.push(s);
+    }
+    tiras.push(t);
+  });
+  tiras.forEach(function(t){
+    var w=t[0],u=t[t.length-1];
+    if(!w.cv){esquina(w.a,wallGeom(w));esquina(w.b,wallGeom(w));return}
+    esquina(w.cv.a,wallGeom(w));esquina(w.cv.b,wallGeom(u));
+  });
+  tiras.forEach(function(t){
+    var T=t.reduce(function(a,w){return a+wallGeom(w).L},0),n=Math.ceil(T/S.ppm/3-1e-9),k;
+    for(k=1;k<n;k++){
+      var d=T*k/n,i=0,g=wallGeom(t[0]),nid=t[0].cv?t[0].cv.a:t[0].a;
+      while(i<t.length-1&&d>g.L){d-=g.L;nid=t[i].a===nid?t[i].b:t[i].a;i++;g=wallGeom(t[i])}
+      if(t[i].a!==nid)d=g.L-d;
+      var ab=S.wins.filter(function(v){return v.w===t[i].id}).map(function(v){return[v.off-h,v.off+v.len+h]}),cabe=function(s){return ab.every(function(o){return s<=o[0]+.01||s>=o[1]-.01})};
+      var op=[d];ab.forEach(function(o){op.push(o[0],o[1])});
+      op=op.filter(function(s){return s===d?cabe(s):s>=0&&s<=g.L&&cabe(s)}).sort(function(a,b){return Math.abs(a-d)-Math.abs(b-d)});
+      if(!op.length)continue;
+      var x=g.A.x+g.ux*op[0],y=g.A.y+g.uy*op[0];
+      if(libre(x,y,lado))R.push({x:x,y:y,g:g});
+    }
+  });
+  return R;
+}
 function winSinPoste(){
   var N={},ok={};
   S.wins.forEach(function(v){

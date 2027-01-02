@@ -2610,13 +2610,22 @@ function drawWalls(g,list){
     });
   });
   /* las columnas de las esquinas abiertas, rellenas como en los planos */
-  var cols=colNodos(),lado=colLado(),puestas={};
+  var cols=colNodos(),lado=colLado(),puestas={},va={};
+  function wcol(n,gm,c){el(g,"polygon",{class:c,points:colPts(n,gm,lado+WLW).map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"#7c86a6",stroke:INK,"stroke-width":1.2})}
   (list||S.walls).forEach(function(w){
     var gm=wallGeom(w);if(!gm)return;
     [w.a,w.b].forEach(function(nid){
       if(!cols[nid]||puestas[nid]||!S.nodes[nid])return;puestas[nid]=1;
-      el(g,"polygon",{class:"wcol",points:colPts(S.nodes[nid],gm,lado+WLW).map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"#7c86a6",stroke:INK,"stroke-width":1.2});
+      wcol(S.nodes[nid],gm,"wcol");
     });
+  });
+  /* y las de las paredes de block: esquinas y cada 3 m */
+  if(!lado)return;
+  (list||S.walls).forEach(function(w){var gm=wallGeom(w);if(gm)va[[gm.A.x,gm.A.y,gm.B.x,gm.B.y]]=1});
+  colBlock().forEach(function(c){
+    if(!va[[c.g.A.x,c.g.A.y,c.g.B.x,c.g.B.y]])return;
+    for(var nid in puestas)if(Math.hypot(S.nodes[nid].x-c.x,S.nodes[nid].y-c.y)<8)return;
+    wcol(c,c.g,"wcol wcolb");
   });
 }
 /* las cuatro esquinas de la columna del punto n, derecha con la pared g */
@@ -3040,6 +3049,50 @@ function colNodos(){
     if(b&&(a||sin[w.b]))C[w.b]=1;
   });
   return C;
+}
+/* las columnas de las paredes de block: en cada esquina o punta y, en medio, cada 3 m o menos. Es la misma lista que dibuja el
+   plano y que cuenta la cotización de albañilería. Si en medio cae una puerta o ventana, la columna se corre a su orilla.
+   Devuelve [{x, y, g}] en unidades del dibujo; g es la pared que le da la dirección. */
+function colBlock(){
+  var R=[],lado=colLado()||Math.max(.15*S.ppm,wallT()),h=lado/2,cols=colNodos(),sin=colCm()>0?winSinPoste():{},vistas={},tiras=[];
+  function libre(x,y,d){return R.every(function(c){return Math.hypot(c.x-x,c.y-y)>=d})}
+  function esquina(nid,g){
+    var n=S.nodes[nid];
+    if(n&&!(sin[nid]&&!cols[nid])&&libre(n.x,n.y,8))R.push({x:n.x,y:n.y,g:g});
+  }
+  S.walls.forEach(function(w){
+    if(vistas[w.id]||obraMat(w)!=="block"||!wallGeom(w))return;
+    if(!w.cv){vistas[w.id]=1;tiras.push([w]);return}
+    /* una pared curva son muchos tramos cortos: se mide entera, de punta a punta */
+    var q=S.walls.filter(function(x){return x.cv&&x.cv.g===w.cv.g&&obraMat(x)==="block"&&wallGeom(x)}),t=[],nid=w.cv.a,i;
+    q.forEach(function(x){vistas[x.id]=1});
+    while(q.length){
+      for(i=0;i<q.length&&q[i].a!==nid&&q[i].b!==nid;i++);
+      if(i===q.length)i=0;
+      var s=q.splice(i,1)[0];nid=s.a===nid?s.b:s.a;t.push(s);
+    }
+    tiras.push(t);
+  });
+  tiras.forEach(function(t){
+    var w=t[0],u=t[t.length-1];
+    if(!w.cv){esquina(w.a,wallGeom(w));esquina(w.b,wallGeom(w));return}
+    esquina(w.cv.a,wallGeom(w));esquina(w.cv.b,wallGeom(u));
+  });
+  tiras.forEach(function(t){
+    var T=t.reduce(function(a,w){return a+wallGeom(w).L},0),n=Math.ceil(T/S.ppm/3-1e-9),k;
+    for(k=1;k<n;k++){
+      var d=T*k/n,i=0,g=wallGeom(t[0]),nid=t[0].cv?t[0].cv.a:t[0].a;
+      while(i<t.length-1&&d>g.L){d-=g.L;nid=t[i].a===nid?t[i].b:t[i].a;i++;g=wallGeom(t[i])}
+      if(t[i].a!==nid)d=g.L-d;
+      var ab=S.wins.filter(function(v){return v.w===t[i].id}).map(function(v){return[v.off-h,v.off+v.len+h]}),cabe=function(s){return ab.every(function(o){return s<=o[0]+.01||s>=o[1]-.01})};
+      var op=[d];ab.forEach(function(o){op.push(o[0],o[1])});
+      op=op.filter(function(s){return s===d?cabe(s):s>=0&&s<=g.L&&cabe(s)}).sort(function(a,b){return Math.abs(a-d)-Math.abs(b-d)});
+      if(!op.length)continue;
+      var x=g.A.x+g.ux*op[0],y=g.A.y+g.uy*op[0];
+      if(libre(x,y,lado))R.push({x:x,y:y,g:g});
+    }
+  });
+  return R;
 }
 function winSinPoste(){
   var N={},ok={};
@@ -44258,13 +44311,12 @@ function coDatos(){
 function coNivel(D,v,ix,nn){
   var suf=nn>1?" · "+v.n:"",hid=v.id||"",def=(S.par&&S.par.ht>0)?S.par.ht:2.6,L=ambList(),B=obraBlockCasa();
   D.blk+=B.m2;D.ys+=B.yeso;D.postes+=B.postes;D.canal+=B.canal;
-  var nodos={},lb=0,extra=0;
+  var lb=0;
   S.walls.forEach(function(w){
     var g=wallGeom(w);if(!g||obraMat(w)!=="block")return;
-    var l=g.L/S.ppm;lb+=l;extra+=Math.max(0,Math.ceil(l/3-1e-9)-1);
-    [g.A,g.B].forEach(function(p){nodos[Math.round(p.x/8)+","+Math.round(p.y/8)]=1});
+    lb+=g.L/S.ppm;
   });
-  D.lblk+=lb;D.colM+=(Object.keys(nodos).length+extra)*def;if(ix===0)D.lbase=lb;
+  D.lblk+=lb;D.colM+=colBlock().length*def;if(ix===0)D.lbase=lb;
   /* repello, cernido, alisado y azulejo según el acabado de cada cara; lo que no se pinta se descuenta de la pintura */
   var AC=acabSuma(acabParedes());D.rep+=AC.rep;D.cer+=AC.cer;D.ali+=AC.ali;D.azu+=AC.azu;D.pintI-=AC.quitaIn;D.pintE-=AC.quitaOut;
   var ex={};L.forEach(function(z){if(z.r.ex)ex[z.r.id]=1});
