@@ -51,7 +51,7 @@ function measData(){
     var desde=wd.flip?s.L-(s.off+s.len):s.off;
     var x1=X(s.x1),y1=Y(s.y1),x2=X(s.x2),y2=Y(s.y2);
     var wq={id:v.id,lab:vl[v.id],wall:wd.lab,desde:desde/ppm,ancho:s.len/ppm,resto:(s.L-desde-s.len)/ppm,x1:x1,y1:y1,x2:x2,y2:y2,cx:(x1+x2)/2,cy:(y1+y2)/2,
-      k:winKind(v),al:winAl(v),an:winAn(v)};
+      k:winKind(v),al:winAl(v),an:winAn(v),ar:winArco(v)};
     if(wq.k==="d"){var dl=doorLeaf(v,s);wq.hx=X(dl.Hx);wq.hy=Y(dl.Hy);wq.ox=X(dl.Ox);wq.oy=Y(dl.Oy);wq.ex=X(dl.Ex);wq.ey=Y(dl.Ey)}
     D.wins.push(wq);
   });
@@ -98,7 +98,7 @@ function measSections(D,flat){
     rows:D.walls.map(function(w){return flat?[w.lab,mf(w.x1),mf(w.y1),mf(w.x2),mf(w.y2),mf(w.L)]:[w.lab,mpt(w.x1,w.y1),mpt(w.x2,w.y2),mf(w.L)]})});
   sec.push({k:"wins",title:"Ventanas y puertas ("+D.wins.length+")",
     head:["Pieza","Tipo","Pared","Desde","Ancho","Alto","Antep.","Resto"],al:"lllrrrrr",
-    rows:D.wins.map(function(v){return[v.lab,winKindName({k:v.k}),v.wall,mf(v.desde),mf(v.ancho),mf(v.al),winHasSill(v.k)?mf(v.an):"—",mf(v.resto)]})});
+    rows:D.wins.map(function(v){return[v.lab,winKindName({k:v.k})+(v.ar?", "+arcoNombre(v.ar):""),v.wall,mf(v.desde),mf(v.ancho),mf(v.al),winHasSill(v.k)?mf(v.an):"—",mf(v.resto)]})});
   var rsec=rmSection(flat);if(rsec)sec.push(rsec);
   terrSecs(D,flat).forEach(function(q){sec.push(q)});
   var osec=obSection(D);if(osec)sec.push(osec);

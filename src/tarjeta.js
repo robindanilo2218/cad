@@ -23,6 +23,7 @@ function tjPage(c){
   var t=(c.textContent||"").replace(/\s+/g," ").trim(),cl=" "+(c.className||"")+" ",tn=c.tagName;
   if(cl.indexOf(" adjw ")>=0)return"v";
   if(cl.indexOf(" matseg ")>=0||cl.indexOf(" matg ")>=0)return"p";      // de qué es la pared y su grueso
+  if(cl.indexOf(" cvw ")>=0)return"m";                                   // curvar la pared va con sus medidas
   if(cl.indexOf(" tabfit ")>=0)return"k";
   if(cl.indexOf(" tsz ")>=0)return"m";
   if(cl.indexOf(" dcols ")>=0)return"c";

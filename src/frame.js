@@ -43,7 +43,7 @@ function frDatos(wid){
   for(i=0;i<=40;i++){var h=D.H(L*i/40);D.Hmax=Math.max(D.Hmax,h);D.Hmin=Math.min(D.Hmin,h)}
   sc.ops.forEach(function(o){
     var x0=clamp(o.x0-a,0,L),x1=clamp(o.x1-a,0,L);
-    if(x1-x0>.02)D.ops.push({x0:x0,x1:x1,z0:o.an,z1:Math.min(o.an+o.al,D.H((x0+x1)/2)),kd:o.kd,door:o.door,lab:o.lab});
+    if(x1-x0>.02)D.ops.push({x0:x0,x1:x1,z0:o.an,z1:Math.min(o.an+o.al,D.H((x0+x1)/2)),kd:o.kd,door:o.door,lab:o.lab,v:o.v});
   });
   D.ops.sort(function(p,q){return p.x0-q.x0});
   return D;

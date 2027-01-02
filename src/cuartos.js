@@ -236,7 +236,7 @@ function rmInfos(){
       ops.forEach(function(op){
         var q=distSeg(op.mx,op.my,c1[0],c1[1],c2[0],c2[1]);
         if(q.d>3.5)return;
-        var al=winAl(op.v),an=winAn(op.v),hx=roof?rmRoofH(r,bb,op.mx,op.my):ht,top=Math.min(an+al,hx),hh=Math.max(0,top-Math.min(an,hx)),a=op.w*hh;
+        var al=winAl(op.v),an=winAn(op.v),hx=roof?rmRoofH(r,bb,op.mx,op.my):ht,top=Math.min(an+al,hx),hh=Math.max(0,top-Math.min(an,hx)),a=op.w*hh*winLleno(op.v);
         fc.items.push({id:op.v.id,lab:op.lab,k:winKind(op.v),w:op.w,h:hh,area:a});fc.open+=a;
       });
       fc.net=Math.max(0,fc.gross-fc.open);

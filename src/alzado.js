@@ -739,22 +739,34 @@ function alzDraw2(sv,W,Hh,sc){
   sc.ops.forEach(function(op){
     var b=alzOpBox(sc,op,X,Z),x0=b.x0,x1=b.x1,ya=b.ya,yb=b.yb,w=b.w,h=b.h,isSel=sel&&sel.k==="win"&&sel.id===op.id;
     gi=el(g,"g",{"data-pk":"win","data-id":op.id,style:"cursor:grab"});
+    var ar=winArco(op.v),zt=Math.min(op.an+op.al,alzHAt(sc,(op.x0+op.x1)/2)),fa=ar?arcoFlecha(ar,op.x1-op.x0,zt-op.an,op.v.fl):0,ys=fa?Z(zt-fa):yb;
+    /* el contorno: recto o con arco (alzHueco dibuja uno u otro) */
+    var alzHueco=function(fill,stroke,sw,ex){
+      if(!fa){alzRect(gi,x0,yb,w,h,fill,stroke,sw,ex);return}
+      var pts=arcoPts(ar,op.x1-op.x0,op.an,zt,op.v.fl,null,24).map(function(p){return[x0+p[0]*w,Z(p[1])]});
+      var at={points:pts.map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:fill,stroke:stroke,"stroke-width":sw,"stroke-linejoin":"round","data-arco":ar},k_;
+      for(k_ in ex||{})at[k_]=ex[k_];el(gi,"polygon",at);
+    };
     if(op.kd==="h"){
-      alzRect(gi,x0,yb,w,h,"#fffefb","#7a8399",1.6,{"stroke-dasharray":"5 4"});
+      alzHueco("#fffefb","#7a8399",1.6,{"stroke-dasharray":"5 4"});
     }else if(op.kd==="b"){
       alzRect(gi,x0,yb,w,h,"#fffefb","#7a8399",1.4,{"stroke-dasharray":"5 4"});
       alzRect(gi,x0-2,ya,w+4,Math.max(4,.06*k),"#d9c7a3","#8a6d3b",1.2);            // la losa de la barra
     }else if(op.door){
-      alzRect(gi,x0,yb,w,h,ALZ_C.door,ALZ_C.doorS,1.8);
-      if(op.kd==="c"){alzRect(gi,x0+w*.5,yb+3,w*.5-3,h-3,"#f1dfba",ALZ_C.doorS,1.2);alzLn(gi,x0+w*.2,yb+h*.5,x0+w*.42,yb+h*.5,ALZ_C.doorS,1.6)}
-      else{alzRect(gi,x0+w*.12,yb+h*.1,w*.76,h*.34,"none",ALZ_C.doorS,1);alzRect(gi,x0+w*.12,yb+h*.54,w*.76,h*.36,"none",ALZ_C.doorS,1);
-        el(gi,"circle",{cx:f1(x1-Math.min(12,w*.12)),cy:f1(yb+h*.52),r:3.2,fill:ALZ_C.doorS})}
+      alzHueco(ALZ_C.door,ALZ_C.doorS,1.8);
+      var hr=ya-ys,yp=ys;      // la parte recta de la hoja
+      if(fa)alzLn(gi,x0,ys,x1,ys,ALZ_C.doorS,1.2);
+      if(op.kd==="c"){alzRect(gi,x0+w*.5,yp+3,w*.5-3,hr-3,"#f1dfba",ALZ_C.doorS,1.2);alzLn(gi,x0+w*.2,yp+hr*.5,x0+w*.42,yp+hr*.5,ALZ_C.doorS,1.6)}
+      else{alzRect(gi,x0+w*.12,yp+hr*.1,w*.76,hr*.34,"none",ALZ_C.doorS,1);alzRect(gi,x0+w*.12,yp+hr*.54,w*.76,hr*.36,"none",ALZ_C.doorS,1);
+        el(gi,"circle",{cx:f1(x1-Math.min(12,w*.12)),cy:f1(yp+hr*.52),r:3.2,fill:ALZ_C.doorS})}
     }else{
-      alzRect(gi,x0,yb,w,h,op.kd==="m"?"#e4e8ee":ALZ_C.glass,op.kd==="m"?"#4d586b":ALZ_C.glassS,2);
+      alzHueco(op.kd==="m"?"#e4e8ee":ALZ_C.glass,op.kd==="m"?"#4d586b":ALZ_C.glassS,2);
+      var hr2=ya-ys;
+      if(fa)alzLn(gi,x0,ys,x1,ys,ALZ_C.glassS,1.4);      // el travesaño donde arranca el arco
       if(op.kd==="v"&&w>34)alzLn(gi,(x0+x1)/2,yb,(x0+x1)/2,ya,ALZ_C.glassS,1.4);
-      if(op.kd==="l")for(var yy=yb+Math.max(6,.1*k);yy<ya-2;yy+=Math.max(6,.1*k)){alzLn(gi,x0+1.5,yy,x1-1.5,yy,ALZ_C.glassS,1.6);alzLn(gi,x0+1.5,yy+2.2,x1-1.5,yy+2.2,"#fff",1.2)}
-      else if(op.kd==="m")alzRayas(gi,x0,yb,w,h,Math.max(7,.1*k),"#66738a");
-      else alzLn(gi,x0+w*.14,ya-h*.2,x0+w*.3,ya-h*.6,"#fff",2);
+      if(op.kd==="l")for(var yy=ys+Math.max(6,.1*k);yy<ya-2;yy+=Math.max(6,.1*k)){alzLn(gi,x0+1.5,yy,x1-1.5,yy,ALZ_C.glassS,1.6);alzLn(gi,x0+1.5,yy+2.2,x1-1.5,yy+2.2,"#fff",1.2)}
+      else if(op.kd==="m")alzRayas(gi,x0,ys,w,hr2,Math.max(7,.1*k),"#66738a");
+      else alzLn(gi,x0+w*.14,ya-hr2*.2,x0+w*.3,ya-hr2*.6,"#fff",2);
       alzRect(gi,x0-3,ya,w+6,Math.max(3,.03*k),"#d9d3c3",ALZ_C.wallS,1);
     }
     if(isSel)alzRect(gi,x0-3,yb-3,w+6,h+6,"none",ALZ_C.sel,2.4,{rx:3});

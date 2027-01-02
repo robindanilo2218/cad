@@ -53,7 +53,10 @@ function bqItems(){
   a("Casa completa: pisos, fachadas y cortes","vista de la casa entera niveles pisos fachada corte seccion techo 3d",function(){casaIr("pisos")});
   a("Ambientes: planta, 3D y paredes","ambiente cuarto isometrico 3d vista pared muebles profundidad",function(){ambOpen()});
   a("Frame de tabla yeso: estructura, láminas y cortes","frame estructura postes canales drywall tablayeso gypsum lamina plancha divisiones material de la pared grueso espesor",function(){frOpen()});
+  a("Frame de madera: lista de corte, clavos y materiales","pared de madera frame parales soleras cabezal dintel osb clavos tornillos americano canadiense platform framing carpinteria",function(){madOpen()});
   a("Piso, cielo falso, tabla yeso y block","ceramica baldosa porcelanato azulejo cielo raso tablayeso gypsum bloque cantidad",function(){ambOpen(null,"piso")});
+  a("Pared curva (ventanal tipo americano, torreón o esquina redonda)","curva curvada redonda arco ventanal bay window torre americana",function(){var c=selObj();if(c&&sel&&sel.kind==="wall"&&!c.cv){var g=wallGeom(c);curvaHaz(c.id,Math.min(.6,g.L/S.ppm/5)*curvaAfuera(c),8,"Pared curva: cambia cuánto sale o los tramos en su ficha")}else if(c&&sel&&sel.kind==="wall")toast("En la ficha cambias cuánto sale, los tramos o la vuelves recta");else toast("Toca una pared y en su ficha usa «Curvar pared»")});
+  a("Arco en una ventana, puerta o hueco","ventana con arco hueco puerta medio punto rebajado eliptico curvo",function(){var c=selObj();if(c&&sel&&sel.kind==="win")toast("En la ficha, elige «Forma de arriba»");else toast("Toca la ventana, puerta o hueco y en su ficha elige «Forma de arriba»")});
   a("Enderezar y alinear las paredes","chuecas torcidas inclinadas desalineadas rectas derechas nivelar cuadrar",function(){endBoton()});
   a("Armar un loft o Airbnb","loft airbnb renta alquiler monoambiente apartamento apartaestudio",function(){if(!LS.txt.trim())LS.txt=lsModelo(1);if(!sdOpen)SDG.stack=[];lsOpen()});
   a("Armar un ambiente tocando puertas y ventanas","cuarto rapido contiguo pegado baño dormitorio cocina sala",function(){armOpen()});
@@ -116,6 +119,7 @@ function bqBuscar(q,items){
     var n=bqNorm(it.n),k=bqNorm(it.k),s=0,j,t;
     for(j=0;j<w.length;j++){t=bqPalabra(w[j],n,k);if(t===9)return;s+=t}
     s+=it.g==="Mueble"?1.5:it.g==="Tubería"?.5:0;          // entre iguales, primero las ventanas y las herramientas (muebles hay muchísimos)
+    if(n===w.join(" "))s-=1;                                // lo que se llama justo así va primero («pared» es la herramienta, no «Pared curva»)
     res.push({it:it,s:s,i:i});
   });
   res.sort(function(a,b){return a.s-b.s||a.i-b.i});

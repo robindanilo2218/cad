@@ -155,7 +155,8 @@ function ensureShape(st){
   for(k in st.nodes){n=st.nodes[k];if(!n||!okN(n.x)||!okN(n.y))delete st.nodes[k]}
   st.walls=st.walls.filter(function(w){return w&&okId(w.id)&&st.nodes[w.a]&&st.nodes[w.b]&&w.a!==w.b});
   st.walls.forEach(function(w){                                      // mat: de qué es la pared (lo normal, block); mv: qué muebles salen en su vista
-    if(w.mat!=="yeso"&&w.mat!=="no")delete w.mat;
+    if(w.mat!=="yeso"&&w.mat!=="no"&&w.mat!=="madera")delete w.mat;
+    if(w.mx!==0&&w.mx!==1&&w.mx!==2)delete w.mx;               // pared de madera: exterior, de carga o liviana
     if(w.cu!==undefined&&!okId(w.cu))delete w.cu;       // qué cuarto cuenta una pared compartida
     if(w.mv&&(typeof w.mv!=="object"||Array.isArray(w.mv)))delete w.mv;
   });
@@ -522,10 +523,12 @@ function splitWall(w,nodeId){
   var w2={id:newId("w"),a:nodeId,b:w.b};
   if(w.g)w2.g=w.g;
   if(w.mat)w2.mat=w.mat;
+  if(w.mx!=null)w2.mx=w.mx;
   if(w.cu)w2.cu=w.cu;
   if(w.lk)w2.lk=1;
   if(w.ly)w2.ly=w.ly;
   if(w.mv)w2.mv=JSON.parse(JSON.stringify(w.mv));
+  if(w.cv)w2.cv=w.cv;
   w.b=nodeId;S.walls.push(w2);
   S.wins.forEach(function(v){
     if(v.w!==w.id)return;

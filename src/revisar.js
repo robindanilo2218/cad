@@ -365,6 +365,15 @@ function rvHoja(add,G,refs){
       }});
   });
 
+  /* puertas y huecos con arco: que los lados no queden tan bajos que se tope la cabeza */
+  S.wins.forEach(function(v){
+    if(!winIsDoor(v)||!winArco(v))return;var z=winArranque(v),sp=winSpan(v);if(!sp||z>=1.8-.005)return;
+    add({c:"pared",id:v.id,sev:1,x:(sp.x1+sp.x2)/2,y:(sp.y1+sp.y2)/2,t:winKindName(v)+" con arco: los lados arrancan a "+lenTextM(z),w:"Por debajo de 1.80 m se topa la cabeza en los lados. Sube el alto o usa un arco rebajado.",fix:function(){
+      var H=(S.par&&S.par.ht>0)?S.par.ht:2.6;winSetAl(v,Math.min(H-.05,1.9+winFlecha(v)));
+      if(winArranque(v)<1.8){v.ar="reb";delete v.fl;winSetAl(v,Math.min(H-.05,Math.max(winAl(v),2.2)))}
+    }});
+  });
+
   /* puertas que dan afuera: luz del lado de afuera (210.70 A 2 b) */
   S.wins.forEach(function(v){
     var k=winKind(v);if(k!=="d"&&k!=="c")return;

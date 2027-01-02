@@ -35,12 +35,12 @@ function drawWalls(g,list){
     }
     el(cg,"line",{x1:x1,y1:y1,x2:x2,y2:y2});
   });
-  /* las de tabla yeso se marcan por dentro con una raya cortada */
+  /* las de tabla yeso se marcan por dentro con una raya cortada; las de madera, con una punteada café */
   (list||S.walls).forEach(function(w){
-    var gm=obraMat(w)==="yeso"&&wallGeom(w);if(!gm)return;
+    var mt=obraMat(w),gm=(mt==="yeso"||mt==="madera")&&wallGeom(w);if(!gm)return;
     var tapa=S.wins.filter(function(v){return v.w===w.id}).map(function(v){var s=winSpan(v);return s?[s.off,s.off+s.len]:[0,0]});
     frQuita([[0,gm.L]],tapa).forEach(function(q){
-      if(q[1]-q[0]>4)el(g,"line",{class:"wyeso",x1:f1(gm.A.x+gm.ux*q[0]),y1:f1(gm.A.y+gm.uy*q[0]),x2:f1(gm.A.x+gm.ux*q[1]),y2:f1(gm.A.y+gm.uy*q[1]),stroke:"#b4531a","stroke-width":1,"stroke-dasharray":"6 4","stroke-opacity":.75});
+      if(q[1]-q[0]>4)el(g,"line",{class:mt==="yeso"?"wyeso":"wmad",x1:f1(gm.A.x+gm.ux*q[0]),y1:f1(gm.A.y+gm.uy*q[0]),x2:f1(gm.A.x+gm.ux*q[1]),y2:f1(gm.A.y+gm.uy*q[1]),stroke:mt==="yeso"?"#b4531a":"#8b5a2b","stroke-width":mt==="yeso"?1:2.6,"stroke-dasharray":mt==="yeso"?"6 4":"2 3","stroke-opacity":.75});
     });
   });
   /* las columnas de las esquinas abiertas, rellenas como en los planos */

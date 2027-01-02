@@ -178,7 +178,12 @@ function ambIso(sv,inf,rot){
     alzPoly(g,[Q(w.a,H),Q(w.b,H),Q(w.ob,H),Q(w.oa,H)],"#bdb6a6","#77808f",1);
     w.ops.forEach(function(o){
       var v=o.v,k=winKind(v),door=winIsDoor(v),an=door?0:Math.min(winAn(v),H),top=Math.min(an+winAl(v),H),a=on(w,o.s.x1,o.s.y1),b=on(w,o.s.x2,o.s.y2);
-      quad(g,a,b,an,top,k==="h"||k==="b"?"#cfc8b8":(door&&k!=="c"?ALZ_C.door:k==="m"?"#dfe4ea":ALZ_C.glass),door&&k!=="c"?ALZ_C.doorS:k==="m"?"#4d586b":ALZ_C.glassS);
+      var fll=k==="h"||k==="b"?"#cfc8b8":(door&&k!=="c"?ALZ_C.door:k==="m"?"#dfe4ea":ALZ_C.glass),stk=door&&k!=="c"?ALZ_C.doorS:k==="m"?"#4d586b":ALZ_C.glassS;
+      if(winArco(v)){
+        var pz=arcoPts(winArco(v),v.len/ppm,an,an+winAl(v),v.fl,H,20).map(function(p){var q=Q([a[0]+(b[0]-a[0])*p[0],a[1]+(b[1]-a[1])*p[0]],p[1]);return f1(q[0])+","+f1(q[1])});
+        el(g,"polygon",{points:pz.join(" "),fill:fll,stroke:stk,"stroke-width":1,"stroke-linejoin":"round","data-arco":winArco(v)});
+        top=Math.min(an+winAl(v)-winFlecha(v),H);
+      }else quad(g,a,b,an,top,fll,stk);
       if(k==="l"||k==="m")alzRejas3(g,function(u,z){return Q([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],an+(top-an)*z)},Math.hypot(b[0]-a[0],b[1]-a[1])/ppm,top-an,k);
       else if(k==="b"){
         /* la losa de la barra, de un lado al otro de la media pared y lo que vuela */
@@ -261,7 +266,12 @@ function ambIso(sv,inf,rot){
     alzPoly(g,f.map(function(q){return P(q[0],q[1],s.z2)}),s.k==="muro"?"#bdb6a6":dzvShade(col,1.15),"#4f5f93",.8,ex);
   });
   /* las hojas de las puertas abiertas y las paredes de adelante, bajitas */
-  walls.forEach(function(w){w.ops.forEach(function(o){if(o.leaf)quad(g,[o.leaf.Hx,o.leaf.Hy],[o.leaf.Ex,o.leaf.Ey],0,Math.min(winAl(o.v),H),ALZ_C.door,ALZ_C.doorS,{"fill-opacity":.45})})});
+  walls.forEach(function(w){w.ops.forEach(function(o){
+    if(!o.leaf)return;
+    if(!winArco(o.v)){quad(g,[o.leaf.Hx,o.leaf.Hy],[o.leaf.Ex,o.leaf.Ey],0,Math.min(winAl(o.v),H),ALZ_C.door,ALZ_C.doorS,{"fill-opacity":.45});return}
+    var a=[o.leaf.Hx,o.leaf.Hy],b=[o.leaf.Ex,o.leaf.Ey],pts=arcoPts(winArco(o.v),o.v.len/ppm,0,winAl(o.v),o.v.fl,H,20).map(function(p){var q=Q([a[0]+(b[0]-a[0])*p[0],a[1]+(b[1]-a[1])*p[0]],p[1]);return f1(q[0])+","+f1(q[1])});
+    el(g,"polygon",{points:pts.join(" "),fill:ALZ_C.door,stroke:ALZ_C.doorS,"stroke-width":1,"fill-opacity":.45,"stroke-linejoin":"round","data-arco":winArco(o.v)});
+  })});
   walls.forEach(function(w){
     if(!w.front)return;
     var ex=w.b[0]-w.a[0],ey=w.b[1]-w.a[1],l=Math.hypot(ex,ey)||1;ex/=l;ey/=l;

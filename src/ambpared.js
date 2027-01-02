@@ -59,10 +59,10 @@ function ambCarasMuro(inf){
 }
 
 /* ---------- «+ Pared interna» ---------- */
-var AMB_PARED=[["block","Pared de block"],["yeso","Tabla yeso"],["dmedia","Media altura"],["dcelosia","Celosía"],["dlistones","Listones"],["dvidrio","Vidrio"],["biombo","Biombo"],["dcortina","Cortina"],["dlibrero","Librero"],["barra","Barra"],["arco","Arco"]];
+var AMB_PARED=[["block","Pared de block"],["yeso","Tabla yeso"],["madera","Pared de madera"],["dmedia","Media altura"],["dcelosia","Celosía"],["dlistones","Listones"],["dvidrio","Vidrio"],["biombo","Biombo"],["dcortina","Cortina"],["dlibrero","Librero"],["barra","Barra"],["arco","Arco"]];
 var AMB_NOMBRES=["Sala","Comedor","Cocina","Dormitorio","Baño","Estudio","Pasillo","Lavandería","Bodega","Cochera","Terraza","Patio"];
 var AMB_ABRE={d:.9,h:1,c:1.2,v:1.2};                 // ancho de siempre de cada abertura, en metros
-function ambEsPared(t){return t==="block"||t==="yeso"}
+function ambEsPared(t){return t==="block"||t==="yeso"||t==="madera"}
 function ambGrueso(t){return ambEsPared(t)?cotaHalf()*2/S.ppm:obT(t).h}
 function ambNombreLibre(n,menos){
   var usados=rooms().filter(function(r){return r.id!==menos}).map(function(r){return mpNorm(r.n||"")}),k=n,i=2;
@@ -104,7 +104,7 @@ function ambParedSheet(inf,paint){
     });
     var L=M.len*100,A=C.todo?[[0,L]]:[C.desde==="a"?[0,L]:[along()*100-L,along()*100]],g0=M.ini*100,g1=(M.ini+M.an)*100;
     if(M.ab)A=[[0,g0],[g1,along()*100]];
-    A.forEach(function(s){if(s[1]-s[0]>1)caja(p,p+t,s[0],s[1],{fill:C.t==="block"?"#2b3a8c":(C.t==="yeso"?"#8b93a7":"#b7791f"),"fill-opacity":par?1:.85,"data-muro":1})});
+    A.forEach(function(s){if(s[1]-s[0]>1)caja(p,p+t,s[0],s[1],{fill:C.t==="block"?"#2b3a8c":(C.t==="yeso"?"#8b93a7":C.t==="madera"?"#a0703c":"#b7791f"),"fill-opacity":par?1:.85,"data-muro":1})});
     var mid=p+t/2,tramo=function(c0,a0,c1,a1,at){var o={x1:f1(v?c0:a0),y1:f1(v?a0:c0),x2:f1(v?c1:a1),y2:f1(v?a1:c1)},q;for(q in at)o[q]=at[q];el(sv,"line",o)};
     if(M.ab==="d")tramo(mid,g0,mid+(C.zb==="p"&&C.za!=="p"?1:-1)*(g1-g0),g0,{stroke:"#b7791f","stroke-width":6});
     if(M.ab==="c"){tramo(mid-4,g0,mid-4,(g0+g1)/2+8,{stroke:"#3b6fd0","stroke-width":5});tramo(mid+4,(g0+g1)/2-8,mid+4,g1,{stroke:"#3b6fd0","stroke-width":5})}
@@ -142,7 +142,7 @@ function ambParedSheet(inf,paint){
       }
     }
     if(par&&C.todo){body.appendChild(lado("a",v?"A la izquierda":"Arriba"));body.appendChild(lado("b",v?"A la derecha":"Abajo"))}
-    else if(!par)body.appendChild(h("p",{class:"fine",text:"Un divisor separa a la vista y el ambiente sigue siendo uno. Para que queden dos, cada uno con su área, usa pared de block o tabla yeso."}));
+    else if(!par)body.appendChild(h("p",{class:"fine",text:"Un divisor separa a la vista y el ambiente sigue siendo uno. Para que queden dos, cada uno con su área, usa pared de block, tabla yeso o madera."}));
     else body.appendChild(h("p",{class:"fine",text:"Si no llega al otro lado, el ambiente sigue siendo uno."}));
     previa();
   }
@@ -176,7 +176,7 @@ function ambParedPoner(inf,R,C,M,paint){
     Object.keys(S.nodes).some(function(k){var q=S.nodes[k],x=v?q.x:q.y,y=v?q.y:q.x;if(Math.abs(x-cx)<9&&(Math.abs(y-s0)<9||Math.abs(y-s1)<9)){cx=x;return true}return false});
     var A=v?[cx,r1(s0)]:[r1(s0),cx],B=v?[cx,r1(s1)]:[r1(s1),cx],wid=addWall(A[0],A[1],B[0],B[1]),w=wid&&wallOf(wid);
     if(!w){toast("Ahí no se pudo poner la pared");return}
-    if(C.t==="yeso")w.mat="yeso";else delete w.mat;
+    if(C.t==="yeso"||C.t==="madera")w.mat=C.t;else delete w.mat;
     if(M.ab){
       var g=wallGeom(w),u=v?g.uy:g.ux,A0=v?g.A.y:g.A.x,o0=a0+M.ini*ppm,o1=o0+M.an*ppm,
           win={id:newId("v"),w:wid,off:r1(Math.min((o0-A0)*u,(o1-A0)*u)),len:r1(M.an*ppm)};

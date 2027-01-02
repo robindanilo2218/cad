@@ -28,8 +28,61 @@ function winExtra(v){
   if(v.hg===1)o.hg=1;
   if(typeof v.ov==="number")o.ov=v.ov;
   if(v.nc===1)o.nc=1;
+  if(v.ar)o.ar=v.ar;
+  if(typeof v.fl==="number")o.fl=v.fl;
+  if(typeof v.al0==="number")o.al0=v.al0;
   return o;
 }
+/* ---------- arcos: el borde de arriba de una ventana, puerta o hueco ----------
+   ar: "mp" medio punto · "eli" elíptico · "reb" rebajado (sin él, recto). fl: cuánto sube el arco (m; el medio punto siempre
+   sube la mitad del ancho). «Alto» sigue siendo hasta la punta del arco; los lados arrancan en alto − flecha. */
+var WIN_ARCOS=[["","Recto"],["mp","Arco de medio punto"],["eli","Arco elíptico"],["reb","Arco rebajado"]];
+function winArco(v){var a=v&&v.ar;return a==="mp"||a==="eli"||a==="reb"?a:""}
+function arcoNombre(a){return a==="mp"?"arco de medio punto":a==="eli"?"arco elíptico":a==="reb"?"arco rebajado":""}
+function arcoFlecha(tipo,w,al,fl){
+  if(!tipo)return 0;
+  var f=tipo==="mp"?w/2:(typeof fl==="number"?fl:w/(tipo==="eli"?4:6));
+  return Math.max(0,Math.min(f,w/2,al-.05));
+}
+function winFlecha(v){var w=v.len/S.ppm;return arcoFlecha(winArco(v),w,winAl(v),v.fl)}
+/* alto del borde de arriba (desde el piso del hueco) en la posición t (0..1) del ancho */
+function arcoZ(tipo,w,al,f,t){
+  if(!tipo||f<=0)return al;
+  var x=(Math.max(0,Math.min(1,t))-.5)*w;
+  if(tipo==="eli")return al-f+f*Math.sqrt(Math.max(0,1-4*x*x/(w*w)));
+  var R=(w*w/4+f*f)/(2*f);
+  return al-R+Math.sqrt(Math.max(0,R*R-x*x));
+}
+/* el contorno del hueco como puntos [t, z]: t a lo ancho (0..1), z en metros desde el piso (recortado a H) */
+function arcoPts(tipo,w,z0,z1,fl,H,n){
+  var al=z1-z0,f=arcoFlecha(tipo,w,al,fl),out=[[0,z0],[1,z0]],i,t;
+  if(!f)out.push([1,z1],[0,z1]);
+  else for(n=n||16,i=0;i<=n;i++){t=1-i/n;out.push([t,z0+arcoZ(tipo,w,al,f,t)])}
+  if(H!=null)out.forEach(function(p){p[1]=Math.min(p[1],H)});
+  return out;
+}
+/* cuánta superficie (m²) le quita a la pared */
+function arcoArea(tipo,w,al,fl){
+  var f=arcoFlecha(tipo,w,al,fl);
+  if(!f)return w*al;
+  if(tipo==="eli")return w*(al-f)+Math.PI/4*w*f;
+  var R=(w*w/4+f*f)/(2*f);
+  return w*(al-f)+R*R*Math.asin(Math.min(1,w/(2*R)))-w/2*(R-f);
+}
+/* qué parte del rectángulo ancho × alto ocupa de verdad (1 si es recto) */
+function winLleno(v){var a=winArco(v),w=v.len/S.ppm,al=winAl(v);return a&&w>0?arcoArea(a,w,al,v.fl)/(w*al):1}
+/* poner o quitar el arco. Puertas y huecos suben hasta dar la punta (si cabe) para no quedar bajos en los lados */
+function winSetArco(v,tipo){
+  var old=winArco(v),H=(S.par&&S.par.ht>0)?S.par.ht:2.6;
+  if(!old&&tipo&&winIsDoor(v)){
+    var a=winAl(v),f=arcoFlecha(tipo,v.len/S.ppm,9,v.fl),b=Math.max(a,Math.min(H-.1,a+f));
+    if(b>a+.005){v.al0=a;winSetAl(v,b)}
+  }
+  if(old&&!tipo&&typeof v.al0==="number"){winSetAl(v,v.al0);delete v.al0}
+  if(tipo){v.ar=tipo;if(tipo==="mp")delete v.fl}else{delete v.ar;delete v.fl;delete v.al0}
+}
+/* qué avisar: a qué altura arrancan los lados */
+function winArranque(v){return Math.max(0,(winIsDoor(v)?0:winAn(v))+winAl(v)-winFlecha(v))}
 function winCopyExtra(from,to){var x=winExtra(from);for(var k in x)to[k]=x[k];return to}
 /* copia de una puerta o ventana: en la misma pared, en el primer hueco libre junto a la original
    (con 10 de aire si cabe; primero hacia donde crece la medida, si no hacia el otro lado) */
@@ -64,6 +117,9 @@ function winClean(v){
   if(k!=="d"){if(k!=="b")delete v.sd;delete v.hg}
   if(k==="b"&&typeof v.ov==="number"&&v.ov>=0&&v.ov<=1)v.ov=Math.round(v.ov*100)/100;else delete v.ov;
   if(k!=="h"||v.nc!==1)delete v.nc;        // nc=1: este hueco no lleva columnas en las esquinas
+  if(k==="b"||!winArco(v)){delete v.ar;delete v.fl;delete v.al0}
+  else{if(v.ar!=="mp"&&typeof v.fl==="number"&&v.fl>0&&v.fl<=3)v.fl=Math.round(v.fl*100)/100;else delete v.fl;
+    if(!(typeof v.al0==="number"&&v.al0>=.1&&v.al0<=6))delete v.al0}
 }
 function winSetKind(v,k){
   if(winFamilia(winKind(v))!==winFamilia(k)){delete v.al;delete v.an}
@@ -242,6 +298,19 @@ function winInsp(box,o){
   if(winHasSill(k)){
     var an=mkNum(lenNumM(winAn(o)),function(n){var c=selObj();if(!c)return;winSetAn(c,n);commit()},k==="b"?"Alto de la media pared, hasta la barra, en "+unName():"Altura del antepecho (del piso al borde de abajo del vidrio) en "+unName(),"len");
     box.appendChild(h("label",{class:"f"},[(k==="b"?"Alto de la barra (":"Antepecho (")+unAb()+")",an]));
+  }
+  if(k!=="b"){
+    var as=h("select",{"aria-label":"Forma de arriba",class:"tipo"});
+    WIN_ARCOS.forEach(function(q){var op=h("option",{value:q[0],text:q[0]?q[1]:"Arriba recto (sin arco)"});if(q[0]===winArco(o))op.selected=true;as.appendChild(op)});
+    as.addEventListener("change",function(){var c=selObj();if(c){winSetArco(c,as.value);commit()}});
+    box.appendChild(h("label",{class:"f"},["Forma de arriba",as]));
+    if(winArco(o)){
+      if(winArco(o)!=="mp"){
+        var fl=mkNum(lenNumM(winFlecha(o)),function(n){var c=selObj();if(!c)return;c.fl=Math.round(clamp(n,.05,c.len/S.ppm/2)*100)/100;commit()},"Cuánto sube el arco desde donde arrancan los lados, en "+unName(),"len");
+        box.appendChild(h("label",{class:"f"},["Flecha del arco ("+unAb()+")",fl]));
+      }
+      box.appendChild(h("p",{class:"fine arcoinfo",text:"Los lados arrancan a "+lenTextM(winArranque(o))+" del piso; la punta queda a "+lenTextM((winIsDoor(o)?0:winAn(o))+winAl(o))+"."}));
+    }
   }
   if(k==="b"){
     var ov=mkNum(lenNumM(winOv(o)),function(n){var c=selObj();if(!c)return;var m=Math.round(clamp(n,0,1)*100)/100;if(Math.abs(m-.3)<.005)delete c.ov;else c.ov=m;commit()},"Cuánto vuela la barra desde la pared, en "+unName(),"len");

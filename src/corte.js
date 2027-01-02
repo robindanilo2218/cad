@@ -7,6 +7,15 @@ var CASA_W=900,CASA_SOT=/s[oó]tano|subsuelo|basement/i;
 var CASA_C={tapa:"#5563c4",lado:"#dfe3f6",cara:"#f1f2fb",filo:"#2b3585",cuarto:"#eef1fb",fuera:"#e6f4e7",
   mue:["#fff6e2","#f3e4c2","#e6d2a6","#8a764a"],losa:"#9aa2b5",tierra:"#eadfcb",vidrio:"#8fd0f0",techo:"#efc9bd",techoL:"#d9a596",techoF:"#9b4a38"};
 
+/* alto del borde de arriba de un hueco con arco en la posición t (0..1) */
+function cArcoZ(o,t){var al=o.z1-o.z0,w=o.wd||o.s1-o.s0;return o.z0+arcoZ(o.ar,w,al,arcoFlecha(o.ar,w,al,o.fl),t)}
+/* el hueco con arco dibujado de frente; devuelve a qué altura arrancan los lados */
+function cArcoPoli(g,X,Y,a,b,za,o,al,col,tope){
+  var w=o.wd||o.s1-o.s0,pts=arcoPts(o.ar,w,za,za+al,o.fl,tope,20).map(function(p){return f1(X(a+(b-a)*p[0]))+","+f1(Y(p[1]))});
+  el(g,"polygon",{points:pts.join(" "),fill:col[0],stroke:col[1],"stroke-width":col[2],"stroke-linejoin":"round","data-arco":o.ar});
+  return za+al-arcoFlecha(o.ar,w,al,o.fl);
+}
+
 /* ---------- juntar los datos de cada nivel, en metros ---------- */
 function casaNivel(v){
   var k=1/S.ppm,gr=(S.par&&S.par.gr)||{},walls=[],ids={},stairs=[],vanos=[],objs=[];
@@ -17,7 +26,7 @@ function casaNivel(v){
   S.wins.forEach(function(q){
     var w=ids[q.w];if(!w)return;
     var s0=Math.max(0,q.off*k),s1=Math.min(w.L,(q.off+q.len)*k);
-    if(s1>s0)w.ab.push({s0:s0,s1:s1,z0:winAn(q),z1:winAn(q)+winAl(q),door:winIsDoor(q),k:winKind(q),sd:q.sd===-1?-1:1,ov:winOv(q)});
+    if(s1>s0)w.ab.push({s0:s0,s1:s1,z0:winAn(q),z1:winAn(q)+winAl(q),door:winIsDoor(q),k:winKind(q),sd:q.sd===-1?-1:1,ov:winOv(q),ar:winArco(q),fl:q.fl,wd:q.len*k});
   });
   var rooms=ambList().map(function(q){
     var r=q.r,pts=q.cor.map(function(p){return[p[0]*k,p[1]*k]});
@@ -233,7 +242,11 @@ function casaMuros(q,n,hc){
     ab.forEach(function(a){
       trozo(w,s,a.s0,0,hc,s===0?p0:0,0);
       trozo(w,a.s0,a.s1,0,a.z0,0,0);
-      trozo(w,a.s0,a.s1,a.z1,hc,0,0);
+      if(!a.ar)trozo(w,a.s0,a.s1,a.z1,hc,0,0);
+      else for(var j=0,N=10;j<N;j++){      // sobre un arco, la pared va en rebanadas que siguen la curva
+        var u0=j/N,u1=(j+1)/N,zz=cArcoZ(a,(u0+u1)/2);
+        trozo(w,a.s0+(a.s1-a.s0)*u0,a.s0+(a.s1-a.s0)*u1,Math.min(zz,hc),hc,0,0);
+      }
       if(!a.door)vid.push({w:w,a:a});
       s=a.s1;
     });
@@ -605,7 +618,9 @@ function casaCorteNivel(g,D,n,k,T,X,Y,sc,zTecho){
       if(tapado((lo+hi)/2,p.d))return;
       detras.push({d:p.d,f:function(){
         var za=n.z+o.z0,zb=n.z+Math.min(o.z1,n.ht);
-        casaRect(g,X(lo),Y(zb),(hi-lo)*sc,(zb-za)*sc,o.door||o.k==="b"?(o.k==="h"||o.k==="b"?"#f4f4f6":"#f7ecdf"):o.k==="m"?"#e4e8ee":"#e5f4fc",o.door?DOORC:o.k==="b"?"#8a6d3b":"#3b8ab5",1.4);
+        var fl_=o.door||o.k==="b"?(o.k==="h"||o.k==="b"?"#f4f4f6":"#f7ecdf"):o.k==="m"?"#e4e8ee":"#e5f4fc",st_=o.door?DOORC:o.k==="b"?"#8a6d3b":"#3b8ab5";
+        if(o.ar)cArcoPoli(g,X,Y,lo,hi,za,o,o.z1-o.z0,[fl_,st_,1.4],zb);
+        else casaRect(g,X(lo),Y(zb),(hi-lo)*sc,(zb-za)*sc,fl_,st_,1.4);
         if(o.k==="b")casaRect(g,X(lo)-2,Y(za),(hi-lo)*sc+4,Math.max(3,.06*sc),"#d9c7a3","#8a6d3b",1);
         else if(o.k==="l"||o.k==="m")for(var zz=za+(o.k==="l"?.12:.2);zz<zb-.02;zz+=o.k==="l"?.12:.2)casaLin(g,X(lo),Y(zz),X(hi),Y(zz),"#5b6b80",1);
         else if(!o.door){casaLin(g,X((lo+hi)/2),Y(zb),X((lo+hi)/2),Y(za),"#3b8ab5",1)}
@@ -667,7 +682,7 @@ function casaCorteNivel(g,D,n,k,T,X,Y,sc,zTecho){
     if(ex&&n.rooms.length)alto=n.z+(n.z<-.1?n.ht:1);
     var cortes=w.ab.filter(function(o){return s>o.s0&&s<o.s1});
     var partes=[[n.z,alto]];
-    cortes.forEach(function(o){partes=casaQuita(partes,[[n.z+o.z0,n.z+o.z1]])});
+    cortes.forEach(function(o){partes=casaQuita(partes,[[n.z+o.z0,n.z+(o.ar?cArcoZ(o,(s-o.s0)/(o.s1-o.s0)):o.z1)]])});
     partes.forEach(function(q){if(q[1]-q[0]>.01)casaRect(g,X(u-ancho/2),Y(q[1]),ancho*sc,(q[1]-q[0])*sc,CASA_C.tapa,CASA_C.filo,1.2)});
     cortes.forEach(function(o){
       if(o.k==="b")casaRect(g,X(u-ancho/2)-3,Y(n.z+o.z0),ancho*sc+6,Math.max(3,.06*sc),"#d9c7a3","#8a6d3b",1);
@@ -720,6 +735,13 @@ function casaFachada(D,lado){
   function rect(g,a,b,za,zb,fill,col,w){if(b-a<=0||zb-za<=0)return;casaRect(g,X(a),Y(zb),(b-a)*sc,(zb-za)*sc,fill,col,w)}
   function vano(g,a,b,za,zb,o){
     if(zb-za<=0)return;
+    if(o.ar){
+      var col=o.door&&o.k==="h"?["#9aa0b8",CASA_C.filo,1.4]:o.door&&o.k!=="c"?["#e9cfae",DOORC,1.8]:[o.k==="m"?"#dfe4ea":"#cdeafa",CASA_C.filo,1.8];
+      var zs=cArcoPoli(g,X,Y,a,b,za,o,o.z1-o.z0,col,zb);
+      if(o.door&&o.k==="d")casaRect(g,X(b)-12,Y(za+1)-2,6,4,DOORC,"none",0);
+      if(!o.door){casaLin(g,X(a),Y(zs),X(b),Y(zs),CASA_C.filo,1);casaLin(g,X((a+b)/2),Y(za+(o.z1-o.z0)),X((a+b)/2),Y(za),CASA_C.filo,1.2)}
+      return;
+    }
     if(o.door&&o.k==="h"){rect(g,a,b,za,zb,"#9aa0b8",CASA_C.filo,1.4);return}
     if(o.door&&o.k!=="c"){
       rect(g,a,b,za,zb,"#e9cfae",DOORC,1.8);rect(g,a+.08,b-.08,za+.12,zb-.12,"none",DOORC,1);
