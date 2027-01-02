@@ -220,7 +220,7 @@ function ambIso(sv,inf,rot){
   })});
   /* los muebles, por piezas, de lo más lejano a lo más cercano */
   var solids=[];
-  S.objs.forEach(function(o){
+  (S.objs||[]).forEach(function(o){
     if(!rmIn(poly,o.x,o.y)||o.t==="vano")return;
     var az=alzObAz(o),ht=alzObH(o),m=alzModel(o,ht,az),M=obMap(o),parts=m&&m.p&&m.p.length?m.p:[{x1:-o.w/2,x2:o.w/2,y1:-o.h/2,y2:o.h/2,z1:0,z2:ht,k:"c"}];
     parts.forEach(function(p){

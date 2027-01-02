@@ -1167,6 +1167,7 @@ function openMenu(){
   item("Revisar el plano…"+(rvCuenta()?" ("+rvCuenta()+")":""),function(){openRevisar()});
   item("Compartir…",function(){openCompartir()});
   item("Cotización…",function(){openCotizar()});
+  item("Plan de obra paso a paso…",function(){openPlanObra()});
   item("Vista previa e imprimir…",function(){openVista()});
   item("PDF completo (todo)…",function(){openPdfTodo()});
   if(DL||!dlAsked)item("Guardar PDF (plano y lista)",function(){exportPDF()});
@@ -1215,6 +1216,7 @@ function openHelp(){
     li("¿No encuentras algo? ","toca la lupa de arriba (en el ordenador, Ctrl + K o /) y escribe lo que quieres: «puerta», «PDF», «presupuesto», «flipón», «ducha»… Enter lo abre. Ahí mismo están «Primeros pasos»."),
     li("Cuartos ya armados: ","en «Machotes», la parte «De fábrica» trae baño, cocina, dormitorio, sala-comedor y lavandería con puerta, ventana, muebles, luces, interruptores, tomas y tubería, ya completados según la norma. Escribes ancho y largo, ves cómo queda, qué lleva y la mano de obra con tus precios, y «Poner en el plano». «Tablero y medidor» los pone en la pared que tengas al centro, con la distancia al transformador."),
     li("Revisar: ","el escudo de arriba compara el plano con la norma (NEC): luces e interruptores, tomas GFCI, separación en paredes y cubierta, entradas, gradas y tablero. «Ir» te lleva a cada aviso, «Arreglar» lo pone y «Omitir» lo calla. Es una ayuda, no reemplaza a quien firma la obra."),
+    li("Plan de obra: ","en el menú ⋯, «Plan de obra paso a paso»: los pasos en orden (trazo, cimientos, paredes, techo, instalaciones, acabados) con los materiales de tu plano, dibujos y qué revisar. Marca «Hecho» para llevar el avance y guárdalo en PDF para la cuadrilla."),
     li("Cotización: ","en «Guardar y abrir» (o en la pestaña Lista), «Cotización»: tu precio por punto de mano de obra, los materiales con tu ganancia, otros cobros, IVA, anticipo y vigencia. Sale en PDF para guardar o compartir, con el plano si quieres, o un resumen por WhatsApp."),
     li("Copia de seguridad: ","si hay cambios sin copia, sale un aviso y un punto naranja; «Bajar copia» guarda el archivo .json en tu aparato. Se apaga en «Ajustes»."),
     li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),

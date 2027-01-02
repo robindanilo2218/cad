@@ -97,7 +97,7 @@ function arPaintG(box){
   box.appendChild(h("p",{class:"fine",id:"bkEstado",text:bkEstado()}));
   box.appendChild(h("div",{class:"sec",text:"PDF, imprimir y mandar"}));
   box.appendChild(h("p",{class:"fine",text:"Ves cada hoja como saldrá en el papel y de ahí guardas el PDF o lo imprimes. «Compartir» manda el PDF, el enlace del plano, la lista o una copia por WhatsApp, correo…"}));
-  box.appendChild(h("div",{class:"acts l"},[mkBtn("Cotización…","",function(){openCotizar()}),mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
+  box.appendChild(h("div",{class:"acts l"},[mkBtn("Cotización…","",function(){openCotizar()}),mkBtn("Plan de obra…","",function(){openPlanObra()}),mkBtn("Vista previa e imprimir…","",function(){openVista()}),mkBtn("Compartir…","",function(){openCompartir()})]));
 }
 /* el plano abierto: la única tarjeta en verde. Su nombre se cambia aquí mismo (es la «Obra» del cajetín) */
 function arAhora(){

@@ -297,7 +297,7 @@ function grPt(d,R,s){var ppm=S.ppm;return[(d.p0[0]+d.u[0]*(R.desc+s))*ppm,(d.p0[
 function grPonVano(d,R){
   var ppm=S.ppm,a=R.cubre,b=R.run,q=grPt(d,R,(a+b)/2),c=grPt(d,R,R.run/2);
   if(!S.objs)S.objs=[];
-  S.objs=S.objs.filter(function(o){return!(o.t==="vano"&&Math.hypot(o.x-c[0],o.y-c[1])<2.2*ppm)});
+  S.objs=(S.objs||[]).filter(function(o){return!(o.t==="vano"&&Math.hypot(o.x-c[0],o.y-c[1])<2.2*ppm)});
   var o={id:newId("o"),t:"vano",x:r1(q[0]),y:r1(q[1]),w:r1((b-a)*ppm),h:r1(d.A*ppm),n:"Vano"};
   if(d.rot)o.rot=d.rot;
   S.objs.push(o);return o;
@@ -362,7 +362,7 @@ function grCloset(d,R,dest){
   /* la tarima (o las repisas) a la vista */
   var an=(hi-lo)-2*e-4,ot=(hz?bb.y1-bb.y0:bb.x1-bb.x0)-2*e-4;
   if(!S.objs)S.objs=[];
-  S.objs=S.objs.filter(function(o){return!(o.t==="mue"&&/^(Tarima|Repisas)/.test(o.n||"")&&rmIn(E.cor,o.x,o.y))});
+  S.objs=(S.objs||[]).filter(function(o){return!(o.t==="mue"&&/^(Tarima|Repisas)/.test(o.n||"")&&rmIn(E.cor,o.x,o.y))});
   var o={id:newId("o"),t:"mue",n:z>0?"Tarima a "+lenTextM(z):"Repisas",x:r1(hz?(lo+hi)/2:cen),y:r1(hz?cen:(lo+hi)/2),w:r1(hz?an:ot),h:r1(hz?ot:an)};
   if(z>0){o.az=Math.round(z*100)/100;o.ht=.06}
   S.objs.push(o);

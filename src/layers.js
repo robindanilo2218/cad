@@ -14,6 +14,7 @@ function loadLayers(){
       LAYERS.forEach(function(L){
         LAY.lock[L[0]]=r.lock&&r.lock[L[0]]?1:0;LAY.hide[L[0]]=r.hide&&r.hide[L[0]]?1:0;
       });
+      LAY.fr=r.fr?1:0;
       LAY.grp={};
       if(r.grp&&typeof r.grp==="object")Object.keys(r.grp).slice(0,GRPMAX).forEach(function(g){
         var x=r.grp[g];
@@ -143,6 +144,10 @@ function layersUI(){
   if(LZM||S.syms.some(function(s){return LZ_T[s.t]&&s.on!==0}))pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Mapa de luz"}),
     lyVer(!!LZM,function(){lzMapaOn(!LZM);layersUI()},"Mostrar cuánta luz hay en cada ambiente"),h("span",{class:"lsp"})
+  ]));
+  if(LAY.fr||frameHayPared())pn.appendChild(h("div",{class:"lr"},[
+    h("span",{class:"ln",text:"Frame (parales)"}),
+    lyVer(!!LAY.fr,function(){framePlantaVer(!LAY.fr);layersUI()},"Mostrar los parales de las paredes de madera y tabla yeso"),h("span",{class:"lsp"})
   ]));
   pn.appendChild(h("div",{class:"lr"},[
     h("span",{class:"ln",text:"Caja de cada pieza"}),

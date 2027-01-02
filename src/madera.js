@@ -67,7 +67,7 @@ function madDatos(wid){
   var T=[],L=0,ops=[];
   R.path.forEach(function(p){
     var D=frDatos(p.w.id);if(!D)return;
-    T.push({D:D,x0:L,inv:!p.fwd});
+    T.push({D:D,x0:L,inv:!p.fwd,wid:p.w.id});
     D.ops.forEach(function(o){
       var q={},k;for(k in o)q[k]=o[k];
       q.x0=L+(p.fwd?o.x0:D.L-o.x1);q.x1=L+(p.fwd?o.x1:D.L-o.x0);ops.push(q);
@@ -81,6 +81,7 @@ function madDatos(wid){
   }
   var A=S.nodes[R.a],B=S.nodes[R.b],c=dist(A.x,A.y,B.x,B.y),f=Math.abs(R.h),radio=f>0?(c*c/4+f*f)/(2*f)/S.ppm:99;
   var E={wid:R.path[0].w.id,L:L,H:H,ops:ops.sort(function(a,b){return a.x0-b.x0}),Hmax:0,Hmin:1e9,n:frNombre(R.path[0].w),largo:L,curva:R,radio:radio},i,h;
+  E.partes=T.map(function(t){return{wid:t.wid,x0:t.x0,L:t.D.L,inv:t.inv}});
   for(i=0;i<=60;i++){h=H(L*i/60);E.Hmax=Math.max(E.Hmax,h);E.Hmin=Math.min(E.Hmin,h)}
   return E;
 }
@@ -153,13 +154,19 @@ function madArma(D,s,tipo,niv,esq){
 }
 var MAD_NOM={p:"Paral",e:"Paral de punta",c:"Paral de esquina",k:"Paral completo (king)",j:"Paral de apoyo (jack)",r:"Recorte"};
 /* todo lo de una pared: frame, piezas de madera (para cortar), láminas, clavos, tornillos y lo demás */
-function madCalc(wid,niv,o){
+/* la estructura sola (sin láminas ni materiales): datos de la pared y sus piezas */
+function madEstructura(wid,niv,o){
   var w=wallOf(wid),D=w&&madDatos(wid);if(!D)return null;
   var cur=D.curva,t0=cur?cur.path[0].w:w,t1=cur?cur.path[cur.path.length-1].w:w;
   var tipo=madTipo(t0,niv.piso),ext=tipo==="ext",suave=!!cur||madSuave(w),sec=madSec(o.d),hs=MAD_H[o.d];
   /* en curva los parales van a 9″ o menos (6″ si es muy cerrada) para que la lámina doble sin quebrarse */
   var paso=cur?Math.min(o.s,D.radio<1.2?.1524:.2286):o.s,orient=cur?"h":"v";
   var A=madArma(D,paso,tipo,niv,cur?[madEsquina(t0,cur.a),madEsquina(t1,cur.b)]:[madEsquina(w,w.a),madEsquina(w,w.b)]);
+  return{w:w,D:D,A:A,tipo:tipo,ext:ext,suave:suave,sec:sec,hs:hs,paso:paso,orient:orient};
+}
+function madCalc(wid,niv,o){
+  var E=madEstructura(wid,niv,o);if(!E)return null;
+  var w=E.w,D=E.D,A=E.A,tipo=E.tipo,ext=E.ext,suave=E.suave,sec=E.sec,hs=E.hs,paso=E.paso,orient=E.orient;
   var pz=[],c16=0,c10=0,c8=0,per=0,plyC=0,plyA=0;
   function add(k,l,uso,cur,parte){if(l>.015)pz.push({k:k,l:l,u:uso,cur:cur?1:0,sp:parte?1:0})}
   A.par.forEach(function(p){
@@ -298,7 +305,7 @@ function madDib(g,R,x0,y0,w,hmax,fs){
   A.cab.forEach(function(q){
     var a=X(q.x0),b=X(q.x1),ya=Y(q.z0),yb=Y(q.z1);
     madera(a,yb,b-a,ya-yb,"#b7791f");
-    if(ya-yb>fs*.9&&b-a>fs*5)tt((a+b)/2,(ya+yb)/2+fs*.33,(q.liv?"cabezal 2×4 acostado":"cabezal doble "+madSec(q.sec)),{fs:fs*.85,col:"#fff",fw:700});
+    if(ya-yb>fs*.9&&b-a>fs*5)tt((a+b)/2,(ya+yb)/2+fs*.33,b-a>fs*8.5?(q.liv?"cabezal 2×4 acostado":"cabezal doble "+madSec(q.sec)):(q.liv?"2×4":"2× "+madSec(q.sec)),{fs:fs*.85,col:"#fff",fw:700});
     else tt((a+b)/2,yb-fs*.35,q.liv?"2×4":"doble "+madSec(q.sec),{fs:fs*.8,col:"#8a4b0f",fw:700});
     tt(a-fs*.25,ya+fs*.4,madMed(q.z0),{fs:fs*.8,col:"#8a4b0f",an:"end"});
   });
@@ -370,6 +377,7 @@ function madView(root){
     b.appendChild(h("h3",{class:"frt",text:"Frame · "+R.D.n}));
     b.appendChild(h("div",{class:"frw"},[madFig(R,"e")]));
     b.appendChild(h("p",{class:"sdi",text:"Verde: solera de abajo"+(niv.suelo?" (madera curada)":"")+". Arriba va doble solera. Café: cabezales y parales de apoyo de puertas y ventanas. Las cifras de abajo dicen a qué distancia va el centro de cada paral, desde la izquierda."+(R.D.curva?" La curva se ve estirada: parales cada "+madMed(R.paso)+(obraPies()?"":" cm")+" para que las láminas doblen, soleras de plywood cortadas en arco y láminas delgadas acostadas.":"")}));
+    madCapasSec(b,R,paint);
     b.appendChild(h("h3",{class:"frt",text:"Lista de corte"}));
     b.appendChild(madTablaCortes(R.pz));
     b.appendChild(h("h3",{class:"frt",text:"Láminas · una cara"}));

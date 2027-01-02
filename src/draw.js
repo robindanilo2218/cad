@@ -224,6 +224,7 @@ function drawPlan(g,screen){
     var sw=split(S.walls);
     drawWalls(gl,sw.show);
     if(sw.dim.length)drawWalls(dimOf(gl,"wall"),sw.dim);
+    if(screen&&LAY.fr&&!DET_RECORTE)framePlantaDraw(gl);      // «Frame en el plano» (panel Capas)
   }
   gl=layer("win");if(gl)each(el(gl,"g",{class:"wfine"}),"win",S.wins,function(q,v){srand(hashStr(v.id));drawWin(q,v)});
   gl=layer("obj");

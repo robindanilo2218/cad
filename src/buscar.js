@@ -25,6 +25,7 @@ function bqItems(){
   a("Lista de materiales","materiales cantidades comprar ferreteria metros de cable tubo cajas",lista("mat"));
   a("Guardar y abrir","archivo respaldo copia json descargar cargar subir exportar",function(){openArchivo()});
   a("Vista previa e imprimir","imprimir papel pdf hoja impresora",function(){openVista()});
+  a("Plan de obra paso a paso","construir construccion orden pasos etapas cronograma guia albanil carpintero trazo cimientos levantar armar fundir capas avance obra",function(){openPlanObra()});
   a("PDF completo (todo el proyecto)","pdf imprimir todo todas las hojas documento completo casa muebles paredes juego de planos",function(){openPdfTodo()});
   if(DL||!dlAsked)a("Guardar PDF (plano y lista)","pdf descargar documento",function(){exportPDF()});
   a("Cargas, circuitos y acometida","flipon breaker pastilla calibre cable awg amperios carga caida de tension transformador acometida tablero watts voltios circuito",lista("car"));

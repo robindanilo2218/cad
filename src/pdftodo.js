@@ -6,7 +6,8 @@ var PT_SEC=[["plano","Planos","Cada nivel o vista del plano"],["lista","Unifilar
   ["casa","Casa: fachadas y cortes","Los pisos en volumen, las cuatro fachadas y los cortes"],["paredes","Paredes de cada ambiente","Cada pared vista de frente, con alturas"],
   ["frame","Tabla yeso: frame y láminas","La estructura, los cortes de las láminas y los materiales de cada pared de tabla yeso"],
   ["madera","Madera: frame y lista de corte","El frame, la lista de corte y los materiales de cada pared de madera"],
-  ["muebles","Muebles: ficha, piezas y cortes","Cada mueble armado, sus piezas, qué comprar y cómo cortar"]];
+  ["muebles","Muebles: ficha, piezas y cortes","Cada mueble armado, sus piezas, qué comprar y cómo cortar"],
+  ["plan","Plan de obra paso a paso","Los pasos de la construcción, con dibujos, materiales y qué revisar"]];
 var PT_KEY=KEY+"-ptodo";
 function ptOpc(){
   var o={},v=null;
@@ -75,7 +76,7 @@ function ptMuebles(){
   P=dzpBuild(G,"el plano",400);      // aquí van todas las láminas de corte
   return P.map(function(p,j){return{size:function(){return[p.w,p.h]},draw:function(g){dzpDraw(g,P,j)}}});
 }
-var PT_FN={plano:ptPlano,lista:ptLista,casa:ptCasa,paredes:ptParedes,frame:frPaginas,madera:madPaginas,muebles:ptMuebles};
+var PT_FN={plano:ptPlano,lista:ptLista,casa:ptCasa,paredes:ptParedes,frame:frPaginas,madera:madPaginas,muebles:ptMuebles,plan:poPaginas};
 /* todas las partes ya armadas: {k: [hojas]}; la que falle queda vacía y se avisa */
 function ptPartes(){
   var out={},mal=[];
@@ -113,14 +114,14 @@ function ptView(root){
   }
   draw();
 }
-function ptGuardar(src,say){
+function ptGuardar(src,say,nombre){
   if(!src.total){say("No hay hojas elegidas.",true);return}
   if(!DL){ptImprimir(src,say);return}
   if(exporting){say("Espera un momento: se está armando otro PDF.",true);return}
   exporting=true;say("Preparando el PDF…");
   cpFree0(function(){
     pdfBlob(function(i,n){say("Preparando el PDF… hoja "+i+" de "+n)},function(){return false},src).then(function(b){
-      exporting=false;saveFile(cpName("Proyecto completo","pdf"),b,say,"PDF guardado, con "+src.total+" hojas.");
+      exporting=false;saveFile(cpName(nombre||"Proyecto completo","pdf"),b,say,"PDF guardado, con "+src.total+" hojas.");
     },function(e){exporting=false;try{console.error(e)}catch(_){}say("No se pudo hacer el PDF. Prueba quitando una parte.",true)});
   });
 }
