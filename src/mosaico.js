@@ -35,6 +35,12 @@ function mosWin(){
   for(i=a;i<a+n;i++)w.push(i);
   return w;
 }
+/* al pasar de hoja en hoja (flechas, RePág, AvPág) con varias a la vista, las que se ven se corren de una en una, no por grupos */
+function mosCorre(j){
+  if(!mosOn()||!(mos.a>=0))return;
+  var n=mosEff();
+  if(j>=mos.a+n)mos.a=j-n+1;else if(j<mos.a)mos.a=j;
+}
 /* acomoda las hojas w en una cuadrícula de «cols» columnas: la esquina de arriba a la izquierda de cada una y el tamaño de todo */
 function mosGrid(w,hv,cols){
   var pos={},rows=Math.ceil(w.length/cols),cw=[],rh=[],cx=[],ry=[],k,c,r,x=0,y=0;

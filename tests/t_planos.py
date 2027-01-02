@@ -33,7 +33,7 @@ with sync_playwright() as p:
     s0 = e0.pg
     ok('0: con un solo plano, la tira de hojas empieza con «Plano 1» y el nombre', (txt(s0, '#planChip') or '').strip().startswith('Plano 1 · '), txt(s0, '#planChip'))
     ok('0: …sin número de planos (hay uno)', s0.locator('#planChip .pn').count() == 0)
-    ok('0: …y la barra mínima de arriba no cambia (no hay botón de plano con uno solo)', s0.evaluate("!document.getElementById('dtP')") is True and s0.evaluate("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtH,dtC,dtL,dtRv,dtA,dtB')
+    ok('0: …y la barra mínima de arriba no cambia (no hay botón de plano con uno solo)', s0.evaluate("!document.getElementById('dtP')") is True and s0.evaluate("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtHa,dtH,dtHs,dtC,dtL,dtRv,dtA,dtB')
     ok('0: la ficha del plano no es un botón de hojas (el primer botón de la tira sigue siendo la primera hoja)', s0.evaluate("document.querySelector('#hojas button').textContent").strip().startswith('Nivel') or True)
     s0.evaluate("document.getElementById('planChip').click()"); s0.wait_for_timeout(400)
     t0 = txt(s0, '#dlg') or ''
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     ok('1: …con la cuenta de planos (2)', txt(p2, '#planChip .pn') == '2', txt(p2, '#planChip .pn'))
     ok('1: …y dice en voz alta de qué plano son', 'plano 2' in (p2.get_attribute('#planChip', 'aria-label') or '') and '2 planos' in (p2.get_attribute('#planChip', 'aria-label') or ''), p2.get_attribute('#planChip', 'aria-label'))
     ok('1: el plano 1 también se ve distinto: «Plano 1 · Casa Uno» con la cuenta', (txt(p1, '#planChip') or '').strip().startswith('Plano 1 · Casa Uno') and txt(p1, '#planChip .pn') == '2', txt(p1, '#planChip'))
-    ok('1: la barra mínima trae el botón «Plano 2» con la cuenta, entre hojas y capas', p2.evaluate("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtH,dtP,dtC,dtL,dtRv,dtA,dtB' and (txt(p2, '#dtP .pt') or '') == 'Plano 2' and (txt(p2, '#dtP b') or '') == '2', (txt(p2, '#dtP'),))
+    ok('1: la barra mínima trae el botón «Plano 2» con la cuenta, entre hojas y capas', p2.evaluate("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()") == 'dtU,dtR,dtHa,dtH,dtHs,dtP,dtC,dtL,dtRv,dtA,dtB' and (txt(p2, '#dtP .pt') or '') == 'Plano 2' and (txt(p2, '#dtP b') or '') == '2', (txt(p2, '#dtP'),))
     box = p2.evaluate("(function(){var r=document.getElementById('dtP').getBoundingClientRect(),t=document.getElementById('dockT').getBoundingClientRect();return{l:r.left,r:r.right,tr:t.right,w:window.innerWidth}})()")
     ok('1: el botón cabe dentro de la barra y de la pantalla', box['r'] <= box['tr'] + 1 and box['tr'] <= box['w'], box)
     p2.set_viewport_size({'width': 320, 'height': 640}); p2.wait_for_timeout(300)

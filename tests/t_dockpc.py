@@ -31,7 +31,7 @@ with sync_playwright() as p:
     ok('caben diez botones junto al engranaje (la flecha y nueve atajos), cada uno con su nombre', len(q) == 10 and q[0][0] == 'select' and q[0][1] == 'Mover' and all(x[1] and x[2] == 'block' for x in q), q)
     ok('y son los de siempre: toma, luz, interruptor, pared, puerta, ventana, medida, tablero, texto', [x[0] for x in q][1:] == ['t120', 'luz', 'sw', 'wall', 'door', 'win', 'dim', 'tab', 'txt'], [x[0] for x in q])
     tp = api("[].map.call(document.querySelectorAll('#dockT .dt'),b=>{const s=b.querySelector('.dl');return s?[s.textContent,getComputedStyle(s).display]:null}).filter(x=>x)")
-    ok('la píldora de arriba lleva el nombre de cada botón', [t[0] for t in tp] == ['Atrás', 'Adelante', 'Hojas', 'Capas', 'Lista', 'Revisar', 'Guardar y abrir', 'Buscar'] and all(t[1] == 'block' for t in tp), tp)
+    ok('la píldora de arriba lleva el nombre de cada botón', [t[0] for t in tp] == ['Atrás', 'Adelante', 'Anterior', 'Hojas', 'Siguiente', 'Capas', 'Lista', 'Revisar', 'Guardar y abrir', 'Buscar'] and all(t[1] == 'block' for t in tp), tp)
     tr = R('#dockT')
     ok('y queda arriba a la izquierda, sin salirse', tr['l'] >= 0 and tr['t'] >= 0 and tr['r'] < 700 and tr['b'] < 90 and fits('#dockT'), tr)
     ok('sin la columna de botones de la derecha (siguen en el engranaje)', api("[].filter.call(document.querySelectorAll('#zoomBtns .ib'),b=>getComputedStyle(b).display!=='none').length") == 0)

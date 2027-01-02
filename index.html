@@ -764,6 +764,20 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 #tourR[hidden]{display:none}
 @keyframes tourP{50%{box-shadow:0 0 0 9px rgba(245,158,11,.12)}}
 @media (max-width:420px){#dockT{gap:1px;padding:3px 4px}#dockT .dt{width:36px}}
+/* con varias hojas, la anterior y la siguiente van a los lados de «Hojas» */
+@media (max-width:520px){
+#dockT.pg .dt{width:33px}
+#dockT.pg .dt.pn{width:24px;border-radius:12px}
+#dockT.pg #dtH{width:30px}
+#dockT.pg #dtP{min-width:32px;padding:0 5px}
+#dockT.pg #dtP.cnt{padding-right:18px}
+}
+@media (max-width:374px){
+#dockT.pg{left:4px;gap:0;padding:3px 2px}
+#dockT.pg .dt{width:31px}
+#dockT.pg .dt.pn{width:22px}
+#dockT.pg #dtH{width:28px}
+}
 .mfg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mfg .bt{padding:10px 4px;font-size:13.5px;line-height:1.2}
 .mfp:not(:empty){margin:8px 0 4px;padding:8px;border:1px solid var(--line);border-radius:12px}
@@ -1351,8 +1365,8 @@ label.f.armn{flex:2 1 110px}
 <body>
 <div id="app">
   <header id="top">
-    <button class="ib tx" id="bUndo" aria-label="Atrás: deshace lo último que hiciste en el plano"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -4)"/></svg><span>Atrás</span></button>
-    <button class="ib tx" id="bRedo" aria-label="Adelante: vuelve a poner lo que deshiciste"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -4)"/></svg><span>Adelante</span></button>
+    <button class="ib tx" id="bUndo" aria-label="Atrás: deshace lo último que hiciste en el plano"><svg viewBox="0 0 24 24"><path d="M9 3L4 8l5 5"/><path d="M4 8h10a6 6 0 0 1 0 12h-2"/></svg><span>Atrás</span></button>
+    <button class="ib tx" id="bRedo" aria-label="Adelante: vuelve a poner lo que deshiciste"><svg viewBox="0 0 24 24"><path d="M15 3l5 5-5 5"/><path d="M20 8H10a6 6 0 0 0 0 12h2"/></svg><span>Adelante</span></button>
     <div class="tabs"><button class="tab on" id="tabPlan">Plano</button><button class="tab" id="tabList">Lista<b id="badge">0</b></button></div>
     <button class="ib" id="bMenu" aria-label="Más opciones"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
   </header>
@@ -13955,7 +13969,7 @@ function openHelp(){
     li("La hoja (papel): ","toca el nombre de la hoja (arriba a la derecha). Ahí están el fondo del papel (renglones, cuadros o blanco), la cuadrícula de apoyo con letras y números en los bordes (y si sale en el PDF), la escala de la hoja (1:20, 1:50, 1:100… o «Meter todo en la hoja»: el dibujo se achica o se agranda y las medidas no cambian, para mostrar todo un terreno), el tamaño del papel y agregar, copiar, mover o borrar hojas."),
     li("Ajustes: ","menú ⋯ › «Ajustes». Unidad (metros, cm, mm, pies, pulgadas o pies y pulgadas; en estas dos últimas las pulgadas salen en fracciones, como en magicplan: 10' 6 1/2\", 8' 1/4\", 5'), decimales y ceros al final (las cotas ya escritas se pasan solas a la unidad nueva); color de las cotas; imán y lupa; barras compactas o normales. Lo que escribas con su unidad se entiende solo: 3.5 m, 80 cm, 12 ft, 138 in, 12' 6 1/2\"."),
     li("Imán y lupa: ","con «Medida» elegida, el imán pega la punta a esquinas, bordes y centros de puertas y ventanas (un círculo verde dice a qué se pegó). La lupa muestra el dibujo limpio y ampliado junto al dedo mientras arrastras (con el dedo, no con el ratón): al medir, una mirilla chica con hueco y los puntos del imán que caen cerca, y debajo dice a qué se pegó. Al mover una pieza, un grupo o una pared mira la esquina o el borde que se acerca a una pared u otra pieza, con más aumento mientras menos falta, y escribe cuánto: naranja = falta, verde = pegada, rojo = traslape. Se prenden y apagan en la barra de Medida o en Ajustes."),
-    li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
+    li("Barra mínima (celular y ordenador): ","abajo hay una píldora opaca con un engranaje y cinco iconos: Eléctrico (el «$» del interruptor), Obra civil, Plomería, Muebles y Dibujo. Desliza hacia arriba sobre la píldora para verla fuerte, y hacia arriba sobre un icono para ver todo lo de esa categoría (tocarlo hace lo mismo). En el ordenador (pantallas de 700 px o más) es la misma pero más extendida: queda centrada, con el nombre bajo cada icono y más atajos; ahí haces clic en el icono (o lo arrastras hacia arriba), la rueda del ratón corre la tira de lado a lado y Esc la esconde. Hacia abajo la baja y otra vez la esconde. Los botones de la derecha del plano (acercar, alejar, ver todo, 0,0, cuadrícula y tamaño fijo) no se ven en esta barra: están en la tira del engranaje, y el «Volver a la hoja» se asoma solo si te sales de la hoja. A la derecha del engranaje salen los atajos: primero la flecha de seleccionar (suelta la herramienta y vuelve a Mover), de segundo siempre lo último que usaste y después los botones que más usas (hasta cinco atajos en el celular y nueve en el ordenador, según lo ancho de la pantalla); esos se ordenan solos según lo que usas (lo de esta semana pesa más que lo de hace un mes) y en Ajustes › «Atajos junto al engranaje» los apagas o borras lo aprendido. Al tocar el plano se baja sola, salvo que estés poniendo algo o tengas una pieza elegida. Arriba, otra píldora con Atrás, Adelante, Hojas (una hoja con su número; con varias hojas, las flechas de sus lados pasan a la anterior o la siguiente, de una en una), Capas (con la cifra de las ocultas o bloqueadas), Lista y «Guardar y abrir» (el disquete). Con esta barra no hay el menú largo ⋯: donde esta ayuda diga «menú ⋯ › algo», búscalo en su categoría (Eléctrico, Obra civil, Plomería, Muebles o Dibujo), en el engranaje o en «Guardar y abrir». Para volver a las barras de siempre: engranaje › Ajustes › Pantalla › Completa."),
     li("Tarjeta por páginas (barra mínima): ","al tocar una pieza, su tarjeta enseña una página a la vez, con pestañitas arriba. La primera abre de una vez con «Mover» (cuánto escribes, flechas, a la pared, alinear y girar) y, en paredes, ventanas, muebles y medidas, también los cuadros de medida (largo, ángulo y el texto de la medida). Las otras páginas: Pieza (tipo, nombre y datos), Tamaño (en los símbolos), Estilo (colores y formas), Altura y Recorrido. Cada pieza que tocas abre en la primera página; si vuelves a tocar la misma, se queda donde estabas. Se cambia de página tocando la pestañita o deslizando el dedo a los lados. Duplicar, Borrar, Atrás y Adelante quedan arriba. En «Recorrido» de un símbolo de circuito ves su circuito, el tablero, los metros de tubo hasta esa pieza y el botón «Ver el recorrido», que encuadra todo el trayecto. La flechita de la izquierda recoge la tarjeta."),
     li("Guardar y abrir: ","una sola ventana (arriba a la derecha con la barra mínima; con las barras de siempre, menú ⋯ › «Guardar y abrir…») con dos pestañas. «Guardar»: una versión con nombre, el archivo .json o comprimido .zip (o su texto; se baja como plano_electrico_proyecto_aaaammddhhmm.json con el «Nombre del proyecto» que escribes ahí, que es la «Obra» del cajetín), el PDF con su vista previa para imprimir y «Compartir» por WhatsApp o correo. «Abrir» (es la misma ventana que «Mis planos») tiene cada cosa en su apartado: «Abierto ahora» (en verde, con su nombre), «Nuevo desde cero» (en blanco o con el ejemplo), «Guardados en este navegador», «Desde un archivo (.json o .zip)» (ahí también se pega un enlace del plano) y «Versiones guardadas». Un plano nuevo o de archivo se abre aparte y el que tenías queda guardado; abrir una versión sí reemplaza el abierto."),
     li("Teclado (ordenador): ","una tecla por herramienta, como en SketchUp: Espacio mueve y elige, T mide, R arma un cuarto con solo escribir el ancho y el largo («4x3» y Enter), W pared, D puerta, V ventana, L luz, O toma, S interruptor, B tablero, H tubería, U o E los muebles con despiece y Mayús + U (o Mayús + E) los que no llevan despiece, como cama, sofá, closet o refri (se abre un buscador: escribes el nombre, ↑ ↓ eliges y Enter lo pone en el plano)… Al trazar o poner algo escribes el valor y Enter: el largo de una pared, un tubo, una medida o una flecha (4.5, 150cm, 12' 6\"), el ancho de una puerta, una ventana o un mueble («3x4» es ancho por largo) o la altura de un símbolo. Se escribe justo después de soltar o poner (un solo paso de Deshacer) y, con pared, tubo, medida y flecha, también con el botón apretado o tras un arrastre muy corto que solo marca la dirección. Si no escribes nada, Enter deja la pieza como quedó y termina (vuelve a Mover). Esc cierra lo de más arriba, de a una cosa por toque, y sin nada abierto suelta lo elegido y la herramienta. Ctrl+Z y Ctrl+Y deshacen y rehacen; Supr borra; las flechas mueven lo elegido un paso (con Ctrl, diez); Ctrl+D duplica, Ctrl+A elige todo, Ctrl+G agrupa, Ctrl+S guarda, Ctrl+O abre, Ctrl+P las hojas; + y − acercan y alejan, 0 muestra todo (si acabas de poner algo, primero Esc). Con «?» (o en ⋯ › «Teclas del ordenador…») ves todas, y al dejar el cursor sobre un botón sale una burbuja con su tecla."),
@@ -18433,6 +18447,12 @@ function mosWin(){
   mos.a=a;
   for(i=a;i<a+n;i++)w.push(i);
   return w;
+}
+/* al pasar de hoja en hoja (flechas, RePág, AvPág) con varias a la vista, las que se ven se corren de una en una, no por grupos */
+function mosCorre(j){
+  if(!mosOn()||!(mos.a>=0))return;
+  var n=mosEff();
+  if(j>=mos.a+n)mos.a=j-n+1;else if(j<mos.a)mos.a=j;
 }
 /* acomoda las hojas w en una cuadrícula de «cols» columnas: la esquina de arriba a la izquierda de cada una y el tamaño de todo */
 function mosGrid(w,hv,cols){
@@ -27711,6 +27731,9 @@ function dkHoja(){
   var n=dkHojaN(),s=b.querySelector("svg"),tt=S&&S.hojas?S.hojas.length:1;
   if(s&&s.getAttribute("data-n")!==String(n)){s.innerHTML=dkHojaIc(n);s.setAttribute("data-n",String(n))}
   b.setAttribute("aria-label","Hojas del plano: estás en la hoja "+n+" de "+tt);
+  var a=$("dtHa"),z=$("dtHs");
+  if(a&&z){a.hidden=z.hidden=tt<2;a.disabled=n<=1;z.disabled=n>=tt}
+  b.parentNode.classList.toggle("pg",tt>1);
 }
 /* el botón «Plano 1» (con cuántos planos hay): solo existe cuando hay más de un plano en este aparato o esta pestaña trabaja otro que no es el 1 (con un solo plano la barra es la de siempre); abre «Mis planos» */
 function dkPlan(){
@@ -27724,7 +27747,7 @@ function dkPlan(){
     tp.insertBefore(b,$("dtC"));
   }
   g=b.querySelector("b");
-  b.querySelector(".pt").textContent="Plano "+SLOT;
+  b.querySelector(".pt").textContent=(window.innerWidth<=520&&S&&S.hojas&&S.hojas.length>1?"P":"Plano ")+SLOT;   // con las flechas de hoja no cabe largo
   g.textContent=String(n);g.hidden=n<2;
   b.classList.toggle("cnt",n>1);
   b.setAttribute("aria-label","Estás en el plano "+SLOT+(ob?" ("+ob+")":"")+(n>1?". Hay "+n+" planos en este aparato":"")+". Toca para ver tus planos");
@@ -27903,7 +27926,14 @@ function dockBuild(){
   }
   tb("dtU","Atrás: deshace lo último",dkSvg(dkDom("bUndo")),function(){$("bUndo").click()},"Atrás");
   tb("dtR","Adelante: vuelve a poner lo que deshiciste",dkSvg(dkDom("bRedo")),function(){$("bRedo").click()},"Adelante");
+  /* a los lados del icono de Hojas: la anterior y la siguiente, de una en una (solo salen con más de una hoja) */
+  function flecha(id,lado,d,ic,lb){
+    var b=tb(id,"Hoja "+lado.toLowerCase(),dkSvg(ic),function(){tkHoja(d)},lb);b.classList.add("pn");b.hidden=true;
+    var k=tkSuf(d<0?"hoja-":"hoja+");if(k)b.title="Hoja "+lado.toLowerCase()+k;
+  }
+  flecha("dtHa","anterior",-1,'<path d="M15 5l-7 7 7 7"/>',"Anterior");
   tb("dtH","Hojas del plano",dkSvg(dkHojaIc(dkHojaN())),function(){dkTop(!DK.top)},"Hojas");
+  flecha("dtHs","siguiente",1,'<path d="M9 5l7 7-7 7"/>',"Siguiente");
   tb("dtC","Capas: ocultar o bloquear tipos de piezas",dkSvg(DKI.cap)+'<b hidden></b>',function(ev){
     ev.stopPropagation();           // igual que el botón «Capas» de siempre: el toque no debe cerrar el panel que abre
     dkTop(false);toggleLayers();
@@ -28010,7 +28040,7 @@ function dockSync(){
   if(r)$("dtR").disabled=r.disabled;
   if(bd)$("dtL").querySelector("b").textContent=bd.textContent;
   $("dtH").classList.toggle("on",on&&!!DK.top);
-  dkCapas();dkPlan();
+  dkHoja();dkCapas();dkPlan();
   if(on){if(DKQ.dirty||DKQ.w!==DKEL.wrap.clientWidth)dkqRender();else dkqMark()}
   else if(DKQ.cap||DKEL.q.firstChild){DKEL.q.textContent="";DKEL.qs.hidden=true;DKQ.cap=0;DKQ.dirty=1}     // con otras barras no hay atajos
   if(vp)vp.style.setProperty("--dkh",(on?DKEL.wrap.offsetHeight:0)+"px");
@@ -29481,6 +29511,7 @@ function tkHoja(d){
   if(n<2){toast("Este plano tiene una sola hoja");return}
   if(j<0){toast("Ya estás en la primera hoja");return}
   if(j>=n){toast("Ya estás en la última hoja");return}
+  mosCorre(j);
   if(goHoja(j))toast("Hoja "+(j+1)+" de "+n+": "+(S.hojas[j].n||""));
 }
 /* «Guardar y abrir» ya abierta: solo cambia de pestaña (no se arma de nuevo, para no perder lo escrito) */

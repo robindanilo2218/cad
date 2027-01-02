@@ -35,7 +35,7 @@ with sync_playwright() as p:
     # ---------- el botón de arriba a la derecha ----------
     ids = api("[].map.call(document.querySelectorAll('#dockT .dt'),b=>b.id).join()")
     lab = api("document.getElementById('dtA').getAttribute('aria-label')")
-    ok('arriba está «Guardar y abrir» (ya no el menú largo ⋯)', ids == 'dtU,dtR,dtH,dtC,dtL,dtRv,dtA,dtB' and 'Guardar y abrir' in lab and api("!document.getElementById('dtM')"), (ids, lab))
+    ok('arriba está «Guardar y abrir» (ya no el menú largo ⋯)', ids == 'dtU,dtR,dtHa,dtH,dtHs,dtC,dtL,dtRv,dtA,dtB' and 'Guardar y abrir' in lab and api("!document.getElementById('dtM')"), (ids, lab))
     ok('y no hay forma de abrir el menú largo en la barra mínima (el botón ⋯ de siempre está escondido)', api("document.getElementById('bMenu').offsetParent===null"), R('#bMenu'))
     labs = api("(()=>{window.__plano.dockLevel(2,'eng');return [].map.call(document.querySelectorAll('#dockStrip .db'),b=>b.textContent.trim())})()")
     ok('el engranaje no repite lo de «Guardar y abrir»', not any(w in l for l in labs for w in ['Compartir', 'PDF', 'Versiones']), labs)

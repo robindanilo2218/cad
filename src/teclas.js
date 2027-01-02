@@ -185,6 +185,7 @@ function tkHoja(d){
   if(n<2){toast("Este plano tiene una sola hoja");return}
   if(j<0){toast("Ya estás en la primera hoja");return}
   if(j>=n){toast("Ya estás en la última hoja");return}
+  mosCorre(j);
   if(goHoja(j))toast("Hoja "+(j+1)+" de "+n+": "+(S.hojas[j].n||""));
 }
 /* «Guardar y abrir» ya abierta: solo cambia de pestaña (no se arma de nuevo, para no perder lo escrito) */
