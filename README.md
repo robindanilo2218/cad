@@ -199,6 +199,7 @@ Los niveles se ordenan de abajo arriba: primero los que se llaman «Sótano» y 
 ## Puertas y ventanas
 
 - «Ventana» o «Puerta» abajo, y toca una pared
+- Columnas: en las paredes de block se dibujan en cada esquina y cada 3 m o menos (si ahí cae una puerta o ventana, a su orilla). Son las mismas que cuenta la cotización de albañilería. El lado se cambia en la tarjeta de la pared, «Columnas» (0 = no dibujarlas)
 - Cinco tipos: ventana, ventana fija, puerta (con su hoja y su arco), puerta corrediza y hueco sin puerta
 - Cada una lleva ancho y alto; las ventanas, además, el antepecho (del piso al borde de abajo del vidrio)
 - En una puerta, «Abre al otro lado» y «Bisagra al otro lado» le cambian el giro

@@ -79,13 +79,12 @@ function coDatos(){
 function coNivel(D,v,ix,nn){
   var suf=nn>1?" · "+v.n:"",hid=v.id||"",def=(S.par&&S.par.ht>0)?S.par.ht:2.6,L=ambList(),B=obraBlockCasa();
   D.blk+=B.m2;D.ys+=B.yeso;D.postes+=B.postes;D.canal+=B.canal;
-  var nodos={},lb=0,extra=0;
+  var lb=0;
   S.walls.forEach(function(w){
     var g=wallGeom(w);if(!g||obraMat(w)!=="block")return;
-    var l=g.L/S.ppm;lb+=l;extra+=Math.max(0,Math.ceil(l/3-1e-9)-1);
-    [g.A,g.B].forEach(function(p){nodos[Math.round(p.x/8)+","+Math.round(p.y/8)]=1});
+    lb+=g.L/S.ppm;
   });
-  D.lblk+=lb;D.colM+=(Object.keys(nodos).length+extra)*def;if(ix===0)D.lbase=lb;
+  D.lblk+=lb;D.colM+=colBlock().length*def;if(ix===0)D.lbase=lb;
   /* repello, cernido, alisado y azulejo según el acabado de cada cara; lo que no se pinta se descuenta de la pintura */
   var AC=acabSuma(acabParedes());D.rep+=AC.rep;D.cer+=AC.cer;D.ali+=AC.ali;D.azu+=AC.azu;D.pintI-=AC.quitaIn;D.pintE-=AC.quitaOut;
   var ex={};L.forEach(function(z){if(z.r.ex)ex[z.r.id]=1});

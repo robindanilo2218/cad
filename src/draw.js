@@ -44,13 +44,22 @@ function drawWalls(g,list){
     });
   });
   /* las columnas de las esquinas abiertas, rellenas como en los planos */
-  var cols=colNodos(),lado=colLado(),puestas={};
+  var cols=colNodos(),lado=colLado(),puestas={},va={};
+  function wcol(n,gm,c){el(g,"polygon",{class:c,points:colPts(n,gm,lado+WLW).map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"#7c86a6",stroke:INK,"stroke-width":1.2})}
   (list||S.walls).forEach(function(w){
     var gm=wallGeom(w);if(!gm)return;
     [w.a,w.b].forEach(function(nid){
       if(!cols[nid]||puestas[nid]||!S.nodes[nid])return;puestas[nid]=1;
-      el(g,"polygon",{class:"wcol",points:colPts(S.nodes[nid],gm,lado+WLW).map(function(p){return f1(p[0])+","+f1(p[1])}).join(" "),fill:"#7c86a6",stroke:INK,"stroke-width":1.2});
+      wcol(S.nodes[nid],gm,"wcol");
     });
+  });
+  /* y las de las paredes de block: esquinas y cada 3 m */
+  if(!lado)return;
+  (list||S.walls).forEach(function(w){var gm=wallGeom(w);if(gm)va[[gm.A.x,gm.A.y,gm.B.x,gm.B.y]]=1});
+  colBlock().forEach(function(c){
+    if(!va[[c.g.A.x,c.g.A.y,c.g.B.x,c.g.B.y]])return;
+    for(var nid in puestas)if(Math.hypot(S.nodes[nid].x-c.x,S.nodes[nid].y-c.y)<8)return;
+    wcol(c,c.g,"wcol wcolb");
   });
 }
 /* las cuatro esquinas de la columna del punto n, derecha con la pared g */
