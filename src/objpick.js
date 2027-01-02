@@ -24,7 +24,7 @@ var OP_SIN={
   arm:"armario ropero guardarropa",
   mesa:"comedor mesita",
   sofa:"sillon sala 3 tres puestos plazas cuerpos",
-  "h-calentador":"boiler termo agua caliente",
+  "h-calentador":"boiler termo agua caliente","h-suavizador":"ablandador suavizante sal resina dureza","h-achique":"sumidero sentina sump pump inundacion sotano",
   "x-parrilla":"asador churrasquera",
   escr:"oficina",
   banca:"banco asiento",

@@ -9,6 +9,7 @@
       · El tablero y el medidor se dibujan siempre pegados a la pared (por adentro del cuarto, girados con ella) en lugar de encima, con el zoom que sea.
    Si en un mismo montón se tocan más de 14 (una fila larga de tomas pegados), no caben tantos: cada uno se queda como una
    marca simple en su punto exacto (la misma de «muy lejos»: toma ⌀, interruptor S, luz ⊕…) y al acercarte vuelven a su lugar.
+   Lo mismo pasa con todos si en la pantalla saldrían tantas flechas que el plano no se leería (en el celular, con el plano entero).
    Cómo se acomodan: se buscan los símbolos cuyos dibujos se tocan (con la vista de ahora: el tamaño fijo, el zoom y el tamaño de cada
    uno), se juntan los que se tocan entre sí y a cada uno de un grupo se le busca un lugar libre a su alrededor, a una flecha de
    distancia: adentro de su cuarto y sin pisar paredes, textos, otros símbolos ni cruzar otra flecha; si no cabe, afuera pero siempre en
@@ -214,6 +215,10 @@ function snLayout(){
   groups.sort(function(a,b){return a.d-b.d});
   var sel=[],tot=0,inG={};
   groups.forEach(function(c){if(tot+c.length>SN_TOT)return;tot+=c.length;sel.push(c);c.forEach(function(m){inG[m.id]=1})});
+  /* en una pantalla chica y de lejos saldrían tantas flechas que no se entendería nada: entonces cada uno queda como marca en su punto */
+  var st=$("stage"),W=st?st.clientWidth:900,H=st?st.clientHeight:700,vis=0;
+  sel.forEach(function(c){c.forEach(function(m){if(Math.abs(m.px-vx)<W/2&&Math.abs(m.py-vy)<H/2)vis++})});
+  if(vis>Math.max(SN_MAX,W*H/22000)){groups.forEach(function(c){c.forEach(function(m){SNBIG.push(m)})});return fls}
   var hs=[];
   sel.forEach(function(c){c.forEach(function(m){hs.push(Math.max(m.hx,m.hy))})});
   hs.sort(function(a,b){return a-b});

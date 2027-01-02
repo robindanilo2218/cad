@@ -103,7 +103,7 @@ with sync_playwright() as p:
     pg3.add_init_script("try{localStorage.setItem('plano-editor-v1','{\"v\":1,\"walls\":\"esto no es un plano\"')}catch(_){}")
     pg3.goto(URL); pg3.wait_for_timeout(1200)
     hv3 = pg3.evaluate("window.__plano.hv()")
-    ok('guardado dañado: arranca con la casa', len(hv3) == 3 and sum(v['syms'] for v in hv3) > 100, [v['syms'] for v in hv3])
+    ok('guardado dañado: arranca con la casa', len(hv3) == 5 and sum(v['syms'] for v in hv3) > 100, [v['syms'] for v in hv3])
     ok('guardado dañado: sin errores de página', not errs3, errs3)
     ctx.browser.close()
 

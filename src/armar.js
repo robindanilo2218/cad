@@ -8,7 +8,7 @@ var ARM_OP={u:"d",d:"u",l:"r",r:"l"};
 var ARM_PARED={u:"Fondo",d:"Frente",l:"Izquierda",r:"Derecha"};
 var ARM={tipo:"bano",n:"Baño",w:1.8,l:2.4,ops:[],sel:-1,kind:"d",pega:null,muebles:true,tocado:false,edit:null};   // edit: se está editando un ambiente que ya está
 
-function armAncho(k,tipo){return k==="d"?(tipo==="bano"?medAct().ptab:medAct().pta):k==="v"?(tipo==="bano"?.6:1.2):k==="l"||k==="m"?1.2:k==="c"?1.5:.9}
+function armAncho(k,tipo){return k==="d"?(tipo==="bano"?medAct().ptab:medAct().pta):k==="v"?(tipo==="bano"?.6:1.2):k==="l"||k==="m"?1.2:k==="c"?1.5:k==="g"?2.44:.9}
 function armNuevo(k,lado,pos){
   var o={k:k,lado:lado,pos:pos,from:null,w:armAncho(k,ARM.tipo),abre:"in",bis:pos==="fin"?"max":"min"};
   if(k==="v"&&ARM.tipo==="bano"){o.al=.45;o.an=1.6}

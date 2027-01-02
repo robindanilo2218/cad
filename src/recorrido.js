@@ -29,7 +29,7 @@ function ctKey(c){return c.ct+(c.ct==="otro"?"-"+(c.cn||"").toLowerCase().replac
 function recKind(t){
   if(t==="tab")return"tab";
   if(t==="sw"||t==="sw2"||t==="sw3")return"int";
-  if(t==="t120"||t==="gfci")return"toma";
+  if(t==="t120"||t==="gfci"||t==="humo")return"toma";      // el detector de humo va en un circuito, sin interruptor
   if(t==="t240"||t==="ac"||t==="ducha"||t==="cal"||t==="est"||t==="bomba"||(SYMX[t]&&SYMX[t].mot))return"ded";
   if(t==="luz"||t==="apl"||t==="ref"||t==="emerg"||t==="lin"||t==="vent"||t==="ext")return"luz";
   return"";

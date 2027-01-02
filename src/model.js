@@ -120,11 +120,13 @@ function initialState(){
 }
 
 /* ---------- plano de ejemplo: lo que se ve la primera vez y lo que vuelve «Volver al plano de ejemplo» (src/ejemplo.js) ---------- */
+/* el texto del ejemplo; las pruebas pueden fijar otro con window.__planoDefault (un JSON) */
+function ejemploTexto(){var d=window.__planoDefault;return typeof d==="string"&&d.charAt(0)==="{"?d:CASA_EJEMPLO}
 function planoEjemplo(){
   var st=null;
   /* las pruebas viejas piden el croquis de siempre con window.__planoDefault="croquis" */
   if(window.__planoDefault!=="croquis"){
-    try{st=ensureShape(JSON.parse(CASA_EJEMPLO))}catch(_){st=null}
+    try{st=ensureShape(JSON.parse(ejemploTexto()))}catch(_){st=null}
     if(st)try{escAdopta(st)}catch(_){}
   }
   return st||initialState();

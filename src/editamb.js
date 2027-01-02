@@ -106,7 +106,7 @@ function edJunta(id){
 function edPaso(){
   if(!ARM.edit||!ARM.pega)return null;
   var lado=ARM_OP[ARM.pega.lado];
-  function paso(o){return o.k==="d"||o.k==="h"||o.k==="c"}
+  function paso(o){return o.k==="d"||o.k==="h"||o.k==="c"||o.k==="g"}
   if(ARM.ops.some(function(o){return o.lado===lado&&paso(o)}))return null;
   return ARM.ops.filter(paso)[0]||null;
 }

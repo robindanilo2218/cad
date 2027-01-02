@@ -239,6 +239,42 @@ function rvEncerrado(x,y){
   return!!(l&&r&&u&&d);
 }
 
+/* ---------- sótano: lo que piden las normas (IRC R310, R314, R303 y NEC 210.8) ---------- */
+var RV_SOT=/s[oó]tano|subsuelo|basement/i;
+/* ¿la pared de la abertura da afuera? (de un lado no hay cuarto techado) */
+function rvDaAfuera(v){
+  var sp=winSpan(v);if(!sp)return false;
+  var mx=(sp.x1+sp.x2)/2,my=(sp.y1+sp.y2)/2,d=cotaHalf()+.25*S.ppm;
+  return!rvEncerrado(mx+sp.nx*d,my+sp.ny*d)||!rvEncerrado(mx-sp.nx*d,my-sp.ny*d);
+}
+/* salida de emergencia: puerta hacia afuera, o ventana de 51 × 61 cm y 0.53 m² como mínimo, con el antepecho a 1.12 m o menos */
+function rvEscape(v){
+  var k=winKind(v),w=v.len/S.ppm,al=winAl(v);
+  if(!rvDaAfuera(v))return false;
+  if(k==="d"||k==="c")return true;
+  if(k==="h"||k==="b"||k==="f"||k==="m"||k==="g")return false;      // fija o con malla no sirve para salir
+  return winAn(v)<=1.12+.001&&w>=.51-.001&&al>=.61-.001&&w*al>=.53-.001;
+}
+function rvSotano(add,cs,todos,refs){
+  var dentro=cs.filter(function(c){return!c.t.ext}),area=0,ppm=S.ppm;
+  if(!dentro.length)return;
+  dentro.forEach(function(c){area+=c.area});
+  var c0=dentro.slice().sort(function(a,b){return b.area-a.area})[0];
+  var ventanas=S.wins.filter(function(v){return winKind(v)==="v"||winKind(v)==="l"||winKind(v)==="m"});
+  if(area>18.5&&!S.wins.some(rvEscape))add({c:"escape",id:"sot",sev:1,x:c0.x,y:c0.y,t:"El sótano no tiene salida de emergencia",
+    w:"Todo sótano lleva una ventana o puerta hacia afuera para salir en un incendio: la ventana, de 51 × 61 cm y 0.53 m² como mínimo, con el antepecho a 1.12 m o menos y, si queda bajo tierra, con un pozo afuera (IRC R310)."});
+  if(!todos.some(function(s){return s.t==="humo"}))add({c:"humo",id:"sot",sev:1,x:c0.x,y:c0.y,t:"El sótano no tiene detector de humo",
+    w:"Va uno en cada piso, también en el sótano, y en cada dormitorio (IRC R314).",fix:function(){addSym("humo",snapTo(c0.x,5),snapTo(c0.y-.6*ppm,5))}});
+  var abre=0;ventanas.forEach(function(v){if(rvDaAfuera(v))abre+=v.len/ppm*winAl(v)});
+  if(abre<area*.04&&!todos.some(function(s){return s.t==="ext"}))add({c:"ventila",id:"sot",sev:2,x:c0.x,y:c0.y,t:"El sótano necesita ventilación",
+    w:"Ventanas que abran por el 4 % del piso (aquí "+Math.ceil(area*.04*100)/100+" m²) o un extractor que saque el aire afuera (IRC R303).",
+    fix:function(){var p=rvProy(c0.per,c0.x,c0.y-1e4);rvPon(c0.per,p.s,"ext")}});
+  todos.forEach(function(s){
+    if(s.t!=="t120"||!rvCuartoDe(dentro,s.x,s.y,.2*ppm))return;
+    add({c:"gfci",id:s.id,sev:1,x:s.x,y:s.y,t:(refs[s.id]||"Toma")+": toma normal en el sótano",w:"En el sótano todas las tomas van con GFCI (NEC 210.8 A 5).",fix:function(){s.t="gfci"}});
+  });
+}
+
 /* ---------- las reglas de una hoja ---------- */
 function rvHoja(add,G,refs){
   var cs=rvCuartos(),ppm=S.ppm,R=RV_PARED*ppm,RC=RV_CUB*ppm,half=cotaHalf();
@@ -510,6 +546,7 @@ function rvCorrer(){
       var hj=curHojaId(S),pre=vs.length>1?v.n+" · ":"";
       var poner=function(o){o.hj=hj;o.hn=pre;o.k=(hj||"0")+":"+o.c+":"+o.id;list.push(o)};
       rvHoja(poner,G,refs);
+      if(RV_SOT.test(v.n||""))rvSotano(poner,rvCuartos(),S.syms.filter(function(s){return s.on!==0}),refs);
       rvChuecas(poner);
     });
   }finally{S=keep}
@@ -521,6 +558,7 @@ function rvCorrer(){
     list.push({k:"exterior",c:"ext",sev:2,hj:p.hj,hn:"",x:p.x,y:p.y,t:"No hay ningún tomacorriente afuera",w:"Conviene uno GFCI junto a la entrada (NEC 210.52 E).",
       fix:function(){var v=byId(S.wins,p.v),sp=v&&winSpan(v),x=p.x,y=p.y;if(sp){x=p.x-sp.ux*(sp.len/2+.3*S.ppm);y=p.y-sp.uy*(sp.len/2+.3*S.ppm)}var o=addSym("gfci",x,y);o.ah=.5}});
   }
+  var vistos={};list=list.filter(function(o){if(vistos[o.k])return false;return vistos[o.k]=true});      // una sola vez cada aviso
   RV.om=list.filter(function(o){return om[o.k]}).length;
   RV.list=list.filter(function(o){return!om[o.k]}).map(function(o,i){o.n=i;return o}).sort(function(a,b){return a.sev-b.sev||a.n-b.n});
   return RV.list;

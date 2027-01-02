@@ -267,7 +267,7 @@ function techoCalc(cfg,W,L){
   C.sube=cfg.f==="4"?p*run:C.planos[0].p*C.planos[0].R;
   return C;
 }
-function techoLargoTxt(x){return x.ft?x.ft+" pies ("+rmL(x.l)+" "+unAb()+")":"a la medida, de "+rmL(x.l)+" "+unAb()}
+function techoLargoTxt(x){return x.ft?x.ft+" pies ("+rmL(x.l)+unSuf()+")":"a la medida, de "+rmL(x.l)+unSuf()}
 function techoPrecio(C,cfg){
   var T=TECHO_PR.filter(function(x){return x[0]===cfg.pr&&x[1]===cfg.lam})[0];
   if(!T||C.forma==="t"||!C.total)return null;
@@ -299,7 +299,7 @@ function techoBOM(){
     }
     var T=TECHO_LAM[cfg.lam]||TECHO_LAM.ond;
     C.largos.forEach(function(x,i){fila("l"+i,x.n,"Lámina "+T.n.toLowerCase()+" "+techoLargoTxt(x))});
-    if(C.capote)fila("k",C.capote,"Capote (caballete) de 8 pies",rmL(C.capoteM)+" "+unAb()+" de cumbrera"+(C.forma==="4"?" y limatones":""));
+    if(C.capote)fila("k",C.capote,"Capote (caballete) de 8 pies",rmL(C.capoteM)+unSuf()+" de cumbrera"+(C.forma==="4"?" y limatones":""));
     fila("s",C.costanera,"Costanera de 6 m");
     fila("t",C.tornillos,"Tornillo para lámina con empaque");
   });
@@ -365,7 +365,7 @@ function techoFig(C){
   }
   if(C.al>0)el(sv,"rect",{x:f1(C.al*K),y:f1(C.al*K),width:f1(C.W*K),height:f1(C.L*K),class:"thm"});
   if(C.forma==="t")tx(A/2,B/2,"Losa "+rmA(C.area)+" "+rmAU());
-  tx(A/2,-m*.45,rmL(C.A)+" "+unAb());tx(-m*.45,B/2,rmL(C.B)+" "+unAb(),-90);
+  tx(A/2,-m*.45,rmL(C.A)+unSuf());tx(-m*.45,B/2,rmL(C.B)+unSuf(),-90);
   return sv;
 }
 /* una tira de lado: de la canal a la cumbrera, con cada lámina, el traslape y las costaneras (a una y dos aguas) */
@@ -379,7 +379,7 @@ function techoTiraFig(C,i){
     var at={x:f1(X(q.a)),y:lamY(i),width:f1(X(Math.min(q.b,s))-X(q.a)),height:28,rx:3,class:"thl",fill:techoCol(q.l)};if(q.corta)at["stroke-dasharray"]="5 3";
     el(sv,"rect",at);
     var ft=techoPies(q.l),lugar=pz.length<2?"":(i===0?" · abajo":(i===pz.length-1?" · arriba":" · en medio"));
-    tx((X(q.a)+X(q.b))/2,lamY(i)+15,(ft?ft+" pies":rmL(q.l)+" "+unAb())+lugar);
+    tx((X(q.a)+X(q.b))/2,lamY(i)+15,(ft?ft+" pies":rmL(q.l)+unSuf())+lugar);
   });
   var j,a,b;
   for(j=1;j<pz.length;j++){
@@ -403,7 +403,7 @@ function techoTiraFig(C,i){
 /* los colores de cada largo y cuántas de cada uno */
 function techoLeyenda(C){
   var d=h("div",{class:"thley"});
-  C.largos.forEach(function(x){d.appendChild(h("span",null,[h("i",{style:"background:"+techoCol(x.l)}),(x.ft?x.ft+" pies":rmL(x.l)+" "+unAb())+" × "+x.n]))});
+  C.largos.forEach(function(x){d.appendChild(h("span",null,[h("i",{style:"background:"+techoCol(x.l)}),(x.ft?x.ft+" pies":rmL(x.l)+unSuf())+" × "+x.n]))});
   if(C.planos.some(function(P){return P.cols.some(function(c){return c.pz.length>1})}))d.appendChild(h("span",null,[h("i",{class:"o"}),"traslape"]));
   if(C.cortes)d.appendChild(h("span",null,[h("i",{class:"c"}),"se corta"]));
   return d;
@@ -436,10 +436,10 @@ function techoCumbreraUI(c,H,C,cfg,largo,paint){
     S.techo=t;commit();render();paint();
   }
   function chip(txt,on,fn){var b=h("button",{type:"button",class:"sdchip"+(on?" on":""),"aria-pressed":on?"true":"false",text:txt});b.addEventListener("click",fn);return b}
-  var pz=techoParedes(H,C.cum),chips=[chip("Al centro ("+rmL(tot/2)+" "+unAb()+")",!cur,function(){pon("",0)})];
+  var pz=techoParedes(H,C.cum),chips=[chip("Al centro ("+rmL(tot/2)+unSuf()+")",!cur,function(){pon("",0)})];
   pz.forEach(function(q){
     var w=wallOf(q.id),on=cur>0&&(sw===q.id||!sw&&Math.abs(cur-q.p)<.01);
-    chips.push(chip("Pared "+(w?frNombre(w):"")+" ("+rmL(q.p)+" "+unAb()+")",on,function(){pon(q.id,0)}));
+    chips.push(chip("Pared "+(w?frNombre(w):"")+" ("+rmL(q.p)+unSuf()+")",on,function(){pon(q.id,0)}));
   });
   c.appendChild(h("div",{class:"sec",text:"La cumbrera va…"}));
   c.appendChild(h("div",{class:"sdchips thcumb"},chips));
@@ -481,7 +481,7 @@ function techoTab(c,inf,paint){
   },"thseg"));
   var cab=h("div",{class:"techon"});
   if(C.forma==="t")cab.appendChild(h("div",null,[h("b",{text:C.cemento+" sacos de cemento"}),h("span",{text:"losa de "+rmA(C.area)+" "+rmAU()+" · "+C.hierro+" varillas de 3/8\""})]));
-  else cab.appendChild(h("div",null,[h("b",{text:C.total+(C.total===1?" lámina":" láminas")}),h("span",{text:C.largos.map(function(x){return x.n+" de "+(x.ft?x.ft+" pies":rmL(x.l)+" "+unAb())}).join(" · ")})]));
+  else cab.appendChild(h("div",null,[h("b",{text:C.total+(C.total===1?" lámina":" láminas")}),h("span",{text:C.largos.map(function(x){return x.n+" de "+(x.ft?x.ft+" pies":rmL(x.l)+unSuf())}).join(" · ")})]));
   c.appendChild(cab);
   c.appendChild(techoFig(C));
   if(C.forma!=="t"){
@@ -510,7 +510,7 @@ function techoTab(c,inf,paint){
   if(!uno){
     c.appendChild(h("div",{class:"sdrow techor"},[largo("Ancho por fuera",H.W,function(n){set("w",n)},.5,200),largo("Largo por fuera",H.L,function(n){set("l",n)},.5,200)]));
     if(manual)c.appendChild(h("div",{class:"sdrow"},[mkBtn("Usar las medidas del plano","mini",function(){var t={},s=S.techo||{},k;for(k in s)if(k!=="w"&&k!=="l")t[k]=s[k];S.techo=t;commit();paint()},"Volver a las medidas de los cuartos")]));
-  }else c.appendChild(h("p",{class:"sdi",text:"Por fuera: "+rmL(H.W)+" × "+rmL(H.L)+" "+unAb()+"."}));
+  }else c.appendChild(h("p",{class:"sdi",text:"Por fuera: "+rmL(H.W)+" × "+rmL(H.L)+unSuf()+"."}));
   var fila=[C.forma==="t"?largo("Voladizo",cfg.vo,function(n){set("vo",n)},0,3):largo("Alero",cfg.al,function(n){set("al",n)},0,3)];
   if(C.forma==="t")fila.push(obraNum("Grueso de la losa (cm)",cfg.e*100,function(n){if(n>=5&&n<=40)set("e",n/100);else paint()}));
   else fila.push(obraNum("Pendiente (%)",cfg.p,function(n){
@@ -520,8 +520,8 @@ function techoTab(c,inf,paint){
   }));
   c.appendChild(h("div",{class:"sdrow techor"},fila));
   if(C.forma!=="t"){
-    c.appendChild(h("p",{class:"fine",text:C.corrida?"Con la cumbrera corrida y las dos paredes a la misma altura, sube "+rmL(C.sube)+" "+unAb()+": el lado de "+C.planos.map(function(P){return TECHO_LADO[P.lado]+" queda al "+Math.round(P.p*100)+" %"}).join(" y el de ")+".":
-      "Con "+Math.round(C.p*100)+" % sube "+rmL(C.sube)+" "+unAb()+(C.forma==="1"?" del lado bajo al alto.":" del alero a la cumbrera.")}));
+    c.appendChild(h("p",{class:"fine",text:C.corrida?"Con la cumbrera corrida y las dos paredes a la misma altura, sube "+rmL(C.sube)+unSuf()+": el lado de "+C.planos.map(function(P){return TECHO_LADO[P.lado]+" queda al "+Math.round(P.p*100)+" %"}).join(" y el de ")+".":
+      "Con "+Math.round(C.p*100)+" % sube "+rmL(C.sube)+unSuf()+(C.forma==="1"?" del lado bajo al alto.":" del alero a la cumbrera.")}));
     if(Math.round(C.p*100)<C.min)c.appendChild(h("p",{class:"sdi armwarn",text:"Con menos de "+C.min+" % de pendiente esa lámina suele filtrar agua: sube la pendiente o revisa su ficha."}));
     if(C.forma==="1")c.appendChild(mkSeg("El agua cae hacia",[["u","Arriba"],["d","Abajo"],["l","Izquierda"],["r","Derecha"]],C.bajo,function(v){
       if(!propio){set("bajo",v);return}
@@ -535,7 +535,7 @@ function techoTab(c,inf,paint){
     if(C.forma==="2"&&!uno)techoCumbreraUI(c,H,C,cfg,largo,paint);
     c.appendChild(mkSeg("Lámina",[["ond","Ondulada"],["tro","Troquelada"],["otra","Otra"]],cfg.lam,function(v){set("lam",v)},"thseg"));
     if(cfg.lam==="otra")c.appendChild(h("div",{class:"sdrow techor"},[largo("Ancho útil de la lámina",cfg.u,function(n){set("u",n)},.2,2)]));
-    else c.appendChild(h("p",{class:"fine",text:"Ancho útil: "+rmL(C.u)+" "+unAb()+" (ya sin el traslape de lado)."}));
+    else c.appendChild(h("p",{class:"fine",text:"Ancho útil: "+rmL(C.u)+unSuf()+" (ya sin el traslape de lado)."}));
     c.appendChild(h("div",{class:"sec",text:"Largos que consigues"}));
     c.appendChild(h("div",{class:"sdrow thlg"},TECHO_L.map(function(x){
       var on=!cfg.med&&cfg.lg.indexOf(x[1])>=0;
@@ -557,7 +557,7 @@ function techoTab(c,inf,paint){
   ]:C.largos.map(function(x){return["Láminas "+(x.ft?"de ":"")+techoLargoTxt(x),x.n]}).concat([
     C.capote?["Capote de 8 pies ("+(C.forma==="4"?"cumbrera y limatones":"cumbrera")+")",C.capote]:null,
     ["Costaneras de 6 m",C.costanera],["Tornillos con empaque","≈ "+C.tornillos],
-    ["Área de techo",rmA(C.area)+" "+rmAU()],["Canal, si recoges el agua",rmL(C.canal)+" "+unAb()]
+    ["Área de techo",rmA(C.area)+" "+rmAU()],["Canal, si recoges el agua",rmL(C.canal)+unSuf()]
   ]);
   c.appendChild(obraTabla(filas));
   if(C.cortes)c.appendChild(h("p",{class:"fine",text:"Algunas láminas se cortan para sacar dos pedazos cortos"+(C.forma==="4"?" (las de los limatones)":"")+"."}));

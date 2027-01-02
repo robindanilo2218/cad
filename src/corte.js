@@ -84,7 +84,65 @@ function casaData(){
   }
   var D={niv:niv,g:g,bb:bb,top:niv[niv.length-1]};
   D.techo=casaTecho(D);
+  D.alas=casaAlas(D);
   return D;
+}
+
+/* ---------- alas: cuartos de un nivel de abajo con techo propio que no tienen otro piso encima (una cochera, un porche) ---------- */
+function casaAlas(D){
+  var out=[];
+  D.niv.forEach(function(n,k){
+    if(k>=D.niv.length-1||n.z<-.1)return;
+    var arriba=D.niv[k+1].rooms;
+    n.rooms.forEach(function(r){
+      if(r.ex||!r.tk)return;
+      var cx=(r.bb.x0+r.bb.x1)/2,cy=(r.bb.y0+r.bb.y1)/2;
+      if(arriba.some(function(q){return!q.ex&&rmIn(q.pts,cx,cy)}))return;
+      r.ala=true;
+      /* por el lado donde va pegada a la casa no lleva alero */
+      var b=r.bb,pega={};
+      D.niv.slice(k).forEach(function(m){m.rooms.forEach(function(q){
+        var c=q.bb;if(q===r||q.ex||(q.tk&&m===n))return;
+        if(c.y1>b.y0+.2&&c.y0<b.y1-.2){if(Math.abs(c.x1-b.x0)<.3)pega.x0=1;if(Math.abs(c.x0-b.x1)<.3)pega.x1=1}
+        if(c.x1>b.x0+.2&&c.x0<b.x1-.2){if(Math.abs(c.y1-b.y0)<.3)pega.y0=1;if(Math.abs(c.y0-b.y1)<.3)pega.y1=1}
+      })});
+      r.pega=pega;out.push({n:n,r:r});
+    });
+  });
+  return out;
+}
+/* alto (desde el piso de su nivel) del techo de un ala en (x,y), también en el alero: la misma pendiente sigue hacia afuera */
+function casaZAla(r,x,y){
+  var b=r.bb,w=(b.x1-b.x0)||1,l=(b.y1-b.y0)||1,t;
+  if(r.tk===2){t=r.td===1?Math.abs(x-(b.x0+b.x1)/2)/(w/2):Math.abs(y-(b.y0+b.y1)/2)/(l/2);return r.hb-(r.hb-r.ht)*t}
+  if(r.tk===3){t=Math.min(x-b.x0,b.x1-x,y-b.y0,b.y1-y)/(Math.min(w,l)/2||1);return r.ht+(r.hb-r.ht)*Math.min(1,t)}
+  t=r.td===1?(b.x1-x)/w:(r.td===2?(b.y1-y)/l:(r.td===3?(x-b.x0)/w:(y-b.y0)/l));return r.ht+(r.hb-r.ht)*t;
+}
+/* sus caras: aguas (con alero) y las paredes que suben hasta el techo; z desde el piso de su nivel */
+function casaCarasAla(a){
+  var r=a.r,gw=a.n.gw/2,al=.3,b=r.bb,x0=b.x0-gw,x1=b.x1+gw,y0=b.y0-gw,y1=b.y1+gw,out=[];
+  function V(x,y){return[x,y,casaZAla(r,x,y)]}
+  function agua(p){out.push({p:p,fill:CASA_C.techo,col:CASA_C.techoF,rayas:p.length===4})}
+  function muro(lado,p){out.push({p:p,fill:CASA_C.cara,col:CASA_C.filo,muro:lado})}
+  function borde(p){out.push({p:p,borde:true})}
+  var pg=r.pega||{},X0=x0-(pg.x0?0:al),X1=x1+(pg.x1?0:al),Y0=y0-(pg.y0?0:al),Y1=y1+(pg.y1?0:al),xm=(b.x0+b.x1)/2,ym=(b.y0+b.y1)/2,h=r.ht;
+  if(r.tk===2&&r.td===1){
+    agua([V(X0,Y0),V(X0,Y1),V(xm,Y1),V(xm,Y0)]);agua([V(X1,Y0),V(X1,Y1),V(xm,Y1),V(xm,Y0)]);
+    muro("atras",[[x0,y0,h],V(xm,y0),[x1,y0,h]]);muro("frente",[[x0,y1,h],V(xm,y1),[x1,y1,h]]);
+    borde([V(X0,Y1),V(xm,Y1),V(X1,Y1)]);borde([V(X0,Y0),V(xm,Y0),V(X1,Y0)]);
+  }else if(r.tk===2){
+    agua([V(X0,Y0),V(X1,Y0),V(X1,ym),V(X0,ym)]);agua([V(X0,Y1),V(X1,Y1),V(X1,ym),V(X0,ym)]);
+    muro("izq",[[x0,y0,h],V(x0,ym),[x0,y1,h]]);muro("der",[[x1,y0,h],V(x1,ym),[x1,y1,h]]);
+    borde([V(X0,Y0),V(X0,ym),V(X0,Y1)]);borde([V(X1,Y0),V(X1,ym),V(X1,Y1)]);
+  }else if(r.tk===3){
+    var C=[xm,ym,r.hb];[[[X0,Y0],[X1,Y0]],[[X1,Y0],[X1,Y1]],[[X1,Y1],[X0,Y1]],[[X0,Y1],[X0,Y0]]].forEach(function(q){agua([V(q[0][0],q[0][1]),V(q[1][0],q[1][1]),C])});
+  }else{
+    agua([V(X0,Y0),V(X1,Y0),V(X1,Y1),V(X0,Y1)]);
+    [["atras",x0,y0,x1,y0],["der",x1,y0,x1,y1],["frente",x1,y1,x0,y1],["izq",x0,y1,x0,y0]].forEach(function(q){
+      muro(q[0],[[q[1],q[2],h],V(q[1],q[2]),V(q[3],q[4]),[q[3],q[4],h]]);
+    });
+  }
+  return out;
 }
 
 /* ---------- techo del último nivel ---------- */
@@ -137,7 +195,8 @@ function casaTechoTxt(D){
     var c=detEn(n.i,function(){var q=techoCfg();q.f=R.f;return techoCalc(q,R.x1-R.x0,R.y1-R.y0)});
     if(c&&c.total)t+=" · ≈ "+c.total+" láminas";
   }catch(_){}
-  if(R.ap&&R.ap.length)t+=" · aparte: "+R.ap.map(function(r){return r.n||"Cuarto"}).join(", ");
+  var ap=(R.ap||[]).concat((D.alas||[]).map(function(a){return a.r}));
+  if(ap.length)t+=" · aparte: "+ap.map(function(r){return r.n||"Cuarto"}).join(", ");
   return t;
 }
 
@@ -363,7 +422,9 @@ function casaCarasTecho(D){
 function casaTechoPisos(g,D,P,base){
   var R=D.techo,x0=R.x0-R.al,x1=R.x1+R.al,y0=R.y0-R.al,y1=R.y1+R.al;
   function pr(p){return casaP(P,base,p[0],p[1],p[2])}
-  casaCarasTecho(D).forEach(function(c){
+  var caras=casaCarasTecho(D);
+  (D.alas||[]).forEach(function(a){casaCarasAla(a).forEach(function(c){if(!c.borde)caras.push({p:c.p.map(function(p){return[p[0],p[1],p[2]-a.r.ht]}),fill:c.fill,col:c.col,muro:c.muro,rayas:c.rayas})})});
+  caras.forEach(function(c){
     if(c.muro&&c.muro!=="frente"&&c.muro!=="der")return;
     casaPol(g,c.p.map(pr),c.fill,c.col,c.muro?1:1.4);
     if(c.rayas){            // las láminas: rayas de la orilla baja a la alta
@@ -386,6 +447,7 @@ function casaPisos(D){
   var hondo=CASA_OY*P.L*P.sc;
   var sube=R.f==="t"?(R.dicho?.9:0):(R.f==="r"?1.2:R.p*Math.max(R.x1-R.x0,R.y1-R.y0)/(R.f==="1"?1:2));
   (R.ap||[]).forEach(function(r){sube=Math.max(sube,r.hb-D.top.ht)});
+  (D.alas||[]).forEach(function(a){sube=Math.max(sube,a.r.hb-a.r.ht)});
   var th=hondo+sube*P.sc+110;
   bloques.push({k:"techo",y:y,base:y+th-18,h:th});y+=th;
   D.niv.slice().reverse().forEach(function(n){
@@ -508,6 +570,7 @@ function casaCorte(D,eje,c,num){
     if(c>=k[0]&&c<=k[1])techoU=techoU?[Math.min(techoU[0],k[2]),Math.max(techoU[1],k[3])]:[k[2],k[3]]});
   if(techoU)for(i=0;i<=40;i++)zmax=Math.max(zmax,zTecho(techoU[0]+(techoU[1]-techoU[0])*i/40));
   if(R.f==="t"&&R.dicho)zmax=R.base+top.losa+1;
+  (D.alas||[]).forEach(function(a){zmax=Math.max(zmax,a.n.z+a.r.hb)});
   var Z0=Math.min(n0.z-.45,-casaNPT()-.4),Z1=zmax+.25;
   var ML=150,MR=125,sc=Math.min(150,(CASA_W-ML-MR)/(U1-U0)),arriba=130;
   var W=CASA_W,alto=arriba+(Z1-Z0)*sc,H=Math.round(alto+330);
@@ -542,7 +605,7 @@ function casaCorte(D,eje,c,num){
       if(k===0&&Math.abs(n.z)<.01&&casaNPT()>.15)casaZocalo(g,n,T,rect);
       if(k===0)aqui.forEach(function(s){rect(g,s[0],s[1],n.z-.12,n.z,CASA_C.losa,CASA_C.filo,1)});
       else{
-        var abajo=D.niv[k-1],de=[];abajo.rooms.forEach(function(r){if(!r.ex)casaTramos(r.pts,T).forEach(function(s){de.push(s)})});
+        var abajo=D.niv[k-1],de=[];abajo.rooms.forEach(function(r){if(!r.ex&&!r.ala)casaTramos(r.pts,T).forEach(function(s){de.push(s)})});
         var todo=casaUne(aqui.concat(casaUne(de,n.gw*1.6).map(function(s){return[s[0]-n.gw/2,s[1]+n.gw/2]})),.05),hueco=casaHueco(abajo,T);
         casaQuita(todo,hueco).forEach(function(s){rect(g,s[0],s[1],n.z-abajo.losa,n.z,CASA_C.losa,CASA_C.filo,1.1)});
         casaUne(hueco,.02).forEach(function(s){
@@ -551,7 +614,15 @@ function casaCorte(D,eje,c,num){
         });
       }
     });
-    /* techo */
+    /* el techo de las alas que el corte atraviesa */
+    (D.alas||[]).forEach(function(a){
+      casaTramos(a.r.pts,T).forEach(function(s){
+        var al=.3,u0=s[0]-a.n.gw/2-al,u1=s[1]+a.n.gw/2+al,pts=[],i,u,p;
+        for(i=0;i<=24;i++){u=u0+(u1-u0)*i/24;p=eje==="a"?[c,u]:[u,c];pts.push([X(u),Y(a.n.z+casaZAla(a.r,p[0],p[1]))])}
+        casaPol(g,[[X(s[0]),Y(a.n.z+a.r.ht)]].concat(pts.slice(2,-2),[[X(s[1]),Y(a.n.z+a.r.ht)]]),"#fff","none",0);
+        for(i=1;i<pts.length;i++)casaLin(g,pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],CASA_C.techoF,4);
+      });
+    });
     if(techoU){
       if(R.f==="t"){
         var tu=[];top.rooms.forEach(function(r){if(!r.ex)casaTramos(r.pts,T).forEach(function(s){tu.push(s)})});
@@ -625,6 +696,7 @@ function casaCorteNivel(g,D,n,k,T,X,Y,sc,zTecho){
         else if(o.k==="l"||o.k==="m")for(var zz=za+(o.k==="l"?.12:.2);zz<zb-.02;zz+=o.k==="l"?.12:.2)casaLin(g,X(lo),Y(zz),X(hi),Y(zz),"#5b6b80",1);
         else if(!o.door){casaLin(g,X((lo+hi)/2),Y(zb),X((lo+hi)/2),Y(za),"#3b8ab5",1)}
         else if(o.k==="d")casaLin(g,X(hi)-7,Y(n.z+1),X(hi)-13,Y(n.z+1),DOORC,2.4);
+        else if(o.k==="g")for(var pz=1;pz<4;pz++)casaLin(g,X(lo),Y(za+(zb-za)*pz/4),X(hi),Y(za+(zb-za)*pz/4),DOORC,1);
       }});
     });
   });
@@ -728,6 +800,7 @@ function casaFachada(D,lado){
   var u0=Math.min.apply(0,us)-n0.gw/2,u1=Math.max.apply(0,us)+n0.gw/2,al=R.f==="r"?0:R.al;
   var caras=casaCarasTecho(D),zmax=R.base+top.losa;
   caras.forEach(function(c){c.p.forEach(function(p){zmax=Math.max(zmax,R.base+p[2])})});
+  (D.alas||[]).forEach(function(a){zmax=Math.max(zmax,a.n.z+a.r.hb)});
   if(R.f==="t"&&R.dicho)zmax=R.base+top.losa+.9;
   var U0=u0-al-.15,U1=u1+al+.15,Z0=Math.min(n0.z-.35,-casaNPT()-.45),Z1=zmax+.3;
   var ML=150,MR=80,sc=Math.min(150,(CASA_W-ML-MR)/(U1-U0)),arriba=110,alto=arriba+(Z1-Z0)*sc,H=Math.round(alto+110);
@@ -743,6 +816,7 @@ function casaFachada(D,lado){
       return;
     }
     if(o.door&&o.k==="h"){rect(g,a,b,za,zb,"#9aa0b8",CASA_C.filo,1.4);return}
+    if(o.door&&o.k==="g"){rect(g,a,b,za,zb,"#f3ede2",DOORC,1.8);for(var pz=1;pz<4;pz++)casaLin(g,X(a),Y(za+(zb-za)*pz/4),X(b),Y(za+(zb-za)*pz/4),DOORC,1.1);return}
     if(o.door&&o.k!=="c"){
       rect(g,a,b,za,zb,"#e9cfae",DOORC,1.8);rect(g,a+.08,b-.08,za+.12,zb-.12,"none",DOORC,1);
       casaRect(g,X(b)-12,Y(za+1)-2,6,4,DOORC,"none",0);return;
@@ -785,16 +859,27 @@ function casaFachada(D,lado){
         }});
       });
     });
-    q.sort(function(a,b){return b.d-a.d}).forEach(function(x){x.f()});
-    /* los cantos de las losas */
-    D.niv.forEach(function(n,k){
-      var tramos=[],losa=k>0?D.niv[k-1].losa:.15,techoAqui=[];
-      if(n.z<-.1)return;
-      function mete(r,gw){var v=r.pts.map(function(p){return T(p)[0]});tramos.push([Math.min.apply(0,v)-gw/2,Math.max.apply(0,v)+gw/2])}
-      n.rooms.forEach(function(r){if(n.z>.5||!r.ex)mete(r,n.gw)});
-      if(k>0)D.niv[k-1].rooms.forEach(function(r){if(!r.ex&&D.niv[k-1].z>-.1)mete(r,n.gw)});
-      casaUne(tramos,.05).forEach(function(s){rect(g,s[0],s[1],n.z-losa,n.z,CASA_C.losa,CASA_C.filo,1)});
+    (D.alas||[]).forEach(function(a){
+      casaCarasAla(a).forEach(function(c){
+        var pts=c.p.map(function(p){var t=T(p);return[X(t[0]),Y(a.n.z+p[2]),t[1]]}),d=0;
+        pts.forEach(function(p){d+=p[2]});d/=pts.length;
+        if(!c.muro)d=Math.min.apply(0,pts.map(function(p){return p[2]}))-(c.borde?.02:.005);   // el agua va delante de la pared que cubre con su alero
+        q.push({d:d,f:function(){
+          if(c.borde){for(var i=1;i<pts.length;i++)casaLin(g,pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],CASA_C.techoF,5)}
+          else casaPol(g,pts,c.fill,c.col,c.muro?1.2:3);
+        }});
+      });
     });
+    /* los cantos de las losas, cada uno a la profundidad de lo que sostiene: así un ala que queda delante no se ve cortada por ellos */
+    D.niv.forEach(function(n,k){
+      var tramos=[],losa=k>0?D.niv[k-1].losa:.15,frente=1e9;
+      if(n.z<-.1)return;
+      function mete(r,gw){var v=r.pts.map(function(p){return T(p)[0]});tramos.push([Math.min.apply(0,v)-gw/2,Math.max.apply(0,v)+gw/2]);r.pts.forEach(function(p){frente=Math.min(frente,T(p)[1])})}
+      n.rooms.forEach(function(r){if(n.z>.5||!r.ex)mete(r,n.gw)});
+      if(k>0)D.niv[k-1].rooms.forEach(function(r){if(!r.ex&&!r.ala&&D.niv[k-1].z>-.1)mete(r,n.gw)});
+      q.push({d:frente-.01,f:function(){casaUne(tramos,.05).forEach(function(s){rect(g,s[0],s[1],n.z-losa,n.z,CASA_C.losa,CASA_C.filo,1)})}});
+    });
+    q.sort(function(a,b){return b.d-a.d}).forEach(function(x){x.f()});
     /* el techo, de atrás para adelante */
     var orden=caras.map(function(c){var d=0;c.p.forEach(function(p){d+=T(p)[1]});return{c:c,d:d/c.p.length+(c.muro?.001:0)}});
     orden.sort(function(a,b){return b.d-a.d}).forEach(function(o){

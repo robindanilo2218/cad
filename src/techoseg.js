@@ -7,7 +7,7 @@ var TS_U=[[0,1],[-1,0],[0,-1],[1,0]];                   // hacia dónde sube seg
 var TS_NO={};                                           // ambientes donde se dijo que no al aviso de seguir el agua (solo mientras está abierta)
 
 function tsR(n){return Math.round(n*1000)/1000}
-function tsM(x){return rmL(x)+" "+unAb()}
+function tsM(x){return rmL(x)+unSuf()}
 function tsRango2(a,b){var x=Math.min(a,b),y=Math.max(a,b);return y-x<.02?tsM(x):rmL(x)+" a "+tsM(y)}
 function tsNom(q){return"«"+(q.r.n||"Cuarto")+"»"}
 /* hasta dónde llega un cuarto en la dirección u (px de la hoja) */

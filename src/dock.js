@@ -127,7 +127,7 @@ function dkData(cat){
   function ex(k){return!!(ICO[k]||SYMX[k])}
   switch(cat){
     case"ele":return[
-      ["t120","t240","luz","sw","tab","ac","sw2","sw3","gfci","tv","dat","apl","emerg","vent","ext","ducha","cal","bomba","est","timb","med"].filter(ex).map(dkT).concat([dkT("mas")]),
+      ["t120","t240","luz","sw","tab","ac","sw2","sw3","gfci","tv","dat","apl","emerg","humo","vent","ext","ducha","cal","bomba","est","timb","med"].filter(ex).map(dkT).concat([dkT("mas")]),
       ["mot1","mot3","masa","moli","pica","mezc"].filter(ex).map(dkT),
       [dkA("Recorrido",DKI.rec,function(){openRec()}),
        dkA("Cargas",DKI.car,function(){showTab("list");setListMode("car")}),

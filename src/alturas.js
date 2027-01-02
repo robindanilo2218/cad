@@ -49,7 +49,7 @@ function obTecho(o){
   finally{S=prev}
   return t;
 }
-function symTecho(t){return recHeight(t,recPar())==null&&(recKind(t)==="luz"||t==="caja"||t==="cro")}
+function symTecho(t){return recHeight(t,recPar())==null&&(recKind(t)==="luz"||t==="caja"||t==="cro"||t==="humo")}
 /* la altura de siempre de esa pieza donde está: las de techo, a la altura del techo de ese punto (si el cuarto tiene techo inclinado) */
 function symAlturaDefAt(s){
   var d=symAlturaDef(s.t),c;

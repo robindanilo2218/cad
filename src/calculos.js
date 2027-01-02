@@ -5,9 +5,9 @@
    - Pastilla: lo continuo (luces, aire, calentadores, bombas) hasta el 80 %; tomas y estufa hasta el 100 %.
    - Caída de tensión: de la pastilla a la caja más lejana, con la corriente que pasa por cada tramo (2 conductores, cobre).
    - Tubo: PVC cédula 40, hasta el 40 % de relleno con los conductores del circuito. */
-var CAL_VA={t120:180,gfci:180,t240:5000,luz:25,apl:25,lin:20,ref:100,emerg:10,vent:80,ext:40,ac:2500,ducha:5000,cal:4500,bomba:1200,est:8000};
-var CAL_ORD=["luz","apl","lin","ref","emerg","vent","ext","t120","gfci","t240","ac","ducha","cal","bomba","est"];
-var CAL_CONT={luz:1,apl:1,lin:1,ref:1,emerg:1,vent:1,ext:1,ac:1,ducha:1,cal:1,bomba:1};   // cargas continuas: se limitan al 80 % de la pastilla
+var CAL_VA={t120:180,gfci:180,t240:5000,luz:25,apl:25,lin:20,ref:100,emerg:10,humo:5,vent:80,ext:40,ac:2500,ducha:5000,cal:4500,bomba:1200,est:8000};
+var CAL_ORD=["luz","apl","lin","ref","emerg","humo","vent","ext","t120","gfci","t240","ac","ducha","cal","bomba","est"];
+var CAL_CONT={luz:1,apl:1,lin:1,ref:1,emerg:1,humo:1,vent:1,ext:1,ac:1,ducha:1,cal:1,bomba:1};   // cargas continuas: se limitan al 80 % de la pastilla
 var CAL_OHM={"14":10.3,"12":6.5,"10":4.07,"8":2.55,"6":1.61};        // Ω por km, cobre (NEC cap. 9, tabla 8)
 var CAL_AMP={"14":15,"12":20,"10":30,"8":40,"6":55};                  // A más grandes de pastilla para ese calibre (THHN, columna de 60 °C)
 var CAL_AREA={"14":.0097,"12":.0133,"10":.0211,"8":.0366,"6":.0507}; // pulg² de un conductor THHN

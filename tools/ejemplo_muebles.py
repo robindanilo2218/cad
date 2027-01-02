@@ -91,15 +91,17 @@ PB += [
 ]
 # lo de agua en el patio: cisterna y cajas de registro (las medidas salen de la plantilla; aquí solo dónde van)
 PB_AGUA = [('h-cisterna', 640.0, 1262.0, 0), ('h-registro', 330.0, 1200.0, 0), ('h-registro', 330.0, 1300.0, 0),
-           ('h-calentador', 880.0, 792.0, 0), ('h-bajante-negras', 330.0, 1112.0, 0), ('h-bajante-pluvial', 895.0, 1130.0, 0)]
+           ('h-bajante-negras', 330.0, 1112.0, 0), ('h-bajante-pluvial', 895.0, 1130.0, 0), ('h-subida-caliente', 914.0, 262.0, 0)]
 # tubos: tipo, diámetro en pulgadas, (x1, y1, x2, y2)
 PB_TUBOS = [
     ('af', 1.25, (758, 1316, 921, 1316)),     # de la cisterna a la bomba
     ('af', 1, (930, 1307, 930, 758)),         # la bomba sube por el muro este hasta la cocina
     ('af', 0.75, (930, 758, 700, 758)),       # y por detrás de los gabinetes llega al fregadero
     ('af', 0.75, (700, 758, 508, 758)),
-    ('af', 0.75, (930, 792, 908, 792)),       # un ramal al calentador
-    ('ac', 0.5, (880, 765, 520, 765)),        # el agua caliente sale del calentador hacia el fregadero
+    ('ac', 0.5, (914, 262, 880, 245)),        # el agua caliente sube del calentador del sótano: a la ducha
+    ('ac', 0.5, (914, 262, 926, 262)),        # y por dentro de la pared este
+    ('ac', 0.5, (926, 262, 926, 765)),
+    ('ac', 0.5, (926, 765, 520, 765)),        # hasta el fregadero
     ('ds', 4, (330, 1112, 330, 1200)),        # el drenaje baja por el patio, pasa por dos cajas de registro y sale a la calle
     ('ds', 4, (330, 1200, 330, 1300)),
     ('ds', 4, (330, 1300, 330, 1368)),
@@ -158,17 +160,17 @@ TP_TUBOS = [
 ]
 
 # =====================================================================================================================
-# 3 · Sótano / taller
+# 3 · Sótano / taller (lo demás del sótano lo pone tools/ejemplo_muestra.py)
 SO = [
     # mesa de trabajo en L en la esquina noroeste: va en espejo (largo al norte, corto hacia el oeste)
     mueble('mesa_l', (217.8, 186.3, 393.8, 340.3), 'N', 'Mesa de trabajo', {'tab': 'agl-25'}, fl=1),
     mueble('archivero', (440.0, 186.3, 489.5, 252.3), 'N', 'Archivero', GRIS),
     mueble('archivero', (489.5, 186.3, 539.0, 252.3), 'N', 'Archivero', GRIS),
-    mueble('estanteria', (217.8, 366.0, 261.8, 476.0), 'O', 'Estantería', CRUDO),
+    mueble('estanteria', (544.0, 186.3, 654.0, 230.3), 'N', 'Estantería', CRUDO),
+    mueble('estanteria', (610.0, 250.0, 654.0, 360.0), 'E', 'Estantería', CRUDO),
 ]
-SO += fila(['estanteria'] * 2, (425.0, 478.0, 645.0, 522.0), 'S', ['Estantería'] * 2, CRUDO)
 # motores: tipo, x, y, datos (hp, fases, volts, convertidor)
-SO_MOT = [('mot3', 800.0, 470.0, dict(mh=3, mf=3, mc='vfd')), ('mot1', 690.0, 470.0, dict(mh=1, mf=1, mv=230))]
+SO_MOT = [('mot3', 832.0, 476.0, dict(mh=3, mf=3, mc='vfd')), ('mot1', 898.0, 476.0, dict(mh=1, mf=1, mv=230))]
 
 # =====================================================================================================================
 # flechas con nota para guiar a quien abre el ejemplo: (cola x, cola y, punta x, punta y, nota). La nota sale al lado de la cola
@@ -176,7 +178,6 @@ FLECHAS = {
     0: [(684, 876, 748, 822, 'Esquinero en L con despiece'),
         (560, 1140, 640, 1198, 'Cisterna, bomba y tubería')],
     2: [(730, 1010, 690, 900, 'Cama, cabecera y mesas de noche')],
-    3: [(800, 395, 800, 456, 'Motor 3 hp con variador')],
 }
 
 MUEBLES = {0: PB, 1: SP, 2: TP, 3: SO}
@@ -187,9 +188,14 @@ QUITAR = {0: ['o62', 'o63', 'o64', 'o66', 'o67', 'o69', 'o70', 'o71', 'o73', 'o7
           2: ['o194', 'o199', 'o200', 'o201', 'o202']}
 
 
+# lo que usa además la muestra (tools/ejemplo_muestra.py)
+EXTRA_TPL = ['cama_alta', 'escritorio_cajonera', 'closet_combinado', 'archivero', 'estanteria']
+EXTRA_H = ['h-suavizador', 'h-achique', 'h-coladera', 'h-valvula', 'h-subida-fria', 'h-subida-caliente', 'h-llave', 'h-calentador', 'h-bajante-pluvial']
+
+
 def plantillas():
     """las plantillas (sin el m-) y los símbolos de agua que usa el ejemplo"""
-    ts, hs = [], []
+    ts, hs = list(EXTRA_TPL), list(EXTRA_H)
     for lst in MUEBLES.values():
         for it in lst:
             if it['k'] == 'm' and it['t'] not in ts:

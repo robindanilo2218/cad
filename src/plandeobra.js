@@ -70,13 +70,14 @@ function poFigEjes(v){
       function eje(a,b,c,d){el(g,"line",{x1:f1(a),y1:f1(b),x2:f1(c),y2:f1(d),stroke:"#b3261e","stroke-width":.9,"stroke-dasharray":"7 3 2 3"})}
       function globo(cx,cy,s){el(g,"circle",{cx:f1(cx),cy:f1(cy),r:f1(r),fill:"#fff",stroke:"#b3261e","stroke-width":1});poTexto(g,cx,cy+fs*.32,s,fs*.9,{an:"middle",fw:700,col:"#b3261e"})}
       function med(a,b){var m=(b-a)/S.ppm;return m<.005?"0":lenTextM(m).replace(/^0' /,"")}
-      function fila(ult,ini,fin){var i,m=0;for(i=0;i<ult.length;i++){if(ini>ult[i]){ult[i]=fin;return i}if(ult[i]<ult[m])m=i}ult[m]=fin;return m}
-      var ult=[-1e9,-1e9,-1e9],glob=[-1e9,-1e9];
+      /* cada medida va en la primera fila donde no choca; si todas están ocupadas se abre otra (hasta «tope») en vez de encimarlas */
+      function fila(ult,ini,fin,tope){var i,m=0;for(i=0;i<ult.length;i++){if(ini>ult[i]){ult[i]=fin;return i}if(ult[i]<ult[m])m=i}if(ult.length<(tope||0)){ult.push(fin);return ult.length-1}ult[m]=fin;return m}
+      var ult=[-1e9,-1e9,-1e9],glob=[-1e9,-1e9],filas=3;
       E.x.forEach(function(x,i){
         var px=X(x),txt=med(E.x[0],x),an=txt.length*fs*.52;
         var gf=fila(glob,px-r,px+r+1),ty=MT-r-1-(gf?r*1.7:0);
         eje(px,y0+ty+r,px,Y(y2)+fs*(.8));globo(px,y0+ty,String(i+1));
-        var f=fila(ult,px-an/2,px+an/2+3);
+        var f=fila(ult,px-an/2,px+an/2+3,6);filas=Math.max(filas,f+1);
         poTexto(g,px,Y(y2)+fs*(2+f*1.15),txt,fs*.9,{an:"middle",fw:600});
       });
       ult=[-1e9,-1e9];glob=[-1e9,-1e9];
@@ -86,7 +87,7 @@ function poFigEjes(v){
         var f=fila(ult,py-fs*.52,py+fs*.53);
         poTexto(g,X(x2)+fs*.9+(f?fs*3.6:0),py+fs*.33,med(E.y[0],y),fs*.9,{fw:600});
       });
-      used=(y2-y1)*k+MT+MB;
+      used=(y2-y1)*k+MT+MB+(filas-3)*fs*1.15;
     });
     return used;
   }};

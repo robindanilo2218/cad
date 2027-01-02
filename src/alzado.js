@@ -78,7 +78,7 @@ var ALZ_OBH={gra:2.7,ref:1.75,est:.9,fre:.9,gab:.9,inod:.75,lava:.85,duch:2,tina
 var ALZ_AZ={gabinete_aereo:1.4,aereo_abatible:1.4,aereo_campana:1.55,aereo_refrigerador:1.8,aereo_abierto:1.4,aereo_vitrina:1.4,aereo_escurridor:1.4,aereo_microondas:1.4,alacena_ingredientes:1.4,especiero_pared:1.3,aereo_esquinero_l:1.4,cubierta_cocina:.72,maletero:1.8,panel_tv:.4,perchero_pared:1.6,bano_colgado:.4,botiquin:1.1};
 /* tamaño real de lo que se ve en la pared: [ancho, alto] en metros */
 var ALZ_SYM={t120:[.075,.115],t240:[.08,.12],gfci:[.075,.115],sw:[.075,.115],sw2:[.13,.115],sw3:[.19,.115],tab:[.36,.5],ac:[.9,.3],tv:[.08,.115],dat:[.08,.115],crr:[.08,.115],timb:[.1,.1],
-  med:[.28,.4],caja:[.1,.1],cro:[.12,.12],luz:[.24,.24],apl:[.16,.26],ref:[.2,.2],emerg:[.36,.16],lin:[1.2,.08],vent:[.3,.3],ext:[.3,.3],ducha:[.2,.2],cal:[.3,.4],bomba:[.3,.3],est:[.3,.3],reg:[.3,.3]};
+  med:[.28,.4],caja:[.1,.1],cro:[.12,.12],luz:[.24,.24],apl:[.16,.26],ref:[.2,.2],emerg:[.36,.16],humo:[.16,.07],lin:[1.2,.08],vent:[.3,.3],ext:[.3,.3],ducha:[.2,.2],cal:[.3,.4],bomba:[.3,.3],est:[.3,.3],reg:[.3,.3]};
 var ALZ_C={wall:"#f1ede3",wallS:"#59627a",glass:"#dcedf9",glassS:"#3b7bbf",door:"#e6cda0",doorS:"#8a6a3a",ob:"#9fb5ea",obS:"#4f60b8",red:"#d3202f",sel:"#f59e0b",ink:"#3b4560",mut:"#7a8399"};
 var ALZ_COL=null;
 

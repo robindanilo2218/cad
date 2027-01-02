@@ -386,7 +386,7 @@ function lzDlg(id,pre){
   }
   d._lz=id;
   var kids=[h("h3",{text:"Luz en «"+(r.n||"Cuarto")+"»"})];
-  kids.push(h("p",{class:"fine",text:rmA(q.area)+" "+rmAU()+" · alto "+(q.roof?rmL(rmHt(r))+" a "+rmL(rmHb(r))+" "+unAb():lenTextM(q.ht))}));
+  kids.push(h("p",{class:"fine",text:rmA(q.area)+" "+rmAU()+" · alto "+(q.roof?rmL(rmHt(r))+" a "+rmL(rmHb(r))+unSuf():lenTextM(q.ht))}));
   kids.push(lzSel(LZ_USO,cfg.u,function(v){r.lz=r.lz||{};r.lz.u=v;delete r.lz.e;delete r.lz.h;commit();otra()},"Para qué es",function(x){return x[1]+" · "+x[2]+" lux"}));
   kids.push(h("div",{class:"lzr"},[num("Lux que quiero",cfg.e,10,3000,function(n){set("e",n)}),num("Alto de la mesa (m)",cfg.h,0,3,function(n){set("h",n)})]));
   kids.push(lzSel(LZ_W,cfg.w,function(v){set("w",v)},"Color de las paredes",function(x){return x[1]+" ("+Math.round(x[2]*100)+" %)"},lzBy(LZ_W,cfg.w)[3]));

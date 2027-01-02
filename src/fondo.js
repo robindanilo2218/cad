@@ -319,7 +319,7 @@ function fdMetros(t){
 }
 function fondoPregunta(A,B,L){
   var d=$("dlg");d.textContent="";
-  var inp=h("input",{type:"text",inputmode:"decimal",autocomplete:"off","aria-label":"Distancia real entre los dos puntos",placeholder:unEjemplo()+" "+unAb()+" o con su unidad"}),
+  var inp=h("input",{type:"text",inputmode:"decimal",autocomplete:"off","aria-label":"Distancia real entre los dos puntos",placeholder:unEjemplo()+unSuf()+" o con su unidad"}),
       msg=h("div",{class:"msg bad mm",hidden:"hidden"});
   function cancelar(){d.hidden=true;if(fdCal)fdCal.pts=[];fondoBarra();renderOverlay()}
   function aplicar(){

@@ -15,7 +15,7 @@ var CO_MO={
   "mueb.med":[400,600,900],"mueb.fijo":[500,700,1000],"mueb.otro":[250,400,600],
   "plom.inod":[175,250,350],"plom.lava":[150,200,300],"plom.duch":[150,200,300],"plom.tina":[300,450,650],"plom.fre":[150,200,300],"plom.pila":[150,200,300],
   "plom.lavad":[175,225,300],"plom.cal":[450,600,750],"plom.bomba":[500,650,800],"plom.tinaco":[350,465,600],
-  "pyv.pta":[200,300,450],"pyv.ven":[60,90,130],"pyv.balc":[50,80,120],
+  "pyv.pta":[200,300,450],"pyv.por":[600,900,1400],"pyv.ven":[60,90,130],"pyv.balc":[50,80,120],
   "dis.plano":[80,110,140]
 };
 /* materiales: [descripción, unidad, precio de referencia Q]. El orden es el de la cotización */
@@ -91,7 +91,7 @@ function coNivel(D,v,ix,nn){
   var ex={};L.forEach(function(z){if(z.r.ex)ex[z.r.id]=1});
   L.forEach(function(inf){
     var r=inf.r,n=(r.n||"Cuarto")+suf,per=0,pu=0;
-    inf.faces.forEach(function(fc){(fc.items||[]).forEach(function(it){if(it.k==="d"||it.k==="c"||it.k==="h")pu+=it.w})});
+    inf.faces.forEach(function(fc){(fc.items||[]).forEach(function(it){if(it.k==="d"||it.k==="c"||it.k==="h"||it.k==="g")pu+=it.w})});
     per=Math.max(0,inf.perim-pu);
     var C=obraPisoCalc(inf);
     D.rooms.push({key:hid+"."+r.id,n:n,a:inf.area,ex:!!r.ex,piso:C,cielo:r.cielo||"",cie:r.ex?null:obraCieloCalc(inf,r.cielo||"ty")});
@@ -113,7 +113,7 @@ function coNivel(D,v,ix,nn){
   S.syms.forEach(function(s){if(s.on!==0&&(s.t==="ducha"||s.t==="cal"||s.t==="bomba"))D.syms[s.t]=(D.syms[s.t]||0)+1});
   S.wins.forEach(function(w){
     var k=winKind(w),s=winSpan(w);if(!s||k==="h"||k==="b")return;
-    var an=Math.round(s.len/S.ppm*100)/100,al=Math.round(winAl(w)*100)/100,key=k+"|"+an+"|"+al,M=(k==="d"||k==="c")?D.puertas:D.vent;
+    var an=Math.round(s.len/S.ppm*100)/100,al=Math.round(winAl(w)*100)/100,key=k+"|"+an+"|"+al,M=(k==="d"||k==="c"||k==="g")?D.puertas:D.vent;
     if(!M[key])M[key]={k:k,w:an,al:al,n:0};M[key].n++;
     if(M===D.vent)D.ventA+=an*al;
   });
@@ -197,8 +197,8 @@ function coLineas(t,D){
     });
   }
   if(t==="mueb"){
-    D.mueb.forEach(function(m){var d=L.length;add(coLin("dz:"+m.key,"mueb.med","Mueble a medida · "+m.n+" ("+rmL(m.w)+" × "+rmL(m.h)+(m.ht?" × "+rmL(m.ht):"")+" "+unAb()+")",1,"u",{},true,"",{cat:"m",g:m.n}));if(L.length>d)L[L.length-1].dz=m});
-    D.carp.forEach(function(m){add(coLin("ob:"+m.key,"mueb.fijo",m.n+(m.ht?" · alto "+rmL(m.ht)+" "+unAb():""),m.w,"m",{mfij:1},true,"",{cat:"m",g:m.n}))});
+    D.mueb.forEach(function(m){var d=L.length;add(coLin("dz:"+m.key,"mueb.med","Mueble a medida · "+m.n+" ("+rmL(m.w)+" × "+rmL(m.h)+(m.ht?" × "+rmL(m.ht):"")+unSuf()+")",1,"u",{},true,"",{cat:"m",g:m.n}));if(L.length>d)L[L.length-1].dz=m});
+    D.carp.forEach(function(m){add(coLin("ob:"+m.key,"mueb.fijo",m.n+(m.ht?" · alto "+rmL(m.ht)+unSuf():""),m.w,"m",{mfij:1},true,"",{cat:"m",g:m.n}))});
     D.hace.forEach(function(m){add(coLin("ot:"+m.key,"mueb.otro",m.n,1,"u",{},false,"",{cat:"m",g:m.n}))});
   }
   if(t==="plom"){
@@ -210,8 +210,8 @@ function coLineas(t,D){
     ["inod","lava","duch","tina","fre","pila","lavad","cal","bomba","tinaco"].forEach(function(x){if(f[x])add(coLin(x,"plom."+x,"Instalar "+CO_FIXN[x].toLowerCase(),f[x],"u",{plomp:1},true,"",{cat:"f",g:CO_FIXN[x].toLowerCase().replace(/ \(.*\)/,"")}))});
   }
   if(t==="pyv"){
-    Object.keys(D.puertas).sort().forEach(function(k){var q=D.puertas[k];add(coLin("pta:"+k,"pyv.pta","Instalar "+(q.k==="c"?"puerta corrediza":"puerta")+" de "+rmL(q.w)+" × "+rmL(q.al)+" "+unAb(),q.n,"u",{pta:1},true,"",{cat:"p",cn:q.n}))});
-    Object.keys(D.vent).sort().forEach(function(k){var q=D.vent[k],a=q.n*q.w*q.al;add(coLin("ven:"+k,"pyv.ven","Instalar "+q.n+(q.n===1?" ventana":" ventanas")+" de "+rmL(q.w)+" × "+rmL(q.al)+" "+unAb()+(q.k==="l"?" (celosía)":q.k==="m"?" (malla)":q.k==="f"?" (fija)":""),a,"m²",{ven:1},true,"",{cat:"v",cn:q.n}))});
+    Object.keys(D.puertas).sort().forEach(function(k){var q=D.puertas[k];add(coLin("pta:"+k,q.k==="g"?"pyv.por":"pyv.pta","Instalar "+(q.k==="c"?"puerta corrediza":q.k==="g"?"portón de cochera":"puerta")+" de "+rmL(q.w)+" × "+rmL(q.al)+unSuf(),q.n,"u",{pta:1},true,"",{cat:"p",cn:q.n}))});
+    Object.keys(D.vent).sort().forEach(function(k){var q=D.vent[k],a=q.n*q.w*q.al;add(coLin("ven:"+k,"pyv.ven","Instalar "+q.n+(q.n===1?" ventana":" ventanas")+" de "+rmL(q.w)+" × "+rmL(q.al)+unSuf()+(q.k==="l"?" (celosía)":q.k==="m"?" (malla)":q.k==="f"?" (fija)":""),a,"m²",{ven:1},true,"",{cat:"v",cn:q.n}))});
     add(coLin("balc","pyv.balc","Balcones de hierro en las ventanas",D.ventA,"m²",{balc:1},false));
   }
   if(t==="dis")add(coLin("plano","dis.plano","Diseño y planos (plantas, vistas y listas)",D.area,"m²",{}));

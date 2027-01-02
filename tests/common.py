@@ -79,7 +79,7 @@ def recarga(pg, accion, ms=10000):
     pg.wait_for_timeout(900)
 
 class Ed:
-    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True, full=True, tour=False, tienda=False, cal=False):
+    def __init__(self, p, mobile=True, stub=True, storage=None, w=390, h=844, croquis=True, full=True, tour=False, tienda=False, cal=False, muestra=False):
         self.b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         kw = dict(viewport={'width':w,'height':h}, device_scale_factor=2)
         if mobile: kw.update(has_touch=True, is_mobile=True)
@@ -89,6 +89,7 @@ class Ed:
         if not tienda: self.ctx.add_init_script(PRECIOS_JS)
         if not cal: self.ctx.add_init_script(VIEJA_JS)
         if croquis: self.ctx.add_init_script(CROQUIS_JS)      # en todo el contexto: también para las páginas que la prueba abra aparte
+        elif not muestra: self.ctx.add_init_script('window.__planoDefault=' + json.dumps(open(os.path.join(ROOT, 'tests', 'datos', 'ejemplo_tres_pisos.json'), encoding='utf-8').read()))   # las pruebas de siempre miran el ejemplo de antes (muestra=True: el de ahora)
         self.pg = self.ctx.new_page()
         self.errs = []
         self.pg.on('console', lambda m: self.errs.append((m.type, m.text)) if m.type in ('error',) else None)

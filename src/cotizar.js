@@ -8,7 +8,7 @@ var CQ_MO=[["luz","Punto de luz","punto de luz","puntos de luz"],["toma","Tomaco
   ["tab","Tablero: instalar y conectar","tablero","tableros"],["reg","Registro de cemento","registro de cemento","registros de cemento"]];
 /* mano de obra sugerida (Q por punto). Lo publicado en Guatemala: Q100 a Q300 por punto de luz o toma y Q75 a Q200 la hora; tablero y registro son estimaciones */
 var CQ_NIV=[["Económico",{luz:100,toma:100,int:100,esp:150,dat:100,tab:500,reg:150}],["Medio",{luz:150,toma:150,int:150,esp:250,dat:150,tab:1000,reg:250}],["Alto",{luz:250,toma:250,int:200,esp:400,dat:250,tab:1800,reg:400}]];
-var CQ_DE={luz:"luz",apl:"luz",lin:"luz",ref:"luz",emerg:"luz",t120:"toma",gfci:"toma",sw:"int",sw2:"int",sw3:"int",t240:"esp",ac:"esp",vent:"esp",ext:"esp",ducha:"esp",cal:"esp",bomba:"esp",est:"esp",
+var CQ_DE={luz:"luz",apl:"luz",lin:"luz",ref:"luz",emerg:"luz",humo:"luz",t120:"toma",gfci:"toma",sw:"int",sw2:"int",sw3:"int",t240:"esp",ac:"esp",vent:"esp",ext:"esp",ducha:"esp",cal:"esp",bomba:"esp",est:"esp",
   mot1:"esp",mot3:"esp",masa:"esp",moli:"esp",pica:"esp",mezc:"esp",tv:"dat",dat:"dat",timb:"dat",tab:"tab",cro:"reg",crr:"reg"};
 var CQ_NOTA="Incluye lo descrito arriba. No incluye picado ni resanado de paredes, trámites de la empresa eléctrica, ni luminarias o aparatos que no aparezcan en la lista. Los trabajos extra se cotizan aparte.";
 function cqYo(){

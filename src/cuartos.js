@@ -282,7 +282,7 @@ function rmCeilAt(i,x,y){
   return best&&bd<=best.tol?rmRoofH(best.r,best.bb,x,y):null;
 }
 /* «techo a una agua: de 2.4 a 3.6 m» */
-function rmRoofTxt(r){return(r.tk===3?"techo a cuatro aguas: de ":(r.tk===2?"techo a dos aguas: de ":"techo a una agua: de "))+rmL(rmHt(r))+" a "+rmL(rmHb(r))+" "+unAb()}
+function rmRoofTxt(r){return(r.tk===3?"techo a cuatro aguas: de ":(r.tk===2?"techo a dos aguas: de ":"techo a una agua: de "))+rmL(rmHt(r))+" a "+rmL(rmHb(r))+unSuf()}
 /* tomas, luces e interruptores de cada cuarto (sale al pedir, no al dibujar) */
 var RM_TOM={t120:1,t240:1,gfci:1},RM_LUZ={luz:1,apl:1,ref:1,emerg:1,lin:1},RM_INT={sw:1,sw2:1,sw3:1};
 function rmCounts(){
@@ -352,7 +352,7 @@ function drawRoomLabels(g,screen){
     tx(g,lx,ly-(big?12:2),nm,{size:sz,cls:"hand",anchor:"middle",fill:INK,jit:.4,halo:3});
     var at=rmA(inf.area)+" "+rmAU(),zt=r.zona?at+" · "+(r.zona==="p"?"privada":"común"):at;
     if(big)tx(g,lx,ly+s2-6,textW(zt,s2)<bw*.95?zt:at,{size:s2,anchor:"middle",fill:"#667089",jit:.3,halo:3});
-    if(big&&inf.roof)tx(g,lx,ly+s2*2-3,"techo "+rmL(rmHt(r))+" a "+rmL(rmHb(r))+" "+unAb(),{size:Math.max(9.5,s2*.88),anchor:"middle",fill:"#8a5a1e",jit:.2,halo:3});
+    if(big&&inf.roof)tx(g,lx,ly+s2*2-3,"techo "+rmL(rmHt(r))+" a "+rmL(rmHb(r))+unSuf(),{size:Math.max(9.5,s2*.88),anchor:"middle",fill:"#8a5a1e",jit:.2,halo:3});
   });
 }
 /* tamaño del letrero de un cuarto cerrado */
@@ -499,7 +499,7 @@ function roomDlg(id,fresh){
   if(!inf||!inf.ok){
     kids.push(h("p",{class:"alt",text:"Este cuarto no está cerrado: alguna pared no toca a la otra. Júntalas (arrastra la punta de la pared hasta la otra) y vuelve a abrirlo."}));
   }else{
-    var tot=[["Área",rmA(inf.area)+" "+rmAU()],["Perímetro",rmL(inf.perim)+" "+unAb()],["Volumen",rmV(inf.vol)+" "+rmVU()]];
+    var tot=[["Área",rmA(inf.area)+" "+rmAU()],["Perímetro",rmL(inf.perim)+unSuf()],["Volumen",rmV(inf.vol)+" "+rmVU()]];
     var cn=rmCounts()[id];
     var tb=h("table",{class:"rmt"});
     function row(a,b,c){tb.appendChild(h("tr",null,[h("td",{text:a}),h("td",{class:"n",text:b}),c==null?null:h("td",{class:"n",text:c})]))}
@@ -507,7 +507,7 @@ function roomDlg(id,fresh){
     if(cn&&(cn.t||cn.l||cn.s))row("Tomas · luces · interruptores",cn.t+" · "+cn.l+" · "+cn.s);
     kids.push(tb);
     /* las caras de pared */
-    kids.push(h("div",{class:"sec",text:"Caras de pared ("+(inf.roof?"alto de "+rmL(rmHt(r))+" a "+rmL(rmHb(r)):"alto "+rmL(inf.ht))+" "+unAb()+")"}));
+    kids.push(h("div",{class:"sec",text:"Caras de pared ("+(inf.roof?"alto de "+rmL(rmHt(r))+" a "+rmL(rmHb(r)):"alto "+rmL(inf.ht))+unSuf()+")"}));
     var ft=h("table",{class:"rmt"});
     ft.appendChild(h("tr",null,[h("th",{text:"Cara"}),h("th",{class:"n",text:"Largo"}),h("th",{class:"n",text:"Área"}),h("th",{class:"n",text:"Aberturas"}),h("th",{class:"n",text:"Pintar"})]));
     inf.faces.forEach(function(fc,i){

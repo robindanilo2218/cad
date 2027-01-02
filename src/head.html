@@ -793,6 +793,9 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 .cotabs button{border:1px solid #cfd6e6;border-radius:999px;background:#fff;color:#1f2937;font:inherit;font-size:13px;padding:6px 11px;cursor:pointer}
 .cotabs button.on{background:#1d3a8a;border-color:#1d3a8a;color:#fff;font-weight:700}
 .cotabs button.on::before{content:"• "}
+/* al tacto, los botones chicos crecen un poco y el panel de capas no queda debajo de la barra */
+@media (pointer:coarse){.cotabs button{padding:9px 13px}#sdg .casabar .seg .segb .bt,#sdg .casabar .bt,#sdg .casabar button{min-height:38px}#dlg .bt.mini{min-width:40px;min-height:36px}#dlg summary{padding:7px 0}}
+#app.dk #layers{max-height:calc(100% - 136px - var(--ih,0px))}
 .coli{border-bottom:1px solid #e5e9f2;padding:7px 0}
 .coli.off .coln{opacity:.4}
 .colh{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.3;min-width:0}

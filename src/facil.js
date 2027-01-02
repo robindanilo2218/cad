@@ -199,7 +199,7 @@ function fcMuebles(){
   add("mue",["otro","estante"]);add("librero",["librera","estanteria"]);add("muetv",["centro de entretenimiento","mueble tv"]);
   add("h-cisterna",["cisterna"]);add("h-tanque",["tanque"]);add("h-registro",["registro"]);add("h-trampa",["trampa"]);
   add("h-fosa",["fosa","fosa septica"]);add("h-pozo",["pozo","pozo de absorcion"]);add("h-bomba",["bomba de agua"]);
-  add("h-calentador",["calentador de agua"]);add("h-medidor",["medidor de agua"]);
+  add("h-calentador",["calentador de agua"]);add("h-suavizador",["suavizador","ablandador de agua"]);add("h-achique",["pozo de achique","bomba de achique","sumidero"]);add("h-medidor",["medidor de agua"]);
   FC_MUE=m;return m;
 }
 /* rooms0: cuartos que el plano ya tiene (para poner filas de muebles en ellos al agregar a un plano) */
@@ -650,7 +650,7 @@ function fcGeom(R,tag,av){
   if(!bb)return{err:"No hay paredes"};
   var nPuertas=0,wins=[];
   R.ops.forEach(function(v){
-    var puerta=v.k==="d"||v.k==="c"||v.k==="h",n=fcCerca(pieces,pts,v.x,v.y,.4);
+    var puerta=v.k==="d"||v.k==="c"||v.k==="h"||v.k==="g",n=fcCerca(pieces,pts,v.x,v.y,.4);
     if(!n){av.push(tag+v.src+": no hay ninguna pared a menos de 0.4 m de ("+fcR2(v.x)+", "+fcR2(v.y)+"); la salté.");return}
     var L=n.L,w=Math.min(Math.max(v.w,.3),L),off=Math.max(0,Math.min(L-w,n.t*L-w/2)),p=pieces[n.i];
     var rec={p:p,off:off,len:w,k:v.k,al:v.al,an:v.an,sd:1,hg:0};
@@ -1027,7 +1027,7 @@ function facilTexto(){
     "- \"puertas\" y \"ventanas\" sueltas (en paredes que no son de un cuarto): {\"x\",\"y\",\"ancho\",\"alto\",\"antepecho\",\"tipo\",\"abre\",\"bisagra\"} con x,y en el centro, sobre la pared. En una puerta \"abre\" es arriba|abajo|izquierda|derecha (hacia dónde gira la hoja) o \"hacia\":\"nombre del cuarto\".",
     "- \"escaleras\": {\"x\",\"y\",\"largo\",\"ancho\",\"escalones\",\"direccion\":\"derecha|izquierda|arriba|abajo\",\"nombre\"}, x,y al centro; largo va en el sentido en que se sube.",
     "- \"muebles\" simples (sin despiece): {\"t\",\"x\",\"y\",\"ancho\",\"largo\",\"giro\",\"nombre\"}, x,y al centro; ancho va en x y largo en y (antes de girar). \"t\": refrigerador, estufa, fregadero, gabinetes, inodoro, lavamanos, ducha, tina, lavadora, secadora, pila, cama matrimonial, cama sencilla, closet, mesa, sofa, escritorio, banca o mueble; también "+fcTextoCatalogo()+". Úsalos para electrodomésticos, piezas sanitarias y lo que no se fabrica en carpintería; lo que sí se fabrica va como MÓDULO (abajo).",
-    "- \"simbolos\": {\"t\",\"x\",\"y\"}. Tipos de \"t\": luz (luminaria de techo), t120 (toma 120 V), t240 (toma 240 V), sw (interruptor sencillo), tab (tablero), sw2 (interruptor doble), sw3 (interruptor de 3 vías), gfci (toma GFCI), tv, dat (datos), apl (luz de pared), ac (aire acondicionado), vent (ventilador de techo), ext (extractor), ducha, cal (calentador de agua), bomba, est (estufa eléctrica), ref (reflector exterior), emerg (luz de emergencia), lin (luminaria lineal), timb (timbre), caja (caja de paso), med (medidor), mot1 (motor monofásico), mot3 (motor trifásico con convertidor), masa (mezcladora de masa), moli (molino de maíz), pica (picadora de zacate), mezc (mezcladora de alimento). Las tomas, los interruptores y el tablero se pegan solos a la pared más cercana.",
+    "- \"simbolos\": {\"t\",\"x\",\"y\"}. Tipos de \"t\": luz (luminaria de techo), humo (detector de humo), t120 (toma 120 V), t240 (toma 240 V), sw (interruptor sencillo), tab (tablero), sw2 (interruptor doble), sw3 (interruptor de 3 vías), gfci (toma GFCI), tv, dat (datos), apl (luz de pared), ac (aire acondicionado), vent (ventilador de techo), ext (extractor), ducha, cal (calentador de agua), bomba, est (estufa eléctrica), ref (reflector exterior), emerg (luz de emergencia), lin (luminaria lineal), timb (timbre), caja (caja de paso), med (medidor), mot1 (motor monofásico), mot3 (motor trifásico con convertidor), masa (mezcladora de masa), moli (molino de maíz), pica (picadora de zacate), mezc (mezcladora de alimento). Las tomas, los interruptores y el tablero se pegan solos a la pared más cercana.",
     "- \"textos\": {\"x\",\"y\",\"s\"} para notas sueltas. \"notas\": lista de textos con lo que supusiste o no se leía bien (salen en la Lista).",
     "- \"cajetin\" (solo si el plano lo trae): {\"obra\",\"ubicacion\",\"dibujo\",\"fecha\",\"rev\"}; si no se leen, no inventes. \"norte\" (solo si trae flecha): grados hacia donde apunta, desde arriba y en sentido del reloj.",
     "- Varios pisos: \"niveles\": [{\"nombre\":\"Planta baja\",\"techo\",\"cuartos\":[…],\"paredes\":[…],\"puertas\":[…],\"ventanas\":[…],\"escaleras\":[…],\"muebles\":[…],\"tuberias\":[…],\"simbolos\":[…]}, {\"nombre\":\"Planta alta\",…}] con las mismas coordenadas de la casa.",

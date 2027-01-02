@@ -22,7 +22,7 @@ function endEje(ax){
   var ot=ax==="y"?"x":"y",ppm=S.ppm,desv=END_DESV*ppm,junta=Math.max(END_JUNTA*ppm,Math.min(1.7*cotaHalf(),.15*ppm)),hueco=END_HUECO*ppm,pad={},peso={},G={},out={},lin,hubo,i,j;
   function raiz(k){while(pad[k]!==k){pad[k]=pad[pad[k]];k=pad[k]}return k}
   S.walls.forEach(function(w){
-    var g=wallGeom(w);if(!g)return;
+    var g=wallGeom(w);if(!g||w.cv)return;                        // los tramos de una pared curva se quedan como están
     var al=Math.abs(g.B[ot]-g.A[ot]),fu=Math.abs(g.B[ax]-g.A[ax]);
     if(al<1||fu>Math.min(al*END_ANG,desv))return;                 // de otro sentido, o en diagonal a propósito
     [w.a,w.b].forEach(function(k){if(pad[k]==null){pad[k]=k;peso[k]=0}peso[k]+=g.L});
@@ -40,6 +40,7 @@ function endEje(ax){
   }while(hubo);
   lin.forEach(function(L){L.ns.forEach(function(k){out[k]=L.v})});
   /* las puntas sueltas (de las paredes del otro sentido) que caen casi sobre una de esas líneas */
+  S.walls.forEach(function(w){if(w.cv)[w.a,w.b].forEach(function(k){if(k!==w.cv.a&&k!==w.cv.b&&pad[k]==null)pad[k]=k})});   // ni sus puntos de en medio
   Object.keys(S.nodes).forEach(function(k){
     if(pad[k]!=null)return;
     var n=S.nodes[k],best=null,bd=junta;
@@ -154,7 +155,7 @@ function endTopo(ids){
       if(S.wins.some(function(u){return u!==v&&u.w===o.id&&u.off<off+v.len-2&&off<u.off+u.len-2})){v.w=null;return}   // ya había otra ahí
       v.w=o.id;v.off=r1(off);
       if(rev){
-        if(v.k==="d"||v.k==="c"){if(v.sd===-1)delete v.sd;else v.sd=-1}
+        if(v.k==="d"||v.k==="c"||v.k==="g"){if(v.sd===-1)delete v.sd;else v.sd=-1}
         if(v.k==="d"){if(v.hg)delete v.hg;else v.hg=1}
       }
     });

@@ -3,14 +3,14 @@
    leg texto de la leyenda · sal si cuenta como salida (tubo y cable) · box caja (R 2x4, C 4x4, O octagonal) ·
    plate lleva placa · cab cable · brk pastilla · bd texto de la lista de materiales ·
    dx figura en AutoCAD (r rectángulo, q cuadrado, c círculo, t triángulo, o toma) con dw×dh · ly capa en AutoCAD. */
-var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","timb","caja","cro","crr","reg","med","mot1","mot3","masa","moli","pica","mezc"];
+var XSYM_ORDER=["ac","vent","ext","ducha","cal","bomba","est","sw2","sw3","gfci","tv","dat","apl","ref","emerg","lin","humo","timb","caja","cro","crr","reg","med","mot1","mot3","masa","moli","pica","mezc"];
 var XSYM_GROUPS=[
   ["Aire y equipos",["ac","vent","ext","ducha","cal","bomba","est"]],
   ["Interruptores",["sw2","sw3"]],
   ["Tomas",["gfci","tv","dat"]],
   ["Luces",["apl","ref","emerg","lin"]],
   ["Cajas de registro",["cro","crr","caja","reg"]],
-  ["Otros",["timb","med"]],
+  ["Otros",["humo","timb","med"]],
   ["Motores y granja",["mot1","mot3","masa","moli","pica","mezc"]]
 ];
 var SYMX={
@@ -30,6 +30,7 @@ var SYMX={
   ref:{n:"Reflector exterior",s:"Reflector",p:"RE",a:"un reflector exterior",leg:"Reflector exterior",sal:1,box:"O",cab:"14",brk:"15",bd:"Reflector exterior (caja a prueba de agua)",dx:"c",ly:"LUCES"},
   emerg:{n:"Luz de emergencia",s:"Emerg.",p:"LE",a:"una luz de emergencia",leg:"Luz de emergencia",sal:1,box:"O",cab:"14",brk:"15",bd:"Luz de emergencia con batería",dx:"r",ly:"LUCES",dw:.3,dh:.16},
   lin:{n:"Luminaria lineal",s:"Lineal",p:"LL",a:"una luminaria lineal",leg:"Luminaria lineal (tubo LED)",sal:1,box:"O",cab:"14",brk:"15",bd:"Luminaria lineal (tubo LED)",dx:"r",ly:"LUCES",dw:.6,dh:.12},
+  humo:{n:"Detector de humo",s:"Humo",p:"DH",a:"un detector de humo",leg:"Detector de humo (interconectado)",sal:1,box:"O",cab:"14",brk:"15",bd:"Detector de humo de 120 V con batería, interconectados (si uno suena, suenan todos)",dx:"c",ly:"EQUIPOS"},
   timb:{n:"Timbre",s:"Timbre",p:"TM",a:"un timbre",leg:"Timbre",sal:0,box:"R",cab:"tim",bd:"Timbre con transformador y pulsador",dx:"c",ly:"EQUIPOS"},
   caja:{n:"Caja de paso",s:"Caja",p:"CP",a:"una caja de paso",leg:"Caja de paso (registro)",sal:0,bd:"Caja de paso o registro con tapa",dx:"q",ly:"CAJAS"},
   cro:{n:"Registro octagonal",s:"Reg. oct.",p:"RO",a:"una caja de registro octagonal",leg:"Caja de registro octagonal",sal:0,bd:"Caja de registro octagonal 4\" con tapa ciega",dx:"c",ly:"CAJAS"},
@@ -70,6 +71,9 @@ function xShape(g,t,cx,cy,op){
     case "ac":
       xRect(g,cx,cy,17,9.5,op);
       ln(g,cx-12,cy+5.8,cx+12,cy+5.8,RED,1.1,fine);
+      break;
+    case "humo":
+      circ(g,cx,cy,10.5,RED,1.8,op);xLab(g,cx,cy,"H",13,op);
       break;
     case "vent":
       circ(g,cx,cy,12,RED,1.8,op);circ(g,cx,cy,2.6,RED,1.4,op);

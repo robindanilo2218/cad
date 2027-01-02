@@ -40,7 +40,12 @@ var HID=[
   {id:"h-bomba",nombre:"Bomba de agua",ancho:.4,fondo:.4,alto:.4,base:"oval",formas:[
     {t:"poli",p:[[-.2,-.28],[.3,0],[-.2,.28]],c:1}]},
   {id:"h-calentador",nombre:"Calentador de agua",ancho:.5,fondo:.5,alto:.6,base:"oval",formas:[
-    {t:"texto",x:0,y:0,s:"CA",tam:.4}]}
+    {t:"texto",x:0,y:0,s:"CA",tam:.4}]},
+  {id:"h-suavizador",nombre:"Suavizador de agua (resina y sal)",ancho:.9,fondo:.45,alto:1.4,base:"none",formas:[
+    {t:"elipse",cx:-.25,cy:0,rx:.17,ry:.34},{t:"elipse",cx:-.25,cy:0,rx:.06,ry:.12},{t:"rect",x1:.02,y1:-.46,x2:.48,y2:.46},
+    {t:"texto",x:.25,y:0,s:"SAL",tam:.26},{t:"linea",x1:-.08,y1:0,x2:.02,y2:0}]},
+  {id:"h-achique",nombre:"Pozo de achique con bomba",ancho:.6,fondo:.6,alto:.1,base:"rect",formas:[
+    {t:"elipse",cx:0,cy:0,rx:.38,ry:.38,d:1},{t:"poli",p:[[-.12,-.17],[.18,0],[-.12,.17]],c:1},{t:"texto",x:0,y:.36,s:"ACHIQUE",tam:.17}]}
 ];
 /* se registran al abrir; los de la biblioteca (si el usuario los editó con el mismo id) mandan después */
 function hidroInit(){

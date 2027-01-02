@@ -37,7 +37,7 @@ with sync_playwright() as p:
         ok('botón de %s en la paleta' % t, pg.query_selector('#dlg .pb[data-sym="%s"]' % t) is not None)
     grp = pg.evaluate("""()=>{var out={},cur='';document.querySelectorAll('#dlg .sec, #dlg .pal').forEach(function(n){
         if(n.classList.contains('sec'))cur=n.textContent;else out[cur]=Array.prototype.map.call(n.querySelectorAll('.pb'),function(b){return b.getAttribute('data-sym')})});return out}""")
-    ok('«Otros» ya no trae la caja de paso', grp.get('Otros') == ['timb', 'med'] and grp.get('Cajas de registro') == ['cro', 'crr', 'caja', 'reg'], grp)
+    ok('«Otros» ya no trae la caja de paso', grp.get('Otros') == ['humo', 'timb', 'med'] and grp.get('Cajas de registro') == ['cro', 'crr', 'caja', 'reg'], grp)
     # poner uno tocando el plano
     pg.click('#dlg .pb[data-sym="reg"]'); pg.wait_for_timeout(200)
     n0 = len(e.S()['syms'])

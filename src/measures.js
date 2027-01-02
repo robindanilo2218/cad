@@ -301,12 +301,12 @@ function buildDXF(D,unit){
   });
   /* ventanas: un rectángulo del grueso de la pared sobre su tramo */
   D.wins.forEach(function(v){
-    var dx=v.x2-v.x1,dy=v.y2-v.y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*HT,ny=dx/l*HT,ly=(v.k==="d"||v.k==="c"||v.k==="h")?"PUERTAS":"VENTANAS";
+    var dx=v.x2-v.x1,dy=v.y2-v.y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*HT,ny=dx/l*HT,ly=(v.k==="d"||v.k==="c"||v.k==="h"||v.k==="g")?"PUERTAS":"VENTANAS";
     if(ly==="VENTANAS"){
       line(ly,v.x1+nx,v.y1+ny,v.x2+nx,v.y2+ny);line(ly,v.x1-nx,v.y1-ny,v.x2-nx,v.y2-ny);
     }
     line(ly,v.x1+nx,v.y1+ny,v.x1-nx,v.y1-ny);line(ly,v.x2+nx,v.y2+ny,v.x2-nx,v.y2-ny);
-    if(v.k==="f"){line(ly,v.x1,v.y1,v.x2,v.y2)}
+    if(v.k==="f"||v.k==="g"){line(ly,v.x1,v.y1,v.x2,v.y2)}
     if(v.k==="c"){
       line(ly,v.x1+nx*.4,v.y1+ny*.4,v.x1+dx*.56+nx*.4,v.y1+dy*.56+ny*.4);
       line(ly,v.x1+dx*.44-nx*.4,v.y1+dy*.44-ny*.4,v.x2-nx*.4,v.y2-ny*.4);
