@@ -8,6 +8,7 @@ def ok(name, cond, extra=''):
 # Ductos (piezas de tubo) y abrazaderas por circuito: cada tramo de tubo y cada bajada se cuenta aparte; cada pieza lleva al menos 2 y hay una cada metro.
 CASA = '/home/claude/work/casa2/out/Plano electrico Casa 2.json'
 plan = json.load(open(CASA, encoding='utf-8'))['plano']
+plan.setdefault('par', {})['tl'] = 2          # aquí se cuenta con piezas de 2 m (lo normal ahora es 3 m: t_registro)
 LOW = ('tv', 'dat', 'timb')
 
 def runs_of(c):

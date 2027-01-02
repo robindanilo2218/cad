@@ -501,7 +501,7 @@ function tbSecciones(R,P,kids){
   if(!TB.dias.length)kids.push(h("p",{class:"fine",text:"Todavía no hay tubo que contar."}));
   TB.dias.forEach(function(dd){
     var m=R.tuboD[dd]||0,ab=R.abrD[dd]||0,bx=[h("h4",{text:"Tubo "+dd})];
-    bx.push(fila("Tubo",lenTextM(m)+" · "+Math.ceil(m/tl-1e-9)+" ductos de "+tuboLTxt()+" m"));
+    bx.push(fila("Tubo",lenTextM(m)+" · "+Math.max(Math.ceil(m/tl-1e-9),tuboCortes(tl,(R.tb&&R.tb.runs||[]).filter(function(r){return r.dia===dd}).map(function(r){return r.L})))+" ductos de "+tuboLTxt()+" m"));
     bx.push(fila("Cuplas (uniones)",String(TB.cup[dd]||0)));
     bx.push(fila("Curvas de 90°",String(TB.cur[dd]||0)));
     bx.push(fila("Conectores a caja",String(TB.cb[dd]||0)));

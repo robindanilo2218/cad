@@ -11,7 +11,7 @@ def num(s): return float(str(s).replace(',', '.'))
 # el dibujo sin tubo y con tubo, y la cuenta exacta de tubos, cuplas, curvas, conectores, abrazaderas y tornillos.
 def mini(syms, ppm=30, par=None):
     return {'v': 1, 'seq': 1000, 'ppm': ppm, 'nodes': {}, 'walls': [], 'wins': [], 'syms': syms, 'txts': [], 'dims': [],
-            'extras': [], 'ticks': {}, 'par': dict({'m': 6, 'mar': 10}, **(par or {})), 'listNotes': ''}
+            'extras': [], 'ticks': {}, 'par': dict({'m': 6, 'mar': 10, 'tl': 2}, **(par or {})), 'listNotes': ''}
 def S(i, t, mx, my, ppm=30): return {'id': 's%d' % i, 't': t, 'x': round(mx * ppm, 1), 'y': round(my * ppm, 1)}
 
 TAB = S(1, 'tab', 2, 2); LUZ = S(2, 'luz', 6, 2); SW = S(3, 'sw', 6, 4); TOMA = S(4, 't120', 9, 4)

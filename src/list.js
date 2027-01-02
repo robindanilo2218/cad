@@ -62,9 +62,16 @@ function computeBOM(){
     var tuboM=useR?RR.tubo+X.low*m:rutas*m,gruesos=0;
     /* con el recorrido, los circuitos que no caben en ½" (cable grueso o muchos conductores) llevan tubo más ancho: fila aparte */
     if(useR)CAL_TUBOS.forEach(function(q,i){if(i&&RR.tuboD[q[0]])gruesos+=RR.tuboD[q[0]]});
-    if(tuboM-gruesos>.05||!gruesos)Bq.push({k:"tubo",q:"~"+Math.ceil((tuboM-gruesos)*mar/tl-1e-9),d:"Tubo conduit PVC ½\" x "+tlt+" m",r:"~"+Math.round(tuboM-gruesos)+" m"+(useR?" de recorrido":"")+" + "+S.par.mar+" %"});
+    /* piezas: los metros con su margen, y nunca menos que las que salen de cortar cada tramo (los recortes chicos no sirven) */
+    var tubos=function(d,metros){
+      var n=Math.ceil(metros*mar/tl-1e-9),c=0,L,i;
+      if(useR&&RR.tb){L=RR.tb.runs.filter(function(r){return r.dia===d}).map(function(r){return r.L});if(d===CAL_TUBOS[0][0])for(i=0;i<X.low;i++)L.push(m);c=tuboCortes(tl,L)}
+      return{q:"~"+Math.max(n,c),r:"~"+Math.round(metros)+" m"+(useR?" de recorrido":"")+(c>n?": al cortar cada tramo salen "+c:" + "+S.par.mar+" %")};
+    };
+    var t1;
+    if(tuboM-gruesos>.05||!gruesos){t1=tubos(CAL_TUBOS[0][0],tuboM-gruesos);Bq.push({k:"tubo",q:t1.q,d:"Tubo conduit PVC ½\" x "+tlt+" m",r:t1.r})}
     if(useR)CAL_TUBOS.forEach(function(q,i){
-      if(i&&RR.tuboD[q[0]])Bq.push({k:q[2],q:"~"+Math.ceil(RR.tuboD[q[0]]*mar/tl-1e-9),d:"Tubo conduit PVC "+q[0]+" x "+tlt+" m (cable grueso)",r:"~"+Math.round(RR.tuboD[q[0]])+" m de recorrido + "+S.par.mar+" %"});
+      if(i&&RR.tuboD[q[0]]){var t2=tubos(q[0],RR.tuboD[q[0]]);Bq.push({k:q[2],q:t2.q,d:"Tubo conduit PVC "+q[0]+" x "+tlt+" m (cable grueso)",r:t2.r})}
     });
     /* abrazaderas: cada tubo lleva al menos S.par.abm y hay una cada S.par.ab m. Con el recorrido se cuentan tramo por tramo y por diámetro; sin él, por cada ruta de salida */
     var RP=recPar();
@@ -236,12 +243,12 @@ function parRow(mode){
   var g=h("input",{type:"text",inputmode:"decimal","aria-label":"Margen"});g.value=String(S.par.mar);
   function ok(){var a=parseNum(m.value),b=parseNum(g.value);if(a!=null&&a>0)S.par.m=Math.min(60,a);if(b!=null&&b>=0)S.par.mar=Math.min(100,b);commit()}
   m.addEventListener("change",ok);g.addEventListener("change",ok);
-  /* largo de cada pieza de tubo (2 m es lo normal) y cada cuántos metros hace falta un registro (solo con el recorrido real) */
+  /* largo de cada pieza de tubo (3 m es lo normal) y cada cuántos metros hace falta un registro (solo con el recorrido real) */
   var tt=h("input",{type:"text",inputmode:"decimal","aria-label":"Largo de cada tubo"});tt.value=tuboLTxt();
   tt.addEventListener("change",function(){
     var v=parseNum(tt.value);
     if(v==null||v<.5||v>12){tt.value=tuboLTxt();return}
-    S.par.tl=Math.round(v*100)/100;if(S.par.tl===2)delete S.par.tl;commit();
+    S.par.tl=Math.round(v*100)/100;if(S.par.tl===3)delete S.par.tl;commit();
   });
   var ab1=h("input",{type:"text",inputmode:"decimal","aria-label":"Abrazadera cada"});ab1.value=recNum(recPar().ab);
   ab1.addEventListener("change",function(){

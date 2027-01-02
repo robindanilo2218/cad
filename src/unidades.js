@@ -29,7 +29,7 @@ function unInherit(par){
   if(P.un==="ft"||P.un==="in"||P.un==="fi"||P.un==="cm"||P.un==="mm")par.un=P.un;
   if(P.dc===0||P.dc===1||P.dc===2||P.dc===3)par.dc=P.dc;
   if(P.zc)par.zc=1;
-  if(P.tl>=.5&&P.tl<=12&&P.tl!==2)par.tl=P.tl;                                   // el largo de tubo y los registros también pasan al plano nuevo
+  if(P.tl>=.5&&P.tl<=12&&P.tl!==3)par.tl=P.tl;                                   // el largo de tubo y los registros también pasan al plano nuevo
   if(P.rg===0||(P.rg>=3&&P.rg<=200&&P.rg!==15))par.rg=P.rg;
   if(P.ab===0||(P.ab>=.1&&P.ab<=3&&P.ab!==1))par.ab=P.ab;                         // y las abrazaderas
   if(P.abm>=1&&P.abm<=6&&P.abm!==2)par.abm=Math.round(P.abm);

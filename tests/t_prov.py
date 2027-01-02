@@ -13,7 +13,9 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda x: errs.append(str(x)))
     api = lambda js, a=None: pg.evaluate(js, a) if a is not None else pg.evaluate(js)
     r = api("t=>window.__plano.facil(t)", api("window.__plano.facilEjemplo()"))
-    api("t=>window.__plano.load(t)", r['plano']); pg.wait_for_timeout(200)
+    pl = r['plano'] if isinstance(r['plano'], dict) else json.loads(r['plano'])
+    pl.setdefault('par', {})['tl'] = 2          # piezas de 2 m para probar la proporción y «Contar tubos de 3 m» (lo normal es 3)
+    api("t=>window.__plano.load(t)", json.dumps(pl)); pg.wait_for_timeout(200)
     of = lambda k: api("k=>window.__plano.prOfertas(k)", k)
     PR = lambda: api("window.__plano.precios()")
 

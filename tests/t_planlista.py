@@ -47,7 +47,7 @@ with sync_playwright() as p:
     # ---------- 2. «Mis planos»: lo abierto arriba, los guardados abajo
     mis_planos(pg)
     secs = pg.evaluate("[].map.call(document.querySelectorAll('#dlg .sec'),x=>x.textContent)")
-    ok('2: separado en: abierto ahora, nuevo, guardados (2) y archivo', secs == ['Abierto ahora', 'Nuevo desde cero', 'Guardados en este navegador (2)', 'Desde un archivo (.json)'], secs)
+    ok('2: separado en: abierto ahora, nuevo, guardados (2) y archivo', secs == ['Abierto ahora', 'Nuevo desde cero', 'Guardados en este navegador (2)', 'Desde un archivo (.json o .zip)'], secs)
     ok('2: el de esta pestaña va en la tarjeta «Abierto aquí» y no se repite entre los guardados', pg.evaluate("(function(){var r=document.querySelector('#dlg .vi.este'),g=r&&r.querySelector('.vg.ab');return !!r&&r.getAttribute('data-n')==='1'&&!!g&&g.textContent.indexOf('Abierto aquí')>=0})()") and row(pg, 1).count() == 0)
     ok('2: …sin botón «Abrir» (ya está abierto), con su nombre para escribir y su copia', pg.locator('#dlg .vi.este button:text-is("Abrir")').count() == 0 and pg.locator('#dlg .vi.este input.arobra').count() == 1 and pg.locator('#dlg .vi.este button:has-text("Copia")').count() == 1)
     ok('2: cada guardado trae un «Abrir» a la vista, del más reciente al más viejo', orden(pg) == ['2', '3'] and vis_btns(pg, 'Abrir') == 2, orden(pg))

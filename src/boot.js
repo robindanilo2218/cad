@@ -273,7 +273,9 @@ function boot(){
     fabArma:function(id,w,l,o){var r=mfArma(mfTipo(id),w,l,o||{});return r.msg?{msg:r.msg}:{lleva:r.lleva,mo:r.mo,mat:r.mat,syms:r.st.syms.length,objs:(r.st.objs||[]).length,pipes:(r.st.pipes||[]).length}},
     fabPon:function(id,w,l,o){var T=mfTipo(id),r=mfArma(T,w,l,o||{});return r.msg?r.msg:mfPon(T,r)},fabTablero:mfTablero,
     mach:function(){openMachotes()},buscar:function(q){openBuscar(q)},bq:function(q){var r=bqBuscar(q);return r&&r.map(function(x){return x.g+": "+x.n})},tour:function(){return TOUR.i},
-    cot:function(){return cqCalc()},cotTexto:function(){return cqTexto(cqCalc())},cotPDF:function(){return cqPDF().then(function(r){return{n:r.paginas.length,size:r.blob.size,pdf:Array.from(new Uint8Array(r.paginas[0].jpeg))}})},
+    cot:function(){return cqCalc()},
+    /* las cotizaciones de obra (una por oficio, o «res»: el resumen) */
+    cotObra:function(t){var D=coDatos(),q=t==="res"?coResumen(D):coQ(t,D);return{total:q.total,sMO:q.sMO,sMat:q.sMat,sOt:q.sOt,mo:q.mo,lin:(q.lin||[]).map(function(l){return{k:l.k,d:l.d,q:l.q,un:l.un,p:l.p,t:l.t,on:l.on}}),mats:(q.mats||[]).map(function(m){return{k:m.k,q:m.q,t:m.t,on:m.on}}),todos:(q.todos||[]).map(function(g){return{t:g.t,total:g.q.total,on:g.on}}),desc:q.desc,texto:cqTexto(q),g:JSON.parse(JSON.stringify((S.cot&&S.cot.g)||{}))}},cotTexto:function(){return cqTexto(cqCalc())},cotPDF:function(){return cqPDF().then(function(r){return{n:r.paginas.length,size:r.blob.size,pdf:Array.from(new Uint8Array(r.paginas[0].jpeg))}})},
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
     buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
     setDL:function(d){DL=d},

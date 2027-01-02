@@ -43,8 +43,16 @@ function recPar(){
     ab:p.ab===0?0:n(p.ab,1,.1,3),abm:Math.round(n(p.abm,2,1,6)),      // ab: una abrazadera cada tantos metros (0 = no contarlas) · abm: las que lleva cada tubo como mínimo
     tn:Math.round(n(p.tn,1,0,4)),cm:p.rm==="c"};      // tn: tornillos (y tarugos) por abrazadera · cm: se dibuja con el tubo (si no, solo las líneas de los circuitos)
 }
-/* largo de cada pieza de tubo (m) para contar piezas en la lista: 2 m es lo normal y se cambia en la Lista (S.par.tl) */
-function tuboL(){var v=Number(S.par&&S.par.tl);return(v>=.5&&v<=12)?v:2}
+/* largo de cada pieza de tubo (m) para contar piezas en la lista: 3 m es como se venden y se cambia en la Lista (S.par.tl) */
+function tuboL(){var v=Number(S.par&&S.par.tl);return(v>=.5&&v<=12)?v:3}
+/* tubos enteros que hay que comprar si cada tramo se corta de un tubo y los recortes se aprovechan (la pieza más larga primero) */
+function tuboCortes(largo,runs){
+  var p=[],libre=[];
+  runs.forEach(function(L){while(L>largo+1e-6){p.push(largo);L-=largo}if(L>.15)p.push(L)});
+  p.sort(function(a,b){return b-a});
+  p.forEach(function(x){var i;for(i=0;i<libre.length;i++)if(libre[i]>=x-1e-6){libre[i]-=x;return}libre.push(largo-x)});
+  return libre.length;
+}
 function tuboLTxt(){return String(Math.round(tuboL()*100)/100).replace(".",",")}
 /* abrazaderas y ductos de una lista de tramos de tubo (los metros de cada uno): cada tramo (de caja a caja, cada bajada, la del tablero) se cuenta aparte;
    cada pieza de tubo lleva al menos P.abm abrazaderas y, en todo el tramo, una cada P.ab metros. Los ductos (piezas de tubo) salen del total, como en la Lista */
@@ -780,7 +788,7 @@ function openRec(){
   ]));
   kids.push(h("div",{class:"sec",text:"Ductos y abrazaderas"}));
   kids.push(h("div",{class:"rgrid"},[
-    numField("Largo de cada tubo","tl",2,.5,12,"m"),
+    numField("Largo de cada tubo","tl",3,.5,12,"m"),
     numField("Abrazadera cada","ab",1,0,3,"m, 0 = no contar",false,.1),
     numField("Mínimo por tubo","abm",2,1,6,"abrazaderas",true),
     numField("Tornillos por abrazadera","tn",1,0,4,"",true)

@@ -20,7 +20,7 @@ function bqItems(){
   function lista(m){return function(){showTab("list");setListMode(m)}}
   function plano(f){return function(){showTab("plan");f()}}
   a("Machotes y cuartos ya armados","plantilla modelo baño cocina dormitorio sala comedor lavanderia habitacion de fabrica cuarto armado",function(){openMachotes()});
-  a("Cotización para el cliente","presupuesto precio cobrar cliente factura oferta mano de obra anticipo iva whatsapp cuanto cuesta electricista sugerido por punto",function(){openCotizar()});
+  a("Cotización para el cliente","presupuesto precio cobrar cliente factura oferta mano de obra anticipo iva whatsapp cuanto cuesta electricista sugerido por punto albanileria block repello tabla yeso piso ceramico pintura techo estructura metal muebles carpinteria plomeria puertas ventanas balcones diseno resumen de obra",function(){openCotizar()});
   a("Revisar el plano (norma)","nec errores avisos problemas gfci revision chequear normativa que falta",function(){openRevisar()});
   a("Lista de materiales","materiales cantidades comprar ferreteria metros de cable tubo cajas",lista("mat"));
   a("Guardar y abrir","archivo respaldo copia json descargar cargar subir exportar",function(){openArchivo()});

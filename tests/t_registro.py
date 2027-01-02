@@ -126,22 +126,22 @@ with sync_playwright() as p:
         load(mini([TAB, FAR], par={'rg': raro}))
         ok('al abrir un plano con rg = %r queda %r' % (raro, esp), e.S()['par'].get('rg') == esp, e.S()['par'].get('rg'))
 
-    # ---------- 8) largo de cada tubo: 2 m de entrada, se cambia en la Lista
+    # ---------- 8) largo de cada tubo: 3 m de entrada, se cambia en la Lista
     load(mini([TAB, FAR]))
     R = regs(); c = toma(R)
     pl = e.S()
-    ok('de entrada cada tubo mide 2 m y no se guarda nada', 'tl' not in pl['par'])
+    ok('de entrada cada tubo mide 3 m y no se guarda nada', 'tl' not in pl['par'])
     L = lista()
-    m1 = re.search(r'• ~(\d+) · Tubo conduit PVC ½" x 2 m', L)
+    m1 = re.search(r'• ~(\d+) · Tubo conduit PVC ½" x 3 m', L)
     mar = 1 + pl['par']['mar'] / 100
-    ok('la Lista cuenta piezas de 2 m: ceil(metros × margen ÷ 2)', m1 is not None and int(m1.group(1)) == math.ceil(c['tubo'] * mar / 2 - 1e-9), (m1 and m1.group(0), c['tubo'] * mar / 2))
+    ok('la Lista cuenta piezas de 3 m: ceil(metros × margen ÷ 3)', m1 is not None and int(m1.group(1)) == math.ceil(c['tubo'] * mar / 3 - 1e-9), (m1 and m1.group(0), c['tubo'] * mar / 2))
     pg.click('#tabList'); pg.wait_for_timeout(200); pg.click('#segMat'); pg.wait_for_timeout(300)
     tl = pg.locator('#bom input[aria-label="Largo de cada tubo"]')
-    ok('la Lista (sección B) trae «Largo de cada tubo» con 2', tl.count() == 1 and tl.input_value() == '2')
-    tl.fill('3'); tl.dispatch_event('change'); pg.wait_for_timeout(300)
+    ok('la Lista (sección B) trae «Largo de cada tubo» con 3', tl.count() == 1 and tl.input_value() == '3')
+    tl.fill('2'); tl.dispatch_event('change'); pg.wait_for_timeout(300)
     L = lista()
-    m3 = re.search(r'• ~(\d+) · Tubo conduit PVC ½" x 3 m', L)
-    ok('con 3 m: piezas de 3 m, cambian la cuenta y el nombre, y se guarda tl = 3', m3 is not None and int(m3.group(1)) == math.ceil(c['tubo'] * mar / 3 - 1e-9) and e.S()['par'].get('tl') == 3 and 'x 2 m' not in L, (m3 and m3.group(0), e.S()['par'].get('tl')))
+    m3 = re.search(r'• ~(\d+) · Tubo conduit PVC ½" x 2 m', L)
+    ok('con 2 m: piezas de 2 m, cambian la cuenta y el nombre, y se guarda tl = 2', m3 is not None and int(m3.group(1)) == math.ceil(c['tubo'] * mar / 2 - 1e-9) and e.S()['par'].get('tl') == 2 and 'x 3 m' not in L, (m3 and m3.group(0), e.S()['par'].get('tl')))
     tl = pg.locator('#bom input[aria-label="Largo de cada tubo"]')
     tl.fill('2,5'); tl.dispatch_event('change'); pg.wait_for_timeout(300)
     ok('«2,5» (con coma) vale: piezas de 2,5 m', 'x 2,5 m' in lista() and e.S()['par'].get('tl') == 2.5, (e.S()['par'].get('tl'), [l for l in lista().split('\n') if 'Tubo conduit' in l][:1]))
@@ -150,9 +150,9 @@ with sync_playwright() as p:
         tl.fill(malo); tl.dispatch_event('change'); pg.wait_for_timeout(250)
         ok('«%s» no vale: se queda en 2,5' % malo, pg.locator('#bom input[aria-label="Largo de cada tubo"]').input_value() == '2,5' and e.S()['par'].get('tl') == 2.5, (malo, e.S()['par'].get('tl')))
     tl = pg.locator('#bom input[aria-label="Largo de cada tubo"]')
-    tl.fill('2'); tl.dispatch_event('change'); pg.wait_for_timeout(300)
-    ok('volver a 2 es lo normal: ya no se guarda', 'tl' not in e.S()['par'] and 'x 2 m' in lista())
-    for raro, esp in ((99, None), (0, None), (-1, None), ('x', None), (3, 3), (2.555, 2.56), (2, None)):
+    tl.fill('3'); tl.dispatch_event('change'); pg.wait_for_timeout(300)
+    ok('volver a 3 es lo normal: ya no se guarda', 'tl' not in e.S()['par'] and 'x 3 m' in lista())
+    for raro, esp in ((99, None), (0, None), (-1, None), ('x', None), (3, None), (2.555, 2.56), (2, 2)):
         load(mini([TAB, FAR], par={'tl': raro}))
         ok('al abrir un plano con tl = %r queda %r' % (raro, esp), e.S()['par'].get('tl') == esp, e.S()['par'].get('tl'))
     pg.click('#tabList'); pg.wait_for_timeout(100)
@@ -167,10 +167,10 @@ with sync_playwright() as p:
     ok('con 2 m dice «x 2 m» y cuenta piezas de 2 m', Lb and 'x 2 m (del medidor al tablero)' in Lb[0]['d'] and int(re.search(r'~(\d+)', Lb[0]['q']).group(1)) >= 1, Lb)
 
     # ---------- 10) los planos nuevos heredan el largo de tubo y los registros
-    load(mini([TAB, FAR], par={'tl': 3, 'rg': 20}))
+    load(mini([TAB, FAR], par={'tl': 2, 'rg': 20}))
     api("window.__plano.blank()")
     pg.wait_for_timeout(400)
-    ok('un plano en blanco nuevo conserva tl = 3 y rg = 20', e.S()['par'].get('tl') == 3 and e.S()['par'].get('rg') == 20, e.S()['par'])
+    ok('un plano en blanco nuevo conserva tl = 2 y rg = 20', e.S()['par'].get('tl') == 2 and e.S()['par'].get('rg') == 20, e.S()['par'])
 
     # ---------- 11) se ve en el plano
     load(mini([TAB, FAR, LUZ], par={'rv': 1}))

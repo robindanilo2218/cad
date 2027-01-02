@@ -794,6 +794,30 @@ table.mt tbody tr:nth-child(even){background:#f7f9fd}
 .cqtot{margin:10px 0;padding:8px 12px;border-radius:12px;background:#eef2ff}
 .cqtot p{display:flex;justify-content:space-between;margin:2px 0;font-size:14px}
 .cqtot .cqgran{font-size:20px;font-weight:800;color:#1d3a8a}
+.cotabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.cotabs button{border:1px solid #cfd6e6;border-radius:999px;background:#fff;color:#1f2937;font:inherit;font-size:13px;padding:6px 11px;cursor:pointer}
+.cotabs button.on{background:#1d3a8a;border-color:#1d3a8a;color:#fff;font-weight:700}
+.cotabs button.on::before{content:"• "}
+.coli{border-bottom:1px solid #e5e9f2;padding:7px 0}
+.coli.off .coln{opacity:.4}
+.colh{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.3;min-width:0}
+#dlg .colh input[type=checkbox]{width:19px;height:19px;flex:none;margin:0;padding:0}
+.colh small{display:block;font-size:11.5px;color:#667089}
+.coln{display:flex;align-items:center;gap:5px;margin:5px 0 0 27px}
+.coln input,.coxh input{font:inherit;font-size:16px;border:1px solid #cfd6e6;border-radius:9px;padding:5px 7px;background:#fff;color:#1f2937;min-width:0;box-sizing:border-box}
+.coln input.coq,.coln input.cop{width:74px;flex:0 1 74px;text-align:right}
+.coln .cou{width:46px;flex:none;font-size:12.5px;color:#667089}
+.coln .cqm{white-space:nowrap;flex:none}
+.coln input.cou{font-size:16px;color:#1f2937}
+.coln b{margin-left:auto;font-size:13.5px;white-space:nowrap}
+.coxh{display:flex;gap:6px;align-items:center}
+.coxh input{flex:1}
+.codz{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px solid #e5e9f2}
+.codz b{white-space:nowrap}
+.cores{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e5e9f2}
+.cores .colh{flex:1}
+.cores>b{white-space:nowrap;font-size:14px}
+.cores.off>b{opacity:.4}
 .cqwa{text-decoration:none;display:inline-flex;align-items:center}
 .cqpag{display:block;width:100%;margin:8px 0;border:1px solid #d1d5db;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .rvres{font-weight:700}
@@ -1800,8 +1824,8 @@ function ensureShape(st){
   if(st.par.pt!=="p")st.par.pt="t";
   st.par.rc=st.par.rc===0?0:1;st.par.rv=st.par.rv?1:0;st.par.cg=st.par.cg===0?0:1;st.par.bx=st.par.bx?1:0;
   if(st.par.uf!==0)delete st.par.uf;   // uf = 0: el diagrama unifilar no sale en el PDF (lo normal es que salga, y entonces no se guarda nada)
-  /* largo de cada pieza de tubo (2 m es lo normal) y cada cuántos metros de tubo va un registro (15 m es lo normal, 0 = no calcularlos): solo se guarda lo distinto */
-  if(!(st.par.tl>=.5&&st.par.tl<=12)||st.par.tl===2)delete st.par.tl;else st.par.tl=Math.round(st.par.tl*100)/100;
+  /* largo de cada pieza de tubo (3 m es lo normal) y cada cuántos metros de tubo va un registro (15 m es lo normal, 0 = no calcularlos): solo se guarda lo distinto */
+  if(!(st.par.tl>=.5&&st.par.tl<=12)||st.par.tl===3)delete st.par.tl;else st.par.tl=Math.round(st.par.tl*100)/100;
   if(st.par.rg!==0){if(!(st.par.rg>=3&&st.par.rg<=200)||st.par.rg===15)delete st.par.rg;else st.par.rg=Math.round(st.par.rg*10)/10}
   /* abrazaderas: una cada cuántos metros (1 m es lo normal, 0 = no contarlas) y cuántas lleva como mínimo cada tubo (2 es lo normal) */
   if(st.par.ab!==0){if(!(st.par.ab>=.1&&st.par.ab<=3)||st.par.ab===1)delete st.par.ab;else st.par.ab=Math.round(st.par.ab*100)/100}
@@ -1892,7 +1916,23 @@ function ensureShape(st){
     var c=st.cot,o={},cs=function(v,n){return typeof v==="string"?v.slice(0,n):""};
     if(c&&typeof c==="object"){
       [["cli",80],["tel",30],["lug",120],["num",30]].forEach(function(q){var v=cs(c[q[0]],q[1]);if(v)o[q[0]]=v});
-      if(Array.isArray(c.ex)){var ex=c.ex.slice(0,30).filter(function(x){return x&&typeof x==="object"}).map(function(x){return{d:cs(x.d,120),m:+x.m>0?+x.m:0}});if(ex.length)o.ex=ex}
+      var obj=function(x){return x&&typeof x==="object"},cobros=function(l){return l.slice(0,30).filter(obj).map(function(x){return{d:cs(x.d,120),m:+x.m>0?+x.m:0}})};
+      if(Array.isArray(c.ex)){var ex=cobros(c.ex);if(ex.length)o.ex=ex}
+      /* las cotizaciones de obra: lo marcado, cambiado y agregado en cada oficio */
+      if(obj(c.g)){
+        var og={};
+        CO_T.forEach(function(q){
+          var t=q[0],a=c.g[t],b={},k,n;if(!obj(a))return;
+          ["off","on"].forEach(function(f){var m={};n=0;if(obj(a[f]))for(k in a[f])if(n<800&&k.length<=60&&a[f][k]){m[k]=1;n++}if(n)b[f]=m});
+          var qm={};n=0;if(obj(a.q))for(k in a.q)if(n<800&&k.length<=60&&typeof a.q[k]==="number"&&a.q[k]>=0){qm[k]=a.q[k];n++}if(n)b.q=qm;
+          ["x","xm"].forEach(function(f){if(Array.isArray(a[f])){var l=a[f].slice(0,40).filter(obj).map(function(e){return{d:cs(e.d,120),un:cs(e.un,12),q:+e.q>0?+e.q:0,p:+e.p>0?+e.p:0}});if(l.length)b[f]=l}});
+          if(Array.isArray(a.ex)){var l2=cobros(a.ex);if(l2.length)b.ex=l2}
+          if(a.mat==="cli"||a.mat==="inc")b.mat=a.mat;
+          if(typeof a.nota==="string"&&a.nota)b.nota=a.nota.slice(0,600);
+          if(Object.keys(b).length)og[t]=b;
+        });
+        if(Object.keys(og).length)o.g=og;
+      }
     }
     if(Object.keys(o).length)st.cot=o;else delete st.cot;
   }
@@ -2236,7 +2276,7 @@ function unInherit(par){
   if(P.un==="ft"||P.un==="in"||P.un==="fi"||P.un==="cm"||P.un==="mm")par.un=P.un;
   if(P.dc===0||P.dc===1||P.dc===2||P.dc===3)par.dc=P.dc;
   if(P.zc)par.zc=1;
-  if(P.tl>=.5&&P.tl<=12&&P.tl!==2)par.tl=P.tl;                                   // el largo de tubo y los registros también pasan al plano nuevo
+  if(P.tl>=.5&&P.tl<=12&&P.tl!==3)par.tl=P.tl;                                   // el largo de tubo y los registros también pasan al plano nuevo
   if(P.rg===0||(P.rg>=3&&P.rg<=200&&P.rg!==15))par.rg=P.rg;
   if(P.ab===0||(P.ab>=.1&&P.ab<=3&&P.ab!==1))par.ab=P.ab;                         // y las abrazaderas
   if(P.abm>=1&&P.abm<=6&&P.abm!==2)par.abm=Math.round(P.abm);
@@ -12288,9 +12328,16 @@ function computeBOM(){
     var tuboM=useR?RR.tubo+X.low*m:rutas*m,gruesos=0;
     /* con el recorrido, los circuitos que no caben en ½" (cable grueso o muchos conductores) llevan tubo más ancho: fila aparte */
     if(useR)CAL_TUBOS.forEach(function(q,i){if(i&&RR.tuboD[q[0]])gruesos+=RR.tuboD[q[0]]});
-    if(tuboM-gruesos>.05||!gruesos)Bq.push({k:"tubo",q:"~"+Math.ceil((tuboM-gruesos)*mar/tl-1e-9),d:"Tubo conduit PVC ½\" x "+tlt+" m",r:"~"+Math.round(tuboM-gruesos)+" m"+(useR?" de recorrido":"")+" + "+S.par.mar+" %"});
+    /* piezas: los metros con su margen, y nunca menos que las que salen de cortar cada tramo (los recortes chicos no sirven) */
+    var tubos=function(d,metros){
+      var n=Math.ceil(metros*mar/tl-1e-9),c=0,L,i;
+      if(useR&&RR.tb){L=RR.tb.runs.filter(function(r){return r.dia===d}).map(function(r){return r.L});if(d===CAL_TUBOS[0][0])for(i=0;i<X.low;i++)L.push(m);c=tuboCortes(tl,L)}
+      return{q:"~"+Math.max(n,c),r:"~"+Math.round(metros)+" m"+(useR?" de recorrido":"")+(c>n?": al cortar cada tramo salen "+c:" + "+S.par.mar+" %")};
+    };
+    var t1;
+    if(tuboM-gruesos>.05||!gruesos){t1=tubos(CAL_TUBOS[0][0],tuboM-gruesos);Bq.push({k:"tubo",q:t1.q,d:"Tubo conduit PVC ½\" x "+tlt+" m",r:t1.r})}
     if(useR)CAL_TUBOS.forEach(function(q,i){
-      if(i&&RR.tuboD[q[0]])Bq.push({k:q[2],q:"~"+Math.ceil(RR.tuboD[q[0]]*mar/tl-1e-9),d:"Tubo conduit PVC "+q[0]+" x "+tlt+" m (cable grueso)",r:"~"+Math.round(RR.tuboD[q[0]])+" m de recorrido + "+S.par.mar+" %"});
+      if(i&&RR.tuboD[q[0]]){var t2=tubos(q[0],RR.tuboD[q[0]]);Bq.push({k:q[2],q:t2.q,d:"Tubo conduit PVC "+q[0]+" x "+tlt+" m (cable grueso)",r:t2.r})}
     });
     /* abrazaderas: cada tubo lleva al menos S.par.abm y hay una cada S.par.ab m. Con el recorrido se cuentan tramo por tramo y por diámetro; sin él, por cada ruta de salida */
     var RP=recPar();
@@ -12462,12 +12509,12 @@ function parRow(mode){
   var g=h("input",{type:"text",inputmode:"decimal","aria-label":"Margen"});g.value=String(S.par.mar);
   function ok(){var a=parseNum(m.value),b=parseNum(g.value);if(a!=null&&a>0)S.par.m=Math.min(60,a);if(b!=null&&b>=0)S.par.mar=Math.min(100,b);commit()}
   m.addEventListener("change",ok);g.addEventListener("change",ok);
-  /* largo de cada pieza de tubo (2 m es lo normal) y cada cuántos metros hace falta un registro (solo con el recorrido real) */
+  /* largo de cada pieza de tubo (3 m es lo normal) y cada cuántos metros hace falta un registro (solo con el recorrido real) */
   var tt=h("input",{type:"text",inputmode:"decimal","aria-label":"Largo de cada tubo"});tt.value=tuboLTxt();
   tt.addEventListener("change",function(){
     var v=parseNum(tt.value);
     if(v==null||v<.5||v>12){tt.value=tuboLTxt();return}
-    S.par.tl=Math.round(v*100)/100;if(S.par.tl===2)delete S.par.tl;commit();
+    S.par.tl=Math.round(v*100)/100;if(S.par.tl===3)delete S.par.tl;commit();
   });
   var ab1=h("input",{type:"text",inputmode:"decimal","aria-label":"Abrazadera cada"});ab1.value=recNum(recPar().ab);
   ab1.addEventListener("change",function(){
@@ -13850,7 +13897,7 @@ function openHelp(){
     li("Cuartos ya armados: ","en «Machotes», la parte «De fábrica» trae baño, cocina, dormitorio, sala-comedor y lavandería con puerta, ventana, muebles, luces, interruptores, tomas y tubería, ya completados según la norma. Escribes ancho y largo, ves cómo queda, qué lleva y la mano de obra con tus precios, y «Poner en el plano». «Tablero y medidor» los pone en la pared que tengas al centro, con la distancia al transformador."),
     li("Revisar: ","el escudo de arriba compara el plano con la norma (NEC): luces e interruptores, tomas GFCI, separación en paredes y cubierta, entradas, gradas y tablero. «Ir» te lleva a cada aviso, «Arreglar» lo pone y «Omitir» lo calla. Es una ayuda, no reemplaza a quien firma la obra."),
     li("Plan de obra: ","en el menú ⋯, «Plan de obra paso a paso»: los pasos en orden (trazo, cimientos, paredes, techo, instalaciones, acabados) con los materiales de tu plano, dibujos y qué revisar. Marca «Hecho» para llevar el avance y guárdalo en PDF para la cuadrilla."),
-    li("Cotización: ","en «Guardar y abrir» (o en la pestaña Lista), «Cotización»: tu precio por punto de mano de obra, los materiales con tu ganancia, otros cobros, IVA, anticipo y vigencia. Sale en PDF para guardar o compartir, con el plano si quieres, o un resumen por WhatsApp."),
+    li("Cotización: ","en «Guardar y abrir» (o en la pestaña Lista), «Cotización». Arriba eliges cuál: electricidad (precio por punto), albañilería, tabla yeso, piso cerámico, pintura, techo y estructura, muebles, plomería, puertas y ventanas, diseño y planos, o el resumen con todas. Cada una lleva mano de obra y materiales (incluidos o los compra el cliente), otros cobros, IVA, anticipo y vigencia, y sale en su propio PDF o por WhatsApp. Las cantidades salen del plano y los precios de referencia se cambian por los tuyos."),
     li("Copia de seguridad: ","si hay cambios sin copia, sale un aviso y un punto naranja; «Bajar copia» guarda el archivo .json en tu aparato. Se apaga en «Ajustes»."),
     li("Mover: ","con el dedo, un solo dedo desplaza el plano aunque empiece sobre una pieza. Toca una pieza para elegirla. Para moverla, mantenla presionada medio segundo (se marca un aro y el teléfono vibra) y arrástrala. Con mouse basta arrastrar. Toca una pared o una ventana para cambiar su largo; sus puntas naranjas se arrastran."),
     li("Poner: ","elige Toma, Luz, Interr., Tablero o AC abajo y toca el plano. Sigues poniendo hasta que elijas otra. En «Más» hay otros símbolos: ventilador, extractor, ducha, calentador, bomba, estufa, interruptor doble y de 3 vías, GFCI, TV, datos, luz de pared, reflector, emergencia, timbre, caja de paso, medidor y, en «Motores y granja», motor monofásico y trifásico, mezcladora de masa, molino de maíz, picadora de zacate y mezcladora de alimento."),
@@ -13911,7 +13958,7 @@ function openHelp(){
     li("Abrir un plano guardado: ","en el menú, «Abrir plano de un archivo (.json)» elige la copia que guardaste. Reemplaza el plano de ahora, pero antes lo guarda como versión y puedes tocar «Deshacer»."),
     li("Recorrido de tubería: ","con un tablero en el plano, toca «Recorrido» (arriba a la derecha) y se arman solos los circuitos: de cada tablero salen los tubos hasta cada caja, cada luz se enlaza con el interruptor más cercano y la Lista usa los metros reales de tubo y cable. Para cambiar qué luces prende un interruptor, tócalo y elige «Luces que prende». Para ver solo el trayecto de una pieza, tócala y en la pestaña «Recorrido» (con las barras completas, en «Circuito») elige «Esta pieza» (del tablero hasta ella, con los metros), «Su circuito» o «Todos» los recorridos; un tablero trae «Sus circuitos»."),
     li("Varios circuitos en un mismo ducto: ","en «Recorrido» toca «Dibujar un ducto» y ve tocando por dónde pasa, empezando en el tablero o en una caja: las luces, tomas e interruptores que queden cerca se enganchan en orden, sean del circuito que sean. Antes de aplicar ves qué circuitos van juntos, el diámetro y los metros. «Sugerir juntar circuitos» los busca solo."),
-    li("Tubo, diámetro y registros: ","en Lista › «Tubo y cable» escribes el largo de cada tubo (2 m es lo normal) y la Lista cuenta piezas de ese largo. El diámetro sale solo, circuito por circuito, según el calibre y los hilos que lleva. Si un tramo de tubo pasa de «Registro cada» (15 m; 0 = ninguno) lleva un registro: lo hace la caja octagonal de una luz de techo que pase a 1,5 m o menos, y si no hay, la Lista suma una caja de registro. En «Ver en el plano» se marca como «registro». Cada tramo de tubo y cada bajada lleva como mínimo 2 abrazaderas por tubo y una cada metro; el recorrido dice los ductos y abrazaderas de cada circuito (y la tarjeta de la pieza, hasta ahí) y la Lista suma las abrazaderas con tornillo y taco. Se cambian en «Recorrido» › «Ductos y abrazaderas» o en la Lista (0 = no contarlas)."),
+    li("Tubo, diámetro y registros: ","en Lista › «Tubo y cable» escribes el largo de cada tubo (3 m es lo normal, como se venden) y la Lista cuenta piezas de ese largo, sin bajar de las que salen de cortar cada tramo. El diámetro sale solo, circuito por circuito, según el calibre y los hilos que lleva. Si un tramo de tubo pasa de «Registro cada» (15 m; 0 = ninguno) lleva un registro: lo hace la caja octagonal de una luz de techo que pase a 1,5 m o menos, y si no hay, la Lista suma una caja de registro. En «Ver en el plano» se marca como «registro». Cada tramo de tubo y cada bajada lleva como mínimo 2 abrazaderas por tubo y una cada metro; el recorrido dice los ductos y abrazaderas de cada circuito (y la tarjeta de la pieza, hasta ahí) y la Lista suma las abrazaderas con tornillo y taco. Se cambian en «Recorrido» › «Ductos y abrazaderas» o en la Lista (0 = no contarlas)."),
     li("Circuitos a mano: ","con un tablero en el plano, toca un toma, una luz o un equipo y «Circuito»: ves en cuál está y la pasas a otro o a uno nuevo (con «Varias» puedes pasar varias a la vez; las luces van con su interruptor). En «Recorrido», «Editar» en un circuito cambia su pastilla (15, 20, 30 A, 2 polos…), el calibre del cable (#14 a #6), el tipo de cable (hilo suelto, que es lo normal, o un cable con forro: TSJ, encauchetado, multiconductor, armado u otro que escribas, con 2, 3 o 4 hilos) y su nombre. Lo que cambies deja ese circuito «fijo»; «Automático» lo suelta. La lista de materiales y los metros se rehacen solos: el cable con forro sale en su propia fila, aparte del hilo suelto THHN."),
     li("Orden y cajas de registro: ","una caja de registro que pongas a menos de 2 m del tubo entra sola al recorrido y de ella siguen las salidas cercanas. Para elegir tú el orden, toca una luz o toma y «Ordenar tocando»: toca en orden (la primera sale del tablero) y, para abrir una rama, toca una ya numerada. «Quitar último» o «Atrás» deshacen. En cada luminaria eliges «Caja de registro»: Auto (solo en tramos largos), Sí (el tubo de otro circuito que pase a 2 m o menos entra y sale por su caja) o No."),
     li("Cajas: ","la lista de materiales ya cuenta las cajas de cada pieza (octagonal por luz, rectangular 2x4 por toma e interruptor, cuadrada 4x4 por 240 V y equipos). Para verlas en el plano, abre «Capas» y toca «Mostrar» en «Caja de cada pieza»: se dibujan bajo cada símbolo y salen en el PDF y en la leyenda. En «Más» › «Cajas de registro» hay registro octagonal, rectangular, caja de paso y registro de concreto en el suelo; se ponen donde van, viven en la capa «Cajas» (se pueden ocultar o bloquear) y entran a la lista."),
@@ -18701,8 +18748,16 @@ function recPar(){
     ab:p.ab===0?0:n(p.ab,1,.1,3),abm:Math.round(n(p.abm,2,1,6)),      // ab: una abrazadera cada tantos metros (0 = no contarlas) · abm: las que lleva cada tubo como mínimo
     tn:Math.round(n(p.tn,1,0,4)),cm:p.rm==="c"};      // tn: tornillos (y tarugos) por abrazadera · cm: se dibuja con el tubo (si no, solo las líneas de los circuitos)
 }
-/* largo de cada pieza de tubo (m) para contar piezas en la lista: 2 m es lo normal y se cambia en la Lista (S.par.tl) */
-function tuboL(){var v=Number(S.par&&S.par.tl);return(v>=.5&&v<=12)?v:2}
+/* largo de cada pieza de tubo (m) para contar piezas en la lista: 3 m es como se venden y se cambia en la Lista (S.par.tl) */
+function tuboL(){var v=Number(S.par&&S.par.tl);return(v>=.5&&v<=12)?v:3}
+/* tubos enteros que hay que comprar si cada tramo se corta de un tubo y los recortes se aprovechan (la pieza más larga primero) */
+function tuboCortes(largo,runs){
+  var p=[],libre=[];
+  runs.forEach(function(L){while(L>largo+1e-6){p.push(largo);L-=largo}if(L>.15)p.push(L)});
+  p.sort(function(a,b){return b-a});
+  p.forEach(function(x){var i;for(i=0;i<libre.length;i++)if(libre[i]>=x-1e-6){libre[i]-=x;return}libre.push(largo-x)});
+  return libre.length;
+}
 function tuboLTxt(){return String(Math.round(tuboL()*100)/100).replace(".",",")}
 /* abrazaderas y ductos de una lista de tramos de tubo (los metros de cada uno): cada tramo (de caja a caja, cada bajada, la del tablero) se cuenta aparte;
    cada pieza de tubo lleva al menos P.abm abrazaderas y, en todo el tramo, una cada P.ab metros. Los ductos (piezas de tubo) salen del total, como en la Lista */
@@ -19438,7 +19493,7 @@ function openRec(){
   ]));
   kids.push(h("div",{class:"sec",text:"Ductos y abrazaderas"}));
   kids.push(h("div",{class:"rgrid"},[
-    numField("Largo de cada tubo","tl",2,.5,12,"m"),
+    numField("Largo de cada tubo","tl",3,.5,12,"m"),
     numField("Abrazadera cada","ab",1,0,3,"m, 0 = no contar",false,.1),
     numField("Mínimo por tubo","abm",2,1,6,"abrazaderas",true),
     numField("Tornillos por abrazadera","tn",1,0,4,"",true)
@@ -19956,7 +20011,7 @@ function tbSecciones(R,P,kids){
   if(!TB.dias.length)kids.push(h("p",{class:"fine",text:"Todavía no hay tubo que contar."}));
   TB.dias.forEach(function(dd){
     var m=R.tuboD[dd]||0,ab=R.abrD[dd]||0,bx=[h("h4",{text:"Tubo "+dd})];
-    bx.push(fila("Tubo",lenTextM(m)+" · "+Math.ceil(m/tl-1e-9)+" ductos de "+tuboLTxt()+" m"));
+    bx.push(fila("Tubo",lenTextM(m)+" · "+Math.max(Math.ceil(m/tl-1e-9),tuboCortes(tl,(R.tb&&R.tb.runs||[]).filter(function(r){return r.dia===dd}).map(function(r){return r.L})))+" ductos de "+tuboLTxt()+" m"));
     bx.push(fila("Cuplas (uniones)",String(TB.cup[dd]||0)));
     bx.push(fila("Curvas de 90°",String(TB.cur[dd]||0)));
     bx.push(fila("Conectores a caja",String(TB.cb[dd]||0)));
@@ -43121,9 +43176,10 @@ var CQ_DE={luz:"luz",apl:"luz",lin:"luz",ref:"luz",emerg:"luz",t120:"toma",gfci:
   mot1:"esp",mot3:"esp",masa:"esp",moli:"esp",pica:"esp",mezc:"esp",tv:"dat",dat:"dat",timb:"dat",tab:"tab",cro:"reg",crr:"reg"};
 var CQ_NOTA="Incluye lo descrito arriba. No incluye picado ni resanado de paredes, trámites de la empresa eléctrica, ni luminarias o aparatos que no aparezcan en la lista. Los trabajos extra se cotizan aparte.";
 function cqYo(){
-  var d={nom:"",tel:"",nit:"",dir:"",logo:"",mo:{},gan:0,mat:"inc",det:1,iva:"inc",ivp:12,ant:50,vig:15,nota:CQ_NOTA,plano:0},o=null,k;
+  var d={nom:"",tel:"",nit:"",dir:"",logo:"",mo:{},gan:0,mat:"inc",det:1,iva:"inc",ivp:12,ant:50,vig:15,nota:CQ_NOTA,plano:0,pr:{}},o=null,k;
   try{o=JSON.parse(localStorage.getItem(CQ.KEY))}catch(_){}
   if(o&&typeof o==="object")for(k in d)if(o[k]!==undefined&&typeof o[k]===typeof d[k])d[k]=o[k];
+  if(!d.pr||typeof d.pr!=="object")d.pr={};
   return d;
 }
 function cqPon(k,v){var y=cqYo();y[k]=v;try{localStorage.setItem(CQ.KEY,JSON.stringify(y))}catch(_){toast("No se pudo guardar (¿el logo es muy grande?)")}CQ.pdf=null}
@@ -43158,13 +43214,16 @@ function cqCalc(){
   }
   B.sections.forEach(function(sec){sec.rows.forEach(function(r){fila(r,false,sec.k)})});
   B.extras.forEach(function(r){fila(r,true,"D")});
-  var ot=(c.ex||[]).filter(function(x){return x.d||x.m>0});
+  var q=cqTotales(yo,mo,mat,(c.ex||[]).filter(function(x){return x.d||x.m>0}),sin);q.n=n;q.t="ele";
+  return q;
+}
+function cqTotales(yo,mo,mat,ot,sin){
   function suma(a,k){return cqR(a.reduce(function(t,x){return t+(+x[k]||0)},0))}
   var sMO=suma(mo,"t"),sMat=yo.mat==="cli"?0:suma(mat,"t"),sOt=suma(ot,"m"),base=cqR(sMO+sMat+sOt),iv=+yo.ivp||0,iva=0,total=base;
   if(yo.iva==="des")iva=cqR(base-base/(1+iv/100));
   else if(yo.iva==="sum"){iva=cqR(base*iv/100);total=cqR(base+iva)}
   var ant=cqR(total*(+yo.ant||0)/100);
-  return{yo:yo,n:n,mo:mo,mat:mat,sin:sin,ot:ot,sMO:sMO,sMat:sMat,sOt:sOt,base:base,iva:iva,total:total,ant:ant,saldo:cqR(total-ant)};
+  return{yo:yo,mo:mo,mat:mat,sin:sin,ot:ot,sMO:sMO,sMat:sMat,sOt:sOt,base:base,iva:iva,total:total,ant:ant,saldo:cqR(total-ant)};
 }
 function cqDesc(q){
   var t=CQ_MO.filter(function(m){return q.n[m[0]]}).map(function(m){var k=q.n[m[0]];return k+" "+(k===1?m[2]:m[3])});
@@ -43172,12 +43231,14 @@ function cqDesc(q){
   return"Instalación eléctrica: "+(t.length>1?t.slice(0,-1).join(", ")+" y "+t[t.length-1]:t[0])+".";
 }
 function cqTexto(q){
-  var yo=q.yo,c=cqCli(),L=["*Cotización N° "+cqNumero()+"*"];
+  var yo=q.yo,c=cqCli(),L=["*Cotización"+(q.titulo?" · "+q.titulo:"")+" N° "+(q.num||cqNumero())+"*"];
   if(c.cli)L.push("Para: "+c.cli);
   if(cqObra())L.push("Obra: "+cqObra());
-  L.push(cqDesc(q),"");
+  L.push(q.desc||cqDesc(q),"");
+  if(q.grupos){q.grupos.forEach(function(g){L.push("• "+g.n+": "+prMoneda(g.q.total))});L.push("")}
   if(q.sMO)L.push("Mano de obra: "+prMoneda(q.sMO));
-  if(yo.mat==="cli")L.push("Materiales: los compra usted (le paso la lista)");
+  if(q.grupos){if(q.sMat)L.push("Materiales: "+prMoneda(q.sMat))}
+  else if(yo.mat==="cli")L.push("Materiales: los compra usted (le paso la lista)");
   else if(q.sMat)L.push("Materiales: "+prMoneda(q.sMat)+(q.sin?" (faltan "+q.sin+" por cotizar)":""));
   else if(q.sin)L.push("Materiales: se cotizan aparte");
   if(q.sOt)L.push("Otros: "+prMoneda(q.sOt));
@@ -43213,16 +43274,17 @@ function cqBloques(q,logo){
   /* encabezado */
   B.push({h:124,d:function(g,y){
     var x=X0+(logo?logo.w+16:0),yy=y+24;
-    cqT(x,yy,yo.nom||"Instalaciones eléctricas",{s:23,b:1,c:AZ});
+    cqT(x,yy,yo.nom||(q.t&&q.t!=="ele"?"Construcción y acabados":"Instalaciones eléctricas"),{s:23,b:1,c:AZ});
     [yo.tel&&"Tel. "+yo.tel,yo.nit&&"NIT "+yo.nit,yo.dir].filter(Boolean).forEach(function(s){yy+=19;cqT(x,yy,cqCorta(s,13,380)[0],{s:13,c:GR})});
     cqT(X1,y+28,"COTIZACIÓN",{s:28,b:1,a:"end",c:AZ});
-    cqT(X1,y+50,"N° "+cqNumero(),{s:13,a:"end"});
+    cqT(X1,y+50,"N° "+(q.num||cqNumero()),{s:13,a:"end"});
     cqT(X1,y+68,"Fecha: "+cqFecha(hoy),{s:13,a:"end"});
     if(yo.vig>0)cqT(X1,y+86,"Válida hasta: "+cqFecha(hasta),{s:13,a:"end"});
+    if(q.titulo)cqT(X1,y+103,q.titulo.toUpperCase(),{s:12,b:1,a:"end",c:AZ});
     linea(g,y+108,AZ,2.4);
   }});
   /* cliente y obra */
-  var desc=cqCorta(cqDesc(q),13,340),cli=[c.tel&&"Tel. "+c.tel,cqLugar()].filter(Boolean);
+  var desc=cqCorta(q.desc||cqDesc(q),13,340),cli=[c.tel&&"Tel. "+c.tel,cqLugar()].filter(Boolean);
   B.push({h:Math.max(78,44+desc.length*17+(cqObra()?20:0),44+cli.length*18)+12,d:function(g,y){
     cqT(X0,y+12,"CLIENTE",{s:11,b:1,c:GR});cqT(X0,y+32,c.cli||"—",{s:17,b:1});
     var yy=y+32;cli.forEach(function(s){yy+=18;cqT(X0,yy,cqCorta(s,13,320)[0],{s:13})});
@@ -43238,7 +43300,7 @@ function cqBloques(q,logo){
   B.push(cab);
   function titulo(s){B.push({h:26,tabla:1,d:function(g,y){cqT(X0+4,y+18,s,{s:12,b:1,c:AZ})}})}
   function fila(d,cant,p,t){
-    var L=cqCorta(d,13,430);
+    var L=cqCorta(d,13,400);
     B.push({h:5+L.length*16,tabla:1,d:function(g,y){
       L.forEach(function(s,i){cqT(X0+10,y+14+i*16,s,{s:13})});
       cqT(566,y+14,cant,{s:13,a:"end"});if(p!=null)cqT(676,y+14,p,{s:13,a:"end"});cqT(X1-8,y+14,t,{s:13,a:"end"});
@@ -43246,16 +43308,28 @@ function cqBloques(q,logo){
     }});
   }
   function subtotal(s,v){B.push({h:26,tabla:1,d:function(g,y){cqT(676,y+18,s,{s:12.5,b:1,a:"end",c:GR});cqT(X1-8,y+18,prMoneda(v),{s:13,b:1,a:"end"})}})}
-  if(q.mo.length){titulo("MANO DE OBRA");q.mo.forEach(function(m){fila(m.d,String(m.q),prMoneda(m.p),prMoneda(m.t))});subtotal("Subtotal mano de obra",q.sMO)}
-  var conPr=q.mat.length-q.sin,lista=q.mat.length>0&&(yo.mat==="cli"||!conPr);   // sin ningún precio no se inventa un Q 0.00: la lista va al final
-  if(q.mat.length){
-    titulo("MATERIALES");
+  function cant(m){return(m.un?fmtDec(m.q,2,false)+" "+(m.un==="pieza"?"pzas":m.un):String(m.q))}
+  /* mano de obra, materiales y otros de una cotización; devuelve su lista de compras si los materiales no van en el total */
+  function partes(q,yo,solo){
+    if(q.mo.length){titulo(solo?"MANO DE OBRA":"Mano de obra");q.mo.forEach(function(m){fila(m.d,cant(m),prMoneda(m.p),prMoneda(m.t))});if(solo)subtotal("Subtotal mano de obra",q.sMO)}
+    var conPr=q.mat.length-q.sin,lista=q.mat.length>0&&(yo.mat==="cli"||!conPr);   // sin ningún precio no se inventa un Q 0.00: la lista va al final
+    if(q.mat.length){
+    titulo(solo?"MATERIALES":"Materiales");
     if(yo.mat==="cli")fila("Los materiales los compra el cliente (lista al final).","",null,"—");
     else if(!conPr)fila("No van en este total: se cotizan aparte (lista al final).","",null,"—");
-    else if(yo.det){q.mat.forEach(function(m){fila(m.d,m.q+" "+(m.un==="pieza"?"pzas":m.un),m.p==null?"por confirmar":prMoneda(m.p),m.p==null?"—":prMoneda(m.t))});subtotal(q.sin?"Subtotal materiales con precio":"Subtotal materiales",q.sMat)}
-    else fila("Materiales para la instalación (cajas, tubo, cable, tomas, interruptores y accesorios).","1",null,prMoneda(q.sMat));
+    else if(yo.det){q.mat.forEach(function(m){fila(m.d,cant(m),m.p==null?"por confirmar":prMoneda(m.p),m.p==null?"—":prMoneda(m.t))});subtotal(q.sin?"Subtotal materiales con precio":"Subtotal materiales",q.sMat)}
+    else fila(q.matTxt||"Materiales para la instalación (cajas, tubo, cable, tomas, interruptores y accesorios).","1",null,prMoneda(q.sMat));
+    }
+    if(q.ot.length){titulo(solo?"OTROS":"Otros");q.ot.forEach(function(x){fila(x.d||"Otro cobro","",null,prMoneda(x.m||0))})}
+    return lista;
   }
-  if(q.ot.length){titulo("OTROS");q.ot.forEach(function(x){fila(x.d||"Otro cobro","",null,prMoneda(x.m||0))})}
+  var listas=[];
+  if(q.grupos)q.grupos.forEach(function(g){
+    B.push({h:34,tabla:1,d:function(gg,y){el(gg,"rect",{x:X0,y:y+6,width:X1-X0,height:24,rx:4,fill:"#e8eefc"});cqT(X0+10,y+23,g.n.toUpperCase(),{s:13,b:1,c:AZ})}});
+    if(partes(g.q,g.q.yo,false))listas.push(g);
+    subtotal("Subtotal "+g.n.toLowerCase(),g.q.base);
+  });
+  else if(partes(q,yo,true))listas.push({n:"",q:q});
   /* totales */
   var tt=[];
   if(yo.iva==="sum"){tt.push(["Subtotal",prMoneda(q.base)]);tt.push(["IVA "+yo.ivp+" %",prMoneda(q.iva)])}
@@ -43269,7 +43343,7 @@ function cqBloques(q,logo){
     tt.forEach(function(r){yy+=r[2]?28:21;cqT(640,yy,r[0],{s:r[2]?19:13,b:r[2],a:"end",c:r[2]?AZ:GR});cqT(X1-8,yy,r[1],{s:r[2]?19:13,b:r[2],a:"end",c:r[2]?AZ:undefined})});
   }});
   /* condiciones y firma */
-  var notas=cqCorta(yo.nota||"",12.5,710);
+  var notas=cqCorta((q.nota!=null?q.nota:yo.nota)||"",12.5,710),conPr=q.mat.length-q.sin;
   if(q.sin&&conPr&&yo.mat!=="cli")notas.push("El total no incluye "+q.sin+(q.sin===1?" material que falta":" materiales que faltan")+" por cotizar.");
   if(!notas.join("").trim())notas=[];
   /* condiciones y firma van juntas (salvo un texto larguísimo): no quede un renglón suelto en otra hoja */
@@ -43285,11 +43359,14 @@ function cqBloques(q,logo){
     cqT(X0,y+66,"Aceptado por (nombre y firma)",{s:12,c:GR});cqT(470,y+66,"Fecha",{s:12,c:GR});
   }});
   /* la lista de compras, sin precios */
-  if(lista){
+  if(listas.length){
     B.push({h:44,salto:1,d:function(g,y){cqT(X0,y+22,"LISTA DE MATERIALES",{s:18,b:1,c:AZ});cqT(X1,y+22,cqObra(),{s:13,a:"end",c:GR});linea(g,y+34,AZ,1.6)}});
-    q.mat.forEach(function(m){var L=cqCorta(m.d,13,580);B.push({h:8+L.length*16,d:function(g,y){
-      el(g,"rect",{x:X0,y:y+5,width:11,height:11,fill:"none",stroke:GR,"stroke-width":1});
-      cqT(176,y+15,m.q+" "+(m.un==="pieza"?"pzas":m.un),{s:13,a:"end",b:1});L.forEach(function(s,i){cqT(190,y+15+i*16,s,{s:13})});linea(g,y+8+L.length*16-1)}})});
+    listas.forEach(function(gr){
+      if(gr.n)B.push({h:28,d:function(g,y){cqT(X0,y+20,gr.n.toUpperCase(),{s:12,b:1,c:AZ})}});
+      gr.q.mat.forEach(function(m){var L=cqCorta(m.d,13,580);B.push({h:8+L.length*16,d:function(g,y){
+        el(g,"rect",{x:X0,y:y+5,width:11,height:11,fill:"none",stroke:GR,"stroke-width":1});
+        cqT(176,y+15,cant(m),{s:13,a:"end",b:1});L.forEach(function(s,i){cqT(190,y+15+i*16,s,{s:13})});linea(g,y+8+L.length*16-1)}})});
+    });
   }
   return{lista:B,cab:cab};
 }
@@ -43310,8 +43387,8 @@ function cqLogo(src){
   });
 }
 /* → {blob, paginas:[jpeg…]}. Con «Adjuntar el plano», después van las hojas del plano */
-function cqPDF(){
-  var q=cqCalc(),yo=q.yo,jp=[];
+function cqPDF(q){
+  q=q||cqCalc();var yo=q.yo,jp=[];
   var fonts=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load("400 17px 'Patrick Hand'"),document.fonts.load("700 30px Caveat")]):Promise.resolve();
   return fonts.then(function(){return cqLogo(yo.logo)}).then(function(logo){
     var pp=cqPaginar(cqBloques(q,logo)),n=pp.length,p=Promise.resolve(),i;
@@ -43328,26 +43405,38 @@ function cqPDF(){
     return p.then(function(){return{blob:buildPDF(jp),paginas:jp}});
   });
 }
-function cqArchivo(){var n=nameSlug(cqObra()||cqCli().cli||"");return"cotizacion"+(n?"_"+n:"")+"_"+stamp().replace(/-/g,"")+".pdf"}
+function cqArchivo(q){var n=nameSlug(cqObra()||cqCli().cli||""),o=q&&q.titulo?nameSlug(q.titulo):"";return"cotizacion"+(o?"_"+o:"")+(n?"_"+n:"")+"_"+stamp().replace(/-/g,"")+".pdf"}
 
 /* ---------- la ventana ---------- */
 function cqCerrarVista(){CQ.urls.forEach(function(u){URL.revokeObjectURL(u)});CQ.urls=[]}
-function openCotizar(){
-  var d=$("dlg"),sc=0,prev=d.querySelector("[data-cq]");if(prev&&!d.hidden)sc=prev.scrollTop;
+function openCotizar(tab){
+  if(typeof tab==="string")CQ_T=tab;
+  var t=CQ_T,d=$("dlg"),sc=0,prev=d.querySelector("[data-cq]");if(prev&&!d.hidden&&prev.getAttribute("data-cq")===t)sc=prev.scrollTop;
   d.textContent="";cqCerrarVista();CQ.pdf=null;
-  var yo=cqYo(),c=cqCli(),q=cqCalc(),box=h("div",{class:"box cqbox","data-cq":"1"}),salida=h("div",{class:"cqsal"});
-  function sec(t){box.appendChild(h("div",{class:"sec",text:t}))}
+  var yo=cqYo(),c=cqCli(),D=t==="ele"?null:coDatos(),box=h("div",{class:"box cqbox","data-cq":t}),salida=h("div",{class:"cqsal"}),pinta=[];
+  function Q(){return t==="res"?coResumen(D):coQ(t,D)}
+  var q=Q();
+  function sec(x){box.appendChild(h("div",{class:"sec",text:x}))}
+  function limpia(){salida.textContent="";cqCerrarVista()}
   function campo(lab,val,fn,o){
     o=o||{};
     var i=h(o.area?"textarea":"input",{"aria-label":lab,placeholder:o.ph||""});
     if(!o.area)i.setAttribute("type","text");if(o.num)i.setAttribute("inputmode","decimal");if(o.tel)i.setAttribute("inputmode","tel");
     i.value=val==null?"":val;
-    i.addEventListener("input",function(){fn(o.num?cqNum(i.value):i.value);suma();salida.textContent="";cqCerrarVista()});
+    i.addEventListener("input",function(){fn(o.num?cqNum(i.value):i.value);suma();limpia()});
     if(o.plan)i.addEventListener("change",function(){commit()});
     return h("label",{class:"cqf"+(o.ancho?" ancho":"")},[h("span",{text:lab}),i]);
   }
   function fila(kids){var r=h("div",{class:"cqg"},kids);box.appendChild(r);return r}
   box.appendChild(h("h3",{text:"Cotización"}));
+  /* una por oficio: el puntito marca la que estás viendo */
+  var tabs=h("div",{class:"cotabs",role:"tablist","aria-label":"Qué cotizar"});
+  CO_T.forEach(function(x){
+    var b=h("button",{type:"button",role:"tab","aria-selected":x[0]===t?"true":"false",class:x[0]===t?"on":"",text:x[1]});
+    b.addEventListener("click",function(){openCotizar(x[0])});
+    tabs.appendChild(b);
+  });
+  box.appendChild(tabs);
 
   /* tus datos: se abren solos la primera vez */
   var fi=h("input",{type:"file",accept:"image/*","aria-label":"Elegir logo"});
@@ -43373,6 +43462,65 @@ function openCotizar(){
   fila([campo("Nombre",c.cli,function(v){cqCliPon("cli",v)},{plan:1,ancho:1}),campo("Teléfono (WhatsApp)",c.tel,function(v){cqCliPon("tel",v)},{plan:1,tel:1}),
     campo("Lugar",c.lug,function(v){cqCliPon("lug",v)},{plan:1,ph:(S.cj&&S.cj.ub)||""})]);
 
+  var ui={box:box,sec:sec,suma:function(){suma();limpia()},pinta:pinta,D:D,t:t};
+  if(t==="ele")cqElectricidad(ui,q,campo,fila);
+  else if(t==="res")coUIResumen(ui,q);
+  else coUI(ui,q,campo,fila);
+
+  sec("Condiciones");
+  box.appendChild(mkSeg("IVA",[["inc","Incluido"],["des","Desglosar"],["sum","Sumar"]],yo.iva,function(v){cqPon("iva",v);openCotizar()}));
+  fila([campo("IVA (%)",yo.ivp,function(v){cqPon("ivp",v)},{num:1}),campo("Anticipo (%)",yo.ant,function(v){cqPon("ant",Math.min(100,v))},{num:1}),
+    campo("Vigencia (días)",yo.vig,function(v){cqPon("vig",Math.round(v))},{num:1}),campo("N° de cotización",c.num,function(v){cqCliPon("num",v)},{plan:1,ph:cqNumero()})]);
+  if(t==="ele")fila([campo("Notas al pie",yo.nota,function(v){cqPon("nota",v)},{area:1,ancho:1})]);
+  else fila([campo("Notas al pie",q.nota,function(v){coGPon(t,function(g){g.nota=v===CO_NOTA?"":(v||" ")})},{area:1,ancho:1,plan:1})]);
+
+  var tot=h("div",{class:"cqtot","aria-live":"polite"});box.appendChild(tot);
+  var wa=h("a",{class:"bt cqwa",target:"_blank",rel:"noopener",text:"WhatsApp"});
+  function suma(){
+    var z=Q(),y=z.yo;
+    pinta.forEach(function(f){f(z)});
+    tot.textContent="";
+    var r=[["Mano de obra",z.sMO]];if(y.mat!=="cli"||t==="res")r.push(["Materiales",z.sMat]);if(z.sOt)r.push(["Otros",z.sOt]);
+    if(y.iva==="sum")r.push(["IVA "+y.ivp+" %",z.iva]);
+    r.forEach(function(x){tot.appendChild(h("p",{},[h("span",{text:x[0]}),h("span",{text:prMoneda(x[1])})]))});
+    tot.appendChild(h("p",{class:"cqgran"},[h("span",{text:"Total"}),h("span",{text:prMoneda(z.total)})]));
+    if(y.ant>0)tot.appendChild(h("p",{},[h("span",{text:"Anticipo "+y.ant+" %"}),h("span",{text:prMoneda(z.ant)})]));
+    var tel=cqTel(cqCli().tel);
+    wa.href="https://wa.me/"+tel+"?text="+encodeURIComponent(cqTexto(z));
+  }
+  box.appendChild(h("div",{class:"acts l"},[mkTog("Adjuntar el plano",!!yo.plano,function(){cqPon("plano",yo.plano?0:1);openCotizar()},"Las hojas del plano van después de la cotización")]));
+  var msg=h("p",{class:"msg"});
+  function say(x,bad){msg.textContent=x||"";msg.className="msg"+(bad?" bad":"")}
+  var ver=mkBtn("Ver el PDF","on",function(){
+    say("Armando el PDF…");ver.disabled=true;salida.textContent="";cqCerrarVista();
+    var z=Q(),nombre=cqArchivo(t==="ele"?null:z);
+    cqPDF(z).then(function(r){
+      CQ.pdf=r;say("");ver.disabled=false;
+      var f=null;try{f=new File([r.blob],nombre,{type:"application/pdf"})}catch(_){}
+      var can=f&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]}));
+      var acts=h("div",{class:"acts l"});
+      if(can)acts.appendChild(mkBtn("Compartir PDF","on",function(){navigator.share({files:[f],title:"Cotización"}).then(null,function(err){if(!err||err.name!=="AbortError")say("No se pudo compartir. Guarda el PDF y mándalo desde WhatsApp.",true)})}));
+      if(DL||!dlAsked)acts.appendChild(mkBtn("Guardar PDF",can?"":"on",function(){
+        if(!DL){say("Aquí no se pueden guardar archivos.",true);return}
+        saveFile(nombre,r.blob,say,"PDF guardado.");
+      }));
+      salida.appendChild(acts);
+      r.paginas.forEach(function(p,k){
+        var u=URL.createObjectURL(new Blob([p.jpeg],{type:"image/jpeg"}));CQ.urls.push(u);
+        salida.appendChild(h("img",{src:u,class:"cqpag",alt:"Página "+(k+1)}));
+      });
+      acts.scrollIntoView({block:"nearest"});
+    },function(err){ver.disabled=false;say("No se pudo armar el PDF.",true);if(window.console)console.warn(err)});
+  });
+  box.appendChild(h("div",{class:"acts l"},[ver,wa]));
+  box.appendChild(msg);box.appendChild(salida);
+  box.appendChild(h("div",{class:"acts"},[mkBtn("Cerrar","",function(){cqCerrarVista();d.hidden=true})]));
+  suma();
+  d.appendChild(box);d.hidden=false;box.scrollTop=sc;
+}
+/* lo propio de la de electricidad: puntos, materiales de la Lista y otros cobros */
+function cqElectricidad(ui,q,campo,fila){
+  var box=ui.box,sec=ui.sec,yo=cqYo();
   sec("Mano de obra: tu precio por punto");
   if(!q.mo.length)box.appendChild(h("p",{class:"fine",text:"Aún no hay piezas en el plano para contar."}));
   /* sugerido según los puntos del plano: tocar un nivel llena los precios; el puntito marca el que está puesto */
@@ -43388,7 +43536,7 @@ function openCotizar(){
         armado=-1;
         Object.keys(nv[1]).forEach(function(k){x[k]=nv[1][k]});cqPon("mo",x);
         q.mo.forEach(function(m){if(moIn[m.k])moIn[m.k].value=nv[1][m.k]});
-        pintaNiv();suma();salida.textContent="";cqCerrarVista();
+        pintaNiv();ui.suma();
       });
       niv.appendChild(b);
     });
@@ -43398,7 +43546,7 @@ function openCotizar(){
   }
   q.mo.forEach(function(m){
     var i=h("input",{type:"text",inputmode:"decimal","aria-label":"Precio por "+m.d,placeholder:"0"});i.value=m.p||"";moIn[m.k]=i;
-    i.addEventListener("input",function(){var x=cqYo().mo;x[m.k]=cqNum(i.value);cqPon("mo",x);pintaNiv();suma();salida.textContent=""});
+    i.addEventListener("input",function(){var x=cqYo().mo;x[m.k]=cqNum(i.value);cqPon("mo",x);pintaNiv();ui.suma()});
     box.appendChild(h("div",{class:"cqmo"},[h("span",{text:m.q+" × "+m.d}),h("span",{class:"cqm",text:PR.mon}),i,h("b",{"data-mo":m.k})]));
   });
   pintaNiv();
@@ -43408,68 +43556,448 @@ function openCotizar(){
   if(yo.mat==="inc"){
     fila([campo("Tu ganancia sobre materiales (%)",yo.gan||"",function(v){cqPon("gan",v)},{num:1,ph:"0"})]);
     box.appendChild(h("div",{class:"acts l"},[mkTog("Detalle en el PDF",!!yo.det,function(){cqPon("det",yo.det?0:1);openCotizar()},"Cada material con su precio, o un solo renglón con el total")]));
-    if(q.sin)box.appendChild(h("div",{class:"cqaviso"},[h("span",{text:q.sin+(q.sin===1?" material sin precio: no suma.":" materiales sin precio: no suman.")}),mkBtn("Poner precios","mini",function(){d.hidden=true;showTab("list");setListMode("prec")})]));
+    if(q.sin)box.appendChild(h("div",{class:"cqaviso"},[h("span",{text:q.sin+(q.sin===1?" material sin precio: no suma.":" materiales sin precio: no suman.")}),mkBtn("Poner precios","mini",function(){$("dlg").hidden=true;showTab("list");setListMode("prec")})]));
   }
 
   sec("Otros cobros");
-  var ex=(c.ex||[]).slice();
+  var ex=(cqCli().ex||[]).slice();
   ex.forEach(function(x,k){
     var a=h("input",{type:"text","aria-label":"Qué es",placeholder:"Ej. acometida y medidor"}),b=h("input",{type:"text",inputmode:"decimal","aria-label":"Cuánto",placeholder:"0"});
     a.value=x.d||"";b.value=x.m||"";
-    function g(){ex[k]={d:a.value,m:cqNum(b.value)};cqCliPon("ex",ex);suma();salida.textContent=""}
+    function g(){ex[k]={d:a.value,m:cqNum(b.value)};cqCliPon("ex",ex);ui.suma()}
     a.addEventListener("input",g);b.addEventListener("input",g);a.addEventListener("change",function(){commit()});b.addEventListener("change",function(){commit()});
     box.appendChild(h("div",{class:"cqex"},[a,h("span",{class:"cqm",text:PR.mon}),b,mkBtn("✕","mini",function(){ex.splice(k,1);cqCliPon("ex",ex);commit();openCotizar()},"Quitar")]));
   });
   box.appendChild(h("div",{class:"acts l"},[mkBtn("+ Otro cobro","mini",function(){ex.push({d:"",m:0});cqCliPon("ex",ex);openCotizar()})]));
 
-  sec("Condiciones");
-  box.appendChild(mkSeg("IVA",[["inc","Incluido"],["des","Desglosar"],["sum","Sumar"]],yo.iva,function(v){cqPon("iva",v);openCotizar()}));
-  fila([campo("IVA (%)",yo.ivp,function(v){cqPon("ivp",v)},{num:1}),campo("Anticipo (%)",yo.ant,function(v){cqPon("ant",Math.min(100,v))},{num:1}),
-    campo("Vigencia (días)",yo.vig,function(v){cqPon("vig",Math.round(v))},{num:1}),campo("N° de cotización",c.num,function(v){cqCliPon("num",v)},{plan:1,ph:cqNumero()})]);
-  fila([campo("Notas al pie",yo.nota,function(v){cqPon("nota",v)},{area:1,ancho:1})]);
+  ui.pinta.push(function(z){z.mo.forEach(function(m){var e=box.querySelector('[data-mo="'+m.k+'"]');if(e)e.textContent=prMoneda(m.t)})});
+}
 
-  var tot=h("div",{class:"cqtot","aria-live":"polite"});box.appendChild(tot);
-  var wa=h("a",{class:"bt cqwa",target:"_blank",rel:"noopener",text:"WhatsApp"});
-  function suma(){
-    var z=cqCalc(),y=z.yo;
-    z.mo.forEach(function(m){var e=box.querySelector('[data-mo="'+m.k+'"]');if(e)e.textContent=prMoneda(m.t)});
-    tot.textContent="";
-    var r=[["Mano de obra",z.sMO]];if(y.mat!=="cli")r.push(["Materiales",z.sMat]);if(z.sOt)r.push(["Otros",z.sOt]);
-    if(y.iva==="sum")r.push(["IVA "+y.ivp+" %",z.iva]);
-    r.forEach(function(x){tot.appendChild(h("p",{},[h("span",{text:x[0]}),h("span",{text:prMoneda(x[1])})]))});
-    tot.appendChild(h("p",{class:"cqgran"},[h("span",{text:"Total"}),h("span",{text:prMoneda(z.total)})]));
-    if(y.ant>0)tot.appendChild(h("p",{},[h("span",{text:"Anticipo "+y.ant+" %"}),h("span",{text:prMoneda(z.ant)})]));
-    var tel=cqTel(cqCli().tel);
-    wa.href="https://wa.me/"+tel+"?text="+encodeURIComponent(cqTexto(z));
-  }
-  box.appendChild(h("div",{class:"acts l"},[mkTog("Adjuntar el plano",!!yo.plano,function(){cqPon("plano",yo.plano?0:1);openCotizar()},"Las hojas del plano van después de la cotización")]));
-  var msg=h("p",{class:"msg"});
-  function say(t,bad){msg.textContent=t||"";msg.className="msg"+(bad?" bad":"")}
-  var ver=mkBtn("Ver el PDF","on",function(){
-    say("Armando el PDF…");ver.disabled=true;salida.textContent="";cqCerrarVista();
-    cqPDF().then(function(r){
-      CQ.pdf=r;say("");ver.disabled=false;
-      var f=null;try{f=new File([r.blob],cqArchivo(),{type:"application/pdf"})}catch(_){}
-      var can=f&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]}));
-      var acts=h("div",{class:"acts l"});
-      if(can)acts.appendChild(mkBtn("Compartir PDF","on",function(){navigator.share({files:[f],title:"Cotización"}).then(null,function(err){if(!err||err.name!=="AbortError")say("No se pudo compartir. Usa «Guardar PDF».",true)})}));
-      if(DL||!dlAsked)acts.appendChild(mkBtn("Guardar PDF",can?"":"on",function(){
-        if(!DL){say("Aquí no se pueden guardar archivos.",true);return}
-        saveFile(cqArchivo(),r.blob,say,"PDF guardado.");
-      }));
-      salida.appendChild(acts);
-      r.paginas.forEach(function(p,k){
-        var u=URL.createObjectURL(new Blob([p.jpeg],{type:"image/jpeg"}));CQ.urls.push(u);
-        salida.appendChild(h("img",{src:u,class:"cqpag",alt:"Página "+(k+1)}));
-      });
-      acts.scrollIntoView({block:"nearest"});
-    },function(err){ver.disabled=false;say("No se pudo armar el PDF.",true);if(window.console)console.warn(err)});
+/* ================= COTIZACIONES DE OBRA =================
+   Una por oficio (albañilería, tabla yeso, piso, pintura, techo, muebles, plomería, puertas y ventanas, diseño) y un resumen con todas.
+   Las cantidades salen del plano (todas las hojas de nivel) y se pueden cambiar a mano. Los materiales salen de cada renglón de mano de
+   obra marcado: al quitar un renglón o cambiar su cantidad, sus materiales cambian solos.
+   Tus precios se quedan en este aparato (yo.pr); lo que marcas, cambias o agregas va con el plano (S.cot.g). */
+var CO_T=[["ele","Electricidad"],["alb","Albañilería"],["yeso","Tabla yeso"],["piso","Piso cerámico"],["pint","Pintura"],["techo","Techo y estructura"],["mueb","Muebles"],["plom","Plomería"],["pyv","Puertas y ventanas"],["dis","Diseño y planos"],["res","Resumen"]];
+var CO_SUF={alb:"ALB",yeso:"TY",piso:"PIS",pint:"PIN",techo:"TEC",mueb:"MUE",plom:"PLO",pyv:"PYV",dis:"DIS",res:"OBRA"};
+/* mano de obra (Q por unidad): [económico, medio, alto]. Referencias publicadas en Guatemala (2026) y estimaciones: se ajustan a mano */
+var CO_MO={
+  "alb.lev":[65,90,150],"alb.rep":[35,45,60],"alb.cer":[20,25,35],"alb.col":[60,80,110],"alb.sol":[40,55,75],"alb.cim":[110,145,180],"alb.torta":[45,60,80],
+  "yeso.par":[40,50,65],"yeso.cie":[40,50,70],
+  "piso.col":[50,80,120],"piso.zoc":[12,18,25],"piso.torta":[45,60,80],
+  "pint.int":[10,15,20],"pint.cie":[12,18,25],"pint.ext":[15,20,28],
+  "techo.lam":[30,40,60],"techo.est":[45,65,90],"techo.canal":[25,35,50],"techo.losa":[130,175,225],
+  "mueb.med":[400,600,900],"mueb.fijo":[500,700,1000],"mueb.otro":[250,400,600],
+  "plom.inod":[175,250,350],"plom.lava":[150,200,300],"plom.duch":[150,200,300],"plom.tina":[300,450,650],"plom.fre":[150,200,300],"plom.pila":[150,200,300],
+  "plom.lavad":[175,225,300],"plom.cal":[450,600,750],"plom.bomba":[500,650,800],"plom.tinaco":[350,465,600],
+  "pyv.pta":[200,300,450],"pyv.ven":[60,90,130],"pyv.balc":[50,80,120],
+  "dis.plano":[80,110,140]
+};
+/* materiales: [descripción, unidad, precio de referencia Q]. El orden es el de la cotización */
+var CO_MAT={
+  blk:["Block de cemento","u",5.5],cem:["Cemento (saco de 42.5 kg)","sacos",77],are:["Arena de río","m³",200],pie:["Piedrín","m³",250],cern:["Cernido preparado (bolsa 40 kg)","bolsas",45],
+  h38:["Varilla de hierro 3/8\" de 6 m","u",27],h14:["Varilla de hierro 1/4\" de 6 m","u",10],ama:["Alambre de amarre","lb",8],
+  yp:["Plancha de tabla yeso 1.22 × 2.44","u",82],ypo:["Poste metálico de 2½\"","u",20.75],yca:["Canal metálico de 3.05 m","u",15],yom:["Canal omega de 3.05 m","u",21.5],yan:["Ángulo perimetral de 3.05 m","u",15],
+  p61:["Plancha de cielo 61 × 61","u",25],p122:["Plancha de cielo 61 × 122","u",45],vp:["Viga principal de 3.66 m","u",35],t122:["Travesaño de 1.22 m","u",12],t61:["Travesaño de 61 cm","u",7],colg:["Colgante (alambre y clavo)","u",3],
+  yto:["Tornillos para tabla yeso (ciento)","cientos",6.5],ypa:["Pasta para juntas (caja de 21.5 kg)","cajas",89],yci:["Cinta para juntas (rollo de 76 m)","rollos",33],
+  cer:["Piso cerámico","m²",75],zoc:["Zócalo de cerámica","m",20],peg:["Pegamento para cerámica (bolsa 20 kg)","bolsas",45],sisa:["Sisa o boquilla","kg",12],cru:["Crucetas (bolsa)","bolsas",10],
+  pin:["Pintura látex (galón)","gal",99],sel:["Sellador (galón)","gal",90],lij:["Lija","u",5],cint:["Cinta de enmascarar","rollos",15],
+  cap:["Capote galvanizado de 8 pies","u",45.95],cost:["Costanera de 6 m","u",115],tlam:["Tornillo para lámina con empaque","u",0.6],canal:["Canal para agua de lluvia","m",45],
+  plomp:["Tubería, drenaje y accesorios PVC (por punto)","puntos",150],
+  pta:["Puerta con marco y chapa","u",650],ven:["Ventana de aluminio con vidrio","m²",800],balc:["Balcón de hierro para ventana","m²",350],
+  mfij:["Melamina, canto y herrajes (por metro de mueble)","m",700]
+};
+var CO_MAT_DEC={"m³":1,"m":1,"m²":1};      // estas se compran con un decimal; lo demás, entero
+/* muebles del catálogo que un carpintero fabrica: los fijos se cobran por metro de ancho; los otros, por pieza (sin marcar) */
+var CO_CARP={gab:1,arm:1,closetL:1,walkin:1,cocL:1,cocU:1,aereo:1,alacena:1,esqcoc:1,isla:1,islaf:1,vanity:1,muetv:1,mue:1,librero:1,zapatera:1,mostrador:1,barra:1};
+var CO_HACE={cama:1,camas:1,litera:1,cuna:1,mesa:1,mesacen:1,mesalat:1,mesanoc:1,comoda:1,tocador:1,escr:1,escrL:1,banca:1,consola:1,aparador:1,vitrina:1};
+var CO_FIX={inod:"inod",bide:"inod",urin:"inod",lava:"lava",vanity:"lava",lava2:"lava2",duch:"duch",duchesq:"duch",tina:"tina",tinaov:"tina",tinaesq:"tina",fre:"fre",islaf:"fre",lavaplat:"fre",pila:"pila",pila2:"pila",lav:"lavad",torre:"lavad",tinaco:"tinaco"};
+var CO_FIXN={inod:"Inodoro (agua y drenaje)",lava:"Lavamanos",duch:"Ducha",tina:"Tina",fre:"Lavatrastos o lavavajillas",pila:"Pila",lavad:"Lavadora",cal:"Calentador de agua",bomba:"Bomba de agua",tinaco:"Tinaco"};
+var CO_NOTA="Incluye lo descrito arriba. Las cantidades salen del plano y se verifican en obra. No incluye demolición, desalojo de ripio, permisos ni trabajos que no aparezcan en la lista; los extras se cotizan aparte.";
+var CQ_T="ele";
+
+function coNom(t){var i;for(i=0;i<CO_T.length;i++)if(CO_T[i][0]===t)return CO_T[i][1];return t}
+function coG(t){return(S.cot&&S.cot.g&&S.cot.g[t])||{}}
+function coGPon(t,fn){
+  if(!S.cot)S.cot={};if(!S.cot.g)S.cot.g={};
+  var g=S.cot.g[t]||(S.cot.g[t]={}),k,v;
+  fn(g);
+  for(k in g){v=g[k];if(v===""||v==null||(typeof v==="object"&&!Object.keys(v).length))delete g[k]}
+  if(!Object.keys(g).length)delete S.cot.g[t];
+  if(!Object.keys(S.cot.g).length)delete S.cot.g;
+  if(!Object.keys(S.cot).length)delete S.cot;
+  CQ.pdf=null;
+}
+/* tu precio, o el de referencia (mano de obra: el medio) */
+function coPr(pk){var v=cqYo().pr["l."+pk];return typeof v==="number"?v:(CO_MO[pk]?CO_MO[pk][1]:0)}
+function coRef(mk){if(CO_MAT[mk])return CO_MAT[mk][2];var m=/^lam:(\w+):([\d.]+)$/.exec(mk);if(!m)return 0;return coLamRef(m[1],+m[2])}
+function coPrM(mk){var v=cqYo().pr["m."+mk];return typeof v==="number"?v:coRef(mk)}
+function coLamRef(lam,ft){
+  var i,T;for(i=0;i<TECHO_PR.length;i++){T=TECHO_PR[i];if(T[1]===lam&&T[3][ft])return T[3][ft]}
+  return ft?Math.round(ft*(lam==="tro"?16.2:6.7)*100)/100:0;
+}
+function coMatDef(mk){
+  if(CO_MAT[mk])return CO_MAT[mk];
+  var m=/^lam:(\w+):([\d.]+)$/.exec(mk),T=m&&(TECHO_LAM[m[1]]||TECHO_LAM.ond),ft=m?+m[2]:0;
+  return m?["Lámina "+T.n.toLowerCase()+(ft?" de "+ft+" pies":" a la medida"),"u",coRef(mk)]:[mk,"u",0];
+}
+
+/* ---------- lo que hay en el plano, de todas las hojas de nivel ---------- */
+function coDatos(){
+  var D={blk:0,ys:0,postes:0,canal:0,lblk:0,lbase:0,colM:0,pintI:0,pintC:0,pintE:0,zoc:0,area:0,base:0,rooms:[],techos:[],techoVisto:false,mueb:[],carp:[],hace:[],fix:{},syms:{},puertas:{},vent:{},ventA:0};
+  var niv=nivViews(),keep=S;
+  try{niv.forEach(function(v,ix){S=viewHoja(v.i,keep);coNivel(D,v,ix,niv.length)})}finally{S=keep}
+  var P=obraPar(),j=P.bj/10,bpm=1/((P.bl+j)*(P.bh+j)/1e4),m3=bpm*((P.bl+j)*P.be*j+P.bh*P.be*j)/1e6*1.3;
+  D.bpm=bpm*obraMar();D.cpm=m3*8;D.apm=m3*1.1;
+  return D;
+}
+function coNivel(D,v,ix,nn){
+  var suf=nn>1?" · "+v.n:"",hid=v.id||"",def=(S.par&&S.par.ht>0)?S.par.ht:2.6,L=ambList(),B=obraBlockCasa();
+  D.blk+=B.m2;D.ys+=B.yeso;D.postes+=B.postes;D.canal+=B.canal;
+  var nodos={},lb=0,extra=0;
+  S.walls.forEach(function(w){
+    var g=wallGeom(w);if(!g||obraMat(w)!=="block")return;
+    var l=g.L/S.ppm;lb+=l;extra+=Math.max(0,Math.ceil(l/3-1e-9)-1);
+    [g.A,g.B].forEach(function(p){nodos[Math.round(p.x/8)+","+Math.round(p.y/8)]=1});
   });
-  box.appendChild(h("div",{class:"acts l"},[ver,wa]));
-  box.appendChild(msg);box.appendChild(salida);
-  box.appendChild(h("div",{class:"acts"},[mkBtn("Cerrar","",function(){cqCerrarVista();d.hidden=true})]));
-  suma();
-  d.appendChild(box);d.hidden=false;box.scrollTop=sc;
+  D.lblk+=lb;D.colM+=(Object.keys(nodos).length+extra)*def;if(ix===0)D.lbase=lb;
+  var ex={};L.forEach(function(z){if(z.r.ex)ex[z.r.id]=1});
+  L.forEach(function(inf){
+    var r=inf.r,n=(r.n||"Cuarto")+suf,per=0,pu=0;
+    inf.faces.forEach(function(fc){(fc.items||[]).forEach(function(it){if(it.k==="d"||it.k==="c"||it.k==="h")pu+=it.w})});
+    per=Math.max(0,inf.perim-pu);
+    var C=obraPisoCalc(inf);
+    D.rooms.push({key:hid+"."+r.id,n:n,a:inf.area,ex:!!r.ex,piso:C,cielo:r.cielo||"",cie:r.ex?null:obraCieloCalc(inf,r.cielo||"ty")});
+    if(r.ex)return;
+    D.area+=inf.area;D.pintI+=inf.net;D.pintC+=inf.ceil;D.zoc+=per;if(ix===0)D.base+=inf.area;
+    ambCaras(inf).forEach(function(q){
+      if(q.al&&!(q.alId&&ex[q.alId]))return;               // da a otro cuarto de adentro
+      var w=wallOf(q.wid);if(w&&obraMat(w)!=="no")D.pintE+=obraNetoTramo(q,inf.ht);
+    });
+  });
+  coNivelTecho(D,v,ix,nn,suf,hid);
+  (S.objs||[]).forEach(function(o){
+    var ud=UD[o.t],key=hid+"."+o.id,n=obName(o)+suf;
+    if(CO_FIX[o.t])D.fix[CO_FIX[o.t]]=(D.fix[CO_FIX[o.t]]||0)+1;
+    if(ud&&ud.despiece)D.mueb.push({key:key,o:o,ud:ud,ppm:S.ppm,n:n,w:o.w/S.ppm,h:o.h/S.ppm,ht:o.ht||ud.alto||0});
+    else if(CO_CARP[o.t])D.carp.push({key:key,n:n,w:Math.max(o.w,o.h)/S.ppm,ht:o.ht||0});
+    else if(CO_HACE[o.t]||ud)D.hace.push({key:key,n:n,w:o.w/S.ppm,h:o.h/S.ppm});
+  });
+  S.syms.forEach(function(s){if(s.on!==0&&(s.t==="ducha"||s.t==="cal"||s.t==="bomba"))D.syms[s.t]=(D.syms[s.t]||0)+1});
+  S.wins.forEach(function(w){
+    var k=winKind(w),s=winSpan(w);if(!s||k==="h"||k==="b")return;
+    var an=Math.round(s.len/S.ppm*100)/100,al=Math.round(winAl(w)*100)/100,key=k+"|"+an+"|"+al,M=(k==="d"||k==="c")?D.puertas:D.vent;
+    if(!M[key])M[key]={k:k,w:an,al:al,n:0};M[key].n++;
+    if(M===D.vent)D.ventA+=an*al;
+  });
+}
+/* el techo de cada nivel: el que se puso en la Lista; si no, el de toda la casa en el nivel de arriba */
+function coNivelTecho(D,v,ix,nn,suf,hid){
+  var t=S.techo,lista=(t&&t.lista&&t.lista.length)?t.lista.slice():[],indep=ambList().filter(function(z){return rmRoofOn(z.r)}).map(function(z){return z.r.id}),visto=!!t||indep.length>0,ya={};
+  if(!lista.length){
+    if(ix===nn-1)lista=["casa"];
+    lista=lista.concat(indep);
+  }else if(lista.indexOf("casa")>=0)indep.forEach(function(id){if(lista.indexOf(id)<0)lista.push(id)});
+  if(visto)D.techoVisto=true;
+  lista.forEach(function(de){
+    var uno=de==="casa"?null:de;if(uno&&ya[uno])return;
+    var H=techoHuella(uno);if(!H)return;
+    var ts=uno?tsGrupo(uno):[];ts.forEach(function(x){ya[x]=1});
+    var cfg=techoCfg(uno);
+    if(!uno){if(cfg.w>0)H.W=cfg.w;if(cfg.l>0)H.L=cfg.l}
+    var C=techoCalc(cfg,H.W,H.L),n=(uno?"techo de "+ts.map(function(x){var r=ambRoom(x);return(r&&r.n)||"Cuarto"}).join(" y "):"techo de toda la casa")+suf;
+    D.techos.push({key:hid+"."+de,n:n,C:C,cfg:cfg,def:visto});
+  });
+}
+
+/* ---------- los renglones de mano de obra de cada oficio ---------- */
+function coLin(k,pk,d,q,un,por,def,nota,ex){
+  var l={k:k,pk:pk,d:d,q:cqR(q),un:un,por:por||{},def:def!==false,nota:nota||""},i;
+  if(ex)for(i in ex)l[i]=ex[i];           // para la descripción: puertas, ventanas y muebles se cuentan por pieza
+  return l;
+}
+function coLineas(t,D){
+  var L=[];
+  function add(x){if(x.q>0.004)L.push(x)}
+  function conc(c,a,p,h8,h4,am){return{cem:c,are:a,pie:p,h38:h8,h14:h4,ama:am}}
+  if(t==="alb"){
+    add(coLin("lev","alb.lev","Levantado de block",D.blk,"m²",{blk:D.bpm,cem:D.cpm,are:D.apm}));
+    add(coLin("rep","alb.rep","Repello (las dos caras)",D.blk*2,"m²",{cem:.17,are:.017}));
+    add(coLin("cer","alb.cer","Cernido o afinado (las dos caras)",D.blk*2,"m²",{cern:.12}));
+    add(coLin("col","alb.col","Columnas de 15 × 15 cm",D.colM,"m",conc(.2,.012,.018,.75,.5,.1),false,"estimado: en las esquinas y cada 3 m"));
+    add(coLin("sol","alb.sol","Soleras (humedad, intermedia y corona)",D.lblk*3,"m",conc(.2,.012,.018,.75,.5,.1),false,"estimado: tres vueltas de todas las paredes"));
+    add(coLin("cim","alb.cim","Cimiento corrido de 40 × 20 cm",D.lbase,"m",conc(.72,.044,.062,.75,.6,.15),false,"estimado: bajo las paredes del primer nivel"));
+    add(coLin("torta","alb.torta","Torta de concreto (contrapiso)",D.base,"m²",{cem:.43,are:.027,pie:.04},false));
+  }
+  if(t==="yeso"){
+    var ys=D.ys;
+    add(coLin("par","yeso.par","Paredes de tabla yeso, dos caras",ys,"m²",{yp:2*obraMar()/OBRA_YESO,ypo:ys?D.postes/ys:0,yca:ys?D.canal/ys:0,yto:64*obraMar()/OBRA_YESO/100,ypa:1.8*obraMar()/21.5,yci:2.8*obraMar()/76}));
+    D.rooms.forEach(function(r){
+      var C=r.cie;if(!C||!(C.m2>0))return;
+      var m=C.m2,por=C.t==="ty"?{yp:C.planchas/m,yom:C.omega/m,yan:C.ang/m,yto:C.torn/100/m,yci:C.cinta/76/m,ypa:C.masilla/21.5/m}
+        :{vp:C.principal/m,t122:C.t122/m,t61:(C.t61||0)/m,yan:C.ang/m,colg:C.colg/m};
+      if(C.t!=="ty")por[C.t==="122"?"p122":"p61"]=C.planchas/m;
+      add(coLin("cie:"+r.key,"yeso.cie","Cielo de "+(C.t==="ty"?"tabla yeso":"planchas "+(C.t==="122"?"61 × 122":"61 × 61"))+" · "+r.n,m,"m²",por,!!r.cielo));
+    });
+  }
+  if(t==="piso"){
+    D.rooms.forEach(function(r){
+      var C=r.piso,por={cer:obraMar(),peg:.25,sisa:C&&C.m2?C.sisa/C.m2:.3,cru:.1};
+      add(coLin("pz:"+r.key,"piso.col","Piso cerámico "+(C?obraCm(C.p.l)+" × "+obraCm(C.p.a)+" ":"")+"· "+r.n,r.a,"m²",por,!r.ex));
+    });
+    add(coLin("zoc","piso.zoc","Zócalo",D.zoc,"m",{zoc:1.05,peg:.02}));
+    add(coLin("torta","piso.torta","Torta de concreto o nivelación",D.area,"m²",{cem:.43,are:.027,pie:.04},false));
+  }
+  if(t==="pint"){
+    var g=rmManos()/rmRinde(),p={pin:g,sel:1/40,lij:.1,cint:.02};
+    add(coLin("int","pint.int","Paredes por dentro ("+rmManos()+" manos)",D.pintI,"m²",p));
+    add(coLin("cie","pint.cie","Cielos ("+rmManos()+" manos)",D.pintC,"m²",p));
+    add(coLin("ext","pint.ext","Paredes por fuera ("+rmManos()+" manos)",D.pintE,"m²",p));
+  }
+  if(t==="techo"){
+    D.techos.forEach(function(T){
+      var C=T.C,a=C.area;if(!(a>0))return;
+      if(C.forma==="t"){add(coLin("losa:"+T.key,"techo.losa","Losa fundida · "+T.n,a,"m²",{cem:C.cemento/a,are:C.arena/a,pie:C.piedrin/a,h38:C.hierro/a,ama:C.alambre/a},T.def));return}
+      var por={tlam:C.tornillos/a,cap:C.capote/a};
+      C.largos.forEach(function(x){var k="lam:"+T.cfg.lam+":"+(x.ft||0);por[k]=(por[k]||0)+x.n/a});
+      var av=T.def?"":"aún no defines el techo (Ambientes › Techo): márcalo si lo vas a cotizar";
+      add(coLin("lam:"+T.key,"techo.lam","Colocación de lámina · "+T.n,a,"m²",por,T.def,av));
+      add(coLin("est:"+T.key,"techo.est","Estructura metálica (costaneras) · "+T.n,a,"m²",{cost:C.costanera/a},T.def));
+      add(coLin("canal:"+T.key,"techo.canal","Canal de lluvia · "+T.n,C.canal,"m",{canal:1},false));
+    });
+  }
+  if(t==="mueb"){
+    D.mueb.forEach(function(m){var d=L.length;add(coLin("dz:"+m.key,"mueb.med","Mueble a medida · "+m.n+" ("+rmL(m.w)+" × "+rmL(m.h)+(m.ht?" × "+rmL(m.ht):"")+" "+unAb()+")",1,"u",{},true,"",{cat:"m",g:m.n}));if(L.length>d)L[L.length-1].dz=m});
+    D.carp.forEach(function(m){add(coLin("ob:"+m.key,"mueb.fijo",m.n+(m.ht?" · alto "+rmL(m.ht)+" "+unAb():""),m.w,"m",{mfij:1},true,"",{cat:"m",g:m.n}))});
+    D.hace.forEach(function(m){add(coLin("ot:"+m.key,"mueb.otro",m.n,1,"u",{},false,"",{cat:"m",g:m.n}))});
+  }
+  if(t==="plom"){
+    var f={},k;for(k in D.fix)f[k]=D.fix[k];
+    if(f.lava2){f.lava=(f.lava||0)+2*f.lava2;delete f.lava2}
+    if(D.syms.ducha)f.duch=Math.max(f.duch||0,D.syms.ducha);
+    if(D.syms.cal)f.cal=D.syms.cal;
+    if(D.syms.bomba)f.bomba=D.syms.bomba;
+    ["inod","lava","duch","tina","fre","pila","lavad","cal","bomba","tinaco"].forEach(function(x){if(f[x])add(coLin(x,"plom."+x,"Instalar "+CO_FIXN[x].toLowerCase(),f[x],"u",{plomp:1},true,"",{cat:"f",g:CO_FIXN[x].toLowerCase().replace(/ \(.*\)/,"")}))});
+  }
+  if(t==="pyv"){
+    Object.keys(D.puertas).sort().forEach(function(k){var q=D.puertas[k];add(coLin("pta:"+k,"pyv.pta","Instalar "+(q.k==="c"?"puerta corrediza":"puerta")+" de "+rmL(q.w)+" × "+rmL(q.al)+" "+unAb(),q.n,"u",{pta:1},true,"",{cat:"p",cn:q.n}))});
+    Object.keys(D.vent).sort().forEach(function(k){var q=D.vent[k],a=q.n*q.w*q.al;add(coLin("ven:"+k,"pyv.ven","Instalar "+q.n+(q.n===1?" ventana":" ventanas")+" de "+rmL(q.w)+" × "+rmL(q.al)+" "+unAb()+(q.k==="l"?" (celosía)":q.k==="m"?" (malla)":q.k==="f"?" (fija)":""),a,"m²",{ven:1},true,"",{cat:"v",cn:q.n}))});
+    add(coLin("balc","pyv.balc","Balcones de hierro en las ventanas",D.ventA,"m²",{balc:1},false));
+  }
+  if(t==="dis")add(coLin("plano","dis.plano","Diseño y planos (plantas, vistas y listas)",D.area,"m²",{}));
+  return L;
+}
+
+/* ---------- las cuentas de un oficio ---------- */
+function coRed(un,x){return CO_MAT_DEC[un]?Math.ceil(x*10-1e-6)/10:Math.ceil(x-1e-6)}
+function coCalc(t,D){
+  var yo=cqYo(),g=coG(t),off=g.off||{},on=g.on||{},qv=g.q||{},gan=1+(+yo.gan||0)/100,lin=coLineas(t,D),mo=[],suma={},dz=[];
+  lin.forEach(function(l){
+    l.on=l.def?!off[l.k]:!!on[l.k];l.q0=l.q;if(qv[l.k]!=null)l.q=qv[l.k];
+    l.p=coPr(l.pk);l.t=cqR(l.q*l.p);
+    if(!l.on||!(l.q>0))return;
+    mo.push({d:l.d,q:l.q,un:l.un,p:l.p,t:l.t,cat:l.cat,g:l.g,cn:l.cn});
+    if(l.dz)dz.push(l.dz);
+    var k;for(k in l.por)if(l.por[k]>0)suma[k]=(suma[k]||0)+l.q*l.por[k];
+  });
+  var x=(g.x||[]).map(function(e,i){return{i:i,d:e.d,un:e.un||"u",q:+e.q||0,p:+e.p||0,t:cqR((+e.q||0)*(+e.p||0))}});
+  x.forEach(function(e){if((e.d||e.t)&&e.q>0)mo.push({d:e.d||"Otro trabajo",q:e.q,un:e.un,p:e.p,t:e.t})});
+  var orden=Object.keys(CO_MAT),mats=[],mat=[],sin=0;
+  Object.keys(suma).sort(function(a,b){var i=orden.indexOf(a),j=orden.indexOf(b);return(i<0?999:i)-(j<0?999:j)||a.localeCompare(b,"es",{numeric:true})}).forEach(function(k){
+    var d=coMatDef(k),q0=coRed(d[1],suma[k]),q=qv["m."+k]!=null?qv["m."+k]:q0,pb=coPrM(k),p=pb>0?cqR(pb*gan):null,act=!off["m."+k];
+    var m={k:k,d:d[0],un:d[1],q0:q0,q:q,pb:pb,p:p,t:p==null?0:cqR(q*p),on:act};
+    mats.push(m);
+    if(act&&q>0){mat.push({d:m.d,q:q,un:m.un,p:p,t:m.t});if(p==null)sin++}
+  });
+  /* los muebles a medida: láminas, canto y herrajes de su despiece (acomodando las piezas juntas) */
+  var dzl=[];
+  if(dz.length){
+    var items=dz.map(function(m){return{lab:m.n,res:dzRunOf(m.o,m.ud,m.ppm),o:m.o,ud:m.ud}});
+    dzBuy(dzGroups(items,dzKerf(),dzTrim())).lines.forEach(function(l){
+      if(l.info)return;
+      var q=l.p>0?Math.round(l.t/l.p*100)/100:l.q,p=l.p>0?cqR(l.p*gan):null,m={d:l.s.replace(/ — .*$/,""),un:l.u||"u",q:q,p:p,t:p==null?0:cqR(q*p)};
+      dzl.push(m);mat.push(m);if(p==null)sin++;
+    });
+  }
+  var xm=(g.xm||[]).map(function(e,i){return{i:i,d:e.d,un:e.un||"u",q:+e.q||0,p:+e.p||0,t:cqR((+e.q||0)*(+e.p||0)*gan)}});
+  xm.forEach(function(e){if((e.d||e.t)&&e.q>0)mat.push({d:e.d||"Otro material",q:e.q,un:e.un,p:e.p?cqR(e.p*gan):null,t:e.t})});
+  var yt={};var k2;for(k2 in yo)yt[k2]=yo[k2];yt.mat=g.mat||yo.mat;
+  var q=cqTotales(yt,mo,mat,(g.ex||[]).filter(function(e){return e.d||e.m>0}),sin);
+  q.lin=lin;q.mats=mats;q.dzl=dzl;q.x=x;q.xm=xm;q.nota=g.nota!=null?g.nota:CO_NOTA;q.num=cqNumero()+"-"+CO_SUF[t];q.t=t;
+  q.titulo=coNom(t);q.matTxt="Materiales de "+coNom(t).toLowerCase()+" (lista completa a pedido).";
+  q.desc=coDesc(t,mo);
+  return q;
+}
+/* «118.3 m² de levantado de block y 2 × closet»: los renglones iguales de varios cuartos van sumados */
+function coBaja(x){return/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ ]/.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x}
+function coDesc(t,mo){
+  var G=[],ix={},p=0,v=0,F=[];
+  var junta=function(l){return l.length>1?l.slice(0,-1).join(", ")+" y "+l[l.length-1]:l[0]};
+  mo.forEach(function(m){
+    if(m.cat==="f"){F.push((m.q>1?cqR(m.q)+" × ":"")+m.g);return}
+    if(m.cat==="p"){p+=m.cn;return}
+    if(m.cat==="v"){v+=m.cn;return}
+    var pieza=m.cat==="m",n=coBaja(String(pieza?m.g:m.d).split(" · ")[0]),un=pieza?"u":m.un,k=n+"|"+un;
+    if(!ix[k]){ix[k]={n:n,un:un,q:0};G.push(ix[k])}
+    ix[k].q+=pieza?1:m.q;
+  });
+  var s=G.map(function(x){return x.un==="u"?(x.q===1?x.n:cqR(x.q)+" × "+x.n):fmtDec(x.q,1,false)+" "+x.un+" de "+x.n});
+  if(p||v)s.unshift("instalación de "+[p?p+(p===1?" puerta":" puertas"):"",v?v+(v===1?" ventana":" ventanas"):""].filter(Boolean).join(" y "));
+  if(F.length)s.unshift("instalación de "+junta(F));
+  if(s.length>4)s=s.slice(0,3).concat((s.length-3)+" más");
+  return coNom(t)+(s.length?": "+junta(s)+".":".");
+}
+/* el oficio que sea, con sus cuentas (electricidad usa las suyas) */
+function coQ(t,D){return t==="ele"?cqCalc():coCalc(t,D)}
+/* todas las cotizaciones marcadas, en una sola */
+function coResumen(D){
+  var yo=cqYo(),off=coG("res").off||{},grupos=[];
+  CO_T.forEach(function(c){
+    var t=c[0];if(t==="res")return;
+    var q=coQ(t,D),sinPr=!(q.total>0);if(sinPr&&!(t==="ele"&&q.mo.length))return;
+    grupos.push({t:t,n:c[1],q:q,on:!sinPr&&!off[t],sinPr:sinPr});
+  });
+  function s(k){return cqR(grupos.reduce(function(a,g){return a+(g.on?g.q[k]:0)},0))}
+  var total=s("total"),ant=cqR(total*(+yo.ant||0)/100);
+  var on=grupos.filter(function(g){return g.on});
+  return{yo:yo,grupos:on,todos:grupos,mo:[],mat:[],ot:[],sin:s("sin"),sMO:s("sMO"),sMat:s("sMat"),sOt:s("sOt"),base:s("base"),iva:s("iva"),total:total,ant:ant,saldo:cqR(total-ant),
+    nota:coG("res").nota!=null?coG("res").nota:CO_NOTA,num:cqNumero()+"-"+CO_SUF.res,t:"res",titulo:"Resumen de obra",
+    desc:on.length?"Obra completa: "+on.map(function(g){return g.n.toLowerCase()}).join(", ")+".":"Obra."};
+}
+
+/* ---------- la pantalla de un oficio ---------- */
+function coN(n){return n==null?"":fmtDec(n,2,false)}
+function coVacio(t){
+  return({alb:"No hay paredes de block en el plano.",
+    yeso:"En Ambientes › Block marca qué paredes son de tabla yeso; el cielo se elige en Ambientes › Cielo.",
+    piso:"Arma los ambientes (cuartos) en el plano para medir el piso.",pint:"Arma los ambientes en el plano para medir paredes y cielos.",
+    techo:"Define el techo en Ambientes › Techo.",mueb:"Pon muebles en el plano (gabinetes, closets, muebles a medida).",
+    plom:"Pon inodoros, lavamanos, duchas y pilas en el plano.",pyv:"Pon puertas y ventanas en el plano.",dis:"Arma los ambientes en el plano para medir el área."})[t]||"";
+}
+function coIn(ui,lab,val,fn,cls,ph){
+  var i=h("input",{type:"text",inputmode:"decimal","aria-label":lab,class:cls,placeholder:ph||""});i.value=val;
+  i.addEventListener("input",function(){fn(i.value,i);ui.suma()});
+  i.addEventListener("change",function(){commit()});
+  return i;
+}
+function coCheck(lab,on,fn){
+  var c=h("input",{type:"checkbox","aria-label":lab});c.checked=on;
+  c.addEventListener("change",function(){fn(c.checked);commit();openCotizar()});
+  return c;
+}
+/* marcar o desmarcar un renglón: se guarda solo lo distinto de como viene */
+function coMarca(t,k,def,v){coGPon(t,function(g){var f=def?"off":"on",m=g[f]||(g[f]={});if(def===v)delete m[k];else m[k]=1})}
+function coCant(t,k,v){coGPon(t,function(g){var m=g.q||(g.q={});if(String(v).trim()==="")delete m[k];else m[k]=cqNum(v)})}
+function coPrecioPon(pre,k,v){var y=cqYo();if(String(v).trim()==="")delete y.pr[pre+k];else y.pr[pre+k]=cqNum(v);cqPon("pr",y.pr)}
+/* los renglones que agregas a mano (mano de obra o materiales) */
+function coExtras(ui,f,lista,nombre){
+  var t=ui.t,box=ui.box;
+  function guarda(i,k,v){coGPon(t,function(g){var l=g[f]||(g[f]=[]);if(!l[i])l[i]={d:"",un:"u",q:1,p:0};l[i][k]=(k==="q"||k==="p")?cqNum(v):v})}
+  lista.forEach(function(e){
+    var d=h("input",{type:"text","aria-label":nombre+": qué es",placeholder:nombre==="Material"?"Qué material":"Qué trabajo"});d.value=e.d||"";
+    d.addEventListener("input",function(){guarda(e.i,"d",d.value);ui.suma()});d.addEventListener("change",function(){commit()});
+    var u=h("input",{type:"text","aria-label":nombre+": unidad",class:"cou"});u.value=e.un;
+    u.addEventListener("input",function(){guarda(e.i,"un",u.value);ui.suma()});u.addEventListener("change",function(){commit()});
+    var tot=h("b",{});
+    box.appendChild(h("div",{class:"coli"},[
+      h("div",{class:"coxh"},[d,mkBtn("✕","mini",function(){coGPon(t,function(g){var l=(g[f]||[]).slice();l.splice(e.i,1);g[f]=l});commit();openCotizar()},"Quitar")]),
+      h("div",{class:"coln"},[coIn(ui,nombre+": cantidad",coN(e.q),function(v){guarda(e.i,"q",v)},"coq"),u,h("span",{class:"cqm",text:"× "+PR.mon}),coIn(ui,nombre+": precio",e.p?coN(e.p):"",function(v){guarda(e.i,"p",v)},"cop","0"),tot])]));
+    ui.pinta.push(function(z){var a=(f==="x"?z.x:z.xm)[e.i];tot.textContent=a?prMoneda(a.t):""});
+  });
+  box.appendChild(h("div",{class:"acts l"},[mkBtn("+ "+(nombre==="Material"?"Material":"Renglón"),"mini",function(){
+    coGPon(t,function(g){var l=(g[f]||[]).slice();l.push({d:"",un:"u",q:1,p:0});g[f]=l});openCotizar();
+  },nombre==="Material"?"Agregar un material":"Agregar un trabajo")]));
+}
+function coUI(ui,q){
+  var t=ui.t,box=ui.box,sec=ui.sec,g=coG(t),yo=cqYo(),mat=g.mat||yo.mat;
+  sec("Mano de obra: tu precio por unidad");
+  if(!q.lin.length)box.appendChild(h("p",{class:"fine",text:coVacio(t)}));
+  else{
+    /* tres niveles de referencia: el puntito marca el que está puesto */
+    var niv=h("div",{class:"cqniv coniv",role:"group","aria-label":"Precios de referencia de mano de obra"}),armado=-1;
+    var igual=function(i){return q.lin.every(function(l){return coPr(l.pk)===CO_MO[l.pk][i]})},hay=q.lin.filter(function(l){return l.on});
+    ["Económico","Medio","Alto"].forEach(function(n,i){
+      var on=igual(i),b=h("button",{type:"button",class:on?"on":"","aria-pressed":on?"true":"false"},[h("span",{text:n}),h("b",{text:prMoneda(hay.reduce(function(a,l){return a+l.q*CO_MO[l.pk][i]},0))})]);
+      b.addEventListener("click",function(){
+        if(armado!==i&&!igual(0)&&!igual(1)&&!igual(2)){armado=i;toast("Toca otra vez para cambiar tus precios por los de referencia");return}
+        var y=cqYo();q.lin.forEach(function(l){y.pr["l."+l.pk]=CO_MO[l.pk][i]});cqPon("pr",y.pr);openCotizar();
+      });
+      niv.appendChild(b);
+    });
+    box.appendChild(niv);
+    box.appendChild(h("p",{class:"fine",text:"Precios de referencia de Guatemala (publicados en 2026 y estimaciones): revísalos antes de enviar. Marca lo que vas a hacer; las cantidades salen del plano y las puedes cambiar."}));
+  }
+  q.lin.forEach(function(l){
+    var tot=h("b",{"data-l":l.k});
+    var pr=coIn(ui,"Precio de "+l.d,coN(l.p),function(v,i){
+      coPrecioPon("l.",l.pk,v);
+      Array.prototype.forEach.call(box.querySelectorAll('input[data-pk="'+l.pk+'"]'),function(x){if(x!==i)x.value=coN(coPr(l.pk))});
+    },"cop","0");
+    pr.setAttribute("data-pk",l.pk);
+    box.appendChild(h("div",{class:"coli"+(l.on?"":" off"),"data-k":l.k},[
+      h("label",{class:"colh"},[coCheck("Incluir "+l.d,l.on,function(v){coMarca(t,l.k,l.def,v)}),h("span",{},[l.d,l.nota?h("small",{text:l.nota}):null])]),
+      h("div",{class:"coln"},[coIn(ui,"Cantidad de "+l.d,coN(l.q),function(v){coCant(t,l.k,v)},"coq",coN(l.q0)),h("span",{class:"cou",text:l.un}),h("span",{class:"cqm",text:"× "+PR.mon}),pr,tot])]));
+    ui.pinta.push(function(z){var a=z.lin.filter(function(x){return x.k===l.k})[0];tot.textContent=a&&a.on?prMoneda(a.t):"—"});
+  });
+  coExtras(ui,"x",q.x,"Trabajo");
+
+  if(t!=="dis"||q.xm.length){
+    sec("Materiales");
+    box.appendChild(mkSeg("",[["inc","Van incluidos"],["cli","Los compra el cliente"]],mat,function(v){coGPon(t,function(z){z.mat=v});commit();openCotizar()}));
+    if(mat==="inc"){
+      var gi=coIn(ui,"Tu ganancia sobre materiales (%)",yo.gan||"",function(v){cqPon("gan",cqNum(v))},"","0");
+      box.appendChild(h("div",{class:"cqg"},[h("label",{class:"cqf"},[h("span",{text:"Tu ganancia sobre materiales (%)"}),gi])]));
+      box.appendChild(h("div",{class:"acts l"},[mkTog("Detalle en el PDF",!!yo.det,function(){cqPon("det",yo.det?0:1);openCotizar()},"Cada material con su precio, o un solo renglón con el total")]));
+    }else box.appendChild(h("p",{class:"fine",text:"El cliente los compra: el PDF lleva la lista con cantidades, sin precios."}));
+    q.mats.forEach(function(m){
+      var tot=h("b",{}),cant=coIn(ui,"Cantidad de "+m.d,coN(m.q),function(v){coCant(t,"m."+m.k,v)},"coq",coN(m.q0));
+      var fila=[cant,h("span",{class:"cou",text:m.un})];
+      if(mat==="inc")fila.push(h("span",{class:"cqm",text:"× "+PR.mon}),coIn(ui,"Precio de "+m.d,m.pb?coN(m.pb):"",function(v){coPrecioPon("m.",m.k,v)},"cop","0"),tot);
+      box.appendChild(h("div",{class:"coli"+(m.on?"":" off")},[
+        h("label",{class:"colh"},[coCheck("Incluir "+m.d,m.on,function(v){coMarca(t,"m."+m.k,true,v)}),h("span",{text:m.d})]),
+        h("div",{class:"coln"},fila)]));
+      ui.pinta.push(function(z){
+        var a=z.mats.filter(function(x){return x.k===m.k})[0];
+        if(document.activeElement!==cant)cant.value=a?coN(a.q):"0";
+        cant.placeholder=a?coN(a.q0):"0";
+        tot.textContent=a&&a.on&&a.p!=null?prMoneda(a.t):"—";
+      });
+    });
+    if(q.dzl.length){
+      box.appendChild(h("p",{class:"fine",text:"Del despiece de los muebles marcados (los precios se cambian en el catálogo del despiece):"}));
+      q.dzl.forEach(function(m){box.appendChild(h("div",{class:"codz"},[h("span",{text:m.d+" — "+coN(m.q)+" "+m.un}),h("b",{text:mat==="inc"&&m.p!=null?prMoneda(m.t):""})]))});
+    }
+    coExtras(ui,"xm",q.xm,"Material");
+  }
+
+  sec("Otros cobros");
+  var ex=(g.ex||[]).slice();
+  ex.forEach(function(x,k){
+    var a=h("input",{type:"text","aria-label":"Qué es",placeholder:"Ej. flete o desalojo"}),b=h("input",{type:"text",inputmode:"decimal","aria-label":"Cuánto",placeholder:"0"});
+    a.value=x.d||"";b.value=x.m||"";
+    function gu(){ex[k]={d:a.value,m:cqNum(b.value)};coGPon(t,function(z){z.ex=ex.slice()});ui.suma()}
+    a.addEventListener("input",gu);b.addEventListener("input",gu);a.addEventListener("change",function(){commit()});b.addEventListener("change",function(){commit()});
+    box.appendChild(h("div",{class:"cqex"},[a,h("span",{class:"cqm",text:PR.mon}),b,mkBtn("✕","mini",function(){ex.splice(k,1);coGPon(t,function(z){z.ex=ex.slice()});commit();openCotizar()},"Quitar")]));
+  });
+  box.appendChild(h("div",{class:"acts l"},[mkBtn("+ Otro cobro","mini",function(){ex.push({d:"",m:0});coGPon(t,function(z){z.ex=ex.slice()});openCotizar()})]));
+}
+/* ---------- todas juntas ---------- */
+function coUIResumen(ui,q){
+  var box=ui.box;
+  ui.sec("Todas las cotizaciones de este plano");
+  if(!q.todos.length)box.appendChild(h("p",{class:"fine",text:"Todavía no hay nada que cotizar: arma el plano o elige precios en cada oficio."}));
+  q.todos.forEach(function(g){
+    var tot=h("b",{}),det=h("small",{});
+    box.appendChild(h("div",{class:"cores"+(g.on?"":" off"),"data-t":g.t},[
+      h("label",{class:"colh"},[coCheck("Incluir "+g.n,g.on,function(v){coMarca("res",g.t,true,v)}),h("span",{},[g.n,det])]),
+      tot,mkBtn("Abrir","mini",function(){openCotizar(g.t)},"Abrir la cotización de "+g.n.toLowerCase())]));
+    ui.pinta.push(function(z){
+      var a=z.todos.filter(function(x){return x.t===g.t})[0];if(!a)return;
+      tot.textContent=prMoneda(a.q.total);
+      det.textContent=a.sinPr?"falta tu precio por punto: ábrela para ponerlo":"mano de obra "+prMoneda(a.q.sMO)+(a.q.yo.mat==="cli"?" · materiales los compra el cliente":" · materiales "+prMoneda(a.q.sMat));
+    });
+  });
+  box.appendChild(h("p",{class:"fine",text:"Cada una se manda sola desde su pestaña; aquí sale un solo PDF con las que marques."}));
 }
 
 /* ================= MACHOTES DE FÁBRICA =================
@@ -43736,7 +44264,7 @@ function bqItems(){
   function lista(m){return function(){showTab("list");setListMode(m)}}
   function plano(f){return function(){showTab("plan");f()}}
   a("Machotes y cuartos ya armados","plantilla modelo baño cocina dormitorio sala comedor lavanderia habitacion de fabrica cuarto armado",function(){openMachotes()});
-  a("Cotización para el cliente","presupuesto precio cobrar cliente factura oferta mano de obra anticipo iva whatsapp cuanto cuesta electricista sugerido por punto",function(){openCotizar()});
+  a("Cotización para el cliente","presupuesto precio cobrar cliente factura oferta mano de obra anticipo iva whatsapp cuanto cuesta electricista sugerido por punto albanileria block repello tabla yeso piso ceramico pintura techo estructura metal muebles carpinteria plomeria puertas ventanas balcones diseno resumen de obra",function(){openCotizar()});
   a("Revisar el plano (norma)","nec errores avisos problemas gfci revision chequear normativa que falta",function(){openRevisar()});
   a("Lista de materiales","materiales cantidades comprar ferreteria metros de cable tubo cajas",lista("mat"));
   a("Guardar y abrir","archivo respaldo copia json descargar cargar subir exportar",function(){openArchivo()});
@@ -44802,7 +45330,9 @@ function boot(){
     fabArma:function(id,w,l,o){var r=mfArma(mfTipo(id),w,l,o||{});return r.msg?{msg:r.msg}:{lleva:r.lleva,mo:r.mo,mat:r.mat,syms:r.st.syms.length,objs:(r.st.objs||[]).length,pipes:(r.st.pipes||[]).length}},
     fabPon:function(id,w,l,o){var T=mfTipo(id),r=mfArma(T,w,l,o||{});return r.msg?r.msg:mfPon(T,r)},fabTablero:mfTablero,
     mach:function(){openMachotes()},buscar:function(q){openBuscar(q)},bq:function(q){var r=bqBuscar(q);return r&&r.map(function(x){return x.g+": "+x.n})},tour:function(){return TOUR.i},
-    cot:function(){return cqCalc()},cotTexto:function(){return cqTexto(cqCalc())},cotPDF:function(){return cqPDF().then(function(r){return{n:r.paginas.length,size:r.blob.size,pdf:Array.from(new Uint8Array(r.paginas[0].jpeg))}})},
+    cot:function(){return cqCalc()},
+    /* las cotizaciones de obra (una por oficio, o «res»: el resumen) */
+    cotObra:function(t){var D=coDatos(),q=t==="res"?coResumen(D):coQ(t,D);return{total:q.total,sMO:q.sMO,sMat:q.sMat,sOt:q.sOt,mo:q.mo,lin:(q.lin||[]).map(function(l){return{k:l.k,d:l.d,q:l.q,un:l.un,p:l.p,t:l.t,on:l.on}}),mats:(q.mats||[]).map(function(m){return{k:m.k,q:m.q,t:m.t,on:m.on}}),todos:(q.todos||[]).map(function(g){return{t:g.t,total:g.q.total,on:g.on}}),desc:q.desc,texto:cqTexto(q),g:JSON.parse(JSON.stringify((S.cot&&S.cot.g)||{}))}},cotTexto:function(){return cqTexto(cqCalc())},cotPDF:function(){return cqPDF().then(function(r){return{n:r.paginas.length,size:r.blob.size,pdf:Array.from(new Uint8Array(r.paginas[0].jpeg))}})},
     load:function(j){var s2=ensureShape(typeof j==="string"?JSON.parse(j):j);if(s2){S=s2;resetHistory();sel=null;ms=null;onChange(false)}},
     buildPrint:buildPrint,openVista:openVista,vp:function(){return{i:VP.i,z:VP.z,total:VP.pp?VP.pp.total:0}},
     setDL:function(d){DL=d},
