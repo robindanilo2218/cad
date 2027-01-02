@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arma el plano de ejemplo que trae la app (la casa de cuatro niveles con su instalación eléctrica).
+"""Arma el plano de ejemplo que trae la app (la casa de tres pisos con su instalación eléctrica).
 
   python3 tools/casa_ejemplo.py          ->  src/ejemplo.js  (y out/casa_ejemplo.json para revisarlo)
 
@@ -302,13 +302,130 @@ st['par']['ad'] = 20            # metros del transformador de la calle al medido
 st['par']['am'] = 'al'          # la acometida va en aluminio hasta el tablero principal (en Lista › Cargas › «Acometida y medidor» se cambia a cobre)
 # el medidor se cuenta como símbolo del plano; nada más que ajustar
 
+# ---------------------------------------------------------------- sin sótano: baño abajo, taller arriba y piso 30 cm
+# En esa zona se inunda, así que el ejemplo no lleva sótano: la bodega de atrás se parte en bodega y baño, lo del taller
+# sube al segundo piso (al vestíbulo sur) y el piso queda 30 cm sobre el terreno. Medidas en unidades del plano (110 por metro).
+def uno(lst, i):
+    return [o for o in lst if o['id'] == i][0]
+
+
+def quita(lst, ids):
+    n = len(lst)
+    lst[:] = [o for o in lst if o['id'] not in ids]
+    assert n - len(lst) == len(ids), ids
+
+
+def nuevo(pref, **kw):
+    seq[0] += 1
+    return dict(id='%s%d' % (pref, seq[0]), **kw)
+
+
+st['par']['npt'] = 0.3
+st['cj'] = dict(st.get('cj') or {})
+H = st['hojas']
+f2, sot = H[1], H[3]
+# planta baja: la bodega de atrás se parte en bodega y baño
+N, W = st['nodes'], st['walls']
+na, nb = nuevo('n')['id'], nuevo('n')['id']
+N[na] = {'x': 750.8, 'y': N['n2']['y']}
+N[nb] = {'x': 750.8, 'y': N['n4']['y']}       # así la bodega queda con sus 1.50 m de lado
+assert not [v for v in st['wins'] if v['w'] in ('w12', 'w17')]
+uno(W, 'w12')['b'] = na
+uno(W, 'w17')['b'] = nb
+WB = [nuevo('w', a=na, b='n11'), nuevo('w', a=nb, b='n4'), nuevo('w', a=na, b=nb)]      # baño: arriba, bodega abajo, división
+W += WB
+WB = [w['id'] for w in WB]
+uno(st['rooms'], 'r53').update(x=625.5, y=318.3)
+st['rooms'].append(nuevo('r', n='Baño', x=807.1, y=365.8))
+uno(st['wins'], 'v44').update(off=55.9, len=76.8, hg=1)
+st['wins'] += [nuevo('v', w='w5', off=107.6, len=88.0, k='d', al=2.04, sd=-1),
+               nuevo('v', w='w14', off=33.5, len=65.7, al=0.4, an=1.8)]
+O = st['objs']
+quita(O, ['o386'])
+uno(O, 'o384').update(x=656.2, y=220.5)
+uno(O, 'o385').update(x=710.3, y=312.7, rot=-90)
+uno(O, 'o387').update(x=656.2, y=414.6)
+lav = dict(uno(H[2]['objs'], 'o429'))
+lav.update(nuevo('o'))
+lav.update(x=897.9, y=404.9, w=65.7, h=44.7, rot=90, n='Lavamanos')
+O += [nuevo('o', t='duch', x=839.8, y=238.0, w=160.0, h=99.2),
+      nuevo('o', t='inod', x=893.7, y=329.5, w=40.1, h=53.2, rot=90),
+      lav,
+      nuevo('o', t='h-ventilacion', x=911.8, y=301.6, w=8.8, h=8.8)]
+st['defs']['x-escalones'] = {
+    'id': 'x-escalones', 'nombre': 'Escalones de entrada', 'categoria': 'Exterior', 'ancho': 1.0, 'fondo': 0.6, 'base': 'rect',
+    'formas': [{'t': 'linea', 'x1': -0.5, 'y1': 0, 'x2': 0.5, 'y2': 0}, {'t': 'texto', 'x': 0, 'y': -0.25, 's': 'SUBE 15', 'tam': 0.11},
+               {'t': 'texto', 'x': 0, 'y': 0.25, 's': 'SUBE 15', 'tam': 0.11}], 'mod': 1, 'alto': 0.02}
+O.append(nuevo('o', t='x-escalones', x=269.2, y=1137.0, w=110.0, h=66.0))
+Y = st['syms']
+uno(Y, 's230')['y'] = 231.7
+uno(Y, 's231').update(x=656.2, y=354.7)
+quita(Y, ['s232'])
+uno(Y, 's233').update(x=583.5, y=402.2)
+uno(Y, 's234').update(x=583.5, y=231.7, tg=[14, -13, 'start'])
+uno(Y, 's247').update(x=790.3, y=508.3)
+bl = nuevo('s', t='luz', x=794.5, y=371.4, on=1, tg=[14, -13, 'start'], r=13)
+bs = nuevo('s', t='sw', x=896.5, y=479.0, on=1, tg=[-14, 14, 'end'])
+Y += [bl, bs, nuevo('s', t='gfci', x=913.2, y=360.2, on=1, tg=[-14, -13, 'end'])]
+st['links']['s233'] = ['s231']
+st['links'][bs['id']] = [bl['id']]
+P = st.setdefault('pipes', [])
+for k, d, x1, y1, x2, y2 in [('af', 0.75, 930.0, 758.0, 930.0, 329.5), ('af', 0.5, 930.0, 329.5, 930.0, 245.7),
+                             ('af', 0.5, 930.0, 245.7, 882.5, 245.7), ('af', 0.5, 930.0, 329.5, 913.2, 329.5),
+                             ('af', 0.5, 930.0, 404.9, 913.2, 404.9), ('ds', 4, 893.7, 329.5, 843.4, 329.5),
+                             ('ds', 4, 843.4, 329.5, 843.4, 1139.8), ('ds', 4, 843.4, 1139.8, 330.0, 1139.8),
+                             ('ds', 2, 839.8, 240.1, 843.4, 329.5), ('ds', 2, 897.9, 404.9, 843.4, 404.9)]:
+    P.append(nuevo('p', k=k, d=d, x1=x1, y1=y1, x2=x2, y2=y2))
+# segundo piso: el vestíbulo sur pasa a ser el taller
+dy = f2['nodes']['n92']['y'] - sot['nodes']['n207']['y']
+uno(f2['rooms'], 'r117').update(n='Taller', x=446.6, y=988.9)
+quita(f2['objs'], ['o424', 'o425', 'o426', 'o427', 'o428'])
+quita(f2['syms'], ['s308', 's309', 's310', 's311', 's313'])
+uno(f2['syms'], 's312').update(x=622.7, y=986.1)
+uno(f2['syms'], 's319')['y'] = 1134.2
+for s in sot['syms']:
+    if s['t'] in ('lin', 'mot3', 'mot1'):
+        c = dict(s)
+        c['y'] = 1100.7 if s['t'].startswith('mot') else round(s['y'] + dy, 1)
+        f2['syms'].append(c)
+ob = {o['id']: dict(o) for o in sot['objs']}
+ob['o455'].update(x=295.8, y=1067.1, rot=-90)
+ob['o455'].pop('fl', None)
+ob['o456'].update(x=421.5, y=1118.8, rot=180)
+ob['o457'].update(x=471.8, y=1118.8, rot=180)
+ob['o458'].update(x=897.9, y=1069.9, rot=90)
+ob['o459'].update(x=480.2, y=838.0, rot=0)
+ob['o460'].update(x=590.5, y=838.0, rot=0)
+f2['objs'] += list(ob.values())
+for dm in sot.get('dims', []):
+    if dm.get('ar'):
+        f2['dims'].append(dict(dm, y1=round(dm['y1'] + dy - 5.6, 1), y2=round(dm['y2'] + dy - 11.2, 1)))
+f2['wins'].append(nuevo('v', w='w106', off=292.0, len=132.0, an=1.0, al=1.0))
+st['links']['s314'] = ['s368', 's369', 's371', 's312']
+st['links']['s315'] = ['s370', 's372', 's373']
+st['links'].pop('s374', None)
+# las tomas y la luz de afuera que pide «Revisar» (paredes sin toma cerca, lavandería, puerta al balcón)
+uno(st['syms'], 's230')['t'] = 'gfci'
+for lst, puntos in ((st['syms'], [(457.5, 1079.0), (226.7, 898.5)]), (f2['syms'], [(417.4, 1144.7), (543.3, 827.0), (737.2, 827.0)]), (H[2]['syms'], [(586.6, 448.3), (723.9, 195.5), (913.2, 957.7), (537.3, 1093.0), (226.7, 912.1)])):
+    lst += [nuevo('s', t='t120', x=x, y=y, on=1, tg=[14, -13, 'start']) for x, y in puntos]
+st['syms'][-2]['ah'] = 1.1        # sobre la banca del comedor, para que no quede escondida
+H[2]['syms'].append(nuevo('s', t='apl', x=812.1, y=1128.3, on=1, tg=[14, -13, 'start']))
+# azulejo: los baños a 1.80 m y la pared del mueble de cocina a 1.50 m (lo demás lleva repello, cernido y pintura)
+for walls, ids, cara, alto in ((st['walls'], ['w14', 'w16', 'w17', WB[0]], 'p', 1.8), (st['walls'], [WB[2]], 'm', 1.8),
+                               (st['walls'], ['w25'], 'm', 1.5), (H[2]['walls'], ['w125', 'w127', 'w129', 'w131', 'w132'], 'p', 1.8)):
+    for i in ids:
+        uno(walls, i).setdefault('ac', {})[cara] = {'t': 'az', 'h': alto}
+H.pop(3)
+st['seq'] = seq[0]
+
 out = root / 'out'; out.mkdir(exist_ok=True)
 (out / 'casa_ejemplo.json').write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding='utf-8')
 compacto = json.dumps(st, ensure_ascii=False, separators=(',', ':'))
 assert '</script' not in compacto.lower()
-js = ("/* ================= PLANO DE EJEMPLO: la casa de cuatro niveles con su instalación eléctrica =================\n"
+js = ("/* ================= PLANO DE EJEMPLO: la casa de tres pisos con su instalación eléctrica =================\n"
       "   Lo arma tools/casa_ejemplo.py (no se edita a mano). Es lo que se ve la primera vez que se abre la app y lo que\n"
       "   vuelve el menú ⋯ › «Volver al plano de ejemplo». */\n"
       "var CASA_EJEMPLO=" + json.dumps(compacto, ensure_ascii=False) + ";\n")
 (root / 'src' / 'ejemplo.js').write_text(js, encoding='utf-8')
-print('símbolos por hoja:', [len(h.syms) for h in HOJAS], '· total', sum(len(h.syms) for h in HOJAS), '· KB del ejemplo:', len(compacto) // 1024)
+por_hoja = [len(st['syms'])] + [len(h['syms']) for h in st['hojas'][1:]]
+print('símbolos por hoja:', por_hoja, '· total', sum(por_hoja), '· KB del ejemplo:', len(compacto) // 1024)

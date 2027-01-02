@@ -9,11 +9,11 @@ def total_syms(pg):
     return sum(v['syms'] for v in pg.evaluate("window.__plano.hv()"))
 
 with sync_playwright() as p:
-    # ---------- 1. la primera vez que se abre la app sale la casa de cuatro niveles con su instalación
+    # ---------- 1. la primera vez que se abre la app sale la casa de tres pisos con su instalación
     e = Ed(p, mobile=False, w=900, h=1100, croquis=False).open(1000)
     pg = e.pg
     hv = pg.evaluate("window.__plano.hv()")
-    ok('cuatro hojas con nombre', [v['n'] for v in hv] == ['Planta baja', 'Segundo piso', 'Tercer piso', 'Sótano'], [v['n'] for v in hv])
+    ok('tres hojas con nombre', [v['n'] for v in hv] == ['Planta baja', 'Segundo piso', 'Tercer piso'], [v['n'] for v in hv])
     ok('símbolos en cada nivel', all(v['syms'] >= 10 for v in hv), [v['syms'] for v in hv])
     ok('paredes en cada nivel', all(v['walls'] >= 4 for v in hv) and hv[0]['walls'] >= 20, [v['walls'] for v in hv])
     ok('escala en pies y pulgadas', e.S()['par']['un'] == 'fi' and abs(e.S()['ppm'] - 110) < 0.01)
@@ -27,9 +27,9 @@ with sync_playwright() as p:
     ok('planta baja: medidor', 'med' in tipos0)
     ok('planta baja: luces, tomas, interruptores', all(t in tipos0 for t in ('luz', 't120', 'sw', 'gfci', 't240')))
 
-    # tipos que se ven en los pisos de arriba y el sótano
+    # tipos que se ven en los pisos de arriba
     alltipos = set()
-    for i in range(4):
+    for i in range(3):
         pg.evaluate("(i)=>window.__plano.goHoja(i)", i); pg.wait_for_timeout(120)
         alltipos |= set(s['t'] for s in e.S()['syms'])
     pg.evaluate("window.__plano.goHoja(0)"); pg.wait_for_timeout(120)
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     ok('ningún circuito mal dimensionado', not calc.get('malos'), calc.get('malos'))
     aco = pg.evaluate("window.__plano.aco()")
     ok('acometida con medidor y 20 m', aco and aco['ok'] and aco['hasMet'] and abs(aco['ad'] - 20) < 0.01, (aco or {}).get('ad'))
-    ok('la acometida del ejemplo va en aluminio hasta el tablero principal (#2/0, tubo de 2")', aco['al'] is True and aco['mat'] == 'aluminio' and aco['cab'] == '2/0' and aco['dia'] == '2"' and not aco['fail'], {k: aco.get(k) for k in ('mat', 'cab', 'dia', 'fail')})
+    ok('la acometida del ejemplo va en aluminio hasta el tablero principal (#1, tubo de 1½")', aco['al'] is True and aco['mat'] == 'aluminio' and aco['cab'] == '1' and aco['dia'] == '1½"' and not aco['fail'], {k: aco.get(k) for k in ('mat', 'cab', 'dia', 'fail')})
     ok('y el plano lo guarda (par.am = «al»)', pg.evaluate("JSON.parse(window.__plano.state()).par.am") == 'al')
     bom = pg.evaluate("window.__plano.bom()")
     ok('lista de materiales con salidas', bom['salidas'] >= 100, bom['salidas'])
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     pg.click('#menu button:has-text("Volver al plano de ejemplo")'); pg.wait_for_timeout(60)
     ok('pide confirmar', pg.is_visible('#menu') and total_syms(pg) == n0 + 1)
     pg.click('#menu button:has-text("Toca otra vez")'); pg.wait_for_timeout(250)
-    ok('vuelve a la casa de ejemplo', total_syms(pg) == n0 and len(pg.evaluate("window.__plano.hv()")) == 4, total_syms(pg))
+    ok('vuelve a la casa de ejemplo', total_syms(pg) == n0 and len(pg.evaluate("window.__plano.hv()")) == 3, total_syms(pg))
     pg.click('#bUndo'); pg.wait_for_timeout(120)
     ok('deshacer trae la edición de vuelta', total_syms(pg) == n0 + 1, total_syms(pg))
     ok('sin errores tras restaurar', not [x for x in e.errs if 'accounts.google' not in x[1]], e.errs)
@@ -103,7 +103,7 @@ with sync_playwright() as p:
     pg3.add_init_script("try{localStorage.setItem('plano-editor-v1','{\"v\":1,\"walls\":\"esto no es un plano\"')}catch(_){}")
     pg3.goto(URL); pg3.wait_for_timeout(1200)
     hv3 = pg3.evaluate("window.__plano.hv()")
-    ok('guardado dañado: arranca con la casa', len(hv3) == 4 and sum(v['syms'] for v in hv3) > 100, [v['syms'] for v in hv3])
+    ok('guardado dañado: arranca con la casa', len(hv3) == 3 and sum(v['syms'] for v in hv3) > 100, [v['syms'] for v in hv3])
     ok('guardado dañado: sin errores de página', not errs3, errs3)
     ctx.browser.close()
 

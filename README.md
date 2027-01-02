@@ -10,7 +10,7 @@ Sitio previsto: **plano.crgm.systems**
 
 ## Qué hace
 
-- La primera vez que abres la app sale una casa de ejemplo de cuatro niveles, con luminarias, tomas, 240 V, tableros, medidor y recorrido ya armados, para ver cómo queda un plano terminado. Para volver a ella, menú ⋯ › «Volver al plano de ejemplo»; el aparato que ya tiene un plano guardado lo conserva
+- La primera vez que abres la app sale una casa de ejemplo de tres pisos, con luminarias, tomas, 240 V, tableros, medidor y recorrido ya armados, para ver cómo queda un plano terminado. Para volver a ella, menú ⋯ › «Volver al plano de ejemplo»; el aparato que ya tiene un plano guardado lo conserva
 - Pones tomas, luces, interruptores, tablero, AC y más símbolos sobre el plano
 - Cuartos ya armados (baño, cocina, dormitorio, sala-comedor, lavandería) y tablero con medidor, según la norma
 - Armas un ambiente tocando puertas y ventanas, y lo ves uno por uno en planta, 3D y pared por pared, con su piso, cielo y block
@@ -1375,21 +1375,22 @@ El orden de los módulos está en `build.py`.
 
 ## Plano de ejemplo
 
-El plano que sale al abrir por primera vez (la casa de cuatro niveles) se arma con un script y queda dentro de la página como `src/ejemplo.js`:
+El plano que sale al abrir por primera vez (la casa de tres pisos) se arma con un script y queda dentro de la página como `src/ejemplo.js`:
 
 ```
 python3 tools/casa_ejemplo.py
 ```
 
-Parte de `tools/casa_base.json` (paredes, puertas, ventanas, cuartos y muebles de los cuatro niveles), le pone la instalación eléctrica, los muebles con despiece (`tools/ejemplo_muebles.py`, con los diseños de `tools/ejemplo_defs.json`), la tubería, los motores, las flechas y el terreno, y escribe `src/ejemplo.js` y `out/casa_ejemplo.json`. Después hay que volver a correr `python3 build.py`. Las pruebas viejas piden el croquis chico con `window.__planoDefault="croquis"` (ya lo hace `tests/common.py`).
+Parte de `tools/casa_base.json` (paredes, puertas, ventanas, cuartos y muebles de la casa), le pone la instalación eléctrica, los muebles con despiece (`tools/ejemplo_muebles.py`, con los diseños de `tools/ejemplo_defs.json`), la tubería, los motores, las flechas y el terreno, quita el sótano (pone un baño abajo, el taller arriba y el piso a 30 cm del terreno), pone azulejo en baños y cocina, y escribe `src/ejemplo.js` y `out/casa_ejemplo.json`. Después hay que volver a correr `python3 build.py`. Las pruebas viejas piden el croquis chico con `window.__planoDefault="croquis"` (ya lo hace `tests/common.py`).
 
 ---
 
 ## Qué trae el plano de ejemplo
 
-- Muebles con despiece en las cuatro plantas (52 muebles de 32 tipos: cocina con esquinero en L y su aéreo en L, panel de TV, baño, dormitorio con cama con cajones y mesas de noche, estudio y taller), con materiales de la biblioteca
+- Tres pisos sin sótano (en la zona se inunda), baño en la planta baja y piso 30 cm sobre el terreno; azulejo en los baños y en la pared de la cocina
+- Muebles con despiece en las tres plantas (46 muebles de 28 tipos: cocina con esquinero en L y su aéreo en L, panel de TV, baño, dormitorio con cama con cajones y mesas de noche, estudio y taller), con materiales de la biblioteca
 - Instalación eléctrica con circuitos, tablero con su medida (para «¿Cabe?»), medidor y dos motores, uno trifásico de 3 hp con variador
-- La acometida va en aluminio hasta el tablero principal (20 m del transformador al medidor): sale cable #2/0 de aluminio con tubo de 2"; en Lista › Cargas › «Acometida y medidor» se pasa a cobre y el calibre y el tubo se recalculan solos (se cambia en `tools/casa_ejemplo.py`, línea de `par['am']`)
+- La acometida va en aluminio hasta el tablero principal (20 m del transformador al medidor): sale cable #1 de aluminio con tubo de 1½"; en Lista › Cargas › «Acometida y medidor» se pasa a cobre y el calibre y el tubo se recalculan solos (se cambia en `tools/casa_ejemplo.py`, línea de `par['am']`)
 - Tubería de agua fría y caliente, drenaje, pluvial y ventilación, con cisterna, bomba y símbolos de agua
 - Flechas con nota a mano (esquinero en L, cisterna, cama y motor) y el terreno con linderos en la planta baja
 - Si cambias las plantillas de los módulos: `python3 tools/ejemplo_defs.py`, luego `python3 tools/casa_ejemplo.py` y `python3 build.py`

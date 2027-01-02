@@ -52,7 +52,7 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('dlg').hidden=true")
     S=e.S()
     nH=len(S['hojas']); H=[h['id'] for h in S['hojas']]; HN=[h['n'] for h in S['hojas']]
-    chk('el plano de ejemplo trae varias hojas', nH>=4 and S['cur']==0, (nH, S.get('cur')))
+    chk('el plano de ejemplo trae varias hojas', nH>=3 and S['cur']==0, (nH, S.get('cur')))
     s0=S['syms'][0]
     # ---------- 1. el botón y el cuadro ----------
     sel(pg,'sym:'+s0['id'])
@@ -129,10 +129,10 @@ with sync_playwright() as p:
     oid=pg.evaluate("window.__plano.objAdd('gra',260,260)"); pg.wait_for_timeout(200)
     sel(pg,'obj:'+oid)
     chk('la tarjeta del mueble también lo ofrece', btn(pg).count()==1, btn(pg).count())
-    goto(pg,3); g3=gcount(pg); goto(pg,0)
-    sel(pg,'obj:'+oid); compartir(pg,2)
-    chk('el mueble guarda su hoja', sh_of(e.S(),'objs',oid)==[H[3]], sh_of(e.S(),'objs',oid))
-    goto(pg,3)
+    goto(pg,2); g3=gcount(pg); goto(pg,0)
+    sel(pg,'obj:'+oid); compartir(pg,1)
+    chk('el mueble guarda su hoja', sh_of(e.S(),'objs',oid)==[H[2]], sh_of(e.S(),'objs',oid))
+    goto(pg,2)
     chk('y se dibuja en la otra hoja', gcount(pg)>g3, (gcount(pg),g3))
     chk('sin ser un mueble de esa hoja', not any(o['id']==oid for o in (e.S().get('objs') or [])))
     goto(pg,0)
@@ -165,7 +165,7 @@ with sync_playwright() as p:
     S=e.S()
     refs=[x for x in all_sh(S) if H[1] in x[3]]
     chk('al borrar una hoja se quitan las referencias a ella', n_before>=4 and not refs, (n_before,refs[:2]))
-    chk('y lo que apunta a otras hojas queda', sh_of(S,'objs',oid)==[H[3]] if S['cur']==0 else True)
+    chk('y lo que apunta a otras hojas queda', sh_of(S,'objs',oid)==[H[2]] if S['cur']==0 else True)
     # ---------- 11. limpieza de un archivo con datos raros ----------
     goto(pg,0)
     S=e.S(); ids=[h['id'] for h in S['hojas']]

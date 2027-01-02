@@ -28,7 +28,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('#hojas .ht.casa').click()"); w(800)
     a = ver()
     ok('abre la casa completa con los pisos', a and a['n'] > 300 and 'Techo' in a['t'], a and a['n'])
-    ok('salen los cuatro niveles', a and all(n in a['t'] for n in ['Planta baja', 'Segundo piso', 'Tercer piso', 'Sótano']))
+    ok('salen los tres niveles', a and all(n in a['t'] for n in ['Planta baja', 'Segundo piso', 'Tercer piso']))
     pg.screenshot(path='shots/corte_pisos.png')
     tab('Fachadas')
     f = ver()

@@ -16,6 +16,12 @@ with sync_playwright() as p:
     def toca(nombre): sh.get_by_role('button', name=nombre, exact=True).first.click(); pg.wait_for_timeout(350)
     def seg(grupo, opcion): sh.get_by_role('group', name=grupo).get_by_role('button', name=opcion).first.click(); pg.wait_for_timeout(350)
 
+    ok('el ejemplo trae azulejo en los baños y en la pared de la cocina', lin(co('piso'), 'azu') > 30 and any(c['fin'] == {'t': 'az', 'h': 1.5} for x in ac() for c in (x['p'], x['m'])), lin(co('piso'), 'azu'))
+    # para probar desde cero se le quitan los acabados propios a todas las paredes, en todos los niveles
+    S = e.S()
+    for h in [S] + [x for i, x in enumerate(S.get('hojas') or []) if i != S.get('cur', 0)]:
+        for w_ in h.get('walls') or []: w_.pop('ac', None)
+    pg.evaluate('s=>window.__plano.load(s)', json.dumps(S)); pg.wait_for_timeout(700)
     a0 = co('alb'); p0 = co('pint'); blk = lin(a0, 'lev')
     ok('de entrada todo va con repello y cernido en las dos caras', blk > 0 and abs(lin(a0, 'rep') - 2 * blk) < .1 and abs(lin(a0, 'cer') - 2 * blk) < .1 and lin(a0, 'ali') == 0 and lin(co('piso'), 'azu') == 0, a0['lin'])
     P = ac()

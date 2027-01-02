@@ -199,7 +199,7 @@ with sync_playwright() as p:
     cierra(pg)
     abre(pg, 'w32')
     a = alz(pg)
-    ok('la pared w32 de la casa trae 3 aberturas, 4 piezas y 5 muebles', len(a['ops']) == 3 and len(a['sy']) == 4 and len(a['ob']) == 5, [len(a['ops']), len(a['sy']), len(a['ob'])])
+    ok('la pared w32 de la casa trae 3 aberturas, 5 piezas y 5 muebles', len(a['ops']) == 3 and len(a['sy']) == 5 and len(a['ob']) == 5, [len(a['ops']), len(a['sy']), len(a['ob'])])
     ok('los dos lados son cuartos y se llaman por su nombre', a['kinds'] == ['in', 'in'] and a['names'] == ['Cocina/Sala/Comedor', 'Patio'], a['names'])
     ok('el título dice «Pared n de m» (corto)', re.match(r'^Pared \d+ de \d+$', pg.inner_text('#sdg .sdt').strip()) is not None, pg.inner_text('#sdg .sdt'))
     sw = [s for s in a['sy'] if s['t'] == 'sw'][0]; sid = sw['id']
@@ -393,7 +393,7 @@ with sync_playwright() as p:
     ok('las piezas que alimenta la pared (TV, datos) no tienen bajada', len(sin) == 2 and all(s['dr'] is None for s in sin), [(s['t'], s['dr']) for s in sin])
     n = len([s for s in a['sy'] if s['dr']])
     def q(sel): return pg.evaluate("(s)=>document.querySelectorAll(s).length", sel)
-    ok('en 2D recto hay una línea de bajada por cada pieza que baja', n == 2 and q('svg.alzsv [data-dr]') == n, [n, q('svg.alzsv [data-dr]')])
+    ok('en 2D recto hay una línea de bajada por cada pieza que baja', n == 3 and q('svg.alzsv [data-dr]') == n, [n, q('svg.alzsv [data-dr]')])
     col = pg.evaluate(r"""(id)=>{const g=document.querySelector('svg.alzsv [data-dr="'+id+'"]');const l=g&&g.querySelector('[stroke]');return l?l.getAttribute('stroke'):null}""", sid)
     ok('y es del color de su circuito', col == sw['dr']['col'], [col, sw['dr']['col']])
     tx = pg.evaluate("[].map.call(document.querySelectorAll('svg.alzsv [data-drl]'),g=>g.textContent)")

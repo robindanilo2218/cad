@@ -55,7 +55,7 @@ with sync_playwright() as p:
     obra(p1, 'Casa Uno')
     st1 = plan(p1)
     hojas1 = [(h['id'], h['n']) for h in st1['hojas']]
-    ok('1: el plano 1 tiene cuatro hojas', len(hojas1) == 4, hojas1)
+    ok('1: el plano 1 tiene tres hojas', len(hojas1) == 3, hojas1)
     p2, er2 = newtab(ctx); errs.append(er2)
     obra(p2, 'Casa Dos')
 
@@ -73,13 +73,13 @@ with sync_playwright() as p:
     ok('1: …y vuelve al ensanchar', p2.evaluate("!!document.getElementById('dtP')") is True)
     strip_open(p2)
     e.shot('planos_tira')
-    # con la última de cuatro hojas activa, la tira se desplaza hasta ella y no queda tapada por «Ver 1·2·3·4» (que va fijo a la derecha)
+    # con la última hoja activa, la tira se desplaza hasta ella y no queda tapada por «Ver 1·2·3·4» (que va fijo a la derecha)
     p1.evaluate("(function(){var b=document.querySelectorAll('#hojas .ht:not(.add):not(.oa)');b[b.length-1].click()})()"); p1.wait_for_timeout(400)
     strip_open(p1)
     fx = p1.evaluate("""(function(){var bar=document.getElementById('hojas'),a=document.querySelector('#hojas .ht.on'),r=a.getBoundingClientRect(),b=bar.getBoundingClientRect(),vg=bar.querySelector('.vg'),pc=document.getElementById('planChip');
       var top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
       return{al:r.left,ar:r.right,bl:b.left,br:b.right,sw:bar.scrollWidth,cw:bar.clientWidth,sl:bar.scrollLeft,cubierta:!(a===top||a.contains(top)),chipPos:getComputedStyle(pc).position,vg:vg?vg.getBoundingClientRect().left:-1}})()""")
-    ok('1: la tira se desplaza hasta la hoja de ahora (la última de cuatro) y se ve entera', fx['sw'] > fx['cw'] and fx['al'] >= fx['bl'] - 1 and fx['ar'] <= fx['br'] + 1, fx)
+    ok('1: la tira se desplaza hasta la hoja de ahora (la última) y se ve entera', fx['sw'] > fx['cw'] and fx['al'] >= fx['bl'] - 1 and fx['ar'] <= fx['br'] + 1, fx)
     ok('1: …y no queda tapada por el «Ver 1·2·3·4» fijo a la derecha', fx['cubierta'] is False and fx['ar'] <= fx['vg'] + 1, fx)
     ok('1: en el celular la ficha del plano se desplaza con la tira (no le quita lugar a las hojas)', fx['chipPos'] == 'static', fx)
     e.shot('planos_tira_cuatro')
@@ -94,8 +94,8 @@ with sync_playwright() as p:
     f0 = p2.locator('#dlg .vi').first.inner_text()
     ok('2: el de ahora va primero, con su nombre, y dice «Abierto aquí»; no sale repetido abajo', 'Plano 2' in f0 and 'Abierto aquí' in f0 and p2.input_value('#dlg .vi.este input.arobra') == 'Casa Dos' and p2.locator('#dlg .vi.este').count() == 1 and p2.locator('#dlg .vi.pl[data-n="2"]').count() == 0, f0)
     row1 = p2.locator('#dlg .vi.pl[data-n="1"]')
-    ok('2: el otro plano dice que está abierto en otra pestaña y cuánto tiene', 'Abierto en otra pestaña' in row1.inner_text() and '4 hojas' in row1.inner_text(), row1.inner_text())
-    ok('2: ofrece «Ver al lado» con sus cuatro hojas por nombre', p2.evaluate("[].map.call(document.querySelectorAll('#dlg .vlado button'),b=>b.textContent)") == [n for _, n in hojas1], p2.locator('#dlg .vlado').inner_text())
+    ok('2: el otro plano dice que está abierto en otra pestaña y cuánto tiene', 'Abierto en otra pestaña' in row1.inner_text() and '3 hojas' in row1.inner_text(), row1.inner_text())
+    ok('2: ofrece «Ver al lado» con sus hojas por nombre', p2.evaluate("[].map.call(document.querySelectorAll('#dlg .vlado button'),b=>b.textContent)") == [n for _, n in hojas1], p2.locator('#dlg .vlado').inner_text())
     ok('2: …más «Traer aquí» y su copia', row1.locator('button:has-text("Traer aquí")').count() == 1 and row1.locator('button:has-text("Copia")').count() == 1)
     ok('2: la fila de este plano no ofrece «Ver al lado» (es este)', p2.locator('#dlg .vi.este .vlado').count() == 0)
     e.shot('planos_dialogo')
@@ -155,7 +155,7 @@ with sync_playwright() as p:
     ok('6: …y deja de guardarse lo fijado', ls(p2, K1 + '-p2-ladoa') is None)
     ok('6: …la vista vuelve a ser el papel solo', abs(m2['box']['w'] - 850) < 1 and abs(m2['box']['h'] - 1100) < 1, m2['box'])
 
-    # ---------- 7. desde el plano 1 (cuatro hojas) fijar la hoja del plano 2 (de una sola hoja, sin número de hoja)
+    # ---------- 7. desde el plano 1 (tres hojas) fijar la hoja del plano 2 (de una sola hoja, sin número de hoja)
     p1.evaluate("document.getElementById('planChip').click()"); p1.wait_for_timeout(500)
     ok('7: en el plano 1 el plano 2 sale con su única hoja «Nivel 1»', p1.evaluate("[].map.call(document.querySelectorAll('#dlg .vi:has(b) .vlado button'),b=>b.textContent)") == ['Nivel 1'], p1.locator('#dlg').inner_text()[:400])
     p1.locator('#dlg .vi.pl[data-n="2"] .vh').click(); p1.wait_for_timeout(200)

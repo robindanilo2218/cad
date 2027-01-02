@@ -15,6 +15,11 @@ with sync_playwright() as p:
     svg = lambda: api("(()=>{var s=document.querySelector('#sdg .casapg svg');return s?{n:s.querySelectorAll('polygon').length,h:s.innerHTML.length,t:[...s.querySelectorAll('text')].map(t=>t.textContent)}:null})()")
     chips = lambda: pg.locator('#sdg .casachips button').all_inner_texts()
 
+    # la casa de ejemplo ya no tiene sótano: para probarlo se carga la de antes (cuatro niveles)
+    import os
+    api("s=>window.__plano.load(s)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'datos', 'casa_con_sotano.json'), encoding='utf-8').read()); w(900)
+    api("window.__plano.goHoja(0)"); w()
+
     # ---- el sótano es el nivel de abajo aunque su hoja sea la última ----
     L = api("window.__plano.nivLuz()")
     ok('la luz del sótano baja desde la planta baja', L[0]['de'] == 1 and L[0]['sube'] and L[1]['tab'] > 0, L[:2])

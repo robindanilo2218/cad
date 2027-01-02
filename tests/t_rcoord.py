@@ -135,7 +135,7 @@ with sync_playwright() as p:
     e2 = Ed(p, mobile=False, w=1100, h=860, croquis=False).open(900)
     pg2 = e2.pg
     R2 = pg2.evaluate("window.__plano.rec()")
-    n_h = 4
+    n_h = len(pg2.evaluate("window.__plano.hv()"))
     todo = True; detalle = []
     for i in range(n_h):
         pg2.evaluate("(i)=>window.__plano.goHoja(i)", i); pg2.wait_for_timeout(350)
